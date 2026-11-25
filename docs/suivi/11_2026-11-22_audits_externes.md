@@ -208,3 +208,81 @@ Conversation partagée (chat.deepseek.com) : analyse critique du dépôt et du s
 - **Adresse de la vue** : les réglages de l'explorateur s'écrivent dans les paramètres d'URL (écarts au départ seulement) et se relisent au chargement : axes, halo, candidats (`tous`, `aucun` ou liste), thèmes, comparaison, sélection de 8 propositions, statistique, options, poids, recherche, liste et onglet, noms masqués, fiche, étoile ou proposition ouverte. Le fragment reste celui des pages. Un lien vers une proposition affiche son candidat même retiré. En noms masqués, ni fiche, ni étoile, ni proposition, ni candidats comparés dans l'adresse.
 - **Menu « Vue »** (premier champ du bandeau) : dix vues prêtes (axes et thèmes, aucune sélection de candidats par famille politique), vues enregistrées dans le navigateur (localStorage, 30 au plus, suppression), lien de la vue à copier. Le menu affiche le nom de la vue en cours, ou « Vue libre ».
 - Vérifié dans le navigateur (configuration `boussole-verif`) : lecture d'une adresse partagée, normalisation, vues prêtes et enregistrées, suppression, étoile, comparaison, noms masqués, liste, poids, page Méthode, proposition d'un retiré, écran de téléphone en thème clair ; aucune erreur de console. 374 tests OK. Commit ad5d83e (poussé), publié sur le VPS le 2026-11-24 vers 0 h 15 : page, `robots.txt` et `sitemap.xml` servis, export du 23 novembre à 23 h 45 (Ruffin retiré), adresse partagée vérifiée en ligne. Le référencement du 2026-11-23 et le texte d'attente de la relecture tirée au hasard sont partis avec cette publication.
+
+## 2026-11-25 : seconde review DeepSeek, triée
+
+DeepSeek a relu le site du 24 novembre (12 926 propositions, 18 candidats) et le dépôt après les corrections du 23. La plupart des critiques reprennent la première review, déjà triée. Elles sont confrontées ici au site et au code.
+
+- **Juste, déjà traité ou prévu** :
+  - formule `sens × force × ampleur` et tassement vers le milieu : chiffré (poids des déclarations, degré compté deux fois avec les variantes A et B, plafond de l'économie ; [spec v8](../spec_q2_v8_2027.md), partie C) et dit dans Coulisses (§ 4 et § 7) ; les décisions sont prises plus tard, sans relecture ;
+  - validation humaine partielle : relecture de 120 propositions tirées au hasard en cours ; référence humaine indépendante (2 ou 3 codeurs, environ 300 mesures) à décider ;
+  - sensibilité aux poids : publiée (§ 5 de Coulisses, cinq lectures des poids dans la fiche d'un candidat) ; sensibilité aux constantes à décider ;
+  - axe société composite : A4 et C7 de la v8 ; commerce et protectionnisme : A5 et C8, limite déjà dans Coulisses (sortir d'un traité de libre-échange compte vers la nation) ;
+  - territoire : écarté dans la v8 (environ 150 mesures, surtout de l'organisation), limite dite dans Coulisses et dans la fiche ; la décentralisation devient un indicateur avec A2 ;
+  - l'étoile retenue au lieu de la dispersion : la fiche d'un candidat affiche déjà la dispersion, la zone des quartiles et l'étoile à branches.
+- **Faux ou dépassé** :
+  - « le poids `importance moyenne × racine du nombre` favorise les programmes longs » : ce poids ne joue qu'entre les thèmes d'un même candidat ; la longueur d'un programme ne déplace pas son centre. Elle rend seulement ses positions plus ou moins fragiles, ce qui est affiché. Le biais de forme réel est celui des déclarations, déjà mesuré : 42 % des mesures, de 25 % chez Branco à 74 % chez Arthaud, tassement vers le milieu surtout à gauche ;
+  - démocratie participative non distinguée : l'indicateur « Démocratie directe » existe (fréquence dans la fiche, hors contre-pouvoirs), et son choix est expliqué au § 7 ;
+  - dette et déficits : `financement` dit si une recette est désignée, les coûts ne sont jamais additionnés, et la v8 écarte le « financement crédible » (C6). La trajectoire budgétaire d'un programme ne se lit pas phrase par phrase. Mais aucune limite de la page ne nomme le déficit ni la dette, et c'est la deuxième review qui le demande ;
+  - méthode écologique : `levier` distingue interdiction, incitation et investissement ; nucléaire ou renouvelables écarté dans la v8 (étiquette de domaine, pas un axe).
+- **Neuf** : **sensibilité au modèle.** On n'a jamais calculé les positions des candidats avec un seul lecteur, drex-max seul ou pplx-decider seul. On a seulement compté leurs réponses justes (§ 6.3 de Coulisses) et l'écart de 7 à 8 points mesuré en q1. Le calcul est gratuit : les lectures brutes des deux lecteurs sont dans `donnees/cache_essai_q2_2027.json`, et la méthode est celle de la vérification 1 du 2026-11-22 (recalcul, copie de l'export, centres relus par la constellation).
+- **Incohérence relevée au passage** : l'Avertissement dit encore « Il n'y a qu'un seul relecteur », alors que Coulisses précise que l'échantillon tiré au hasard est relu par deux personnes.
+- Rien n'est changé dans la v8, le site ou la base.
+
+### Vérification : positions avec un seul lecteur (2026-11-25, gratuit)
+
+Demande de l'utilisateur, suite de la seconde review DeepSeek. Aucun appel, rien d'écrit dans la base ni dans l'export.
+
+Méthode :
+- lectures brutes de drex-max et de pplx-decider reprises du cache, mesure par mesure (même logique que `relecture_aleatoire_q2_2027.references`) : lecture v5 pour une annotation v5, lecture actuelle sinon ;
+- trois exports recalculés depuis la base (`base_2027.calculer` puis `exporter`) :
+  - **publiée** : réponses de la base ;
+  - **drex-max seul** : réponses et confiances de la lecture 1 ;
+  - **pplx-decider seul** : réponses et confiances de la lecture 2 ;
+- même file de validation pour les trois ;
+- centres relus par la constellation elle-même, servie depuis un dossier temporaire isolé (vue de départ : 18 candidats, retirés masqués).
+
+Contrôles :
+- l'export « publiée » recalculé retrouve l'export du 24 novembre à l'identique (0 écart sur 12 926 lignes) ;
+- sans arbitrage, la lecture 1 est bien la publication (6 196 mesures sur 6 196) ;
+- les lectures de 267 mesures (2 %) ne se retrouvent plus dans le cache (clé changée depuis la lecture) : elles gardent leurs réponses publiées dans les trois variantes ;
+- les 469 lignes « en révision » affichent l'export précédent dans les trois variantes.
+
+Ce que mesure chaque comparaison :
+- drex-max seul contre publiée : l'effet de l'arbitrage, puisque la publication reprend la lecture 1 hors litiges ;
+- drex-max contre pplx-decider : l'écart entre deux modèles, le plus proche de la question de DeepSeek.
+
+**Résultat, hors positions déjà signalées fragiles par la constellation** (corrélation de rang de Spearman, places gagnées ou perdues au plus, écart moyen des centres en points) :
+
+| Axe | Candidats | drex-max contre pplx-decider | drex-max seul contre publiée | pplx-decider seul contre publiée |
+|---|---|---|---|---|
+| Gauche – droite | 14 | 0,969 ; 2 places ; 3,0 | 0,987 ; 1 ; 1,6 | 0,982 ; 2 ; 2,1 |
+| Économie | 17 | 0,987 ; 2 ; 3,5 | 0,985 ; 2 ; 2,2 | 0,997 ; 1 ; 2,4 |
+| Société (synthèse) | 13 à 14 | 0,947 ; 3 ; 6,9 | 0,929 ; 4 ; 4,5 | 0,978 ; 2 ; 3,0 |
+| Libertés et ordre | 14 à 15 | 0,875 ; 5 ; 8,9 | 0,846 ; 5 ; 7,3 | 0,934 ; 3 ; 3,7 |
+| Immigration | 13 | 0,978 ; 2 ; 6,8 | 0,984 ; 2 ; 3,6 | 0,995 ; 1 ; 4,5 |
+| Europe ou nation | 14 | 0,965 ; 3 ; 8,2 | 0,982 ; 2 ; 4,5 | 0,982 ; 1 ; 6,0 |
+| Environnement | 14 | 0,832 ; 5,5 ; 5,8 | 0,961 ; 2,5 ; 3,6 | 0,851 ; 4 ; 4,9 |
+| Contre-pouvoirs | 13 à 14 | 0,965 ; 3 ; 8,8 | 0,835 ; 5 ; 5,8 | 0,797 ; 6 ; 5,7 |
+| Alliances | 11 | 0,855 ; 3 ; 11,0 | 0,945 ; 2 ; 10,5 | 0,927 ; 3 ; 7,9 |
+| Défense | 11 | 0,800 ; 5 ; 12,1 | 0,836 ; 4 ; 6,3 | 0,973 ; 1 ; 6,1 |
+
+Lecture :
+- **Le gauche – droite et l'économie tiennent** : changer de modèle déplace un centre de 3 points en moyenne, 7 au plus (Attal, +3,8 contre −3,4), et deux places au plus.
+- **L'axe « Libertés et ordre » est le plus sensible des grands axes.** Lisnard, 28 notes, est à +23,8 avec drex-max seul et à +58,7 avec pplx-decider seul ; il est publié à +52,5.
+- **Les petits axes (contre-pouvoirs, alliances, défense) et l'environnement dépendent davantage du modèle**, avec des écarts moyens de 6 à 12 points. Exemples : Glucksmann en alliances, −39,7 contre −9,3 ; Roussel en alliances, +50,6 publié contre +24,7 avec drex-max seul.
+- **drex-max seul placerait deux fois plus de mesures sur l'axe des alliances** (456 contre 229 publiées), et environ 20 % de plus sur les contre-pouvoirs et la défense : l'arbitre en retire une bonne part.
+- **Les positions déjà signalées fragiles bougent beaucoup** : environnement de Kazib (2 notes) −46 publié contre +34 avec pplx-decider seul ; « Libertés et ordre » d'Arthaud (2 notes) −41,9 contre 0 ; gauche – droite d'Egger, +10,8 à +28,1 selon le lecteur. L'avertissement « fragile » est donc fondé.
+- Mesure par mesure : en économie, 23 % des notes changent avec un seul lecteur, 8,5 % gagnent ou perdent l'axe, et 41 à 48 changent de sens sur 5 536.
+
+Publié dans Coulisses le même jour, à la demande de l'utilisateur :
+- § 5, sous-partie « Les positions selon le lecteur », après le tableau des poids : comparaison des deux lecteurs, avec les colonnes candidats comparés, accord des classements, déplacement maximal et écart moyen, puis quatre phrases de lecture ;
+- tableau fixe, daté du 25 novembre : les réponses de chaque lecteur ne sont pas dans l'export, il ne se recalcule donc pas à l'ouverture de la page ;
+- aucun nom de candidat dans le texte, pour respecter les noms masqués ;
+- Résumé : une phrase renvoie au § 5.
+
+Vérifié : page servie en local, aucune erreur console, 374 tests OK. Pas encore republiée.
+
+Reste à examiner : pourquoi les deux lecteurs divergent sur l'axe « Libertés et ordre » de Lisnard.
+
+Scripts (hors dépôt, dossier temporaire de la session) : `sensibilite/un_lecteur.py` (exports) et `sensibilite/analyse.py` (comparaisons), avec `sortie/centres.json` et `sortie/fragiles.json`.

@@ -799,7 +799,7 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
   <div class="cl-resume">
     <h3>Résumé</h3>
     <p><span data-cl="resume1">La constellation place les propositions des candidats à l’élection présidentielle de 2027 sur des axes politiques.</span> Chaque proposition est extraite avec une citation retrouvée mot pour mot dans son document, puis lue à l’aveugle par deux modèles qui répondent chacun à un questionnaire à choix ; quand leurs réponses décisives diffèrent, un troisième modèle tranche. Aucune note n’est demandée aux modèles : les positions sont calculées par des formules publiques, identiques pour tous.</p>
-    <p><span data-cl="resume2"></span> Les essais montrent des lectures stables et un classement des candidats proche de celui d’experts en science politique. Ils montrent aussi les limites : l’accord entre deux modèles ne prouve pas qu’ils ont raison, une erreur commune aux deux passe inaperçue, et la relecture humaine ne couvre qu’une petite partie du corpus.</p>
+    <p><span data-cl="resume2"></span> Les essais montrent des lectures stables, un classement des candidats proche de celui d’experts en science politique, et un gauche – droite qui change peu quand on ne garde qu’un des deux modèles (§ 5). Ils montrent aussi les limites : l’accord entre deux modèles ne prouve pas qu’ils ont raison, une erreur commune aux deux passe inaperçue, et la relecture humaine ne couvre qu’une petite partie du corpus.</p>
   </div>
 
   <h3>1. Ce que l’on cherche à mesurer</h3>
@@ -880,6 +880,27 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
   <h4>Le gauche – droite selon les poids</h4>
   <p>Les poids du gauche – droite sont une convention. Le tableau donne le rang de chaque candidat (1 : le plus à gauche) avec cinq lectures, que l’on retrouve dans « Plus de réglages » ; la fiche d’un candidat en donne l’étendue. Les autres axes (économie, société, Europe ou nation, écologie…) se lisent aussi seuls, en les choisissant pour le graphique.</p>
   <div id="clSensibilite" class="muted">Tableau calculé à l’ouverture de la page, à partir des données publiées.</div>
+  <h4>Les positions selon le lecteur</h4>
+  <p>Chaque proposition est lue par deux modèles (§ 3). Pour savoir ce que les positions doivent au modèle, on les a recalculées avec les seules réponses du premier lecteur, puis avec celles du second, sans rien relire. Le tableau compare les centres des candidats obtenus de ces deux façons. Il laisse de côté les positions déjà signalées comme incertaines.</p>
+  <div class="tablewrap"><table class="data"><thead><tr><th>Axe</th><th class="num">Candidats comparés</th><th class="num">Accord des classements</th><th class="num">Déplacement maximal</th><th class="num">Écart moyen</th></tr></thead><tbody>
+    <tr><td>Gauche – droite</td><td class="num">14</td><td class="num">0,97</td><td class="num">2 places</td><td class="num">3 points</td></tr>
+    <tr><td>Économie</td><td class="num">17</td><td class="num">0,99</td><td class="num">2 places</td><td class="num">3,5 points</td></tr>
+    <tr><td>Société</td><td class="num">14</td><td class="num">0,95</td><td class="num">3 places</td><td class="num">6,9 points</td></tr>
+    <tr><td><span class="cl-retrait">Libertés et ordre</span></td><td class="num">15</td><td class="num">0,88</td><td class="num">5 places</td><td class="num">8,9 points</td></tr>
+    <tr><td><span class="cl-retrait">Immigration</span></td><td class="num">13</td><td class="num">0,98</td><td class="num">2 places</td><td class="num">6,8 points</td></tr>
+    <tr><td>Europe ou nation</td><td class="num">14</td><td class="num">0,96</td><td class="num">3 places</td><td class="num">8,2 points</td></tr>
+    <tr><td>Environnement</td><td class="num">14</td><td class="num">0,83</td><td class="num">6 places</td><td class="num">5,8 points</td></tr>
+    <tr><td>Contre-pouvoirs</td><td class="num">14</td><td class="num">0,96</td><td class="num">3 places</td><td class="num">8,8 points</td></tr>
+    <tr><td>Alliances</td><td class="num">11</td><td class="num">0,85</td><td class="num">3 places</td><td class="num">11 points</td></tr>
+    <tr><td>Défense</td><td class="num">11</td><td class="num">0,80</td><td class="num">5 places</td><td class="num">12,1 points</td></tr>
+  </tbody></table></div>
+  <p class="muted">Calcul du 25 novembre 2026, sur les données publiées le 24 novembre. Accord des classements : corrélation de rang de Spearman, qui vaut 1 quand les deux lecteurs rangent les candidats dans le même ordre. Déplacement maximal : places gagnées ou perdues par un candidat. Écart moyen : distance moyenne entre les deux centres d’un candidat, sur une échelle de −100 à +100. Ce tableau n’est pas recalculé à l’ouverture de la page, car les réponses de chaque lecteur ne sont pas dans les données publiées. 2 % des propositions, dont les lectures n’ont pas été retrouvées, gardent leurs réponses publiées dans les deux calculs.</p>
+  <ul>
+    <li><b>Le gauche – droite et l’économie tiennent.</b> Changer de lecteur déplace un centre de 3 points en moyenne, de 9 au plus, et le fait gagner ou perdre deux places au plus.</li>
+    <li><b>Les autres axes dépendent davantage du modèle</b>, surtout « Libertés et ordre », l’environnement, les alliances et la défense. Sur « Libertés et ordre », un candidat noté sur 28 propositions est à +24 avec le premier lecteur et à +59 avec le second.</li>
+    <li><b>Les positions incertaines bougent beaucoup</b>, ce qui justifie l’avertissement. Sur l’environnement, une position fondée sur deux propositions est publiée à −46 ; elle serait à +24 avec le premier lecteur seul et à +34 avec le second.</li>
+    <li><b>L’arbitre pèse surtout sur les petits axes.</b> Sans lui, avec le premier lecteur seul, le gauche – droite ne bouge que de 1,6 point en moyenne ; mais deux fois plus de propositions seraient placées sur l’axe des alliances.</li>
+  </ul>
 
   <h3>6. Mise au point et vérifications</h3>
   <h4>6.1 Choix des lecteurs (novembre 2026)</h4>
