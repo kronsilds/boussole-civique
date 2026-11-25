@@ -194,7 +194,7 @@ def lire_direct(items: list[dict[str, Any]], modele: str, cle_api: str, journal:
     appel = appel or request_json
     m = methode or sys.modules[__name__]
     stats = {"mesures": 0, "appels": 0, "echecs": 0, "lues": 0}
-    prudent, suite = cout_estime or COUT_ESTIME, 0
+    prudent, suite = COUT_ESTIME if cout_estime is None else cout_estime, 0   # 0 : modele gratuit, pas inconnu
     entetes = {"Authorization": "Bearer " + cle_api, "Content-Type": "application/json", "Accept": "application/json",
                "User-Agent": "Boussole2027/decisions"}
     # Le journal peut deja porter la depense d'un autre lecteur du meme run (lecture_q2 : drex-max puis pplx) : elle

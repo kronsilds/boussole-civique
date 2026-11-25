@@ -286,3 +286,56 @@ Vérifié : page servie en local, aucune erreur console, 374 tests OK. Pas encor
 Reste à examiner : pourquoi les deux lecteurs divergent sur l'axe « Libertés et ordre » de Lisnard.
 
 Scripts (hors dépôt, dossier temporaire de la session) : `sensibilite/un_lecteur.py` (exports) et `sensibilite/analyse.py` (comparaisons), avec `sortie/centres.json` et `sortie/fragiles.json`.
+
+## 2026-11-25 : deux nouveaux modèles de décision, essai de format (0,014 $)
+
+L'utilisateur signale `perplexity/pplx-decider-v1.3:free` et `liquid/d1.2-ultra`. D'après l'API publique d'OpenRouter :
+- **pplx-decider v1.3** est sorti le 12 novembre et succède à la v1.2. Même API ; il ajoute `locate` (extraction avec position dans le texte). Seule la version gratuite est servie, avec un débit et un quota limités : elle sert à un essai, pas à relire le corpus (environ 39 000 appels). La v1.2 reste servie, et le code l'appelle par son nom exact.
+- **d1.2-ultra** est sorti le 16 novembre : modèle de décision « le plus capable » de Liquid AI, même API. Il coûte 0,042 $ par million de jetons d'entrée (pplx v1.2 : 0,02 ; drex-max : 0,06). Contexte de 65 536 jetons. Disponibilité de 71 % sur la journée du 25. Aucun résultat publié. Intérêt : une troisième famille de modèles, plus indépendante de nos deux lecteurs ; candidat possible comme second lecteur ou comme arbitre de décision.
+
+**Essai de format** (accord de l'utilisateur, plafond 0,05 $) : `essai_q2_2027.py --modeles perplexity/pplx-decider-v1.3:free:decisions liquid/d1.2-ultra:decisions --limite 3`, 27 mesures (3 par groupe), rapport `runs/essai_q2_format_nouveaux.{json,md}`.
+- Les deux modèles acceptent nos lots de 16 questions, sans aucun échec. Coût : d1.2-ultra 0,014 $ (0,0005 $ par mesure), v1.3 0 $.
+- Étalons : v1.3 conforme sur 11 réponses sur 11 ; d1.2-ultra sur 9 sur 11 (« Fin des aides à l'Ukraine » : condition alliances manquée, donc aucun axe). Échantillon trop petit pour juger.
+- Accord complet de sens entre eux : 8 sur 15 en mise au point, 4 sur 9 sur les neuves.
+- drex-max et pplx v1.2 n'ont aucune lecture en cache pour ces mesures avec la rédaction actuelle (v7) : la comparaison avec nos lecteurs demande aussi de les relire (estimation 0,06 $ pour 27 mesures).
+
+Corrigé en chemin :
+- le rapport de l'essai comparait les lectures aux notes q1 de la base, qui est en q2 depuis le 16 novembre (`KeyError` dans `couverture`) : il prend maintenant le questionnaire de l'annotation ;
+- `decisions_2027.lire_direct` comptait un modèle gratuit (coût estimé 0) à 0,003 $ par mesure dans le plafond ; 0 n'est plus pris pour « inconnu ». Coûts des deux modèles ajoutés à `COUT_PAR_MESURE`.
+- 374 tests OK.
+
+Suite possible : l'essai complet (étalons, échantillon neuf, `--repetitions 2`) avec drex-max, pplx v1.2, v1.3 et d1.2-ultra, plan gratuit d'abord ; le juge final sera la relecture des 120 propositions tirées au hasard.
+
+### Essai complet des deux nouveaux modèles (2026-11-25, 0,61 $)
+
+Accord de l'utilisateur, plafond 1 $. Échantillon de l'essai, rédaction actuelle (`essai-q2-v7`) : 287 mesures, dont 37 étalons et 80 neuves. Deux runs :
+- une lecture des quatre modèles (0,457 $ ; drex-max 0,249, pplx v1.2 0,072, v1.3 0, d1.2-ultra 0,136), rapport `runs/essai_q2_nouveaux.{json,md}` ;
+- une seconde lecture des deux nouveaux seulement (0,150 $, tout pour d1.2-ultra), rapport `runs/essai_q2_nouveaux_rep2.{json,md}`.
+
+Aucun échec. La version gratuite de v1.3 a rendu 6 refus de débit (429), repris par le code.
+
+| | drex-max | pplx v1.2 | pplx v1.3 (gratuit) | d1.2-ultra |
+|---|---|---|---|---|
+| Étalons conformes (sur 143 réponses) | 140 | 142 | 141 | 139 |
+| Seul contre les trois autres, mise au point (170 mesures) | 37 | 20 | **17** | 66 |
+| Seul contre les trois autres, neuves (80) | 20 | 8 | 13 | 21 |
+| Même sens à la relecture | 80/80 (essai v6) | 78/80 (essai v6) | 279/287 | 287/287 |
+| Coût par mesure | 0,00087 $ | 0,00025 $ | 0 (quota) | 0,00052 $ |
+
+Accord entre paires, sur 287 mesures :
+
+| Paire | Accord complet de sens | Conditions différentes | Écart moyen sur les axes | Axes à 25 points près | Signes opposés |
+|---|---|---|---|---|---|
+| drex-max / v1.2 (production) | 192 | 90 | 9,3 | 84 % | 2 |
+| drex-max / v1.3 | 187 | 86 | 9,2 | 86 % | 3 |
+| drex-max / d1.2-ultra | 165 | 115 | 11,2 | 80 % | 3 |
+| v1.2 / v1.3 | **200** | 66 | 7,0 | 88 % | 0 |
+| v1.2 / d1.2-ultra | 176 | 97 | 10,2 | 83 % | 1 |
+| v1.3 / d1.2-ultra | 193 | 87 | 8,8 | 84 % | 1 |
+
+Lecture :
+- **pplx v1.3** est très proche de la v1.2. C'est la paire la plus d'accord, sans aucun signe opposé. Il est un peu plus souvent du côté de la majorité (17 désaccords isolés contre 20). Face à drex-max, il donne presque le même accord que la v1.2 (187 contre 192 accords complets, 86 contre 90 conditions différentes) : la file de l'arbitre ne changerait guère. Étalons : un écart de plus que la v1.2, sur le référendum européen d'Attal (vu comme une mesure institutionnelle, ce que l'étalon refuse). Il ne justifie pas de relire le corpus : le gain est faible, et seule la version gratuite est servie (débit et quota limités, environ 39 000 appels). À reconsidérer si la v1.2 est retirée ou si une v1.3 payante sort.
+- **d1.2-ultra** est parfaitement stable, et il est le moins cher après la v1.2. Mais c'est le plus isolé : 66 désaccords seul contre trois en mise au point, et le plus faible accord avec drex-max. Il a aussi le plus d'écarts aux étalons : condition alliances manquée sur « Fin des aides à l'Ukraine », référendum d'Attal, juge d'application des peines. Comme troisième famille, son indépendance se paie en justesse. Il n'est retenu ni comme second lecteur ni comme arbitre.
+- L'écart commun à tous sur l'étalon « Supprimer le juge d'application des peines » (condition `a_soc` attendue, aucun modèle ne la donne) met en cause l'étalon ou la question plutôt que les lecteurs. À revoir avec la v8.
+
+Décision proposée : garder drex-max + pplx v1.2 + Terra. Rien n'est changé dans le code de production.

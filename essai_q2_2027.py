@@ -58,7 +58,9 @@ AXES_Q1 = ("eco", "soc", "sov", "ouverture", "ecolo")
 THEMES_NOUVEAUX = ("institutions", "international")
 MODELES = (("openai/gpt-6.1-terra", "low"), ("nace-ai/drex-max", DX.EFFORT), ("perplexity/pplx-decider-v1.2", DX.EFFORT))
 # Cout par mesure avant le premier appel (borne prudente) ; le cout reel du journal prime ensuite.
-COUT_PAR_MESURE = {"openai/gpt-6.1-terra": .006, "nace-ai/drex-max": .0015, "perplexity/pplx-decider-v1.2": .0006}
+COUT_PAR_MESURE = {"openai/gpt-6.1-terra": .006, "nace-ai/drex-max": .0015, "perplexity/pplx-decider-v1.2": .0006,
+                   "perplexity/pplx-decider-v1.3:free": 0.0,   # version gratuite (debit et quota limites par OpenRouter)
+                   "liquid/d1.2-ultra": .001}                  # 0,0005 $ par mesure a l'essai de format du 2026-11-25
 PAUSE = {"perplexity/pplx-decider-v1.2": 1.0}   # secondes entre deux appels : ce fournisseur limite le debit
 GROUPES_NEUFS = {"neuf_alliances": 15, "neuf_menages": 15, "neuf_representatif": 50}   # tires dans cet ordre
 MOTS_ALLIANCES = re.compile(r"\bOTAN\b|atlanti|non[- ]align|États-Unis|Ukrain|Russie|opérations? extérieure|"
@@ -451,7 +453,9 @@ def synthese(lignes: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def couverture(lectures: list[dict[str, Any] | None], mesures: list[dict[str, Any]]) -> dict[str, Any]:
-    """Ce que q2 note, et comment il se situe par rapport aux notes q1 de production (memes mesures)."""
+    """Ce que q2 note, et comment il se situe par rapport aux notes de production (memes mesures). Les cles « q1 » du
+    rapport datent de la production en q1 : la note de production est calculee avec le questionnaire de son annotation
+    (q2 depuis le 2026-11-16)."""
     lues = [(m, x) for m, x in zip(mesures, lectures) if x]
     par_axe: dict[str, Any] = {ax: {"notees": 0} for ax in Q2.AXES}
     indicateurs = dict.fromkeys(Q2.INDICATEURS, 0)
@@ -459,7 +463,9 @@ def couverture(lectures: list[dict[str, Any] | None], mesures: list[dict[str, An
     paires: dict[str, list[tuple[int, int]]] = {ax: [] for ax in AXES_Q1}
     seul = {ax: [0, 0] for ax in AXES_Q1}   # [q1 seul, q2 seul]
     for m, x in lues:
-        v2, v1 = Q2.calculer(reponses(x))[0], Q1.calculer(m["annotation"]["reponses"])[0]
+        prod = m.get("annotation") or {}
+        v2 = Q2.calculer(reponses(x))[0]
+        v1 = (Q2 if prod.get("version") == Q2.VERSION else Q1).calculer(prod.get("reponses") or {})[0]
         for ax in Q2.AXES:
             par_axe[ax]["notees"] += v2[ax] is not None
         for k in Q2.INDICATEURS:
