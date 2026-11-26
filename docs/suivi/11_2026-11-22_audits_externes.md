@@ -339,3 +339,28 @@ Lecture :
 - L'écart commun à tous sur l'étalon « Supprimer le juge d'application des peines » (condition `a_soc` attendue, aucun modèle ne la donne) met en cause l'étalon ou la question plutôt que les lecteurs. À revoir avec la v8.
 
 Décision proposée : garder drex-max + pplx v1.2 + Terra. Rien n'est changé dans le code de production.
+
+### Lecteurs de décision chez cheaperinference (2026-11-26, 0,43 $ sur un plafond de 0,50 $)
+
+But : savoir si la renotation complète de la v8 peut passer par cheaperinference (revendeur, prix sous le prix public) plutôt que par OpenRouter. Clé `CHEAPER_API_KEY` dans `.env` (ajoutée à la liste des variables admises et à `.env.example`).
+
+**Adaptateur** ([decisions_2027.py](../../decisions_2027.py), essai seulement, rien en production) : un modèle nommé `ci/<modele>` passe par `https://api.cheaperinference.com/v1/decisions`, au format « OpenAI Decisions » : `input` en texte (l'état y est mis en JSON), questions en liste nommée, `noul` → `predicate` (les définitions du oui et du non passent dans les instructions, faute de champ), `choice` → `choices` [{value, description}], `score` → `levels` [{label}] ; probabilités rendues en liste, ramenées au dictionnaire d'OpenRouter pour que les deux soient lus pareil ; coût réel lu dans `billing.billed_cost_usd`. Le nom `ci/...` entre dans la clé de cache. [essai_q2_2027.py](../../essai_q2_2027.py) : `modele:decisions-1` lit toutes les questions en un seul appel par mesure (clé distincte). Tests ajoutés (375 au total).
+
+**Mesures** (échantillon figé de l'essai q2 v7, 287 mesures, dont 37 étalons et 80 neuves) :
+
+| | coût par mesure | écart à OpenRouter | étalons (sur 145) |
+|---|---|---|---|
+| drex-max, OpenRouter (cache) | 0,00075 $ | | 142 |
+| `ci/drex-max-v1.1`, 3 appels | 0,00032 $ | −57 % | 142 |
+| `ci/drex-max-v1.1`, 1 appel | 0,00029 $ | −62 % | 144 |
+| pplx-decider v1.2, OpenRouter (cache) | 0,00021 $ | | 144 |
+| `ci/pplx-decider-v1.2`, 3 appels | 0,00018 $ | −14 % | 144 |
+| `ci/pplx-decider-v1.2`, 1 appel | 0,00019 $ | −10 % | 143 |
+
+- **Déterminisme** : relus une seconde fois (3 appels), les deux modèles cheaperinference rendent exactement les mêmes réponses sur les 287 mesures. Les écarts ci-dessous sont donc réels, pas du bruit.
+- **Même modèle ?** Accord complet de sens OpenRouter / cheaperinference : drex-max 158 sur 250 (95 conditions en désaccord), moins qu'entre drex-max et pplx-decider chez OpenRouter (167) ; pplx-decider 217 sur 250 (33 conditions). Le format diffère forcément (état en texte, définitions du oui et du non dans les instructions) et explique sans doute l'écart de pplx-decider ; pour drex-max, l'écart est trop grand pour le format seul : `drex-max-v1.1` ne lit pas comme le `drex-max-20261016` d'OpenRouter. Les étalons ne départagent pas (142 partout).
+- **Questions par appel** : pas de limite à 16 chez cheaperinference (38 et 76 questions acceptées, contre HTTP 422 au-delà de 16 chez OpenRouter). Un appel contre trois change les réponses : accord complet de sens 184 sur 250 (drex-max) et 179 sur 250 (pplx-decider), surtout le bloc économie (`a_eco` et les trois questions `eco_` sur environ 20 mesures chacune) : le modèle répond selon les autres questions de l'appel. Étalons à égalité. Coût : on paie surtout le texte des questions (l'état d'une mesure ≈ 300 jetons, les 38 questions ≈ 10 600), un appel ne fait économiser que quelques pour cent.
+- **Vitesse** : par appel, cheaperinference est un peu plus lent (drex-max 1,06 s contre 0,85 s ; pplx-decider 0,94 s contre 0,44 s), mais aucun HTTP 429 sur 4 021 appels (dont 2 009 pplx-decider ; seuls refus : les 3 HTTP 400 de la mise au point du format), contre 502 chez OpenRouter en essais et production q2. La pause d'une seconde imposée à pplx-decider n'a pas été retirée à l'essai.
+- **Projection, renotation complète (≈ 11 000 mesures, questionnaire v7)** : lecteurs chez OpenRouter ≈ 10,6 $ ; chez cheaperinference ≈ 5,5 $ ; l'arbitre Terra reste en batch chez OpenRouter (moins cher que leur meilleur prix en direct, et pas de batch pour gpt-6.1-terra chez eux).
+
+**À décider** : (1) passer les lecteurs chez cheaperinference pour la v8 : c'est changer de lecteur drex-max, pas seulement de fournisseur ; (2) un ou trois appels : un appel lève la limite de 16 questions (B1 pourrait revenir) mais ses lectures diffèrent de celles en trois appels, sans meilleure justesse démontrée ; départager sur des réponses humaines plus nombreuses que les 37 étalons (relecture des 120 fiches en cours, désaccords relus le 16 novembre). Rapports : `runs/essai_q2_cheaperinference.*`, `runs/essai_q2_ci_un_appel.*`, `runs/essai_q2_ci_bruit.*`.

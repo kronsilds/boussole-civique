@@ -16,9 +16,12 @@ lexique, a l'aveugle (contexte_2027.item) :
 Deux formats pour les memes textes :
 - modele de texte (`modele:effort`, par exemple openai/gpt-6.1-terra:low) : consigne, bareme JSON, lots de 10 mesures ;
   il repond d'abord aux conditions (true/false), puis aux questions (null si la condition est fausse) ;
-- modele de decision (`modele:decisions`, API /api/alpha/decisions) : une mesure a la fois, trois appels (16 questions
+- modele de decision (`modele:decisions`, API /api/alpha/decisions ; `ci/<modele>` : cheaperinference, voir
+  decisions_2027.PREFIXE_CI) : une mesure a la fois, trois appels (16 questions
   au plus par appel) ; condition = question oui/non (`noul`), echelle = `score`, choix = `choice` ; chaque question est
   complete en elle-meme, car le modele y repond sans voir les autres. Sous SEUIL, la condition est fausse.
+`modele:decisions-1` : meme lecture en un seul appel par mesure (cheaperinference accepte 76 questions par appel ; essai
+du 2026-11-26), cle de cache distincte.
 `--repetitions 2` relit les modeles de decision une seconde fois (base de bruit) ; un modele de texte n'est lu qu'une fois.
 Lectures : donnees/cache_essai_q2_2027.json. Rapport : runs/essai_q2_2027.{json,md}.
 """
@@ -60,8 +63,11 @@ MODELES = (("openai/gpt-6.1-terra", "low"), ("nace-ai/drex-max", DX.EFFORT), ("p
 # Cout par mesure avant le premier appel (borne prudente) ; le cout reel du journal prime ensuite.
 COUT_PAR_MESURE = {"openai/gpt-6.1-terra": .006, "nace-ai/drex-max": .0015, "perplexity/pplx-decider-v1.2": .0006,
                    "perplexity/pplx-decider-v1.3:free": 0.0,   # version gratuite (debit et quota limites par OpenRouter)
-                   "liquid/d1.2-ultra": .001}                  # 0,0005 $ par mesure a l'essai de format du 2026-11-25
-PAUSE = {"perplexity/pplx-decider-v1.2": 1.0}   # secondes entre deux appels : ce fournisseur limite le debit
+                   "liquid/d1.2-ultra": .001,                  # 0,0005 $ par mesure a l'essai de format du 2026-11-25
+                   # cheaperinference (decisions_2027.PREFIXE_CI), essai du 2026-11-26 : bornes reprises d'OpenRouter
+                   "ci/drex-max-v1.1": .0015, "ci/pplx-decider-v1.2": .0006}
+PAUSE = {"perplexity/pplx-decider-v1.2": 1.0,   # secondes entre deux appels : ce fournisseur limite le debit
+         "ci/pplx-decider-v1.2": 1.0}
 GROUPES_NEUFS = {"neuf_alliances": 15, "neuf_menages": 15, "neuf_representatif": 50}   # tires dans cet ordre
 MOTS_ALLIANCES = re.compile(r"\bOTAN\b|atlanti|non[- ]align|États-Unis|Ukrain|Russie|opérations? extérieure|"
                             r"défense européenne|armée européenne|Europe de la défense|autonomie stratégique|\balliés\b|"
@@ -291,12 +297,24 @@ def garder(brut: dict[str, Any]) -> dict[str, Any]:
     return {n: {a: b for a, b in x.items() if a in GARDE} for n, x in brut.items() if isinstance(x, dict)}
 
 
-def methode_decision(echelles: str = "score") -> types.SimpleNamespace:
+UN_APPEL = "decisions-1"   # modele:decisions-1 : toutes les questions en un appel par mesure
+
+
+def config(texte: str) -> tuple[str, str]:
+    modele, _, effort = texte.rpartition(":")
+    return (modele, UN_APPEL) if modele and effort == UN_APPEL else CM.config(texte)
+
+
+def methode_decision(echelles: str = "score", un_appel: bool = False) -> types.SimpleNamespace:
+    """`un_appel` : toutes les questions en un seul appel par mesure (cheaperinference n'a pas la limite de 16 questions
+    d'OpenRouter ; essai du 2026-11-26), dans l'ordre des lots ; cle de cache distincte de la lecture en trois appels."""
     qs = questions_decision(echelles)
+    lots = (tuple(k for lot in LOTS for k in lot),) if un_appel else LOTS
+    marque = {"lots": "un_appel"} if un_appel else {}   # cles des lectures en trois appels inchangees
     return types.SimpleNamespace(
-        requetes=lambda modele, it: [{"model": modele, "state": etat(it), "questions": {k: qs[k] for k in lot}} for lot in LOTS],
+        requetes=lambda modele, it: [{"model": modele, "state": etat(it), "questions": {k: qs[k] for k in lot}} for lot in lots],
         lire=lire_decision, ETAPE="essai_q2_decisions",
-        cle=lambda modele, it: digest({"methode": METHODE, "modele": modele, "item": it, "regles": REGLES, "questions": qs}))
+        cle=lambda modele, it: digest({"methode": METHODE, "modele": modele, "item": it, "regles": REGLES, "questions": qs, **marque}))
 
 
 # --- Echantillon, comparaison, rapport ---------------------------------------------------------------------------------
@@ -493,7 +511,8 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--racine", default=".")
     p.add_argument("--echantillon", default="runs/pilote_contexte_2027.json")
-    p.add_argument("--modeles", type=CM.config, nargs="+", default=list(MODELES), help="modele:effort ou modele:decisions ; le premier sert de reference")
+    p.add_argument("--modeles", type=config, nargs="+", default=list(MODELES),
+                   help="modele:effort, modele:decisions ou modele:decisions-1 (un seul appel par mesure) ; le premier sert de reference")
     p.add_argument("--repetitions", type=int, default=1, help="lectures par modele de decision (2 : base de bruit)")
     p.add_argument("--n-nouveaux", type=int, default=40, help="mesures sans axe en q1 (institutions, international)")
     p.add_argument("--limite", type=int, default=0, help="ne lire que les N premieres mesures de chaque groupe (essai de format)")
@@ -539,16 +558,16 @@ def main() -> int:
     items = [CX.item(m, noms, c["corpus"] / "texts", lexique, masque, A.reprises(m, decisions)) for m in mesures]
     cache_path = c["donnees"] / "cache_essai_q2_2027.json"
     cache = B.lire_json(cache_path, {})
-    decision = methode_decision(args.echelles)
+    methodes = {DX.EFFORT: methode_decision(args.echelles), UN_APPEL: methode_decision(args.echelles, un_appel=True)}
 
     def cle_lecture(conf, it, r=0):
-        k = decision.cle(conf[0], it) if conf[1] == DX.EFFORT else cle(conf[0], it, conf[1])
+        k = methodes[conf[1]].cle(conf[0], it) if conf[1] in methodes else cle(conf[0], it, conf[1])
         return k if r == 0 else digest({"cle": k, "repetition": r})
 
     confs = list(dict.fromkeys(args.modeles))
-    taches = [(conf, r) for conf in confs for r in range(args.repetitions if conf[1] == DX.EFFORT else 1)]
+    taches = [(conf, r) for conf in confs for r in range(args.repetitions if conf[1] in methodes else 1)]
     a_lire = {t: [it for it in items if cle_lecture(t[0], it, t[1]) not in cache] for t in taches}
-    estimation = sum(len(v) * COUT_PAR_MESURE.get(t[0][0], .006 if t[0][1] != DX.EFFORT else .003) for t, v in a_lire.items())
+    estimation = sum(len(v) * COUT_PAR_MESURE.get(t[0][0], .006 if t[0][1] not in methodes else .003) for t, v in a_lire.items())
     print(f"Echantillon : {len(items)} mesures ({dict(Counter(groupes[u] for u in uids))}).")
     for (conf, r), v in a_lire.items():
         print(f"  {CM.nom(conf)} lecture {r + 1} : {len(items) - len(v)} en cache, {len(v)} a lire.")
@@ -559,9 +578,10 @@ def main() -> int:
     elif any(a_lire.values()):
         from llm_logging_2027 import LLMJournal
         ps.load_env_file(Path(__file__).with_name(".env"))
-        cle_api = os.getenv("OPENROUTER_API_KEY", "").strip()
-        if not cle_api:
-            raise SystemExit("OPENROUTER_API_KEY manque ; aucun appel lance.")
+        variables = {DX.variable_cle(conf[0]) for (conf, _), v in a_lire.items() if v}
+        manque = sorted(x for x in variables if not os.getenv(x, "").strip())
+        if manque:
+            raise SystemExit(f"{', '.join(manque)} manque ; aucun appel lance.")
         reste = args.max_cost
         for (conf, r), v in a_lire.items():
             if not v or reste <= 0:
@@ -572,11 +592,12 @@ def main() -> int:
                 cache.update({par_cle[k]: x for k, x in tmp.items() if k in par_cle})
                 B.ecrire_json(cache_path, cache)
 
+            cle_api = os.getenv(DX.variable_cle(conf[0]), "").strip()
             journal = LLMJournal(secrets=(cle_api,))
             unitaire = COUT_PAR_MESURE.get(conf[0])
             try:
-                if conf[1] == DX.EFFORT:
-                    stats = DX.lire_direct(v, conf[0], cle_api, journal, reste, ecrire, cout_estime=unitaire, methode=decision,
+                if conf[1] in methodes:
+                    stats = DX.lire_direct(v, conf[0], cle_api, journal, reste, ecrire, cout_estime=unitaire, methode=methodes[conf[1]],
                                            appel=appel_patient(PAUSE.get(conf[0], 0.0)))
                     stats["relues"] = stats["lues"]
                 else:
@@ -609,7 +630,7 @@ def main() -> int:
 
     croise = {f"{CM.nom(a)} / {CM.nom(b)}": paires(lectures(a), lectures(b)) for i, a in enumerate(confs) for b in confs[i + 1:]}
     stabilite = {CM.nom(conf): par_phase(paires(lectures(conf), lectures(conf, 1)))
-                 for conf in confs if conf[1] == DX.EFFORT and args.repetitions >= 2}
+                 for conf in confs if conf[1] in methodes and args.repetitions >= 2}
     conformite = {}
     for conf in confs:
         lus = [(m, x) for m, x in zip(mesures, lectures(conf)) if x and m["uid"] in etalons]

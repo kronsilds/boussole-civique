@@ -28,6 +28,80 @@ from scoring_context_2027 import digest, number, request_json
 
 METHODE = "decisions-v1"
 URL = "https://openrouter.ai/api/alpha/decisions"
+# Second fournisseur, a l'essai (2026-11-26) : un modele nomme « ci/<modele> » (par exemple ci/drex-max-v1.1) passe par
+# cheaperinference (/v1/decisions, cle CHEAPER_API_KEY). Meme principe qu'OpenRouter, autre forme : `input` au lieu de
+# `state` (l'etat en texte JSON), questions en liste nommee. Le nom « ci/... » entre dans les cles de cache : ses lectures restent a part.
+PREFIXE_CI = "ci/"
+URL_CI = "https://api.cheaperinference.com/v1/decisions"
+# Prix public par million de jetons d'entree (la sortie n'est pas facturee), borne haute du cout quand la reponse ne
+# donne pas `usage.cost` ; leur prix reel est en dessous (remise variable).
+TARIFS_CI = {"drex-max-v1.1": .03, "drex-max-v1.2": .034, "pplx-decider-v1.2": .02, "pplx-decider-v1.3": .02}
+
+
+def chez_ci(modele: str) -> bool:
+    return modele.startswith(PREFIXE_CI)
+
+
+def variable_cle(modele: str) -> str:
+    """Variable de .env qui porte la cle du fournisseur de ce modele."""
+    return "CHEAPER_API_KEY" if chez_ci(modele) else "OPENROUTER_API_KEY"
+
+
+def corps_fournisseur(corps: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Requete au format OpenRouter -> (adresse, corps) du fournisseur du modele."""
+    modele = corps["model"]
+    if not chez_ci(modele):
+        return URL, corps
+    # `input` : texte seulement (HTTP 400 sinon) ; l'etat y est mis en JSON.
+    return URL_CI, {"model": modele[len(PREFIXE_CI):], "input": json.dumps(corps["state"], ensure_ascii=False),
+                    "questions": [question_ci(k, q) for k, q in corps["questions"].items()]}
+
+
+def question_ci(nom: str, q: dict[str, Any]) -> dict[str, Any]:
+    """Question OpenRouter -> forme « OpenAI Decisions » de cheaperinference : `noul` -> `predicate` (sans champ pour
+    les definitions du oui et du non : elles passent dans les instructions), `choice` -> `choices` [{value, description}],
+    `score` -> `levels` [{label}]."""
+    crit = q.get("criteria")
+    if q["type"] == "noul":
+        detail = f" (Oui : {crit['true']} Non : {crit['false']})" if isinstance(crit, dict) and crit.get("true") else ""
+        return {"type": "predicate", "name": nom, "instructions": q["instructions"] + detail}
+    if q["type"] == "choice":
+        return {"type": "choice", "name": nom, "instructions": q["instructions"],
+                "choices": [{"value": v, "description": d} for v, d in crit.items()]}
+    if q["type"] == "score":
+        return {"type": "score", "name": nom, "instructions": q["instructions"], "levels": [{"label": x} for x in crit]}
+    raise ValueError(f"Type de question inconnu : {q['type']!r}.")
+
+
+def reponse_ci(reponse: dict[str, Any]) -> dict[str, Any]:
+    """Reponse cheaperinference -> forme OpenRouter : `probabilities` en liste [{value, probability}] -> dictionnaire
+    {str(value): probabilite}. Sans cela, une echelle serait lue par l'arrondi de `score` (une moyenne) au lieu du
+    niveau le plus probable, et les deux fournisseurs ne seraient pas lus de la meme facon."""
+    def une(a: Any) -> Any:
+        if isinstance(a, dict) and isinstance(a.get("probabilities"), list):
+            return {**a, "probabilities": {str(x["value"]): x["probability"] for x in a["probabilities"]
+                                           if isinstance(x, dict) and "value" in x and number(x.get("probability"))}}
+        return a
+    brut = reponse.get("answers")
+    if isinstance(brut, dict):
+        return {**reponse, "answers": {k: une(a) for k, a in brut.items()}}
+    return {**reponse, "answers": [une(a) for a in brut or []]}
+
+
+def cout_ci(modele: str, reponse: dict[str, Any]) -> float | None:
+    """Cout d'une reponse cheaperinference : montant facture (`billing.billed_cost_usd`), a defaut jetons d'entree au
+    prix public (borne haute)."""
+    facture = (reponse.get("billing") or {}).get("billed_cost_usd") if isinstance(reponse, dict) else None
+    try:
+        return float(facture)
+    except (TypeError, ValueError):
+        pass
+    usage = reponse.get("usage") if isinstance(reponse, dict) else None
+    if not isinstance(usage, dict) or number(usage.get("cost")):
+        return None
+    jetons = next((usage[k] for k in ("prompt_tokens", "input_tokens", "total_tokens") if number(usage.get(k))), None)
+    tarif = TARIFS_CI.get(modele[len(PREFIXE_CI):])
+    return None if jetons is None or tarif is None else jetons * tarif / 1e6
 EFFORT = "decisions"     # tient lieu d'effort dans « modele:effort » (comparer_modeles_2027.py)
 SEUIL_AXE = .5           # probabilite minimale de la condition pour que l'axe s'applique
 COUT_ESTIME = .003       # par mesure, borne prudente tant que le journal ne donne pas de cout reel
@@ -212,10 +286,18 @@ def lire_direct(items: list[dict[str, Any]], modele: str, cle_api: str, journal:
         try:
             fusion: dict[str, Any] = {}
             for corps in m.requetes(modele, it):
-                req = urllib.request.Request(URL, data=json.dumps(corps, ensure_ascii=False).encode("utf-8"), headers=entetes)
+                url, envoi = corps_fournisseur(corps)
+                req = urllib.request.Request(url, data=json.dumps(envoi, ensure_ascii=False).encode("utf-8"), headers=entetes)
                 stats["appels"] += 1
-                fusion.update(_answers(appel(req, 120, journal=journal, stage=getattr(m, "ETAPE", "decisions_q1"),
-                                             proposal_ids=[it["id"]])))
+                etape = getattr(m, "ETAPE", "decisions_q1")
+                reponse = appel(req, 120, journal=journal, stage=etape, proposal_ids=[it["id"]])
+                cout = cout_ci(modele, reponse) if chez_ci(modele) else None
+                if cout is not None and journal is not None:   # compte dans le plafond (journal_cost lit usage.cost)
+                    source = "billing.billed_cost_usd" if (reponse.get("billing") or {}).get("billed_cost_usd") else "jetons x prix public"
+                    journal.write("cout_ci", stage=etape, proposal_ids=[it["id"]], response={"usage": {"cost": cout, "source": source}})
+                if chez_ci(modele):
+                    reponse = reponse_ci(reponse)
+                fusion.update(_answers(reponse))
             review = m.lire({"answers": fusion})
         except (OSError, ValueError, KeyError) as exc:
             stats["echecs"] += 1

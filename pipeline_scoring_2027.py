@@ -478,7 +478,8 @@ def load_env_file(path: Path) -> None:
         return
     allowed={'LLM_PROVIDER','LLM_API_BASE_URL','LLM_MODEL','TYPESAFE_API_KEY',
              'LLM_API_KEY','OPENROUTER_API_KEY','OPENROUTER_MODEL',
-             'OPENROUTER_SCORING_MODEL','OPENROUTER_WEB_MODEL'}
+             'OPENROUTER_SCORING_MODEL','OPENROUTER_WEB_MODEL',
+             'CHEAPER_API_KEY'}  # cheaperinference, essai du 2026-11-26 (decisions_2027.PREFIXE_CI)
     values: dict[str,str]={}
     for line_number,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
         line=line.strip()

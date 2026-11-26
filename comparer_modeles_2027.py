@@ -60,7 +60,9 @@ def config(texte: str) -> tuple[str, str]:
 
 
 def nom(conf: tuple[str, str]) -> str:
-    return f"{conf[0].split('/')[-1]}:{conf[1]}"
+    """Nom court ; un modele lu chez cheaperinference garde son prefixe (ci/), pour ne pas se confondre avec OpenRouter."""
+    ci = DX.PREFIXE_CI if DX.chez_ci(conf[0]) else ""
+    return f"{ci}{conf[0].split('/')[-1]}:{conf[1]}"
 
 
 def cle_lecture(conf: tuple[str, str], it: dict[str, Any], repetition: int) -> str:

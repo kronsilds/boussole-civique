@@ -125,6 +125,44 @@ class AppelsTests(unittest.TestCase):
         stats, cache = self.lancer([{**ITEM, "id": f"id{i}"} for i in range(6)], 1.0, lambda *a, **k: {"answers": {}})
         self.assertEqual((stats["mesures"], stats["echecs"], cache), (DX.ECHECS_MAX, DX.ECHECS_MAX, {}))
 
+    def test_cheaperinference_model_gets_its_url_shape_and_estimated_cost(self):
+        corps, lignes = [], []
+
+        def appel(req, *a, **k):
+            corps.append((req.full_url, json.loads(req.data)))
+            return {**reponse(), "usage": {"input_tokens": 1000}}
+
+        journal = mock.Mock(path=Path("inexistant.jsonl"))
+        journal.write.side_effect = lambda ev, **f: lignes.append(f)
+        cache = {}
+        with mock.patch("update_corpus_2027.journal_cost", return_value=0.0), mock.patch("builtins.print"):
+            stats = DX.lire_direct([ITEM], "ci/drex-max-v1.1", "cle", journal, 1.0, cache.update, appel=appel)
+        self.assertEqual(stats["lues"], 1)
+        url, envoi = corps[0]
+        self.assertEqual((url, envoi["model"]), (DX.URL_CI, "drex-max-v1.1"))
+        self.assertNotIn("state", envoi)
+        self.assertEqual(json.loads(envoi["input"]), DX.etat(ITEM))
+        self.assertEqual([q["name"] for q in envoi["questions"]], list(DX.lots_questions()[0]))
+        types = {q["type"] for q in envoi["questions"]}
+        self.assertLessEqual(types, {"predicate", "choice", "score"})
+        self.assertTrue(all("criteria" not in q for q in envoi["questions"]))
+        choix = next(q for q in envoi["questions"] if q["type"] == "choice")
+        self.assertTrue(all(set(c) == {"value", "description"} for c in choix["choices"]))
+        self.assertEqual(DX.question_ci("x", {"type": "score", "instructions": "i", "criteria": ["a", "b"]})["levels"],
+                         [{"label": "a"}, {"label": "b"}])
+        self.assertIn("Oui : o", DX.question_ci("x", {"type": "noul", "instructions": "i", "criteria": {"true": "o", "false": "n"}})["instructions"])
+        self.assertEqual(set(cache), {DX.cle("ci/drex-max-v1.1", ITEM)})   # cle distincte de celle d'OpenRouter
+        self.assertNotEqual(DX.cle("ci/drex-max-v1.1", ITEM), DX.cle("nace-ai/drex-max", ITEM))
+        self.assertAlmostEqual(lignes[0]["response"]["usage"]["cost"], 1000 * .03 / 1e6)   # prix public, borne haute
+        self.assertEqual(len(lignes), len(corps))
+        self.assertEqual(DX.cout_ci("ci/drex-max-v1.1", {"billing": {"billed_cost_usd": "0.000144"}, "usage": {"input_tokens": 9}}), .000144)
+        lu = DX.reponse_ci({"answers": [{"name": "e", "score": 1.4, "probabilities": [{"value": 0, "probability": .6}, {"value": 2, "probability": .4}]}]})
+        self.assertEqual(lu["answers"][0]["probabilities"], {"0": .6, "2": .4})
+        # Cout donne par le fournisseur : pas d'estimation ; OpenRouter : inchange
+        self.assertIsNone(DX.cout_ci("ci/drex-max-v1.1", {"usage": {"cost": .1, "input_tokens": 5}}))
+        self.assertEqual(DX.corps_fournisseur({"model": "nace-ai/drex-max", "state": {}, "questions": {}})[0], DX.URL)
+        self.assertEqual((DX.variable_cle("ci/x"), DX.variable_cle("nace-ai/drex-max")), ("CHEAPER_API_KEY", "OPENROUTER_API_KEY"))
+
 
 class ComparaisonTests(unittest.TestCase):
     def test_decision_model_is_a_candidate_with_its_own_cache_key(self):

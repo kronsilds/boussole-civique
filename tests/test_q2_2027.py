@@ -201,6 +201,11 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual([list(c["questions"]) for c in corps], [list(lot) for lot in E.LOTS])
         self.assertNotIn(ITEM["id"], json.dumps(corps[0]["state"]))   # aveugle : pas d'identifiant
         self.assertNotEqual(m.cle("m", ITEM), E.methode_decision("choice").cle("m", ITEM))
+        un = E.methode_decision(un_appel=True)   # un seul appel, toutes les questions dans l'ordre des lots, cle distincte
+        self.assertEqual([list(c["questions"]) for c in un.requetes("m", ITEM)], [[k for lot in E.LOTS for k in lot]])
+        self.assertNotEqual(un.cle("m", ITEM), m.cle("m", ITEM))
+        self.assertEqual(E.config("ci/drex-max-v1.1:decisions-1"), ("ci/drex-max-v1.1", E.UN_APPEL))
+        self.assertEqual(E.config("nace-ai/drex-max:decisions"), ("nace-ai/drex-max", DX.EFFORT))
 
     def test_reading_applies_threshold_scale_levels_and_refusals(self):
         r = E.lire_decision(api(valeurs={"sov_niveau": "vers_national", "soc_egalite": Q2.OUI}, proba=.6))
