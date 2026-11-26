@@ -65,7 +65,8 @@ COUT_PAR_MESURE = {"openai/gpt-6.1-terra": .006, "nace-ai/drex-max": .0015, "per
                    "perplexity/pplx-decider-v1.3:free": 0.0,   # version gratuite (debit et quota limites par OpenRouter)
                    "liquid/d1.2-ultra": .001,                  # 0,0005 $ par mesure a l'essai de format du 2026-11-25
                    # cheaperinference (decisions_2027.PREFIXE_CI), essai du 2026-11-26 : bornes reprises d'OpenRouter
-                   "ci/drex-max-v1.1": .0015, "ci/pplx-decider-v1.2": .0006}
+                   "ci/drex-max-v1.1": .0015, "ci/pplx-decider-v1.2": .0006,
+                   "ci/drex-max-v1.2": .0015, "ci/pplx-decider-v1.3": .0006}
 PAUSE = {"perplexity/pplx-decider-v1.2": 1.0,   # secondes entre deux appels : ce fournisseur limite le debit
          "ci/pplx-decider-v1.2": 1.0}
 GROUPES_NEUFS = {"neuf_alliances": 15, "neuf_menages": 15, "neuf_representatif": 50}   # tires dans cet ordre
@@ -518,6 +519,7 @@ def main() -> int:
     p.add_argument("--limite", type=int, default=0, help="ne lire que les N premieres mesures de chaque groupe (essai de format)")
     p.add_argument("--groupes", nargs="*", default=[], help="ne lire que ces groupes (etalon, neuf_representatif, representatif...)")
     p.add_argument("--echelles", choices=("score", "choice"), default="score", help="type des echelles pour les modeles de decision")
+    p.add_argument("--sans-pause", action="store_true", help="aucune pause entre deux appels (les HTTP 429 restent reessayes)")
     p.add_argument("--graine", type=int, default=2027)
     p.add_argument("--max-cost", type=float, default=0.0, help="plafond total de ce run ; 0 = plan, aucun appel")
     p.add_argument("--rapport", default="essai_q2_2027")
@@ -598,7 +600,7 @@ def main() -> int:
             try:
                 if conf[1] in methodes:
                     stats = DX.lire_direct(v, conf[0], cle_api, journal, reste, ecrire, cout_estime=unitaire, methode=methodes[conf[1]],
-                                           appel=appel_patient(PAUSE.get(conf[0], 0.0)))
+                                           appel=appel_patient(0.0 if args.sans_pause else PAUSE.get(conf[0], 0.0)))
                     stats["relues"] = stats["lues"]
                 else:
                     lots = [v[i:i + A.TAILLE_LOT] for i in range(0, len(v), A.TAILLE_LOT)]

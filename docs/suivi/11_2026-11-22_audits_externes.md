@@ -364,3 +364,21 @@ But : savoir si la renotation complète de la v8 peut passer par cheaperinferenc
 - **Projection, renotation complète (≈ 11 000 mesures, questionnaire v7)** : lecteurs chez OpenRouter ≈ 10,6 $ ; chez cheaperinference ≈ 5,5 $ ; l'arbitre Terra reste en batch chez OpenRouter (moins cher que leur meilleur prix en direct, et pas de batch pour gpt-6.1-terra chez eux).
 
 **À décider** : (1) passer les lecteurs chez cheaperinference pour la v8 : c'est changer de lecteur drex-max, pas seulement de fournisseur ; (2) un ou trois appels : un appel lève la limite de 16 questions (B1 pourrait revenir) mais ses lectures diffèrent de celles en trois appels, sans meilleure justesse démontrée ; départager sur des réponses humaines plus nombreuses que les 37 étalons (relecture des 120 fiches en cours, désaccords relus le 16 novembre). Rapports : `runs/essai_q2_cheaperinference.*`, `runs/essai_q2_ci_un_appel.*`, `runs/essai_q2_ci_bruit.*`.
+
+### Versions récentes chez cheaperinference et pplx-decider sans pause (2026-11-26, 0,235 $ sur un plafond de 0,30 $)
+
+Mêmes 287 mesures, 3 appels par mesure. `essai_q2_2027.py --sans-pause` retire la pause entre deux appels (les HTTP 429 restent réessayés).
+
+| | coût par mesure | étalons (sur 145) | durée des 861 appels |
+|---|---|---|---|
+| `ci/drex-max-v1.1` (rappel) | 0,00032 $ | 142 | 27 min (1,06 s par appel) |
+| `ci/drex-max-v1.2`, sans pause | 0,00043 $ | 142 | 42 min (1,48 s par appel) |
+| `ci/pplx-decider-v1.2`, pause d'1 s (rappel) | 0,00018 $ | 144 | 39 à 41 min |
+| `ci/pplx-decider-v1.2`, sans pause | 0,00018 $ | 144 | 27 min (0,98 s par appel) |
+| `ci/pplx-decider-v1.3`, sans pause | 0,00021 $ | 143 | 28 min (0,98 s par appel) |
+
+- **drex-max v1.2 = v1.1** : les probabilités rendues sont identiques jusqu'à la quinzième décimale (860 réponses sur 861 ; accord complet de sens 250 sur 250). Même modèle sous un autre nom, ou nouvelle version qui ne change rien à nos questions ; seule différence, le prix : la v1.1 a bénéficié d'une remise d'environ 15 % (`effective_discount_percent`) et la v1.2 non, au tarif public plus haut (0,034 $ contre 0,03 $). Elle est aussi plus lente ce soir-là. Rien à gagner à la v1.2.
+- **pplx-decider v1.3** : accord complet de sens avec la v1.2 de cheaperinference 182 sur 250 ; avec la v1.3 gratuite d'OpenRouter (essai du 25) 220 sur 250 (même écart de format que pour la v1.2). Un étalon de moins que la v1.2, 17 % plus chère par mesure. Comme chez OpenRouter, rien ne la fait préférer à la v1.2.
+- **Sans pause** : aucune erreur ni HTTP 429 sur les 2 583 appels de ces trois lectures ; pplx-decider passe de 39 à 41 min à 27 min pour 861 appels (environ −30 % de durée, le reste du temps est pris hors de l'appel). La troisième lecture sans pause est identique aux deux premières (287 sur 287) : la pause ne sert à rien chez cheaperinference. Pour une renotation complète (≈ 33 000 appels par lecteur), l'écart est de l'ordre de 8 heures par lecteur.
+
+**Conséquence pour les choix ouverts** : chez cheaperinference, garder `drex-max-v1.1` et `pplx-decider-v1.2`, sans pause pour pplx-decider. Rapports : `runs/essai_q2_ci_versions.*`, `runs/essai_q2_ci_sans_pause.*`, comparaison gratuite des six lectures `runs/essai_q2_ci_versions_comparaison.*`.
