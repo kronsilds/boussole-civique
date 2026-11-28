@@ -85,8 +85,10 @@ def nom(modele: str) -> str:
 def choisir(donnees: dict[str, Any], humaines: dict[str, Any], n: int) -> list[dict[str, Any]]:
     """Fiches relues par un humain d'abord (ordre du tirage), puis tirage systematique dans le reste jusqu'a n."""
     relues = [f for f in donnees["fiches"] if (humaines.get(f["id"]) or {}).get("reponses")]
+    if n <= len(relues):
+        return relues[:n]
     reste = [f for f in donnees["fiches"] if f not in relues]
-    k = max(0, n - len(relues))
+    k = n - len(relues)
     if k >= len(reste):
         return relues + reste
     pas = len(reste) / k if k else 0
