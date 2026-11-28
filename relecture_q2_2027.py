@@ -12,6 +12,9 @@
                                                # fiches et page de saisie dans runs/relecture_q2_2027/aleatoire/
   python .\\relecture_q2_2027.py bilan-aleatoire   # taux de justesse de l'echantillon (docs/relecture_aleatoire_q2_2027.md)
                                                # ces deux commandes : relecture_aleatoire_q2_2027.py
+  python .\\relecture_q2_2027.py relecture-llm [--fiches 20] [--modeles M:EFFORT ...] [--max-cost X]
+                                               # essai : memes fiches relues par des modeles forts (plan sans
+                                               # --max-cost) ; relecture_llm_q2_2027.py
 
 Page publiee : https://claude.ai/artifact/Kf3FY7AcG9ptdSwRJDYn16 (prive ; base de l'artifact, collection `reponses`).
 
@@ -44,6 +47,7 @@ import contexte_2027 as CX
 import questionnaire_2027 as Q1
 import questionnaire_q2_2027 as Q2
 import relecture_aleatoire_q2_2027 as RA
+import relecture_llm_q2_2027 as RL
 from commun_2027 import blind_names
 
 DOSSIER = Path("runs") / "relecture_q2_2027"
@@ -324,12 +328,15 @@ def lire_reponses(dossier: Path) -> dict[str, dict[str, Any]]:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("commande", choices=("preparer", "completer", "bilan", "evaluer", "aleatoire", "bilan-aleatoire"))
+    p.add_argument("commande", choices=("preparer", "completer", "bilan", "evaluer", "aleatoire", "bilan-aleatoire", "relecture-llm"))
     p.add_argument("--racine", default=".")
     p.add_argument("--taille", type=int, default=RA.TAILLE, help="aleatoire : nombre de fiches tirees")
     p.add_argument("--graine", type=int, default=RA.GRAINE, help="aleatoire : graine du tirage (journalisee)")
     p.add_argument("--forcer", action="store_true", help="aleatoire : refaire le tirage meme si des fiches existent")
     p.add_argument("--page", action="store_true", help="aleatoire : refaire seulement la page de saisie (memes fiches)")
+    p.add_argument("--fiches", type=int, default=RL.FICHES, help="relecture-llm : nombre de fiches lues")
+    p.add_argument("--modeles", nargs="+", help="relecture-llm : modele:effort (defaut : Opus 5.5, GPT-6.2 Sol, Gemini 4 Argon)")
+    p.add_argument("--max-cost", type=float, default=0.0, help="relecture-llm : plafond en dollars (0 : plan, aucun appel)")
     args = p.parse_args()
     racine = Path(args.racine)
     if args.commande == "aleatoire" and args.page:
@@ -345,6 +352,9 @@ def main() -> int:
                                                    "themes_population", "themes_echantillon", "par_candidat",
                                                    "controle_lecteur1", "lectures_manquantes")}, ensure_ascii=False, indent=1))
         print(f"Page de saisie : {racine / RA.DOSSIER / 'relecture.html'}")
+        return 0
+    if args.commande == "relecture-llm":
+        RL.executer(racine, args.fiches, RL.modeles(args.modeles), args.max_cost)
         return 0
     if args.commande == "bilan-aleatoire":
         _, md = RA.evaluer(racine)
