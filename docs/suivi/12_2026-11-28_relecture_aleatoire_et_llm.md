@@ -1,0 +1,94 @@
+# Suivi : relecture au hasard des réponses q2, par des humains et par des modèles forts (à partir du 2026-11-27)
+
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [11](11_2026-11-22_audits_externes.md) (branche `pipeline-unifie`)
+
+## 2026-11-27 : relecture humaine d'un échantillon tiré au hasard
+
+- But : mesurer la justesse d'ensemble des réponses q2 publiées, et pas seulement celle des litiges.
+- Commandes : `relecture_q2_2027.py aleatoire` (tirage) et `bilan-aleatoire` (bilan), dans [relecture_aleatoire_q2_2027.py](../../relecture_aleatoire_q2_2027.py).
+- Tirage : 120 propositions de l'export, avec une graine journalisée.
+  - Strates : candidat × arbitrage. Les fiches arbitrées sont surreprésentées et repondérées au bilan.
+  - Tirage systématique par thème.
+- Saisie à l'aveugle : les réponses des modèles ne sont jamais montrées. La page est publiée en artifact privé sur claude.ai (`web/relecture_aleatoire_q2_2027.html`).
+- La relecture est partagée entre plusieurs relecteurs :
+  - chaque réponse porte l'identifiant opaque du relecteur ;
+  - le sens de parcours se règle (depuis le début ou depuis la fin) ;
+  - une seconde lecture de la même fiche est rangée dans la collection `doublons` ;
+  - le bilan compte les fiches par relecteur.
+- Le résumé `donnees/relecture_aleatoire_q2_2027.json` passe dans `meta.relecture_aleatoire` de l'export (page Coulisses). Il n'est affiché que quand la relecture est complète.
+- État au 2026-11-28 : 5 fiches relues sur 120.
+
+## 2026-11-28 : relecture d'essai par trois modèles forts
+
+### Méthode
+
+- Commande : `relecture_q2_2027.py relecture-llm`, dans [relecture_llm_q2_2027.py](../../relecture_llm_q2_2027.py).
+  - Sans `--max-cost`, la commande reste en plan.
+  - Cache : `runs/relecture_q2_2027/aleatoire/llm/cache.json`.
+  - Analyse : `llm/analyse.md` et `llm/analyse.json`, dans le même dossier `runs/relecture_q2_2027/aleatoire/`.
+- Modèles, tous avec un effort moyen et un appel par fiche :
+  - `anthropic/claude-opus-5.5` ;
+  - `openai/gpt-6.2-sol` ;
+  - `google/gemini-4-argon`.
+- Chaque modèle reçoit la fiche masquée (titre, résumé, citation, passage, lexique) et les questions de la page humaine, avec « ne sait pas » et « ne s'applique pas ». Il ne voit ni les réponses de production ni l'identifiant de la fiche. Il ajoute un commentaire.
+- Rien n'est appliqué à la base ni publié.
+- Sur les 120 fiches du tirage, toutes ont été lues par les trois modèles : 360 lectures, aucun échec.
+- Coût réel :
+
+  | Modèle | Coût |
+  |---|---|
+  | Opus | 8,77 $ |
+  | Sol | 2,78 $ |
+  | Argon | 2,74 $ |
+  | **Total** | **14,28 $** |
+
+  Plafonds approuvés : 6 $ pour les 20 premières fiches, puis 14 $ pour l'extension.
+- Le plafond se contrôle sur l'estimation prudente par fiche (0,14 $ Opus, 0,07 $ Sol et Argon). Le coût réel est environ deux fois plus bas (0,073 $, 0,023 $ et 0,023 $ par fiche). Le premier passage s'est donc arrêté avant la fin et un second passage a repris depuis le cache.
+
+### Résultats
+
+- **Accord entre modèles** : 95 à 96 % des questions jugées par deux modèles.
+- **Justesse de la réponse publiée** :
+
+  | Référence | Justesse |
+  |---|---|
+  | Consensus des trois modèles | 96 % (1 516 / 1 577) |
+  | Claude Opus 5.5 seul | 90 % |
+  | GPT-6.2 Sol seul | 92 % |
+  | Gemini 4 Argon seul | 91 % |
+
+  « Consensus » : les questions où les trois modèles répondent la même chose.
+- **Lecteurs de production** : les modèles ne les départagent pas (lecteur 1 : 89-90 %, lecteur 2 : 90-92 %).
+- **Par famille, avec le consensus pour référence** :
+
+  | Famille | Justesse | Accord entre modèles |
+  |---|---|---|
+  | Blocs touchés | 98 % | |
+  | Dispositif | 97 % | |
+  | Sens | 89 % | |
+  | Degré | 88 % | |
+  | Revenus | 87 % (23 cas seulement) | 70-80 % |
+  | Portée | 81 % | 75-83 % |
+
+  La portée et les revenus divisent aussi les modèles entre eux : ce sont les questions les moins bien définies.
+- **40 fiches où les trois modèles contredisent ensemble la réponse publiée**, dont 26 arbitrées : l'arbitrage ne corrige pas ces cas. Numéros dans la page de relecture : 2, 6, 7, 9, 10, 20, 22, 23, 27, 38, 39, 41, 48, 49, 50, 55, 56, 59, 60, 69, 73, 74, 75, 82, 83, 85, 88, 95 à 102, 106, 110, 112, 115, 116. Les écarts se regroupent ainsi :
+  1. **Blocs cochés à tort : 15 cas.** Par exemple l'économie pour une campagne d'information sur la contraception, la société pour « Transformation révolutionnaire de la société ».
+  2. **Degré surévalué : 8 des 12 écarts de degré.** Ce sont des annonces sans contenu : loi de programmation climatique, loi d'orientation sanitaire, veille contre la désinformation, « stratégie nationale », « plan spécifique ». La production y voit parfois aussi un dispositif. Dans l'autre sens, la pension minimum au niveau du SMIC est jugée *notable* par les modèles et publiée *ajustement*.
+  3. **Bloc oublié pour une mesure de régulation : 4 cas.** Interdiction de la sous-traitance aux cabinets de conseil, visibilité de la création nationale, label prairies durables ; pour le critère de localisation des commandes publiques, c'est le bloc souveraineté qui manque.
+  4. **Sens économique trop marqué sur des mesures neutres** : *libéralise* pour la suppression des subventions à la presse et la plus-value, *augmente* pour « ne pas couper dans la solidarité ».
+- **Résumés probablement fautifs** (erreurs d'extraction) :
+  - Signalés par les trois modèles :
+    - « Rénovation énergétique des bâtiments de l'État » (m-ruffin-0709) : 3 Md€ attribués aux seuls bâtiments de l'État, quand le passage en donne environ 1. Le relecteur humain avait noté la fiche « fidèle ».
+    - « Ne pas couper dans la solidarité nationale » (m-tondelier-0885) : le résumé ajoute un engagement absent de la citation.
+  - Signalés par deux modèles : musées (gratuité du dimanche omise), éco-score et contrôle de l'ESS (une piste présentée comme une décision), visibilité de la création (cadre européen omis).
+- **Sur les 5 fiches relues par un humain** : les modèles s'accordent avec le relecteur à 93-96 %, contre 79 % entre le relecteur et la réponse publiée. C'est trop peu de fiches pour conclure.
+
+### Ce que l'essai permet de conclure, et ce qu'il ne permet pas
+
+- Les modèles ne remplacent pas la relecture humaine : ils lisent le même texte avec les mêmes questions que les lecteurs de production, donc leurs erreurs peuvent aller dans le même sens. Leur consensus est une borne haute de la justesse, pas une mesure.
+- Deux relectures humaines sont nécessaires pour conclure :
+  1. **Les 40 fiches contestées, à l'aveugle.** Elles disent si le consensus des modèles a raison quand il contredit la production. S'il a raison le plus souvent, une relecture par modèles forts peut servir à repérer les erreurs à corriger.
+  2. **Les 120 fiches du tirage.** Elles donnent la justesse publiée avec un intervalle de ±6 à 7 points par famille.
+
+  Les 40 fiches font partie des 120. Si la relecture s'arrête en cours, le sous-ensemble relu n'est plus un échantillon au hasard ; il ne l'est qu'une fois les 120 relues.
+- Rien n'est corrigé dans la base : les corrections attendent la relecture humaine.
