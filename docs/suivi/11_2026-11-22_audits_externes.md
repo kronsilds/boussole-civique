@@ -1,6 +1,6 @@
 # Suivi : audits externes du site et vérifications du questionnaire q2 (à partir du 2026-11-22)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [10](10_2026-11-20_veille_independante.md)
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [10](10_2026-11-20_veille_independante.md) · Suivant : [12](12_2026-11-29_accueil_relooking.md)
 
 ## 2026-11-22 : audits du site par des modèles d'IA
 

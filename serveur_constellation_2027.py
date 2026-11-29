@@ -48,7 +48,7 @@ DEBIT = {"source": ((600, 5), (86400, 20)),          # (fenetre en secondes, dep
          "signalement": ((600, 10), (86400, 40))}
 DELAI = 30           # secondes sans activite avant de couper une connexion
 BLOC = 64 * 1024     # envoi par blocs : le delai s'applique a chaque bloc, un visiteur lent n'est pas coupe
-CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; "
+CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 
 
