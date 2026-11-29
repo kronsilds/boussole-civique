@@ -29,4 +29,17 @@ Constat de départ, pistes et détail des réglages : [docs/notes/accueil_et_des
 - Noms des candidats dans une pastille cerclée de leur couleur. 20 pictos de thèmes dessinés au trait (symboles `#pi-<thème>`) à la place des émojis, dans le graphique, la légende et le guide.
 - L'effet lumineux essayé autour des étoiles des candidats a été retiré : le halo a un sens (importance du thème).
 
-Rien n'est commité à la date de ce journal.
+Commité le 2026-11-29 sur la branche `constellation-accueil-relooking` (162fed8), avec ces ajustements faits avant :
+
+- tiroir : étoile et liseré de la couleur du candidat, pictos des thèmes devant leurs noms (fiches, fil du graphique, « Non placé », accueil) ;
+- un thème ouvert tout entier dans une marge ouvre cette marge, qui reste ouverte tant qu'il l'est ; survoler dans la fiche un thème ou une proposition rangés dans une marge l'ouvre le temps du survol (sans infobulle) ;
+- défilement : la page est juste assez longue pour coller la carte sous la barre d'un seul geste, tiroir ouvert ou fermé (avant, chaque cran ne faisait gagner que quelques pixels).
+
+## 2026-11-29 et 30 : visite guidée (commitée sur la même branche)
+
+- Cinquième porte de l'accueil, « Découvrir en une minute ». Bandeau à la place du fil du graphique : étape, titre, texte, Précédent / Suivant, « Quitter la visite » (Échap).
+- Étape 0 : constellation vide, le visiteur choisit le candidat (ou « Au hasard », « Noms masqués »). 1 : une proposition seule, entourée, vue recentrée sur elle, sa citation et sa source dans le tiroir. 2 : tout le thème et son étoile ronde. 3 : tous ses thèmes reliés à l'étoile à branches, sa fiche. 4 : les autres candidats. 5 : l'axe vertical passe à l'environnement (à l'Europe s'il l'était déjà) et les étoiles glissent. 6 : « À vous » (garder la vue ou revenir à celle de départ).
+- Exemple par une règle fixe : parmi les propositions placées sur les deux axes, la plus importante (relue d'abord) du thème où le candidat en a le plus. Arthaud, Egger et Kazib n'en ont aucune sur les axes de départ : repli sur une proposition rangée dans une marge, texte adapté.
+- Changement d'axe animé partout : chaque étoile glisse de son ancienne place à la nouvelle.
+- Passages animés (2026-11-30) : la caméra va d'une étape à l'autre (1,1 s), serrée sur la proposition, puis centrée sur l'étoile du thème, puis sur le centre du candidat, puis l'ensemble ; en avançant, la vue recule toujours (au moins 1,25 fois plus large qu'à l'étape d'avant). Apparitions en fondu, des plus proches aux plus lointaines : les autres propositions du thème autour de celle de l'étape 1, les étoiles des thèmes qui sortent de l'étoile du candidat, puis les autres candidats. Du thème aux thèmes du candidat, les propositions rentrent d'abord dans leur étoile. Le tiroir reste ouvert pendant la visite (guide quand rien n'est ouvert) : la largeur du graphique ne change pas en route.
+- « Découvrir en une minute » est la première porte de l'accueil.

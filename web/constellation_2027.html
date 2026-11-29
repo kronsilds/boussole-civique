@@ -474,6 +474,32 @@ main.tiroir-ferme .side { display: none; }
 .cand-top-item:hover, .cand-top-item:focus-visible { border-color: var(--text-muted); }
 .ct-titre { font-size: 13px; color: var(--text-primary); line-height: 1.35; }
 .cand-chiffres { margin: 10px 0 8px; border-top: 1px solid var(--grid); padding-top: 6px; }
+/* Visite guidée : bandeau à la place du fil du graphique, éléments masqués selon l'étape, anneau sur l'élément montré. */
+.crumbs.crumbs-visite { display: block; }
+.visite-bandeau { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px 12px; margin: 0 0 8px; background: var(--surface-2); }
+.visite-tete { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); }
+.visite-points { display: inline-flex; gap: 5px; }
+.visite-points i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: inline-block; }
+.visite-points i.on { background: var(--text-primary); }
+.visite-passer { margin-left: auto; font-size: 12px; padding: 3px 10px; }
+.visite-titre { font-family: var(--font-titre); font-size: 19px; font-weight: 600; margin: 4px 0 2px; color: var(--text-primary); }
+.visite-texte { margin: 0 0 6px; font-size: 13.5px; color: var(--text-secondary); max-width: 78ch; }
+.visite-note { margin: -2px 0 6px; font-size: 12px; color: var(--text-muted); font-style: italic; }
+.visite-chips { margin: 6px 0 8px; }
+.visite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.visite-masque { padding-bottom: 0; font-size: 12.5px; }
+#chart.visite-e0 .star, #chart.visite-e0 .centre, #chart.visite-e0 .link, #chart.visite-e0 .star-anchor { opacity: 0 !important; pointer-events: none; }
+#chart.visite-e1 .star:not(.visite-cible), #chart.visite-e1 .plink, #chart.visite-e1 .centre { opacity: 0 !important; pointer-events: none; }
+#chart.visite-e1 .tl, #chart.visite-e1 .rail-label-lead, #chart.visite-e1 .star-anchor { visibility: hidden !important; }
+.visite-anneau { fill: none; stroke: var(--text-primary); stroke-width: 2; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) { .visite-anneau { animation: visite-pouls 1.6s ease-out infinite; } }
+#chart.simple .star.th.visite-replie { opacity: 0 !important; }
+#chart.simple .star.th.visite-replie > * { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.3) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  #chart.visite-lent .star.th { transition: opacity .6s ease var(--delai, 0s); }
+  #chart.visite-lent .star.th > * { transition: transform 1s cubic-bezier(.2, .8, .3, 1) var(--delai, 0s); }
+}
+@keyframes visite-pouls { 0% { transform: scale(.75); opacity: .95; } 100% { transform: scale(1.9); opacity: 0; } }
 .fiche-picto { width: 1.1em; height: 1.1em; vertical-align: -.2em; margin-right: .3em; }
 .fiche-etoile { width: 1em; height: 1em; vertical-align: -.12em; margin-right: .35em; overflow: visible; }
 :root[data-habillage] .detail.a-cand { border-top: 3px solid var(--cand); }
@@ -1655,6 +1681,7 @@ function buildControls() {
   document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("reglages-ouverts")) { document.body.classList.remove("reglages-ouverts"); syncFeuille(); btn.focus(); } });
   for (const [id, key] of [["axisX", "x"], ["axisY", "y"], ["axisHalo", "halo"], ["scope", "scope"], ["colorMode", "colorMode"], ["stat", "stat"]])
     $(id).addEventListener("change", e => {
+      if (key === "x" || key === "y") GLISSEMENT = positionsEtoiles();  // les étoiles glisseront de l'ancienne place à la nouvelle
       state[key] = e.target.value; aideMenus();
       if (key === "x" || key === "y" || key === "scope") {  // la fiche d'un candidat suit les nouveaux axes
         if (!(GARDER_SELECTION && key !== "scope")) { state.zoom = null; if (!(state.selected && state.selected.cand)) state.selected = null; }  // un axe déposé garde l'étoile ouverte
@@ -1696,7 +1723,11 @@ function buildControls() {
   $("settingsPanel").addEventListener("toggle", hauteur);
   const filtres = document.querySelector(".filters");
   if (filtres && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty("--filtres-h", filtres.offsetHeight + "px")).observe(filtres);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && (state.zoom || candFocus())) versEnsemble(); });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (VISITE && !document.querySelector("dialog[open], #axePop")) { finVisite(true); return; }
+    if (state.zoom || candFocus()) versEnsemble();
+  });
 }
 function currentDark() {
   const t = document.documentElement.dataset.theme;
@@ -2427,15 +2458,40 @@ function renderChart(stars) {
   OVERVIEW = overviewCam(placed, singles, extra);
   S.placed = placed; S.singles = singles;
   markSelectedCand();
-  const target = USER_CAM && CAM ? clampCam(CAM) : zoomStar ? zoomCam(zoomStar) : candFocus() ? candCam(candFocus(), placed, singles) : OVERVIEW;
+  const target = (VISITE && camVisite(zoomStar)) || (USER_CAM && CAM ? clampCam(CAM) : zoomStar ? zoomCam(zoomStar) : candFocus() ? candCam(candFocus(), placed, singles) : OVERVIEW);
   if (PENDING) {
     const p = PENDING; PENDING = null;
-    animate(p.from || target, target, p.p0, p.p1);
+    animate(p.from || target, target, p.p0, p.p1, null, p.dur);
   } else layout(target, 1);
   applyHighlight();
   const marge = zoomStar && railOf(zoomStar);
   S.railForce = marge ? (marge.onX ? "x" : "y") : null;
   if (S.railForce) openRail(S.railForce, false);
+  decorerVisite(S);
+  if (GLISSEMENT) { const avant = GLISSEMENT; GLISSEMENT = null; glisserEtoiles(avant); }
+}
+// Changement d'axe : chaque étoile glisse de son ancienne place à la nouvelle (on suit les mêmes objets). Ses éléments sont
+// décalés puis ramenés (animation CSS sur les enfants : la position du groupe reste celle que layout a écrite).
+let GLISSEMENT = null;  // positions avant un changement d'axe (GLISSE, lui, sert au glisser-déposer d'un curseur)
+const lireTranslate = g => { const m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute("transform") || ""); return m ? [parseFloat(m[1]), parseFloat(m[2])] : null; };
+function positionsEtoiles() {
+  if (!SCENE || state.list) return null;
+  const pos = new Map();
+  for (const C of SCENE.centres) { const q = lireTranslate(C.g); if (q) pos.set("c:" + C.ctr.c, q); }
+  if (!SCENE.simple) for (const st of SCENE.stars) { const q = lireTranslate(st.g); if (q) pos.set(st.s.key, q); }
+  return pos;
+}
+function glisserEtoiles(avant) {
+  if (!avant || !SCENE || reducedMotion() || !Element.prototype.animate) return;
+  const anime = (g, cle) => {
+    const a = avant.get(cle), b = lireTranslate(g);
+    if (!a || !b) return;
+    const dx = a[0] - b[0], dy = a[1] - b[1];
+    if (Math.hypot(dx, dy) < 1) return;
+    for (const ch of g.children) ch.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0px, 0px)" }], { duration: 900, easing: "cubic-bezier(.2, .8, .3, 1)" });
+  };
+  for (const C of SCENE.centres) anime(C.g, "c:" + C.ctr.c);
+  if (!SCENE.simple) for (const st of SCENE.stars) anime(st.g, st.s.key);
 }
 function zoneGradient(defs, id, [x1, y1, x2, y2], [a, b]) {
   const g = el("linearGradient", { id, x1, y1, x2, y2 }, defs);
@@ -3484,6 +3540,8 @@ function starTip(s) {
 
 function renderCrumbs(zoomStar) {
   const c = $("crumbs"); c.replaceChildren();
+  c.classList.toggle("crumbs-visite", !!VISITE);
+  if (VISITE) { bandeauVisite(c); return; }
   const msg = document.createElement("span"); msg.className = "msg";
   if (!zoomStar) {
     const sansEffet = searchWords().length > 0 || visibleCandCount() <= 3;  // les étoiles des thèmes sont alors montrées d'office
@@ -3758,6 +3816,7 @@ const SVG_PORTES = {
   lire: `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7h20M6 13h20M6 19h12"/><path d="M22 20c0 3 1 5 4 6M18.5 20c0 3 1 5 4 6" stroke-width="1.6"/></svg>`,
   chercher: `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/></svg>`,
   comparer: `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="16" r="8"/><circle cx="20" cy="16" r="8" opacity=".6"/></svg>`,
+  visite: `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="25" r="2.2" fill="currentColor" stroke="none"/><path d="M8.5 23.5c4-1.5 5-5 9-6.5s5-4.5 7.5-8" stroke-dasharray="2 3"/><path d="${etoileBranches(5.5, 2.4)}" transform="translate(26 6.5)" fill="currentColor" stroke="none"/></svg>`,
 };
 const EXEMPLES_RECHERCHE = ["retraites", "nucléaire", "logement", "école", "police", "impôts", "hôpital"];
 function initAccueil() {
@@ -3797,6 +3856,7 @@ function accueilEcran(ecran, arg) {
     lead.innerHTML = `<b>${nbFr(D.proposals.length)}</b> propositions de <b>${nc}</b> candidats, citées mot pour mot depuis leurs programmes et placées sur des axes. Rien ne dit pour qui voter : la carte aide à comparer.`;
     const grille = document.createElement("div"); grille.className = "portes";
     const portes = [
+      ["visite", "Découvrir en une minute", "Une visite guidée : la carte construite pas à pas, à partir d’un exemple."],
       ["carte", "Voir où se placent les candidats", "Une étoile par candidat, sur deux axes que vous choisissez."],
       ["lire", "Lire ce que propose un candidat", "Ses propositions sur un thème, avec la citation et le lien vers la source."],
       ["chercher", "Chercher un sujet", "Retraites, nucléaire, école : les propositions qui en parlent, chez tous les candidats."],
@@ -3808,6 +3868,7 @@ function accueilEcran(ecran, arg) {
       b.querySelector(".porte-titre").textContent = t; b.querySelector(".porte-desc").textContent = desc;
       b.addEventListener("click", () => {
         if (id === "carte") { fermer(); porteCarte(); return; }
+        if (id === "visite") { fermer(); lancerVisite(); return; }
         accueilEcran(id); const f = corps.querySelector(".accueil-chips button, input"); if (f) f.focus();
       });
       grille.append(b);
@@ -3894,6 +3955,7 @@ function accueilEcran(ecran, arg) {
 }
 // Les portes : chacune remet la carte en vue d'ensemble (sans recherche), puis ouvre ce qui est demandé.
 function porteDepart() {
+  VISITE = null;  // toute porte, la visite comprise, repart sans visite en cours
   state.search = ""; $("search").value = ""; state.zoom = null; state.selected = null; USER_CAM = false;
   state.hiddenCands = new Set(DEPART.hiddenCands); state.hiddenThemes = new Set();  // tous les candidats en lice, tous les thèmes
   if (state.colorMode === "compare") { state.colorMode = "party"; state.compare = []; $("colorMode").value = "party"; }
@@ -3925,6 +3987,220 @@ function porteComparer(ids) {
   state.colorMode = "compare"; $("colorMode").value = "compare"; state.compare = ids.slice(0, 3);
   state.hiddenCands = new Set([...CANDS.keys()].filter(id => !ids.includes(id)));
   render(); porteMontrer();
+}
+// ---------- Visite guidée : construire la vue par l'exemple ----------
+// Six étapes, du concret à l'abstrait : une proposition, son thème, tous les thèmes du candidat, les autres candidats, un
+// autre axe, puis la main au lecteur. Le visiteur choisit le candidat (ou le hasard, ou les noms masqués) : le site ne met
+// personne en avant. L'exemple de l'étape 1 suit une règle fixe : parmi les propositions placées sur les deux axes, la plus
+// importante (relue d'abord) du thème où le candidat en a le plus.
+let VISITE = null;
+const VISITE_DERNIERE = 6;
+function lancerVisite() {
+  const depart = serialiser(paramsVue());
+  porteDepart();
+  VISITE = { etape: 0, c: null, depart, y1: state.y };
+  state.etoilesThemes = false; $("etoilesThemes").checked = false;
+  render(); porteMontrer();
+  requestAnimationFrame(() => { const b = document.querySelector(".visite-bandeau .chip"); if (b) b.focus({ preventScroll: true }); });
+}
+// Repli : un candidat sans proposition placée sur les deux axes affichés prend une proposition rangée dans une marge.
+function exempleVisite(c) {
+  const ax = AXES[state.x], ay = AXES[state.y];
+  const choisir = garder => {
+    const parTheme = new Map();
+    for (const p of D.proposals) if (p.c === c && garder(ax.get(p) != null, ay.get(p) != null)) { if (!parTheme.has(p.t)) parTheme.set(p.t, []); parTheme.get(p.t).push(p); }
+    return [...parTheme].sort((a, b) => b[1].length - a[1].length)[0];
+  };
+  const plein = choisir((x, y) => x && y) || choisir((x, y) => x || y);
+  if (!plein) return null;
+  const relue = p => (lectureDe(p).val ? 1 : 0);
+  const ex = plein[1].slice().sort((a, b) => relue(b) - relue(a) || (importance(b) ?? -1) - (importance(a) ?? -1))[0];
+  return { t: plein[0], p: ex };
+}
+function choisirVisite(c) {
+  const ex = exempleVisite(c);
+  if (!ex) { VISITE.erreur = `Aucune proposition de ${candName(c)} ne touche à ces axes : choisissez-en un autre.`; render(); return false; }
+  VISITE.erreur = null;
+  Object.assign(VISITE, { c, t: ex.t, pid: ex.p.id, y2: VISITE.y1 === "ecolo" ? "sov" : "ecolo" });
+  etapeVisite(1);
+  return true;
+}
+function etapeVisite(n) {
+  const V = VISITE; if (!V) return;
+  n = clamp(n, 0, VISITE_DERNIERE);
+  const avant = V.etape;
+  // Du thème aux thèmes du candidat : ses propositions rentrent d'abord dans leur étoile, puis la vue recule.
+  if (avant === 2 && n === 3 && SCENE && SCENE.zoomStar && CAM && !reducedMotion()) {
+    if (V.repli) return;
+    V.repli = true;
+    animate(CAM, CAM, 1, 0, () => { V.repli = false; if (VISITE === V) poserEtape(n, avant); }, 450);
+    return;
+  }
+  poserEtape(n, avant);
+}
+function poserEtape(n, avant) {
+  const V = VISITE;
+  V.etape = n;
+  V.effet = n > avant ? n : null;  // apparitions (decorerVisite) seulement en avançant
+  V.from = n > avant && CAM ? { ...CAM } : null;  // en avançant, la vue recule toujours (camVisite)
+  const tous = () => new Set(DEPART.hiddenCands), seul = c => new Set([...CANDS.keys()].filter(id => id !== c));
+  USER_CAM = false;
+  if (state.list) { state.list = false; syncView(); }
+  const axeY = n >= 5 ? V.y2 : V.y1, axeChange = state.y !== axeY;
+  if (n === 0) { state.zoom = null; state.selected = null; state.hiddenCands = tous(); }
+  else if (n <= 2) {
+    const key = V.c + "|" + V.t;
+    state.hiddenCands = seul(V.c); state.zoom = key;
+    state.selected = n === 1 ? { prop: V.pid, star: key } : { star: key };
+  } else if (n === 3) { state.zoom = null; state.hiddenCands = seul(V.c); state.selected = { cand: V.c }; }
+  else if (n === 4) { state.zoom = null; state.hiddenCands = tous(); state.selected = { cand: V.c }; }  // ses thèmes restent dépliés
+  else { state.zoom = null; state.hiddenCands = tous(); state.selected = null; }
+  if (axeChange && n === 5) { PENDING = null; choisirAxe("y", V.y2); markSelectedCand(); return; }  // les étoiles glissent
+  if (axeChange) { GLISSEMENT = positionsEtoiles(); state.y = axeY; $("axisY").value = axeY; }  // retour en arrière : elles reglissent
+  // La caméra va de la vue de l'étape précédente à celle-ci (camVisite) ; à l'étape 1, la proposition sort de son étoile.
+  PENDING = !axeChange && SCENE && CAM && !reducedMotion() ? { from: { ...CAM }, p0: n === 1 && avant === 0 ? 0 : 1, p1: 1, dur: 1100 } : null;
+  render(); markSelectedCand();
+  if (n >= 1 && n <= 4) revealDetail();
+}
+// Vue de chaque étape, centrée sur ce qu'on suit : la proposition (serrée), l'étoile du thème, le centre du candidat, puis
+// l'ensemble. Le cadre est rendu symétrique autour du point suivi, dans les limites des axes (clampCam).
+function camVisite(zoomStar) {
+  const V = VISITE, O = OVERVIEW;
+  if (!V || !O || !SCENE) return null;
+  if (!V.c || V.etape === 0 || V.etape >= 4) return O;
+  const mx = (O.x0 + O.x1) / 2, my = (O.y0 + O.y1) / 2;
+  const recul = 1.25, f = V.from;  // au moins 1,25 fois plus large que la vue de l'étape d'avant
+  const centree = (cx, cy, cadre) => {
+    let hx = Math.max(cx - cadre.x0, cadre.x1 - cx, 1), hy = Math.max(cy - cadre.y0, cadre.y1 - cy, 1);
+    if (f) { hx = Math.max(hx, (f.x1 - f.x0) * recul / 2); hy = Math.max(hy, (f.y1 - f.y0) * recul / 2); }
+    return clampCam({ x0: cx - hx, x1: cx + hx, y0: cy - hy, y1: cy + hy });
+  };
+  if (V.etape === 1) {
+    const p = D.proposals.find(q => q.id === V.pid); if (!p) return null;
+    const vx = AXES[state.x].get(p), vy = AXES[state.y].get(p), wx = (O.x1 - O.x0) / 5, wy = (O.y1 - O.y0) / 5;
+    const cx = vx ?? mx, cy = vy ?? my;
+    return clampCam({ x0: cx - wx / 2, x1: cx + wx / 2, y0: cy - wy / 2, y1: cy + wy / 2 });
+  }
+  if (V.etape === 2 && zoomStar) return centree(zoomStar.sx ? zoomStar.sx.c : mx, zoomStar.sy ? zoomStar.sy.c : my, zoomCam(zoomStar));
+  if (V.etape === 3) { const C = SCENE.centres.find(x => x.ctr.c === V.c); if (C) return centree(C.ctr.x, C.ctr.y, candCam(V.c)); }
+  return null;
+}
+function finVisite(garder = true) {
+  const V = VISITE; if (!V) return;
+  VISITE = null;
+  if (garder) render(); else appliquerVue(V.depart);
+}
+// Ce qui est montré à chaque étape (classes du graphique) et l'élément mis en avant (anneau qui pulse).
+function decorerVisite(S) {
+  const svg = $("chart"), V = VISITE;
+  svg.classList.toggle("visite", !!V);
+  for (let i = 0; i <= VISITE_DERNIERE; i++) svg.classList.toggle("visite-e" + i, !!V && V.etape === i);
+  if (S.focusG) S.focusG.style.opacity = V && V.etape === 1 ? "0" : "";
+  if (!V) return;
+  const anneau = g => { if (!g) return; g.classList.add("visite-cible"); g.insertBefore(el("circle", { r: 15, class: "visite-anneau" }), g.firstChild); };
+  if (V.effet === V.etape && !reducedMotion()) { V.effet = null; apparitionsVisite(S, V); }
+  if (V.etape === 1) anneau([...S.props, ...S.railProps].map(x => x.g).find(g => g._pid === V.pid));
+  else if (V.etape === 2) { const st = [...S.stars, ...S.rails].find(x => x.s.key === V.c + "|" + V.t); anneau(st && st.g); }
+  else if (V.etape === 3) { const C = S.centres.find(x => x.ctr.c === V.c); anneau(C && C.g); }
+  else if (V.etape === 5 && S.pills) S.pills.y.classList.add("attire");
+}
+// Ce qui arrive à une étape apparaît en fondu, en partant de ce qu'on suivait : plus c'est loin, plus c'est tard.
+function apparitionsVisite(S, V) {
+  const O = OVERVIEW, sx = O ? O.x1 - O.x0 : 1, sy = O ? O.y1 - O.y0 : 1, svg = $("chart");
+  const fondu = elements => {
+    for (const [e, d] of elements) { e.style.opacity = "0"; e.style.transition = `opacity .6s ease ${Math.round(d)}ms`; }
+    requestAnimationFrame(() => requestAnimationFrame(() => { for (const [e] of elements) e.style.opacity = ""; }));
+  };
+  if (V.etape === 2) {  // les autres propositions du thème, autour de celle de l'étape 1, puis l'étoile
+    const f = D.proposals.find(q => q.id === V.pid), fx = f ? AXES[state.x].get(f) : null, fy = f ? AXES[state.y].get(f) : null;
+    const els = [];
+    for (const e of [...S.props, ...S.railProps]) {
+      if (e.g._pid === V.pid) continue;
+      const d = Math.hypot(e.q.vx != null && fx != null ? (e.q.vx - fx) / sx : .3, e.q.vy != null && fy != null ? (e.q.vy - fy) / sy : .3);
+      const delai = Math.min(1000, 200 + d * 1600);
+      els.push([e.g, delai]); if (e.line) els.push([e.line, delai]);
+    }
+    const st = [...S.stars, ...S.rails].find(x => x.s.key === V.c + "|" + V.t);
+    if (st) els.push([st.g, 500]);
+    fondu(els);
+  } else if (V.etape === 3) {  // les étoiles des thèmes sortent de l'étoile du candidat, l'une après l'autre
+    const siennes = [...S.stars, ...S.rails].filter(x => x.s.c === V.c);
+    siennes.forEach((x, i) => { x.g.style.setProperty("--delai", `${Math.min(i * 50, 800)}ms`); x.g.classList.add("visite-replie"); });
+    svg.classList.add("visite-lent");
+    requestAnimationFrame(() => requestAnimationFrame(() => { for (const x of siennes) x.g.classList.remove("visite-replie"); }));
+    setTimeout(() => svg.classList.remove("visite-lent"), 2400);
+  } else if (V.etape === 4) {  // les autres candidats, du plus proche au plus lointain
+    const C0 = S.centres.find(x => x.ctr.c === V.c);
+    fondu(S.centres.filter(x => x.ctr.c !== V.c).map(x => [x.g, C0 ? Math.min(1300, 300 + Math.hypot((x.ctr.x - C0.ctr.x) / sx, (x.ctr.y - C0.ctr.y) / sy) * 1800) : 300]));
+  }
+}
+function bandeauVisite(c) {
+  const V = VISITE, e = V.etape, cote = matchMedia("(max-width: 1000px)").matches ? "plus bas" : "à droite";
+  const box = document.createElement("div"); box.className = "visite-bandeau"; box.setAttribute("role", "region"); box.setAttribute("aria-label", "Visite guidée");
+  const tete = document.createElement("div"); tete.className = "visite-tete";
+  const num = document.createElement("span"); num.className = "visite-num"; num.textContent = e ? `Visite guidée · ${e} sur ${VISITE_DERNIERE}` : "Visite guidée";
+  const points = document.createElement("span"); points.className = "visite-points"; points.setAttribute("aria-hidden", "true");
+  for (let i = 1; i <= VISITE_DERNIERE; i++) { const d = document.createElement("i"); if (i <= e) d.className = "on"; points.append(d); }
+  const passer = document.createElement("button"); passer.type = "button"; passer.className = "visite-passer"; passer.textContent = "Quitter la visite";
+  passer.addEventListener("click", () => finVisite(true));
+  tete.append(num, points, passer);
+  const h = document.createElement("h2"); h.className = "visite-titre";
+  const t = document.createElement("p"); t.className = "visite-texte"; t.setAttribute("aria-live", "polite");
+  const nom = V.c ? candName(V.c) : "", star = V.c && LAST_STARS.find(x => x.key === V.c + "|" + V.t);
+  const prop = V.pid && D.proposals.find(q => q.id === V.pid);
+  const actions = document.createElement("div"); actions.className = "visite-actions";
+  const bouton = (txt, fn, principal) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; if (principal) b.className = "btn-principal"; b.addEventListener("click", fn); actions.append(b); return b; };
+  if (e === 0) {
+    h.textContent = "Découvrir la carte en une minute";
+    t.textContent = "On construit la carte pas à pas, à partir d’un exemple. Choisissez un candidat pour commencer : le site n’en met aucun en avant.";
+    box.append(tete, h, t);
+    if (V.erreur) { const er = document.createElement("p"); er.className = "accueil-erreur"; er.textContent = V.erreur; box.append(er); }
+    const chips = document.createElement("div"); chips.className = "accueil-chips visite-chips";
+    for (const id of candidatsEnLice()) { const b = puceCandidat(id); b.addEventListener("click", () => choisirVisite(id)); chips.append(b); }
+    box.append(chips);
+    bouton("Au hasard", () => { const ids = shuffle(candidatsEnLice()); for (const id of ids) if (choisirVisite(id)) return; });
+    const lab = document.createElement("label"); lab.className = "toggle visite-masque";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = state.masked;
+    cb.addEventListener("change", () => { state.masked = cb.checked; if (state.masked) buildMask(); syncMasque(); render(); });
+    lab.append(cb, " Noms masqués");
+    actions.append(lab);
+    box.append(actions); c.append(box); return;
+  }
+  if (e === 1) {
+    const vx = prop ? AXES[state.x].get(prop) : null, vy = prop ? AXES[state.y].get(prop) : null;
+    h.textContent = "Une proposition";
+    t.textContent = vx != null && vy != null
+      ? `Voici une proposition de ${nom}, citée mot pour mot ${cote}, avec le lien vers son programme. Lue à l’aveugle par des modèles, elle est placée sur les deux axes : « ${qual(state.x, vx)} » de gauche à droite, « ${qual(state.y, vy)} » de bas en haut.`
+      : `Voici une proposition de ${nom}, citée mot pour mot ${cote}, avec le lien vers son programme. Lue à l’aveugle par des modèles, elle ne touche qu’à un des deux axes, « ${uiOf(vx != null ? state.x : state.y).title} » : elle est rangée dans la marge ${vx != null ? "du bas" : "de gauche"}, à sa place sur cet axe (« ${vx != null ? qual(state.x, vx) : qual(state.y, vy)} »).`;
+    const note = document.createElement("p"); note.className = "visite-note";
+    note.textContent = "Exemple choisi par une règle fixe, la même pour tous : la proposition la plus importante de son thème le plus fourni.";
+    box.append(tete, h, t, note);
+  } else if (e === 2) {
+    h.textContent = "Un thème";
+    t.textContent = `Ses ${star ? star.n : ""} propositions sur « ${themeName(V.t)} ». L’étoile ronde est placée au milieu d’elles ; la zone en pointillés montre si elles sont proches ou variées. Le pictogramme dit le thème, la couleur le candidat.`
+      + (star && railOf(star) ? " Ce thème ne touche qu’un des deux axes : son étoile est rangée dans la marge." : "");
+    box.append(tete, h, t);
+  } else if (e === 3) {
+    h.textContent = "Tous ses thèmes";
+    t.textContent = `Une étoile ronde par thème, toutes reliées à l’étoile à branches : ${nom}, tous thèmes réunis. Les étoiles rangées en bas ou à gauche, dans les marges, ne touchent qu’un seul des deux axes. Sa fiche, ${cote}, commence par ses propositions les plus importantes.`;
+    box.append(tete, h, t);
+  } else if (e === 4) {
+    h.textContent = "Les autres candidats";
+    t.textContent = "Chaque étoile à branches est un candidat. Survolez-en une : elle se déplie en étoiles rondes, une par thème. Cliquez-la pour ouvrir sa fiche.";
+    box.append(tete, h, t);
+  } else if (e === 5) {
+    h.textContent = "Changer de regard";
+    t.textContent = `L’axe vertical montre maintenant « ${uiOf(V.y2).title} » : les mêmes étoiles ont glissé à leur nouvelle place. Pour choisir un axe, cliquez son titre, en bas ou à gauche du graphique.`;
+    box.append(tete, h, t);
+  } else {
+    h.textContent = "À vous";
+    t.textContent = "La carte est à vous. « Aide » relance cette visite ; les pages Méthode et Avertissement disent d’où viennent les positions et ce qu’elles ne disent pas.";
+    box.append(tete, h, t);
+  }
+  bouton("Précédent", () => etapeVisite(e - 1));
+  if (e < VISITE_DERNIERE) bouton("Suivant", () => etapeVisite(e + 1), true);
+  else { bouton("Garder cette vue", () => finVisite(true), true); bouton("Revenir à la vue de départ", () => finVisite(false)); }
+  box.append(actions); c.append(box);
 }
 // « Comment lire la carte » (accueil) : vue d'ensemble, guide affiché (rouvert s'il était fermé) et mis en vue.
 function ouvrirGuide() {
@@ -3969,7 +4245,7 @@ function renderDetailCorps(stars = LAST_STARS) {
   if (sel && sel.star && stars) { const s = stars.find(q => q.key === sel.star); if (s) return starDetail(box, s); }
   // Rien d'ouvert : le guide de lecture, en haut de la colonne, à côté du graphique (refermable ; « Comment lire la carte » le rouvre).
   box.classList.add("guide");
-  if (GUIDE_FERME) { box.classList.add("guide-ferme"); return; }
+  if (GUIDE_FERME && !VISITE) { box.classList.add("guide-ferme"); return; }
   box.append($("guideTpl").content.cloneNode(true));
   const fermer = document.createElement("button");
   fermer.type = "button"; fermer.className = "guide-fermer"; fermer.textContent = "×";

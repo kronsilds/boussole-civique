@@ -137,6 +137,10 @@ Structure (pour les deux looks) :
 
 Police des titres : Spectral (Production Type, OFL), retenue parmi Spectral, EB Garamond et Literata ; deux styles (demi-gras, italique moyen) intégrés en base64 dans la page, CSP du serveur élargie à `font-src data:`, licence dans `docs/licences/spectral_OFL.txt` et Mentions légales. L'interface reste dans la police du système.
 
+## Lot 3 : visite guidée (2026-11-29 et 30, commitée)
+
+Faite selon le scénario de la piste D : six étapes, du concret à l'abstrait, candidat choisi par le visiteur, exemple fixé par une règle publique (repli sur une proposition en marge pour les candidats sans proposition sur les deux axes affichés). Détail : [docs/suivi/12](../suivi/12_2026-11-29_accueil_relooking.md).
+
 ## À trancher
 
 - Départ avec seulement les 18 étoiles à branches ?
