@@ -117,4 +117,30 @@ Parmi les 120 fiches, les petits axes n'ont que 0 à 17 fiches chacun, trop peu 
 ### Lecture par les modèles
 
 - Commande : `relecture-llm --tirage axes`. Elle ajoute une table par axe.
-- Rien n'a été lancé : le plan estime 29,40 $ en prudent, environ 12,50 $ en réel d'après les 120 premières fiches.
+- Lancée le 2026-11-29 avec un plafond de 16 $ : 315 lectures, aucun échec, 12,56 $ (Opus 7,72 $, Sol 2,43 $, Argon 2,40 $). Le plafond, contrôlé sur l'estimation prudente, a arrêté Argon à 83 fiches ; un second passage a fini les 22 restantes (0,51 $).
+- Ce qu'auraient coûté les 120 premières fiches chez cheaperinference, d'après leurs tarifs affichés : environ 8,80 $ au lieu de 14,27 $ (−38 %). Pas de bascule en cours de route : cheaperinference n'est branché que pour les modèles de décision, et il faudrait vérifier sur une fiche le schéma strict, l'effort et le coût renvoyé. À reconsidérer pour un gros run.
+
+### Résultats par axe (consensus des trois modèles)
+
+- Les modèles s'accordent sur le sens des questions de chaque axe (85 à 100 %). Le défaut principal est l'attribution de la mesure à l'axe, pas son sens.
+
+  | Axe | Bloc publié confirmé (consensus) | Sens juste (consensus) | Bloc confirmé, modèle par modèle |
+  |---|---|---|---|
+  | Droits | 7/14 (50 %) | 5/5 | 47-53 % |
+  | Souveraineté | 9/13 (69 %) | 7/8 | 60-73 % |
+  | Défense | 9/12 (75 %) | 7/9 (78 %) | 60-73 % |
+  | Contre-pouvoirs | 10/12 (83 %) | 14/16 (88 %) | 73-80 % |
+  | Société | 10/12 (83 %) | 14/16 (88 %) | 67-80 % |
+  | Immigration | 12/13 (92 %) | 9/9 | 80-93 % |
+  | Alliances | 8/8 | 7/7 | 73-87 % |
+
+- Ce qui revient :
+  - **Droits** : ajouté à des mesures d'immigration ou de préférence nationale (regroupement familial, « BUY French Act », asile, syndicalisation des personnes immigrées) qui ne changent pas un statut de droits selon les modèles.
+  - **Souveraineté** : ajoutée à des mesures de coordination européenne ou internationale (polices aux frontières, Conseil de sécurité de l'ONU, dissuasion européenne, ratification des traités).
+  - **Défense** : ajoutée à la cybersécurité civile (ANSSI, « Bouclier cyber ») et aux coopérations industrielles. `def_effort` *augmente* est contesté sur les réservistes et les brevets de défense.
+  - **Revenus** : les restrictions des aides sociales aux étrangers (AME remplacée par l'AMU, fin des prestations à l'expiration du titre de séjour, conditionnement des aides) sont publiées sans effet sur les ménages. Les trois modèles y voient une forte perte pour les revenus modestes.
+- Conséquence : les petits axes ont peu de mesures, donc quelques mesures mal attribuées déplacent le centre d'un candidat (par exemple la cybersécurité qui pousse « plus de moyens militaires »). Le sens étant juste, la direction reste globalement bonne.
+- Limites :
+  - les chiffres ne sont pas pondérés ;
+  - le tirage ne voit pas les blocs oubliés ;
+  - les modèles ne sont pas la vérité : la relecture humaine des 105 fiches tranchera.
