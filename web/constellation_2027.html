@@ -2464,9 +2464,6 @@ function renderChart(stars) {
     animate(p.from || target, target, p.p0, p.p1, null, p.dur);
   } else layout(target, 1);
   applyHighlight();
-  const marge = zoomStar && railOf(zoomStar);
-  S.railForce = marge ? (marge.onX ? "x" : "y") : null;
-  if (S.railForce) openRail(S.railForce, false);
   decorerVisite(S);
   if (GLISSEMENT) { const avant = GLISSEMENT; GLISSEMENT = null; glisserEtoiles(avant); }
 }
@@ -4211,7 +4208,31 @@ function ouvrirGuide() {
   requestAnimationFrame(() => $("detail").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" }));
 }
 let DETAIL_CLE;  // fiche affichée : quand elle change, la page remonte en haut de la carte si celle-ci a défilé au-dessus
-function renderDetail(stars = LAST_STARS) { renderDetailCorps(stars); syncTiroir(); }
+function renderDetail(stars = LAST_STARS) { renderDetailCorps(stars); syncTiroir(); margeSelection(); }
+// Marge ouverte d'elle-même : thème ouvert rangé dans une marge, ou proposition affichée dans la fiche et rangée dans une
+// marge ; celle-ci y est signalée, un instant, par l'anneau du survol. La marge se referme quand plus rien ne la retient.
+let PING_PID = null, PING_T = 0;
+function margeSelection() {
+  const S = SCENE; if (!S || state.list || !S.railBg) return;
+  const pid = state.selected && state.selected.prop;
+  const rp = pid ? S.railProps.find(e => e.g._pid === pid) : null;
+  const theme = S.zoomStar && railOf(S.zoomStar);
+  const force = theme ? (theme.onX ? "x" : "y") : rp ? (rp.onX ? "x" : "y") : null;
+  const avant = S.railForce;
+  S.railForce = force;
+  if (force) openRail(force, false);
+  else if (avant && S.railOpen === avant) openRail(null);
+  if (!rp) { PING_PID = null; return; }
+  if (PING_PID === pid) return;  // déjà signalée (un nouveau rendu ne la refait pas clignoter)
+  PING_PID = pid; clearTimeout(PING_T);
+  const key = state.selected.star;
+  // une image plus tard : l'ouverture depuis une liste de la fiche (goToProp) efface d'abord la mise en avant du survol
+  requestAnimationFrame(() => {
+    if (!state.selected || state.selected.prop !== pid) return;
+    flashProp(pid, true, key);
+    PING_T = setTimeout(() => flashProp(pid, false, key), 2400);
+  });
+}
 // Deux colonnes : la colonne de droite (fiche, guide) n'est là que si elle a quelque chose à montrer.
 function syncTiroir() {
   const ferme = $("detail").classList.contains("guide-ferme") && matchMedia("(min-width: 1001px)").matches;
@@ -4653,7 +4674,7 @@ function axisList(s, k) {
 // Ouvre une proposition depuis la fiche : zoome d'abord sur son étoile si elle est placée (le graphique la montre), puis la sélectionne.
 function goToProp(s, p) {
   const star = LAST_STARS.find(x => x.key === s.key);
-  if (!state.list && star && star.sx && star.sy && state.zoom !== star.key) zoomIn(star);
+  if (!state.list && star && (star.sx || star.sy) && state.zoom !== star.key) zoomIn(star);
   state.selected = { prop: p.id, star: s.key };
   renderDetail();
   if (SCENE && !state.list) highlightSelectedProp();
