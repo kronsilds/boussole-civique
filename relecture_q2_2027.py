@@ -334,29 +334,38 @@ def main() -> int:
     p.add_argument("--graine", type=int, default=RA.GRAINE, help="aleatoire : graine du tirage (journalisee)")
     p.add_argument("--forcer", action="store_true", help="aleatoire : refaire le tirage meme si des fiches existent")
     p.add_argument("--page", action="store_true", help="aleatoire : refaire seulement la page de saisie (memes fiches)")
-    p.add_argument("--fiches", type=int, default=RL.FICHES, help="relecture-llm : nombre de fiches lues")
+    p.add_argument("--fiches", type=int, help="relecture-llm : nombre de fiches lues (defaut : toutes celles du tirage)")
+    p.add_argument("--tirage", choices=("aleatoire", "axes"), default="aleatoire",
+                   help="aleatoire, relecture-llm : tirage au hasard (defaut) ou tirage complementaire par axe")
+    p.add_argument("--par-axe", type=int, default=RA.PAR_AXE, help="aleatoire --tirage axes : fiches par axe")
     p.add_argument("--modeles", nargs="+", help="relecture-llm : modele:effort (defaut : Opus 5.5, GPT-6.2 Sol, Gemini 4 Argon)")
     p.add_argument("--max-cost", type=float, default=0.0, help="relecture-llm : plafond en dollars (0 : plan, aucun appel)")
     args = p.parse_args()
     racine = Path(args.racine)
     if args.commande == "aleatoire" and args.page:
-        print(f"Page de saisie : {RA.reconstruire_page(racine)}")
+        print(f"Page de saisie : {RA.reconstruire_page(racine, args.tirage)}")
         return 0
     if args.commande == "aleatoire":
-        if (racine / RA.DOSSIER / "donnees.json").exists() and not args.forcer:
-            print(f"Un tirage existe deja ({racine / RA.DOSSIER}) : un nouveau tirage separerait les reponses saisies de "
+        dossier_t = racine / RA.dossier_de(args.tirage)
+        if (dossier_t / "donnees.json").exists() and not args.forcer:
+            print(f"Un tirage existe deja ({dossier_t}) : un nouveau tirage separerait les reponses saisies de "
                   "leurs fiches. --forcer pour le refaire.")
             return 1
-        journal = RA.preparer(racine, args.taille, args.graine)
-        print(json.dumps({k: journal[k] for k in ("graine", "population", "empreinte_population", "taille", "arbitrees",
-                                                   "themes_population", "themes_echantillon", "par_candidat",
-                                                   "controle_lecteur1", "lectures_manquantes")}, ensure_ascii=False, indent=1))
-        print(f"Page de saisie : {racine / RA.DOSSIER / 'relecture.html'}")
+        if args.tirage == "axes" and not (racine / RA.DOSSIER / "tirage.json").exists():
+            print("Le tirage par axe exclut les fiches du tirage au hasard : faire d'abord « aleatoire ».")
+            return 1
+        journal = RA.preparer(racine, args.taille, args.graine, tirage=args.tirage, par_axe=args.par_axe)
+        cles = ("graine", "population", "empreinte_population", "taille", "arbitrees", "par_candidat",
+                "controle_lecteur1", "lectures_manquantes") + (
+            ("exclues", "strates") if args.tirage == "axes" else ("themes_population", "themes_echantillon"))
+        print(json.dumps({k: journal[k] for k in cles}, ensure_ascii=False, indent=1))
+        print(f"Page de saisie : {dossier_t / 'relecture.html'}")
         return 0
     if args.commande == "relecture-llm":
-        RL.executer(racine, args.fiches, RL.modeles(args.modeles), args.max_cost)
+        RL.executer(racine, args.fiches,
+                    RL.modeles(args.modeles), args.max_cost, tirage=args.tirage)
         return 0
-    if args.commande == "bilan-aleatoire":
+    if args.commande == "bilan-aleatoire":   # tirage au hasard seulement (resume public) ; le tirage par axe : relecture-llm
         _, md = RA.evaluer(racine)
         print(md)
         return 0

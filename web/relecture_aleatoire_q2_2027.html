@@ -122,7 +122,7 @@ textarea { width: 100%; min-height: 54px; font: inherit; font-size: 16px; paddin
 <!-- Données incluses par « relecture_q2_2027.py aleatoire » (page autonome) ; vide : donnees.json est lu à côté. -->
 <script type="application/json" id="donnees-incluses"></script>
 <script>
-const CLE = "relecture-aleatoire-q2";
+let CLE = "relecture-aleatoire-q2";
 let D = null, NSP = "__ne_sait_pas__", SO = "__sans_objet__";
 let REP = {}, DB = null, ETAT_DB = "attente", VUE = "fiche", A_FAIRE = true, COURANTE = null, BROUILLON = null, BROUILLON_DE = null, MOI = null, SENS = "debut";
 const $ = id => document.getElementById(id);
@@ -140,6 +140,7 @@ async function charger() {
     if (inclus) D = JSON.parse(inclus);
     else { const r = await fetch("donnees.json"); if (!r.ok) throw new Error(r.status); D = await r.json(); }
     NSP = D.nsp || NSP; SO = D.sans_objet || SO;
+    CLE = `relecture-${D.sorte || "aleatoire"}-q2`;   // une cle par tirage : deux pages ouvertes en local ne se melangent pas
   } catch (e) { $("loading").textContent = "Impossible de charger les fiches. Rechargez la page."; return; }
   REP = store.get(CLE + "-reponses") || {};
   SENS = store.get(CLE + "-sens") === "fin" ? "fin" : "debut";
@@ -362,7 +363,7 @@ function avancement() {
     el("div", { class: "cards" },
       el("div", { class: "card" }, el("div", { class: "big" }, `${faites.length}/${D.fiches.length}`), el("div", { class: "lbl" }, "fiches relues")),
       el("div", { class: "card" }, el("div", { class: "big" }, `${fid}/${jugees}`), el("div", { class: "lbl" }, "résumés jugés fidèles"))),
-    el("p", { class: "muted", style: "margin:0;font-size:14px" }, "Les taux de justesse se calculent hors de cette page, quand toutes les fiches sont relues : posez reponses.json dans runs/relecture_q2_2027/aleatoire/ puis lancez « python relecture_q2_2027.py bilan-aleatoire »."),
+    el("p", { class: "muted", style: "margin:0;font-size:14px" }, D.sorte === "axes" ? "Les taux de justesse se calculent hors de cette page : posez reponses.json dans runs/relecture_q2_2027/axes/ puis lancez « python relecture_q2_2027.py relecture-llm --tirage axes »." : "Les taux de justesse se calculent hors de cette page, quand toutes les fiches sont relues : posez reponses.json dans runs/relecture_q2_2027/aleatoire/ puis lancez « python relecture_q2_2027.py bilan-aleatoire »."),
     el("div", { style: "display:flex;flex-wrap:wrap;gap:10px;align-items:center" }, telecharger, etat));
 }
 

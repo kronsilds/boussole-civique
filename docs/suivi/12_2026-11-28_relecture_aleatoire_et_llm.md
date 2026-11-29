@@ -92,3 +92,29 @@
 
   Les 40 fiches font partie des 120. Si la relecture s'arrête en cours, le sous-ensemble relu n'est plus un échantillon au hasard ; il ne l'est qu'une fois les 120 relues.
 - Rien n'est corrigé dans la base : les corrections attendent la relecture humaine.
+
+## 2026-11-29 : tirage complémentaire par axe
+
+### Pourquoi
+
+Parmi les 120 fiches, les petits axes n'ont que 0 à 17 fiches chacun, trop peu pour être jugés. Première analyse par axe des lectures des modèles :
+- les deux points les plus fragiles sont `soc_libertes` (la production voit un effet sur les libertés là où les modèles n'en voient aucun) et les effets par classe de revenu (les modèles eux-mêmes ne s'accordent qu'à 75 %) ;
+- l'économie est solide sur le sens, mais sa frontière est floue (7 mesures comptées à tort, 3 oubliées) ;
+- l'écologie et les contre-pouvoirs tiennent.
+
+### Le tirage
+
+- Commande : `relecture_q2_2027.py aleatoire --tirage axes`, graine 20271129, réalisé le 2026-11-29.
+- 105 propositions : 15 pour chacun des axes société, souveraineté, immigration, droits, contre-pouvoirs, alliances et défense.
+  - Chaque proposition est tirée parce que sa réponse publiée ouvre le bloc.
+  - Les 120 fiches du tirage au hasard sont exclues.
+  - Les axes rares tirent d'abord ; une proposition n'est tirée qu'une fois.
+- Viviers : droits 168, alliances 226, immigration 279, défense 301, contre-pouvoirs 943, société 968, souveraineté 981.
+- Page à part : titre neutre, l'axe tiré n'est pas montré. Publiée en artifact privé : https://claude.ai/artifact/NKGjQQLkWP5bCqHWermGLb, avec sa propre base de réponses.
+- Le bilan et le résumé public du tirage au hasard n'en dépendent pas.
+- Ce tirage mesure les blocs publiés (justes ou cochés à tort) et le sens de leurs questions. Il ne mesure pas les blocs oubliés.
+
+### Lecture par les modèles
+
+- Commande : `relecture-llm --tirage axes`. Elle ajoute une table par axe.
+- Rien n'a été lancé : le plan estime 29,40 $ en prudent, environ 12,50 $ en réel d'après les 120 premières fiches.

@@ -5,6 +5,7 @@ entre elles et a la relecture humaine quand elle existe.
   python .\\relecture_q2_2027.py relecture-llm                          # plan : aucun appel, estimation, rapport du cache
   python .\\relecture_q2_2027.py relecture-llm --max-cost 5             # lectures manquantes, plafond total du run
   python .\\relecture_q2_2027.py relecture-llm --fiches 20 --modeles anthropic/claude-opus-5.5:medium
+  python .\\relecture_q2_2027.py relecture-llm --tirage axes [--max-cost 15]  # tirage complementaire par axe
 
 Chaque modele recoit exactement ce que voit le relecteur humain : la fiche masquee (titre, resume, citation, passage,
 lexique ; noms et alias masques) et les questions de la page (fidelite, dispositif, blocs, degre, portee, sens des
@@ -15,7 +16,9 @@ blocs), si bien que le bilan de la relecture humaine s'applique tel quel.
 Fiches : celles deja relues par un humain (reponses.json ou export/reponses/), puis un tirage systematique dans
 l'ordre du tirage (strates candidat x arbitrage) jusqu'a --fiches. Rien n'est ecrit dans la base, les decisions ni
 l'export ; ces lectures n'entrent dans aucun calcul publie. Sorties : runs/relecture_q2_2027/aleatoire/llm/
-(cache.json, analyse.json, analyse.md).
+(cache.json, analyse.json, analyse.md). `--tirage axes` : memes lectures sur le tirage complementaire par axe
+(runs/relecture_q2_2027/axes/llm/), avec en plus une analyse par axe (bloc publie confirme ou non, sens de ses
+questions, accord des modeles), saisies humaines comprises. Sans --fiches : toutes les fiches du tirage.
 """
 from __future__ import annotations
 
@@ -82,8 +85,10 @@ def nom(modele: str) -> str:
 
 
 # --- Fiches ------------------------------------------------------------------------------------------------------------
-def choisir(donnees: dict[str, Any], humaines: dict[str, Any], n: int) -> list[dict[str, Any]]:
+def choisir(donnees: dict[str, Any], humaines: dict[str, Any], n: int | None) -> list[dict[str, Any]]:
     """Fiches relues par un humain d'abord (ordre du tirage), puis tirage systematique dans le reste jusqu'a n."""
+    if n is None:
+        return list(donnees["fiches"])
     relues = [f for f in donnees["fiches"] if (humaines.get(f["id"]) or {}).get("reponses")]
     if n <= len(relues):
         return relues[:n]
@@ -267,11 +272,49 @@ def analyser(donnees: dict[str, Any], refs: dict[str, Any], tires: dict[str, Any
                 for fa, x in _accord(juges[a][f["id"]], juges[b][f["id"]]).items():
                     c[fa].update(x)
         accords[f"{a} / {b}"] = {fa: RA._taux(x) for fa, x in c.items()}
+    par_axe = analyser_axes(refs, tires, fiches, juges, llm)
     return {"genere_le": datetime.now(timezone.utc).isoformat(timespec="seconds"), "methode": METHODE,
             "fiches": [f["id"] for f in fiches], "lues": {n: len(v) for n, v in juges.items()},
             "arbitrees": sum(bool((tires.get(f["uid"]) or {}).get("arbitree")) for f in fiches),
             "justesse": justesse, "accords": accords, "fidelite": {n: dict(c) for n, c in fid.items()},
-            "ecarts_consensus": ecarts}
+            "ecarts_consensus": ecarts, **({"par_axe": par_axe} if par_axe else {})}
+
+
+def analyser_axes(refs: dict[str, Any], tires: dict[str, Any], fiches: list[dict[str, Any]],
+                  juges: dict[str, dict[str, dict[str, Any]]], llm: list[str]) -> dict[str, Any]:
+    """Tirage par axe : pour les fiches tirees au titre d'un bloc (que la reponse publiee ouvre), la part ou chaque
+    relecteur confirme le bloc, la justesse publiee des questions de sens du bloc, et l'accord des modeles sur ces
+    questions. Vide pour le tirage au hasard (pas d'axe)."""
+    out: dict[str, Any] = {}
+    for b in sorted({(tires.get(f["uid"]) or {}).get("axe") for f in fiches} - {None}):
+        qs = {b, *RA.SENS_DU_BLOC.get(b, ())}
+        fs = [f for f in fiches if (tires.get(f["uid"]) or {}).get("axe") == b]
+        d: dict[str, Any] = {"fiches": len(fs)}
+        for n, par_fiche in juges.items():
+            c = Counter()
+            for f in fs:
+                h = par_fiche.get(f["id"])
+                if h is None or f["uid"] not in refs:
+                    continue
+                for l in RA.comparaisons(h, refs[f["uid"]]):
+                    if l["k"] in qs and l["publiee"] is not None:
+                        s = "bloc_" if l["k"] == b else "sens_"
+                        c[s + "lues"] += 1
+                        c[s + "justes"] += l["publiee"]
+            d[n] = {"bloc": RA._taux(c, "bloc_"), "sens": RA._taux(c, "sens_")}
+        acc = Counter()
+        for x, y in combinations(llm, 2):
+            for f in fs:
+                hx, hy = juges[x].get(f["id"]), juges[y].get(f["id"])
+                if hx is None or hy is None:
+                    continue
+                for k in qs & set(hx) & set(hy):
+                    if k != b and hx[k] is not None and hy[k] is not None:
+                        acc["lues"] += 1
+                        acc["justes"] += RA.egales(k, hx[k], hy[k])
+        d["accord_modeles_sens"] = RA._taux(acc)
+        out[b] = d
+    return out
 
 
 def _cell(t: dict[str, Any] | None) -> str:
@@ -304,6 +347,18 @@ def markdown(a: dict[str, Any], couts: dict[str, Any] | None = None) -> str:
            "|---|" + "---|" * (len(RA.FIDELITE) + 1)]
     for n, c in a["fidelite"].items():
         md.append(f"| {n} | " + " | ".join(str(c.get(k, 0)) for k in (*RA.FIDELITE, RA.NSP)) + " |")
+    if a.get("par_axe"):
+        noms = [n for n in a["lues"] if n != "humain" or any((d.get("humain") or {}).get("bloc") for d in a["par_axe"].values())]
+        md += ["", "## Par axe (tirage complémentaire)", "",
+               "Fiches tirées parce que la réponse publiée ouvre le bloc. « Bloc » : part des fiches où le relecteur "
+               "confirme que la mesure touche ce bloc ; « sens » : réponses publiées justes aux questions de sens du bloc, "
+               "quand le relecteur les a ouvertes.", "",
+               "| Axe | Fiches | " + " | ".join(f"{n} : bloc | {n} : sens" for n in noms) + " | Accord des modèles (sens) |",
+               "|---|---|" + "---|---|" * len(noms) + "---|"]
+        for b, d in a["par_axe"].items():
+            md.append(f"| {b} | {d['fiches']} | " + " | ".join(
+                f"{_cell((d.get(n) or {}).get('bloc'))} | {_cell((d.get(n) or {}).get('sens'))}" for n in noms)
+                + f" | {_cell(d.get('accord_modeles_sens'))} |")
     if a["ecarts_consensus"]:
         md += ["", "## Où tous les modèles contredisent la réponse publiée", "",
                "| Mesure | Question | Modèles | Publiée | Humain | Arbitrée |", "|---|---|---|---|---|---|"]
@@ -314,12 +369,13 @@ def markdown(a: dict[str, Any], couts: dict[str, Any] | None = None) -> str:
 
 
 # --- Commande ----------------------------------------------------------------------------------------------------------
-def executer(racine: Path, n: int = FICHES, confs: list[tuple[str, str]] | None = None, max_cost: float = 0.0,
-             refs_fn=RA.references, appel=None) -> dict[str, Any]:
+def executer(racine: Path, n: int | None = FICHES, confs: list[tuple[str, str]] | None = None, max_cost: float = 0.0,
+             refs_fn=RA.references, appel=None, tirage: str = "aleatoire") -> dict[str, Any]:
     import base_2027 as B
     import comparer_modeles_2027 as CM
     import contexte_2027 as CX
-    dossier, sortie = racine / RA.DOSSIER, racine / DOSSIER
+    dossier = racine / RA.dossier_de(tirage)
+    sortie = dossier / "llm"
     donnees = json.loads((dossier / "donnees.json").read_text(encoding="utf-8"))
     tirage = json.loads((dossier / "tirage.json").read_text(encoding="utf-8"))
     tires = {x["uid"]: x for x in tirage["fiches"]}
