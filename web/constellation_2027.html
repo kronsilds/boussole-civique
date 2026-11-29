@@ -435,11 +435,11 @@ main.tiroir-ferme .side { display: none; }
 .sl-count:focus-visible { outline: 2px solid var(--focus); }
 .star.flash .core { stroke: var(--text-primary); stroke-width: 3.2; }
 .flash-ring { display: none; fill: none; stroke: var(--text-primary); stroke-width: 2.5; pointer-events: none; }
-.star.flash .flash-ring { display: inline; animation: flashpulse 1.1s ease-in-out infinite; }
+.star.flash .flash-ring, .centre.flash .flash-ring { display: inline; animation: flashpulse 1.1s ease-in-out infinite; }
 @keyframes flashpulse { 50% { stroke-opacity: .3; } }
 #chart.flashing .pt:not(.flash) { opacity: .25; }
 .axlist li button.armed { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
-@media (prefers-reduced-motion: reduce) { .star.flash .flash-ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .star.flash .flash-ring, .centre.flash .flash-ring { animation: none; } }
 .centre.dimz { pointer-events: none; }
 .centre { cursor: pointer; }
 .centre:focus-visible { outline: none; }
@@ -4210,8 +4210,7 @@ function ouvrirGuide() {
 let DETAIL_CLE;  // fiche affichée : quand elle change, la page remonte en haut de la carte si celle-ci a défilé au-dessus
 function renderDetail(stars = LAST_STARS) { renderDetailCorps(stars); syncTiroir(); margeSelection(); }
 // Marge ouverte d'elle-même : thème ouvert rangé dans une marge, ou proposition affichée dans la fiche et rangée dans une
-// marge ; celle-ci y est signalée, un instant, par l'anneau du survol. La marge se referme quand plus rien ne la retient.
-let PING_PID = null, PING_T = 0;
+// marge. La marge se referme quand plus rien ne la retient.
 function margeSelection() {
   const S = SCENE; if (!S || state.list || !S.railBg) return;
   const pid = state.selected && state.selected.prop;
@@ -4222,16 +4221,34 @@ function margeSelection() {
   S.railForce = force;
   if (force) openRail(force, false);
   else if (avant && S.railOpen === avant) openRail(null);
-  if (!rp) { PING_PID = null; return; }
-  if (PING_PID === pid) return;  // déjà signalée (un nouveau rendu ne la refait pas clignoter)
-  PING_PID = pid; clearTimeout(PING_T);
-  const key = state.selected.star;
+  pingSelection();
+}
+// Toute sélection est signalée un instant sur le graphique par l'anneau du survol : la proposition affichée (dans le
+// graphique ou une marge ; son étoile si le thème n'est pas ouvert), l'étoile du thème, ou l'étoile du candidat.
+// Une seule fois par sélection (un nouveau rendu ne la refait pas clignoter) ; pas pendant la visite, qui a son anneau.
+let PING_CLE = null, PING_T = 0, PING_FIN = 0, PING_SIGNAL = null;
+function pingSelection() {
+  const sel = state.selected;
+  const cle = !SCENE || state.list || !sel || VISITE ? null : sel.prop ? "p:" + sel.prop : sel.star ? "s:" + sel.star : sel.cand ? "c:" + sel.cand : null;
+  if (!cle) { PING_CLE = null; return; }
+  if (PING_CLE === cle) {  // graphique redessiné pendant le signal (tiroir ouvert, largeur changée) : on le remet sur la nouvelle scène
+    if (PING_SIGNAL && performance.now() < PING_FIN) requestAnimationFrame(() => { if (PING_CLE === cle && performance.now() < PING_FIN) PING_SIGNAL(true); });
+    return;
+  }
+  PING_CLE = cle; clearTimeout(PING_T);
+  const signaler = PING_SIGNAL = on => sel.cand ? pingCentre(sel.cand, on) : flashProp(sel.prop || null, on, sel.star);
+  PING_FIN = performance.now() + 2400;
   // une image plus tard : l'ouverture depuis une liste de la fiche (goToProp) efface d'abord la mise en avant du survol
   requestAnimationFrame(() => {
-    if (!state.selected || state.selected.prop !== pid) return;
-    flashProp(pid, true, key);
-    PING_T = setTimeout(() => flashProp(pid, false, key), 2400);
+    if (PING_CLE !== cle) return;
+    signaler(true);
+    PING_T = setTimeout(() => signaler(false), 2400);
   });
+}
+function pingCentre(c, on) {
+  const C = SCENE && SCENE.centres.find(x => x.ctr.c === c); if (!C) return;
+  C.g.classList.toggle("flash", on);
+  if (on && !C.g.querySelector(".flash-ring")) C.g.insertBefore(el("circle", { r: 20, class: "flash-ring" }), C.g.firstChild);
 }
 // Deux colonnes : la colonne de droite (fiche, guide) n'est là que si elle a quelque chose à montrer.
 function syncTiroir() {
