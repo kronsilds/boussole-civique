@@ -63,3 +63,14 @@ Retour de l'utilisateur, sept points ; détail dans la note de design (lot 4). 3
 - En-tête des fiches en fil d'Ariane (`enteteFiche`) : liens et survol vers le candidat et le thème, × pour fermer.
 - Clic sur le fond sans glisser : remonter d'un cran (`remonter`).
 - Fluidité : de 39-45 images par seconde (32 avec un thème ouvert) à 58-60 partout, à 1400 × 900. Plus d'opacité de groupe ni sur les pictos, rien de transparent dessiné, écart de repli écrit seulement au pliage.
+
+## 2026-11-30 : tiroir, noms au premier plan, tablette (0 appel payant)
+
+Retour de l'utilisateur, six points ; détail dans la note de design (lot 5). 375 tests passent.
+
+- Panneau des candidats et thèmes et en-tête de fiche collés à la hauteur du graphique ; l'en-tête se colle sous le panneau ouvert (il passait à moitié dessus, à moitié dessous).
+- Survol d'un candidat ou d'un thème dans le panneau : la vue se recadre sur toutes ses étoiles si certaines sont hors de la vue, et revient en quittant la liste.
+- Noms des candidats et des thèmes dans un calque au-dessus de tous les traits.
+- Tablette : infobulle au relâchement d'un toucher seulement (rien pendant un glisser) ; un toucher sur l'infobulle ouvre l'élément.
+- Vérifié dans le navigateur de l'application (positions collantes, recadrage, gestes au doigt simulés, visite, départ simple), sans erreur en console. Le panneau se croyait masqué pendant une partie des essais : les animations (fondu des noms, glissement de la caméra) n'ont pas pu être regardées en mouvement ; leur logique a été contrôlée avec le réglage « mouvement réduit », qui pose les mêmes états sans animation.
+- Retouches demandées après essai : le liseré de la couleur du candidat, caché par la bande qui masque l'écart, est maintenant porté par l'en-tête collé (bord coloré et arrondi à la hauteur du bord du graphique) ; liste du panneau en entier, sans barre de défilement ; avec un thème ouvert, l'étoile du candidat survolé ressort de nouveau.
