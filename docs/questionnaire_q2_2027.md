@@ -143,7 +143,7 @@ Les faiblesses du § 5 ont été reprises une à une, en tenant compte d'un audi
 | Levier, précision | trois questions répétaient le même jugement (y a-t-il un dispositif ?) | un seul jugement `a_dispositif` ; sans dispositif, levier = déclaration et précision = orientation générale, calculés ; `chiffree` oui/non |
 | Instrument, coût | pas de règle de départage ; effets indirects et montants inconnus | « retiens le plus difficile à obtenir » ; repères par niveau, effets directs seulement |
 | Axe alliances | condition trop étroite, échantillon sans mesures d'alliance | condition élargie (liens militaires ou stratégiques), groupe de 15 mesures tirées par mots-clés |
-| Limites de l'essai | questions corrigées sur l'échantillon qui les juge ; un seul arbitre | 80 mesures neuves jamais vues pendant la mise au point ; 24 étalons écrits à la main (`donnees/etalons_q2_2027.json`, 109 réponses attendues, **à valider par une personne**) |
+| Limites de l'essai | questions corrigées sur l'échantillon qui les juge ; un seul arbitre | 80 mesures neuves jamais vues pendant la mise au point ; 37 étalons écrits à la main (`donnees/etalons_q2_2027.json`, 143 réponses attendues, validées par l'utilisateur à la relecture humaine à l'aveugle le 2026-11-16) |
 | Stabilité de pplx-decider | 429 de Perplexity | pause d'une seconde et reprises (10, 30, 60 s) : 274 mesures lues deux fois sans échec |
 
 **Audit externe : ce qui est repris, ce qui ne l'est pas.** Les fichiers livrés par l'audit (`*_v2.py`, `regression_v2*`) ne sont pas adoptés : `essai_q2_2027_v2` plante sur les modèles de décision (`KeyError 'eco_etat'`, huit questions jamais posées) et ses huit témoins sont fictifs.

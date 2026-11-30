@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "statut": "proposes le 2026-11-10 pour l'essai du questionnaire q2, 13 etalons institutions ajoutes le 2026-11-11 ; a valider par un humain avant de servir de reference",
+  "statut": "proposes le 2026-11-10, 13 etalons institutions ajoutes le 2026-11-11 ; valides par l utilisateur a la relecture humaine a l aveugle (143 reponses attendues confirmees sur 143, 2026-11-16, runs/relecture_q2_2027/export) ; 2026-11-25 : m-lisnard-0254 complete par l utilisateur (vers la nation ajoute)",
   "lecture": "Mesures nettes, de positions opposees. `attendu` : condition -> true/false ; question -> reponses acceptees. Seules les reponses qui ne se discutent pas sont ecrites.",
   "etalons": {
     "m-melenchon-1478": {"titre": "Retrait du commandement intégré de l'OTAN",
@@ -54,7 +54,8 @@
     "m-lisnard-0040": {"titre": "Pouvoir de passer outre une censure par référendum",
       "attendu": {"a_institutions": true, "inst_objet": ["pouvoir"], "inst_controle": ["affaiblit"]}},
     "m-lisnard-0254": {"titre": "Se libérer des contraintes des juges via révision constitutionnelle et référendum",
-      "attendu": {"a_institutions": true, "inst_controle": ["affaiblit"]}},
+      "attendu": {"a_institutions": true, "inst_controle": ["affaiblit"], "a_sov": true, "sov_niveau": ["vers_national"]},
+      "note": "2026-11-25 : juges nationaux (contre-pouvoirs, reponse validee le 16 novembre) et primaute de la loi sur les traites (vers la nation, ajoute a la demande de l utilisateur) ; spec v8, A6"},
     "m-villepin-0163": {"titre": "Gouvernement provisoire sans vote de confiance",
       "attendu": {"a_institutions": true, "inst_objet": ["pouvoir"], "inst_controle": ["affaiblit"]}},
     "m-roussel-0045": {"titre": "Indépendance des médias et droits des journalistes",

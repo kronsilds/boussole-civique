@@ -65,6 +65,7 @@ Décisions datées depuis le 2026-11-05 :
       - retenus : condition « société » élargie à la doctrine de la police et à la vie en ligne (les effectifs restent hors de l'axe), question du domaine institutionnel (décentralisation, mode de scrutin), question du statut des ménages touchés (agriculteurs à part) ; après la revue critique d'Opus, questions du domaine de l'axe société et de l'objet de l'axe Europe ou nation (commerce à part), à la place du multilatéralisme (15 questions sur 16 dans la passe) ;
       - écartés : petites entreprises séparées des ménages aisés, option « effets contradictoires » (une limite pour chacun dans Coulisses, faite) ;
       - lecture dans la même passe ciblée que la relecture v5 → v7, environ 25 à 30 $ en bornes prudentes, plan gratuit d'abord ;
+      - ajouts du 2026-11-25, après les écarts aux étalons de l'essai des modèles de décision : exécution des peines dans `a_soc` (A1) ; cours et institutions européennes sur l'axe Europe ou nation seulement, `inst_controle` réécrite et relue pour 59 mesures (A6) ; étalon Lisnard complété (« vers la nation ») ;
       - suite : remplir les 120 fiches de la relecture tirée au hasard, code de la v8, étalons, essai plafonné ;
     - fait le 2026-11-23 : « faisabilité » renommée « obstacle juridique » dans la constellation et le libellé de l'export (champ `feasibility` et échelle inchangés) ;
     - revue critique d'Opus triée le 2026-11-23 (chiffres reproduits sur l'export par son script). Fait le même jour :

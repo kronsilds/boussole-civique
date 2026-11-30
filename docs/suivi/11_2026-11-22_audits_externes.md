@@ -340,6 +340,14 @@ Lecture :
 
 Décision proposée : garder drex-max + pplx v1.2 + Terra. Rien n'est changé dans le code de production.
 
+### Écarts aux étalons relus (2026-11-25, gratuit)
+
+Les quatre étalons manqués à l'essai, relus avec les probabilités des quatre modèles (cache de l'essai) et des mesures semblables dans la base :
+- **« Supprimer le juge d'application des peines »** : les quatre répondent non à `a_soc` (0,27 à 0,38). Le « non » de `a_soc` écarte « l'organisation de la justice », alors que `a_institutions` renvoie ce juge vers la société. Dans la base, 15 mesures sur 17 sur l'exécution des peines ont une note « Autorité » ; les deux oubliées portent sur ce juge. → v8 A1 : exécution des peines ajoutée au « oui » de `a_soc` (relue de toute façon).
+- **Référendum européen d'Attal** : nos deux lecteurs répondent juste (drex-max 0,06, pplx v1.2 0,36) ; seuls les nouveaux modèles le voient comme institutionnel (0,73). Rien à changer.
+- **« Fin des aides à l'Ukraine »** : drex-max 0,99, pplx v1.2 0,51 de justesse. Les 15 mesures sur l'Ukraine sans note sur les alliances portent sur l'élargissement ou l'aide humanitaire. Rien à changer.
+- **« Se libérer des contraintes des juges » (Lisnard)** : drex-max non à `a_institutions` (0,02), pplx v1.2 0,505. La base traite ces mesures de façon inégale : 24 mesures ont une note sur les contre-pouvoirs et sur Europe ou nation, dont 8 sur la CEDH, la CJUE ou la primauté du droit national, tandis que « Sortir de la CEDH » et la primauté du droit national (Dupont-Aignan) n'ont que la note Europe ou nation. **Décision de l'utilisateur : les cours et institutions européennes comptent sur l'axe Europe ou nation seulement.** → v8 A6 : `inst_controle` réécrite (« cours européennes » retirées, renvoyées vers « inchangé », qui ne donne pas de note), relue pour les 59 mesures qui ont une réponse à `inst_controle` et à `sov_niveau` ; étalon Lisnard : la mesure vise les juges nationaux, donc la réponse validée par l'utilisateur le 16 novembre (`a_institutions` oui, « affaiblit ») est gardée, et l'utilisateur y ajoute `a_sov` oui, « vers la nation ». Les étalons étaient bien validés (143 sur 143 le 16 novembre) : le champ `statut` du fichier, resté à « à valider », est corrigé. Spec : [docs/spec_q2_v8_2027.md](../spec_q2_v8_2027.md), « Décisions du 2026-11-25 ».
+
 ### Lecteurs de décision chez cheaperinference (2026-11-26, 0,43 $ sur un plafond de 0,50 $)
 
 But : savoir si la renotation complète de la v8 peut passer par cheaperinference (revendeur, prix sous le prix public) plutôt que par OpenRouter. Clé `CHEAPER_API_KEY` dans `.env` (ajoutée à la liste des variables admises et à `.env.example`).
