@@ -307,6 +307,8 @@ def ajouter_candidat(c: dict[str, Path], fiches: list[dict[str, Any]], source: s
                 raise ValueError(f"{cid} : champ {champ} manquant.")
         if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(f.get("color") or "")):
             raise ValueError(f"{cid} : couleur #RRGGBB attendue.")
+        if f.get("color_sombre") is not None and not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(f["color_sombre"])):
+            raise ValueError(f"{cid} : couleur sombre #RRGGBB attendue (ou absente).")
         if not re.match(r"^https?://", str(f.get("status_source_url") or "")):
             raise ValueError(f"{cid} : status_source_url (URL qui atteste la candidature) attendue.")
         programme = f.get("program") or {}

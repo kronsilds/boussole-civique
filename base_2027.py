@@ -505,13 +505,18 @@ def resume_lecture(a: dict[str, Any] | None, motifs: set[str], etat: dict[str, A
 
 def statuts_du_registre(base: dict[str, Any], registre: dict[str, Any]) -> None:
     """Statut et retrait des candidats relus dans le registre a chaque export : un retrait (registre retrait) est publie
-    sans attendre l'integration d'un nouvel export du corpus. Seuls sont exportes la date, le candidat soutenu et la source."""
+    sans attendre l'integration d'un nouvel export du corpus. Seuls sont exportes la date, le candidat soutenu et la source.
+    Les couleurs aussi viennent du registre : `color` (thème clair) et `color_sombre` (thème sombre), deux palettes
+    choisies pour que deux candidats ne se confondent pas."""
     reg = {str(x.get("id")): x for x in registre.get("candidates", [])}
     for cand in base.get("candidates", []):
         r = reg.get(str(cand.get("id")))
         if r is None:
             continue
         cand["status"] = r.get("status")
+        for champ in ("color", "color_sombre"):
+            if r.get(champ):
+                cand[champ] = r[champ]
         retrait = r.get("retrait") if r.get("status") == "retire" else None
         if retrait:
             cand["retrait"] = {"date": retrait.get("date"), "soutien": retrait.get("soutien"),

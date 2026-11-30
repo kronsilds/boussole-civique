@@ -175,6 +175,8 @@ class AjoutEtExportTests(unittest.TestCase):
         self.assertEqual(export[0]["status"], "retire")
         self.assertEqual(export[0]["retrait"], {"date": "2026-12-13", "soutien": "egger", "source_url": "https://a.example/r"})
         self.assertNotIn("retrait", export[1])
+        self.assertEqual(export[1]["color"], "#0891B2")  # la couleur vient du registre
+        self.assertIsNone(export[1]["color_sombre"])  # absente : la page éclaircit la couleur claire
         R.retrait(self.c, "alpha", annuler=True)
         B.statuts_du_registre(base, B.lire_json(self.c["candidats"], {}))
         self.assertNotIn("retrait", base["candidates"][0])

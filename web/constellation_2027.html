@@ -1699,13 +1699,14 @@ function syncMasque() {
   const b = $("masked"); b.setAttribute("aria-pressed", String(state.masked)); icone(b, state.masked ? "oeilBarre" : "oeil");
   b.title = state.masked ? "Noms masqués (actif) : cliquer pour révéler les noms" : "Noms masqués : comparer les positions sans révéler les candidats";
 }
-// Noms masqués : correspondance et couleurs redistribuées au hasard à chaque activation.
+// Noms masqués : correspondance et couleurs redistribuées au hasard à chaque activation (« teinte » : candidat dont la
+// couleur est empruntée, pour garder ensemble sa couleur claire et sa couleur sombre).
 function buildMask() {
   const ids = [...CANDS.keys()];
   const letters = shuffle(ids.map((_, i) => String.fromCharCode(65 + i)));
-  const colors = shuffle(ids.map(id => CANDS.get(id).color));
+  const teintes = shuffle(ids.slice());
   MASK = {};
-  ids.forEach((id, i) => { MASK[id] = { code: letters[i], name: "Candidat " + letters[i], color: colors[i] }; });
+  ids.forEach((id, i) => { MASK[id] = { code: letters[i], name: "Candidat " + letters[i], teinte: teintes[i] }; });
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const estRetire = id => (CANDS.get(id) || {}).status === "retire";
@@ -1723,9 +1724,14 @@ function candColor(id) {
     const i = state.compare.indexOf(id);
     return i >= 0 ? `var(--cmp-${i + 1})` : "var(--muted-mark)";
   }
-  let base = state.masked ? MASK[id].color : CANDS.get(id).color;
-  if (estRetire(id)) base = `color-mix(in oklab, ${base} 45%, #9ca3af)`;  // retiré : teinte grisée, encore reconnaissable
-  return document.documentElement.dataset.dark === "1" ? `color-mix(in oklab, ${base} 62%, white)` : base;
+  const base = teinte(CANDS.get(state.masked ? MASK[id].teinte : id));
+  return estRetire(id) ? `color-mix(in oklab, ${base} 45%, #9ca3af)` : base;  // retiré : teinte grisée, encore reconnaissable
+}
+// Couleur d'un candidat dans le thème courant : le registre donne deux palettes (claire, sombre), choisies pour que deux
+// candidats ne se confondent pas ; sans couleur sombre, la claire éclaircie.
+function teinte(c) {
+  if (document.documentElement.dataset.dark !== "1") return c.color;
+  return c.color_sombre || `color-mix(in oklab, ${c.color} 62%, white)`;
 }
 // Pictos des thèmes : symboles dessinés au trait (#pi-<thème>, en tête du corps de page), dans la couleur du candidat sur le
 // graphique ; même dessin sur tous les systèmes. Thème sans symbole : un point.
@@ -5794,7 +5800,7 @@ function renderSources() {
     const c = CANDS.get(d.c), titre = escHtml(d.titre || d.url || "Document sans titre");
     const lien = d.url ? `<a href="${escHtml(d.url)}" target="_blank" rel="noopener noreferrer">${titre}</a>` : `${titre} <span class="muted">(document déposé, sans lien public)</span>`;
     const etat = d.statut && d.statut !== "ready" ? `<span class="etat">${escHtml(ETATS_DOC[d.statut] || d.statut)}</span>` : "";
-    return `<tr><td class="nowrap">${c ? `<span class="sw" style="background:${escHtml(c.color)}"></span>` : ""}${escHtml(nomCand(d.c))}</td>
+    return `<tr><td class="nowrap">${c ? `<span class="sw" style="background:${escHtml(teinte(c))}"></span>` : ""}${escHtml(nomCand(d.c))}</td>
       <td>${lien}${etat}</td><td>${escHtml(TYPES_DOC[d.type] || d.type || "")}</td><td class="nowrap">${escHtml(dateFr(d.date))}</td>
       <td class="num">${nbFr(d.n)}</td>${S.complet ? `<td class="num">${nbFr(d.ext)}</td>` : ""}</tr>`;
   }).join("");
