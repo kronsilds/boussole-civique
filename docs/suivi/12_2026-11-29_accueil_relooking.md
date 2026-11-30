@@ -44,3 +44,22 @@ Commité le 2026-11-29 sur la branche `constellation-accueil-relooking` (162fed8
 - Passages animés (2026-11-30) : la caméra va d'une étape à l'autre (1,1 s), serrée sur la proposition, puis centrée sur l'étoile du thème, puis sur le centre du candidat, puis l'ensemble ; en avançant, la vue recule toujours (au moins 1,25 fois plus large qu'à l'étape d'avant). Apparitions en fondu, des plus proches aux plus lointaines : les autres propositions du thème autour de celle de l'étape 1, les étoiles des thèmes qui sortent de l'étoile du candidat, puis les autres candidats. Du thème aux thèmes du candidat, les propositions rentrent d'abord dans leur étoile. Le tiroir reste ouvert pendant la visite (guide quand rien n'est ouvert) : la largeur du graphique ne change pas en route.
 - « Découvrir en une minute » est la première porte de l'accueil.
 - Proposition affichée dans le tiroir et rangée dans une marge (2026-11-30) : la marge s'ouvre et reste ouverte tant qu'elle est affichée, et l'anneau du survol signale 2,4 s toute sélection, en marge ou non : la proposition affichée (son étoile si le thème n'est pas ouvert), l'étoile du thème, l'étoile du candidat (pas pendant la visite, qui a son anneau) ; ouverte depuis la fiche, une proposition d'un thème rangé dans une marge ouvre aussi ce thème. Marche aussi à l'arrivée par un lien partagé (`proposition=`).
+
+## 2026-11-30 : candidats et thèmes à côté du graphique, comparaison par l'assistant
+
+Retour de l'utilisateur : les menus déroulants « Candidats » et « Thèmes » couvraient le graphique (on ne voyait pas l'effet du survol) et se refermaient à chaque clic (impossible d'enchaîner les choix) ; le menu « Couleurs » n'avait que deux choix, et « Comparer 3 candidats » grisait tout sans dire quoi faire.
+
+- Les boutons « Candidats » et « Thèmes » de la barre ouvrent un panneau en haut de la colonne de droite (onglets Candidats / Thèmes, × ou Échap pour fermer, le bouton de la barre le referme). Il ne couvre plus le graphique et reste ouvert entre les clics ; en deux colonnes, il reste collé en haut pendant que la fiche défile dessous. Téléphone : sous le graphique, la feuille des réglages se ferme.
+- Plus de menu « Couleurs ». La comparaison passe par l'écran guidé de l'assistant : porte « Comparer des candidats », ou « Comparer deux ou trois candidats… » dans le panneau (prérempli avec les deux ou trois candidats affichés, sans toucher au reste de la vue). Bandeau au-dessus du graphique pendant la comparaison : candidats comparés (× pour en retirer un), « + Ajouter » ou « Changer », « Autres candidats en gris », « Terminer la comparaison » (tous les candidats en lice reviennent). Adresse inchangée (`comparer=`).
+
+## 2026-11-30 : étiquettes, traits, navigation et fluidité de la carte (0 appel payant)
+
+Retour de l'utilisateur, sept points ; détail dans la note de design (lot 4). 375 tests passent ; vérifié dans le navigateur de l'application (grand écran, téléphone, comparaison, noms masqués, visite) sans erreur en console.
+
+- Étiquettes : un seul placement pour les noms des candidats, des thèmes et des marges (`placerEtiquettes`, à la place de `placerNomsCentres` et `placerNoms`). Aucun chevauchement contrôlé par calcul ; un nom de thème sans place libre est caché.
+- Traits : branches (candidat → thème) plus épaisses, brindilles (thème → proposition) fines et pâles ; au survol, les brindilles des autres candidats disparaissent.
+- Un clic sur un thème l'ouvre (il en fallait deux : le focus pris à la souris sélectionnait l'étoile et le clic se perdait).
+- Survol d'un élément de la fiche hors de la vue : la caméra va le chercher (`voirDansLaVue`).
+- En-tête des fiches en fil d'Ariane (`enteteFiche`) : liens et survol vers le candidat et le thème, × pour fermer.
+- Clic sur le fond sans glisser : remonter d'un cran (`remonter`).
+- Fluidité : de 39-45 images par seconde (32 avec un thème ouvert) à 58-60 partout, à 1400 × 900. Plus d'opacité de groupe ni sur les pictos, rien de transparent dessiné, écart de repli écrit seulement au pliage.
