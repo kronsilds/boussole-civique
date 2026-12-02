@@ -4,6 +4,7 @@
   python .\\relecture_q2_2027.py bilan-aleatoire                                    # taux de justesse (gratuit)
   python .\\relecture_q2_2027.py aleatoire --page                                   # page refaite, memes fiches
 
+Tirage par axe (`--tirage axes`) : page a part, https://claude.ai/artifact/NKGjQQLkWP5bCqHWermGLb.
 Page publiee : https://claude.ai/artifact/GyDMqCf7oiZbQdxDrH5ae3 (privee ; reponses dans la base de l'artifact,
 collection `reponses`, a recopier dans export/reponses/<id>.json ou a telecharger en reponses.json depuis la page).
 Republier : `relecture_artifact.html` (meme page sans squelette), capacites `db`, `downloads` et `user`. Plusieurs
@@ -36,6 +37,13 @@ telechargees depuis la page ou recopiees de la base de l'artifact). Bilan : `doc
 `runs/.../aleatoire/bilan.json` (detail) et `donnees/relecture_aleatoire_q2_2027.json` (resume public, repris par
 l'export dans `meta.relecture_aleatoire` et affiche par la page Coulisses une fois la relecture terminee).
 
+Tirage complementaire par axe (`aleatoire --tirage axes [--par-axe 15]`, `tirer_axes`) : les petits axes (societe,
+souverainete, immigration, droits, contre-pouvoirs, alliances, defense) n'ont que 0 a 17 fiches parmi les 120. Strate =
+bloc ouvert par la reponse publiee, 15 fiches par axe, les 120 du tirage au hasard exclues. Dossier
+`runs/relecture_q2_2027/axes/`, identifiants `axes:<uid>`, page et artifact a part : le bilan du tirage au hasard et son
+resume public n'en dependent pas. Il mesure les blocs publies (justes ou coches a tort) et le sens de leurs questions,
+pas les blocs oublies. Analyse : `relecture-llm --tirage axes` (lectures des modeles et saisies humaines, par axe).
+
 Rien n'est modifie dans `donnees/base_2027.json` ni dans `donnees/decisions_2027.json`. Aucun appel : les lectures des
 deux lecteurs viennent des caches de production.
 """
@@ -61,6 +69,13 @@ DOC = Path("docs") / "relecture_aleatoire_q2_2027.md"
 RESUME = Path("donnees") / "relecture_aleatoire_q2_2027.json"
 TAILLE = 120
 GRAINE = 20271122
+# Tirage complementaire par axe (`--tirage axes`) : les petits axes n'ont que 0 a 17 fiches dans les 120 tirees au
+# hasard. Dossier, identifiants (`axes:<uid>`) et page a part : rien n'est melange avec le tirage au hasard ni avec son
+# bilan public. Strate = bloc ouvert par la reponse publiee ; les 120 du tirage au hasard sont exclues.
+DOSSIER_AXES = Path("runs") / "relecture_q2_2027" / "axes"
+GRAINE_AXES = 20271129
+PAR_AXE = 15
+AXES_CIBLES = ("a_soc", "a_sov", "a_immigration", "a_droits", "a_institutions", "a_alliances", "a_defense")
 NSP = "__ne_sait_pas__"
 SANS_OBJET = "__sans_objet__"
 CLASSES = tuple(Q1.CLASSES_REVENU)
@@ -162,6 +177,41 @@ def tirer(pop: list[dict[str, Any]], n: int = TAILLE, graine: int = GRAINE) -> t
     return tires, journal
 
 
+def dossier_de(tirage: str) -> Path:
+    return DOSSIER_AXES if tirage == "axes" else DOSSIER
+
+
+def tirer_axes(pop: list[dict[str, Any]], ouverts: dict[str, set[str]], exclus: set[str], par_axe: int = PAR_AXE,
+               graine: int = GRAINE_AXES, axes: tuple[str, ...] = AXES_CIBLES) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Par axe, `par_axe` propositions dont la reponse publiee ouvre le bloc, hors `exclus` (le tirage au hasard).
+    Les axes les plus rares tirent d'abord ; une proposition n'est tiree qu'une fois. Dans un axe : tirage systematique
+    sur les mesures rangees par candidat puis theme (repartition proportionnelle). Ne mesure que les blocs publies
+    (justes ou coches a tort), pas les blocs oublies, trop rares pour etre trouves ainsi."""
+    hasard = random.Random(graine)
+    pris: set[str] = set()
+    tires, strates = [], {}
+    viviers = {b: [x for x in pop if b in ouverts.get(x["uid"], ()) and x["uid"] not in exclus] for b in axes}
+    for b in sorted(axes, key=lambda b: (len(viviers[b]), b)):
+        membres = sorted((x for x in viviers[b] if x["uid"] not in pris), key=lambda x: (x["candidat"], x["theme"], x["uid"]))
+        k = min(par_axe, len(membres))
+        strates[b] = {"vivier": len(viviers[b]), "disponibles": len(membres), "fiches": k}
+        if not k:
+            continue
+        pas = len(membres) / k
+        depart = hasard.random() * pas
+        for i in range(k):
+            x = membres[min(len(membres) - 1, int(depart + i * pas))]
+            pris.add(x["uid"])
+            tires.append({**x, "strate": b, "axe": b, "poids": round(len(membres) / k, 6),
+                          "autres_axes": sorted(a for a in axes if a != b and a in ouverts.get(x["uid"], ()))})
+    hasard.shuffle(tires)
+    journal = {"graine": graine, "par_axe": par_axe, "taille": len(tires), "population": len(pop), "exclues": len(exclus),
+               "empreinte_population": empreinte(pop), "strates": strates,
+               "par_candidat": dict(sorted(Counter(x["candidat"] for x in tires).items())),
+               "arbitrees": sum(x["arbitree"] for x in tires)}
+    return tires, journal
+
+
 # --- Fiches et page ----------------------------------------------------------------------------------------------------
 def _option(k: str, v: str, t: str) -> list[str]:
     prefixe = {Q2.OUI: "Oui. ", Q2.NON: "Non. "}.get(v, "") if Q2.QUESTIONS[k]["type"] == "oui_non" else ""
@@ -202,8 +252,10 @@ def _propre(t: Any) -> Any:
     return masquer_alias(t.replace("\ufffd", "·")) if isinstance(t, str) else t   # puce illisible du PDF
 
 
-def fiches(tires: list[dict[str, Any]], items: dict[str, dict[str, Any]], themes: dict[str, str], graine: int) -> dict[str, Any]:
-    """Donnees de la page : aucune reponse de modele, ni la strate (qui dirait si la mesure a ete arbitree)."""
+def fiches(tires: list[dict[str, Any]], items: dict[str, dict[str, Any]], themes: dict[str, str], graine: int,
+           sorte: str = "aleatoire") -> dict[str, Any]:
+    """Donnees de la page : aucune reponse de modele, ni la strate (qui dirait si la mesure a ete arbitree, ou pour un
+    tirage par axe quel bloc la reponse publiee ouvre)."""
     mesures = {}
     for x in tires:
         it = items[x["uid"]]
@@ -211,14 +263,17 @@ def fiches(tires: list[dict[str, Any]], items: dict[str, dict[str, Any]], themes
                              "citation": _propre(it.get("quote")), "passage": _propre(it.get("passage")),
                              "theme": themes.get(x["theme"], x["theme"]) or None,
                              "lexique": {t: [_propre(x) for x in v] for t, v in it["lexique"].items()} if it.get("lexique") else None}
-    return {"version": 1, "sorte": "aleatoire", "graine": graine, "nsp": NSP, "sans_objet": SANS_OBJET,
+    return {"version": 1, "sorte": sorte, "graine": graine, "nsp": NSP, "sans_objet": SANS_OBJET,
             "questions": questions_page(), "mesures": mesures,
-            "fiches": [{"id": f"aleatoire:{x['uid']}", "uid": x["uid"]} for x in tires]}
+            "fiches": [{"id": f"{sorte}:{x['uid']}", "uid": x["uid"]} for x in tires]}
 
 
 def page(gabarit: str, donnees: dict[str, Any]) -> str:
     """Page de saisie autonome : les donnees sont incluses (aucun serveur ; `fetch` reste le secours de l'artifact)."""
     contenu = json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
+    if donnees.get("sorte") == "axes":   # titre neutre : ne dit pas quel bloc les fiches ouvrent
+        gabarit = gabarit.replace("<title>Relecture au hasard</title>", "<title>Relecture complémentaire</title>") \
+            .replace("<h1>Relecture d’un échantillon au hasard</h1>", "<h1>Relecture d’un échantillon complémentaire</h1>")
     return gabarit.replace('<script type="application/json" id="donnees-incluses"></script>',
                            f'<script type="application/json" id="donnees-incluses">{contenu}</script>')
 
@@ -507,8 +562,10 @@ def resume_public(b: dict[str, Any], journal: dict[str, Any]) -> dict[str, Any]:
 
 # --- Commandes ---------------------------------------------------------------------------------------------------------
 def preparer(racine: Path, taille: int = TAILLE, graine: int = GRAINE,
-             refs: Callable[[Path, set[str]], dict[str, dict[str, Any]]] = references) -> dict[str, Any]:
-    """Tirage, fiches, page de saisie et references. Rend le journal du tirage."""
+             refs: Callable[[Path, set[str]], dict[str, dict[str, Any]]] = references, tirage: str = "aleatoire",
+             par_axe: int = PAR_AXE) -> dict[str, Any]:
+    """Tirage, fiches, page de saisie et references. Rend le journal du tirage. `tirage="axes"` : tirage complementaire
+    par axe (graine par defaut GRAINE_AXES), hors fiches du tirage au hasard, dans son propre dossier."""
     import annotation_2027 as A
     import base_2027 as B
     import boussole_2027 as BO
@@ -517,7 +574,14 @@ def preparer(racine: Path, taille: int = TAILLE, graine: int = GRAINE,
     c = BO.chemins(types.SimpleNamespace(racine=str(racine)))
     base = BO.charger_base(c)
     pop = population(base, B.lire_json(c["export"], None))
-    tires, journal = tirer(pop, taille, graine)
+    if tirage == "axes":
+        deja = B.lire_json(racine / DOSSIER / "tirage.json", {}) or {}
+        exclus = {x["uid"] for x in deja.get("fiches") or []}
+        publiees = {m["uid"]: (m.get("annotation") or {}).get("reponses") or {} for m in base["mesures"]}
+        ouverts = {x["uid"]: {b for b in BLOCS if bloc_ouvert(publiees[x["uid"]], b)} for x in pop}
+        tires, journal = tirer_axes(pop, ouverts, exclus, par_axe, GRAINE_AXES if graine == GRAINE else graine)
+    else:
+        tires, journal = tirer(pop, taille, graine)
     journal["date"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     journal["source"] = "export" if c["export"].exists() else "base"
     par_uid = {m["uid"]: m for m in base["mesures"]}
@@ -525,17 +589,17 @@ def preparer(racine: Path, taille: int = TAILLE, graine: int = GRAINE,
     lexique, masque = B.lire_json(c["lexique"], {}), CX.masqueur(noms)
     items = {x["uid"]: CX.item(par_uid[x["uid"]], noms, c["corpus"] / "texts", lexique, masque) for x in tires}
     themes = {t["id"]: t.get("label") or t["id"] for t in base.get("themes") or []}
-    donnees = fiches(tires, items, themes, graine)
+    donnees = fiches(tires, items, themes, journal["graine"], tirage)
     r = refs(racine, {x["uid"] for x in tires})
     # Controle : sans arbitrage, la reponse publiee est celle du lecteur 1
     sans = [x["uid"] for x in tires if not x["arbitree"] and (r.get(x["uid"]) or {}).get("lecteur1")]
     journal["controle_lecteur1"] = {"sans_arbitrage": len(sans), "identiques_publiee": sum(
         all(egales(k, r[u]["lecteur1"].get(k), r[u]["publiee"].get(k)) for k in Q2.QUESTIONS) for u in sans)}
     journal["lectures_manquantes"] = {s: sum((r.get(x["uid"]) or {}).get(s) is None for x in tires) for s in ("lecteur1", "lecteur2")}
-    dossier = racine / DOSSIER
+    dossier = racine / dossier_de(tirage)
     dossier.mkdir(parents=True, exist_ok=True)
     (dossier / "donnees.json").write_text(json.dumps(donnees, ensure_ascii=False), encoding="utf-8")
-    reconstruire_page(racine)
+    reconstruire_page(racine, tirage)
     (dossier / "references.json").write_text(json.dumps(r, ensure_ascii=False), encoding="utf-8")
     (dossier / "tirage.json").write_text(json.dumps({**journal, "fiches": tires}, ensure_ascii=False, indent=1), encoding="utf-8")
     return journal
@@ -549,10 +613,10 @@ def version_artifact(html: str) -> str:
     return html
 
 
-def reconstruire_page(racine: Path) -> Path:
+def reconstruire_page(racine: Path, tirage: str = "aleatoire") -> Path:
     """Page de saisie refaite depuis le gabarit actuel et les fiches deja tirees (sans nouveau tirage), et sa version
     artifact (relecture_artifact.html)."""
-    dossier = racine / DOSSIER
+    dossier = racine / dossier_de(tirage)
     donnees = json.loads((dossier / "donnees.json").read_text(encoding="utf-8"))
     gabarit = (Path(__file__).resolve().parent / PAGE).read_text(encoding="utf-8")
     html = page(gabarit, donnees)
