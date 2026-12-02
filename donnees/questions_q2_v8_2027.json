@@ -1,0 +1,162 @@
+{
+ "version": "v8, brouillon du 2026-12-02",
+ "statut": "Textes des questions nouvelles ou reecrites de la v8 (docs/spec_q2_v8_2027.md, A1 a A9) : source unique tant que le code ne les connait pas (pages de relecture des etalons, du tirage au hasard et du tirage par axe), puis questionnaire_q2_2027.py. Les autres questions gardent la redaction actuelle du code. Ne pas changer les cles d'options.",
+ "retirees": [
+  "portee"
+ ],
+ "conditions": {
+  "a_soc": {
+   "spec": "A1",
+   "type": "condition",
+   "question": "La mesure change-t-elle ce que les personnes ont le droit de faire, ou la façon dont l'État les contrôle et les sanctionne ?",
+   "oui": "Elle touche aux libertés individuelles et publiques, aux mœurs, à la vie privée, à la laïcité, aux discriminations, à l'ordre public, aux pouvoirs de la police, à la doctrine et aux méthodes du maintien de l'ordre (unités, armes, techniques d'interpellation, contrôle de la police), aux peines et à leur exécution (aménagements, remises, libération conditionnelle, juge de l'application des peines) ou à la surveillance ; ou aux règles qui décident de ce que les personnes peuvent publier, voir ou garder privé en ligne (contenus, âge minimal, anonymat, données personnelles), même quand elles s'imposent aux plateformes.",
+   "non": "Elle crée ou finance un service, une aide ou un « droit à » une prestation (logement, vacances, formation, soins) : ce n'est pas une liberté. Ou elle porte seulement sur les effectifs, les équipements ou l'organisation de la police, de la justice ou de l'administration, sans changer leurs pouvoirs ni leurs méthodes ; ou sur l'entrée et le séjour des étrangers ; ou sur le contrôle des élus et des institutions ; ou sur les règles économiques imposées aux entreprises (concurrence, fiscalité, prix)."
+  },
+  "a_particuliers": {
+   "spec": "A7",
+   "type": "condition",
+   "question": "La mesure change-t-elle directement la situation de personnes en tant que particuliers : leurs droits, leurs obligations, leurs revenus, les prix qu'elles paient ou le service qu'elles reçoivent ?",
+   "oui": "Elle change, dès son application, ce que des personnes peuvent ou doivent faire, ce qu'elles reçoivent ou paient, ou un service qu'elles utilisent : ménages, salariés, élèves, étudiants, patients, usagers, locataires, contribuables, consommateurs, mineurs, étrangers. Les usagers d'un organisme comptent quand le service qu'ils reçoivent change par la mesure elle-même.",
+   "non": "Elle ne touche que des entreprises, des professions ou des organismes ; ou son effet sur les personnes ne passe que par l'économie en général (croissance, emploi, prix futurs, recettes publiques) ; ou elle ne nomme aucun public (objectif, orientation, politique d'ensemble, position diplomatique, organisation de l'État) ; ou elle ne touche que des personnes hors de France."
+  },
+  "a_professionnels": {
+   "spec": "A7",
+   "type": "condition",
+   "question": "La mesure change-t-elle directement les règles, les aides, les impôts ou le marché d'acteurs professionnels : entreprises, indépendants, professions, établissements, administrations, collectivités ?",
+   "oui": "Elle s'impose à ces acteurs dans leur activité, les aide, les taxe, les crée, les supprime, les nationalise ou change leur marché ; ou elle change l'organisation, les missions, les moyens ou les agents d'une administration ou d'un établissement (hôpitaux, écoles, EHPAD). Une profession (médecins, agriculteurs, soignants, enseignants) compte ici, même quand la mesure change son revenu.",
+   "non": "Elle ne touche les entreprises et les organismes qu'à travers l'économie en général ; ou elle ne s'adresse qu'à des particuliers, les administrations n'y faisant qu'appliquer une règle nouvelle ; ou elle ne nomme aucun acteur (objectif, orientation, position diplomatique)."
+  }
+ },
+ "questions": {
+  "inst_controle": {
+   "spec": "A6",
+   "libelle": "Contre-pouvoirs",
+   "type": "echelle",
+   "famille": "vise",
+   "question": "La mesure renforce-t-elle ou affaiblit-elle les contre-pouvoirs qui limitent le Gouvernement et la majorité : Parlement et opposition, juges et Conseil constitutionnel, autorités indépendantes, collectivités, médias ?",
+   "options": {
+    "renforce": "Les renforce : plus de pouvoirs de contrôle au Parlement ou à l'opposition, proportionnelle, indépendance des juges, du parquet ou des médias, compétences ou autonomie des collectivités, autorité indépendante créée ou renforcée, fin du 49.3 ou des ordonnances",
+    "inchange": "Ne touche pas aux contre-pouvoirs, ou effets qui se compensent. Un référendum ou une initiative à la main des citoyens (référendum d'initiative citoyenne, référendum obligatoire, pétition) reste ici, même s'il permet de voter une loi sans le Parlement : donner la décision aux électeurs n'affaiblit pas un contre-pouvoir, sauf s'il sert à annuler une décision des juges ou du Conseil constitutionnel. Limiter le rôle des cours européennes, du droit européen ou des institutions de l'Union, ou au contraire le renforcer, relève du partage entre la France et l'Europe (une autre question) : ici, inchangé. Limiter le contrôle des juges français, y compris quand ils écartent une loi contraire à un traité, reste un affaiblissement",
+    "affaiblit": "Les affaiblit : plus de pouvoirs au Président ou au Gouvernement, ordonnances, référendum décidé par l'exécutif pour contourner le Parlement, vote ou référendum qui permet d'annuler une décision des juges ou du Conseil constitutionnel, rôle des juges ou des autorités indépendantes limité, organe de contrôle supprimé, recentralisation"
+   },
+   "condition": "a_institutions"
+  },
+  "inst_domaine": {
+   "spec": "A2",
+   "libelle": "Domaine institutionnel",
+   "type": "choix",
+   "condition": "a_institutions",
+   "question": "Pour ce qui touche au pouvoir politique, quel pouvoir la mesure change-t-elle d'abord ?",
+   "options": {
+    "executif": "Le Président ou le Gouvernement : leurs pouvoirs, 49.3, ordonnances, nominations, état d'urgence",
+    "parlement": "Le Parlement : pouvoirs de contrôle, droits de l'opposition, procédure législative",
+    "election": "L'élection : mode de scrutin, proportionnelle, nombre et cumul des mandats, vote blanc, droit de vote",
+    "juges": "Les juges : indépendance de la justice et du parquet, Conseil constitutionnel",
+    "collectivites": "Les collectivités : compétences, autonomie financière ou statut des communes, départements, régions, outre-mer, Corse",
+    "medias_autorites": "Les médias et les autorités indépendantes : indépendance, pluralisme, autorités de contrôle",
+    "citoyens": "Les citoyens : référendum, initiative citoyenne, assemblée tirée au sort, révocation des élus"
+   }
+  },
+  "statut_menages": {
+   "spec": "A3",
+   "libelle": "Statut des ménages touchés",
+   "type": "choix",
+   "condition": "a_menages",
+   "question": "Parmi les ménages que la mesure touche directement, quel groupe vise-t-elle d'abord ?",
+   "options": {
+    "salaries": "Salariés",
+    "fonctionnaires": "Agents publics",
+    "independants": "Indépendants, artisans, commerçants, professions libérales",
+    "agriculteurs": "Agriculteurs, éleveurs, pêcheurs",
+    "retraites": "Retraités",
+    "jeunes": "Jeunes, étudiants, apprentis",
+    "familles": "Familles avec enfants, parents",
+    "locataires": "Locataires",
+    "proprietaires": "Propriétaires, épargnants, héritiers",
+    "chomeurs_allocataires": "Chômeurs, allocataires de minima sociaux",
+    "tous": "Tous les ménages, sans statut particulier (consommateurs, contribuables)"
+   }
+  },
+  "soc_domaine": {
+   "spec": "A4",
+   "libelle": "Domaine de l'axe société",
+   "type": "choix",
+   "condition": "a_soc",
+   "question": "Quel domaine la mesure touche-t-elle d'abord ?",
+   "options": {
+    "penal_police": "Délits, peines, police, justice pénale, prisons, surveillance",
+    "protection": "Protection de la santé, des enfants, des animaux ou de l'environnement par une obligation ou une interdiction faite aux particuliers : écrans, tabac, chasse, vitesse",
+    "moeurs_famille": "Mœurs, famille et corps : mariage, filiation, PMA, GPA, IVG, fin de vie, drogues, prostitution",
+    "identite_religion": "Identité, religion, langue et laïcité : signes religieux, langue française, écriture inclusive, assimilation",
+    "libertes_publiques": "Libertés publiques : expression, manifestation, association, vie privée et données, en ligne compris",
+    "devoirs_civiques": "Devoirs civiques : service national ou militaire, obligations des citoyens envers la collectivité"
+   }
+  },
+  "sov_objet": {
+   "spec": "A5",
+   "libelle": "Objet du partage Europe ou nation",
+   "type": "choix",
+   "condition": "a_sov",
+   "question": "Quel domaine de décision la mesure déplace-t-elle d'abord ?",
+   "options": {
+    "institutions_droit": "Les institutions et le droit de l'Union : traités, primauté du droit européen, cours européennes, élargissement, vote à la majorité, sortie de l'Union",
+    "commerce": "Le commerce : accords de libre-échange, droits de douane, préférence européenne ou nationale, marché unique",
+    "monnaie_budget": "La monnaie et le budget : euro, règles budgétaires, budget et emprunt communs, contribution française",
+    "politiques_communes": "Les politiques communes : agriculture, énergie, climat, migrations, numérique",
+    "defense_diplomatie": "La défense et la diplomatie européennes : défense commune, politique étrangère commune",
+    "organisations_internationales": "Une organisation internationale hors de l'Union : ONU, OMC, OMS, juridictions internationales"
+   }
+  },
+  "taille_particuliers": {
+   "spec": "A7",
+   "libelle": "Particuliers touchés",
+   "type": "echelle",
+   "condition": "a_particuliers",
+   "question": "Combien de personnes la mesure touche-t-elle directement ? Un événement de la vie (naissance, entrée dans les études, départ à la retraite) se compte sur une année ; un statut (étudiant, retraité, locataire) sur tous ceux qui l'ont.",
+   "options": {
+    "petit_groupe": "Un petit groupe : moins de 10 000 personnes environ (un statut rare)",
+    "groupe": "Un groupe : de 10 000 à un million de personnes environ (une classe d'âge, c'est-à-dire les personnes nées la même année : environ 800 000 ; les candidats au supérieur une année donnée ; les détenus ; les boursiers)",
+    "large": "Plus d'un million de personnes, ou toute la population : les étudiants (environ 3 millions), les retraités, les locataires, les salariés, les contribuables, les consommateurs d'électricité, les patients de l'hôpital"
+   }
+  },
+  "taille_professionnels": {
+   "spec": "A7",
+   "libelle": "Professionnels touchés",
+   "type": "echelle",
+   "condition": "a_professionnels",
+   "question": "Combien d'acteurs professionnels la mesure touche-t-elle directement ?",
+   "options": {
+    "quelques_acteurs": "Quelques acteurs : une ou quelques entreprises, un organisme ou une agence (même à créer), quelques sites ou projets",
+    "filiere": "Une profession, une filière ou une catégorie : les agriculteurs, les médecins, les hôpitaux, les entreprises d'une industrie (défense, nucléaire, aéronautique), les communes d'un type",
+    "plusieurs_filieres": "Plusieurs filières, un grand secteur ou toutes les entreprises : l'industrie, le commerce, le bâtiment, la fonction publique, tous les employeurs, les entreprises aidées en général"
+   }
+  },
+  "age_vise": {
+   "spec": "A8",
+   "libelle": "Âge visé",
+   "type": "choix",
+   "condition": "a_particuliers",
+   "question": "La mesure vise-t-elle une tranche d'âge particulière, nommée ou impliquée par son public ?",
+   "options": {
+    "tous_ages": "Aucune : tous les âges, ou un public défini par autre chose que l'âge (salariés, locataires, patients, contribuables)",
+    "enfants": "Enfants et adolescents, moins de 18 ans : petite enfance, élèves, mineurs, protection de l'enfance ; et leurs parents quand la mesure vise l'enfant (garde, allocation pour enfant)",
+    "jeunes": "Jeunes adultes, de 18 à 29 ans environ : étudiants, apprentis, premier emploi, service national",
+    "ages": "Seniors et personnes âgées, à partir de 55 ans environ : emploi des seniors, retraités, pensions, dépendance, EHPAD"
+   }
+  },
+  "etendue_geo": {
+   "spec": "A9",
+   "libelle": "Étendue géographique",
+   "type": "choix",
+   "question": "Où la mesure agit-elle directement : là où sa règle s'applique, ou, pour une mesure tournée vers l'étranger, là où elle cherche son effet ? Une règle européenne ou internationale appliquée ou transposée en France compte « nationale ». Une mesure propre à l'outre-mer compte « outre-mer », même pour un lieu précis.",
+   "options": {
+    "locale": "Locale : un lieu précis : une commune, une ville, un site, un projet (un aéroport, une usine, un canal)",
+    "territoriale": "Territoriale : une partie du pays : une région, la Corse, ou un type de territoire (zones rurales, montagne, littoral, métropoles, quartiers prioritaires)",
+    "outre_mer": "Outre-mer : un ou plusieurs territoires d'outre-mer, ou leurs liens avec l'Hexagone",
+    "nationale": "Nationale : tout le pays, le cas courant",
+    "europeenne": "Européenne : l'Union européenne ou des pays d'Europe (Royaume-Uni, Suisse, Ukraine, Balkans) : changer une règle de l'Union ou refuser de l'appliquer, la place de la France dans l'Union (sortir, désobéir, renégocier), un texte européen à porter",
+    "mondiale": "Mondiale : hors d'Europe ou le monde entier : d'autres continents, la politique étrangère au-delà de l'Europe, une institution ou un accord mondial (ONU, OMC, FMI, accord de Paris), l'aide au développement"
+   }
+  }
+ }
+}

@@ -129,6 +129,9 @@ const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag)
   for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v != null) e.setAttribute(k, v); }
   for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(c));
   return e; };
+// Cle des reponses gardees dans ce navigateur : propre a chaque relecture (`cle_stockage` des donnees), pour ne pas
+// melanger les fiches de deux pages.
+const CLE = () => (D && D.cle_stockage) || "relecture-q2-reponses";
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -150,7 +153,7 @@ async function charger() {
     const r = await fetch("donnees.json"); if (!r.ok) throw new Error(r.status);
     D = await r.json(); SO = D.sans_objet || SO;
   } catch (e) { $("loading").textContent = "Impossible de charger les fiches (donnees.json). Rechargez la page."; return; }
-  const local = store.get("relecture-q2-reponses"); if (local) REP = local;
+  const local = store.get(CLE()); if (local) REP = local;
   const v = store.get("relecture-q2-vue"); if (v) { FILTRE = v.filtre || FILTRE; A_FAIRE = v.aFaire ?? A_FAIRE; }
   IDX = 0; rendre();
   brancherDb();
@@ -169,7 +172,7 @@ async function brancherDb() {
     // Réponses saisies hors connexion (navigateur) et absentes du serveur : envoyées une fois.
     const enAttente = Object.keys(REP).filter(id => !serveur[id]);
     REP = { ...REP, ...serveur };
-    store.set("relecture-q2-reponses", REP);
+    store.set(CLE(), REP);
     if (!snap.metadata.fromCache) ETAT_DB = "ok";
     rendre(true);
     if (ETAT_DB === "ok") enAttente.reduce((p, id) => p.then(() => db.collection("reponses").doc(id).set(REP[id]).catch(() => {})), Promise.resolve());
@@ -186,6 +189,7 @@ function avancement() {
   const et = D.fiches.filter(f => f.type === "etalon"), ds = D.fiches.filter(f => f.type !== "etalon");
   const fait = a => a.filter(f => REP[f.id]).length;
   $("p-et").textContent = `${fait(et)}/${et.length}`; $("p-ds").textContent = `${fait(ds)}/${ds.length}`;
+  $("p-ds").parentElement.hidden = !ds.length;   // relecture d'etalons seuls : pas de desaccords
   $("meter").style.width = `${100 * fait(D.fiches) / D.fiches.length}%`;
 }
 
@@ -214,7 +218,7 @@ function filtres() {
   const box = el("div", { class: "filters", role: "group", "aria-label": "Filtrer les fiches" });
   const n = s => D.fiches.filter(f => dansFiltre(f, s)).length;
   for (const [s, t] of [["tout", "Toutes"], ["etalon", "Étalons"], ["portee", "Portée"], ["degre", "Degré"], ["revenus", "Revenus"], ["lot2", "Second lot"]])
-    box.append(el("button", { type: "button", "aria-pressed": String(FILTRE === s), onclick: () => { FILTRE = s; IDX = 0; COURANTE = null; garderVue(); rendre(); } }, `${t} (${n(s)})`));
+    if (s === "tout" || n(s)) box.append(el("button", { type: "button", "aria-pressed": String(FILTRE === s), onclick: () => { FILTRE = s; IDX = 0; COURANTE = null; garderVue(); rendre(); } }, `${t} (${n(s)})`));
   const cb = el("input", { type: "checkbox", id: "a-faire" }); cb.checked = A_FAIRE;
   cb.addEventListener("change", () => { A_FAIRE = cb.checked; COURANTE = null; IDX = 0; garderVue(); rendre(); });
   box.append(el("label", { for: "a-faire" }, cb, "À faire seulement"));
@@ -245,12 +249,12 @@ function fiche(f, l) {
   if (!faite) enreg.disabled = !complet();
   enreg.addEventListener("click", async () => {
     if (faite) { BROUILLON = { ...faite.reponses, __notes: { ...(faite.commentaires || {}) } }; delete REP[f.id];
-      store.set("relecture-q2-reponses", REP); if (DB) DB.collection("reponses").doc(f.id).delete().catch(() => {}); rendre(); return; }
+      store.set(CLE(), REP); if (DB) DB.collection("reponses").doc(f.id).delete().catch(() => {}); rendre(); return; }
     const doc = { fiche: f.id, type: f.type, famille: f.famille || null, uid: f.uid,
       reponses: Object.fromEntries(f.questions.map(q => [q.k, valeurs[q.k]])),
       commentaires: Object.fromEntries(Object.entries(notes).filter(([, v]) => v && v.trim())), date: new Date().toISOString() };
     enreg.disabled = true; status.textContent = "Enregistrement…";
-    REP[f.id] = doc; store.set("relecture-q2-reponses", REP);
+    REP[f.id] = doc; store.set(CLE(), REP);
     if (DB) { try { await DB.collection("reponses").doc(f.id).set(doc); } catch (e) { status.textContent = "Gardée dans ce navigateur ; l’envoi en ligne a échoué (" + (e && e.code || "erreur") + ")."; } }
     BROUILLON = {}; rendre();
   });
@@ -277,7 +281,7 @@ function question(f, q, valeurs, notes, faite) {
     el("p", { class: "q-text" }, def.question));
   const opts = el("div", { class: "opts", role: "radiogroup", "aria-label": def.libelle });
   const choix = [...def.options.map(([v, t]) => [v, t, false])];
-  if (!def.condition) choix.push([SO, `Ne s’applique pas : la mesure n’entre pas dans ce bloc${def.si ? ` (condition ${def.si} non remplie)` : ""}.`, true]);
+  if (!def.condition && def.sans_objet !== false) choix.push([SO, `Ne s’applique pas : la mesure n’entre pas dans ce bloc${def.si ? ` (condition ${def.si} non remplie)` : ""}.`, true]);
   choix.push([NSP, "Je ne sais pas : la mesure ne permet pas de trancher.", true]);
   const attendu = q.attendu || [], modeles = q.modeles || {};
   for (const [v, t, aux] of choix) {
@@ -350,8 +354,9 @@ function bilan() {
       ...Object.keys(D.modeles).map(m => el("td", { class: "num" }, c[m + "_lu"] ? `${c[m + "_ok"]} sur ${c[m + "_lu"]} (${pct(c[m + "_ok"], c[m + "_lu"])})` : "—"))));
   }
   t.append(tb);
-  wrap.append(el("h2", { style: "font-size:17px" }, "Quel modèle rejoint votre réponse"), el("div", { class: "tbl" }, t),
-    el("p", { class: "muted", style: "margin:0;font-size:13px" }, "Sur les seules questions où les modèles divergent : ce taux départage les modèles, il ne mesure pas leur justesse d’ensemble. Terra n’est lu que sur les classes de revenu."));
+  if (D.fiches.some(f => f.type !== "etalon"))
+    wrap.append(el("h2", { style: "font-size:17px" }, "Quel modèle rejoint votre réponse"), el("div", { class: "tbl" }, t),
+      el("p", { class: "muted", style: "margin:0;font-size:13px" }, "Sur les seules questions où les modèles divergent : ce taux départage les modèles, il ne mesure pas leur justesse d’ensemble. Terra n’est lu que sur les classes de revenu."));
   if (contestes.length) {
     const t2 = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Mesure"), el("th", {}, "Question"), el("th", {}, "Attendu"), el("th", {}, "Votre réponse"), el("th", {}, "Commentaire"))));
     const b2 = el("tbody");

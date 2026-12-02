@@ -12,6 +12,12 @@
                                                # fiches et page de saisie dans runs/relecture_q2_2027/aleatoire/
   python .\\relecture_q2_2027.py bilan-aleatoire   # taux de justesse de l'echantillon (docs/relecture_aleatoire_q2_2027.md)
                                                # ces deux commandes : relecture_aleatoire_q2_2027.py
+  python .\\relecture_q2_2027.py etalons-v8        # fiches a l'aveugle des etalons des questions v8 en brouillon
+                                               # (donnees/etalons_q2_v8_2027.json) : runs/relecture_q2_2027/etalons_v8/
+  python .\\relecture_q2_2027.py bilan-etalons-v8  # reponses attendues confirmees ou contestees (gratuit)
+                                               # page : https://claude.ai/artifact/7XDMUJJpwRHfuJ5GffZR74 (privee,
+                                               # capacite `db`, collection `reponses`, a recopier dans
+                                               # runs/relecture_q2_2027/etalons_v8/export/reponses/)
 
 Page publiee : https://claude.ai/artifact/Kf3FY7AcG9ptdSwRJDYn16 (prive ; base de l'artifact, collection `reponses`).
 
@@ -52,6 +58,11 @@ FAMILLES = {"portee": ("portee",), "degre": ("degre",), "revenus": tuple(Q1.CLAS
 PLAFONDS = {"portee": 20, "degre": 20, "revenus": 20}   # fiches par famille (tirees au hasard au-dela)
 GRAINE = 2027
 SANS_OBJET = "__sans_objet__"   # « ne s'applique pas » : condition fermee, reponse null
+# Etalons des questions v8 (spec v8, A7 et A8) : questions en brouillon dans le fichier, pas encore dans le code.
+ETALONS_V8 = "etalons_q2_v8_2027.json"
+QUESTIONS_V8 = "questions_q2_v8_2027.json"   # textes v8 nouveaux ou reecrits (spec A1 a A9), source unique
+DOSSIER_V8 = DOSSIER / "etalons_v8"
+ORDRE_V8 = ("a_particuliers", "taille_particuliers", "age_vise", "a_professionnels", "taille_professionnels", "etendue_geo")
 
 
 def reponses_par_modele(rapport: dict[str, Any], questions: tuple[str, ...]) -> dict[str, dict[str, dict[str, Any]]]:
@@ -193,6 +204,61 @@ def completer(racine: Path, donnees: dict[str, Any], plafonds: dict[str, int] | 
     return donnees, {f: len(v) for f, v in pool.items()}
 
 
+def question_brouillon(k: str, d: dict[str, Any]) -> dict[str, Any]:
+    """Question en brouillon (fichier d'etalons v8), au format de `question_page`."""
+    if d["type"] == "condition":
+        return {"libelle": k.replace("a_", "Condition : ", 1).replace("_", " "), "question": d["question"], "condition": True,
+                "options": [["oui", "Oui. " + d["oui"]], ["non", "Non. " + d["non"]]]}
+    q = {"libelle": d["libelle"], "question": d["question"], "condition": False,
+         "options": [[v, t] for v, t in d["options"].items()], "si": d.get("condition")}
+    if not d.get("condition"):
+        q["sans_objet"] = False   # question posee a toutes les mesures : pas de « ne s'applique pas »
+    return q
+
+
+def attendu_page(v: Any) -> list[Any]:
+    """Reponse attendue d'un etalon -> valeurs de la page : condition oui/non, liste des reponses acceptees."""
+    if isinstance(v, bool):
+        return ["oui" if v else "non"]
+    return [SANS_OBJET if x is None else x for x in (v if isinstance(v, list) else [v])]
+
+
+def definitions_v8(dossier_donnees: Path) -> dict[str, dict[str, Any]]:
+    """Cle -> definition v8 (conditions avec `type: condition`, puis questions), lues dans le brouillon unique."""
+    f = json.loads((dossier_donnees / QUESTIONS_V8).read_text(encoding="utf-8"))
+    return {**{k: {**d, "type": "condition"} for k, d in f["conditions"].items()}, **f["questions"]}
+
+
+def preparer_etalons_v8(racine: Path) -> dict[str, Any]:
+    """Fiches a l'aveugle des etalons v8 : memes fiches « etalon » que `preparer` (la reponse attendue n'est montree
+    qu'apres la saisie), questions lues dans le fichier d'etalons, noms et alias masques, ordre melange (graine fixe)."""
+    c = BO.chemins(types.SimpleNamespace(racine=str(racine)))
+    etalons = B.lire_json(c["donnees"] / ETALONS_V8, {})["etalons"]
+    defs = definitions_v8(c["donnees"])
+    base = BO.charger_base(c)
+    par_uid = {m["uid"]: m for m in base["mesures"]}
+    noms = blind_names(base.get("candidates") or [])
+    lexique, masque = B.lire_json(c["lexique"], {}), CX.masqueur(noms)
+    themes = {t["id"]: t.get("label") or t["id"] for t in base.get("themes") or []}
+    rang = {k: i for i, k in enumerate(ORDRE_V8)}
+    fiches = [{"id": f"etalon-v8:{uid}", "type": "etalon", "uid": uid,
+               "questions": [{"k": k, "attendu": attendu_page(v)}
+                             for k, v in sorted(e["attendu"].items(), key=lambda kv: rang.get(kv[0], len(rang)))]}
+              for uid, e in etalons.items()]
+    random.Random(GRAINE).shuffle(fiches)
+    mesures = {}
+    for uid in etalons:
+        it = CX.item(par_uid[uid], noms, c["corpus"] / "texts", lexique, masque)
+        mesures[uid] = {"titre": RA._propre(it.get("title")), "description": RA._propre(it.get("description")),
+                        "citation": RA._propre(it.get("quote")), "passage": RA._propre(it.get("passage")),
+                        "theme": themes.get(it.get("theme"), it.get("theme")),
+                        "lexique": {t: [RA._propre(x) for x in v] for t, v in it["lexique"].items()} if it.get("lexique") else None}
+    cles =[k for k in ORDRE_V8 if any(q["k"] == k for f in fiches for q in f["questions"])]
+    return {"version": 1, "sorte": "etalons_v8", "graine": GRAINE, "sans_objet": SANS_OBJET,
+            "cle_stockage": "relecture-q2-etalons-v8", "modeles": {},
+            "questions": {k: question_brouillon(k, defs[k]) for k in cles}, "mesures": mesures, "fiches": fiches}
+
+
 def bilan(donnees: dict[str, Any], reponses: dict[str, dict[str, Any]]) -> tuple[dict[str, Any], str]:
     """Etalons : reponses attendues confirmees ou contestees. Desaccords : quel modele rejoint la reponse humaine."""
     et = {"questions": 0, "conformes": 0, "contestees": [], "ignorees": 0}
@@ -230,7 +296,8 @@ def bilan(donnees: dict[str, Any], reponses: dict[str, dict[str, Any]]) -> tuple
         md += [f"| {x['titre']} | {x['question']} | {', '.join(map(str, x['attendu']))} | {x['humain']} | {x['commentaire'] or ''} |"
                for x in et["contestees"]]
         md.append("")
-    md += ["## Désaccords : qui rejoint la relecture", "", "| Famille | Questions | Terra | drex-max | pplx-decider |", "|---|---|---|---|---|"]
+    if out["desaccords"]:
+        md += ["## Désaccords : qui rejoint la relecture", "", "| Famille | Questions | Terra | drex-max | pplx-decider |", "|---|---|---|---|---|"]
     for fam, c in out["desaccords"].items():
         cell = lambda m: f"{c[m + '_juste']} sur {c[m + '_lu']}" if c.get(m + "_lu") else "—"  # noqa: E731
         md.append(f"| {fam} | {c['questions']} | {cell('terra')} | {cell('drex')} | {cell('pplx')} |")
@@ -324,7 +391,8 @@ def lire_reponses(dossier: Path) -> dict[str, dict[str, Any]]:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("commande", choices=("preparer", "completer", "bilan", "evaluer", "aleatoire", "bilan-aleatoire"))
+    p.add_argument("commande", choices=("preparer", "completer", "bilan", "evaluer", "aleatoire", "bilan-aleatoire",
+                                        "etalons-v8", "bilan-etalons-v8"))
     p.add_argument("--racine", default=".")
     p.add_argument("--taille", type=int, default=RA.TAILLE, help="aleatoire : nombre de fiches tirees")
     p.add_argument("--graine", type=int, default=RA.GRAINE, help="aleatoire : graine du tirage (journalisee)")
@@ -348,6 +416,21 @@ def main() -> int:
         return 0
     if args.commande == "bilan-aleatoire":
         _, md = RA.evaluer(racine)
+        print(md)
+        return 0
+    if args.commande in ("etalons-v8", "bilan-etalons-v8"):
+        dossier = racine / DOSSIER_V8
+        dossier.mkdir(parents=True, exist_ok=True)
+        if args.commande == "etalons-v8":
+            d = preparer_etalons_v8(racine)
+            (dossier / "donnees.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+            print(json.dumps({"fiches": len(d["fiches"]), "questions": sum(len(f["questions"]) for f in d["fiches"]),
+                              "dossier": str(dossier)}, ensure_ascii=False, indent=1))
+            return 0
+        d = json.loads((dossier / "donnees.json").read_text(encoding="utf-8"))
+        out, md = bilan(d, lire_reponses(dossier))
+        (dossier / "bilan.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+        (dossier / "bilan.md").write_text(md, encoding="utf-8")
         print(md)
         return 0
     dossier = racine / DOSSIER

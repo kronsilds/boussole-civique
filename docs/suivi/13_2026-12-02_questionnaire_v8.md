@@ -1,0 +1,203 @@
+# Suivi : questionnaire q2, v8 (à partir du 2026-12-02)
+
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [12](12_2026-11-29_accueil_relooking.md). Les critiques, revues et essais qui ont conduit à la v8 (22 au 26 novembre) sont dans le [suivi 11](11_2026-11-22_audits_externes.md). La spec à jour : [docs/spec_q2_v8_2027.md](../spec_q2_v8_2027.md).
+
+## Historique de la spec v8 jusqu'au 2026-12-02
+
+- **2026-11-23** : spec rédigée après la critique du q2 et les vérifications du 22 novembre, et arbitrée le jour même.
+  - Retenus : A1 (condition société : police et vie en ligne ; les effectifs restent hors de l'axe), A2 (domaine institutionnel) et A3 (statut des ménages ; les agriculteurs séparés des indépendants après la revue d'Opus).
+  - Le multilatéralisme en indicateur (B1) a d'abord été retenu, puis remplacé par A4 (domaine de l'axe société) et A5 (objet de l'axe Europe ou nation) après la revue critique d'Opus. Les garder tous aurait dépassé 16 questions dans la passe prévue.
+  - B2 et B3 écartés, avec une phrase pour chacun dans Coulisses. « Faisabilité » renommée « Obstacle juridique » (C5).
+- **Lecture prévue alors** : une passe ciblée sur les 10 790 mesures lues en v5. Elle comptait les 10 questions de la relecture v5 → v7 et les 5 questions v8, soit 15 questions sur 16 en un appel. La 16e place était réservée à `inst_controle` pour 59 mesures (A6). Coût estimé : 25 à 30 $ en bornes prudentes.
+- **2026-11-25**, après l'essai des modèles de décision et la lecture des quatre étalons manqués ([suivi 11](11_2026-11-22_audits_externes.md)) :
+  - A1 complété par l'exécution des peines ;
+  - A6 retenu : les cours et institutions européennes comptent sur l'axe Europe ou nation seulement ;
+  - étalon Lisnard complété (« vers la nation ») ;
+  - le statut du fichier des étalons, resté à « à valider », a été corrigé : 143 sur 143 étaient validés depuis le 16 novembre.
+- **2026-11-26** : essai des lecteurs chez cheaperinference, en vue d'une **renotation complète** de la v8 ([suivi 11](11_2026-11-22_audits_externes.md), « Lecteurs de décision chez cheaperinference »).
+
+## 2026-12-02 : portée en deux et âge visé (A7, A8 ; 0 appel payant)
+
+Deux idées de l'utilisateur : la tranche d'âge visée par une mesure, et une portée coupée en type de public, puis en taille. Toutes les vérifications ci-dessous sont gratuites : base locale, lectures en cache et relecture humaine du 16 novembre. Elles ont été faites avec des scripts jetables, non gardés.
+
+**La portée à la relecture humaine** (`runs/relecture_q2_2027/evaluation.md`) : 10 réponses justes sur 20, la plus mauvaise famille (degré : 21 sur 25 ; revenus : 39 sur 70 pour la combinaison). Les 10 erreurs, avec les réponses de l'utilisateur et celles de la base :
+
+| Mesure | Utilisateur | Base | Cause |
+|---|---|---|---|
+| Fin de la tarification à l'acte (Dupont-Aignan) | large | ciblée | qui compter : les établissements, ou tout le système de santé |
+| Bloquer l'European Grid Package (Retailleau) | large | individuelle | qui compter : un texte et quelques opérateurs, ou les consommateurs |
+| Grande foncière publique d'État (Roussel) | large | individuelle | qui compter : un organisme créé, ou tout le territoire |
+| Formats ouverts et portabilité des données (Tondelier) | large | ciblée | qui compter : les plateformes, ou leurs utilisateurs |
+| Hydrogène vert nucléaire (Le Pen) | individuelle | ciblée | taille d'un groupe d'entreprises |
+| Réforme de SecNumCloud (Ruffin) | individuelle | ciblée | taille d'un groupe d'entreprises |
+| Supprimer l'aide publique au développement (Zemmour) | sans objet | ciblée | pas de public direct en France |
+| Rupture avec une industrie de défense capitaliste (Roussel) | sans objet | ciblée | orientation sans public |
+| Engagements climatiques fondés sur l'empreinte carbone (Le Pen) | large | individuelle | position diplomatique ; voir plus bas |
+| Médiateur de la simplification (Lisnard) | ciblée | sans objet | condition manquée |
+
+**Désaccord entre les deux lecteurs** (lectures en cache) :
+- 2 417 mesures ont deux lectures complètes retrouvables (v6 et v7). Les mesures lues en v5 attendent la passe v5 → v7 et ne sont pas comptées.
+- La portée est posée par les deux lecteurs dans 1 354 cas, avec 84 % d'accord.
+- Désaccords : ciblée ou large 108, ciblée ou individuelle 89, individuelle ou large 22.
+- Par mots-clés, quand la mesure nomme des organisations, l'accord est de 82 % ; sinon, de 85 %. Le repérage par mots ne suffit pas à isoler la cause.
+- Lus un par un, 45 désaccords tirés au hasard se répartissent ainsi :
+  - 16 sur qui compter : taxer l'aérien, nationaliser la distribution électrique, service public du transport de malades, crédit d'impôt production pour les entreprises qui réinvestissent ;
+  - 16 sur la taille d'un groupe identifié : fin du collège unique, Pass culture, impôt sur le patrimoine dès 2,2 M€ ;
+  - 13 sur une orientation sans public précis : investir dans le nucléaire, souveraineté alimentaire, train de vie de l'État.
+- Dans la base, la portée est un motif d'arbitrage pour 1 692 mesures actives sur 12 467.
+
+**L'âge par mots-clés** (12 601 mesures actives ; mots de l'enfance, de la jeunesse, de la vieillesse) :
+- 1 213 mesures nomment au moins un âge : enfants 613, jeunes 339, personnes âgées 339.
+- Pour 1 000 mesures :
+
+| Candidat | Mesures | Enfants | Jeunes | Personnes âgées |
+|---|---|---|---|---|
+| Tondelier | 2 926 | 61 | 22 | 20 |
+| Mélenchon | 1 434 | 41 | 31 | 27 |
+| Villepin | 1 020 | 47 | 33 | 31 |
+| Roussel | 943 | 29 | 30 | 30 |
+| Retailleau | 882 | 85 | 25 | 24 |
+| Dupont-Aignan | 871 | 67 | 38 | 30 |
+| Ruffin | 750 | 5 | 16 | 25 |
+| Attal | 746 | 55 | 38 | 34 |
+| Branco | 647 | 34 | 12 | 15 |
+| Le Pen | 522 | 21 | 34 | 27 |
+| Lisnard | 517 | 19 | 4 | 21 |
+| Glucksmann | 409 | 42 | 34 | 39 |
+| Philippe | 397 | 101 | 50 | 63 |
+| Philippot | 190 | 63 | 11 | 16 |
+| Cazeneuve | 139 | 65 | 65 | 50 |
+
+Les mots mêlent des sujets différents (les « mineurs » de la justice, les « retraites » comme régime) : ce n'est qu'un ordre de grandeur.
+
+**Décisions de l'utilisateur, le même jour.** A7 et A8 sont retenus tels que proposés :
+- les usagers d'un organisme comptent parmi les particuliers quand le service qu'ils reçoivent change ;
+- les professions se comptent côté professionnels ;
+- trois niveaux de chaque côté ;
+- l'âge visé a pour bornes 18, 29 et 55 ans, et les familles se rangent avec les enfants ;
+- l'âge est un indicateur, pas un axe.
+
+**Un écart repéré en écrivant les étalons.** Traduites avec la règle retenue, quatre réponses « large » de l'utilisateur à la relecture ne se retrouvent pas : la foncière publique, le Grid Package, la tarification à l'acte et les engagements climatiques. Dans les quatre cas, la mesure n'atteint les particuliers que de loin.
+
+La proposition présentait la foncière comme un organisme compté par ses usagers. C'était une erreur : ses usagers sont des bailleurs. La spec prend désormais pour exemple le service public du transport de malades, qui touche directement les patients transportés.
+
+Ces réponses jugeaient peut-être l'étendue de la mesure (tout le territoire, tout un système) plutôt que le nombre de personnes touchées. C'est à trancher à la validation des étalons.
+
+**Une correction.** La proposition comptait d'abord un second appel par mesure lue en v5 (environ 3,5 $), en supposant la passe ciblée du 23 novembre. L'utilisateur a précisé que la v8 sera une renotation complète, après la relecture humaine en cours (120 fiches tirées au hasard, une centaine par axe). Le questionnaire passe de 38 à 46 questions :
+- 4 de plus pour A2 à A5 ;
+- 3 de plus pour A7 (`portee` sort, quatre questions entrent) ;
+- 1 pour A8.
+
+Chez OpenRouter, une lecture complète se fait en trois appels de 16 questions au plus, soit 48 places : la v8 tient sans appel de plus. Chez cheaperinference, un seul appel suffit, mais nos remarques du 26 novembre restent valables :
+- un appel lit autrement que trois, surtout le bloc économie ;
+- il ne fait presque rien économiser, car on paie surtout le texte des questions ;
+- `drex-max-v1.1` n'est pas le drex-max d'OpenRouter.
+
+Le choix se fera sur les réponses humaines, après l'essai.
+
+**Nettoyage de la spec v8** ([docs/spec_q2_v8_2027.md](../spec_q2_v8_2027.md)) : elle ne décrit plus que l'état arrêté.
+- **Retiré**, parce que l'historique est ici et dans le suivi 11 :
+  - la passe ciblée et les sections « Ce qu'il faut relire » ;
+  - les mentions « ajout du… » et « à décider » déjà tranchées ;
+  - le détail de B1 à B3, ramené à quelques lignes.
+- **Ajouté** :
+  - la mise en œuvre pour une renotation complète, avec l'ordre des étapes ;
+  - le choix des lecteurs, du fournisseur et du nombre d'appels ;
+  - une estimation du coût : environ 20 à 27 $ pour 46 questions et environ 13 000 mesures, lecteurs et arbitre compris ;
+  - un tableau des décisions datées.
+- **Renvois** : la numérotation de C est gardée (C5 « fait », C10 « entre générations » ajoutée), pour que les renvois C7 à C9 restent justes.
+- **Cohérence avec A6**, deux retouches d'options qui n'existent pas encore dans le code :
+  - l'option `juges` de A2 ne cite plus les cours européennes ;
+  - l'option `institutions_droit` de A5 les cite.
+
+**Étalons de A7 et A8** : `donnees/etalons_q2_v8_2027.json`, à valider par l'utilisateur. Le fichier compte 42 mesures et 127 réponses attendues :
+- les 20 mesures de la relecture du 16 novembre, traduites dans les nouvelles questions ; 4 d'entre elles sont marquées `ecart` ;
+- 8 mesures à deux publics, sans public ou visant nommément des organisations ;
+- 14 mesures par âge : mineurs, élèves, petite enfance, familles, étudiants, jeunes de 18 à 25 ans, retraite, pensions, EHPAD, emploi des seniors.
+
+Le fichier contient aussi le texte provisoire des cinq questions, précisé sur un point : une administration ne compte côté professionnels que si la mesure change son organisation, ses missions, ses moyens ou ses agents, et non quand elle ne fait qu'appliquer une règle nouvelle aux particuliers. Sans cette précision, presque toute loi toucherait « des administrations ».
+
+Les étalons sont dans un fichier à part parce que l'essai et la page de relecture lisent les questions du code, et échoueraient sur une clé inconnue.
+
+**Page de validation à l'aveugle**, demandée par l'utilisateur : [Étalons q2 v8](https://claude.ai/artifact/7XDMUJJpwRHfuJ5GffZR74), privée.
+- C'est la page de relecture des étalons du 16 novembre (`web/relecture_q2_2027.html`) :
+  - les réponses attendues ne sont montrées qu'après la saisie ;
+  - les réponses sont gardées dans la base de la page (collection `reponses`).
+- `relecture_q2_2027.py etalons-v8` écrit ses fiches dans `runs/relecture_q2_2027/etalons_v8/donnees.json` :
+  - textes masqués comme pour la relecture tirée au hasard (noms et alias) ;
+  - ordre mélangé avec une graine fixe ;
+  - les marques `ecart` et l'origine des étalons ne sont pas dans les fiches.
+- `relecture_q2_2027.py bilan-etalons-v8` lit les réponses recopiées dans `export/reponses/`.
+- La page a reçu trois retouches, sans effet sur l'ancienne relecture :
+  - les réponses sont gardées dans le navigateur sous une clé propre à chaque relecture (`cle_stockage`) ;
+  - les filtres vides sont masqués ;
+  - le tableau des désaccords est masqué quand il n'y en a pas.
+- Tests ajoutés : cohérence du fichier d'étalons et format des fiches (380 tests).
+
+**Texte de `groupe`** (`taille_particuliers`), précisé à la demande de l'utilisateur : « une classe d'âge, c'est-à-dire les personnes nées la même année : environ 800 000 ». La forme courte « une classe d'âge, environ 800 000 » ne se comprenait pas. Page republiée, mêmes fiches dans le même ordre.
+
+## 2026-12-02 : étalons de A7 et A8 validés à l'aveugle (0 appel payant)
+
+L'utilisateur a rempli les 42 fiches. Réponses recopiées depuis la base de la page dans `runs/relecture_q2_2027/etalons_v8/export/reponses/`, bilan par `relecture_q2_2027.py bilan-etalons-v8` (`runs/relecture_q2_2027/etalons_v8/bilan.md`) : **125 réponses attendues confirmées sur 127**, aucun « je ne sais pas ».
+
+- **Les quatre `ecart` suivent la règle.** Relues à l'aveugle, les mesures que l'utilisateur jugeait « large » le 16 novembre (foncière publique, European Grid Package, tarification à l'acte, engagements climatiques) reçoivent les réponses de la règle stricte. Les étalons sont donc justes pour les questions telles qu'elles sont écrites, qui excluent les effets indirects. J'en avais d'abord conclu que l'étendue d'une mesure ne devait pas compter ; l'utilisateur a relevé que les questions, fermées, ne permettaient pas de l'exprimer. Sa décision est plus bas.
+- **Deux réponses attendues corrigées** (champ `revu` du fichier) :
+  - « Conditionnalité des aides aux entreprises » : plusieurs filières, et non une filière. Les aides aux entreprises, sans secteur précisé, peuvent toucher toutes les entreprises, et leurs conditions avec elles. L'exemple « les entreprises aidées » de l'option `filiere` menait à la mauvaise réponse : il passe dans `plusieurs_filieres` sous la forme « les entreprises aidées en général ».
+  - « Rupture avec une industrie de défense capitaliste » : touche des professionnels, alors que l'étalon disait « sans public ». L'utilisateur demandait si la mesure ne s'impose pas aux acteurs eux-mêmes. Oui : le passage place l'industrie de défense « sous le contrôle » de la nation et la détourne de l'exportation, ce qui change son marché et sa conduite ; la condition dit « les nationalise ou change leur marché ». Taille : une filière, l'exemple même de l'option (« les entreprises d'une industrie (défense…) »). Cette taille n'a pas été posée sur la page (la condition attendue était fausse) : déduite de l'option, elle a été confirmée ensuite par l'utilisateur.
+- **Un commentaire sur une réponse confirmée** : « Taxer les usages les plus polluants, à commencer par l'aérien » : une filière, mais « à commencer par » laisse entendre d'autres filières polluantes. Les deux réponses sont acceptées.
+
+Spec mise à jour : options de `taille_professionnels`, paragraphe sur l'étendue, étape 3 de la mise en œuvre (fusionner les étalons avec le code), tableau des décisions.
+
+## 2026-12-02 : portée et étendue géographique (0 appel payant)
+
+**Décision de l'utilisateur.** La question de l'étendue venait de discussions sur des analyses d'autres modèles. La règle de A7 suffit pour l'étendue de la population et des acteurs touchés. Elle ne dit rien de l'étendue géographique ou géopolitique, qui est une autre notion : il ne faut pas mélanger les deux portées. Piste de l'utilisateur : un indicateur d'étendue géographique, du village au monde (village, ville, territoire, métropole, outre-mer, pays, pays voisins ou Europe, monde).
+
+**Repérage par mots-clés** (titre et description, 12 601 mesures actives ; repères bruités, ordre de grandeur seulement) :
+
+| Repère | Mesures | Part |
+|---|---|---|
+| Europe (UE, européen, Schengen, zone euro) | 903 | 7,2 % |
+| Monde (international, ONU, OTAN, pays nommés, diplomatie) | 592 | 4,7 % |
+| Région ou département | 239 | 1,9 % |
+| Outre-mer | 216 | 1,7 % |
+| Rural, villages, petites villes | 166 | 1,3 % |
+| Montagne, littoral, îles | 83 | 0,7 % |
+| Métropoles, quartiers prioritaires, banlieues | 55 | 0,4 % |
+| Corse | 12 | 0,1 % |
+| Aucun repère (le plus souvent : tout le pays) | 10 564 | 83,8 % |
+
+- **Les thèmes n'y suffisent pas** : 124 des 215 mesures qui nomment l'outre-mer sont hors du thème « Outre-mer » (Mayotte est souvent rangée en immigration) ; 586 des 903 mesures à repère européen sont hors du thème « Europe » ; 238 des 578 à repère mondial sont hors du thème « Défense ».
+- **Les candidats diffèrent** : Philippot (21 %) et Le Pen (16 %) ont la plus forte part de mesures à repère européen, parce qu'elles parlent de sortir de l'Union ou d'en désobéir ; Roussel (12 %) et Mélenchon (7 %) la plus forte part à repère mondial (diplomatie, paix) ; Philippe a 6 % de mesures sur l'outre-mer.
+- **Piège** : l'échelle européenne n'est pas une orientation pro-européenne. « Sortie de l'UE » se joue à l'échelle européenne. Le sens est déjà donné par l'axe Europe ou nation (A6) ; l'indicateur dirait seulement où la mesure agit.
+
+**Proposition (A9, à décider)** : une question posée à toutes les mesures, sans condition, qui ne compte ni dans la portée ni dans l'ampleur, ni dans un axe : un indicateur, comme l'âge visé. À écrire dans la spec si l'utilisateur la retient.
+- **Question** : « Où la mesure agit-elle directement : là où sa règle s'applique, ou, pour une mesure tournée vers l'étranger, là où elle cherche son effet ? » Une réponse (`choix`) :
+  - `locale` : un lieu précis : une commune, une ville, un site, un projet (un aéroport, une usine, un stade) ;
+  - `territoriale` : une partie du pays : une région, la Corse, un type de territoire (zones rurales, montagne, littoral, métropoles, quartiers prioritaires) ;
+  - `outre_mer` : un ou plusieurs territoires d'outre-mer ;
+  - `nationale` : tout le pays, le cas courant ;
+  - `europeenne` : l'Union européenne ou des pays voisins : une règle européenne, la place de la France dans l'Union (sortir, désobéir, renégocier), un texte européen à porter ou à refuser ;
+  - `mondiale` : au-delà de l'Europe : d'autres pays, la politique étrangère, un accord ou une institution mondiale, l'aide au développement.
+- **Écarts à la liste de l'utilisateur** : village et ville fusionnés en `locale` (un lieu nommé est rare ; « les villages » est un type de territoire) ; « métropole » rangée dans `territoriale` comme type de territoire (le mot désigne aussi la France métropolitaine) ; le type de territoire reste un exemple, pas une question, pour ne pas mélanger encore type et étendue.
+- **Coût** : 47 questions sur les 48 places de trois appels ; environ 2 à 3 % de plus pour les lecteurs. Ajoutée après la renotation, elle demanderait une relecture complète.
+- **Reste** : non arbitrée ; étalons à écrire (une vingtaine) et à valider à l'aveugle sur la même page ; affichage (ligne de la fiche, part par candidat) à décider avec le code.
+
+**A9 retenu** par l'utilisateur (« Oui, comme proposé »), écrit dans la spec. Trois précisions apportées en écrivant les étalons :
+- l'Europe comprend les pays d'Europe hors de l'Union (Royaume-Uni, Suisse, Ukraine, Balkans) : le soutien à l'Ukraine est « européen » ;
+- une règle européenne ou internationale appliquée ou transposée en France compte « nationale » (refuser de l'appliquer compte « européenne ») ;
+- une mesure propre à l'outre-mer compte « outre-mer », même pour un lieu précis (la nouvelle piste de l'aéroport de Mayotte).
+
+La question est posée à toutes les mesures : la page de relecture n'y propose pas « ne s'applique pas » (`sans_objet: false` dans la fiche). 47 questions, toujours trois appels chez OpenRouter (48 places).
+
+**Étalons de A9** : 31 mesures ajoutées à `donnees/etalons_q2_v8_2027.json`, une réponse attendue chacune : locale 2, territoriale 6, outre-mer 5, nationale 7, européenne 6, mondiale 5. Les pièges : « Hors Mayotte, diviser l'immigration par deux » (nationale), des exemples nommés dans une mesure nationale (« notamment à Paris », Roissy), les COP régionales de toutes les régions, un salaire comparé aux États-Unis, une convention de l'ONU transposée (nationale), « Sortie de l'UE » et la loi Littoral portée en Europe (européenne). Les mesures à un lieu précis sont rares : deux seulement hors outre-mer (Paris, le canal Seine-Nord).
+
+**Page** : republiée (version 3), 73 fiches dont les 31 nouvelles ; les 42 déjà faites gardent leurs réponses. La fiche « Rupture avec une industrie de défense capitaliste » montre désormais la taille des professionnels sans réponse, puisque la condition attendue a changé ; l'utilisateur l'a confirmée dans la conversation (une filière).
+
+## 2026-12-02 : étalons de A9 validés à l'aveugle (0 appel payant)
+
+L'utilisateur a rempli les 31 fiches nouvelles. Bilan (`relecture_q2_2027.py bilan-etalons-v8`, sur les 73 fiches) : **158 réponses attendues confirmées sur 158**, aucun « je ne sais pas », aucun commentaire.
+- **A9 : 31 sur 31**, pièges compris (« Hors Mayotte… » nationale, « Sortie de l'UE » européenne, la convention de l'ONU transposée nationale, le soutien à l'Ukraine européen, la piste de Mayotte outre-mer). Les trois précisions de la question tiennent.
+- **A7 et A8** : les réponses des 42 premières fiches confirment aussi les trois réponses attendues revues plus tôt (aides aux entreprises, industrie de défense, taxe sur l'aérien). La seule question sans réponse est la taille des professionnels de la mesure défense, apparue après la saisie et confirmée dans la conversation (159 réponses attendues, 158 saisies).
+- Le bilan précédent (A7 et A8, 125 sur 127) est gardé dans `runs/relecture_q2_2027/etalons_v8/bilan_a7_a8_2026-12-02.md`.
+
+Tous les étalons de la v8 sont validés. Ils restent dans leur fichier à part jusqu'au code de la v8.
