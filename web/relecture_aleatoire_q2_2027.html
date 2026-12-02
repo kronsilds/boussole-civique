@@ -51,8 +51,13 @@ main { max-width: 860px; margin: 0 auto; padding-block: 20px 60px; display: grid
 .filters label { display: inline-flex; gap: 6px; align-items: center; }
 .filters select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 6px; min-height: 32px; }
 
-.sheet { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
-.sheet-head { padding: 18px 20px 14px; display: grid; gap: 8px; border-bottom: 1px solid var(--rule); }
+/* « clip » et non « hidden » : l'en-tête de la fiche reste collé sous la barre pendant qu'on répond aux questions
+   (un conteneur « overflow: hidden » empêcherait position: sticky). */
+.sheet { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; overflow: clip; }
+.sheet-head { padding: 18px 20px 14px; display: grid; gap: 8px; border-bottom: 1px solid var(--rule);
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 64px)); z-index: 3; background: var(--paper);
+  max-height: 40vh; overflow-y: auto; overscroll-behavior: contain; }
+.sheet-plus { padding: 10px 20px 14px; display: grid; gap: 8px; border-bottom: 1px solid var(--rule); }
 .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
 .chip { font-family: var(--f-data); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; background: var(--pen-soft); color: var(--pen); }
 .chip.done { background: var(--ok-soft); color: var(--ok); }
@@ -101,7 +106,7 @@ textarea { width: 100%; min-height: 54px; font: inherit; font-size: 16px; paddin
 .card .big { font: 600 26px/1.2 var(--f-text); font-variant-numeric: tabular-nums; }
 .card .lbl { font-size: 13px; color: var(--muted); }
 .muted { color: var(--muted); }
-@media (max-width: 520px) { .sheet-head, .q, .actions { padding-inline: 14px; } .sheet-head h2 { font-size: 18px; } }
+@media (max-width: 520px) { .sheet-head, .sheet-plus, .q, .actions { padding-inline: 14px; } .sheet-head h2 { font-size: 18px; } .sheet-head { max-height: 34vh; } }
 @media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
 </style>
 </head>
@@ -249,10 +254,13 @@ function fiche(f, l) {
       el("span", {}, `Fiche ${idx + 1} sur ${l.length} (n° ${D.fiches.indexOf(f) + 1})`), m.theme ? el("span", {}, `Thème : ${m.theme}`) : null),
     el("h2", {}, m.titre || "(sans titre)"), m.description ? el("p", { class: "desc" }, m.description) : null,
     m.citation ? el("blockquote", {}, m.citation) : null);
-  if (m.passage) head.append(el("details", { class: "passage" }, el("summary", {}, "Passage du document autour de la citation"), el("pre", {}, m.passage)));
-  if (m.lexique && Object.keys(m.lexique).length) head.append(el("p", { class: "lex" }, "Lexique de l’auteur : " +
+  s.append(head);   // titre, résumé et citation : collés en haut pendant les questions
+  // Passage et lexique sous l'en-tête, sans le suivre (le passage déplié prendrait tout l'écran)
+  const plus = el("div", { class: "sheet-plus" });
+  if (m.passage) plus.append(el("details", { class: "passage" }, el("summary", {}, "Passage du document autour de la citation"), el("pre", {}, m.passage)));
+  if (m.lexique && Object.keys(m.lexique).length) plus.append(el("p", { class: "lex" }, "Lexique de l’auteur : " +
     Object.entries(m.lexique).map(([t, d]) => `${t} : ${[].concat(d).join(" / ")}`).join(" ; ")));
-  s.append(head);
+  if (plus.childNodes.length) s.append(plus);
   const corps = el("div");
   const enreg = el("button", { type: "button", class: "btn primary" }, fige ? "Modifier" : aCompleter ? "Compléter" : "Enregistrer");
   const status = el("span", { class: "status" }, fige ? `Enregistrée le ${new Date(tampon(faite)).toLocaleString("fr-FR")}`
@@ -391,6 +399,11 @@ function avancement() {
 
 $("t-fiche").addEventListener("click", () => { VUE = "fiche"; rendre(); });
 $("t-bilan").addEventListener("click", () => { VUE = "bilan"; rendre(); });
+// Hauteur de la barre du haut : l'en-tête de la fiche se colle juste dessous (elle change avec la largeur de l'écran)
+const barre = document.querySelector("header.bar");
+const hauteurBarre = () => document.documentElement.style.setProperty("--bar-h", `${barre.getBoundingClientRect().height}px`);
+hauteurBarre();
+if (window.ResizeObserver) new ResizeObserver(hauteurBarre).observe(barre); else window.addEventListener("resize", hauteurBarre);
 charger();
 </script>
 </body>
