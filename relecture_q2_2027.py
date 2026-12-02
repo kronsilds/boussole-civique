@@ -64,7 +64,6 @@ GRAINE = 2027
 SANS_OBJET = "__sans_objet__"   # « ne s'applique pas » : condition fermee, reponse null
 # Etalons des questions v8 (spec v8, A7 et A8) : questions en brouillon dans le fichier, pas encore dans le code.
 ETALONS_V8 = "etalons_q2_v8_2027.json"
-QUESTIONS_V8 = "questions_q2_v8_2027.json"   # textes v8 nouveaux ou reecrits (spec A1 a A9), source unique
 DOSSIER_V8 = DOSSIER / "etalons_v8"
 ORDRE_V8 = ("a_particuliers", "taille_particuliers", "age_vise", "a_professionnels", "taille_professionnels", "etendue_geo")
 
@@ -229,7 +228,7 @@ def attendu_page(v: Any) -> list[Any]:
 
 def definitions_v8(dossier_donnees: Path) -> dict[str, dict[str, Any]]:
     """Cle -> definition v8 (conditions avec `type: condition`, puis questions), lues dans le brouillon unique."""
-    f = json.loads((dossier_donnees / QUESTIONS_V8).read_text(encoding="utf-8"))
+    f = RA.definitions_v8(dossier_donnees.parent)
     return {**{k: {**d, "type": "condition"} for k, d in f["conditions"].items()}, **f["questions"]}
 
 
@@ -402,6 +401,7 @@ def main() -> int:
     p.add_argument("--graine", type=int, default=RA.GRAINE, help="aleatoire : graine du tirage (journalisee)")
     p.add_argument("--forcer", action="store_true", help="aleatoire : refaire le tirage meme si des fiches existent")
     p.add_argument("--page", action="store_true", help="aleatoire : refaire seulement la page de saisie (memes fiches)")
+    p.add_argument("--v8", action="store_true", help="aleatoire : passer la page aux questions v8 (memes fiches ; questions v7 gardees pour relecture-llm)")
     p.add_argument("--fiches", type=int, help="relecture-llm : nombre de fiches lues (defaut : toutes celles du tirage)")
     p.add_argument("--tirage", choices=("aleatoire", "axes"), default="aleatoire",
                    help="aleatoire, relecture-llm : tirage au hasard (defaut) ou tirage complementaire par axe")
@@ -410,6 +410,11 @@ def main() -> int:
     p.add_argument("--max-cost", type=float, default=0.0, help="relecture-llm : plafond en dollars (0 : plan, aucun appel)")
     args = p.parse_args()
     racine = Path(args.racine)
+    if args.commande == "aleatoire" and args.v8:
+        d = RA.passer_v8(racine, args.tirage)
+        print(f"Page passee aux questions v8 ({len(d['fiches'])} fiches, {len(d['questions'])} questions) : "
+              f"{racine / RA.dossier_de(args.tirage) / 'relecture.html'}")
+        return 0
     if args.commande == "aleatoire" and args.page:
         print(f"Page de saisie : {RA.reconstruire_page(racine, args.tirage)}")
         return 0

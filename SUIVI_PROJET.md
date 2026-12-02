@@ -77,7 +77,8 @@ Décisions datées depuis le 2026-11-05 :
         - environ 20 à 27 $, lecteurs et arbitre compris ; plan gratuit d'abord ;
       - étalons de A7 et A8 : `donnees/etalons_q2_v8_2027.json` (42 mesures, 127 réponses attendues), validés par l'utilisateur à l'aveugle le 2026-12-02 sur la page privée [Étalons q2 v8](https://claude.ai/artifact/7XDMUJJpwRHfuJ5GffZR74) : 125 confirmées, 2 corrigées (aides aux entreprises en général : plusieurs filières ; industrie de défense placée sous contrôle : des professionnels), les 4 écarts du 16 novembre suivent la règle ;
       - étalons de A9 : 31 mesures dans le même fichier (dont des pièges : « Hors Mayotte… », « Sortie de l'UE », une convention de l'ONU transposée), validés à l'aveugle le 2026-12-02 sur la même page : les 31 réponses attendues confirmées ;
-      - suite : relecture humaine (120 fiches tirées au hasard, une centaine par axe), code de la v8 avec la fusion des étalons, essai plafonné, choix des lecteurs, renotation ;
+      - relectures humaines passées aux questions v8 le 2026-12-02 (mêmes fiches ; les 12 déjà relues sont à compléter ; questions v7 gardées pour les lectures des modèles forts, [13](docs/suivi/13_2026-12-02_questionnaire_v8.md)) ;
+      - suite : relecture humaine (120 fiches tirées au hasard, 105 par axe), code de la v8 avec la fusion des étalons, essai plafonné, choix des lecteurs, renotation ;
     - fait le 2026-11-23 : « faisabilité » renommée « obstacle juridique » dans la constellation et le libellé de l'export (champ `feasibility` et échelle inchangés) ;
     - revue critique d'Opus triée le 2026-11-23 (chiffres reproduits sur l'export par son script). Fait le même jour :
       - phrase de la page Méthode sur la lecture à l'aveugle corrigée ;

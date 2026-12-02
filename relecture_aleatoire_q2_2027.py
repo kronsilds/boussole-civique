@@ -44,6 +44,15 @@ bloc ouvert par la reponse publiee, 15 fiches par axe, les 120 du tirage au hasa
 resume public n'en dependent pas. Il mesure les blocs publies (justes ou coches a tort) et le sens de leurs questions,
 pas les blocs oublies. Analyse : `relecture-llm --tirage axes` (lectures des modeles et saisies humaines, par axe).
 
+Questions v8 (2026-12-02, `aleatoire --v8 [--tirage axes]`, `passer_v8`) : les deux pages posent les questions de la v8
+(`questions_page_v8`, textes nouveaux ou reecrits lus dans `donnees/questions_q2_v8_2027.json`) : portee retiree, public
+touche (particuliers, professionnels, leur nombre, age vise), etendue geographique, domaine des blocs institutions,
+societe et Europe ou nation, statut des menages ; conditions `a_soc` et `inst_controle` reecrites. Memes fiches, memes
+identifiants. Une fiche relue avant est « a completer » : ses reponses restent (portee comprise), seules les questions
+nouvelles sont demandees. Les questions v7 sont gardees dans `questions_v7` : les lectures des modeles forts
+(`relecture_llm_q2_2027.py`, cle du cache) en dependent. Le bilan ne compare que les questions que les lectures v7
+connaissent (`humain`) ; les reponses aux questions nouvelles attendent les lectures v8.
+
 Rien n'est modifie dans `donnees/base_2027.json` ni dans `donnees/decisions_2027.json`. Aucun appel : les lectures des
 deux lecteurs viennent des caches de production.
 """
@@ -246,6 +255,73 @@ def questions_page() -> dict[str, Any]:
                      "classes": [{"k": k, "libelle": lib, "definition": d} for k, (lib, d, _pos) in Q1.CLASSES_REVENU.items()],
                      "options": [[v, t] for v, t in q["options"].items()]}
     return qs
+
+
+# --- Questions v8 (relecture humaine des deux tirages, a partir du 2026-12-02) -------------------------------------------
+QUESTIONS_V8 = Path("donnees") / "questions_q2_v8_2027.json"   # textes v8 nouveaux ou reecrits : source unique
+LIBELLES_CONDITIONS_V8 = {"a_particuliers": "Particuliers touchés ?", "a_professionnels": "Professionnels touchés ?"}
+
+
+def definitions_v8(racine: Path) -> dict[str, Any]:
+    """Brouillon v8 : {"conditions", "questions", "retirees"} (spec A1 a A9)."""
+    return json.loads((racine / QUESTIONS_V8).read_text(encoding="utf-8"))
+
+
+def _question_v8(d: dict[str, Any], **extra: Any) -> dict[str, Any]:
+    return {"libelle": d["libelle"], "question": d["question"], "options": [[v, t] for v, t in d["options"].items()], **extra}
+
+
+def questions_page_v8(v8: dict[str, Any]) -> dict[str, Any]:
+    """Questions de la page en v8 : celles de `questions_page` avec les textes reecrits (condition `a_soc` dans les
+    blocs, `inst_controle`), sans les questions retirees (la portee), et les questions nouvelles a leur place : public
+    touche puis etendue geographique apres le degre (A7 a A9), domaine apres les questions de sens de son bloc (A2, A4,
+    A5), statut des menages apres les revenus (A3). L'ordre des cles est l'ordre de la page. `si` : blocs coches qui
+    ouvrent la question ; `si_oui` : condition repondue « oui » ; `sans_objet: False` : pas de « pas concernee »
+    (question posee a toute mesure)."""
+    v7 = questions_page()
+    cond, qs8 = v8["conditions"], v8["questions"]
+    retirees = set(v8.get("retirees") or ())
+    for b in v7["blocs"]["blocs"]:
+        if b["k"] in cond:
+            b.update({x: cond[b["k"]][x] for x in ("question", "oui", "non")})
+    domaines = {qs8[k]["condition"]: k for k in ("inst_domaine", "soc_domaine", "sov_objet")}
+    apres = {ks[-1]: domaines[b] for b, ks in SENS_DU_BLOC.items() if ks and b in domaines}
+    out: dict[str, Any] = {}
+    for k, q in v7.items():
+        if k in retirees:
+            continue
+        if k in qs8:   # question reecrite : memes cles d'options, autres textes
+            q = {**q, "libelle": qs8[k]["libelle"], "question": qs8[k]["question"],
+                 "options": [_option(k, v, t) for v, t in qs8[k]["options"].items()]}
+        out[k] = q
+        if k == "degre":
+            for c, suites in (("a_particuliers", ("taille_particuliers", "age_vise")), ("a_professionnels", ("taille_professionnels",))):
+                d = cond[c]
+                out[c] = {"libelle": LIBELLES_CONDITIONS_V8[c], "question": d["question"], "sans_objet": False,
+                          "options": [["oui", "Oui. " + d["oui"]], ["non", "Non. " + d["non"]]]}
+                for s in suites:
+                    out[s] = _question_v8(qs8[s], si_oui=c)
+            out["etendue_geo"] = _question_v8(qs8["etendue_geo"], sans_objet=False)
+        if k in apres:
+            dk = apres[k]
+            out[dk] = _question_v8(qs8[dk], si=[qs8[dk]["condition"]])
+        if k == "revenus":
+            out["statut_menages"] = _question_v8(qs8["statut_menages"], si=["a_menages"])
+    return out
+
+
+def passer_v8(racine: Path, tirage: str = "aleatoire") -> dict[str, Any]:
+    """Page d'un tirage passee aux questions v8, memes fiches et memes identifiants (les reponses saisies restent
+    attachees). Les questions v7 sont gardees dans `questions_v7` : les lectures des modeles forts (relecture_llm) en
+    dependent (cle de leur cache) et restent comparables aux saisies sur les questions inchangees."""
+    f = racine / dossier_de(tirage) / "donnees.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    d.setdefault("questions_v7", d["questions"])
+    d["questions"] = questions_page_v8(definitions_v8(racine))
+    d["questionnaire"] = "v8"
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    reconstruire_page(racine, tirage)
+    return d
 
 
 def _propre(t: Any) -> Any:

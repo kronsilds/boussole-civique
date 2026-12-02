@@ -177,15 +177,22 @@ async function brancherDb() {
   }, () => { ETAT_DB = "erreur"; rendre(); });
 }
 
-// Questions visibles : celles qu'ouvrent les blocs cochés par le relecteur (même logique que les conditions du q2).
+// Questions visibles : celles qu'ouvrent les blocs cochés par le relecteur (même logique que les conditions du q2),
+// et celles qu'ouvre une condition à laquelle il a répondu « oui » (`si_oui` : particuliers, professionnels).
 function visibles(v) {
   const blocs = Array.isArray(v.blocs) ? v.blocs : [];
-  return Object.entries(D.questions).filter(([k, q]) => !q.si || q.si.some(b => blocs.includes(b))).map(([k]) => k);
+  return Object.entries(D.questions).filter(([k, q]) => (!q.si || q.si.some(b => blocs.includes(b))) && (!q.si_oui || v[q.si_oui] === "oui")).map(([k]) => k);
 }
 function complet(v) {
   return visibles(v).every(k => k === "blocs" ? Array.isArray(v.blocs) && (v.blocs.length || v.aucun)
     : k === "revenus" ? D.questions.revenus.classes.every(c => v[c.k]) : v[k]);
 }
+// Fiche enregistrée avant le passage aux questions v8 : « à compléter » tant qu'une question visible n'a pas de réponse ;
+// ses réponses sont gardées, y compris celles des questions retirées (la portée).
+function brouillonDe(r) { return { ...r.reponses, aucun: Array.isArray(r.reponses.blocs) && !r.reponses.blocs.length }; }
+function incomplete(f) { const r = REP[f.id]; return !!r && !complet(brouillonDe(r)); }
+function aFaire(f) { return !REP[f.id] || incomplete(f); }
+const tampon = r => r ? (r.complete_le || r.date) : null;   // état d'une fiche enregistrée (relue, puis complétée)
 function propre(v) {   // réponses enregistrées : seulement les questions visibles
   const out = {};
   for (const k of visibles(v)) {
@@ -197,11 +204,11 @@ function propre(v) {   // réponses enregistrées : seulement les questions visi
 
 // Sens de parcours : deux relecteurs qui partent l'un du début, l'autre de la fin ne tombent pas sur la même fiche.
 function ordre() { return SENS === "fin" ? [...D.fiches].reverse() : D.fiches; }
-function liste() { return ordre().filter(f => !A_FAIRE || !REP[f.id] || f === COURANTE); }
+function liste() { return ordre().filter(f => !A_FAIRE || aFaire(f) || f === COURANTE); }
 
 function rendre(depuisServeur = false) {
   if (!D) return;
-  const n = D.fiches.filter(f => REP[f.id]).length;
+  const n = D.fiches.filter(f => REP[f.id] && !incomplete(f)).length;
   $("p-n").textContent = `${n}/${D.fiches.length}`; $("meter").style.width = `${100 * n / D.fiches.length}%`;
   $("t-fiche").setAttribute("aria-pressed", VUE === "fiche"); $("t-bilan").setAttribute("aria-pressed", VUE === "bilan");
   // Saisie en cours sur une fiche « à relire » : ne rien redessiner, même si la base la donne entre-temps pour relue
@@ -210,7 +217,7 @@ function rendre(depuisServeur = false) {
   if (depuisServeur && VUE === "fiche" && COURANTE && BROUILLON_DE === null && saisie) return;
   // Fiche affichée « à relire », sans saisie, que la base donne pour relue (enregistrée sur un autre appareil) : en « À faire
   // seulement », passer à la suivante à relire ; sinon la montrer avec ses réponses enregistrées (jamais un brouillon vide figé).
-  if (depuisServeur && COURANTE && REP[COURANTE.id] && BROUILLON_DE !== REP[COURANTE.id].date) { BROUILLON = null; if (A_FAIRE) COURANTE = null; }
+  if (depuisServeur && COURANTE && REP[COURANTE.id] && BROUILLON_DE !== tampon(REP[COURANTE.id])) { BROUILLON = null; if (A_FAIRE && !incomplete(COURANTE)) COURANTE = null; }
   const main = $("main"); main.replaceChildren();
   const msg = { absent: "Les réponses restent dans ce navigateur. Téléchargez-les depuis l’onglet Avancement (reponses.json).",
     erreur: "L’enregistrement en ligne s’est interrompu ; rechargez la page. Les réponses déjà saisies restent dans ce navigateur." }[ETAT_DB];
@@ -230,16 +237,15 @@ function rendre(depuisServeur = false) {
 }
 
 function fiche(f, l) {
-  const m = D.mesures[f.uid], faite = REP[f.id];
-  if (BROUILLON && BROUILLON_DE !== (faite ? faite.date : null)) BROUILLON = null;
-  if (!BROUILLON) BROUILLON = faite ? { ...faite.reponses, aucun: Array.isArray(faite.reponses.blocs) && !faite.reponses.blocs.length,
-    __note: (faite.commentaires || {}).fiche || "" } : { __note: "" };
-  BROUILLON_DE = faite ? faite.date : null;   // état dont le brouillon est tiré (relue à telle date, ou à relire)
+  const m = D.mesures[f.uid], faite = REP[f.id], aCompleter = !!faite && incomplete(f), fige = !!faite && !aCompleter;
+  if (BROUILLON && BROUILLON_DE !== tampon(faite)) BROUILLON = null;
+  if (!BROUILLON) BROUILLON = faite ? { ...brouillonDe(faite), __note: (faite.commentaires || {}).fiche || "" } : { __note: "" };
+  BROUILLON_DE = tampon(faite);   // état dont le brouillon est tiré (relue, complétée, ou à relire)
   const v = BROUILLON, idx = l.indexOf(f);
   const s = el("article", { class: "sheet", "aria-label": "Fiche de relecture" });
   const head = el("div", { class: "sheet-head" },
-    el("div", { class: "meta" }, el("span", { class: "chip" + (faite ? " done" : "") },
-        !faite ? "À relire" : !MOI || !faite.relecteur ? "Relue" : faite.relecteur === MOI ? "Relue par vous" : "Relue par l’autre relecteur"),
+    el("div", { class: "meta" }, el("span", { class: "chip" + (fige ? " done" : "") },
+        !faite ? "À relire" : aCompleter ? "À compléter" : !MOI || !faite.relecteur ? "Relue" : faite.relecteur === MOI ? "Relue par vous" : "Relue par l’autre relecteur"),
       el("span", {}, `Fiche ${idx + 1} sur ${l.length} (n° ${D.fiches.indexOf(f) + 1})`), m.theme ? el("span", {}, `Thème : ${m.theme}`) : null),
     el("h2", {}, m.titre || "(sans titre)"), m.description ? el("p", { class: "desc" }, m.description) : null,
     m.citation ? el("blockquote", {}, m.citation) : null);
@@ -248,14 +254,28 @@ function fiche(f, l) {
     Object.entries(m.lexique).map(([t, d]) => `${t} : ${[].concat(d).join(" / ")}`).join(" ; ")));
   s.append(head);
   const corps = el("div");
-  const enreg = el("button", { type: "button", class: "btn primary" }, faite ? "Modifier" : "Enregistrer");
-  const status = el("span", { class: "status" }, faite ? `Enregistrée le ${new Date(faite.date).toLocaleString("fr-FR")}` : "Répondez à chaque question affichée (« je ne sais pas » est une réponse).");
-  const maj = () => { corps.replaceChildren(...visibles(v).map(k => question(f, k, v, !!faite, maj))); if (!faite) enreg.disabled = !complet(v); };
+  const enreg = el("button", { type: "button", class: "btn primary" }, fige ? "Modifier" : aCompleter ? "Compléter" : "Enregistrer");
+  const status = el("span", { class: "status" }, fige ? `Enregistrée le ${new Date(tampon(faite)).toLocaleString("fr-FR")}`
+    : aCompleter ? "Des questions ont été ajoutées depuis cette relecture : répondez à celles qui restent (les réponses déjà données sont gardées)."
+    : "Répondez à chaque question affichée (« je ne sais pas » est une réponse).");
+  const maj = () => { corps.replaceChildren(...visibles(v).map(k => question(f, k, v, fige, maj))); if (!fige) enreg.disabled = !complet(v); };
   maj(); s.append(corps);
   const ta = el("textarea", { id: "note-fiche", placeholder: "Commentaire sur la fiche (facultatif) : ce qui est faux, ce qui manque à une question" });
-  ta.value = v.__note || ""; ta.disabled = !!faite; ta.addEventListener("input", () => { v.__note = ta.value; });
+  ta.value = v.__note || ""; ta.disabled = fige; ta.addEventListener("input", () => { v.__note = ta.value; });
   s.append(el("div", { class: "q" }, el("label", { for: "note-fiche", class: "q-text" }, "Commentaire"), ta));
   enreg.addEventListener("click", async () => {
+    if (aCompleter) {   // même document, réponses complétées : celles des questions retirées (la portée) restent
+      const classes = new Set(((D.questions.revenus || {}).classes || []).map(c => c.k));
+      const anciennes = Object.fromEntries(Object.entries(faite.reponses).filter(([k]) => !(k in D.questions) && !classes.has(k)));
+      const note = v.__note && v.__note.trim();
+      const doc = { ...faite, reponses: { ...anciennes, ...propre(v) },
+        commentaires: note ? { ...(faite.commentaires || {}), fiche: note } : (faite.commentaires || {}), complete_le: new Date().toISOString() };
+      if (MOI) doc.complete_par = MOI;
+      enreg.disabled = true; status.textContent = "Enregistrement…";
+      REP[f.id] = doc; store.set(CLE + "-reponses", REP);
+      if (DB) { try { await DB.collection("reponses").doc(f.id).set(doc); } catch (e) { status.textContent = "Gardée dans ce navigateur ; l’envoi en ligne a échoué."; } }
+      BROUILLON = null; aller(1, true); return;
+    }
     if (faite) { BROUILLON_DE = null; delete REP[f.id]; store.set(CLE + "-reponses", REP); if (DB) DB.collection("reponses").doc(f.id).delete().catch(() => {}); rendre(); return; }
     const doc = { fiche: f.id, uid: f.uid, reponses: propre(v), commentaires: v.__note && v.__note.trim() ? { fiche: v.__note.trim() } : {}, date: new Date().toISOString() };
     if (MOI) doc.relecteur = MOI;
@@ -278,9 +298,9 @@ function fiche(f, l) {
 }
 
 function aller(pas, apresEnreg = false) {
-  const o = ordre(), l = o.filter(f => !A_FAIRE || !REP[f.id] || f === COURANTE);
+  const o = ordre(), l = o.filter(f => !A_FAIRE || aFaire(f) || f === COURANTE);
   const i = l.indexOf(COURANTE);
-  if (apresEnreg && A_FAIRE) { const reste = o.filter(f => !REP[f.id]); COURANTE = reste.find(f => o.indexOf(f) > o.indexOf(COURANTE)) || reste[0] || null; }
+  if (apresEnreg && A_FAIRE) { const reste = o.filter(aFaire); COURANTE = reste.find(f => o.indexOf(f) > o.indexOf(COURANTE)) || reste[0] || null; }
   else COURANTE = l[Math.max(0, Math.min(l.length - 1, i + pas))];
   BROUILLON = null; rendre(); window.scrollTo({ top: 0 });
 }
@@ -335,13 +355,14 @@ function question(f, k, v, faite, maj) {
       el("ul", { class: "legend" }, ...q.options.map(([, x]) => el("li", {}, x)), ...q.classes.map(c => el("li", {}, `${c.libelle} : ${c.definition}`)))));
   } else {
     // « Pas concernée » partout sauf la fidélité et le dispositif (des questions qui se posent à toute mesure)
-    box.append(radios(`${f.id}-${k}`, q.options, v[k], faite, val => { v[k] = val; maj(); }, !["fidelite", "a_dispositif"].includes(k)));
+    // (ni les questions marquées `sans_objet: false` : conditions du public touché, étendue géographique)
+    box.append(radios(`${f.id}-${k}`, q.options, v[k], faite, val => { v[k] = val; maj(); }, !["fidelite", "a_dispositif"].includes(k) && q.sans_objet !== false));
   }
   return box;
 }
 
 function avancement() {
-  const faites = D.fiches.filter(f => REP[f.id]);
+  const faites = D.fiches.filter(f => REP[f.id] && !incomplete(f)), acompleter = D.fiches.filter(incomplete).length;
   const fid = faites.filter(f => REP[f.id].reponses.fidelite === "fidele").length;
   const jugees = faites.filter(f => REP[f.id].reponses.fidelite && REP[f.id].reponses.fidelite !== NSP).length;
   const telecharger = el("button", { type: "button", class: "btn primary" }, "Télécharger les réponses (reponses.json)");
@@ -362,6 +383,7 @@ function avancement() {
   return el("section", { style: "display:grid;gap:16px" },
     el("div", { class: "cards" },
       el("div", { class: "card" }, el("div", { class: "big" }, `${faites.length}/${D.fiches.length}`), el("div", { class: "lbl" }, "fiches relues")),
+      acompleter ? el("div", { class: "card" }, el("div", { class: "big" }, `${acompleter}`), el("div", { class: "lbl" }, "fiches à compléter (questions ajoutées)")) : null,
       el("div", { class: "card" }, el("div", { class: "big" }, `${fid}/${jugees}`), el("div", { class: "lbl" }, "résumés jugés fidèles"))),
     el("p", { class: "muted", style: "margin:0;font-size:14px" }, D.sorte === "axes" ? "Les taux de justesse se calculent hors de cette page : posez reponses.json dans runs/relecture_q2_2027/axes/ puis lancez « python relecture_q2_2027.py relecture-llm --tirage axes »." : "Les taux de justesse se calculent hors de cette page, quand toutes les fiches sont relues : posez reponses.json dans runs/relecture_q2_2027/aleatoire/ puis lancez « python relecture_q2_2027.py bilan-aleatoire »."),
     el("div", { style: "display:flex;flex-wrap:wrap;gap:10px;align-items:center" }, telecharger, etat));
