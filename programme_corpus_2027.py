@@ -348,7 +348,8 @@ def inventory(data: dict[str, Any], manifest: dict[str, Any], candidate_ids: lis
         references = []
         if program.get("main_url"):
             references.append({"url": program["main_url"], "title": program.get("title"),
-                               "format": program.get("format"), "role": "programme"})
+                               "format": program.get("format"), "role": "programme",
+                               **({"parcours": program["parcours"]} if program.get("parcours") else {})})
         # role et date propres a un lien (sources ajoutees depuis le tableau de bord), sinon ceux du programme
         references.extend({**link, "role": link.get("role") or "thematic"} for link in program.get("thematic_links", []))
         for ref in references:
@@ -1401,7 +1402,10 @@ def main() -> int:
                         help="Exclut un document du corpus (sans modifier le depot amont)")
     parser.add_argument("--sources-file", type=Path, default=Path("donnees/sources_surcharges.json"),
                         help="Surcharges des sources (replace_urls, exclude_urls, navigateur) ; lu s'il existe")
-    parser.add_argument("--model", help="Defaut: OPENROUTER_WEB_MODEL, sans outil de recherche")
+    parser.add_argument("--model", help="Essai ponctuel. Defaut: BOUSSOLE_MODELE_EXTRACTION du .env, sinon le modele du "
+                                        "corpus ; sans outil de recherche")
+    parser.add_argument("--changer-modele", action="store_true",
+                        help="Autorise un modele different de celui du corpus : reextrait les documents deja traites (payant)")
     parser.add_argument("--allow-partial", action="store_true")
     parser.add_argument("--out", type=Path, default=Path("donnees/propositions_programmes_2027.json"))
     args = parser.parse_args()
@@ -1447,9 +1451,14 @@ def main() -> int:
             print(json.dumps(counts))
             return 2 if counts["failed"] else 0
         if args.stage in {"extract", "ocr"}:
-            model = (args.model or os.getenv("OPENROUTER_WEB_MODEL", "")).strip()
+            import modeles_2027 as M
+            # Essai en ligne de commande, sinon .env (BOUSSOLE_MODELE_EXTRACTION), sinon modele du corpus ; jamais
+            # OPENROUTER_WEB_MODEL (recherche web), qui avait fait extraire un corpus de Haiku par Terra (2026-12-07).
+            model = (M.modele_extraction(manifest, args.model) or "").strip()
             if not model or model.endswith(":online") or is_openrouter_jev_model(model):
-                raise ValueError("Choisir un modele chat d'extraction sans :online ; Jev Decisions n'est pas un extracteur.")
+                raise ValueError("Choisir un modele chat d'extraction sans :online (BOUSSOLE_MODELE_EXTRACTION du .env ou "
+                                 "--model) ; Jev Decisions n'est pas un extracteur.")
+            M.verifier_extraction(model, manifest, args.changer_modele)
             key = os.getenv("OPENROUTER_API_KEY", "").strip()
             if args.max_calls and not key:
                 raise ValueError("OPENROUTER_API_KEY manque ; aucun appel lance.")

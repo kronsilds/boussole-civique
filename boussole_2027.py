@@ -500,18 +500,20 @@ def cmd_lecture_q2(c: dict[str, Path], args: argparse.Namespace) -> int:
         caches = [cache, B.lire_json(c["cache_essai_q2"], {})]   # lectures de l'essai reprises, jamais reecrites
         et = L.etat(items, caches)
         print(f"Plan lecture q2 ({L.METHODE}) : {json.dumps(L.plan(items, et), ensure_ascii=False)}")
-        print(f"  lecteurs : {L.LECTEUR1}, puis {L.LECTEUR2} (passe ciblee sur les questions reecrites si la mesure est "
-              f"lue en v5) ; arbitre : {L.ARBITRE} ({L.EFFORT_ARBITRE}) sur les litiges.")
+        import modeles_2027 as M
+        print(f"  lecteurs : {L.LECTEUR1} ({M.fournisseur(L.LECTEUR1)}), puis {L.LECTEUR2} ({M.fournisseur(L.LECTEUR2)}) "
+              f"(passe ciblee sur les questions reecrites si la mesure est lue en v5) ; arbitre : {L.ARBITRE} "
+              f"({L.EFFORT_ARBITRE}) sur les litiges.")
         import arbitrage_q2_2027 as ARB
         etat_arb = c["batch_arbitrage_q2"]
         batch_submit, batch_collect = getattr(args, "batch_submit", False), getattr(args, "batch_collect", False)
         cout = 0.0
         if batch_submit or batch_collect or (items and args.max_cost > 0):
+            import modeles_2027 as M
             ps.load_env_file(Path(__file__).with_name(".env"))
-            cle = os.getenv("OPENROUTER_API_KEY", "").strip()
-            if not cle:
-                raise ValueError("OPENROUTER_API_KEY manque ; aucun appel lance.")
-            journal = LLMJournal(secrets=(cle,))
+            cle = M.cle(L.ARBITRE)   # l'arbitre est un appel de chat OpenRouter ; un lecteur ci/... a sa propre cle (CHEAPER_API_KEY)
+            cles = {cle, *(os.getenv(M.variable_cle(x), "").strip() for x in L.LECTEURS)} - {""}
+            journal = LLMJournal(secrets=tuple(cles))
 
             def ecrire(nouveau):
                 cache.update(nouveau)
@@ -546,7 +548,7 @@ def cmd_lecture_q2(c: dict[str, Path], args: argparse.Namespace) -> int:
                     # le plafond est celui du run : lire_direct et relire_direct comptent deja toute la depense du
                     # journal (lecteurs precedents compris), il ne faut pas leur passer le reste
                     for lecteur in L.LECTEURS:
-                        stats = L.lire_decisions(et, lecteur, cle, journal, args.max_cost, ecrire)
+                        stats = L.lire_decisions(et, lecteur, M.cle(lecteur), journal, args.max_cost, ecrire)
                         print(f"  {lecteur} : {json.dumps(stats)}")
                     et = L.etat(items, caches)
                     file = et["file"]
@@ -628,6 +630,22 @@ def cmd_file(c: dict[str, Path], args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_modeles(c: dict[str, Path], args: argparse.Namespace) -> int:
+    """Modele de chaque role de la chaine et son origine, sans appel."""
+    import modeles_2027 as M
+    import programme_corpus_2027 as pc
+    manifeste = pc.load_manifest(c["corpus"]) if (c["corpus"] / "manifest.json").exists() else {"documents": {}}
+    print(f"{'role':<17}{'modele':<34}{'fournisseur (cle)':<52}origine")
+    for ligne in M.tableau(manifeste):
+        print(ligne)
+    reels = Counter((d.get("extraction") or {}).get("model") for d in manifeste["documents"].values())
+    reels.pop(None, None)
+    print("Extraction du corpus : " + (", ".join(f"{m} ({n} documents)" for m, n in reels.most_common()) or "aucune"))
+    print("Un modele « ci/<nom> » est lu chez cheaperinference (lecteurs q2 seulement) ; changer un modele change les cles "
+          "de cache : un plan gratuit chiffre la relecture avant tout appel.")
+    return 0
+
+
 def cmd_planifier(c: dict[str, Path], args: argparse.Namespace) -> int:
     """Prepare le script de la mise a jour hebdomadaire et affiche la commande Windows a lancer (non executee)."""
     racine = Path(args.racine).resolve()
@@ -691,8 +709,9 @@ def main() -> int:
     p.add_argument("--plan", action="store_true", help="Pre-tri seul, rien n'est ecrit")
     p.add_argument("--max-cost", type=float, default=0.0, help="Plafond de l'arbitrage en dollars")
     p.add_argument("--sans-arbitrage", action="store_true")
-    p.add_argument("--modele", default="openai/gpt-6.1-terra")
-    p.add_argument("--effort", choices=["low", "medium", "high"], default="low")
+    p.add_argument("--modele", help="Essai ponctuel ; defaut : BOUSSOLE_MODELE_NOTATION du .env (modeles_2027.py)")
+    p.add_argument("--effort", choices=["low", "medium", "high"],
+                   help="Essai ponctuel ; defaut : BOUSSOLE_EFFORT_NOTATION du .env")
     p.add_argument("--remplace", action="append", metavar="ANCIEN_DOC=NOUVEAU_DOC",
                    help="Document remplace : ses mesures non retrouvees passent en non reprise")
     p = sub.add_parser("annoter", help="Questionnaire q1 (plan gratuit sans --max-cost)")
@@ -702,9 +721,9 @@ def main() -> int:
     p.add_argument("--max-cost", type=float, default=0.0)
     p.add_argument("--batch-submit", action="store_true")
     p.add_argument("--batch-collect", action="store_true")
-    p.add_argument("--modele", default="openai/gpt-6.1-terra")
-    p.add_argument("--effort", choices=["low", "medium", "high"], default="low",
-                   help="Effort de raisonnement (defaut : low, celui de la methode standard et de la chaine)")
+    p.add_argument("--modele", help="Essai ponctuel ; defaut : BOUSSOLE_MODELE_NOTATION du .env (modeles_2027.py)")
+    p.add_argument("--effort", choices=["low", "medium", "high"],
+                   help="Effort de raisonnement, essai ponctuel ; defaut : BOUSSOLE_EFFORT_NOTATION du .env (low, celui de la methode standard)")
     p.add_argument("--contexte", action="store_true",
                    help="Lit avec le passage du document et le lexique (contexte_2027.py) les mesures en confiance basse")
     p.add_argument("--tous", action="store_true",
@@ -729,12 +748,14 @@ def main() -> int:
     p.add_argument("--no-pull", action="store_true", help="Ne pas mettre a jour le depot amont (veille seulement : ses ecarts sont listes, pas appliques)")
     p.add_argument("--candidate", action="append", help="Limiter la collecte a un candidat (repetable)")
     p.add_argument("--forcer", action="store_true", help="Passer l'arret de securite (trop de nouvelles propositions)")
-    p.add_argument("--modele-extraction", help="Changer de modele d'extraction (reextrait tout le corpus) ; defaut : celui du corpus")
+    p.add_argument("--modele-extraction", help="Changer de modele d'extraction (reextrait tout le corpus, payant) ; "
+                   "defaut : BOUSSOLE_MODELE_EXTRACTION du .env, sinon celui du corpus")
     p.add_argument("--changement-methode", action="store_true")
     p.add_argument("--sans-annotation", action="store_true",
                    help="Avec --complet : sources, extraction et integration seulement (pas d'annotation ni de complements)")
     p.add_argument("--sans-sauvegarde", action="store_true",
                    help="Avec --complet : pas de sauvegarde en fin de chaine (faite sinon si une destination est memorisee)")
+    sub.add_parser("modeles", help="Modele de chaque role de la chaine et son origine (.env, defaut, corpus) ; gratuit")
     p = sub.add_parser("etape")
     p.add_argument("nom", choices=ETAPES_GRATUITES)
     p.add_argument("--changement-methode", action="store_true")
@@ -822,8 +843,15 @@ def main() -> int:
     commandes = {"plan": cmd_plan, "migrer": cmd_migrer, "integrer": cmd_integrer, "annoter": cmd_annoter, "mise-a-jour": cmd_mise_a_jour, "etape": cmd_etape,
                  "decision": cmd_decision, "file": cmd_file, "tableau-de-bord": cmd_tableau, "votes": cmd_votes,
                  "planifier": cmd_planifier, "sauvegarder": cmd_sauvegarder, "registre": cmd_registre,
-                 "veille": cmd_veille}
+                 "veille": cmd_veille, "modeles": cmd_modeles}
     try:
+        import modeles_2027 as M
+        if args.commande in ("integrer", "annoter", "mise-a-jour", "modeles"):
+            M.charger_env()  # les modeles viennent du .env, meme pour un plan gratuit
+        if hasattr(args, "modele"):
+            args.modele = M.choisir("notation", args.modele)
+        if hasattr(args, "effort"):
+            args.effort = M.choisir("effort_notation", args.effort)
         return commandes[args.commande](c, args)
     except (OSError, ValueError, RuntimeError, KeyError) as exc:
         print(f"Erreur boussole: {exc}", file=sys.stderr)

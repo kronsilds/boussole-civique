@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import statistics
 from collections import Counter
 from datetime import datetime, timezone
@@ -179,16 +180,43 @@ def decisions_par_mesure(decisions: list[dict[str, Any]]) -> dict[str, list[dict
 
 # --- Calculs --------------------------------------------------------------------------------------------------------
 
+# Titres de section qui mettent des mesures en avant (« Mes priorites », « Mes chantiers capitaux », « Mesures phares »,
+# « Nos engagements », « L'essentiel », « Les 100 premiers jours »…). « Priorite nationale » est une mesure, pas un titre de
+# mise en avant. Les titres d'introduction, de sommaire ou d'edito n'en sont pas : ils annoncent tout le document.
+TITRE_MIS_EN_AVANT = re.compile(
+    r"priorit[ée]s?(?! nationale)|chantiers? (?:prioritaires?|capitaux|majeurs?|cl[ée]s?|phares?)|grands? chantiers|"
+    r"(?:mesures?|propositions?|engagements?) (?:phares?|cl[ée]s?|prioritaires?|principa(?:l|ux|les))|"
+    r"\bengagements?\b|l['’]essentiel|en bref|r[ée]sum[ée]|synth[eè]se|"
+    r"ce que (?:je|nous|j['’]|on) (?:ferai|fer|propos|engag)|premi[eè]res? (?:mesures?|d[ée]cisions?|actions?)|"
+    r"(?:100|cent) premiers jours", re.I)
+BONUS_MIS_EN_AVANT = 15
+# Declarations de presse (entretien, discours, communique, tribune, video) : pas de place dans un programme, donc position
+# neutre ; plafond tant qu'aucun document de programme n'appuie la mesure (hypothese a valider, comme les autres poids).
+GENRES_DECLARATION = ("entretien", "discours", "communique", "tribune", "video_transcription")
+PLAFOND_DECLARATION = 60
+
+
+def est_declaration(e: dict[str, Any]) -> bool:
+    return e.get("source_kind") in GENRES_DECLARATION
+
+
 def importance_structurelle(p: dict[str, Any], precision: str | None) -> int:
-    """Importance v1 (0..100), gratuite et explicable ; poids a recalibrer (spec pipeline, decision 2)."""
+    """Importance v1 (0..100), gratuite et explicable ; poids a recalibrer (spec pipeline, decision 2).
+
+    15 + 30 propositions connexes + 20 redites + 20 precision + 15 debut de document, plus 15 si la mesure figure sous un
+    titre de mise en avant (plafonne a 100). Une declaration de presse n'a pas de position dans un programme (neutre) ni de
+    titre de mise en avant ; sans document de programme qui l'appuie, son importance est plafonnee a 60."""
     rep = p.get("repetition") or {}
+    preuves = [e for e in p.get("source_evidence") or [] if isinstance(e, dict)]
+    programme = [e for e in preuves if not est_declaration(e)]
     proches = min(rep.get("related_proposals") or 0, 6) / 6
-    redites = min(1, (rep.get("similar_proposals") or 0) + max(0, (rep.get("documents") or 1) - 1)
-                  + max(0, len(p.get("source_evidence") or []) - 1))
+    redites = min(1, (rep.get("similar_proposals") or 0) + max(0, (rep.get("documents") or 1) - 1) + max(0, len(preuves) - 1))
     prec = {"chiffre": 1.0, "precis": .6}.get(precision or p.get("precision"), 0.0)
-    pos = ((p.get("source_evidence") or [{}])[0].get("position") or {})
+    pos = ((programme or [{}])[0].get("position") or {})
     debut = 1 - pos["segment_index"] / max(pos["segment_total"], 1) if pos.get("segment_total") else .5
-    return round(15 + 30 * proches + 20 * redites + 20 * prec + 15 * debut)
+    en_avant = any(TITRE_MIS_EN_AVANT.search(str(e.get("heading") or "")) for e in programme)
+    score = min(100, round(15 + 30 * proches + 20 * redites + 20 * prec + 15 * debut + (BONUS_MIS_EN_AVANT if en_avant else 0)))
+    return min(score, PLAFOND_DECLARATION) if preuves and not programme else score
 
 
 def vue(m: dict[str, Any], decisions: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:

@@ -480,6 +480,8 @@ def load_env_file(path: Path) -> None:
              'LLM_API_KEY','OPENROUTER_API_KEY','OPENROUTER_MODEL',
              'OPENROUTER_SCORING_MODEL','OPENROUTER_WEB_MODEL',
              'CHEAPER_API_KEY'}  # cheaperinference, essai du 2026-11-26 (decisions_2027.PREFIXE_CI)
+    from modeles_2027 import VARIABLES as boussole_modeles  # BOUSSOLE_MODELE_*, BOUSSOLE_EFFORT_*
+    allowed|=set(boussole_modeles)
     values: dict[str,str]={}
     for line_number,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
         line=line.strip()

@@ -29,6 +29,7 @@ import types
 from typing import Any
 
 import arbitrage_q2_2027 as ARB
+import modeles_2027 as M
 import decisions_2027 as DX
 import essai_q2_2027 as E
 import questionnaire_2027 as Q1
@@ -38,14 +39,21 @@ from scoring_context_2027 import digest
 
 METHODE = E.METHODE
 METHODE_CIBLE = "cible-q2-v7"
-LECTEUR1 = "nace-ai/drex-max"
-LECTEUR2 = "perplexity/pplx-decider-v1.2"
+# Lecteurs et arbitre : lus dans le .env (modeles_2027.py, BOUSSOLE_MODELE_LECTEUR1/2, BOUSSOLE_MODELE_ARBITRE et
+# BOUSSOLE_EFFORT_ARBITRE), defauts identiques aux anciennes constantes. Un lecteur `ci/<modele>` est lu chez
+# cheaperinference (cle CHEAPER_API_KEY). Lues a l'import : le .env est charge avant par boussole_2027.main.
+LECTEUR1 = M.modele("lecteur1")
+LECTEUR2 = M.modele("lecteur2")
 LECTEURS = (LECTEUR1, LECTEUR2)
-ARBITRE, EFFORT_ARBITRE = "openai/gpt-6.1-terra", "low"
+ARBITRE, EFFORT_ARBITRE = M.modele("arbitre"), M.modele("effort_arbitre")
 # Couts par mesure, bornes prudentes ; le cout reel du journal prime. Renotation v5 (11 054 mesures, 3 appels chacun) :
 # environ 10,8 $ pour les deux lecteurs. Passe ciblee : un appel au lieu de trois. Arbitre : litiges seuls, pas tout le
-# questionnaire.
-COUTS = {LECTEUR1: .0015, LECTEUR2: .0006, ARBITRE: .005}
+# questionnaire. Un modele inconnu prend la borne du lecteur 1 (la plus haute) : l'estimation reste prudente.
+COUT_PAR_MODELE = {"nace-ai/drex-max": .0015, "perplexity/pplx-decider-v1.2": .0006, "openai/gpt-6.1-terra": .005,
+                   "ci/drex-max-v1.1": .0015, "ci/drex-max-v1.2": .0015, "ci/pplx-decider-v1.2": .0006,
+                   "ci/pplx-decider-v1.3": .0006}
+COUTS = {LECTEUR1: COUT_PAR_MODELE.get(LECTEUR1, .0015), LECTEUR2: COUT_PAR_MODELE.get(LECTEUR2, .0015),
+         ARBITRE: COUT_PAR_MODELE.get(ARBITRE, .005)}
 COUTS_CIBLE = {LECTEUR1: .0006, LECTEUR2: .00025}
 PART_ARBITRAGE = .42      # part des mesures envoyees a l'arbitre (573 mesures lues en essai-q2-v3 : 41,5 %)
 PAUSES = E.PAUSE           # secondes entre deux appels (pplx-decider limite le debit)

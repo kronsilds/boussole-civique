@@ -12,7 +12,7 @@
    "first_round": "2027-04-18",
    "second_round": "2027-05-02"
   },
-  "inclusion_rule": "Sont présentés les candidats déclarés (ou considérés comme probables) dont la campagne, ou le parti qui les soutient, a publié un programme accessible au public pour l'élection de 2027 : un programme récent, écrit pour cette élection, et non celui d'une élection passée (règle décidée le 2026-11-21 ; des entretiens seuls ne suffisent pas). Un candidat qui se retire officiellement est signalé comme retiré, avec la date et le candidat qu'il soutient. Les autres candidatures déclarées sont listées sans fiche, avec la date de la dernière recherche de programme. La liste officielle ne sera connue qu'après la validation des 500 parrainages par le Conseil constitutionnel.",
+  "inclusion_rule": "Sont présentés les candidats déclarés (ou considérés comme probables) dont la campagne, ou le parti qui les soutient, a publié un document de programme accessible au public. Règle large (décidée le 2026-12-08) : on accepte un programme partiel (premières propositions), le projet d'un mouvement intitulé pour 2027 et, à défaut de programme pour 2027, le programme détaillé le plus récent d'une élection précédente ; la fiche le dit (`program.status` : « partiel » ou « ancien », avec la date) et le remplace dès qu'un programme 2027 paraît. Les déclarations de presse (entretiens, discours, communiqués, tribunes, vidéos transcrites) peuvent s'ajouter comme sources, avec leur type ; elles pèsent moins dans l'importance (position neutre, plafond de 60 tant qu'aucun programme n'appuie la mesure). Un candidat déclaré ou probable qui n'a encore rien publié garde sa fiche, marquée « en cours d'élaboration », sans mesures. Un candidat qui se retire officiellement est signalé comme retiré, avec la date et le candidat qu'il soutient. Les autres candidatures déclarées, sans document de programme, sont listées sans fiche, avec la date de la dernière recherche. Un candidat pressenti qui ne s'est pas déclaré n'est pas listé (ex. Lassalle, au 2026-12-08). La liste officielle ne sera connue qu'après la validation des 500 parrainages par le Conseil constitutionnel. (Règle initiale du 2026-11-21 : programme écrit pour 2027 seulement, entretiens exclus.)",
   "inclusion_sources": [
    {
     "label": "Wikipédia – Candidatures à l'élection présidentielle française de 2027",
@@ -25,40 +25,22 @@
    {
     "label": "Public Sénat – Qui sont les candidats déclarés ou presque ? (14/10/2026)",
     "url": "https://www.publicsenat.fr/actualites/politique/election-presidentielle-2027-qui-sont-les-candidats-declares-ou-presque"
+   },
+   {
+    "label": "franceinfo : qui sont les 37 candidats declares (03/12/2026)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    }
   ],
   "other_declared": [
-   {
-    "name": "François Asselineau",
-    "party": "Union populaire républicaine",
-    "declaration_date": null,
-    "programme_recherche": {
-     "verifie_le": "2026-11-23",
-     "resultat": "aucun",
-     "url": "https://upr.fr/notre-programme",
-     "note": "La page du parti annonce toujours « Notre programme présidentiel 2027 sera publié prochainement » (en cours d'élaboration ; programmes 2012, 2017 et 2022 seulement). Les sites tiers qui lui prêtent un programme 2027 (votons-2027.fr, france-vote.fr) reprennent ces programmes anciens ou la doctrine générale de l'UPR : pas un programme écrit pour 2027."
-    }
-   },
-   {
-    "name": "Delphine Batho",
-    "party": "Génération écologie",
-    "declaration_date": "2025-11-25",
-    "programme_recherche": {
-     "verifie_le": "2026-11-21",
-     "resultat": "aucun",
-     "url": "https://www.generationecologie.fr/a-propos/generation-ecologie/notre-projet/",
-     "note": "Texte d'orientation du parti (« d'ici 2027 »), sans propositions : pas un programme."
-    }
-   },
    {
     "name": "Olivier Becht",
     "party": "Renaissance / Agir",
     "declaration_date": "2026-09-24",
     "programme_recherche": {
-     "verifie_le": "2026-11-21",
+     "verifie_le": "2026-12-08",
      "resultat": "aucun",
      "url": null,
-     "note": "Rien de publié par la campagne trouvé."
+     "note": "Recherche du 2026-12-08 : rien de primaire, seulement des sites d'analyse generiques."
     }
    },
    {
@@ -66,10 +48,16 @@
     "party": "Parti socialiste (hors primaire)",
     "declaration_date": "2026-06-09",
     "programme_recherche": {
-     "verifie_le": "2026-11-21",
+     "verifie_le": "2026-12-08",
      "resultat": "aucun",
      "url": null,
      "note": "Rien de publié par la campagne trouvé."
+    },
+    "retrait": {
+     "date": "2026-12-03",
+     "source_url": "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-karim-bouamrane-retire-sa-candidature-et-rallie-raphael-glucksmann",
+     "soutien": "glucksmann",
+     "note": "Retire sa candidature (annoncee le 2026-06-09) et rallie Raphael Glucksmann."
     }
    },
    {
@@ -77,10 +65,10 @@
     "party": "Elvita",
     "declaration_date": "2026-08-23",
     "programme_recherche": {
-     "verifie_le": "2026-11-21",
+     "verifie_le": "2026-12-08",
      "resultat": "aucun",
      "url": null,
-     "note": "Pas de programme publié."
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Candidat depuis fin aout 2026 (« Christ cosmique » ; monarchie de droit divin) ; presse et sites d'analyse le disent evasif et sans programme detaille."
     }
    },
    {
@@ -88,10 +76,10 @@
     "party": "NPA – Révolutionnaires",
     "declaration_date": "2026-06-17",
     "programme_recherche": {
-     "verifie_le": "2026-11-21",
+     "verifie_le": "2026-12-08",
      "resultat": "aucun",
      "url": "https://npa-revolutionnaires.org/campagnes-presidentielles",
-     "note": "Page de campagne sans programme publié."
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Un agregateur (votons-2027.fr) lui prete 5 mesures sur 3 themes, sans document du parti ; page de campagne du NPA-R sans programme."
     }
    },
    {
@@ -99,21 +87,10 @@
     "party": "France Libre",
     "declaration_date": "2026-08-19",
     "programme_recherche": {
-     "verifie_le": "2026-11-21",
+     "verifie_le": "2026-12-08",
      "resultat": "aucun",
      "url": null,
-     "note": "Rien de publié trouvé."
-    }
-   },
-   {
-    "name": "Mira Markovic",
-    "party": "Parti animaliste",
-    "declaration_date": "2026-10-02",
-    "programme_recherche": {
-     "verifie_le": "2026-11-21",
-     "resultat": "aucun",
-     "url": "https://parti-animaliste.fr/mira-markovic-2027",
-     "note": "Page de candidature ; programmes du parti de 2022 et 2024 seulement (plus un programme des législatives)."
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Candidat depuis le 2026-08-19 (soutien du collectif France Libre) ; themes generaux (souverainete, democratie directe, sortie de l'UE) relayes par la presse, sans document."
     }
    },
    {
@@ -121,10 +98,10 @@
     "party": "Sans étiquette",
     "declaration_date": "2026-03-30",
     "programme_recherche": {
-     "verifie_le": "2026-11-21",
+     "verifie_le": "2026-12-08",
      "resultat": "aucun",
      "url": null,
-     "note": "Programme « ouvert » annoncé, non trouvé."
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Tour de France a velo pour les 500 parrainages (Sud Radio) ; dit avoir ecrit un programme ouvert, modifiable par chacun, dont je n'ai pas trouve le texte."
     }
    },
    {
@@ -132,10 +109,10 @@
     "party": "Équinoxe",
     "declaration_date": "2026-06-27",
     "programme_recherche": {
-     "verifie_le": "2026-11-21",
+     "verifie_le": "2026-12-08",
      "resultat": "aucun",
      "url": null,
-     "note": "Site d'Équinoxe introuvable."
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Rien de primaire ; les sites d'analyse se contredisent. Un article de Reporterre decrit Equinoxe (ecologie pro-nucleaire) sans citer ce candidat."
     }
    },
    {
@@ -143,10 +120,10 @@
     "party": "Trajectoire",
     "declaration_date": null,
     "programme_recherche": {
-     "verifie_le": "2026-11-21",
+     "verifie_le": "2026-12-08",
      "resultat": "aucun",
      "url": null,
-     "note": "Aucune trace trouvée."
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Programme « en cours de finalisation » selon des sites d'analyse peu fiables ; aucun lien avec une assemblee constituante retrouve."
     }
    },
    {
@@ -154,10 +131,10 @@
     "party": "Divers droite",
     "declaration_date": "2026-10-08",
     "programme_recherche": {
-     "verifie_le": "2026-11-21",
+     "verifie_le": "2026-12-08",
      "resultat": "aucun",
      "url": null,
-     "note": "Rien de publié trouvé."
+     "note": "Recherche du 2026-12-08 : aucun programme officiel trouve, seulement des sites d'analyse generiques."
     }
    },
    {
@@ -165,10 +142,10 @@
     "party": "Sans étiquette",
     "declaration_date": "2026-10-14",
     "programme_recherche": {
-     "verifie_le": "2026-11-21",
+     "verifie_le": "2026-12-08",
      "resultat": "aucun",
      "url": null,
-     "note": "Programme non publié."
+     "note": "Recherche du 2026-12-08 : aucun programme chiffre publie (education et souverainete en themes generaux)."
     }
    },
    {
@@ -176,10 +153,82 @@
     "party": "Sans étiquette",
     "declaration_date": "2026-11-09",
     "programme_recherche": {
-     "verifie_le": "2026-11-21",
+     "verifie_le": "2026-12-08",
      "resultat": "aucun",
      "url": null,
-     "note": "Programme annoncé pour plus tard ; site de campagne inaccessible le 2026-11-21."
+     "note": "Recherche du 2026-12-08 : candidat depuis le 9 novembre ; pistes dans la presse (baisse des cotisations, retraites, finances publiques) ; son camp dit le programme pret et a detailler plus tard ; pas de site de campagne trouve."
+    }
+   },
+   {
+    "name": "Augustin Billetdoux",
+    "party": "Sans parti (divers)",
+    "declaration_date": null,
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
+    "programme_recherche": {
+     "verifie_le": "2026-12-08",
+     "resultat": "aucun",
+     "url": null,
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Aucune trace de ce nom hors de la liste franceinfo du 2026-12-03."
+    }
+   },
+   {
+    "name": "Joël Chevé",
+    "party": "La France adulte",
+    "declaration_date": null,
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
+    "programme_recherche": {
+     "verifie_le": "2026-12-08",
+     "resultat": "aucun",
+     "url": null,
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Aucune trace de ce nom ni de « La France adulte » hors de la liste franceinfo."
+    }
+   },
+   {
+    "name": "Christian Collovati",
+    "party": "Divers",
+    "declaration_date": null,
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
+    "programme_recherche": {
+     "verifie_le": "2026-12-08",
+     "resultat": "aucun",
+     "url": null,
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Aucune trace de ce nom hors de la liste franceinfo."
+    }
+   },
+   {
+    "name": "Jean Lassalle",
+    "party": "Résistons",
+    "declaration_date": null,
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
+    "programme_recherche": {
+     "verifie_le": "2026-12-08",
+     "resultat": "aucun",
+     "url": null,
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Candidature non confirmee : financement participatif lance en juillet 2026 pour decider a l'automne, puis hesitation (Sommet de l'elevage) ; Wikipedia le range parmi les pressentis. Le seul texte de programme est le manifeste « Resistons ! » de 2017."
+    }
+   },
+   {
+    "name": "Jean-François Legendre",
+    "party": "À nous maintenant",
+    "declaration_date": null,
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
+    "programme_recherche": {
+     "verifie_le": "2026-12-08",
+     "resultat": "aucun",
+     "url": null,
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Aucune trace de ce nom ni de « A nous maintenant » hors de la liste franceinfo."
+    }
+   },
+   {
+    "name": "Serge Tinland",
+    "party": "Divers",
+    "declaration_date": null,
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
+    "programme_recherche": {
+     "verifie_le": "2026-12-08",
+     "resultat": "aucun",
+     "url": null,
+     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Aucune trace de ce nom hors de la liste franceinfo."
     }
    }
   ]
@@ -364,6 +413,55 @@
     }
    ],
    "last_verified": "2026-10-16"
+  },
+  {
+   "id": "asselineau",
+   "first_name": "François",
+   "last_name": "Asselineau",
+   "party": "Union populaire républicaine",
+   "party_short": "UPR",
+   "position": null,
+   "position_source_url": null,
+   "color": "#9B4801",
+   "color_sombre": "#CE8356",
+   "status": "declare",
+   "status_note": "Intention de candidature annoncée le 31 août 2023 (Le Dauphiné libéré), recensé parmi les candidats déclarés par Wikipédia au 2026-12-08. Programme 2027 « publié prochainement » selon upr.fr (2026-12-08).",
+   "status_source_url": "https://fr.wikipedia.org/wiki/Candidatures_%C3%A0_l'%C3%A9lection_pr%C3%A9sidentielle_fran%C3%A7aise_de_2027",
+   "declaration_date": "2023-08-31",
+   "photo": null,
+   "website": "https://upr.fr",
+   "program": {
+    "title": "UPR – Notre programme de libération nationale pour 2022 (28 mesures)",
+    "main_url": "https://upr.fr/notre-programme/programme-2022",
+    "format": "page_web",
+    "published_date": "2022-02-15",
+    "status": "ancien",
+    "note": "PROGRAMME DE 2022, pas de 2027 : upr.fr annonce toujours « Notre programme présidentiel 2027 sera publié prochainement » (vérifié le 2026-12-08). Retenu par la règle large du 2026-12-08 (programme détaillé d'une élection précédente, en attendant celui de 2027) : 28 sections chiffrées sur la page, PDF https://upr.fr/post-img/uploads/2022/10/20220215_Programme-presi-leg-2022.pdf (présidentiel et législatif, non collecté). Date déduite du nom du PDF. À remplacer dès la publication du programme 2027.",
+    "thematic_links": [],
+    "archive_url": null
+   },
+   "sources": [
+    {
+     "label": "UPR – Notre programme (page « 2027 : publié prochainement »)",
+     "url": "https://upr.fr/notre-programme"
+    },
+    {
+     "label": "UPR – Programme 2022",
+     "url": "https://upr.fr/notre-programme/programme-2022"
+    },
+    {
+     "label": "Wikipédia – Candidatures à l'élection présidentielle de 2027",
+     "url": "https://fr.wikipedia.org/wiki/Candidatures_%C3%A0_l'%C3%A9lection_pr%C3%A9sidentielle_fran%C3%A7aise_de_2027"
+    }
+   ],
+   "last_verified": "2026-12-08",
+   "origine": "registre",
+   "programme_recherche": {
+    "verifie_le": "2026-12-08",
+    "resultat": "aucun",
+    "url": "https://upr.fr/notre-programme",
+    "note": "Relu le 2026-12-08 : la page annonce toujours « Notre programme presidentiel 2027 sera publie prochainement » (en cours d'elaboration) ; seuls les programmes de 2012, 2017 et 2022 sont en ligne. Les sites tiers qui chiffrent un programme 2027 compilent des prises de parole ou les anciens programmes."
+   }
   },
   {
    "id": "attal",
@@ -639,6 +737,56 @@
      "url": "https://attalpresident.fr/sitemap.xml"
     }
    ]
+  },
+  {
+   "id": "batho",
+   "first_name": "Delphine",
+   "last_name": "Batho",
+   "party": "Génération écologie",
+   "party_short": "GE",
+   "position": null,
+   "position_source_url": null,
+   "color": "#9E5776",
+   "color_sombre": "#D392AB",
+   "status": "declare",
+   "status_note": "Investie à l'unanimité par la 15e convention nationale de Génération écologie les 6 et 7 juin 2026 (Châtillon) ; candidature annoncée dès novembre 2025 (L'Obs) et opposée à une primaire de la gauche.",
+   "status_source_url": "https://www.linfodurable.fr/lex-ministre-delphine-batho-candidate-la-presidentielle-pour-conjurer-la-rikikisation-de-lecologie",
+   "declaration_date": "2025-11-25",
+   "photo": null,
+   "website": "https://delphinebatho.fr",
+   "program": {
+    "title": "Priorités de Delphine Batho – Programme présidentiel 2027 (premières propositions)",
+    "main_url": "https://delphinebatho.fr/priorites/",
+    "format": "page_web",
+    "published_date": null,
+    "status": "partiel",
+    "note": "Site de campagne : page « Priorités » intitulée « Programme présidentiel 2027 », « premières propositions » sur quatre axes (la pleine santé ; la sécurité climatique et la paix ; la République terrestre ; un quatrième axe), 24 propositions numérotées (l'agrégateur Votons en annonce 25) réparties en sous-pages. Programme partiel, sans date ni PDF, vérifié le 2026-12-08 ; le site du parti (generationecologie.fr) ne renvoie qu'à un texte d'orientation, non retenu. Règle large décidée le 2026-12-08 : un programme partiel écrit pour 2027 est accepté.",
+    "thematic_links": [],
+    "parcours": {
+     "portee": "arborescence",
+     "profondeur": 2,
+     "max_pages": 30
+    },
+    "archive_url": null
+   },
+   "sources": [
+    {
+     "label": "L'Info durable – Delphine Batho candidate à la présidentielle",
+     "url": "https://www.linfodurable.fr/lex-ministre-delphine-batho-candidate-la-presidentielle-pour-conjurer-la-rikikisation-de-lecologie"
+    },
+    {
+     "label": "delphinebatho.fr – Priorités (programme présidentiel 2027)",
+     "url": "https://delphinebatho.fr/priorites/"
+    }
+   ],
+   "last_verified": "2026-12-08",
+   "origine": "registre",
+   "programme_recherche": {
+    "verifie_le": "2026-12-08",
+    "resultat": "programme_partiel",
+    "url": "https://delphinebatho.fr/priorites/",
+    "note": "Ouvert le 2026-12-08 : site de campagne delphinebatho.fr, page « Priorites de Delphine Batho | Programme presidentiel 2027 », « Premieres propositions » sur 4 axes (la pleine sante ; la securite climatique et la paix ; la Republique terrestre ; un 4e axe), 24 propositions numerotees (5+5+6+8 ; l'agregateur Votons en annonce 25), page web sans PDF ni date. Programme partiel, ecrit pour 2027 : candidate a ajouter au registre si la regle d'inclusion accepte un programme partiel (decision a prendre)."
+   }
   },
   {
    "id": "bertrand",
@@ -2163,6 +2311,51 @@
    ]
   },
   {
+   "id": "markovic",
+   "first_name": "Mira",
+   "last_name": "Markovic",
+   "party": "Parti animaliste",
+   "party_short": "PA",
+   "position": null,
+   "position_source_url": null,
+   "color": "#C17C58",
+   "color_sombre": "#F6B797",
+   "status": "declare",
+   "status_note": "Désignée candidate du Parti animaliste à l'élection présidentielle 2027 (annonce du 2 octobre 2026) ; meeting de lancement de campagne le 14 novembre 2026.",
+   "status_source_url": "https://parti-animaliste.fr/mira-markovic-2027",
+   "declaration_date": "2026-10-02",
+   "photo": null,
+   "website": "https://parti-animaliste.fr",
+   "program": {
+    "title": "Parti animaliste – Notre programme : Sauver les animaux et nous sauver nous-mêmes (programme national 2022)",
+    "main_url": "https://parti-animaliste.fr/programme-legislatives",
+    "format": "page_web",
+    "published_date": "2022-03-01",
+    "status": "ancien",
+    "note": "PROGRAMME DE 2022, pas de 2027 : la page de la candidate (https://parti-animaliste.fr/mira-markovic-2027) ne cite aucun programme 2027. Retenu par la règle large du 2026-12-08 : programme national présenté pour 2022-2027, environ 150 propositions (estimation), texte intégral sur la page (slug « programme-legislatives »), PDF https://parti-animaliste.fr/wp-content/uploads/2022/03/programme-national-2022.pdf non collecté. Date déduite du chemin du PDF. Le programme européen 2024 (https://parti-animaliste.fr/wp-content/uploads/2024/05/programme-europeennes-2024.pdf) n'est pas retenu : autre élection, autre échelle. À remplacer dès la publication d'un programme 2027.",
+    "thematic_links": [],
+    "archive_url": null
+   },
+   "sources": [
+    {
+     "label": "Parti animaliste – Mira Markovic 2027",
+     "url": "https://parti-animaliste.fr/mira-markovic-2027"
+    },
+    {
+     "label": "Parti animaliste – Programme national (2022)",
+     "url": "https://parti-animaliste.fr/programme-legislatives"
+    }
+   ],
+   "last_verified": "2026-12-08",
+   "origine": "registre",
+   "programme_recherche": {
+    "verifie_le": "2026-12-08",
+    "resultat": "aucun",
+    "url": "https://parti-animaliste.fr/mira-markovic-2027",
+    "note": "Recherche du 2026-12-08 : toujours les programmes du parti de 2022 et 2024 (et des legislatives) ; pas de programme presidentiel 2027 trouve."
+   }
+  },
+  {
    "id": "melenchon",
    "first_name": "Jean-Luc",
    "last_name": "Mélenchon",
@@ -3048,6 +3241,51 @@
      "url": "https://republicains.fr/sitemap_index.xml"
     }
    ]
+  },
+  {
+   "id": "rohou",
+   "first_name": "Erwan",
+   "last_name": "Rohou",
+   "party": "Mouvement écologiste indépendant",
+   "party_short": "MEI",
+   "position": null,
+   "position_source_url": null,
+   "color": "#369375",
+   "color_sombre": "#7FC9AD",
+   "status": "declare",
+   "status_note": "Désigné par le Mouvement écologiste indépendant lors de ses journées d'été à Rodez (2026) ; annonce du 4 septembre 2026, lancement de la campagne le 11 septembre 2026 à Strasbourg. Doit encore réunir les 500 parrainages.",
+   "status_source_url": "https://les-ecologistes-mei.org/erwan-rohou/",
+   "declaration_date": "2026-09-04",
+   "photo": null,
+   "website": "https://les-ecologistes-mei.org",
+   "program": {
+    "title": "Le projet politique du MEI pour 2027",
+    "main_url": "https://les-ecologistes-mei.org/projet-politique-du-mei-pour-2027/",
+    "format": "page_web",
+    "published_date": null,
+    "status": "partiel",
+    "note": "Projet du mouvement intitulé pour 2027 et présenté comme le socle de la candidature : 10 chapitres, 39 propositions annoncées (59 priorités comptées sous les chapitres), sans date ni PDF ; « de nouvelles propositions seront publiées au fil de la campagne ». S'appuie sur le programme général du MEI (https://les-ecologistes-mei.org/programme-du-mei/, non collecté) et un Livre blanc. Vérifié le 2026-12-08. Règle large du 2026-12-08.",
+    "thematic_links": [],
+    "archive_url": null
+   },
+   "sources": [
+    {
+     "label": "MEI – Erwan Rohou",
+     "url": "https://les-ecologistes-mei.org/erwan-rohou/"
+    },
+    {
+     "label": "Poligraph – Erwan Rohou : candidature 2027",
+     "url": "https://poligraph.fr/politiques/erwan-rohou"
+    }
+   ],
+   "last_verified": "2026-12-08",
+   "origine": "registre",
+   "programme_recherche": {
+    "verifie_le": "2026-12-08",
+    "resultat": "programme_partiel",
+    "url": "https://les-ecologistes-mei.org/projet-politique-du-mei-pour-2027/",
+    "note": "Ouvert le 2026-12-08 : « Le projet politique du MEI pour 2027 » (page web, sans date ni PDF), socle de la candidature de Rohou ; 10 chapitres, 39 propositions annoncees (59 priorites comptees sous les chapitres), « de nouvelles propositions seront publiees au fil de la campagne » ; s'appuie sur le programme general du MEI (https://les-ecologistes-mei.org/programme-du-mei/, non lu) et un Livre blanc. Projet du mouvement intitule pour 2027 : candidat a ajouter au registre si la regle d'inclusion l'accepte (decision a prendre)."
+   }
   },
   {
    "id": "roussel",
@@ -4507,6 +4745,110 @@
    "action": "ecarter",
    "ecart": "4368b5b7ba",
    "motif": "Amont perime : declaration du 2026-11-20 inscrite (LCP)."
+  },
+  {
+   "le": "2026-12-08T10:29:11+00:00",
+   "action": "autres_declares_maj",
+   "date": "2026-12-08",
+   "retrait": [
+    "Karim Bouamrane"
+   ],
+   "recherches": [
+    "Delphine Batho",
+    "Francois Asselineau",
+    "Gilles Platret",
+    "Mira Markovic",
+    "Natacha Polony",
+    "Olivier Becht",
+    "Teddy Riner"
+   ],
+   "ajoutes": [
+    "Augustin Billetdoux",
+    "Joël Chevé",
+    "Christian Collovati",
+    "Jean Lassalle",
+    "Jean-François Legendre",
+    "Erwan Rohou",
+    "Serge Tinland"
+   ],
+   "sources": [
+    "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
+    "https://fr.wikipedia.org/wiki/Candidatures_%C3%A0_l'%C3%A9lection_pr%C3%A9sidentielle_fran%C3%A7aise_de_2027",
+    "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-karim-bouamrane-retire-sa-candidature-et-rallie-raphael-glucksmann"
+   ]
+  },
+  {
+   "le": "2026-12-08T10:34:47+00:00",
+   "action": "autres_declares_recherche",
+   "date": "2026-12-08",
+   "noms": [
+    "Antoine Mikolajczak",
+    "Augustin Billetdoux",
+    "Benoît Mathieu",
+    "Christian Collovati",
+    "Erwan Rohou",
+    "Francis Lalanne",
+    "Jean Lassalle",
+    "Jean-François Legendre",
+    "Joël Chevé",
+    "Manolo Mlekuz",
+    "Selma Labib",
+    "Serge Tinland",
+    "Sylvain Durif"
+   ]
+  },
+  {
+   "le": "2026-12-08T10:37:54+00:00",
+   "action": "autres_declares_recherche",
+   "date": "2026-12-08",
+   "noms": [
+    "Delphine Batho",
+    "Erwan Rohou"
+   ],
+   "resultat": "programme_partiel"
+  },
+  {
+   "le": "2026-12-08T10:55:36+00:00",
+   "action": "candidat_ajoute",
+   "candidat": "batho",
+   "nom": "Delphine Batho",
+   "programme": "https://delphinebatho.fr/priorites/",
+   "source": null,
+   "retire_des_autres_declares": true
+  },
+  {
+   "le": "2026-12-08T10:55:36+00:00",
+   "action": "candidat_ajoute",
+   "candidat": "rohou",
+   "nom": "Erwan Rohou",
+   "programme": "https://les-ecologistes-mei.org/projet-politique-du-mei-pour-2027/",
+   "source": null,
+   "retire_des_autres_declares": true
+  },
+  {
+   "le": "2026-12-08T10:55:36+00:00",
+   "action": "candidat_ajoute",
+   "candidat": "asselineau",
+   "nom": "François Asselineau",
+   "programme": "https://upr.fr/notre-programme/programme-2022",
+   "source": null,
+   "retire_des_autres_declares": true
+  },
+  {
+   "le": "2026-12-08T10:55:36+00:00",
+   "action": "candidat_ajoute",
+   "candidat": "markovic",
+   "nom": "Mira Markovic",
+   "programme": "https://parti-animaliste.fr/programme-legislatives",
+   "source": null,
+   "retire_des_autres_declares": true
+  },
+  {
+   "le": "2026-12-08T10:55:52+00:00",
+   "action": "regle_inclusion",
+   "date": "2026-12-08",
+   "avant": "Sont présentés les candidats déclarés (ou considérés comme probables) dont la campagne, ou le parti qui les soutient, a publié un programme accessible au public pour l'élection de 2027 : un programme récent, écrit pour cette élection, et non celui d'une élection passée (règle décidée le 2026-11-21 ; des entretiens seuls ne suffisent pas). Un candidat qui se retire officiellement est signalé comme retiré, avec la date et le candidat qu'il soutient. Les autres candidatures déclarées sont listées sans fiche, avec la date de la dernière recherche de programme. La liste officielle ne sera connue qu'après la validation des 500 parrainages par le Conseil constitutionnel.",
+   "motif": "Règle large : programmes partiels, projets de mouvement, programmes détaillés d'élections précédentes, déclarations de presse typées."
   }
  ]
 }

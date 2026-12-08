@@ -198,6 +198,36 @@ class FileAndExportTests(unittest.TestCase):
         self.assertLess(B.importance_structurelle(low, None), 25)
         self.assertEqual(B.importance_structurelle(high, None), 100)
 
+    def test_importance_title_highlighting(self):
+        """Un titre de mise en avant ajoute 15 points ; « priorite nationale », un sommaire ou une introduction n'en sont pas."""
+        base = prop(3)
+        base.update(precision="precis", repetition={})
+        ev = lambda titre, genre=None: {"heading": titre, "position": {"segment_index": 4, "segment_total": 10},
+                                        **({"source_kind": genre} if genre else {})}
+        base["source_evidence"] = [ev("Santé")]
+        sans = B.importance_structurelle(base, None)
+        for titre in ("Mes priorités", "Mes chantiers capitaux", "Nos 10 mesures phares", "Les 100 premiers jours", "L'essentiel",
+                      "Nos engagements", "Ce que je ferai dès le premier jour"):
+            base["source_evidence"] = [ev(titre)]
+            self.assertEqual(B.importance_structurelle(base, None), sans + 15, titre)
+        for titre in ("Priorité nationale", "Introduction", "Sommaire", "Santé", None):
+            base["source_evidence"] = [ev(titre)]
+            self.assertEqual(B.importance_structurelle(base, None), sans, str(titre))
+
+    def test_importance_press_statements(self):
+        """Declaration de presse : position neutre, pas de bonus de titre, plafond 60 sans document de programme."""
+        p = prop(4)
+        p.update(precision="chiffre", repetition={"related_proposals": 6, "similar_proposals": 2, "documents": 3})
+        presse = {"heading": "Mes priorités", "source_kind": "entretien", "position": {"segment_index": 0, "segment_total": 10}}
+        p["source_evidence"] = [presse, {**presse, "source_kind": "tribune"}]
+        self.assertEqual(B.importance_structurelle(p, None), B.PLAFOND_DECLARATION)
+        programme = {"heading": None, "source_kind": "programme", "position": {"segment_index": 0, "segment_total": 10}}
+        p["source_evidence"] = [presse, programme]  # appuyee par un programme : plus de plafond, position du programme
+        self.assertEqual(B.importance_structurelle(p, None), 100)
+        p.update(precision="orientation_generale", repetition={})
+        p["source_evidence"] = [{"source_kind": "discours", "position": {"segment_index": 9, "segment_total": 10}}]
+        self.assertEqual(B.importance_structurelle(p, None), round(15 + 15 * .5))  # position neutre, pas celle de la fin du texte
+
     def test_nouveautes(self):
         precedent = {"a": {"id": "a", "c": "x", "t": "y", "title": "A", "v": {"eco": 0}},
                      "b": {"id": "b", "c": "x", "t": "y", "title": "B", "v": {"eco": 0}}}

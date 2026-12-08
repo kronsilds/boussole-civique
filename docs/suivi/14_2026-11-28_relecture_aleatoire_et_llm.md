@@ -1,6 +1,6 @@
 # Suivi : relecture au hasard des réponses q2, par des humains et par des modèles forts (à partir du 2026-11-27)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [13](13_2026-12-02_questionnaire_v8.md). Écrit du 27 au 29 novembre sur la branche `claude/gracious-grothendieck-481bcb`, fusionnée dans `pipeline-unifie` le 2026-12-02 ; numéroté 14 parce que le 12 était pris entre-temps
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [13](13_2026-12-02_questionnaire_v8.md) · Suivant : [15](15_2026-12-07_mise_a_jour_et_modeles_dans_env.md). Écrit du 27 au 29 novembre sur la branche `claude/gracious-grothendieck-481bcb`, fusionnée dans `pipeline-unifie` le 2026-12-02 ; numéroté 14 parce que le 12 était pris entre-temps
 
 ## 2026-11-27 : relecture humaine d'un échantillon tiré au hasard
 

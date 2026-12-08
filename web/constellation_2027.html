@@ -1086,9 +1086,10 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
   </ul>
   </div>
   <h4>Importance d’une proposition</h4>
-  <p>Elle est calculée sans modèle, à partir de la structure du programme : propositions proches dans le même programme, répétition dans plusieurs documents, précision (chiffrée, précise ou orientation générale), place dans le document.</p>
-  <p class="formula">importance = 15 + 30 × proches + 20 × répétition + 20 × précision + 15 × place</p>
-  <p>Chaque signal vaut entre 0 et 1 ; l’importance va donc de 15 à 100.</p>
+  <p>Elle est calculée sans modèle, à partir de la structure du programme : propositions proches dans le même programme, répétition dans plusieurs documents, précision (chiffrée, précise ou orientation générale), place dans le document, et titre de la section où elle se trouve.</p>
+  <p class="formula">importance = 15 + 30 × proches + 20 × répétition + 20 × précision + 15 × place + 15 si le titre la met en avant</p>
+  <p>Chaque signal vaut entre 0 et 1 ; l’importance va donc de 15 à 100 (le total est plafonné à 100). Un titre met en avant quand il annonce des priorités ou des mesures phares : « Mes priorités », « Mes chantiers prioritaires », « Mesure clé », « Nos engagements », « L’essentiel », « Les 100 premiers jours ». Seul le titre le plus proche de la proposition est lu ; les programmes en PDF n’ont pas de titres lisibles, et ce bonus ne leur est donc pas accordé.</p>
+  <p>Les déclarations de presse (entretiens, discours, communiqués, tribunes, vidéos) sont repérées par leur type. Elles n’ont pas de place dans un programme : on retient une place neutre, et leur importance est plafonnée à 60 tant qu’aucun document de programme n’appuie la proposition. Ce plafond est une hypothèse, qui reste à valider.</p>
   <h4>Étoiles et centres</h4>
   <ul>
     <li><b>Étoile</b> : elle est placée à la moyenne robuste (extrêmes écartés) des propositions d’un candidat sur un thème, chacune pesant selon son importance.</li>
@@ -1234,7 +1235,7 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 
   <h3>5. Des propositions à la carte</h3>
   <ul>
-    <li><b>Importance d’une proposition</b>, sans modèle : <span class="formula">15 + 30 × proches + 20 × répétition + 20 × précision + 15 × place</span>. Proches : d’autres propositions du même programme portent sur le même sujet. Répétition : elle revient dans plusieurs documents. Précision : chiffrée, précise ou orientation générale. Place : plus tôt dans le document, plus importante. Chaque signal vaut de 0 à 1.</li>
+    <li><b>Importance d’une proposition</b>, sans modèle : <span class="formula">15 + 30 × proches + 20 × répétition + 20 × précision + 15 × place</span>. Proches : d’autres propositions du même programme portent sur le même sujet. Répétition : elle revient dans plusieurs documents. Précision : chiffrée, précise ou orientation générale. Place : plus tôt dans le document, plus importante. Chaque signal vaut de 0 à 1. S’y ajoutent 15 points si la proposition figure sous un titre qui met en avant (« Mes priorités », « Mesure clé »…), le total étant plafonné à 100 ; une déclaration de presse n’a pas de place dans un programme (place neutre) et plafonne à 60 sans programme à l’appui.</li>
     <li><b>Étoile</b> (un candidat sur un thème) : moyenne pondérée par l’importance des propositions notées sur l’axe, après avoir écarté le cinquième le plus bas et le cinquième le plus haut. La zone en pointillés va du premier au troisième quartile : une proposition sur deux s’y trouve ; la zone pâle qui l’entoure va de la plus basse à la plus haute.</li>
     <li><b>Centre d’un candidat</b> : ses thèmes combinés axe par axe, chacun pesant selon l’importance moyenne de ses propositions multipliée par la racine du nombre de celles qui sont notées sur l’axe. Un thème quatre fois plus fourni pèse deux fois plus : le contenu d’abord, le nombre ensuite. Ce poids a été choisi après simulation : retirer une seule mesure déplaçait un centre de 4,2 points en moyenne avec l’importance seule, de 2,1 avec ce poids.</li>
     <li><b>Axes combinés</b> : « Société » réunit les libertés et l’immigration ; « Gauche – droite » réunit l’économie (poids 1), la société (2, soit 1 pour chacun des deux axes qu’elle réunit : chacun pèse autant que l’économie), l’Europe ou la nation (0,5) et l’écologie (0,5). Ces poids se changent dans « Plus de réglages ». Une composante notée sur moins de 10 propositions y pèse moins ; sous 70 % de fiabilité, la position est signalée comme incertaine.</li>

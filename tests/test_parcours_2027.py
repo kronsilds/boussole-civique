@@ -191,6 +191,20 @@ class OptionsTests(unittest.TestCase):
         self.assertFalse(corpus.lien_admis(f"{HOTE}/programme-autre/a", f"{HOTE}/programme", options))
         self.assertFalse(corpus.lien_admis("https://example.org.evil.net/programme/a", f"{HOTE}/programme", options))
 
+    def test_le_parcours_du_programme_principal_est_lu_dans_la_fiche(self):
+        """`program.parcours` (fiche du registre) s'applique a la page principale du programme, comme sur un lien."""
+        data = {"candidates": [{"id": "test", "name": "Candidat Test",
+                                "program": {"main_url": f"{HOTE}/priorites", "title": "Priorites", "format": "page_web",
+                                            "parcours": {"portee": "arborescence", "profondeur": 1, "max_pages": 5}}}],
+                "themes": [{"id": "logement", "label": "Logement"}]}
+        manifeste = {"documents": {}}
+        ids = corpus.inventory(data, manifeste, [])
+        self.assertEqual(manifeste["documents"][ids[0]]["parcours"]["max_pages"], 5)
+        data["candidates"][0]["program"].pop("parcours")
+        manifeste = {"documents": {}}
+        ids = corpus.inventory(data, manifeste, [])
+        self.assertNotIn("parcours", manifeste["documents"][ids[0]])
+
     def test_les_sources_du_tableau_de_bord_transmettent_le_parcours(self):
         data = {"candidates": [{"id": "test", "program": {}}]}
         ajout = {"id": "s-0001", "candidate_id": "test", "type": "programme", "url": f"{HOTE}/p",

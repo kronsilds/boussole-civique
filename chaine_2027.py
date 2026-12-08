@@ -30,12 +30,12 @@ from typing import Any
 from urllib.parse import urldefrag
 
 import base_2027 as B
+import modeles_2027 as M
 import programme_corpus_2027 as pc
 
 SEUIL_NOUVELLES = 300
 COMPLEMENTS_ORDRE = ("soc_finalite", "degre_rupture", "niveau_revenu")
-MODELE = "openai/gpt-6.1-terra"
-EFFORT = "low"
+# Les modeles ne sont plus des constantes de la chaine : ils viennent du .env (modeles_2027.py).
 
 
 def url_de(ajout: dict[str, Any], racine: Path) -> str:
@@ -119,13 +119,7 @@ def documents_de(p: dict[str, Any]) -> set[str]:
     return {e.get("document_id") or (e.get("position") or {}).get("document_id") for e in p.get("source_evidence") or []} - {None}
 
 
-def modele_du_corpus(manifeste: dict[str, Any]) -> str | None:
-    """Modele qui a extrait le corpus existant (le plus frequent). Le cache d'extraction depend du modele : en changer
-    reextrairait tout le corpus et produirait des propositions reformulees, prises pour nouvelles."""
-    from collections import Counter
-    modeles = Counter((d.get("extraction") or {}).get("model") for d in manifeste["documents"].values())
-    modeles.pop(None, None)
-    return modeles.most_common(1)[0][0] if modeles else None
+modele_du_corpus = M.modele_du_corpus  # deplace dans modeles_2027 : update_corpus_2027 seul en a besoin aussi
 
 
 def depense_depuis(debut: float, logs: Path) -> float:
@@ -164,13 +158,18 @@ def chaine(c: dict[str, Path], args: argparse.Namespace, BO: Any) -> int:
         sources_path = c["sources"]
         sources = B.lire_json(sources_path, {"ajouts": []})
         resume: dict[str, Any] = {}
-        modele_extraction = args.modele_extraction or modele_du_corpus(pc.load_manifest(c["corpus"]))
-        print(f"   Modele d'extraction : {modele_extraction or 'OPENROUTER_WEB_MODEL du .env'}"
-              f"{' (choisi explicitement)' if args.modele_extraction else ' (celui du corpus existant)'}")
+        manifeste_depart = pc.load_manifest(c["corpus"])
+        modele_extraction = M.modele_extraction(manifeste_depart, args.modele_extraction)
+        origine = ("choisi en ligne de commande : reextraction du corpus" if args.modele_extraction
+                   else M.valeur("extraction")[1] if M.modele("extraction") else "modele du corpus existant")
+        print(f"   Modele d'extraction : {modele_extraction or 'aucun (definir BOUSSOLE_MODELE_EXTRACTION)'} ({origine})")
+        modele_notation, effort_notation = M.modele("notation"), M.modele("effort_notation")
+        print(f"   Modele de notation : {modele_notation}, effort {effort_notation} ({M.valeur('notation')[1]})")
         ns = argparse.Namespace(repo_dir=c["amont"], candidats=c["candidats"], themes=c["themes"],
                                 veille_amont=c["veille_amont"], corpus_dir=c["corpus"],
                                 sources_file=c["surcharges"], out=c["propositions"],
-                                candidate=args.candidate or [], model=modele_extraction, max_cost=restant() if payant else 0.0,
+                                candidate=args.candidate or [], model=args.modele_extraction, changer_modele=bool(args.modele_extraction),
+                                max_cost=restant() if payant else 0.0,
                                 cost_per_call=uc.DEFAULT_COST_PER_CALL, retries=3, retry_wait=15.0, max_tokens=32768,
                                 max_age_days=7, force_refresh=False, max_download_mib=50, pdf_engine="mistral-ocr",
                                 no_pull=args.no_pull)
@@ -198,7 +197,7 @@ def chaine(c: dict[str, Path], args: argparse.Namespace, BO: Any) -> int:
             filtre = c["export_nouveautes"]
             B.ecrire_json(filtre, {**export, "proposals": props})
             BO.cmd_integrer(c, argparse.Namespace(input=str(filtre), selection=None, plan=not payant, max_cost=restant(),
-                                                  sans_arbitrage=payant and restant() <= 0, modele=MODELE, effort=EFFORT,
+                                                  sans_arbitrage=payant and restant() <= 0, modele=modele_notation, effort=effort_notation,
                                                   remplace=None, force_verrou=args.force_verrou))
             if payant:
                 base = BO.charger_base(c)
@@ -208,7 +207,7 @@ def chaine(c: dict[str, Path], args: argparse.Namespace, BO: Any) -> int:
             etapes.append("integration")
         # 3. Annotation avec le contexte (toutes les mesures a lire), 3b. q1 seul en secours, 4. complements
         commun = dict(racine=args.racine, pilote=None, uid=None, limit=0, batch_submit=False, batch_collect=False,
-                      modele=MODELE, effort=EFFORT, comparer=None, force_verrou=args.force_verrou)
+                      modele=modele_notation, effort=effort_notation, comparer=None, force_verrou=args.force_verrou)
         if getattr(args, "sans_annotation", False):
             print("== 3-4. Annotation non lancee (--sans-annotation) : sources et integration seulement.")
         elif (BO.charger_base(c).get("meta") or {}).get("questionnaire") == "q2":

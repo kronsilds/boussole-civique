@@ -138,10 +138,16 @@ def charger_donnees(args: argparse.Namespace) -> dict[str, Any]:
 def run(args: argparse.Namespace, transformer=None, resume: dict[str, Any] | None = None) -> int:
     """transformer(data) -> data : modifie les donnees amont (sources ajoutees) ; resume : rempli avec cout et compteurs."""
     from pipeline_scoring_2027 import is_openrouter_jev_model, load_env_file
+    import modeles_2027 as M
     load_env_file(Path(__file__).with_name(".env"))
-    model = (args.model or os.getenv("OPENROUTER_WEB_MODEL", "")).strip()
+    manifest = pc.load_manifest(args.corpus_dir)
+    # Modele : essai en ligne de commande, sinon .env (BOUSSOLE_MODELE_EXTRACTION), sinon modele du corpus existant.
+    # OPENROUTER_WEB_MODEL (recherche web) n'est plus un repli : c'est lui qui avait fait extraire par un autre modele.
+    model = (M.modele_extraction(manifest, args.model) or "").strip()
     if not model or model.endswith(":online") or is_openrouter_jev_model(model):
-        raise ValueError("Definir OPENROUTER_WEB_MODEL (ou --model) : modele chat sans :online, pas Jev Decisions.")
+        raise ValueError("Definir BOUSSOLE_MODELE_EXTRACTION dans le .env (ou --model) : modele chat sans :online, "
+                         "pas Jev Decisions.")
+    M.verifier_extraction(model, manifest, getattr(args, "changer_modele", False))
     key = os.getenv("OPENROUTER_API_KEY", "").strip()
     if args.max_cost > 0 and not key:
         raise ValueError("OPENROUTER_API_KEY manque ; aucun appel lance.")
@@ -153,7 +159,6 @@ def run(args: argparse.Namespace, transformer=None, resume: dict[str, Any] | Non
     if not themes:
         raise ValueError("Themes normalises manquants dans la source.")
     root = args.corpus_dir
-    manifest = pc.load_manifest(root)
     replace_urls, exclude_urls = pc.load_source_overrides(args.sources_file)
     remplacees, accompagnees = pc.relations_liens(data)
     exclude_urls = exclude_urls | remplacees
@@ -228,6 +233,9 @@ def run(args: argparse.Namespace, transformer=None, resume: dict[str, Any] | Non
                     break
                 time.sleep(args.retry_wait * 2 ** attempt)
             print(f"   cout reel ~ {spent:.3f} $ sur un budget de {args.max_cost} $")
+            if spent > args.max_cost:
+                print(f"   ATTENTION : budget depasse. Le plafond est converti en appels a {args.cost_per_call} $ l'un ; "
+                      f"un modele plus cher que cela coute davantage (--cost-per-call, ou le modele du corpus).")
     finally:
         if journal:
             journal.close()
@@ -255,7 +263,9 @@ def main() -> int:
     parser.add_argument("--sources-file", type=Path, default=Path("donnees/sources_surcharges.json"))
     parser.add_argument("--out", type=Path, default=Path("donnees/propositions_programmes_2027.json"))
     parser.add_argument("--candidate", action="append", default=[], help="Limiter a un candidat (repetable)")
-    parser.add_argument("--model", help="Defaut: OPENROUTER_WEB_MODEL du .env")
+    parser.add_argument("--model", help="Essai ponctuel. Defaut: BOUSSOLE_MODELE_EXTRACTION du .env, sinon le modele du corpus")
+    parser.add_argument("--changer-modele", action="store_true",
+                        help="Autorise un modele different de celui du corpus : reextrait les documents deja traites (payant)")
     parser.add_argument("--max-cost", type=float, default=0.0,
                         help="Budget en dollars partage par l'OCR et l'extraction ; 0 = plan seul (defaut)")
     parser.add_argument("--cost-per-call", type=float, default=DEFAULT_COST_PER_CALL)

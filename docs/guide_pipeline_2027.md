@@ -118,7 +118,7 @@ python .\programme_corpus_2027.py collect --repo-dir .\upstream_repo --candidate
 
 ### B. Extraire et classer les propositions
 
-Le modèle d’extraction est celui de `OPENROUTER_WEB_MODEL` dans `.env`, conformément au choix de réutiliser ce modèle. Il est ici appelé **sans outil de recherche web** : il lit les textes déjà collectés. `--model NOM` peut le remplacer pour cette étape. Jev Decisions reste réservé aux évaluations.
+Le modèle d’extraction est celui de `BOUSSOLE_MODELE_EXTRACTION` dans `.env` ; sans cette variable, celui du corpus existant (`OPENROUTER_WEB_MODEL`, réservé à la recherche web, n’est plus un repli : décision du 2026-12-07, [suivi 15](suivi/15_2026-12-07_mise_a_jour_et_modeles_dans_env.md)). Il est appelé **sans outil de recherche web** : il lit les textes déjà collectés. `--model NOM` ne sert qu’à un essai ponctuel et son écart avec le `.env` est signalé ; un modèle différent de celui du corpus est refusé sans `--changer-modele` (il faudrait tout réextraire). `boussole_2027.py modeles` affiche le modèle de chaque rôle et son origine. Jev Decisions reste réservé aux évaluations.
 
 ```powershell
 python .\programme_corpus_2027.py extract --repo-dir .\upstream_repo --candidate arthaud --max-documents 1 --max-calls 3
@@ -210,7 +210,8 @@ OPENROUTER_WEB_MODEL=
 
 - `OPENROUTER_API_KEY` : une clé commune aux deux étapes.
 - `OPENROUTER_SCORING_MODEL` : modèle de première évaluation, soit un modèle chat compatible JSON, soit Jev Decisions (par exemple `~typesafe/jev-latest` ou `typesafe/jev-1.14`). Aucun modèle payant n’est choisi à votre place.
-- `OPENROUTER_WEB_MODEL` : modèle chat réutilisé pour extraire les documents déjà collectés (sans recherche) et, sur option séparée, pour une seconde lecture web avec outils. Utiliser un identifiant sans suffixe `:online`.
+- `OPENROUTER_WEB_MODEL` : modèle chat de la seconde lecture web avec outils (option séparée). Utiliser un identifiant sans suffixe `:online`. Il n'est **plus** utilisé pour l'extraction des documents.
+- `BOUSSOLE_MODELE_EXTRACTION`, `BOUSSOLE_MODELE_NOTATION`, `BOUSSOLE_EFFORT_NOTATION`, `BOUSSOLE_MODELE_LECTEUR1`, `BOUSSOLE_MODELE_LECTEUR2`, `BOUSSOLE_MODELE_ARBITRE`, `BOUSSOLE_EFFORT_ARBITRE` : modèles de la chaîne (extraction, rapprochement et notation q1, lecteurs et arbitre q2, efforts). Les modèles se fixent là, pas en ligne de commande. Le fournisseur se reconnaît au nom : `ci/<modèle>` est lu chez cheaperinference (`CHEAPER_API_KEY`, lecteurs q2 seulement), tout autre nom chez OpenRouter (`OPENROUTER_API_KEY`). `boussole_2027.py modeles` affiche le tout, avec l'état des clés.
 
 Laisser le modèle web vide si cette option n’est pas utilisée. Aucun appel LLM n’est activé par le seul chargement du fichier : `--llm` autorise le scoring, `--web-fallback` autorise en plus les nouveaux appels web.
 
@@ -544,7 +545,7 @@ python .\update_corpus_2027.py --max-cost 1.0   # autorise jusqu'à 1 $ (OCR + e
 python .\update_corpus_2027.py --no-pull --candidate lisnard --max-cost 0.2
 ```
 
-- Le modèle vient de `OPENROUTER_WEB_MODEL` (`.env`) ; `--model` le remplace. Changer de modèle ou d'instruction invalide tout le cache : décision explicite.
+- Le modèle vient de `BOUSSOLE_MODELE_EXTRACTION` (`.env`), sinon du corpus existant ; `--model` est un essai ponctuel. Changer de modèle ou d'instruction invalide tout le cache : décision explicite (`--changer-modele`). Le plafond `--max-cost` de cet outil seul est un nombre d'appels à 0,004 $ : pour un plafond en dollars fiable, passer par la chaîne.
 - Sans `--max-cost`, aucun appel payant. Le budget est converti en nombre d'appels (`--cost-per-call`, 0,004 $ par défaut) puis le coût réel est relu dans le journal `logs/`.
 - Erreurs réseau (DNS, timeout, connexion coupée) : 3 relances avec attente croissante (`--retries`, `--retry-wait`) ; les morceaux déjà extraits ne sont jamais repayés.
 - Un document dont seul le HTML brut varie (jeton anti-bot, horodatage) mais dont le texte est identique garde son empreinte et ses extractions.
