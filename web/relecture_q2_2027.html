@@ -54,6 +54,9 @@ main { max-width: 860px; margin: 0 auto; padding-block: 20px 60px;
 .sheet-head h2 { font-size: 20px; font-weight: 600; line-height: 1.3; }
 .desc { margin: 0; max-width: 68ch; }
 blockquote { margin: 0; padding: 8px 14px; border-left: 3px solid var(--rule); font: italic 400 15px/1.55 var(--f-quote); color: var(--muted); max-width: 68ch; }
+details.point summary { cursor: pointer; font-size: 13px; color: var(--pen); }
+details.point p { font: 14px/1.55 var(--f-quote); margin: 8px 0 0; max-width: 68ch; }
+details.point mark { background: none; color: inherit; font-weight: 600; box-shadow: inset 0 -.4em 0 var(--pen-soft); }
 details.passage summary { cursor: pointer; font-size: 13px; color: var(--pen); }
 details.passage pre { white-space: pre-wrap; font: 14px/1.55 var(--f-quote); margin: 8px 0 0; max-width: 68ch; color: var(--ink); }
 .lex { font-size: 13px; color: var(--muted); }
@@ -129,6 +132,12 @@ const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag)
   for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v != null) e.setAttribute(k, v); }
   for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(c));
   return e; };
+const pointEl = m => {   // le point du programme autour de la citation (point_programme_2027), citation en relief
+  const p = m.point; if (!p || !m.citation) return null;
+  return el("details", { class: "point", open: "" },
+    el("summary", {}, p.repere ? "Le point du programme où se trouve la proposition" : "Phrases voisines dans le document (début du point inconnu)"),
+    el("p", {}, p.avant ? p.avant + " " : "", el("mark", {}, m.citation), p.apres ? " " + p.apres : ""));
+};
 // Cle des reponses gardees dans ce navigateur : propre a chaque relecture (`cle_stockage` des donnees), pour ne pas
 // melanger les fiches de deux pages.
 const CLE = () => (D && D.cle_stockage) || "relecture-q2-reponses";
@@ -239,6 +248,7 @@ function fiche(f, l) {
     el("h2", {}, m.titre || "(sans titre)"),
     m.description ? el("p", { class: "desc" }, m.description) : null,
     m.citation ? el("blockquote", {}, m.citation) : null);
+  const pt = pointEl(m); if (pt) head.append(pt);
   if (m.passage) { const d = el("details", { class: "passage" }, el("summary", {}, "Passage du document autour de la mesure"), el("pre", {}, m.passage)); head.append(d); }
   if (m.lexique && m.lexique.length) head.append(el("p", { class: "lex" }, "Lexique de l’auteur : " + m.lexique.map(x => typeof x === "string" ? x : Object.values(x).join(" : ")).join(" ; ")));
   s.append(head);

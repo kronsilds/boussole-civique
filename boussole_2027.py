@@ -110,7 +110,7 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         if c["candidats"].exists():
             B.statuts_du_registre(base, B.lire_json(c["candidats"], {}))
         export = B.exporter(base, vues, precedent, liens, manifeste=B.lire_json(c["corpus"] / "manifest.json", {}),
-                            ajouts=B.lire_json(c["sources"], {}).get("ajouts"))
+                            ajouts=B.lire_json(c["sources"], {}).get("ajouts"), textes=c["corpus"] / "texts")
         alea = B.lire_json(c["relecture_aleatoire"])   # taux de la relecture au hasard (page Coulisses, § 6.3)
         if alea:
             export["meta"]["relecture_aleatoire"] = alea

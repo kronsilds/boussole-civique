@@ -23,6 +23,7 @@ from typing import Any
 
 import export_interface_2027 as ei
 import pipeline_scoring_2027 as ps
+import point_programme_2027 as PP
 import questionnaire_2027 as Q
 import questionnaire_q2_2027 as Q2
 from scoring_context_2027 import dimension_value, update_importance
@@ -555,8 +556,10 @@ def statuts_du_registre(base: dict[str, Any], registre: dict[str, Any]) -> None:
 
 def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[str, Any]]],
              precedent: dict[str, dict[str, Any]], votes: dict[str, list[dict[str, Any]]] | None = None,
-             manifeste: dict[str, Any] | None = None, ajouts: list[dict[str, Any]] | None = None) -> dict[str, Any]:
-    """`votes` : liens vote-mesure a jour par uid (votes_2027.Donnees.pour_export), joints a chaque ligne publiee.
+             manifeste: dict[str, Any] | None = None, ajouts: list[dict[str, Any]] | None = None,
+             textes: Path | None = None) -> dict[str, Any]:
+    """`textes` (corpus_programmes/texts) : sert a joindre a chaque ligne `ctx`, le point du programme qui entoure la
+    citation (point_programme_2027) ; sans lui, pas de `ctx`. `votes` : liens vote-mesure a jour par uid (votes_2027.Donnees.pour_export), joints a chaque ligne publiee.
     `manifeste` (corpus_programmes/manifest.json) et `ajouts` (sources_2027.json) : recapitulatif des sources publie."""
     rows = []
     for m in base["mesures"]:
@@ -575,6 +578,9 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
                 affichage = {**affichage, "precision": p.get("precision")}
             row = ei.compact(p, affichage)
             row["id"] = m["uid"]
+            ctx = PP.point_de_mesure(m, textes, avant_max=500, apres_max=200) if textes else None
+            if ctx and ctx["repere"]:   # seulement un point dont le debut est connu : pas de phrases voisines au hasard
+                row["ctx"] = [ctx["avant"], ctx["apres"]]
             lec = resume_lecture(m.get("annotation"), motifs, etat)
             if lec:
                 row["lec"] = lec

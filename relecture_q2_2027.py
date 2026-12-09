@@ -141,7 +141,8 @@ def preparer(racine: Path) -> dict[str, Any]:
         it = CX.item(par_uid[f["uid"]], noms, c["corpus"] / "texts", lexique, masque)
         propre = lambda t: t.replace("�", "·") if isinstance(t, str) else t  # noqa: E731  (puce illisible du PDF)
         mesures[f["uid"]] = {"titre": propre(it.get("title")), "description": propre(it.get("description")),
-                             "citation": propre(it.get("quote")), "passage": propre(it.get("passage")), "theme": it.get("theme"),
+                             "citation": propre(it.get("quote")), "passage": propre(it.get("passage")),
+                             "point": RA._point(it.get("passage"), it.get("quote")), "theme": it.get("theme"),
                              "lexique": it.get("lexique")}
     cles = sorted({q["k"] for f in fiches for q in f["questions"]}, key=lambda k: (k not in Q2.CONDITIONS, k))
     return {"version": 1, "graine": GRAINE, "sans_objet": SANS_OBJET,
@@ -199,6 +200,7 @@ def completer(racine: Path, donnees: dict[str, Any], plafonds: dict[str, int] | 
         it = CX.item(par_uid[f["uid"]], noms, c["corpus"] / "texts", lexique, masque)
         donnees["mesures"][f["uid"]] = {"titre": propre(it.get("title")), "description": propre(it.get("description")),
                                         "citation": propre(it.get("quote")), "passage": propre(it.get("passage")),
+                                        "point": RA._point(it.get("passage"), it.get("quote")),
                                         "theme": it.get("theme"), "lexique": it.get("lexique")}
     donnees["fiches"] += nouvelles
     cles = sorted({q["k"] for f in donnees["fiches"] for q in f["questions"]}, key=lambda k: (k not in Q2.CONDITIONS, k))
@@ -254,6 +256,7 @@ def preparer_etalons_v8(racine: Path) -> dict[str, Any]:
         it = CX.item(par_uid[uid], noms, c["corpus"] / "texts", lexique, masque)
         mesures[uid] = {"titre": RA._propre(it.get("title")), "description": RA._propre(it.get("description")),
                         "citation": RA._propre(it.get("quote")), "passage": RA._propre(it.get("passage")),
+                        "point": RA._point(it.get("passage"), it.get("quote")),
                         "theme": themes.get(it.get("theme"), it.get("theme")),
                         "lexique": {t: [RA._propre(x) for x in v] for t, v in it["lexique"].items()} if it.get("lexique") else None}
     cles =[k for k in ORDRE_V8 if any(q["k"] == k for f in fiches for q in f["questions"])]

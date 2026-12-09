@@ -459,6 +459,7 @@ main.tiroir-ferme .side { display: none; }
 .detail .muted, .muted { color: var(--text-muted); font-size: 12px; }
 .detail h3 { font-size: 15px; margin: 0 0 4px; line-height: 1.3; }
 .detail blockquote { margin: 8px 0; padding: 6px 10px; border-left: 3px solid var(--line); color: var(--text-secondary); font-size: 13px; }
+.detail blockquote .cit { color: var(--text-primary); font-weight: 600; }
 .vals { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
 .vals th, .vals td { text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--grid); vertical-align: top; }
 .vals td.num { text-align: right; white-space: nowrap; color: var(--text-muted); }
@@ -5252,7 +5253,16 @@ function propDetail(box, p) {
     box.append(sg);
   }
   if (p.desc) { const d = document.createElement("p"); d.textContent = maskText(p.desc); box.append(d); }
-  if (p.quote) { const q = document.createElement("blockquote"); q.textContent = "« " + maskText(p.quote) + " »"; box.append(q); }
+  if (p.quote) {   // la citation dans son point du programme (ctx : [avant, après]), le contexte en retrait
+    const q = document.createElement("blockquote"), [av, ap] = p.ctx || [];
+    const ctx = t => { const e = document.createElement("span"); e.className = "ctx"; e.textContent = maskText(t); return e; };
+    const cit = document.createElement("span"); cit.className = "cit"; cit.textContent = "« " + maskText(p.quote) + " »";
+    if (av) q.append(ctx(av), " ");
+    q.append(cit);
+    if (ap) q.append(" ", ctx(ap));
+    if (av || ap) q.title = "Le point du programme où se trouve la proposition ; la citation est en texte plein.";
+    box.append(q);
+  }
   const src = document.createElement("div"); src.className = "muted";
   if (state.masked) src.textContent = "Source masquée (mode noms masqués).";
   else if (p.url) {

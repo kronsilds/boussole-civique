@@ -161,6 +161,19 @@ class FileAndExportTests(unittest.TestCase):
         self.assertEqual(rows[uid2]["title"], "Mesure 2")
         self.assertNotIn("badge", rows[uid2])
 
+    def test_export_joint_le_point_du_programme_si_les_textes_sont_fournis(self):
+        base, _ = B.migrer(data(prop(1)))
+        quote = "Etendre la formation a tous les professionnels."
+        texte = "4. Autre point. 5. Rendre obligatoire la formation a la non-discrimination. " + quote + " 6. Suite."
+        base["mesures"][0]["versions"][-1]["sources"] = [{"content_hash": "h1", "segment_id": "s1", "quote": quote}]
+        vues = B.calculer(base, [])
+        B.construire_file(base, vues, {})
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "h1.json").write_text(json.dumps({"segments": [{"id": "s1", "text": texte}]}), encoding="utf-8")
+            avec = B.exporter(base, vues, {}, textes=Path(d))["proposals"][0]
+        self.assertEqual(avec["ctx"], ["5. Rendre obligatoire la formation a la non-discrimination.", ""])
+        self.assertNotIn("ctx", B.exporter(base, vues, {})["proposals"][0])   # sans textes : export inchange
+
     def test_new_measure_published_with_badge_and_rejected_hidden(self):
         base, _ = B.migrer(data(prop(1)))
         base, _ = B.migrer(data(prop(1), prop(2)), base=base)

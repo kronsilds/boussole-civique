@@ -71,6 +71,7 @@ from typing import Any, Callable
 import questionnaire_2027 as Q1
 import questionnaire_q2_2027 as Q2
 from commun_2027 import masquer_alias
+from point_programme_2027 import point as point_du_passage
 
 DOSSIER = Path("runs") / "relecture_q2_2027" / "aleatoire"
 PAGE = Path("web") / "relecture_aleatoire_q2_2027.html"
@@ -328,6 +329,24 @@ def _propre(t: Any) -> Any:
     return masquer_alias(t.replace("\ufffd", "·")) if isinstance(t, str) else t   # puce illisible du PDF
 
 
+def _point(passage: Any, citation: Any) -> dict[str, Any] | None:
+    """Point du programme qui entoure la citation (point_programme_2027), lu dans le passage deja masque."""
+    p = point_du_passage(passage, citation) if isinstance(passage, str) and isinstance(citation, str) else None
+    return {**p, "avant": _propre(p["avant"]), "apres": _propre(p["apres"])} if p else None
+
+
+def ajouter_points(donnees: dict[str, Any]) -> int:
+    """Ajoute (ou rafraichit) `point` aux mesures d'un donnees.json deja tire, depuis leur passage et leur citation."""
+    n = 0
+    for m in donnees.get("mesures", {}).values():
+        p = point_du_passage(m.get("passage"), m.get("citation"))
+        if p:
+            m["point"], n = p, n + 1
+        else:
+            m.pop("point", None)
+    return n
+
+
 def fiches(tires: list[dict[str, Any]], items: dict[str, dict[str, Any]], themes: dict[str, str], graine: int,
            sorte: str = "aleatoire") -> dict[str, Any]:
     """Donnees de la page : aucune reponse de modele, ni la strate (qui dirait si la mesure a ete arbitree, ou pour un
@@ -337,6 +356,7 @@ def fiches(tires: list[dict[str, Any]], items: dict[str, dict[str, Any]], themes
         it = items[x["uid"]]
         mesures[x["uid"]] = {"titre": _propre(it.get("title")), "description": _propre(it.get("description")),
                              "citation": _propre(it.get("quote")), "passage": _propre(it.get("passage")),
+                             "point": _point(it.get("passage"), it.get("quote")),
                              "theme": themes.get(x["theme"], x["theme"]) or None,
                              "lexique": {t: [_propre(x) for x in v] for t, v in it["lexique"].items()} if it.get("lexique") else None}
     return {"version": 1, "sorte": sorte, "graine": graine, "nsp": NSP, "sans_objet": SANS_OBJET,
@@ -694,6 +714,8 @@ def reconstruire_page(racine: Path, tirage: str = "aleatoire") -> Path:
     artifact (relecture_artifact.html)."""
     dossier = racine / dossier_de(tirage)
     donnees = json.loads((dossier / "donnees.json").read_text(encoding="utf-8"))
+    ajouter_points(donnees)   # fiches tirees avant l'affichage du point parent
+    (dossier / "donnees.json").write_text(json.dumps(donnees, ensure_ascii=False), encoding="utf-8")
     gabarit = (Path(__file__).resolve().parent / PAGE).read_text(encoding="utf-8")
     html = page(gabarit, donnees)
     (dossier / "relecture.html").write_text(html, encoding="utf-8")
