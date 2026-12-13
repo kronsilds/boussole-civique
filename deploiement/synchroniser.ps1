@@ -1,6 +1,7 @@
 # Exchanges public contributions and error reports between the VPS and the local dashboard:
 #   .\deploiement\synchroniser.ps1 -Hote utilisateur@serveur
 # New deposits come down from the VPS, decisions taken in the dashboard go back up. Safe to run again at any time.
+# The volunteers' readings (relecture_site_2027.py) only come down, one file per volunteer.
 param([Parameter(Mandatory = $true)][string]$Hote)
 $ErrorActionPreference = 'Stop'
 $racine = Split-Path $PSScriptRoot -Parent
@@ -36,6 +37,18 @@ try {
             ssh -t $Hote "$commeService /usr/local/bin/boussole-python /srv/boussole/contributions_2027.py fusionner --depuis $distant/$nom --dans $enLigne/$nom --cle $cle"
             Verifier "fusion en ligne de $nom"
         }
+    }
+
+    ssh $Hote "ls $enLigne/relectures/v*.json >/dev/null 2>&1"
+    if ($LASTEXITCODE -eq 0) {
+        $recues = Join-Path $tmp 'relectures'
+        New-Item -ItemType Directory -Path $recues | Out-Null
+        scp "${Hote}:$enLigne/relectures/v*.json" $recues
+        Verifier 'lecture des relectures'
+        $lectures = Join-Path $racine 'runs\relecture_q2_2027\double\lectures'
+        New-Item -ItemType Directory -Path $lectures -Force | Out-Null
+        Copy-Item (Join-Path $recues 'v*.json') $lectures -Force
+        Write-Output "Relectures : $((Get-ChildItem $recues -File).Count) volontaire(s)."
     }
 }
 finally {

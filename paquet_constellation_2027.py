@@ -17,7 +17,10 @@ import shutil
 from pathlib import Path
 
 FICHIERS = ("serveur_constellation_2027.py", "contributions_2027.py", "web/constellation_2027.html",
-            "donnees/donnees_interface_2027.json", "web/partage_2027.png")
+            "donnees/donnees_interface_2027.json", "web/partage_2027.png", "relecture_site_2027.py")
+# Seconde lecture humaine (relecture_site_2027.py preparer) : les deux fichiers ou aucun. Les liens des volontaires restent sur
+# le PC ; le fichier des fiches n'en contient que les empreintes.
+RELECTURE = ("web/relecture_2027.html", "donnees/relecture_2027.json")
 SOURCES = "donnees/sources_2027.json"
 SORTIE = "deploiement/paquet"
 ROBOTS, PLAN_SITE = "web/robots.txt", "web/sitemap.xml"
@@ -36,7 +39,10 @@ def controler(racine: Path, essai: bool = False) -> list[str]:
         return [f"Export illisible : {exc}"]
     if not export.get("proposals") or not export.get("candidates"):
         erreurs.append("Export vide : aucune proposition ou aucun candidat.")
-    for f in FICHIERS[2:]:
+    relecture = [f for f in RELECTURE if (racine / f).is_file()]
+    if len(relecture) == 1:
+        erreurs.append(f"Relecture incomplete : {relecture[0]} est seul, relancer « relecture_site_2027.py preparer ».")
+    for f in (*FICHIERS[2:], *relecture):
         contenu = (racine / f).read_bytes()
         erreurs += [f"{nom} trouve dans {f}" for nom, motif in INTERDITS.items() if re.search(motif, contenu)]
     page = (racine / FICHIERS[2]).read_text(encoding="utf-8").casefold()
@@ -59,13 +65,14 @@ def construire(racine: Path, sortie: Path) -> list[str]:
     """Copie la liste stricte dans `sortie` (videe d'abord) et ecrit les empreintes SHA256SUMS."""
     if sortie.exists():
         shutil.rmtree(sortie)
-    for f in FICHIERS:
+    fichiers = [*FICHIERS, *(f for f in RELECTURE if (racine / f).is_file())]
+    for f in fichiers:
         (sortie / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(racine / f, sortie / f)
     lu = json.loads((racine / SOURCES).read_text(encoding="utf-8")) if (racine / SOURCES).is_file() else {}
     liens = [{"url": a["url"]} for a in lu.get("ajouts") or [] if str(a.get("url") or "").startswith(("http://", "https://"))]
     (sortie / SOURCES).write_text(json.dumps({"ajouts": liens}, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
-    publies = [*FICHIERS, SOURCES]
+    publies = [*fichiers, SOURCES]
     adresse = adresse_canonique((racine / FICHIERS[2]).read_text(encoding="utf-8"))
     if adresse:
         date = str(json.loads((racine / FICHIERS[3]).read_bytes()).get("meta", {}).get("genere_le") or "")[:10]

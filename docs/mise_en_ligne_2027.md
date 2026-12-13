@@ -27,7 +27,7 @@ Mises à jour, après `mise-a-jour` :
 
 Le script construit le paquet (`paquet_constellation_2027.py`), l'envoie et l'installe. L'installation vérifie les empreintes, redémarre le service et revient à la version précédente si le service ne répond pas. Les contributions déjà reçues ne sont pas touchées.
 
-Le paquet contient huit fichiers : le serveur, `contributions_2027.py`, la page, l'export, l'image d'aperçu des partages, les liens des sources ajoutées, `robots.txt` et `sitemap.xml`. Il est refusé si l'export est vide ou illisible, ou si la page ou l'export contient un chemin local ou une clé.
+Le paquet contient le serveur, `contributions_2027.py`, `relecture_site_2027.py`, la page, l'export, l'image d'aperçu des partages, les liens des sources ajoutées, `robots.txt` et `sitemap.xml`, plus la page et les fiches de relecture si elles ont été préparées. Il est refusé si l'export est vide ou illisible, ou si la page ou l'export contient un chemin local ou une clé.
 
 L'image d'aperçu (`web/partage_2027.png`, 1200 × 630, balises Open Graph et Twitter de la page) se redessine avec `.\deploiement\image_partage.ps1` : champ d'étoiles décoratif aux couleurs des candidats, sans position réelle ni nom. Les réseaux sociaux gardent l'ancien aperçu en cache ; après un changement, le rafraîchir avec leur outil de débogage (Facebook : Sharing Debugger ; LinkedIn : Post Inspector).
 
@@ -51,6 +51,24 @@ python .\boussole_2027.py tableau-de-bord
 La fusion se rejoue sans effet. Une décision l'emporte sur « en attente ». Deux entrées différentes sous le même identifiant, ou deux décisions opposées, arrêtent la fusion sans rien écrire. Pour éviter ces conflits, ne pas déposer de contributions de test sur le PC : lancer le serveur local avec `--sans-contributions`.
 
 Ces deux fichiers n'existent que sur le VPS et le PC : les sauvegarder avec `donnees/`.
+
+## Faire relire des fiches par des volontaires
+
+Les 30 fiches de la seconde lecture se relisent sur le site, à `/relecture`, sans compte. Chaque volontaire reçoit un lien personnel.
+
+```powershell
+python .\relecture_site_2027.py preparer                    # page, fiches et 40 liens (--liens 60 pour en ajouter)
+.\deploiement\publier.ps1 -Hote utilisateur@serveur
+python .\relecture_site_2027.py liens --complets            # liens à envoyer, un par personne
+.\deploiement\synchroniser.ps1 -Hote utilisateur@serveur   # rapporte les réponses reçues
+python .\relecture_site_2027.py liens                       # nombre de fiches relues par volontaire
+```
+
+- Noter de son côté à qui va chaque numéro (`v01`, `v02`…) : le projet n'enregistre aucun nom.
+- Les liens existants ne changent jamais ; en ajouter demande une nouvelle publication.
+- Fin : `python .\relecture_site_2027.py fermer`, puis publier. La page remercie et n'accepte plus rien.
+- Effacer les réponses d'une personne : supprimer `donnees/relectures/<numéro>.json` sur le VPS et `runs/relecture_q2_2027/double/lectures/<numéro>.json` sur le PC ; les sauvegardes plus anciennes les gardent jusqu'à leur rotation.
+- Essayer sur le PC sans toucher aux vraies données : `python .\paquet_constellation_2027.py`, puis `python .\serveur_constellation_2027.py --racine .\deploiement\paquet`, et ouvrir `http://127.0.0.1:8000/relecture#<jeton>`. Les réponses d'essai disparaissent au paquet suivant.
 
 ## Ce que fait le serveur en ligne
 

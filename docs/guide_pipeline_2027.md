@@ -743,6 +743,8 @@ Tirage complémentaire par axe : les petits axes n'ont que 0 à 17 fiches parmi 
 
 Double lecture humaine : `python .\relecture_q2_2027.py aleatoire --tirage double` tire 30 fiches parmi celles que le premier relecteur a relues seul sur la page au hasard (réponses à recopier d'abord dans `aleatoire/export/reponses/` ou `aleatoire/reponses.json`), pour d'autres personnes, sans montrer aucune réponse. Chacune relit les 30 fiches de son côté ; ses réponses vont dans `lectures/<id>/fiches` de la base de l'artifact (règles décrites en tête de `relecture_double_q2_2027.py`, à garder en republiant), ou dans un fichier à envoyer si son accès est en lecture seule. Dossier `runs/relecture_q2_2027/double/` ; `premieres_lectures.json` y fige les premières réponses. Page privée : https://claude.ai/artifact/AkjcU4q7ZSP9J3sqiF3ZgV. Hors du bilan du tirage au hasard.
 
+Les mêmes 30 fiches sur le site public, sans compte, avec un lien personnel par volontaire : `python .\relecture_site_2027.py preparer | liens [--complets] | fermer` ([relecture_site_2027.py](../relecture_site_2027.py), [mise en ligne](mise_en_ligne_2027.md)). Le serveur ne connaît que l'empreinte des liens et garde un fichier de réponses par numéro de volontaire ; les fiches y sont numérotées `f01` à `f30`, car l'identifiant d'une mesure contient le nom du candidat. `synchroniser.ps1` rapporte les réponses dans `runs/relecture_q2_2027/double/lectures/`, que `relecture_site_2027.lire_lectures` rend par mesure.
+
 ### Chaîne complète en une commande (phase 5)
 
 ```powershell

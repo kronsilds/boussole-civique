@@ -12,7 +12,7 @@ PAGE = '<link rel="canonical" href="https://exemple.fr/"><h2>Mentions légales</
 class PaquetTests(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
-        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"),
+        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"),
                          ("web/constellation_2027.html", PAGE), ("web/partage_2027.png", "png"),
                          ("donnees/donnees_interface_2027.json", json.dumps({"meta": {"genere_le": "2026-11-23T21:16:00+00:00"}, "proposals": [{"id": "m"}], "candidates": [{"id": "c"}]})),
                          ("donnees/sources_2027.json", json.dumps({"ajouts": [{"url": "https://exemple.fr/a", "note": "interne"},
@@ -35,6 +35,17 @@ class PaquetTests(unittest.TestCase):
         for ligne in lignes:
             empreinte, f = ligne.split("  ")
             self.assertEqual(hashlib.sha256((sortie / f).read_bytes()).hexdigest(), empreinte)
+
+    def test_review_files_are_optional_and_go_together(self):
+        self.assertNotIn(P.RELECTURE[0], P.construire(self.dir, self.dir / P.SORTIE))
+        (self.dir / P.RELECTURE[0]).write_text("<p>relecture</p>", encoding="utf-8")
+        self.assertTrue(any("Relecture incomplete" in e for e in P.controler(self.dir)))
+        (self.dir / P.RELECTURE[1]).write_text("{}", encoding="utf-8")
+        (self.dir / "donnees/relecture_liens_2027.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(P.controler(self.dir), [])
+        publies = P.construire(self.dir, self.dir / P.SORTIE)
+        self.assertLessEqual(set(P.RELECTURE), set(publies))
+        self.assertFalse((self.dir / P.SORTIE / "donnees/relecture_liens_2027.json").exists())
 
     def test_robots_and_sitemap_follow_canonical_address(self):
         sortie = self.dir / P.SORTIE

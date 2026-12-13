@@ -136,6 +136,10 @@ let REP = {}, DB = null, ETAT_DB = "attente", VUE = "fiche", A_FAIRE = true, COU
 // Seconde lecture (sorte « double ») : chaque personne relit toutes les fiches, ses réponses sont à part (`lectures/<id>/fiches`,
 // règles de la base : les autres ne les lisent pas). SEPARE : ce mode ; COLL : la collection où cette page lit et écrit.
 let SEPARE = false, COLL = "reponses";
+// Version du site public (relecture_site_2027.page_site) : ni compte ni base d'artifact ; le lien personnel (`#jeton`) donne les
+// fiches et les réponses de son volontaire, chaque fiche enregistrée part au serveur. CONFIRMEES : fiches que le serveur a reçues.
+const SITE = document.documentElement.dataset.site === "1", CONTACT = document.documentElement.dataset.contact || "";
+let JETON = null, CONFIRMEES = new Set(), ERREUR_ENVOI = "";
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v != null) e.setAttribute(k, v); }
@@ -154,6 +158,7 @@ const SANS_LIGNE = () => (store.garde() ? "vos réponses restent dans ce navigat
 const coupe = t => { const i = t.search(/ : |\. /); return i > 0 && i < 70 ? [el("b", {}, t.slice(0, i)), t.slice(i)] : [t]; };
 
 async function charger() {
+  if (SITE) return chargerSite();
   try {
     const inclus = $("donnees-incluses").textContent.trim();
     if (inclus) D = JSON.parse(inclus);
@@ -167,6 +172,79 @@ async function charger() {
   rendre();
   if (SEPARE) { await brancherRelecteur(); if (MOI) adopter(); brancherDb(); } else { brancherDb(); brancherRelecteur(); }
 }
+async function appelSite(corps) {
+  const r = await fetch("/api/relecture", { method: corps ? "POST" : "GET", cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
+    headers: { "X-Boussole": "1", "X-Relecture": JETON, ...(corps ? { "Content-Type": "application/json" } : {}) }, body: corps ? JSON.stringify(corps) : undefined });
+  const x = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(x.erreur || "Le site ne répond pas normalement."), { statut: r.status, lien: x.lien });
+  return x;
+}
+async function chargerSite() {
+  const dansAdresse = location.hash.slice(1);
+  JETON = dansAdresse || store.get("relecture-lien");
+  if (!JETON) return accueil();
+  if (!/^[\w-]{10,100}$/.test(JETON)) return accueil("Ce lien n’est pas reconnu. Vérifiez qu’il est complet, ou demandez-en un autre.");
+  let x;
+  try { x = await appelSite(); }
+  catch (e) {
+    if (e.lien === false && !dansAdresse) store.set("relecture-lien", null);
+    return accueil(e.statut ? e.message : "Le site ne répond pas. Vérifiez votre connexion, puis rechargez la page. Les réponses déjà données sont conservées.");
+  }
+  store.set("relecture-lien", JETON);
+  history.replaceState(null, "", "#" + JETON);   // le lien reste dans l'adresse : un favori suffit pour revenir
+  D = x.donnees; NSP = D.nsp; SO = D.sans_objet; SEPARE = true; MOI = x.volontaire; CLE = `relecture-site-${MOI}`; ETAT_DB = "ok";
+  REP = Object.fromEntries(Object.entries(x.reponses).map(([id, r]) => [id, { ...r, uid: id, relecteur: MOI }]));
+  CONFIRMEES = new Set(Object.keys(REP));
+  // Réponses de ce navigateur que le site n'a pas (coupure de réseau), ou plus récentes : elles repartent.
+  for (const [id, r] of Object.entries(store.get(CLE + "-reponses") || {})) {
+    if (D.mesures[id] && (!REP[id] || tampon(r) > tampon(REP[id]))) { REP[id] = r; CONFIRMEES.delete(id); }
+  }
+  store.set(CLE + "-reponses", REP);
+  rendre();
+  renvoyer();
+}
+async function envoyerSite(id, doc) {
+  await appelSite({ fiche: id, reponses: doc.reponses, commentaires: doc.commentaires, date: tampon(doc) });
+  if (REP[id] === doc) CONFIRMEES.add(id);
+}
+// Fiches que le site n'a pas encore : une tentative pour chacune ; on s'arrête si le réseau manque.
+let ENVOI_EN_COURS = false;
+async function renvoyer() {
+  if (ENVOI_EN_COURS) return;
+  ENVOI_EN_COURS = true; ERREUR_ENVOI = "";
+  const tentees = new Set();   // par document : une fiche enregistrée pendant l'envoi des autres part aussi
+  for (let id; (id = Object.keys(REP).find(i => !CONFIRMEES.has(i) && !tentees.has(REP[i])));) {
+    tentees.add(REP[id]);
+    try { await envoyerSite(id, REP[id]); } catch (e) { if (!e.statut) break; ERREUR_ENVOI = e.message; }
+  }
+  ENVOI_EN_COURS = false;
+  const avant = ETAT_DB; ETAT_DB = Object.keys(REP).some(i => !CONFIRMEES.has(i)) ? "horsligne" : "ok";
+  if (avant !== ETAT_DB || ETAT_DB === "horsligne" || VUE === "bilan") rendre(true);
+}
+const courriel = () => el("a", { href: "mailto:" + CONTACT }, CONTACT);
+// Sans lien valide : ce qu'est cette page et comment recevoir un lien. Aucune fiche n'est affichée.
+function accueil(message) {
+  document.querySelector(".prog").hidden = document.querySelector(".tabs").hidden = document.querySelector(".meter").hidden = true;
+  $("main").replaceChildren(...[message ? el("p", { class: "note", role: "alert" }, message) : null,
+    el("section", { class: "card accueil", style: "display:grid;gap:12px;padding:20px 22px" },
+      el("h2", {}, "Relire quelques propositions, sans savoir de qui elles viennent"),
+      el("p", { style: "margin:0" }, "L’Atlas des programmes fait lire les programmes de la présidentielle 2027 par des modèles d’intelligence artificielle. Pour savoir s’ils lisent bien, et quelles questions font hésiter, des volontaires relisent les mêmes fiches, chacun de son côté."),
+      el("p", { style: "margin:0" }, "Une fiche montre une proposition, sa citation et son contexte, sans le nom du candidat, puis quelques questions à choix multiple. Comptez 5 à 10 minutes par fiche. Il n’est pas nécessaire de faire les 30."),
+      el("p", { style: "margin:0" }, "Chaque volontaire reçoit un lien personnel. Pour en demander un, écrivez à ", courriel(), "."),
+      el("p", { style: "margin:0" }, el("a", { href: "/" }, "Voir la carte des programmes"))) ].filter(Boolean));
+}
+function consigne() {
+  return el("details", { class: "note", ...(Object.keys(REP).length ? {} : { open: "" }) }, el("summary", { style: "cursor:pointer" }, el("b", {}, "Avant de commencer")),
+    el("ul", { style: "margin:8px 0 0;padding-left:20px" },
+      el("li", {}, "Répondez d’après le texte de la fiche, pas d’après ce que vous pensez de la mesure."),
+      el("li", {}, "« Je ne sais pas » est une vraie réponse : elle montre les questions mal posées."),
+      el("li", {}, "Répondez par vous-même, sans intelligence artificielle et sans en parler aux autres volontaires avant d’avoir fini."),
+      el("li", {}, "Des espaces mal placés dans les citations viennent de la lecture des PDF : n’en tenez pas compte."),
+      el("li", {}, "Faites autant de fiches que vous voulez, dans l’ordre proposé. Chacune est enregistrée sur le site quand vous appuyez sur « Enregistrer »."),
+      el("li", {}, "Votre lien est personnel : gardez-le pour reprendre plus tard ou sur un autre appareil, et ne le partagez pas."),
+      el("li", {}, `Le site garde vos réponses, vos commentaires, leur date et le numéro de votre lien (${MOI}), sans nom ni adresse. N’écrivez rien de personnel dans les commentaires. Pour faire effacer vos réponses, donnez ce numéro à `, courriel(), ".")));
+}
+
 // Seconde lecture : les réponses de ce navigateur sont rangées par personne (deux comptes sur le même ordinateur ne se mélangent
 // pas) ; celles saisies avant que la page sache qui lit passent à cette personne.
 function adopter() {
@@ -212,6 +290,7 @@ async function brancherDb() {
 // Seconde lecture : un document par personne (`lectures/<id>`) annonce ses fiches, pour que la personne qui a créé la page la trouve.
 let ANNONCE = false;
 async function envoyer(id, doc) {
+  if (SITE) { CONFIRMEES.delete(id); renvoyer(); return; }   // en arrière-plan : la fiche suivante s'affiche sans attendre le réseau
   try {
     if (SEPARE && !ANNONCE) { await DB.doc(`lectures/${MOI}`).set({ relecteur: MOI }); ANNONCE = true; }
     await DB.collection(COLL).doc(id).set(doc);
@@ -262,19 +341,21 @@ function rendre(depuisServeur = false) {
   const main = $("main"); main.replaceChildren();
   const msg = { lecture: "Votre accès ne permet pas l’enregistrement en ligne : " + SANS_LIGNE(),
     absent: SEPARE ? "Enregistrement en ligne indisponible : " + SANS_LIGNE() : "Les réponses restent dans ce navigateur. Téléchargez-les depuis l’onglet Avancement (reponses.json).",
-    erreur: "L’enregistrement en ligne s’est interrompu ; rechargez la page. Les réponses déjà saisies restent dans ce navigateur." }[ETAT_DB];
-  if (msg) main.append(el("p", { class: "note" }, msg));
+    erreur: "L’enregistrement en ligne s’est interrompu ; rechargez la page. Les réponses déjà saisies restent dans ce navigateur.",
+    horsligne: (ERREUR_ENVOI ? ERREUR_ENVOI + " " : "") + "Des réponses n’ont pas encore pu être enregistrées sur le site. " + (store.garde() ? "Elles restent dans ce navigateur et repartiront à la prochaine fiche enregistrée ou à votre prochain passage. " : "Ne fermez pas cette page : ce navigateur ne les garde pas. ") }[ETAT_DB];
+  if (msg) main.append(el("p", { class: "note", role: "status" }, msg, ETAT_DB === "horsligne" ? el("button", { type: "button", class: "btn", onclick: renvoyer }, "Réessayer") : null));
   if (VUE === "bilan") { main.append(avancement()); return; }
   const cb = el("input", { type: "checkbox", id: "a-faire" }); cb.checked = A_FAIRE;
   cb.addEventListener("change", () => { A_FAIRE = cb.checked; COURANTE = null; rendre(); });
   const sens = el("select", { id: "sens" }, el("option", { value: "debut" }, "depuis le début"), el("option", { value: "fin" }, "depuis la fin"));
   sens.value = SENS;
   sens.addEventListener("change", () => { SENS = sens.value; store.set(CLE + "-sens", SENS); COURANTE = null; BROUILLON = null; rendre(); });
-  main.append(el("div", { class: "filters" }, el("span", {}, D.sorte === "double" ? "D’autres personnes relisent les mêmes fiches. Leurs réponses ne sont pas montrées, ni celles des modèles : répondez seulement d’après la fiche, sans en parler avec elles avant d’avoir fini. La personne qui a créé cette page peut lire vos réponses, pas les autres volontaires."
+  if (SITE) main.append(consigne());
+  main.append(el("div", { class: "filters" }, el("span", {}, SITE ? "Les réponses des autres volontaires et celles des modèles ne sont jamais montrées. Seule la personne qui tient ce site lit les vôtres." : D.sorte === "double" ? "D’autres personnes relisent les mêmes fiches. Leurs réponses ne sont pas montrées, ni celles des modèles : répondez seulement d’après la fiche, sans en parler avec elles avant d’avoir fini. La personne qui a créé cette page peut lire vos réponses, pas les autres volontaires."
       : "Les réponses des modèles ne sont jamais montrées : la relecture mesure leur justesse."),
     el("span", { class: "reglages" }, SEPARE ? null : el("label", { for: "sens" }, "Fiches", sens), el("label", { for: "a-faire" }, cb, "À faire seulement"))));
   const l = liste();
-  if (!l.length) { COURANTE = null; main.append(el("p", { class: "note" }, "Toutes les fiches sont relues. Téléchargez les réponses depuis l’onglet Avancement.")); return; }
+  if (!l.length) { COURANTE = null; main.append(el("p", { class: "note" }, SITE ? (ETAT_DB === "ok" ? "Toutes les fiches sont relues et enregistrées. Merci beaucoup ! Il n’y a rien d’autre à faire." : "Toutes les fiches sont relues. Il reste à les enregistrer sur le site.") : "Toutes les fiches sont relues. Téléchargez les réponses depuis l’onglet Avancement.")); return; }
   if (!COURANTE || !l.includes(COURANTE)) { COURANTE = l[0]; BROUILLON = null; }
   main.append(fiche(COURANTE, l));
 }
@@ -309,6 +390,7 @@ function fiche(f, l) {
   const maj = () => { corps.replaceChildren(...visibles(v).map(k => question(f, k, v, fige, maj))); if (!fige) enreg.disabled = !complet(v); };
   maj(); s.append(corps);
   const ta = el("textarea", { id: "note-fiche", placeholder: "Commentaire sur la fiche (facultatif) : ce qui est faux, ce qui manque à une question" });
+  if (SITE) ta.maxLength = 1500;
   ta.value = v.__note || ""; ta.disabled = fige; ta.addEventListener("input", () => { v.__note = ta.value; });
   s.append(el("div", { class: "q" }, el("label", { for: "note-fiche", class: "q-text" }, "Commentaire"), ta));
   enreg.addEventListener("click", async () => {
@@ -321,10 +403,10 @@ function fiche(f, l) {
       if (MOI) doc.complete_par = MOI;
       enreg.disabled = true; status.textContent = "Enregistrement…";
       REP[f.id] = doc; store.set(CLE + "-reponses", REP);
-      if (DB) { try { await envoyer(f.id, doc); } catch (e) { status.textContent = "Gardée dans ce navigateur ; l’envoi en ligne a échoué."; } }
+      if (DB || SITE) { try { await envoyer(f.id, doc); } catch (e) { status.textContent = "Gardée dans ce navigateur ; l’envoi en ligne a échoué."; } }
       BROUILLON = null; aller(1, true); return;
     }
-    if (faite) { BROUILLON_DE = null; delete REP[f.id]; store.set(CLE + "-reponses", REP); if (DB) DB.collection(COLL).doc(f.id).delete().catch(() => {}); rendre(); return; }
+    if (faite) { BROUILLON_DE = null; delete REP[f.id]; store.set(CLE + "-reponses", REP); if (DB) DB.collection(COLL).doc(f.id).delete().catch(() => {}); rendre(); return; }   // site : l'ancienne réponse y reste jusqu'à la nouvelle
     const doc = { fiche: f.id, uid: f.uid, reponses: propre(v), commentaires: v.__note && v.__note.trim() ? { fiche: v.__note.trim() } : {}, date: new Date().toISOString() };
     if (MOI) doc.relecteur = MOI;
     enreg.disabled = true; status.textContent = "Enregistrement…";
@@ -339,7 +421,7 @@ function fiche(f, l) {
       BROUILLON = null; setTimeout(() => aller(1, true), 2500); return;
     }
     REP[f.id] = doc; store.set(CLE + "-reponses", REP);
-    if (DB) { try { await envoyer(f.id, doc); } catch (e) { status.textContent = "Gardée dans ce navigateur ; l’envoi en ligne a échoué."; } }
+    if (DB || SITE) { try { await envoyer(f.id, doc); } catch (e) { status.textContent = "Gardée dans ce navigateur ; l’envoi en ligne a échoué."; } }
     BROUILLON = null; aller(1, true);
   });
   const prec = el("button", { type: "button", class: "btn", onclick: () => aller(-1) }, "← Précédente");
@@ -433,13 +515,15 @@ function avancement() {
     const a = el("a", { href: URL.createObjectURL(new Blob([texte], { type: "application/json" })), download: fichier });
     document.body.append(a); a.click(); a.remove();
   });
+  const lien = SITE ? el("button", { type: "button", class: "btn", onclick: async () => {
+    try { await navigator.clipboard.writeText(location.href); etat.textContent = "Lien copié."; } catch { etat.textContent = "Copiez l’adresse de cette page : c’est votre lien."; } } }, "Copier mon lien personnel") : null;
   return el("section", { style: "display:grid;gap:16px" },
     el("div", { class: "cards" },
       el("div", { class: "card" }, el("div", { class: "big" }, `${faites.length}/${D.fiches.length}`), el("div", { class: "lbl" }, "fiches relues")),
       acompleter ? el("div", { class: "card" }, el("div", { class: "big" }, `${acompleter}`), el("div", { class: "lbl" }, "fiches à compléter (questions ajoutées)")) : null,
       el("div", { class: "card" }, el("div", { class: "big" }, `${fid}/${jugees}`), el("div", { class: "lbl" }, "résumés jugés fidèles"))),
-    el("p", { class: "muted", style: "margin:0;font-size:14px" }, D.sorte === "double" ? "Vos réponses seront comparées à celles des autres personnes, pour repérer les questions qui font hésiter. " + (ETAT_DB === "ok" ? "Elles sont enregistrées en ligne au fur et à mesure : rien à envoyer." : "Elles ne sont pas enregistrées en ligne : téléchargez-les et envoyez le fichier à la personne qui vous a invité.") : D.sorte === "ciblee" ? "Ces fiches seront comparées aux lectures v8 des modèles, quand elles existeront. Posez alors reponses.json dans runs/relecture_q2_2027/ciblee/." : D.sorte === "axes" ? "Les taux de justesse se calculent hors de cette page : posez reponses.json dans runs/relecture_q2_2027/axes/ puis lancez « python relecture_q2_2027.py relecture-llm --tirage axes »." : "Les taux de justesse se calculent hors de cette page, quand toutes les fiches sont relues : posez reponses.json dans runs/relecture_q2_2027/aleatoire/ puis lancez « python relecture_q2_2027.py bilan-aleatoire »."),
-    el("div", { style: "display:flex;flex-wrap:wrap;gap:10px;align-items:center" }, telecharger, etat));
+    el("p", { class: "muted", style: "margin:0;font-size:14px" }, SITE ? "Vos réponses seront comparées à celles des autres volontaires, pour repérer les questions qui font hésiter. " + (ETAT_DB === "ok" ? "Elles sont enregistrées sur le site au fur et à mesure : rien à envoyer. Votre lien personnel les rouvre sur un autre appareil." : "Certaines ne sont pas encore enregistrées sur le site.") : D.sorte === "double" ? "Vos réponses seront comparées à celles des autres personnes, pour repérer les questions qui font hésiter. " + (ETAT_DB === "ok" ? "Elles sont enregistrées en ligne au fur et à mesure : rien à envoyer." : "Elles ne sont pas enregistrées en ligne : téléchargez-les et envoyez le fichier à la personne qui vous a invité.") : D.sorte === "ciblee" ? "Ces fiches seront comparées aux lectures v8 des modèles, quand elles existeront. Posez alors reponses.json dans runs/relecture_q2_2027/ciblee/." : D.sorte === "axes" ? "Les taux de justesse se calculent hors de cette page : posez reponses.json dans runs/relecture_q2_2027/axes/ puis lancez « python relecture_q2_2027.py relecture-llm --tirage axes »." : "Les taux de justesse se calculent hors de cette page, quand toutes les fiches sont relues : posez reponses.json dans runs/relecture_q2_2027/aleatoire/ puis lancez « python relecture_q2_2027.py bilan-aleatoire »."),
+    el("div", { style: "display:flex;flex-wrap:wrap;gap:10px;align-items:center" }, lien, telecharger, etat));
 }
 
 $("t-fiche").addEventListener("click", () => { VUE = "fiche"; rendre(); });
@@ -449,6 +533,7 @@ const barre = document.querySelector("header.bar");
 const hauteurBarre = () => document.documentElement.style.setProperty("--bar-h", `${barre.getBoundingClientRect().height}px`);
 hauteurBarre();
 if (window.ResizeObserver) new ResizeObserver(hauteurBarre).observe(barre); else window.addEventListener("resize", hauteurBarre);
+if (SITE) { window.addEventListener("hashchange", () => location.reload()); window.addEventListener("online", () => { if (D) renvoyer(); }); }
 charger();
 </script>
 </body>

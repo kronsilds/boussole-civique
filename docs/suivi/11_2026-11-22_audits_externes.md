@@ -494,3 +494,15 @@ Page privée : https://claude.ai/artifact/AkjcU4q7ZSP9J3sqiF3ZgV (« Relecture, 
 - **Plusieurs volontaires** (adapté le jour même) : chaque personne relit les 30 fiches de son côté, ses réponses rangées à part (`lectures/<id>/fiches`). Les autres volontaires ne peuvent pas les lire, la page l'explique. Essayé avec plusieurs lecteurs simulés, et les droits vérifiés sur la base en ligne.
 - **Accès** : une personne extérieure n'enregistre en ligne que si elle est invitée comme éditrice, et elle peut alors modifier la page. Pour des inconnus, préférer l'accès en lecture seule : les réponses restent dans leur navigateur et se téléchargent à la fin, à envoyer à la main.
 - Reste à écrire, une fois la page remplie : le calcul de l'accord entre les personnes.
+
+### Les 30 fiches sur le site, sans compte (13 décembre, 0 $)
+
+La page claude.ai demande un compte, et une personne extérieure n'y enregistre ses réponses que si elle peut aussi modifier la page. Les fiches sont donc prêtes à être servies par atlasdesprogrammes.fr, à `/relecture` ([relecture_site_2027.py](../../relecture_site_2027.py)), avec un lien personnel par volontaire (40 créés). La page claude.ai reste comme secours.
+
+- Le lien porte un jeton de 128 bits dans le fragment de l'adresse ; le serveur n'en a que l'empreinte. Sans lien valide, aucune fiche n'est donnée.
+- Les fiches sont renommées `f01` à `f30` : l'identifiant d'une mesure contient le nom du candidat.
+- Un fichier de réponses par volontaire, la dernière réponse à une fiche l'emporte. Une coupure de réseau garde la réponse dans le navigateur, puis la renvoie.
+- Contrôles : tests automatiques, et le paquet de mise en ligne essayé dans Edge avec plusieurs volontaires simulés (séparation, reprise sur un autre appareil, coupure, modification, 30 fiches jusqu'au bout, mobile, aucun appel extérieur).
+- **En ligne le 13 décembre** sur https://atlasdesprogrammes.fr/relecture. Essai réel avec le lien `v40` : enregistrement, reprise dans un autre navigateur, retour sur le PC par `synchroniser.ps1` ; réponse d'essai effacée.
+- **La carte et l'export en ligne n'ont pas été remplacés** (export du 30 novembre, 13 048 propositions ; seule la phrase sur les volontaires a été ajoutée aux mentions légales). L'export du PC (9 décembre, 14 273 propositions) contient 1 225 propositions sans aucune note, dont toutes celles d'Asselineau, Markovic et Rohou, et les taux provisoires de la relecture (`meta.relecture_aleatoire`, 5 fiches). Un `publier.ps1` ordinaire les mettrait en ligne : annoter, puis refaire l'export avant.
+- Pas encore fait : l'essai avec une vraie personne, et le calcul de l'accord entre lecteurs.

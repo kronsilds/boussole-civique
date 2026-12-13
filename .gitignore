@@ -41,6 +41,11 @@ __pycache__/
 # Liens proposes par le public depuis la constellation (non relus) ; une source acceptee rejoint sources_2027.json.
 /donnees/contributions_2027.json
 /donnees/signalements_2027.json
+# Seconde lecture sur le site (relecture_site_2027.py) : page et fiches reconstruites, liens des volontaires, reponses recues
+/web/relecture_2027.html
+/donnees/relecture_2027.json
+/donnees/relecture_liens_2027.json
+/donnees/relectures/
 # Destination des sauvegardes (chemin propre a ce PC), ecrite par « sauvegarder --memoriser »
 /donnees/sauvegarde_2027.json
 /donnees/*.lock

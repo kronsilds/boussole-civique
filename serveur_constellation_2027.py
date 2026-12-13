@@ -11,7 +11,9 @@ Seules ecritures (fermees par --sans-contributions) :
 - POST /api/contribution (page « Contribuer ») ajoute un lien a donnees/contributions_2027.json, a valider dans l'onglet
   Sources du tableau de bord ; aucun lien propose n'est ouvert par le serveur ;
 - POST /api/signalement (fiche d'une proposition) ajoute une erreur signalee a donnees/signalements_2027.json, a traiter
-  dans l'onglet Signalements du tableau de bord.
+  dans l'onglet Signalements du tableau de bord ;
+- POST /api/relecture (page /relecture, seconde lecture humaine) enregistre les reponses d'un volontaire, reconnu au lien
+  personnel qu'il a recu, dans donnees/relectures/ ; GET rend ses fiches et ses reponses (relecture_site_2027.py).
 Aucune donnee personnelle gardee (l'adresse IP ne sert qu'a limiter le debit, en memoire).
 """
 from __future__ import annotations
@@ -30,13 +32,16 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import contributions_2027 as CT
+import relecture_site_2027 as RS
 
 PAGE = "/web/constellation_2027.html"
+RELECTURE = "/relecture"
 EXPORT = "donnees/donnees_interface_2027.json"
 FICHIERS = {  # adresse publiee -> (chemin relatif a la racine, type)
     PAGE: ("web/constellation_2027.html", "text/html; charset=utf-8"),
     "/donnees/donnees_interface_2027.json": (EXPORT, "application/json; charset=utf-8"),
     "/web/partage_2027.png": ("web/partage_2027.png", "image/png"),  # apercu des partages (Open Graph)
+    RELECTURE: (RS.PAGE_SITE, "text/html; charset=utf-8"),  # 404 tant que « relecture_site_2027.py preparer » n'a pas ete lance
     "/robots.txt": ("web/robots.txt", "text/plain; charset=utf-8"),  # ecrits par le paquet (domaine de l'adresse canonique)
     "/sitemap.xml": ("web/sitemap.xml", "application/xml; charset=utf-8"),
 }
@@ -162,6 +167,7 @@ class Contributions:
 
 def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = False):
     depot = Contributions(racine) if contributions else None
+    relectures = RS.Relectures(racine) if contributions else None
     publication = Publication(racine)
 
     class Handler(BaseHTTPRequestHandler):
@@ -206,6 +212,8 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
             if chemin == "/api/contributions" and corps:
                 return self._json({"ouvertes": depot is not None, "types": list(CT.TYPES_SOURCE),
                                    "signalements": depot is not None})
+            if chemin == "/api/relecture" and corps:
+                return self._relecture(None)
             entree = publication.lire(chemin) if chemin in FICHIERS else None
             if entree is None:
                 return self._envoyer(404, "Introuvable.".encode("utf-8"), "text/plain; charset=utf-8", corps)
@@ -213,7 +221,7 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
             compresse = not type_.startswith("image/") and accepte_gzip(self.headers.get("Accept-Encoding"))
             etag = f'"{entree["etag"]}{"-gz" if compresse else ""}"'
             entetes = {"ETag": etag, "Vary": "Accept-Encoding"}
-            if chemin == PAGE:
+            if chemin in (PAGE, RELECTURE):
                 entetes["Content-Security-Policy"] = CSP
             connus = [e.strip().removeprefix("W/") for e in (self.headers.get("If-None-Match") or "").split(",")]
             if etag in connus:  # export regenere a chaque run : le navigateur revalide, sans tout retelecharger
@@ -226,6 +234,20 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                 entetes["Content-Encoding"] = "gzip"
             self._envoyer(200, entree["gzip" if compresse else "brut"], type_, corps, entetes)
 
+        def _relecture(self, corps: dict | None) -> None:
+            """Lien personnel dans l'en-tete X-Relecture (jamais dans l'adresse) : lecture des fiches, ou enregistrement."""
+            if relectures is None:
+                return self._json({"erreur": "La relecture n'est pas ouverte ici."}, 404)
+            if self.headers.get("X-Boussole") != "1":
+                return self._json({"erreur": "Requête refusée."}, 403)
+            jeton = self.headers.get("X-Relecture")
+            try:
+                return self._json(relectures.ouvrir(jeton) if corps is None else relectures.enregistrer(jeton, corps))
+            except RS.LienInconnu as exc:
+                return self._json({"erreur": str(exc), "lien": False}, 403)
+            except RS.RelectureFermee as exc:
+                return self._json({"erreur": str(exc)}, 410)
+
         def do_GET(self):
             self._servir(True)
 
@@ -234,7 +256,7 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
 
         def do_POST(self):
             chemin = urlparse(self.path).path
-            if chemin not in ("/api/contribution", "/api/signalement") or depot is None:
+            if chemin not in ("/api/contribution", "/api/signalement", "/api/relecture") or depot is None:
                 return self._json({"erreur": "Introuvable."}, 404)
             # En-tete propre a la page et corps JSON : un formulaire d'un autre site ne peut pas deposer a la place du visiteur.
             if self.headers.get("X-Boussole") != "1" or not (self.headers.get("Content-Type") or "").startswith("application/json"):
@@ -246,6 +268,8 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                 corps = json.loads(self.rfile.read(taille))
                 if not isinstance(corps, dict):
                     raise ValueError("Requête invalide.")
+                if chemin == "/api/relecture":
+                    return self._relecture(corps)
                 envoi = depot.deposer if chemin == "/api/contribution" else depot.signaler
                 adresse = adresse_client(self.client_address[0], self.headers.get("X-Forwarded-For"), proxy)
                 return self._json(envoi(corps, adresse))
