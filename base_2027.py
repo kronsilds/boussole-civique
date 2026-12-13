@@ -601,6 +601,19 @@ def journal(base: dict[str, Any], publiees: set[str]) -> dict[str, Any]:
             "jours": jours}
 
 
+def _meme_mesure(m: dict[str, Any], ligne: dict[str, Any] | None) -> bool:
+    """La ligne deja publiee est-elle bien une version de cette mesure ? Sinon (base reparee, numero repris par une autre
+    mesure), la garder jusqu'a validation republierait sans fin le texte et la note d'une autre (incident du 2026-12-09)."""
+    if not ligne:
+        return False
+    titre = empreinte(ligne.get("title"), None)
+    return any(empreinte(v.get("title"), None) == titre for v in m["versions"])
+
+
+def _cle_texte(candidat: Any, titre: Any, citation: Any) -> tuple[Any, str]:
+    return candidat, empreinte(titre, " ".join(re.findall(r"\w+", str(citation or "")))[:200])
+
+
 def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[str, Any]]],
              precedent: dict[str, dict[str, Any]], votes: dict[str, list[dict[str, Any]]] | None = None,
              manifeste: dict[str, Any] | None = None, ajouts: list[dict[str, Any]] | None = None,
@@ -609,13 +622,26 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
     citation (point_programme_2027) ; sans lui, pas de `ctx`. `votes` : liens vote-mesure a jour par uid (votes_2027.Donnees.pour_export), joints a chaque ligne publiee.
     `manifeste` (corpus_programmes/manifest.json) et `ajouts` (sources_2027.json) : recapitulatif des sources publie."""
     rows = []
-    for m in base["mesures"]:
-        if m["statut"] in ("rejetee", "remplacee"):
-            continue
+    publiables = [m for m in base["mesures"] if m["statut"] not in ("rejetee", "remplacee")]
+    # mesures en attente de validation : la ligne publiee precedente est gardee, sauf si une autre mesure porte maintenant ce
+    # texte (il paraitrait deux fois) ; une mesure qui passe ainsi a son texte courant peut en liberer une autre, d'ou la boucle
+    gardees = {m["uid"]: precedent[m["uid"]] for m in publiables
+               if {f["motif"] for f in m.get("file") or []} & BLOQUANTS and _meme_mesure(m, precedent.get(m["uid"]))}
+    courants = {m["uid"]: _cle_texte(m["candidate_id"], p.get("title"), ((p.get("source_evidence") or [{}])[0]).get("quote"))
+                for m in publiables for p in [vues[m["uid"]][0]]}
+    anciens = {u: _cle_texte(r.get("c"), r.get("title"), r.get("quote")) for u, r in gardees.items()}
+    while True:
+        portes = {k for u, k in courants.items() if u not in gardees or anciens[u] == k}
+        doubles = [u for u in gardees if anciens[u] != courants[u] and anciens[u] in portes]
+        if not doubles:
+            break
+        for u in doubles:
+            del gardees[u]
+    for m in publiables:
         p, etat = vues[m["uid"]]
         motifs = {f["motif"] for f in m.get("file") or []}
-        if motifs & BLOQUANTS and m["uid"] in precedent:
-            row = dict(precedent[m["uid"]])  # version publiee precedente, jusqu'a validation
+        if m["uid"] in gardees:
+            row = dict(gardees[m["uid"]])  # version publiee precedente, jusqu'a validation
             row["badge"] = "en_revision"
         elif "rapprochement_incertain" in motifs:
             continue  # doublon possible d'une mesure existante : publiee seulement apres validation

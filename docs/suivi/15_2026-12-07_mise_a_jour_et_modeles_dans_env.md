@@ -105,3 +105,22 @@ Décision de l'utilisateur de ne lancer aucune notation avant la fin de la relec
 - `registre retrait tondelier --soutien melenchon` : ses flux ne sont plus relevés, ses propositions restent dans la base et consultables.
 - Essai sur une copie de l'export en ligne (30 novembre, 13 048 propositions), dans Edge : absente de la carte au départ, rangée sous « Candidatures retirées » avec Ruffin, fiche « Candidature retirée le 13 décembre 2026 ; soutien : Jean-Luc Mélenchon », 17 candidats et 2 candidatures retirées, aucune erreur.
 - L'export du PC prendra ce statut au prochain recalcul, après la notation en cours.
+
+## 2026-12-13 et 14 : notation, textes mélangés par l'intégration du 9 décembre, réparation (4,65 $)
+
+- **Première notation** : 1 426 propositions lues (lecteurs et arbitre), 2,28 $ sur un plafond de 5 $. Le contrôle de la carte a montré des notes qui parlaient d'une autre proposition.
+- **Cause** : le rapprochement reconnaissait une mesure à son document, son numéro de segment et sa position, sans vérifier que le document avait été redécoupé. Le 2026-12-09, environ 560 mesures ont pris le texte d'une autre et environ 530 propositions ont été absorbées à tort.
+- **Correction** (`rapprochement_2027.py`) : les positions ne comptent que pour un texte de document identique ou des citations ressemblantes ; une mesure ne prend qu'un texte par export ; un passage qui porte plusieurs mesures passe à l'arbitrage.
+- **Réparation** : base refaite depuis `sauvegardes/base_2027_avant_reextraction_20261209.json` (arbitrage des paires 0,70 $) : 15 165 mesures actives, 357 rapprochements incertains non publiés. Copies d'avant dans `sauvegardes/avant_reparation_2026-12-13/`.
+- **Renotation** : 983 propositions à lire, 1 339 reprises du cache sans coût ; lecteurs 1,09 $, arbitre 0,59 $ en quatre lots. Total de la réparation : 2,37 $ sur un plafond de 2,50 $. Aucune mesure active sans note.
+- **Second défaut, dans l'export** : une mesure en attente de validation garde la ligne de l'export précédent ; celui-ci venait de la base abîmée, donc 269 lignes restaient fausses (dont 101 d'un tout autre sujet) malgré la base réparée, et se seraient recopiées à chaque recalcul. `base_2027._meme_mesure` n'accepte plus qu'une ligne dont le titre est celui d'une version de la mesure ; export refait à partir de celui du 2026-12-07 (`sauvegardes/avant_importance_2026-12-08/`).
+- **Résultat** : 15 001 propositions (13 048 en ligne), 20 candidats et 2 retraits. Idéologie, après la correction d'Arthaud et les fusions ci-dessous : 4 points d'écart au plus avec le site. Les plus grands écarts sont sur les petits axes.
+- **Reste** :
+  - fiches de relecture dont le numéro désigne maintenant une autre mesure : `m-le-pen-0135`, `m-branco-0430`, `m-philippe-0066` (ciblée), `m-philippe-0050`, `m-philippe-0019`, `m-le-pen-0300` (étalons v8), `m-philippe-0022`, `-0051`, `-0008` (première page) : à corriger avant tout calcul sur ces relectures ;
+  - `meta.relecture_aleatoire` (taux provisoires) n'entre plus dans l'export tant que le bilan n'est pas `publiable` (`boussole_2027.executer`).
+- **Doublons et Arthaud (2026-12-14, 0 $, à la demande de l'utilisateur)** :
+  - des 50 doublons exacts (même titre, même citation ; 8 en ligne), seize environ n'étaient que d'affichage : une mesure en attente de validation montrait son ancien texte, porté maintenant par une autre. L'export la montre alors avec son texte courant ;
+  - 34 vrais doublons fusionnés (décisions `fusion`, réversibles). Gardée : la fiche utilisée dans une relecture, sinon l'active, sinon celle déjà en ligne, puis la plus importante. Deux groupes avaient des notes différentes : « Supprimer le permis à points » (Dupont-Aignan, gardée `-0350`, société -100 ; l'autre, +41) et « Fin de la politique de la Ville » (Zemmour, gardée `-0023`, économie 56 ; l'autre, 100) ;
+  - `m-arthaud-0057` (« À bas l'Europe-forteresse », citation coupée) : question du niveau de décision mise « sans objet » ; sa note Europe revient à -85, sur 2 propositions ;
+  - export : 14 967 propositions, aucun doublon exact.
+- **Étalons v8 de A1 à A6 et A10** : l'utilisateur a relu les 62 fiches ; 88 réponses attendues sur 88 confirmées, aucun « je ne sais pas ». Avec les précédents : 246 sur 246.

@@ -149,7 +149,7 @@ class FileAndExportTests(unittest.TestCase):
         base, _ = B.migrer(data(prop(1, eco=-50), prop(2)))
         uid1, uid2 = (m["uid"] for m in base["mesures"])
         vues = B.calculer(base, [])
-        precedent = {uid1: {"id": uid1, "c": "roussel", "t": "fiscalite", "title": "Ancien", "v": {"eco": 20}}}
+        precedent = {uid1: {"id": uid1, "c": "roussel", "t": "fiscalite", "title": "Mesure 1", "v": {"eco": 20}}}
         B.construire_file(base, vues, precedent)
         self.assertIn("deplacement_fort", {f["motif"] for f in base["mesures"][0]["file"]})
         base, _ = B.migrer(data(prop(1, eco=-50, title="Modifiée"), prop(2)), base=base)
@@ -157,7 +157,17 @@ class FileAndExportTests(unittest.TestCase):
         B.construire_file(base, vues, precedent)
         export = B.exporter(base, vues, precedent)
         rows = {r["id"]: r for r in export["proposals"]}
-        self.assertEqual((rows[uid1]["title"], rows[uid1]["badge"]), ("Ancien", "en_revision"))  # bloquee
+        self.assertEqual((rows[uid1]["title"], rows[uid1]["badge"]), ("Mesure 1", "en_revision"))  # bloquee
+        # ligne publiee qui n'est pas une version de cette mesure (export d'avant une reparation) : jamais reprise
+        autre = {uid1: {**precedent[uid1], "title": "Tout autre sujet"}}
+        rows = {r["id"]: r for r in B.exporter(base, vues, autre)["proposals"]}
+        self.assertEqual(rows[uid1]["title"], "Modifiée")
+        self.assertNotEqual(rows[uid1].get("badge"), "en_revision")
+        # ancien texte porte maintenant par une autre mesure : montre une seule fois, la mesure en attente passe au sien
+        double = {uid1: {**precedent[uid1], "quote": "SMIC"}}
+        base["mesures"][0]["versions"][0]["title"] = double[uid1]["title"] = "Mesure 2"
+        rows = {r["id"]: r for r in B.exporter(base, vues, double)["proposals"]}
+        self.assertEqual((rows[uid1]["title"], rows[uid2]["title"]), ("Modifiée", "Mesure 2"))
         self.assertEqual(rows[uid2]["title"], "Mesure 2")
         self.assertNotIn("badge", rows[uid2])
 

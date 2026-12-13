@@ -6,5 +6,356 @@
   "uid": "m-attal-0003",
   "version": 2,
   "type": "validation"
+ },
+ {
+  "id": "d-000002",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-dupont-aignan-0351",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0350",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000003",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0332",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0051",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000004",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0130",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0273",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000005",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-tondelier-0804",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-tondelier-0225",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000006",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-tondelier-0717",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-tondelier-0249",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000007",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-zemmour-0074",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-zemmour-0023",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000008",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-dupont-aignan-1013",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0411",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000009",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-dupont-aignan-0965",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0756",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000010",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0319",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0171",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000011",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0260",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0216",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000012",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-1054",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-roussel-0484",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000013",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-1063",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-roussel-0562",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000014",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-tondelier-3202",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-tondelier-1029",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000015",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-tondelier-2876",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-tondelier-2873",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000016",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0565",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0241",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000017",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0498",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0249",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000018",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0536",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0249",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000019",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0499",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0250",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000020",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0501",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0253",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000021",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0324",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0334",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000022",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0333",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0449",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000023",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0575",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0373",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000024",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0569",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0444",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000025",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0571",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0444",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000026",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0446",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0447",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000027",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-villepin-0982",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-villepin-0767",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000028",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-dupont-aignan-1015",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0994",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000029",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-dupont-aignan-1037",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0994",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000030",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0538",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0534",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000031",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0539",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0534",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000032",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0568",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0534",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000033",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0574",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0534",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000034",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0502",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0510",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000035",
+  "date": "2026-12-13T23:29:25+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0057",
+  "version": 1,
+  "type": "correction",
+  "champ": "sov_niveau",
+  "valeur": null,
+  "motif": "« À bas l'Europe-forteresse » vise l'accueil des migrants, pas le niveau de décision ; citation coupée, lecture à 0,09 de confiance"
+ },
+ {
+  "id": "d-000036",
+  "date": "2026-12-13T23:31:23+00:00",
+  "auteur": "local",
+  "uid": "m-dupont-aignan-0428",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0429",
+  "motif": "Doublon exact : même candidat, même titre, même citation"
  }
 ]
