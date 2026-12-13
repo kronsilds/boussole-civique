@@ -84,6 +84,7 @@ GRAINE = 20271122
 # bilan public. Strate = bloc ouvert par la reponse publiee ; les 120 du tirage au hasard sont exclues.
 DOSSIER_AXES = Path("runs") / "relecture_q2_2027" / "axes"
 DOSSIER_CIBLEE = Path("runs") / "relecture_q2_2027" / "ciblee"   # tirage cible : relecture_ciblee_q2_2027.py
+DOSSIER_DOUBLE = Path("runs") / "relecture_q2_2027" / "double"   # double lecture humaine : relecture_double_q2_2027.py
 GRAINE_AXES = 20271129
 PAR_AXE = 15
 AXES_CIBLES = ("a_soc", "a_sov", "a_immigration", "a_droits", "a_institutions", "a_alliances", "a_defense")
@@ -189,7 +190,7 @@ def tirer(pop: list[dict[str, Any]], n: int = TAILLE, graine: int = GRAINE) -> t
 
 
 def dossier_de(tirage: str) -> Path:
-    return {"axes": DOSSIER_AXES, "ciblee": DOSSIER_CIBLEE}.get(tirage, DOSSIER)
+    return {"axes": DOSSIER_AXES, "ciblee": DOSSIER_CIBLEE, "double": DOSSIER_DOUBLE}.get(tirage, DOSSIER)
 
 
 def tirer_axes(pop: list[dict[str, Any]], ouverts: dict[str, set[str]], exclus: set[str], par_axe: int = PAR_AXE,
@@ -374,6 +375,12 @@ def page(gabarit: str, donnees: dict[str, Any]) -> str:
                                   'politiques, noms masqués, et un questionnaire à remplir pour chacune. Formulaire, saisie, '
                                   'avancement, téléchargement des réponses.">') \
             .replace("<h1>Relecture d’un échantillon au hasard</h1>", "<h1>Relecture, troisième lot</h1>")
+    if donnees.get("sorte") == "double":
+        gabarit = gabarit.replace("<title>Relecture au hasard</title>", "<title>Relecture, seconde lecture</title>\n"
+                                  '<meta name="claude:search" content="Page de relecture : seconde lecture de trente fiches '
+                                  'tirées de programmes politiques, noms masqués, et un questionnaire à remplir pour chacune. '
+                                  'Formulaire, saisie, avancement, téléchargement des réponses.">') \
+            .replace("<h1>Relecture d’un échantillon au hasard</h1>", "<h1>Relecture, seconde lecture</h1>")
     if donnees.get("sorte") == "axes":   # titre neutre : ne dit pas quel bloc les fiches ouvrent
         gabarit = gabarit.replace("<title>Relecture au hasard</title>", "<title>Relecture complémentaire</title>") \
             .replace("<h1>Relecture d’un échantillon au hasard</h1>", "<h1>Relecture d’un échantillon complémentaire</h1>")

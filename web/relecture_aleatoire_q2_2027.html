@@ -242,7 +242,8 @@ function rendre(depuisServeur = false) {
   const sens = el("select", { id: "sens" }, el("option", { value: "debut" }, "depuis le début"), el("option", { value: "fin" }, "depuis la fin"));
   sens.value = SENS;
   sens.addEventListener("change", () => { SENS = sens.value; store.set(CLE + "-sens", SENS); COURANTE = null; BROUILLON = null; rendre(); });
-  main.append(el("div", { class: "filters" }, el("span", {}, "Les réponses des modèles ne sont jamais montrées : la relecture mesure leur justesse."),
+  main.append(el("div", { class: "filters" }, el("span", {}, D.sorte === "double" ? "Une autre personne a déjà relu ces fiches. Ses réponses ne sont pas montrées, ni celles des modèles : répondez seulement d’après la fiche, sans en parler avec elle avant d’avoir fini."
+      : "Les réponses des modèles ne sont jamais montrées : la relecture mesure leur justesse."),
     el("span", { class: "reglages" }, el("label", { for: "sens" }, "Fiches", sens), el("label", { for: "a-faire" }, cb, "À faire seulement"))));
   const l = liste();
   if (!l.length) { COURANTE = null; main.append(el("p", { class: "note" }, "Toutes les fiches sont relues. Téléchargez les réponses depuis l’onglet Avancement.")); return; }
@@ -404,7 +405,7 @@ function avancement() {
       el("div", { class: "card" }, el("div", { class: "big" }, `${faites.length}/${D.fiches.length}`), el("div", { class: "lbl" }, "fiches relues")),
       acompleter ? el("div", { class: "card" }, el("div", { class: "big" }, `${acompleter}`), el("div", { class: "lbl" }, "fiches à compléter (questions ajoutées)")) : null,
       el("div", { class: "card" }, el("div", { class: "big" }, `${fid}/${jugees}`), el("div", { class: "lbl" }, "résumés jugés fidèles"))),
-    el("p", { class: "muted", style: "margin:0;font-size:14px" }, D.sorte === "ciblee" ? "Ces fiches seront comparées aux lectures v8 des modèles, quand elles existeront. Posez alors reponses.json dans runs/relecture_q2_2027/ciblee/." : D.sorte === "axes" ? "Les taux de justesse se calculent hors de cette page : posez reponses.json dans runs/relecture_q2_2027/axes/ puis lancez « python relecture_q2_2027.py relecture-llm --tirage axes »." : "Les taux de justesse se calculent hors de cette page, quand toutes les fiches sont relues : posez reponses.json dans runs/relecture_q2_2027/aleatoire/ puis lancez « python relecture_q2_2027.py bilan-aleatoire »."),
+    el("p", { class: "muted", style: "margin:0;font-size:14px" }, D.sorte === "double" ? "Vos réponses seront comparées à celles de la première personne, pour repérer les questions sur lesquelles deux lecteurs hésitent. Elles sont enregistrées au fur et à mesure." : D.sorte === "ciblee" ? "Ces fiches seront comparées aux lectures v8 des modèles, quand elles existeront. Posez alors reponses.json dans runs/relecture_q2_2027/ciblee/." : D.sorte === "axes" ? "Les taux de justesse se calculent hors de cette page : posez reponses.json dans runs/relecture_q2_2027/axes/ puis lancez « python relecture_q2_2027.py relecture-llm --tirage axes »." : "Les taux de justesse se calculent hors de cette page, quand toutes les fiches sont relues : posez reponses.json dans runs/relecture_q2_2027/aleatoire/ puis lancez « python relecture_q2_2027.py bilan-aleatoire »."),
     el("div", { style: "display:flex;flex-wrap:wrap;gap:10px;align-items:center" }, telecharger, etat));
 }
 

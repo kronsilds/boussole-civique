@@ -467,3 +467,28 @@ Gemini a relu la spec et les questions du jour : il valide A1, A4 et A10, avec u
 - **Étalons** : presque aucun n'allait dans le sens « allège » en écologie. Trois ajoutés (photovoltaïque, néonicotinoïdes, CEE sur l'électricité).
 - **Nucléaire** : ses deux options ne se croisent jamais avec `env_sens`, précisé dans la spec.
 - **Limite** : `ecolo_voie` n'est pas posée sur les pages de relecture humaine ; seuls les étalons la jugent.
+
+## Analyse de ChatGPT sur la v8 (13 décembre, 0 $)
+
+Faite sur l'état à 59 étalons, avant le dernier commit. Vérifiée en lecture seule sur la spec, le code et la base d'avant la réextraction. Elle recoupe surtout la partie C de la spec ; aucune question n'est changée.
+
+**Retenu.**
+- **Deux lectures humaines de la même fiche.** Sur 51 fiches relues au hasard, aucune n'en avait deux : un écart avec un modèle pouvait être une erreur du modèle ou une question ambiguë. Page de double lecture préparée, ci-dessous.
+- **Deux positions à l'affichage**, toutes les mesures et dispositifs seuls (spec, C1), et **signes de confiance** près de la position (C14). Après la renotation, sans lecture.
+
+**Déjà prévu** : domaines des axes larges (A2, A4, A5, A10), degré compté deux fois (C2), plafond de l'économie (C3), zéros (C12), oublis mesurés par le tirage au hasard. Les taux d'erreur qu'il cite viennent d'un consensus de trois modèles, pas d'une relecture humaine.
+
+**Écarté, chiffres à l'appui.**
+- Axe sur le pouvoir des salariés : environ 57 titres par mots-clés, 39 déjà notés en économie (« Règles et propriété »), les autres presque tous hors sujet.
+- Grille cumulable des bénéficiaires : les 48 places sont prises, et l'effet sur les revenus est déjà parmi les réponses les moins fiables.
+- Immigration plus fine : l'entrée et le séjour (`ouv_sens`) sont déjà séparés de l'accès aux droits (`droits_statut`).
+
+### Double lecture : 30 fiches (13 décembre, 0 $)
+
+Page privée : https://claude.ai/artifact/AkjcU4q7ZSP9J3sqiF3ZgV (« Relecture, seconde lecture »). Commande : `relecture_q2_2027.py aleatoire --tirage double` ([relecture_double_q2_2027.py](../../relecture_double_q2_2027.py)), graine 20271214, dossier `runs/relecture_q2_2027/double/`.
+
+- **Vivier, 39 fiches** : celles que le premier relecteur a relues seul. Écartées : 8 d'un autre relecteur, 2 sans identifiant, et les 2 à reprendre (discriminations). 30 tirées au hasard.
+- Mêmes textes et mêmes questions v8 que la page au hasard ; ni les réponses du premier relecteur ni celles des modèles n'y sont, et la page le dit. Les premières lectures sont figées dans `premieres_lectures.json`.
+- Les réponses n'entrent pas dans le bilan du tirage au hasard.
+- **Limites** : 30 fiches donnent un ordre de grandeur, pas un taux par question : 18 touchent l'économie, 4 au plus chaque autre bloc. Le second relecteur a déjà travaillé sur la page au hasard, où les fiches faites restent visibles : il a pu en voir.
+- Reste à écrire, une fois la page remplie : le calcul de l'accord entre les deux personnes.
