@@ -473,7 +473,7 @@ Gemini a relu la spec et les questions du jour : il valide A1, A4 et A10, avec u
 Faite sur l'état à 59 étalons, avant le dernier commit. Vérifiée en lecture seule sur la spec, le code et la base d'avant la réextraction. Elle recoupe surtout la partie C de la spec ; aucune question n'est changée.
 
 **Retenu.**
-- **Deux lectures humaines de la même fiche.** Sur 51 fiches relues au hasard, aucune n'en avait deux : un écart avec un modèle pouvait être une erreur du modèle ou une question ambiguë. Page de double lecture préparée, ci-dessous.
+- **Plusieurs lectures humaines de la même fiche.** Sur 51 fiches relues au hasard, aucune n'en avait deux : un écart avec un modèle pouvait être une erreur du modèle ou une question ambiguë. Page de double lecture préparée, ci-dessous.
 - **Deux positions à l'affichage**, toutes les mesures et dispositifs seuls (spec, C1), et **signes de confiance** près de la position (C14). Après la renotation, sans lecture.
 
 **Déjà prévu** : domaines des axes larges (A2, A4, A5, A10), degré compté deux fois (C2), plafond de l'économie (C3), zéros (C12), oublis mesurés par le tirage au hasard. Les taux d'erreur qu'il cite viennent d'un consensus de trois modèles, pas d'une relecture humaine.
@@ -491,4 +491,6 @@ Page privée : https://claude.ai/artifact/AkjcU4q7ZSP9J3sqiF3ZgV (« Relecture, 
 - Mêmes textes et mêmes questions v8 que la page au hasard ; ni les réponses du premier relecteur ni celles des modèles n'y sont, et la page le dit. Les premières lectures sont figées dans `premieres_lectures.json`.
 - Les réponses n'entrent pas dans le bilan du tirage au hasard.
 - **Limites** : 30 fiches donnent un ordre de grandeur, pas un taux par question : 18 touchent l'économie, 4 au plus chaque autre bloc. Le second relecteur a déjà travaillé sur la page au hasard, où les fiches faites restent visibles : il a pu en voir.
-- Reste à écrire, une fois la page remplie : le calcul de l'accord entre les deux personnes.
+- **Plusieurs volontaires** (adapté le jour même) : chaque personne relit les 30 fiches de son côté, ses réponses rangées à part (`lectures/<id>/fiches`). Les autres volontaires ne peuvent pas les lire, la page l'explique. Essayé avec plusieurs lecteurs simulés, et les droits vérifiés sur la base en ligne.
+- **Accès** : une personne extérieure n'enregistre en ligne que si elle est invitée comme éditrice, et elle peut alors modifier la page. Pour des inconnus, préférer l'accès en lecture seule : les réponses restent dans leur navigateur et se téléchargent à la fin, à envoyer à la main.
+- Reste à écrire, une fois la page remplie : le calcul de l'accord entre les personnes.

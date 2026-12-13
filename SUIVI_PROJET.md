@@ -83,7 +83,7 @@ Décisions datées depuis le 2026-11-05 :
       - étalons de A9 : 31 mesures dans le même fichier (dont des pièges : « Hors Mayotte… », « Sortie de l'UE », une convention de l'ONU transposée), validés à l'aveugle le 2026-12-02 sur la même page : les 31 réponses attendues confirmées ;
       - étalons de A1 à A6 et de A10 : 62 mesures ajoutées le 2026-12-13 (88 réponses proposées, `a_valider`), **à relire à l'aveugle** sur la même page avant l'essai ;
       - relectures humaines passées aux questions v8 le 2026-12-02 (mêmes fiches ; les 12 déjà relues sont à compléter ; questions v7 gardées pour les lectures des modèles forts, [13](docs/suivi/13_2026-12-02_questionnaire_v8.md)) ;
-      - double lecture humaine (2026-12-13) : 30 fiches déjà relues, à faire relire à l'aveugle par une seconde personne ([page privée](https://claude.ai/artifact/AkjcU4q7ZSP9J3sqiF3ZgV), `--tirage double`) ; calcul de l'accord à écrire une fois la page remplie ;
+      - double lecture humaine (2026-12-13) : 30 fiches déjà relues, à faire relire à l'aveugle par des volontaires, chacun de son côté et sans voir les autres ([page privée](https://claude.ai/artifact/AkjcU4q7ZSP9J3sqiF3ZgV), `--tirage double`) ; calcul de l'accord à écrire une fois la page remplie ;
       - suite : relecture humaine (120 fiches tirées au hasard, 105 par axe), code de la v8 avec la fusion des étalons, essai plafonné, choix des lecteurs, renotation ;
     - fait le 2026-11-23 : « faisabilité » renommée « obstacle juridique » dans la constellation et le libellé de l'export (champ `feasibility` et échelle inchangés) ;
     - revue critique d'Opus triée le 2026-11-23 (chiffres reproduits sur l'export par son script). Fait le même jour :

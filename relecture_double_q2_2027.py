@@ -1,5 +1,5 @@
 """Double lecture humaine (decision du 2026-12-13, apres l'analyse de ChatGPT) : 30 fiches du tirage au hasard, deja
-relues par le premier relecteur, proposees a l'aveugle a une seconde personne.
+relues par le premier relecteur, proposees a l'aveugle a d'autres personnes (volontaires).
 Commande : python .\\relecture_q2_2027.py aleatoire --tirage double [--graine N] [--forcer]
 
 Pourquoi : aucune fiche n'avait deux lectures humaines. Sans elles, on ne sait pas si un ecart entre la relecture et un
@@ -14,9 +14,18 @@ modele est une erreur du modele ou une question sur laquelle deux personnes hesi
   page au hasard ne change pas la comparaison.
 
 Page publiee : https://claude.ai/artifact/AkjcU4q7ZSP9J3sqiF3ZgV (privee ; memes capacites que les autres : `db`, `downloads`,
-`user`). Les reponses du second
-relecteur n'entrent jamais dans le bilan du tirage au hasard. Dossier `runs/relecture_q2_2027/double/`, identifiants
-`double:<uid>`. Aucun appel, base non modifiee. Entree : les reponses de la page au hasard, recopiees dans
+`user`). Les reponses de ces
+personnes n'entrent jamais dans le bilan du tirage au hasard. Dossier `runs/relecture_q2_2027/double/`, identifiants
+`double:<uid>`. Aucun appel, base non modifiee.
+
+Chaque personne relit les 30 fiches de son cote (depuis le 2026-12-13) : ses reponses vont dans `lectures/<id>/fiches/<fiche>`
+de la base de l'artifact, annoncees par le document `lectures/<id>`. Regles declarees avec `db`, a garder a toute
+republication : `lectures` lu et ecrit par le seul proprietaire (`owner`), `lectures/{self}` par chaque personne.
+**Droit a donner** : une personne hors de l'organisation n'ecrit dans la base que si elle est invitee comme editrice, ce qui
+lui permet aussi de modifier la page. Avec un simple droit de lecture, la page le dit, garde les reponses dans le
+navigateur et les fait telecharger a la fin (`reponses-<id>.json`), a envoyer a la main.
+
+Entree : les reponses de la page au hasard, recopiees dans
 `aleatoire/export/reponses/` ou `aleatoire/reponses.json`.
 """
 from __future__ import annotations

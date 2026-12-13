@@ -133,6 +133,9 @@ textarea { width: 100%; min-height: 54px; font: inherit; font-size: 16px; paddin
 let CLE = "relecture-aleatoire-q2";
 let D = null, NSP = "__ne_sait_pas__", SO = "__sans_objet__";
 let REP = {}, DB = null, ETAT_DB = "attente", VUE = "fiche", A_FAIRE = true, COURANTE = null, BROUILLON = null, BROUILLON_DE = null, MOI = null, SENS = "debut";
+// Seconde lecture (sorte « double ») : chaque personne relit toutes les fiches, ses réponses sont à part (`lectures/<id>/fiches`,
+// règles de la base : les autres ne les lisent pas). SEPARE : ce mode ; COLL : la collection où cette page lit et écrit.
+let SEPARE = false, COLL = "reponses";
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v != null) e.setAttribute(k, v); }
@@ -145,7 +148,9 @@ const pointEl = m => {   // le point du programme autour de la citation (point_p
     el("p", {}, p.avant ? p.avant + " " : "", el("mark", {}, m.citation), p.apres ? " " + p.apres : ""));
 };
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  garde() { try { localStorage.setItem("relecture-essai", "1"); localStorage.removeItem("relecture-essai"); return true; } catch { return false; } } };
+const SANS_LIGNE = () => (store.garde() ? "vos réponses restent dans ce navigateur. Gardez le même appareil, puis téléchargez-les" : "ce navigateur ne les garde pas non plus. Ne fermez pas cette page avant de les avoir téléchargées") + " depuis l’onglet Avancement, et envoyez le fichier à la personne qui vous a invité.";
 const coupe = t => { const i = t.search(/ : |\. /); return i > 0 && i < 70 ? [el("b", {}, t.slice(0, i)), t.slice(i)] : [t]; };
 
 async function charger() {
@@ -156,9 +161,18 @@ async function charger() {
     NSP = D.nsp || NSP; SO = D.sans_objet || SO;
     CLE = `relecture-${D.sorte || "aleatoire"}-q2`;   // une cle par tirage : deux pages ouvertes en local ne se melangent pas
   } catch (e) { $("loading").textContent = "Impossible de charger les fiches. Rechargez la page."; return; }
+  SEPARE = D.sorte === "double";
   REP = store.get(CLE + "-reponses") || {};
-  SENS = store.get(CLE + "-sens") === "fin" ? "fin" : "debut";
-  rendre(); brancherDb(); brancherRelecteur();
+  SENS = !SEPARE && store.get(CLE + "-sens") === "fin" ? "fin" : "debut";
+  rendre();
+  if (SEPARE) { await brancherRelecteur(); if (MOI) adopter(); brancherDb(); } else { brancherDb(); brancherRelecteur(); }
+}
+// Seconde lecture : les réponses de ce navigateur sont rangées par personne (deux comptes sur le même ordinateur ne se mélangent
+// pas) ; celles saisies avant que la page sache qui lit passent à cette personne.
+function adopter() {
+  const cle = CLE, avant = REP; CLE = `${cle}-${MOI}`; COLL = `lectures/${MOI}/fiches`;
+  REP = { ...(store.get(CLE + "-reponses") || {}), ...Object.fromEntries(Object.entries(avant).map(([id, r]) => [id, { ...r, relecteur: MOI }])) };
+  store.set(CLE + "-reponses", REP); store.set(cle + "-reponses", {}); rendre(true);
 }
 
 // Base de l'artifact (collection « reponses ») quand la page est publiée ; sinon les réponses restent dans ce navigateur
@@ -166,16 +180,21 @@ async function charger() {
 // Identifiant opaque du relecteur (capacité « user » de l'artifact) : ni nom ni adresse, seulement de quoi séparer les relecteurs.
 async function brancherRelecteur() {
   try { const u = window.claude && window.claude.use ? await window.claude.use("user") : null; MOI = u ? await u.id() : null; } catch { MOI = null; }
-  if (MOI) rendre(true);
+  if (MOI && !SEPARE) rendre(true);
 }
 
 async function brancherDb() {
   let db = null;
   try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch { db = null; }
-  if (!db) { ETAT_DB = "absent"; rendre(); return; }
+  if (!db || (SEPARE && !MOI)) { ETAT_DB = "absent"; rendre(true); return; }
+  if (SEPARE) {   // accès en lecture seule : le dire avant la saisie, les réponses se téléchargent à la fin
+    let ecrit = null;
+    try { const u = await window.claude.use("user"); ecrit = u ? await u.can("data.write") : null; } catch { ecrit = null; }
+    if (ecrit === false) { ETAT_DB = "lecture"; rendre(true); return; }
+  }
   DB = db;
   let envoyees = false;
-  db.collection("reponses").onSnapshot(snap => {
+  db.collection(COLL).onSnapshot(snap => {
     const serveur = {};
     for (const d of snap.docs) if (d.exists) serveur[d.id] = d.data();
     // Fiche reprise (« Modifier ») par un relecteur : retirée ici aussi, jamais renvoyée.
@@ -187,8 +206,16 @@ async function brancherDb() {
     const enAttente = envoyees ? [] : Object.keys(REP).filter(id => !serveur[id]);
     envoyees = true;
     rendre(true);
-    enAttente.reduce((p, id) => p.then(() => db.collection("reponses").doc(id).set(REP[id]).catch(() => {})), Promise.resolve());
+    enAttente.reduce((p, id) => p.then(() => envoyer(id, REP[id]).catch(() => {})), Promise.resolve());
   }, () => { ETAT_DB = "erreur"; rendre(); });
+}
+// Seconde lecture : un document par personne (`lectures/<id>`) annonce ses fiches, pour que la personne qui a créé la page la trouve.
+let ANNONCE = false;
+async function envoyer(id, doc) {
+  try {
+    if (SEPARE && !ANNONCE) { await DB.doc(`lectures/${MOI}`).set({ relecteur: MOI }); ANNONCE = true; }
+    await DB.collection(COLL).doc(id).set(doc);
+  } catch (e) { if (SEPARE && e && e.code === "invalid_argument") ETAT_DB = "lecture"; throw e; }
 }
 
 // Questions visibles : celles qu'ouvrent les blocs cochés par le relecteur (même logique que les conditions du q2),
@@ -233,7 +260,8 @@ function rendre(depuisServeur = false) {
   // seulement », passer à la suivante à relire ; sinon la montrer avec ses réponses enregistrées (jamais un brouillon vide figé).
   if (depuisServeur && COURANTE && REP[COURANTE.id] && BROUILLON_DE !== tampon(REP[COURANTE.id])) { BROUILLON = null; if (A_FAIRE && !incomplete(COURANTE)) COURANTE = null; }
   const main = $("main"); main.replaceChildren();
-  const msg = { absent: "Les réponses restent dans ce navigateur. Téléchargez-les depuis l’onglet Avancement (reponses.json).",
+  const msg = { lecture: "Votre accès ne permet pas l’enregistrement en ligne : " + SANS_LIGNE(),
+    absent: SEPARE ? "Enregistrement en ligne indisponible : " + SANS_LIGNE() : "Les réponses restent dans ce navigateur. Téléchargez-les depuis l’onglet Avancement (reponses.json).",
     erreur: "L’enregistrement en ligne s’est interrompu ; rechargez la page. Les réponses déjà saisies restent dans ce navigateur." }[ETAT_DB];
   if (msg) main.append(el("p", { class: "note" }, msg));
   if (VUE === "bilan") { main.append(avancement()); return; }
@@ -242,9 +270,9 @@ function rendre(depuisServeur = false) {
   const sens = el("select", { id: "sens" }, el("option", { value: "debut" }, "depuis le début"), el("option", { value: "fin" }, "depuis la fin"));
   sens.value = SENS;
   sens.addEventListener("change", () => { SENS = sens.value; store.set(CLE + "-sens", SENS); COURANTE = null; BROUILLON = null; rendre(); });
-  main.append(el("div", { class: "filters" }, el("span", {}, D.sorte === "double" ? "Une autre personne a déjà relu ces fiches. Ses réponses ne sont pas montrées, ni celles des modèles : répondez seulement d’après la fiche, sans en parler avec elle avant d’avoir fini."
+  main.append(el("div", { class: "filters" }, el("span", {}, D.sorte === "double" ? "D’autres personnes relisent les mêmes fiches. Leurs réponses ne sont pas montrées, ni celles des modèles : répondez seulement d’après la fiche, sans en parler avec elles avant d’avoir fini. La personne qui a créé cette page peut lire vos réponses, pas les autres volontaires."
       : "Les réponses des modèles ne sont jamais montrées : la relecture mesure leur justesse."),
-    el("span", { class: "reglages" }, el("label", { for: "sens" }, "Fiches", sens), el("label", { for: "a-faire" }, cb, "À faire seulement"))));
+    el("span", { class: "reglages" }, SEPARE ? null : el("label", { for: "sens" }, "Fiches", sens), el("label", { for: "a-faire" }, cb, "À faire seulement"))));
   const l = liste();
   if (!l.length) { COURANTE = null; main.append(el("p", { class: "note" }, "Toutes les fiches sont relues. Téléchargez les réponses depuis l’onglet Avancement.")); return; }
   if (!COURANTE || !l.includes(COURANTE)) { COURANTE = l[0]; BROUILLON = null; }
@@ -293,21 +321,25 @@ function fiche(f, l) {
       if (MOI) doc.complete_par = MOI;
       enreg.disabled = true; status.textContent = "Enregistrement…";
       REP[f.id] = doc; store.set(CLE + "-reponses", REP);
-      if (DB) { try { await DB.collection("reponses").doc(f.id).set(doc); } catch (e) { status.textContent = "Gardée dans ce navigateur ; l’envoi en ligne a échoué."; } }
+      if (DB) { try { await envoyer(f.id, doc); } catch (e) { status.textContent = "Gardée dans ce navigateur ; l’envoi en ligne a échoué."; } }
       BROUILLON = null; aller(1, true); return;
     }
-    if (faite) { BROUILLON_DE = null; delete REP[f.id]; store.set(CLE + "-reponses", REP); if (DB) DB.collection("reponses").doc(f.id).delete().catch(() => {}); rendre(); return; }
+    if (faite) { BROUILLON_DE = null; delete REP[f.id]; store.set(CLE + "-reponses", REP); if (DB) DB.collection(COLL).doc(f.id).delete().catch(() => {}); rendre(); return; }
     const doc = { fiche: f.id, uid: f.uid, reponses: propre(v), commentaires: v.__note && v.__note.trim() ? { fiche: v.__note.trim() } : {}, date: new Date().toISOString() };
     if (MOI) doc.relecteur = MOI;
     enreg.disabled = true; status.textContent = "Enregistrement…";
     // Fiche enregistrée entre-temps par l'autre relecteur : sa lecture reste, celle-ci est gardée à part (collection « doublons »).
+    if (REP[f.id] && SEPARE) {
+      status.textContent = "Vous avez déjà enregistré cette fiche sur un autre appareil : cette première réponse est conservée.";
+      BROUILLON = null; setTimeout(() => aller(1, true), 2500); return;
+    }
     if (REP[f.id]) {
       if (DB) { try { await DB.collection("doublons").doc(`${f.id}~${Date.now()}`).set(doc); } catch {} }
       status.textContent = "L’autre relecteur vient d’enregistrer cette fiche : sa lecture est conservée, la vôtre est gardée à part.";
       BROUILLON = null; setTimeout(() => aller(1, true), 2500); return;
     }
     REP[f.id] = doc; store.set(CLE + "-reponses", REP);
-    if (DB) { try { await DB.collection("reponses").doc(f.id).set(doc); } catch (e) { status.textContent = "Gardée dans ce navigateur ; l’envoi en ligne a échoué."; } }
+    if (DB) { try { await envoyer(f.id, doc); } catch (e) { status.textContent = "Gardée dans ce navigateur ; l’envoi en ligne a échoué."; } }
     BROUILLON = null; aller(1, true);
   });
   const prec = el("button", { type: "button", class: "btn", onclick: () => aller(-1) }, "← Précédente");
@@ -385,7 +417,8 @@ function avancement() {
   const faites = D.fiches.filter(f => REP[f.id] && !incomplete(f)), acompleter = D.fiches.filter(incomplete).length;
   const fid = faites.filter(f => REP[f.id].reponses.fidelite === "fidele").length;
   const jugees = faites.filter(f => REP[f.id].reponses.fidelite && REP[f.id].reponses.fidelite !== NSP).length;
-  const telecharger = el("button", { type: "button", class: "btn primary" }, "Télécharger les réponses (reponses.json)");
+  const fichier = SEPARE ? `reponses-${MOI || "lecteur"}.json` : "reponses.json";
+  const telecharger = el("button", { type: "button", class: "btn primary" }, SEPARE ? "Télécharger mes réponses" : "Télécharger les réponses (reponses.json)");
   const etat = el("span", { class: "muted", style: "font-size:13px" });
   telecharger.addEventListener("click", async () => {
     const texte = JSON.stringify(REP, null, 1);
@@ -393,11 +426,11 @@ function avancement() {
     let dl = null;
     try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch { dl = null; }
     if (dl) {
-      try { const r = await dl.save({ filename: "reponses.json", data: texte }); etat.textContent = r && r.status === "saved" ? "Fichier enregistré." : ""; }
+      try { const r = await dl.save({ filename: fichier, data: texte }); etat.textContent = r && r.status === "saved" ? "Fichier enregistré." : ""; }
       catch (e) { etat.textContent = e && e.code === "unavailable" ? "Téléchargement impossible ici : les réponses restent enregistrées dans la base de la page." : ""; }
       return;
     }
-    const a = el("a", { href: URL.createObjectURL(new Blob([texte], { type: "application/json" })), download: "reponses.json" });
+    const a = el("a", { href: URL.createObjectURL(new Blob([texte], { type: "application/json" })), download: fichier });
     document.body.append(a); a.click(); a.remove();
   });
   return el("section", { style: "display:grid;gap:16px" },
@@ -405,7 +438,7 @@ function avancement() {
       el("div", { class: "card" }, el("div", { class: "big" }, `${faites.length}/${D.fiches.length}`), el("div", { class: "lbl" }, "fiches relues")),
       acompleter ? el("div", { class: "card" }, el("div", { class: "big" }, `${acompleter}`), el("div", { class: "lbl" }, "fiches à compléter (questions ajoutées)")) : null,
       el("div", { class: "card" }, el("div", { class: "big" }, `${fid}/${jugees}`), el("div", { class: "lbl" }, "résumés jugés fidèles"))),
-    el("p", { class: "muted", style: "margin:0;font-size:14px" }, D.sorte === "double" ? "Vos réponses seront comparées à celles de la première personne, pour repérer les questions sur lesquelles deux lecteurs hésitent. Elles sont enregistrées au fur et à mesure." : D.sorte === "ciblee" ? "Ces fiches seront comparées aux lectures v8 des modèles, quand elles existeront. Posez alors reponses.json dans runs/relecture_q2_2027/ciblee/." : D.sorte === "axes" ? "Les taux de justesse se calculent hors de cette page : posez reponses.json dans runs/relecture_q2_2027/axes/ puis lancez « python relecture_q2_2027.py relecture-llm --tirage axes »." : "Les taux de justesse se calculent hors de cette page, quand toutes les fiches sont relues : posez reponses.json dans runs/relecture_q2_2027/aleatoire/ puis lancez « python relecture_q2_2027.py bilan-aleatoire »."),
+    el("p", { class: "muted", style: "margin:0;font-size:14px" }, D.sorte === "double" ? "Vos réponses seront comparées à celles des autres personnes, pour repérer les questions qui font hésiter. " + (ETAT_DB === "ok" ? "Elles sont enregistrées en ligne au fur et à mesure : rien à envoyer." : "Elles ne sont pas enregistrées en ligne : téléchargez-les et envoyez le fichier à la personne qui vous a invité.") : D.sorte === "ciblee" ? "Ces fiches seront comparées aux lectures v8 des modèles, quand elles existeront. Posez alors reponses.json dans runs/relecture_q2_2027/ciblee/." : D.sorte === "axes" ? "Les taux de justesse se calculent hors de cette page : posez reponses.json dans runs/relecture_q2_2027/axes/ puis lancez « python relecture_q2_2027.py relecture-llm --tirage axes »." : "Les taux de justesse se calculent hors de cette page, quand toutes les fiches sont relues : posez reponses.json dans runs/relecture_q2_2027/aleatoire/ puis lancez « python relecture_q2_2027.py bilan-aleatoire »."),
     el("div", { style: "display:flex;flex-wrap:wrap;gap:10px;align-items:center" }, telecharger, etat));
 }
 

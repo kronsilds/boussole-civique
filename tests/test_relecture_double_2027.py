@@ -69,6 +69,9 @@ class PreparerDoubleTests(unittest.TestCase):
                 self.assertNotIn("note_secrete", texte)
                 self.assertNotIn("u_premier", texte)
             self.assertIn("<title>Relecture, seconde lecture</title>", (dossier / "relecture.html").read_text(encoding="utf-8"))
+            html = (dossier / "relecture.html").read_text(encoding="utf-8")   # reponses separees par personne
+            self.assertIn('SEPARE = D.sorte === "double"', html)
+            self.assertIn("COLL = `lectures/${MOI}/fiches`", html)
             figees = json.loads((dossier / "premieres_lectures.json").read_text(encoding="utf-8"))
             self.assertEqual(set(figees), set(x["mesures"]))
 
