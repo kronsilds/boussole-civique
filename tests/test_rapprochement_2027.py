@@ -1,6 +1,7 @@
 import json
 import sys
 import tempfile
+import copy
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -59,7 +60,7 @@ class IntegrationTests(unittest.TestCase):
         uid_smic, uid_pole, uid_b = (m["uid"] for m in base["mesures"])
         export = data(
             mesure(1, *SMIC, doc="doc-a", seg="s001"),                                            # connue
-            mesure(10, "Hausse du salaire minimum", "Texte reformulé.", doc="doc-a", seg="s001", start=20),  # citation : meme
+            mesure(10, "Hausse du SMIC", "Porter le SMIC à 1600 euros nets, sans attendre.", doc="doc-a", seg="s001", start=20),  # citation : meme
             mesure(11, *TEXTES["precis"], doc="doc-c", seg="s100"),                                # a arbitrer -> precisee
             mesure(12, *TEXTES["loin"], doc="doc-c", seg="s101"),                                  # nouvelle
             mesure(13, *TEXTES["loin"], doc="doc-c", seg="s102", start=300),                       # redite du 12 dans l'export
@@ -111,6 +112,41 @@ class IntegrationTests(unittest.TestCase):
             else:
                 self.assertEqual((rapport["reecrites"], len(smic["versions"])), (0, 1))
                 self.assertEqual(smic["proposition"]["description"], SMIC[1])
+
+    def test_document_redecoupe_ne_melange_pas_les_mesures(self):
+        # incident du 2026-12-09 : document collecte de nouveau, « s001 » designe maintenant un autre passage
+        ancien, voisin = mesure(1, *SMIC), mesure(2, *TEXTES["loin"], seg="s002", quote="cantines gratuites")
+        for p, q in ((ancien, "SMIC à 1600 euros"), (voisin, "cantines gratuites")):
+            p["source_evidence"][0].update(text_hash="avant", quote=q)
+        base, _ = B.migrer(data(ancien, voisin))
+        uid_smic, uid_cantines = (m["uid"] for m in base["mesures"])
+        cantines = mesure(50, "Cantines gratuites", TEXTES["loin"][1], seg="s001", quote="cantines gratuites")
+        smic = mesure(51, "Hausse du SMIC à 1600 euros", SMIC[1], seg="s002", quote="SMIC à 1600 euros")
+        for p in (cantines, smic):
+            p["source_evidence"][0]["text_hash"] = "apres"
+        pre = R.plan(base, data(cantines, smic))
+        verdicts = {c: {"verdict": "meme", "confiance": .95, "note": ""} for c in pre}
+        R.integrer(base, data(cantines, smic), pre, verdicts, adopter_textes=True)
+        by = {m["uid"]: m["versions"][-1]["description"] for m in base["mesures"]}
+        self.assertEqual(by, {uid_smic: SMIC[1], uid_cantines: TEXTES["loin"][1]})
+
+    def test_une_mesure_ne_prend_qu_un_texte(self):
+        # deux engagements tires de la meme phrase : le plus proche garde la mesure, l'autre n'ecrase rien
+        base = base_initiale()
+        uid = base["mesures"][0]["uid"]
+        proche = mesure(60, "Hausse du SMIC", SMIC[1] + " Dès 2027.")
+        autre = mesure(61, "Fin des heures supplémentaires défiscalisées", "Supprimer la défiscalisation des heures supplémentaires.")
+        for ordre in ((proche, autre), (autre, proche)):
+            b = copy.deepcopy(base)
+            pre = R.plan(b, data(*ordre))
+            self.assertEqual((pre[proche["id"]]["verdict"], pre[autre["id"]]["verdict"]), ("meme", "a_arbitrer"))
+            R.integrer(b, data(*ordre), pre, {autre["id"]: {"verdict": "differente", "confiance": .95, "note": ""}}, adopter_textes=True)
+            m = next(m for m in b["mesures"] if m["uid"] == uid)
+            self.assertEqual((m["proposition"]["title"], len(m["versions"])), ("Hausse du SMIC", 2))
+            self.assertIn(autre["title"], {x["proposition"]["title"] for x in b["mesures"]})
+            avant = [x["versions"][-1]["title"] for x in b["mesures"]]
+            R.integrer(b, data(*ordre), R.plan(b, data(*ordre)), adopter_textes=True)   # relancer ne change rien
+            self.assertEqual([x["versions"][-1]["title"] for x in b["mesures"]], avant)
 
     def test_mesure_conservee_n_est_pas_repassee_en_non_reprise(self):
         base = base_initiale()

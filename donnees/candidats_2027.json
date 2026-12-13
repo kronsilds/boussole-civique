@@ -3709,7 +3709,7 @@
    "position_source_url": "https://fr.wikipedia.org/wiki/Les_%C3%89cologistes",
    "color": "#32A215",
    "color_sombre": "#69C965",
-   "status": "declare",
+   "status": "retire",
    "status_note": "Candidature annoncée le 22 octobre 2025 dans un entretien au Nouvel Obs, puis désignation par Les Écologistes le 8 décembre 2025 (86 % des voix) pour les représenter à une primaire de la gauche, finalement abandonnée en juillet 2026. Le 21 septembre 2026, le conseil fédéral du parti a adopté (69,44 % des exprimés) une motion qui maintient sa candidature jusqu'à un référendum interne des adhérents du 10 au 13 décembre 2026, appelé à choisir entre sa candidature et le ralliement à un candidat d'une autre formation de gauche. Le 21 septembre 2026 correspond donc à ce report et non à une désignation ; sa candidature reste suspendue au vote de décembre.",
    "status_source_url": "https://lcp.fr/actualites/candidature-a-la-presidentielle-pas-de-choix-definitif-des-ecologistes-avant-la-mi",
    "declaration_date": "2025-10-22",
@@ -4084,7 +4084,14 @@
      "type": "sitemap",
      "url": "https://lesecologistes.fr/sitemap.xml"
     }
-   ]
+   ],
+   "retrait": {
+    "date": "2026-12-13",
+    "source_url": "https://www.lemonde.fr/politique/video/2026/12/13/presidentielle-2027-marine-tondelier-annonce-le-retrait-de-sa-candidature_6821372_823448.html",
+    "soutien": "melenchon",
+    "note": "Annonce en conférence de presse le 13 décembre 2026, après le vote des adhérents des Écologistes : accord de coalition avec La France insoumise approuvé à 67 % des suffrages exprimés (participation 75 %) ; appuie la candidature de Jean-Luc Mélenchon.",
+    "statut_avant": "declare"
+   }
   },
   {
    "id": "villepin",
@@ -4849,6 +4856,14 @@
    "date": "2026-12-08",
    "avant": "Sont présentés les candidats déclarés (ou considérés comme probables) dont la campagne, ou le parti qui les soutient, a publié un programme accessible au public pour l'élection de 2027 : un programme récent, écrit pour cette élection, et non celui d'une élection passée (règle décidée le 2026-11-21 ; des entretiens seuls ne suffisent pas). Un candidat qui se retire officiellement est signalé comme retiré, avec la date et le candidat qu'il soutient. Les autres candidatures déclarées sont listées sans fiche, avec la date de la dernière recherche de programme. La liste officielle ne sera connue qu'après la validation des 500 parrainages par le Conseil constitutionnel.",
    "motif": "Règle large : programmes partiels, projets de mouvement, programmes détaillés d'élections précédentes, déclarations de presse typées."
+  },
+  {
+   "le": "2026-12-13T16:56:33+00:00",
+   "action": "retrait",
+   "candidat": "tondelier",
+   "date": "2026-12-13",
+   "soutien": "melenchon",
+   "source": "https://www.lemonde.fr/politique/video/2026/12/13/presidentielle-2027-marine-tondelier-annonce-le-retrait-de-sa-candidature_6821372_823448.html"
   }
  ]
 }

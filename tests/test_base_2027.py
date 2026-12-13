@@ -161,6 +161,19 @@ class FileAndExportTests(unittest.TestCase):
         self.assertEqual(rows[uid2]["title"], "Mesure 2")
         self.assertNotIn("badge", rows[uid2])
 
+    def test_journal_separe_documents_neufs_et_documents_deja_suivis(self):
+        def mesure(uid, jour, doc, cand="roussel"):
+            return {"uid": uid, "candidate_id": cand, "ajoutee_le": jour + "T10:00:00+00:00",
+                    "versions": [{"date": jour + "T10:00:00+00:00", "sources": [{"document_id": doc}]}]}
+        base = {"mesures": [mesure("a", "2026-11-01", "d1"), mesure("b", "2026-11-10", "d1"),
+                            mesure("c", "2026-11-10", "d2"), mesure("d", "2026-11-10", "d2"),
+                            mesure("e", "2026-11-12", "d3", "tondelier"), mesure("rejetee", "2026-11-12", "d4")]}
+        j = B.journal(base, {"a", "b", "c", "d", "e"})
+        self.assertEqual(j["ouverture"], {"date": "2026-11-01", "propositions": 1, "candidats": 1})
+        self.assertEqual(j["jours"], [
+            {"date": "2026-11-12", "nouveaux": ["tondelier"], "docs": [{"id": "d3", "c": "tondelier", "n": 1}], "relus": {}},
+            {"date": "2026-11-10", "nouveaux": [], "docs": [{"id": "d2", "c": "roussel", "n": 2}], "relus": {"roussel": 1}}])
+
     def test_export_joint_le_point_du_programme_si_les_textes_sont_fournis(self):
         base, _ = B.migrer(data(prop(1)))
         quote = "Etendre la formation a tous les professionnels."

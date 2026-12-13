@@ -98,3 +98,10 @@ Décision de l'utilisateur de ne lancer aucune notation avant la fin de la relec
 - Ajouter `BOUSSOLE_MODELE_EXTRACTION` au `.env` (voir ci-dessus). Reporter la dépense de 1,47 $ dans le suivi du budget si le plafond mensuel doit en tenir compte (`budget_2027.json` ne la compte pas).
 - Trier la file de veille (305 éléments) dans l'onglet Sources ; décider des 6 flux proposés par `veille decouvrir` (`--ecrire`) ; décider des 3 écarts de l'amont (Ruffin est retiré).
 - Lecture q2 des mesures nouvelles ou modifiées : après la relecture humaine et la décision sur la v8.
+
+## 2026-12-13 : retrait de Marine Tondelier (0 $)
+
+- Source : [Le Monde](https://www.lemonde.fr/politique/video/2026/12/13/presidentielle-2027-marine-tondelier-annonce-le-retrait-de-sa-candidature_6821372_823448.html). Retrait annoncé le 13 décembre, après le vote des adhérents des Écologistes : accord de coalition avec La France insoumise approuvé à 67 % (participation 75 %). Soutien inscrit : Mélenchon.
+- `registre retrait tondelier --soutien melenchon` : ses flux ne sont plus relevés, ses propositions restent dans la base et consultables.
+- Essai sur une copie de l'export en ligne (30 novembre, 13 048 propositions), dans Edge : absente de la carte au départ, rangée sous « Candidatures retirées » avec Ruffin, fiche « Candidature retirée le 13 décembre 2026 ; soutien : Jean-Luc Mélenchon », 17 candidats et 2 candidatures retirées, aucune erreur.
+- L'export du PC prendra ce statut au prochain recalcul, après la notation en cours.

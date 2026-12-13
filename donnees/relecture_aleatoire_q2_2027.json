@@ -1,0 +1,210 @@
+{
+ "version": 1,
+ "genere_le": "2026-12-09T20:24:25+00:00",
+ "publiable": false,
+ "graine": 20271122,
+ "fiches": 120,
+ "relues": 33,
+ "relecteurs": 2,
+ "population": 12046,
+ "empreinte_population": "e0689cfa47b99473",
+ "global": {
+  "justes": 96,
+  "lues": 147,
+  "taux_pondere": 0.648
+ },
+ "fidelite": {
+  "fideles": 33,
+  "lues": 33,
+  "erreurs": {
+   "hypothese": 0,
+   "conditions": 0,
+   "adversaire": 0,
+   "deformation": 0
+  }
+ },
+ "par_sorte": {
+  "bloc_non": {
+   "publiee": {
+    "justes": 285,
+    "lues": 293
+   },
+   "lecteur1": {
+    "justes": 282,
+    "lues": 293
+   },
+   "lecteur2": {
+    "justes": 285,
+    "lues": 293
+   }
+  },
+  "bloc_oui": {
+   "publiee": {
+    "justes": 24,
+    "lues": 36
+   },
+   "lecteur1": {
+    "justes": 24,
+    "lues": 36
+   },
+   "lecteur2": {
+    "justes": 23,
+    "lues": 36
+   }
+  },
+  "degre": {
+   "publiee": {
+    "justes": 24,
+    "lues": 33
+   },
+   "lecteur1": {
+    "justes": 23,
+    "lues": 33
+   },
+   "lecteur2": {
+    "justes": 23,
+    "lues": 33
+   }
+  },
+  "dispositif": {
+   "publiee": {
+    "justes": 28,
+    "lues": 33
+   },
+   "lecteur1": {
+    "justes": 28,
+    "lues": 33
+   },
+   "lecteur2": {
+    "justes": 29,
+    "lues": 33
+   }
+  },
+  "portee": {
+   "publiee": {
+    "justes": 4,
+    "lues": 9
+   },
+   "lecteur1": {
+    "justes": 4,
+    "lues": 9
+   },
+   "lecteur2": {
+    "justes": 5,
+    "lues": 9
+   }
+  },
+  "revenus": {
+   "publiee": {
+    "justes": 13,
+    "lues": 19
+   },
+   "lecteur1": {
+    "justes": 13,
+    "lues": 19
+   },
+   "lecteur2": {
+    "justes": 12,
+    "lues": 19
+   }
+  },
+  "sens": {
+   "publiee": {
+    "justes": 55,
+    "lues": 86
+   },
+   "lecteur1": {
+    "justes": 52,
+    "lues": 86
+   },
+   "lecteur2": {
+    "justes": 52,
+    "lues": 86
+   }
+  }
+ },
+ "accord_lecteurs": {
+  "bloc_non|accord": {
+   "justes": 282,
+   "lues": 290
+  },
+  "bloc_non|desaccord": {
+   "justes": 3,
+   "lues": 3
+  },
+  "bloc_oui|accord": {
+   "justes": 22,
+   "lues": 33
+  },
+  "bloc_oui|desaccord": {
+   "justes": 2,
+   "lues": 3
+  },
+  "degre|accord": {
+   "justes": 22,
+   "lues": 31
+  },
+  "degre|desaccord": {
+   "justes": 2,
+   "lues": 2
+  },
+  "dispositif|accord": {
+   "justes": 28,
+   "lues": 32
+  },
+  "dispositif|desaccord": {
+   "justes": 0,
+   "lues": 1
+  },
+  "portee|accord": {
+   "justes": 4,
+   "lues": 8
+  },
+  "portee|desaccord": {
+   "justes": 0,
+   "lues": 1
+  },
+  "revenus|accord": {
+   "justes": 12,
+   "lues": 18
+  },
+  "revenus|desaccord": {
+   "justes": 1,
+   "lues": 1
+  },
+  "sens|accord": {
+   "justes": 47,
+   "lues": 74
+  },
+  "sens|desaccord": {
+   "justes": 8,
+   "lues": 12
+  }
+ },
+ "arbitrage": {
+  "accord|lecteur1": {
+   "justes": 192,
+   "lues": 234
+  },
+  "accord|lecteur2": {
+   "justes": 193,
+   "lues": 234
+  },
+  "accord|publiee": {
+   "justes": 192,
+   "lues": 234
+  },
+  "arbitree|lecteur1": {
+   "justes": 234,
+   "lues": 275
+  },
+  "arbitree|lecteur2": {
+   "justes": 236,
+   "lues": 275
+  },
+  "arbitree|publiee": {
+   "justes": 241,
+   "lues": 275
+  }
+ }
+}

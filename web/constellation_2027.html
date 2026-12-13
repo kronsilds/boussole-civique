@@ -637,6 +637,10 @@ body.on-page .filters, body.on-page #settingsPanel, body.on-page #app, body.on-p
 body:not(.on-page) .pagewrap { display: none; }  /* vide sur la constellation : ses 56 px faisaient remonter le graphique collant en fin de page */
 .page { max-width: 860px; margin: 0 auto; padding: 22px 28px 28px; font-size: 14.5px; line-height: 1.6; }
 .page.wide { max-width: 1120px; }
+.pagenav a.a-du-neuf::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: currentColor; vertical-align: middle; }
+.page ul.jnl { list-style: none; padding-left: 0; }
+.jnl .sw { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
+.jnl-neuf { font: 600 11px/1.4 system-ui, sans-serif; border: 1px solid currentColor; border-radius: 999px; padding: 0 7px; margin-left: 8px; vertical-align: middle; }
 .page:focus { outline: none; }
 .page h2 { font-size: 20px; margin: 0 0 4px; font-weight: 650; letter-spacing: -.01em; }
 .page h3 { font-size: 15.5px; margin: 26px 0 6px; font-weight: 650; }
@@ -832,6 +836,7 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
     <a href="#avertissement" data-page="avertissement">Avertissement</a>
     <a href="#methode" data-page="methode">Méthode</a>
     <a href="#coulisses" data-page="coulisses">Coulisses</a>
+    <a href="#journal" data-page="journal">Journal</a>
     <a href="#sources" data-page="sources">Sources</a>
     <a href="#contribuer" data-page="contribuer">Contribuer</a>
     <a href="#mentions" data-page="mentions">Mentions légales</a>
@@ -1333,6 +1338,18 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
   </ul>
 </article>
 
+<article class="page card hidden" id="page-journal" tabindex="-1" aria-labelledby="h-journal">
+  <h2 id="h-journal">Journal des changements</h2>
+  <p class="lead">Les documents et les candidats entrés dans la constellation, jour par jour, du plus récent au plus ancien.</p>
+  <p class="muted hidden" id="jnlMasked">Le mode « noms masqués » ne s’applique pas à cette page : le journal nomme les candidats.</p>
+  <div class="srcbar">
+    <label class="field">Candidat<select id="jnlCand"><option value="">Tous les candidats</option></select></label>
+  </div>
+  <div id="jnlListe"></div>
+  <h3>Ce que le journal ne dit pas encore</h3>
+  <p>Des propositions ajoutées depuis un document déjà suivi viennent le plus souvent d’une relecture de notre part, parfois d’une page que le candidat a modifiée : nous ne savons pas encore distinguer les deux. Les résumés réécrits et les propositions retirées d’un document ne sont pas listés.</p>
+</article>
+
 <article class="page wide card hidden" id="page-sources" tabindex="-1" aria-labelledby="h-sources">
   <h2 id="h-sources">Sources</h2>
   <p class="lead">Les documents lus pour construire la constellation, et le nombre de propositions tirées de chacun.</p>
@@ -1552,6 +1569,7 @@ function init(data) {
   $("app").classList.remove("hidden");
   render();
   markSelectedCand();
+  signalerJournal();
   if (pageCourante()) remplirPage(pageCourante());  // page ouverte avant la fin du chargement
   // Première visite, sans vue dans l'adresse ni page ouverte : les points de départ (un lien partagé ouvre directement sa vue).
   const vueDemandee = [...new URLSearchParams(location.search).keys()].some(k => k !== "data");
@@ -5515,7 +5533,7 @@ function syncView() {
   icone(b, state.list ? "constellation" : "liste"); b.title = state.list ? "Vue en liste (active) : cliquer pour revenir à la constellation" : "Vue en liste";
 }
 // ---------- Pages : avertissement, méthode, sources, contribuer (adresse #page) ----------
-const PAGES = ["avertissement", "methode", "coulisses", "sources", "contribuer", "mentions"];
+const PAGES = ["avertissement", "methode", "coulisses", "journal", "sources", "contribuer", "mentions"];
 const TYPES_DOC = { programme: "Programme", thematic: "Document thématique", entretien: "Entretien", discours: "Discours",
   communique: "Communiqué", tribune: "Tribune", video_transcription: "Transcription vidéo", autre: "Autre" };
 const ETATS_DOC = { error: "inaccessible", unsupported: "non lisible (vidéo sans transcription)", pending: "en attente" };
@@ -5543,6 +5561,7 @@ function remplirPage(page) {
   statsPages();
   if (page === "methode") comparaisonChes();
   if (page === "coulisses") coulisses();
+  if (page === "journal") renderJournal();
   if (page === "sources") renderSources();
   if (page === "contribuer") initContrib();
 }
@@ -5839,6 +5858,77 @@ function renderSources() {
     + ` ${docs.length} ligne${docs.length > 1 ? "s" : ""} affichée${docs.length > 1 ? "s" : ""}.`;
   $("srcPending").innerHTML = S.attente.length ? `<h3>Sources ajoutées, en cours de traitement</h3><ul>${S.attente.map(a =>
     `<li>${escHtml(nomCand(a.c))} : ${a.url ? `<a href="${escHtml(a.url)}" target="_blank" rel="noopener noreferrer">${escHtml(a.titre || a.url)}</a>` : escHtml(a.titre || "document déposé")}${a.date ? ` <span class="muted">(${escHtml(dateFr(a.date))})</span>` : ""}</li>`).join("")}</ul>` : "";
+}
+
+// ---------- Journal : ce qui est entré depuis l'ouverture (meta calculée à l'export, champ `journal`) ----------
+const JOURNAL_VU = "constellation-journal-vu";   // jour le plus récent du journal déjà vu dans ce navigateur
+let JOURNAL_PRET = false, JOURNAL_AVANT = null;  // JOURNAL_AVANT : ce qui avait été vu au chargement de la page
+const retraits = () => [...CANDS.values()].filter(c => c.retrait && c.retrait.date);
+const dernierJour = () => [...((D.journal || {}).jours || []).map(j => j.date), ...retraits().map(c => c.retrait.date)].sort().pop() || "";
+
+function signalerJournal() {   // point sur l'onglet quand quelque chose est entré depuis la dernière visite
+  const dernier = dernierJour();
+  try {
+    JOURNAL_AVANT = localStorage.getItem(JOURNAL_VU);
+    if (!JOURNAL_AVANT) localStorage.setItem(JOURNAL_VU, dernier);  // première visite : rien n'est « nouveau »
+  } catch { return; }
+  if (JOURNAL_AVANT && dernier > JOURNAL_AVANT) {
+    const a = document.querySelector('.pagenav a[data-page="journal"]');
+    a.classList.add("a-du-neuf"); a.title = "Du nouveau depuis votre dernière visite";
+  }
+}
+
+function renderJournal() {
+  if (!D) { $("jnlListe").textContent = "Chargement des données…"; return; }
+  const J = D.journal, nomCand = c => (CANDS.get(c) || {}).name || c;
+  $("jnlMasked").classList.toggle("hidden", !state.masked);
+  if (!J) { $("jnlListe").innerHTML = `<p class="muted">Le journal apparaîtra à la prochaine mise à jour des données.</p>`; return; }
+  if (!JOURNAL_PRET) {
+    $("jnlCand").insertAdjacentHTML("beforeend", [...CANDS.values()].sort((a, b) => cleNom(a).localeCompare(cleNom(b), "fr"))
+      .map(c => `<option value="${escHtml(c.id)}">${escHtml(c.name)}</option>`).join(""));
+    $("jnlCand").addEventListener("input", renderJournal);
+    JOURNAL_PRET = true;
+  }
+  const choisi = $("jnlCand").value, garde = c => !choisi || c === choisi;
+  const docs = new Map((D.sources || []).map(s => [s.id + "|" + s.c, s]));
+  const puce = c => CANDS.has(c) ? `<span class="sw" style="background:${escHtml(teinte(CANDS.get(c)))}"></span>` : "";
+  const plus = n => `${nbFr(n)} proposition${n > 1 ? "s" : ""}`;
+  const lienSur = u => /^https?:\/\//i.test(u || "") ? u : "";
+  const parJour = new Map(J.jours.map(j => [j.date, j]));
+  for (const c of retraits()) if (!parJour.has(c.retrait.date)) parJour.set(c.retrait.date, { date: c.retrait.date, nouveaux: [], docs: [], relus: {} });
+  const blocs = [...parJour.keys()].sort().reverse().map(date => {
+    const j = parJour.get(date), lignes = [];
+    for (const c of retraits().filter(c => c.retrait.date === date && garde(c.id))) {
+      const soutien = c.retrait.soutien ? `, en soutien à ${escHtml(nomCand(c.retrait.soutien))}` : "";
+      const source = lienSur(c.retrait.source_url) ? ` (<a href="${escHtml(c.retrait.source_url)}" target="_blank" rel="noopener noreferrer">source</a>)` : "";
+      lignes.push(`<li>${puce(c.id)}<b>${escHtml(c.name)}</b> : candidature retirée${soutien}${source}</li>`);
+    }
+    for (const c of j.nouveaux.filter(garde)) lignes.push(`<li>${puce(c)}<b>${escHtml(nomCand(c))}</b> entre dans la constellation</li>`);
+    const groupes = new Map();   // pages d'un même document (chapitres d'un livre, même titre) : une seule ligne
+    for (const d of j.docs.filter(d => garde(d.c))) {
+      const s = docs.get(d.id + "|" + d.c) || {}, cle = d.c + "|" + (s.titre || s.url || d.id);
+      const g = groupes.get(cle) || { c: d.c, s, n: 0, pages: 0 };
+      g.n += d.n; g.pages += 1;  // le premier de la liste (le plus fourni) donne le lien
+      groupes.set(cle, g);
+    }
+    for (const g of groupes.values()) {
+      const s = g.s, titre = escHtml(s.titre || s.url || "document sans titre");
+      const lien = lienSur(s.url) ? `<a href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer">${titre}</a>` : titre;
+      const detail = (g.pages > 1 ? `, ${g.pages} pages` : "") + (s.date ? `, publié le ${escHtml(dateFr(s.date))}` : "");
+      lignes.push(`<li>${puce(g.c)}<b>${escHtml(nomCand(g.c))}</b> : ${plus(g.n)}, nouveau document ${lien}<span class="muted">${detail}</span></li>`);
+    }
+    const relus = Object.entries(j.relus).filter(([c]) => garde(c)).sort((a, b) => b[1] - a[1]);
+    if (relus.length) lignes.push(`<li class="muted">Depuis des documents déjà suivis : ${relus.map(([c, n]) => `${escHtml(nomCand(c))} (${nbFr(n)})`).join(", ")}</li>`);
+    if (!lignes.length) return "";
+    const neuf = JOURNAL_AVANT && date > JOURNAL_AVANT ? ` <span class="jnl-neuf">nouveau</span>` : "";
+    return `<h3>${escHtml(dateFr(date))}${neuf}</h3><ul class="jnl">${lignes.join("")}</ul>`;
+  }).join("");
+  const o = J.ouverture;
+  const ouverture = o && !choisi ? `<h3>${escHtml(dateFr(o.date))}</h3><p>Ouverture : ${plus(o.propositions)} de ${nbFr(o.candidats)} candidats.</p>` : "";
+  $("jnlListe").innerHTML = blocs + ouverture || `<p class="muted">Aucun changement depuis l’ouverture pour ce candidat.</p>`;
+  const a = document.querySelector('.pagenav a[data-page="journal"]');
+  a.classList.remove("a-du-neuf"); a.removeAttribute("title");
+  try { localStorage.setItem(JOURNAL_VU, dernierJour()); } catch {}
 }
 
 let CONTRIB_PRET = false;

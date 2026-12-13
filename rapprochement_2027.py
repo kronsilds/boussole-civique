@@ -2,7 +2,8 @@
 
 Pour chaque mesure d'un nouvel export dont l'identifiant corpus est inconnu de la base, on cherche une mesure existante
 du meme candidat :
-1. pre-tri gratuit : citation identique ou chevauchante = meme ; sinon similarite textuelle (titre + description) ;
+1. pre-tri gratuit : citation identique ou chevauchante = meme, si les textes se ressemblent (sinon arbitrage : une phrase
+   peut porter deux engagements) ; sinon similarite textuelle (titre + description) ;
 2. au-dessus de SEUIL_MEME : meme mesure (source ajoutee) ; en dessous de SEUIL_DIFFERENTE : nouvelle mesure ;
 3. entre les deux : arbitrage par un modele chat sur la paire (meme / precisee / modifiee / differente), en cache.
    Sans verdict (pas de budget) ou verdict peu sur : nouvelle mesure « rapprochement incertain », non publiee avant
@@ -28,6 +29,8 @@ MOTS_VIDES = frozenset(
     "france francais francaise sera seront chaque notamment aussi autres autre leurs elles ceux celles dont meme".split())
 SEUIL_MEME = .85          # au-dessus : meme mesure sans arbitrage (99,4 % justes au calibrage)
 SEUIL_DIFFERENTE = .35    # en dessous : nouvelle mesure (2,9 % de doublons crees au calibrage)
+SEUIL_PASSAGE = .45       # meme passage cite : meme mesure au-dessus, arbitrage en dessous (une phrase peut porter deux engagements)
+SEUIL_REDITE = .6         # deux propositions d'un meme export pour une meme mesure : redite au-dessus, arbitrage en dessous
 CONFIANCE_ARBITRE = .7    # verdict d'arbitre moins sur : motif rapprochement_incertain
 VERDICTS = ("meme", "precisee", "modifiee", "differente")
 VERSION_ARBITRE = 1
@@ -67,12 +70,26 @@ def meilleurs(e: tuple[str, set[str]], pool: list[tuple[Any, tuple[str, set[str]
     return sorted(((similarite(e, emp), obj) for obj, emp in proches), key=lambda x: -x[0])
 
 
+def _memes_mots(q1: str, q2: str) -> bool:
+    """Deux citations normalisees disent la meme chose : l'une contient l'autre, ou elles partagent l'essentiel des mots."""
+    if not (q1 and q2):
+        return False
+    a, b = {w for w in q1.split() if len(w) > 3}, {w for w in q2.split() if len(w) > 3}
+    return q1 in q2 or q2 in q1 or bool(a and b) and len(a & b) / min(len(a), len(b)) >= .6
+
+
 def citations_chevauchent(e1: dict[str, Any], e2: dict[str, Any]) -> bool:
-    """Meme passage du meme document : segments egaux et intervalles qui se recouvrent, ou citation identique."""
+    """Meme passage du meme document : segments egaux et intervalles qui se recouvrent, ou citation identique.
+
+    Les numeros de segment et les positions ne valent que pour un meme texte collecte : si le document a ete decoupe de
+    nouveau (text_hash different), « s00043 » designe un autre passage et les citations doivent aussi se ressembler.
+    Sans ce controle, la reextraction du 2026-12-09 a donne a 560 mesures le texte d'une autre."""
+    h1, h2 = e1.get("text_hash"), e2.get("text_hash")
     if e1.get("document_id") and e1.get("document_id") == e2.get("document_id"):
         if e1.get("segment_id") and e1.get("segment_id") == e2.get("segment_id"):
             s1, f1, s2, f2 = e1.get("start"), e1.get("end"), e2.get("start"), e2.get("end")
-            if None not in (s1, f1, s2, f2) and s1 < f2 and s2 < f1:
+            if None not in (s1, f1, s2, f2) and s1 < f2 and s2 < f1 and (
+                    h1 == h2 or _memes_mots(normaliser(e1.get("quote")), normaliser(e2.get("quote")))):
                 return True
     q1, q2 = normaliser(e1.get("quote")), normaliser(e2.get("quote"))
     return len(q1) > 40 and q1 == q2
@@ -87,7 +104,7 @@ class Pool:
         self.items: list[tuple[dict[str, Any], tuple[str, set[str]]]] = []
         self.par_mot: dict[str, list[int]] = {}
         self.par_segment: dict[tuple[str, str], list[tuple[dict[str, Any], dict[str, Any]]]] = {}
-        self.par_citation: dict[str, dict[str, Any]] = {}
+        self.par_citation: dict[str, list[dict[str, Any]]] = {}
 
     def ajouter(self, m: dict[str, Any]) -> None:
         v = m["versions"][-1]
@@ -101,13 +118,15 @@ class Pool:
                 self.par_segment.setdefault((s["document_id"], s["segment_id"]), []).append((m, s))
             q = normaliser(s.get("quote"))
             if len(q) > 40:
-                self.par_citation.setdefault(q, m)
+                self.par_citation.setdefault(q, []).append(m)
 
-    def par_passage(self, ev: dict[str, Any]) -> dict[str, Any] | None:
-        for m, s in self.par_segment.get((ev.get("document_id"), ev.get("segment_id")), []):
-            if citations_chevauchent(ev, s):
-                return m
-        return self.par_citation.get(normaliser(ev.get("quote"))) if len(normaliser(ev.get("quote"))) > 40 else None
+    def par_passage(self, ev: dict[str, Any]) -> list[dict[str, Any]]:
+        """Toutes les mesures tirees du meme passage (une phrase peut en porter plusieurs)."""
+        q = normaliser(ev.get("quote"))
+        out = list(self.par_citation.get(q, ())) if len(q) > 40 else []
+        out += [m for m, s in self.par_segment.get((ev.get("document_id"), ev.get("segment_id")), [])
+                if citations_chevauchent(ev, s)]
+        return list({id(m): m for m in out}.values())
 
     def meilleurs(self, e: tuple[str, set[str]], k: int = 20) -> list[tuple[float, dict[str, Any]]]:
         communs: dict[int, int] = {}
@@ -144,11 +163,16 @@ def construire_pool(base: dict[str, Any]) -> dict[str, Pool]:
 
 def pretrier(p: dict[str, Any], pool: Pool) -> dict[str, Any]:
     """Verdict gratuit : meme (citation ou texte tres proche), nouvelle (texte eloigne) ou a_arbitrer."""
-    for ev in p.get("source_evidence") or []:
-        m = pool.par_passage(ev)
-        if m is not None:
-            return {"verdict": "meme", "cible": m["uid"], "score": 1.0, "methode": "citation"}
-    top = pool.meilleurs(empreinte_texte(p.get("title"), p.get("description")))
+    e = empreinte_texte(p.get("title"), p.get("description"))
+    passage = {id(m): m for ev in p.get("source_evidence") or [] for m in pool.par_passage(ev)}
+    if passage:   # la mesure du passage dont le texte est le plus proche, pas la premiere venue
+        score, m = max(((similarite(e, empreinte_texte(m["versions"][-1]["title"], m["versions"][-1]["description"])), m)
+                        for m in passage.values()), key=lambda x: x[0])
+        if score >= SEUIL_PASSAGE:
+            return {"verdict": "meme", "cible": m["uid"], "score": score, "methode": "citation"}
+    top = pool.meilleurs(e)
+    if passage and (not top or top[0][0] < SEUIL_DIFFERENTE):   # meme phrase, textes eloignes : reformulation ou autre engagement
+        return {"verdict": "a_arbitrer", "cible": m["uid"], "score": score, "methode": "citation"}
     if not top:
         return {"verdict": "nouvelle", "cible": None, "score": 0.0, "methode": "texte"}
     score, m = top[0]
@@ -186,6 +210,13 @@ def paire(m: dict[str, Any], p: dict[str, Any], noms: set[str]) -> dict[str, Any
     q_new = ((p.get("source_evidence") or [{}])[0]).get("quote")
     return {"existante": texte_aveugle(v["title"], v["description"], q_old, noms),
             "nouvelle": texte_aveugle(p.get("title"), p.get("description"), q_new, noms)}
+
+
+def paire_textes(a: dict[str, Any], p: dict[str, Any], noms: set[str]) -> dict[str, Any]:
+    """Paire de deux propositions d'un meme export."""
+    cote = lambda x: texte_aveugle(x.get("title"), x.get("description"),
+                                   ((x.get("source_evidence") or [{}])[0]).get("quote"), noms)
+    return {"existante": cote(a), "nouvelle": cote(p)}
 
 
 def cle_paire(modele: str, pr: dict[str, Any]) -> str:
@@ -313,7 +344,38 @@ def plan(base: dict[str, Any], data: dict[str, Any], noms: set[str] | None = Non
                                         "sources": p.get("source_evidence") or []}]}
             par_uid[p["id"]] = provisoire
             cand_pool.ajouter(provisoire)
+    # Une mesure ne prend qu'un texte : parmi les propositions « meme » d'une cible, la plus proche est la principale ; les
+    # autres la repetent (meme texte, source de plus) ou sont un autre engagement de la meme phrase (a arbitrer).
+    textes = {p["id"]: p for p in data["proposals"]}
+    par_cible: dict[str, list[str]] = {}
+    for cid, r in out.items():
+        if r["verdict"] == "meme":
+            par_cible.setdefault(r["cible"], []).append(cid)
+    emp = lambda p: empreinte_texte(p.get("title"), p.get("description"))
+    prises = {m["uid"]: _texte_courant(m, textes, connues) for m in {id(m): m for c, m in connues.items() if c in textes}.values()}
+    for uid, cids in par_cible.items():
+        tete = prises.get(uid)
+        if tete is None:
+            principale = max(cids, key=lambda c: out[c]["score"])
+            out[principale]["principale"] = True
+            tete = textes[principale]
+        for cid in cids:
+            if textes[cid] is tete:
+                continue
+            out[cid]["principale"] = False
+            if similarite(emp(textes[cid]), emp(tete)) < SEUIL_REDITE and uid in par_uid:
+                out[cid].update(verdict="a_arbitrer", paire=paire_textes(tete, textes[cid], noms))
     return out
+
+
+def _texte_courant(m: dict[str, Any], textes: dict[str, Any], connues: dict[str, Any]) -> dict[str, Any]:
+    """Proposition de l'export qui donne son texte a une mesure deja connue : celle du texte actuel si elle y est encore,
+    sinon la premiere (une mesure connue sous plusieurs identifiants ne change plus de texte a chacun)."""
+    import base_2027 as B
+    siens = [textes[c] for c in [m["historique"]["corpus_id"], *m["historique"].get("alias", [])]
+             if c in textes and connues.get(c) is m]
+    actuel = m["versions"][-1]["empreinte"]
+    return next((p for p in siens if B.empreinte(p.get("title"), p.get("description")) == actuel), siens[0])
 
 
 def conserver_non_reprises(base: dict, uids, date: str) -> int:
@@ -352,6 +414,7 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
     par_uid = {m["uid"]: m for m in base["mesures"]}
     provisoires: dict[str, dict[str, Any]] = {}  # identifiant corpus d'une nouvelle mesure -> mesure creee
     touchees: set[str] = set()
+    creees: set[str] = set()
     rapport = {k: 0 for k in ("connues", "nouvelles_versions", "meme", "precisee", "modifiee", "nouvelles", "incertaines",
                               "non_reprises", "reprises", "reecrites")}
 
@@ -371,14 +434,25 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
             m["rapprochement"] = rapprochement
         base["mesures"].append(m)
         par_uid[m["uid"]] = m
+        creees.add(m["uid"])
         touchees.add(m["uid"])  # creee par cette integration : jamais « non reprise »
         return m
+
+    textes = {p["id"]: p for p in data["proposals"]}
+    textes_connus = {m["uid"]: _texte_courant(m, textes, connues)
+                     for m in {id(m): m for c, m in connues.items() if c in textes}.values()}
+    # mesures dont cet export donne deja le texte : une autre proposition ne le remplace pas
+    prises = set(textes_connus) | {r["cible"] for r in prerapport.values() if r.get("principale")}
 
     for p in data["proposals"]:
         cid = p["id"]
         m = connues.get(cid)
         if m is not None:  # deja connue : comme migrer
             rapport["connues"] += 1
+            if textes_connus[m["uid"]] is not p:   # autre identifiant de la meme mesure : une source de plus
+                _ajouter_sources(m, p)
+                touchees.add(m["uid"])
+                continue
             if m["statut"] == "non_reprise":
                 m["statut"] = "active"
                 rapport["reprises"] += 1
@@ -403,11 +477,18 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
                 provisoires[cid] = creer(p, trace)
                 rapport["incertaines"] += 1
                 continue
+        # reextraction : la cible a deja son texte dans cet export ; hors reextraction, un document nouveau peut la preciser
+        occupee = adopter_textes and cible is not None and not r.get("principale") and (cible["uid"] in prises or cible["uid"] in creees)
+        if occupee and verdict == "modifiee":   # le texte de la cible est toujours dans l'export : un autre engagement
+            verdict = "differente"
+        elif occupee and verdict == "precisee":
+            verdict = "meme"
         if verdict in ("meme", "precisee", "modifiee") and cible is not None:
             cible.setdefault("historique", {}).setdefault("alias", []).append(cid)
             cible.setdefault("rapprochements", []).append({**trace, "corpus_id": cid, "verdict": verdict})
-            if verdict == "meme" and adopter_textes and                     cible["versions"][-1]["empreinte"] != B.empreinte(p.get("title"), p.get("description")):
+            if verdict == "meme" and adopter_textes and not occupee and                     cible["versions"][-1]["empreinte"] != B.empreinte(p.get("title"), p.get("description")):
                 _nouvelle_version(cible, p, "reextraction", date)
+                prises.add(cible["uid"])
                 rapport["reecrites"] += 1
             elif verdict == "meme":
                 _ajouter_sources(cible, p)
@@ -415,6 +496,7 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
                     cible["proposition"] = {**cible["proposition"], "context": p["context"]}
             else:
                 _nouvelle_version(cible, p, verdict, date)
+                prises.add(cible["uid"])
             if cible["statut"] == "non_reprise":
                 cible["statut"] = "active"
             touchees.add(cible["uid"])

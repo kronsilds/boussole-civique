@@ -553,6 +553,54 @@ def statuts_du_registre(base: dict[str, Any], registre: dict[str, Any]) -> None:
             cand.pop("retrait", None)
 
 
+def journal(base: dict[str, Any], publiees: set[str]) -> dict[str, Any]:
+    """Page « Journal » de la constellation : ce qui est entre depuis l'ouverture (jour des premieres mesures), par jour.
+
+    Une proposition publiee compte sous un document quand ce document est cite pour la premiere fois le jour ou elle entre,
+    sinon sous « relus » (document deja suivi : relecture de notre part ou page modifiee par le candidat, que la base ne
+    sait pas distinguer). Les textes reecrits des mesures existantes ne sont pas listes. La somme des entrees et de
+    l'ouverture est le nombre de propositions publiees."""
+    if not base["mesures"]:
+        return {"ouverture": None, "jours": []}
+    premier: dict[str, str] = {}   # document -> jour de sa premiere citation
+    for m in base["mesures"]:
+        for i, v in enumerate(m["versions"]):
+            jour = (m["ajoutee_le"] if i == 0 else v["date"])[:10]
+            for s in v.get("sources") or []:
+                doc = s.get("document_id")
+                if doc and jour < premier.get(doc, "9999"):
+                    premier[doc] = jour
+    debut = min(m["ajoutee_le"][:10] for m in base["mesures"])
+    ouverture: Counter = Counter()
+    docs: Counter = Counter()      # (jour, document, candidat) -> propositions
+    relus: Counter = Counter()     # (jour, candidat) -> propositions
+    arrivee: dict[str, str] = {}   # candidat -> jour de sa premiere proposition publiee
+    for m in base["mesures"]:
+        if m["uid"] not in publiees:
+            continue
+        jour, cand = m["ajoutee_le"][:10], m["candidate_id"]
+        arrivee[cand] = min(jour, arrivee.get(cand, jour))
+        if jour == debut:
+            ouverture[cand] += 1
+            continue
+        sources = m["versions"][0].get("sources") if m["versions"] else None
+        neuf = next((s["document_id"] for s in sources or [] if premier.get(s.get("document_id")) == jour), None)
+        if neuf:
+            docs[(jour, neuf, cand)] += 1
+        else:
+            relus[(jour, cand)] += 1
+    jours = []
+    for jour in sorted({k[0] for k in docs} | {k[0] for k in relus}, reverse=True):
+        jours.append({
+            "date": jour,
+            "nouveaux": sorted(c for c, d in arrivee.items() if d == jour),
+            "docs": [{"id": d, "c": c, "n": n} for (j, d, c), n in sorted(docs.items(), key=lambda x: (x[0][2], -x[1]))
+                     if j == jour],
+            "relus": {c: n for (j, c), n in sorted(relus.items()) if j == jour}})
+    return {"ouverture": {"date": debut, "propositions": sum(ouverture.values()), "candidats": len(ouverture)},
+            "jours": jours}
+
+
 def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[str, Any]]],
              precedent: dict[str, dict[str, Any]], votes: dict[str, list[dict[str, Any]]] | None = None,
              manifeste: dict[str, Any] | None = None, ajouts: list[dict[str, Any]] | None = None,
@@ -624,6 +672,7 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
                                     "motifs_arbitrage": Q2.MOTIFS_ARBITRAGE}
     methodes = Counter((m.get("annotation") or {}).get("methode") for m in base["mesures"] if m["uid"] in publiees)
     shell["meta"]["methodes"] = {k: v for k, v in methodes.items() if k}
+    shell["journal"] = journal(base, publiees)
     if manifeste is not None:
         shell["sources"], shell["sources_en_attente"] = recap_sources(base, {r["id"] for r in rows}, manifeste, ajouts)
         extraction = Counter((d.get("extraction") or {}).get("model") for d in (manifeste.get("documents") or {}).values())
