@@ -170,8 +170,8 @@
     "nucleaire_reduire": "Nucléaire, pour le réduire ou en sortir : fermeture de centrales, arrêt des nouveaux réacteurs",
     "renouvelables": "Énergies renouvelables, pour les développer ou les freiner : éolien, solaire, hydraulique, géothermie, biogaz",
     "regles_sobriete": "Consommer, rouler, produire ou polluer moins, par une règle, une interdiction ou un prix : normes, taxe carbone, réparation et déchets, limites de vitesse ou de vols, énergies fossiles ; ou au contraire supprimer ou assouplir ces règles",
-    "equipements": "Équiper autrement, par l'investissement, l'aide ou la technique : rénovation des bâtiments, train et transports publics, véhicules électriques, hydrogène, industrie décarbonée",
-    "nature_agriculture": "Nature, eau, animaux et agriculture : biodiversité, forêts, pesticides, élevage, pêche, chasse, retenues d'eau, artificialisation des sols",
+    "equipements": "Équiper autrement, par l'investissement, l'aide ou la technique : rénovation des bâtiments, train et transports publics, véhicules électriques, hydrogène, industrie décarbonée ; ou au contraire réduire ou supprimer ces aides ou ces investissements",
+    "nature_agriculture": "Nature, eau, animaux et agriculture, pour les protéger davantage ou moins : biodiversité, forêts, pesticides, élevage, pêche, chasse, retenues d'eau, artificialisation des sols",
     "cadre_general": "Aucune en particulier : planification, objectifs climatiques, accords internationaux, institutions ou financement d'ensemble de l'écologie"
    }
   }

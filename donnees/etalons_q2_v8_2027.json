@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "statut": "valides par l utilisateur le 2026-12-02 a l aveugle (125 reponses attendues confirmees sur 127, les deux autres corrigees : champ `revu`) ; questions A7 et A8 de la spec v8 (docs/spec_q2_v8_2027.md) ; etendue geographique (A9) : 31 etalons valides a l aveugle le 2026-12-02, tous confirmes ; pas encore dans le code : a fusionner dans etalons_q2_2027.json quand le code de la v8 les connaitra ; 59 etalons de A1 a A6 et A10 ajoutes le 2026-12-13, marques `a_valider` : reponses proposees, pas encore relues a l aveugle par l utilisateur",
+  "statut": "valides par l utilisateur le 2026-12-02 a l aveugle (125 reponses attendues confirmees sur 127, les deux autres corrigees : champ `revu`) ; questions A7 et A8 de la spec v8 (docs/spec_q2_v8_2027.md) ; etendue geographique (A9) : 31 etalons valides a l aveugle le 2026-12-02, tous confirmes ; pas encore dans le code : a fusionner dans etalons_q2_2027.json quand le code de la v8 les connaitra ; 62 etalons de A1 a A6 et A10 ajoutes le 2026-12-13, marques `a_valider` : reponses proposees, pas encore relues a l aveugle par l utilisateur",
   "lecture": "Meme convention que etalons_q2_2027.json : `attendu` : condition -> true/false ; question -> reponses acceptees. Seules les reponses qui ne se discutent pas sont ecrites. `ecart` : la reponse de l utilisateur a la relecture du 16 novembre (portee) que la regle ne redonne pas ; les quatre cas, relus a l aveugle le 2026-12-02, donnent les reponses de la regle ; la portee compte la population et les acteurs touches, l etendue geographique est une autre notion (decision de l utilisateur). `null` dans une liste : « ne s applique pas » est accepte aussi (condition du bloc fermee).",
   "questions_dans": "questions_q2_v8_2027.json (textes des questions, source unique depuis le 2026-12-02)",
   "etalons": {
@@ -274,6 +274,12 @@
     "m-roussel-0637": {"titre": "Sanctions renforcées contre les discriminations au logement", "origine": "domaine egalite et discriminations (2026-12-13)", "a_valider": true,
       "attendu": {"a_soc": true, "soc_domaine": ["egalite_discriminations"]}},
     "m-tondelier-0319": {"titre": "Fin du contrôle au faciès", "origine": "domaine egalite et discriminations (2026-12-13)", "a_valider": true,
-      "attendu": {"a_soc": true, "soc_domaine": ["penal_police"]}}
+      "attendu": {"a_soc": true, "soc_domaine": ["penal_police"]}},
+    "m-retailleau-0119": {"titre": "Suppression des avantages du photovoltaïque", "origine": "ecologie, sens allege (2026-12-13)", "a_valider": true,
+      "attendu": {"ecolo_voie": ["renouvelables"]}},
+    "m-retailleau-0418": {"titre": "Autoriser certains néonicotinoïdes dont l'acétamipride", "origine": "ecologie, sens allege (2026-12-13)", "a_valider": true,
+      "attendu": {"ecolo_voie": ["nature_agriculture"]}},
+    "m-retailleau-0493": {"titre": "Suppression des CEE sur l'électricité", "origine": "ecologie, sens allege (2026-12-13)", "a_valider": true,
+      "attendu": {"ecolo_voie": ["equipements", "regles_sobriete"]}}
   }
 }

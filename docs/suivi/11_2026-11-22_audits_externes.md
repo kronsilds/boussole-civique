@@ -455,7 +455,15 @@ Même conversation, après lecture de la [spec v8](../spec_q2_v8_2027.md). Véri
 - « Double compte » de la portée (A7) : faux, la plus grande des deux tailles est prise.
 
 **Trouvé en vérifiant.**
-- Aucun étalon v8 ne couvrait A1 à A6. 59 mesures ajoutées à `donnees/etalons_q2_v8_2027.json` (85 réponses, champ `a_valider`), sur la page privée [Étalons q2 v8](https://claude.ai/artifact/7XDMUJJpwRHfuJ5GffZR74) ; les 73 fiches validées y gardent leurs textes et leurs réponses. `etalons-v8` conserve désormais les fiches déjà préparées.
+- Aucun étalon v8 ne couvrait A1 à A6. 62 mesures ajoutées à `donnees/etalons_q2_v8_2027.json` (88 réponses, champ `a_valider`), sur la page privée [Étalons q2 v8](https://claude.ai/artifact/7XDMUJJpwRHfuJ5GffZR74) ; les 73 fiches validées y gardent leurs textes et leurs réponses. `etalons-v8` conserve désormais les fiches déjà préparées.
 - **Fiches de relecture touchées par les deux textes** : aucune réponse déjà donnée n'est à reprendre. Une fiche à venir l'est : « Limitation de la durée d'utilisation pour les mineurs » (tirage par axe), qui va en « protection ». Les trois pages de relecture (au hasard, par axe, ciblée) ont été refaites avec les nouveaux textes et republiées le 13 décembre : mêmes fiches, mêmes textes de fiche, réponses gardées (51 et 1 ; aucune encore sur la page ciblée).
 - **Trou dans A4, signalé par deux commentaires de relecture** (m-roussel-0639 et m-tondelier-1902) : `a_soc` cite les discriminations, mais aucune option de `soc_domaine` ne les accueillait. Domaine `egalite_discriminations` ajouté le jour même, sur décision de l'utilisateur, avec quatre étalons dont un piège (« Fin du contrôle au faciès » reste avec la police). **Ces deux fiches sont à reprendre** (« Modifier ») : la page les compte comme faites, puisqu'elles ont une réponse.
 - Une partie des écarts d'attribution peut venir de la saisie (« Interdiction du voile à l'université » cochée « économie ») : à revoir une fois les 120 fiches finies, avant de retoucher une condition.
+
+### Dernière relecture de Gemini (13 décembre, 0 $)
+
+Gemini a relu la spec et les questions du jour : il valide A1, A4 et A10, avec une correction.
+- **Retenu** : l'option `equipements` ne décrivait que le sens positif, alors que `renouvelables` et `regles_sobriete` disent les deux. « … ou au contraire réduire ou supprimer ces aides » est ajouté, et la même précision à `nature_agriculture`. Effet attendu petit : sur 105 mesures « allège », 8 parlent d'équipements dans leur titre, dont la plupart lèvent une règle.
+- **Étalons** : presque aucun n'allait dans le sens « allège » en écologie. Trois ajoutés (photovoltaïque, néonicotinoïdes, CEE sur l'électricité).
+- **Nucléaire** : ses deux options ne se croisent jamais avec `env_sens`, précisé dans la spec.
+- **Limite** : `ecolo_voie` n'est pas posée sur les pages de relecture humaine ; seuls les étalons la jugent.
