@@ -1,8 +1,10 @@
 """Etalons des questions v8 en brouillon (donnees/etalons_q2_v8_2027.json) et fiches de leur relecture a l'aveugle."""
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE))
@@ -29,10 +31,46 @@ class FichierEtalonsV8(unittest.TestCase):
                 if q["type"] == "condition":
                     self.assertIsInstance(v, bool, (uid, k))
                     continue
-                self.assertTrue(v and all(x in q["options"] for x in v), (uid, k, v))
+                # null : « ne s'applique pas », accepte en plus d'une vraie reponse, sous une condition seulement
+                self.assertTrue(any(x is not None for x in v), (uid, k, v))
+                self.assertTrue(all(x in q["options"] or (x is None and q.get("condition")) for x in v), (uid, k, v))
                 # une question sous une condition attendue fausse ne peut pas avoir de reponse
                 if q.get("condition"):
                     self.assertIsNot(e["attendu"].get(q["condition"]), False, (uid, k))
+
+
+    def test_chaque_question_nouvelle_a_des_etalons(self):
+        posees = {k for e in self.f["etalons"].values() for k in e["attendu"]}
+        self.assertEqual(set(self.defs) - posees, set())
+        self.assertEqual(set(R.ORDRE_V8), posees)
+
+    def test_domaines_couverts(self):
+        for k in ("ecolo_voie", "soc_domaine", "sov_objet"):
+            vus = {x for e in self.f["etalons"].values() for x in e["attendu"].get(k, [])}
+            self.assertEqual(vus, set(self.defs[k]["options"]), k)
+
+
+class FichesDejaPreparees(unittest.TestCase):
+    def test_textes_et_rangs_gardes(self):
+        etalons = {"etalons": {f"m-x-{i:04d}": {"titre": "T", "attendu": {"a_soc": True}} for i in range(4)}}
+        ancien = {"fiches": [{"id": "etalon-v8:m-x-0002"}, {"id": "etalon-v8:m-x-0000"}],
+                  "mesures": {"m-x-0002": {"titre": "texte relu"}, "m-x-0000": {"titre": "texte relu"}, "m-x-9999": {"titre": "retire"}}}
+        base = {"mesures": [{"uid": u} for u in etalons["etalons"]], "candidates": [], "themes": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            racine = Path(tmp)
+            (racine / "donnees").mkdir()
+            (racine / R.DOSSIER_V8).mkdir(parents=True)
+            (racine / "donnees" / R.ETALONS_V8).write_text(json.dumps(etalons), encoding="utf-8")
+            (racine / R.DOSSIER_V8 / "donnees.json").write_text(json.dumps(ancien), encoding="utf-8")
+            (racine / "donnees" / "questions_q2_v8_2027.json").write_text(
+                (RACINE / "donnees" / "questions_q2_v8_2027.json").read_text(encoding="utf-8"), encoding="utf-8")
+            with mock.patch.object(R.BO, "charger_base", return_value=base), \
+                    mock.patch.object(R.CX, "masqueur", return_value=lambda t: t), \
+                    mock.patch.object(R.CX, "item", side_effect=lambda m, *a: {"title": "texte neuf"}):
+                d = R.preparer_etalons_v8(racine)
+        self.assertEqual([f["uid"] for f in d["fiches"]][:2], ["m-x-0002", "m-x-0000"])
+        self.assertEqual({u: m["titre"] for u, m in d["mesures"].items()},
+                         {"m-x-0000": "texte relu", "m-x-0001": "texte neuf", "m-x-0002": "texte relu", "m-x-0003": "texte neuf"})
 
 
 class FichesV8(unittest.TestCase):

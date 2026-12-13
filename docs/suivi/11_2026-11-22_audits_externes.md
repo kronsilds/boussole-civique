@@ -437,3 +437,25 @@ Page privée : https://claude.ai/artifact/XPyV5uBcoeNoWZfCsJBhkE (« Relecture, 
 **Défaut trouvé en chemin, corrigé** : `test_safety_stop` (`tests/test_chaine_2027.py`) lisait le vrai `.env` et lançait un vrai arbitrage de rapprochement, environ 0,0009 $ à chaque passage de la suite (0,0018 $ le 13 décembre), et échouait sans clé. L'arbitrage et le `.env` y sont maintenant simulés.
 
 Vérifié : tous les tests passent, sans clé ni appel. La base et l'export ne sont pas recalculés : les corrections y entreront au prochain `mise-a-jour` (gratuit). Scripts hors dépôt (dossier temporaire de la session).
+
+## Retour de Gemini sur la spec v8 (13 décembre, 0 $)
+
+Même conversation, après lecture de la [spec v8](../spec_q2_v8_2027.md). Vérifié en lecture seule sur les 12 467 mesures notées avant la réextraction, et sur 33 fiches relues. Les volumes par sujet sont des comptages par mots-clés.
+
+**Retenu et inscrit dans la spec.**
+- **L'axe écologie mélange des politiques opposées** (sortie du nucléaire +66, construction d'EPR +48) : nouvelle question `ecolo_voie` (A10), qui prend la 48e et dernière place.
+- **Des zéros sans direction** tirent vers le centre, surtout en défense (72 notes sur 293) : variante C12, à décider après la renotation. Les alliances gardent leur zéro : « équilibre » y est une vraie position.
+- **Deux textes ambigus**, précisés dans `donnees/questions_q2_v8_2027.json` : les armes de la police (A1), les règles qui protègent les mineurs en ligne (A4).
+- **Domaines non arbitrés** : utilisables dans un axe seulement si le résultat tient avec chacun des deux lecteurs.
+
+**Écarté, chiffres à l'appui.**
+- Changer le seuil de 0,5 : `a_eco` juste 21 à 26 fois sur 33, de 0,2 à 0,7.
+- Séparer les petites entreprises : 47 mesures, 0,9 point au plus sur un centre.
+- Droits avec contrepartie : 47 mesures au plus. Multilatéralisme : 137, dont 114 chez Roussel, Mélenchon et Tondelier. Axe territoire : environ 140. Femmes et hommes : 195, mais presque toutes dans le même sens.
+- « Double compte » de la portée (A7) : faux, la plus grande des deux tailles est prise.
+
+**Trouvé en vérifiant.**
+- Aucun étalon v8 ne couvrait A1 à A6. 59 mesures ajoutées à `donnees/etalons_q2_v8_2027.json` (85 réponses, champ `a_valider`), sur la page privée [Étalons q2 v8](https://claude.ai/artifact/7XDMUJJpwRHfuJ5GffZR74) ; les 73 fiches validées y gardent leurs textes et leurs réponses. `etalons-v8` conserve désormais les fiches déjà préparées.
+- **Fiches de relecture touchées par les deux textes** : aucune réponse déjà donnée n'est à reprendre. Une fiche à venir l'est : « Limitation de la durée d'utilisation pour les mineurs » (tirage par axe), qui va en « protection ». Les trois pages de relecture (au hasard, par axe, ciblée) ont été refaites avec les nouveaux textes et republiées le 13 décembre : mêmes fiches, mêmes textes de fiche, réponses gardées (51 et 1 ; aucune encore sur la page ciblée).
+- **Trou dans A4, signalé par deux commentaires de relecture** (m-roussel-0639 et m-tondelier-1902) : `a_soc` cite les discriminations, mais aucune option de `soc_domaine` ne les accueillait. Domaine `egalite_discriminations` ajouté le jour même, sur décision de l'utilisateur, avec quatre étalons dont un piège (« Fin du contrôle au faciès » reste avec la police). **Ces deux fiches sont à reprendre** (« Modifier ») : la page les compte comme faites, puisqu'elles ont une réponse.
+- Une partie des écarts d'attribution peut venir de la saisie (« Interdiction du voile à l'université » cochée « économie ») : à revoir une fois les 120 fiches finies, avant de retoucher une condition.

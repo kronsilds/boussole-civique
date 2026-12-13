@@ -1,6 +1,6 @@
 {
- "version": "v8, brouillon du 2026-12-02",
- "statut": "Textes des questions nouvelles ou reecrites de la v8 (docs/spec_q2_v8_2027.md, A1 a A9) : source unique tant que le code ne les connait pas (pages de relecture des etalons, du tirage au hasard et du tirage par axe), puis questionnaire_q2_2027.py. Les autres questions gardent la redaction actuelle du code. Ne pas changer les cles d'options.",
+ "version": "v8, brouillon du 2026-12-13",
+ "statut": "Textes des questions nouvelles ou reecrites de la v8 (docs/spec_q2_v8_2027.md, A1 a A10) : source unique tant que le code ne les connait pas (pages de relecture des etalons, du tirage au hasard et du tirage par axe), puis questionnaire_q2_2027.py. Les autres questions gardent la redaction actuelle du code. Ne pas changer les cles d'options.",
  "retirees": [
   "portee"
  ],
@@ -9,8 +9,8 @@
    "spec": "A1",
    "type": "condition",
    "question": "La mesure change-t-elle ce que les personnes ont le droit de faire, ou la façon dont l'État les contrôle et les sanctionne ?",
-   "oui": "Elle touche aux libertés individuelles et publiques, aux mœurs, à la vie privée, à la laïcité, aux discriminations, à l'ordre public, aux pouvoirs de la police, à la doctrine et aux méthodes du maintien de l'ordre (unités, armes, techniques d'interpellation, contrôle de la police), aux peines et à leur exécution (aménagements, remises, libération conditionnelle, juge de l'application des peines) ou à la surveillance ; ou aux règles qui décident de ce que les personnes peuvent publier, voir ou garder privé en ligne (contenus, âge minimal, anonymat, données personnelles), même quand elles s'imposent aux plateformes.",
-   "non": "Elle crée ou finance un service, une aide ou un « droit à » une prestation (logement, vacances, formation, soins) : ce n'est pas une liberté. Ou elle porte seulement sur les effectifs, les équipements ou l'organisation de la police, de la justice ou de l'administration, sans changer leurs pouvoirs ni leurs méthodes ; ou sur l'entrée et le séjour des étrangers ; ou sur le contrôle des élus et des institutions ; ou sur les règles économiques imposées aux entreprises (concurrence, fiscalité, prix)."
+   "oui": "Elle touche aux libertés individuelles et publiques, aux mœurs, à la vie privée, à la laïcité, aux discriminations, à l'ordre public, aux pouvoirs de la police, à la doctrine et aux méthodes du maintien de l'ordre (unités, armes que la police porte ou non et règles de leur usage, techniques d'interpellation, contrôle de la police), aux peines et à leur exécution (aménagements, remises, libération conditionnelle, juge de l'application des peines) ou à la surveillance ; ou aux règles qui décident de ce que les personnes peuvent publier, voir ou garder privé en ligne (contenus, âge minimal, anonymat, données personnelles), même quand elles s'imposent aux plateformes.",
+   "non": "Elle crée ou finance un service, une aide ou un « droit à » une prestation (logement, vacances, formation, soins) : ce n'est pas une liberté. Ou elle porte seulement sur les effectifs, le budget, le matériel courant (véhicules, gilets, locaux) ou l'organisation de la police, de la justice ou de l'administration, sans changer leurs pouvoirs ni leurs méthodes ; ou sur l'entrée et le séjour des étrangers ; ou sur le contrôle des élus et des institutions ; ou sur les règles économiques imposées aux entreprises (concurrence, fiscalité, prix)."
   },
   "a_particuliers": {
    "spec": "A7",
@@ -85,11 +85,12 @@
    "question": "Quel domaine la mesure touche-t-elle d'abord ?",
    "options": {
     "penal_police": "Délits, peines, police, justice pénale, prisons, surveillance",
-    "protection": "Protection de la santé, des enfants, des animaux ou de l'environnement par une obligation ou une interdiction faite aux particuliers : écrans, tabac, chasse, vitesse",
+    "protection": "Protection de la santé, des enfants, des animaux ou de l'environnement par une obligation ou une interdiction faite aux particuliers : écrans, tabac, chasse, vitesse ; y compris en ligne quand la règle est faite pour protéger les mineurs (âge minimal des réseaux sociaux, durée d'écran)",
     "moeurs_famille": "Mœurs, famille et corps : mariage, filiation, PMA, GPA, IVG, fin de vie, drogues, prostitution",
     "identite_religion": "Identité, religion, langue et laïcité : signes religieux, langue française, écriture inclusive, assimilation",
-    "libertes_publiques": "Libertés publiques : expression, manifestation, association, vie privée et données, en ligne compris",
-    "devoirs_civiques": "Devoirs civiques : service national ou militaire, obligations des citoyens envers la collectivité"
+    "libertes_publiques": "Libertés publiques : expression, manifestation, association, vie privée et données, en ligne compris (contenus, anonymat, chiffrement), sauf une règle faite pour protéger les mineurs, qui va dans la protection",
+    "devoirs_civiques": "Devoirs civiques : service national ou militaire, obligations des citoyens envers la collectivité",
+    "egalite_discriminations": "Égalité et discriminations : racisme, antisémitisme, sexisme, homophobie, handicap, âge ; égalité entre les femmes et les hommes, parité ; prévenir, contrôler ou sanctionner une discrimination ou un propos raciste. Mais les violences sexistes et sexuelles et les contrôles d'identité vont avec la police et les peines, la modération des contenus en ligne avec les libertés publiques"
    }
   },
   "sov_objet": {
@@ -156,6 +157,22 @@
     "nationale": "Nationale : tout le pays, le cas courant",
     "europeenne": "Européenne : l'Union européenne ou des pays d'Europe (Royaume-Uni, Suisse, Ukraine, Balkans) : changer une règle de l'Union ou refuser de l'appliquer, la place de la France dans l'Union (sortir, désobéir, renégocier), un texte européen à porter",
     "mondiale": "Mondiale : hors d'Europe ou le monde entier : d'autres continents, la politique étrangère au-delà de l'Europe, une institution ou un accord mondial (ONU, OMC, FMI, accord de Paris), l'aide au développement"
+   }
+  },
+  "ecolo_voie": {
+   "spec": "A10",
+   "libelle": "Voie de l'écologie",
+   "type": "choix",
+   "condition": "a_ecolo",
+   "question": "Sur quoi la mesure agit-elle d'abord pour avoir cet effet sur l'environnement, le climat ou l'énergie, qu'elle renforce ou qu'elle allège la protection ? Le nucléaire, les énergies renouvelables et la nature passent avant les autres réponses quand la mesure porte sur eux, même si elle agit par une règle ou un financement.",
+   "options": {
+    "nucleaire_developper": "Nucléaire, pour le développer ou le garder : nouveaux réacteurs, prolongation des centrales, recherche et filière nucléaires",
+    "nucleaire_reduire": "Nucléaire, pour le réduire ou en sortir : fermeture de centrales, arrêt des nouveaux réacteurs",
+    "renouvelables": "Énergies renouvelables, pour les développer ou les freiner : éolien, solaire, hydraulique, géothermie, biogaz",
+    "regles_sobriete": "Consommer, rouler, produire ou polluer moins, par une règle, une interdiction ou un prix : normes, taxe carbone, réparation et déchets, limites de vitesse ou de vols, énergies fossiles ; ou au contraire supprimer ou assouplir ces règles",
+    "equipements": "Équiper autrement, par l'investissement, l'aide ou la technique : rénovation des bâtiments, train et transports publics, véhicules électriques, hydrogène, industrie décarbonée",
+    "nature_agriculture": "Nature, eau, animaux et agriculture : biodiversité, forêts, pesticides, élevage, pêche, chasse, retenues d'eau, artificialisation des sols",
+    "cadre_general": "Aucune en particulier : planification, objectifs climatiques, accords internationaux, institutions ou financement d'ensemble de l'écologie"
    }
   }
  }

@@ -62,10 +62,11 @@ FAMILLES = {"portee": ("portee",), "degre": ("degre",), "revenus": tuple(Q1.CLAS
 PLAFONDS = {"portee": 20, "degre": 20, "revenus": 20}   # fiches par famille (tirees au hasard au-dela)
 GRAINE = 2027
 SANS_OBJET = "__sans_objet__"   # « ne s'applique pas » : condition fermee, reponse null
-# Etalons des questions v8 (spec v8, A7 et A8) : questions en brouillon dans le fichier, pas encore dans le code.
+# Etalons des questions v8 (spec v8, A1 a A10) : questions en brouillon dans le fichier, pas encore dans le code.
 ETALONS_V8 = "etalons_q2_v8_2027.json"
 DOSSIER_V8 = DOSSIER / "etalons_v8"
-ORDRE_V8 = ("a_particuliers", "taille_particuliers", "age_vise", "a_professionnels", "taille_professionnels", "etendue_geo")
+ORDRE_V8 = ("a_soc", "soc_domaine", "inst_controle", "inst_domaine", "sov_objet", "statut_menages", "ecolo_voie",
+            "a_particuliers", "taille_particuliers", "age_vise", "a_professionnels", "taille_professionnels", "etendue_geo")
 
 
 def reponses_par_modele(rapport: dict[str, Any], questions: tuple[str, ...]) -> dict[str, dict[str, dict[str, Any]]]:
@@ -236,7 +237,8 @@ def definitions_v8(dossier_donnees: Path) -> dict[str, dict[str, Any]]:
 
 def preparer_etalons_v8(racine: Path) -> dict[str, Any]:
     """Fiches a l'aveugle des etalons v8 : memes fiches « etalon » que `preparer` (la reponse attendue n'est montree
-    qu'apres la saisie), questions lues dans le fichier d'etalons, noms et alias masques, ordre melange (graine fixe)."""
+    qu'apres la saisie), questions lues dans le fichier d'etalons, noms et alias masques, ordre melange (graine fixe).
+    Les fiches deja preparees gardent leur texte et leur rang : elles ont ete relues telles quelles ; les nouvelles suivent."""
     c = BO.chemins(types.SimpleNamespace(racine=str(racine)))
     etalons = B.lire_json(c["donnees"] / ETALONS_V8, {})["etalons"]
     defs = definitions_v8(c["donnees"])
@@ -251,8 +253,13 @@ def preparer_etalons_v8(racine: Path) -> dict[str, Any]:
                              for k, v in sorted(e["attendu"].items(), key=lambda kv: rang.get(kv[0], len(rang)))]}
               for uid, e in etalons.items()]
     random.Random(GRAINE).shuffle(fiches)
-    mesures = {}
+    deja = B.lire_json(racine / DOSSIER_V8 / "donnees.json", {})
+    rangs = {f["id"]: i for i, f in enumerate(deja.get("fiches") or [])}
+    fiches.sort(key=lambda f: rangs.get(f["id"], len(rangs)))   # tri stable : les nouvelles restent melangees
+    mesures = {uid: m for uid, m in (deja.get("mesures") or {}).items() if uid in etalons}
     for uid in etalons:
+        if uid in mesures:
+            continue
         it = CX.item(par_uid[uid], noms, c["corpus"] / "texts", lexique, masque)
         mesures[uid] = {"titre": RA._propre(it.get("title")), "description": RA._propre(it.get("description")),
                         "citation": RA._propre(it.get("quote")), "passage": RA._propre(it.get("passage")),

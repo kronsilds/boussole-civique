@@ -265,7 +265,7 @@ LIBELLES_CONDITIONS_V8 = {"a_particuliers": "Particuliers touchés ?", "a_profes
 
 
 def definitions_v8(racine: Path) -> dict[str, Any]:
-    """Brouillon v8 : {"conditions", "questions", "retirees"} (spec A1 a A9)."""
+    """Brouillon v8 : {"conditions", "questions", "retirees"} (spec A1 a A10 ; `ecolo_voie`, A10, n'est pas posee sur ces pages)."""
     return json.loads((racine / QUESTIONS_V8).read_text(encoding="utf-8"))
 
 
