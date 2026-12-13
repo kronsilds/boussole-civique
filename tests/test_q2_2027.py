@@ -112,9 +112,11 @@ class QuestionnaireTests(unittest.TestCase):
         f = lambda **r: Q2.calculer(reponses(**r))[0]["feasibility"]  # noqa: E731
         self.assertIsNone(f())   # pas de dispositif
         self.assertEqual(f(instrument="decret_ou_arrete"), 100)
-        self.assertEqual(f(instrument="loi_ordinaire", cout="cout_faible"), 75)
-        self.assertEqual(f(instrument="loi_de_finances_ou_securite_sociale", cout="cout_massif", financement="non_finance"), 25)
-        self.assertEqual(f(instrument="loi_de_finances_ou_securite_sociale", cout="cout_massif", financement="designe"), 50)
+        # obstacle juridique : ni le cout ni le financement n'y entrent (2026-12-13)
+        for cout, fin in (("cout_faible", None), ("gain_faible", None), ("cout_massif", "non_finance"), ("cout_massif", "designe")):
+            self.assertEqual(f(instrument="loi_ordinaire", cout=cout, financement=fin), 50)
+        self.assertEqual(f(instrument="traite_europeen_ou_international"), 25)
+        self.assertEqual(f(instrument="traite_europeen_ou_international", degre="rupture"), 0)
         self.assertEqual(f(instrument="revision_constitutionnelle"), 0)
         v = Q2.calculer(reponses(instrument="loi_ordinaire", cout="gain_modere", financement="designe", rev_modestes="gagne"))[0]
         self.assertIsNone(v["financement"])   # sans objet pour une recette
@@ -314,3 +316,14 @@ class ArbitrageTests(unittest.TestCase):
         self.assertEqual(Q2.motifs_arbitrage(objectif, dict(objectif)), [])
         sanction = reponses(levier="sanction_ou_controle")                            # expulsion : aucun menage, a raison
         self.assertEqual(Q2.motifs_arbitrage(sanction, dict(sanction)), [])
+
+    def test_aide_selon_le_statut_sans_effet_sur_les_menages(self):
+        r = reponses(droits_statut="reserve_nationaux", **{k: "non_concernee" for k in Q1.CLASSES_REVENU})
+        self.assertTrue(Q2.aide_sans_effet(r, "Réserver le logement social aux Français"))
+        self.assertTrue(Q2.aide_sans_effet({**r, "droits_statut": "conditionne"}, "Supprimer l’AME"))
+        self.assertTrue(Q2.aide_sans_effet({**r, "droits_statut": "etendu"}, "Garantir l'accès à l'AME"))   # les deux sens
+        self.assertFalse(Q2.aide_sans_effet({**r, "droits_statut": "inchange"}, "Garantir l'accès à l'AME"))
+        self.assertFalse(Q2.aide_sans_effet({**r, "droits_statut": None}, "Contrôler les aides sociales"))
+        self.assertFalse(Q2.aide_sans_effet(r, "Supprimer le droit du sol"))                  # un statut, pas une aide
+        self.assertFalse(Q2.aide_sans_effet({**r, "rev_modestes": "perd"}, "Supprimer l'AME"))   # effet lu : rien a verifier
+        self.assertEqual(Q2.motifs_arbitrage(r, dict(r)), [])                                 # pas a l'arbitre

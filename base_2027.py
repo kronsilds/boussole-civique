@@ -33,7 +33,7 @@ CHAMPS_EXCLUS = ("scoring_context",)  # 32 Mo de contexte d'audit, conserve dans
 STATUTS = ("active", "non_reprise", "remplacee", "rejetee")
 TYPES_DECISION = ("validation", "correction", "rejet", "fusion", "separation", "retraiter", "note")
 PRIORITES = {"mesure_modifiee": 1, "decision_a_revoir": 1, "rapprochement_incertain": 1, "deplacement_fort": 2,
-             "axe_perdu_ou_gagne": 2, "nouvelle_mesure": 2, "confiance_basse": 3, "divergence_lectures": 3, "non_reprise": 3}
+             "axe_perdu_ou_gagne": 2, "nouvelle_mesure": 2, "aide_sans_effet": 2, "confiance_basse": 3, "divergence_lectures": 3, "non_reprise": 3}
 BLOQUANTS = frozenset({"mesure_modifiee", "rapprochement_incertain"})  # la version publiee precedente reste affichee
 NON_RELUE = frozenset({"nouvelle_mesure", "confiance_basse"})          # publiee tout de suite, badge « non relue »
 SEUIL_CONFIANCE = .5
@@ -312,22 +312,18 @@ REPONSES_PAR_AXE_Q2 = {
                        "sov": ("sov_niveau",), "ouverture": ("ouv_sens", "droits_statut"), "ecolo": ("env_sens",),
                        "inst": ("inst_objet", "inst_controle"), "inter": ("int_alliances",), "defense": ("def_effort",)}.items()},
     "rupture": ("degre",), "legal_instrument": ("instrument",), "cost_estimate": ("cout",), "financement": ("financement",),
-    "feasibility": ("instrument", "cout", "financement", "degre"), "rights_status": ("droits_statut",),
+    "feasibility": ("instrument", "degre"), "rights_status": ("droits_statut",),
     "rights_income": ("portee",), **{k: tuple(Q.CLASSES_REVENU) for k in Q.AXES_REVENU},
 }
 _INDICATEUR_Q2 = {"etend": "democratie_directe", "recule": "-democratie_directe"}
 
 
 def explication_faisabilite(r: dict[str, Any]) -> str | None:
-    """Faisabilite q2 : calculee, jamais demandee ; on dit de quoi."""
+    """Obstacle juridique (champ `feasibility`) : calcule, jamais demande ; on dit de quoi."""
     if Q2.faisabilite(r) is None:
         return None
     mots = [f"texte nécessaire : {r['instrument'].replace('_', ' ')}"]
-    if r.get("cout"):
-        mots.append(f"coût : {r['cout'].replace('_', ' ')}")
-    if r.get("cout") in Q2.COUTS and r.get("financement"):
-        mots.append(f"financement : {r['financement'].replace('_', ' ')}")
-    if r.get("degre") == "rupture":
+    if r.get("degre") == "rupture" and r["instrument"] == "traite_europeen_ou_international":
         mots.append("rupture")
     return "calculée · " + " · ".join(mots)
 
@@ -435,6 +431,9 @@ def construire_file(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], 
             motifs.add("divergence_lectures")
         if (p.get("revision") or {}).get("human_review_required"):
             motifs.add("divergence_lectures")
+        if a and q2 and Q2.aide_sans_effet({**(a.get("reponses") or {}), **etat["corrections"]},
+                                           f"{m['versions'][-1]['title']} {m['versions'][-1]['description']}"):
+            motifs.add("aide_sans_effet")
         avant = (precedent.get(m["uid"]) or {}).get("v") or {}
         for k in AXES_SUIVIS if not changement_methode else ():
             x, y = avant.get(k), (m["calculs"]["axes"] or {}).get(k)

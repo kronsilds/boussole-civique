@@ -94,8 +94,11 @@ class ChaineTests(unittest.TestCase):
         return 0
 
     def lancer(self, *extra):
+        # ni .env reel ni arbitrage du rapprochement : sans ces deux simulations, test_safety_stop appelait OpenRouter
         argv = ["x", "--racine", str(self.dir), "mise-a-jour", "--complet", "--no-pull", *extra]
         with mock.patch.object(sys, "argv", argv), mock.patch("builtins.print"), \
+                mock.patch("pipeline_scoring_2027.load_env_file"), mock.patch("rapprochement_2027.arbitrer"), \
+                mock.patch.dict("os.environ", {"OPENROUTER_API_KEY": "cle-factice"}), \
                 mock.patch("update_corpus_2027.run", side_effect=self.faux_run), \
                 mock.patch.object(BO, "cmd_annoter", side_effect=lambda c, a: self.annoter.append(
                     "contexte" if getattr(a, "contexte", False) else a.complement) or 0):

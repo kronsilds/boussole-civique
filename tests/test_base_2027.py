@@ -355,11 +355,11 @@ class Q2ExportTests(unittest.TestCase):
         self.assertEqual(r2["v"]["feasibility"], 0)            # revision constitutionnelle
         self.assertIn("calculée", r2["expl"]["feasibility"])
         self.assertEqual(r2["meth"]["inst"], "questionnaire-q2")
-        # defense, alliances, faisabilite calculee (loi 50, cout massif non finance -25), financement exporte
+        # defense, alliances, obstacle juridique (loi 50, quel que soit le cout), financement exporte
         r3 = rows[u3]
         self.assertGreater(r3["v"]["defense"], 0)
         self.assertLess(r3["v"]["inter"], 0)
-        self.assertEqual(r3["v"]["feasibility"], 25)
+        self.assertEqual(r3["v"]["feasibility"], 50)
         self.assertEqual(r3["cat"]["financement"], "non_finance")
         self.assertEqual(r3["v"]["rights_income"], 100)
         self.assertNotIn("ind", r3)

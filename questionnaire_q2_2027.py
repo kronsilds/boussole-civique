@@ -55,6 +55,7 @@ Conventions de calcul (publiques, a documenter avec la methode) : les options d'
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import descripteurs_2027 as D
@@ -524,9 +525,8 @@ PORTEE = {"individuelle": 0.0, "ciblee": .5, "large": 1.0}
 # Qui gagne et qui paie compte plus que la taille du budget (q1 : 0,75 pour l'action publique, 0,5 pour la redistribution).
 POIDS_ECO = {"eco_depense": .5, "eco_marche": .5, "eco_transfert": .75}
 POIDS_SOC = .8                       # q1 : 0,6. Une seule question tranchee ne plafonne plus a 60.
-# Niveaux de q1 (0 obstacle majeur, 25 faible, 50 moyenne, 75 elevee, 100 immediate), cales sur ses reponses : une loi
-# etait jugee « moyenne » dans 60 a 73 % des cas, « elevee » quand son cout est faible, une revision constitutionnelle
-# « obstacle majeur » dans 99 % des cas.
+# Niveaux de q1 (0 obstacle majeur, 25 faible, 50 moyenne, 100 immediate), cales sur ses reponses : une loi etait jugee
+# « moyenne » dans 60 a 73 % des cas, une revision constitutionnelle « obstacle majeur » dans 99 % des cas.
 BASE_FAISABILITE = {"decret_ou_arrete": 100, "loi_ordinaire": 50, "loi_de_finances_ou_securite_sociale": 50,
                     "loi_organique": 50, "traite_europeen_ou_international": 25, "revision_constitutionnelle": 0}
 COUTS = ("cout_faible", "cout_modere", "cout_important", "cout_massif")
@@ -576,17 +576,13 @@ def note(axe: str, s: float, r: dict[str, Any]) -> int:
 
 
 def faisabilite(r: dict[str, Any]) -> int | None:
-    """Faisabilite calculee (0..100), sans question propre : le texte juridique necessaire, un cran de plus pour une loi
-    au cout ou au gain faible, un cran de moins pour une rupture qui passe par un traite ou pour un cout massif dont
-    le financement n'est pas designe. None si la mesure ne decrit pas de dispositif."""
+    """Obstacle juridique calcule (0..100, champ `feasibility`), sans question propre : le texte necessaire, un cran de
+    moins pour une rupture qui passe par un traite. Le cout et le financement n'y entrent plus (decision du 2026-12-13) :
+    ils sont affiches a part. None si la mesure ne decrit pas de dispositif."""
     base = BASE_FAISABILITE.get(r.get("instrument"))
     if base is None:
         return None
-    if base == 50 and r.get("cout") in ("cout_faible", "gain_faible"):
-        base += 25
     if r.get("degre") == "rupture" and r.get("instrument") == "traite_europeen_ou_international":
-        base -= 25
-    if r.get("cout") == "cout_massif" and r.get("financement") != "designe":
         base -= 25
     return max(0, base)
 
@@ -690,6 +686,21 @@ def signal_menages(r: dict[str, Any]) -> bool:
     """La mesure a un dispositif qui, d'ordinaire, change ce que des particuliers paient ou recoivent."""
     return bool(r.get("levier")) and (r.get("levier") in LEVIERS_MENAGES
                                       or r.get("eco_transfert") == "vers_modestes_ou_salaries")
+
+
+# Aide ou prestation ouverte, conditionnee ou retiree selon le statut (AME, APL, logement social...) et pourtant lue sans
+# effet sur les menages : contraire a la condition `a_menages` (« les conditions pour toucher une prestation ou obtenir un
+# logement social »). Controle du 2026-12-13 : 30 mesures de la base, dans les deux sens (restriction et ouverture). Elles
+# vont en validation humaine (`base_2027.construire_file`), pas a l'arbitre, qui tranche mal les revenus.
+AIDES = re.compile(r"\b(?:AME|APL|RSA|ASPA|AAH|HLM|[Aa]ides? (?:médicales?|sociales?|juridictionnelles?|au logement)|"
+                   r"[Pp]restations? (?:sociales?|familiales?|de solidarité)|[Aa]llocations?|[Mm]inima sociaux|"
+                   r"[Mm]inimum vieillesse|[Ll]ogements? soci(?:al|aux)|[Hh]ébergements? d['’]urgence|[Bb]ourses?)\b")
+
+
+def aide_sans_effet(r: dict[str, Any], texte: str) -> bool:
+    """Acces a une aide change selon le statut, mais aucune classe de revenu ne gagne ni ne perd."""
+    return (r.get("droits_statut") not in (None, "inchange") and sans_effet_menages(r)
+            and bool(AIDES.search(texte)))
 
 
 def motifs_arbitrage(a: dict[str, Any], b: dict[str, Any]) -> list[str]:

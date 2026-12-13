@@ -97,6 +97,24 @@ class CombinaisonTests(unittest.TestCase):
         B.construire_file(base, vues, {})
         self.assertNotIn("divergence_lectures", {f["motif"] for f in m["file"]})
 
+    def test_aide_sans_effet_va_en_validation_humaine(self):
+        def motifs(decisions):
+            B.construire_file(base, B.calculer(base, decisions), {})
+            return {f["motif"] for f in m["file"]}
+        base, _ = B.migrer(data(prop(1)))
+        m = base["mesures"][0]
+        m["versions"][-1]["title"] = "Supprimer l’AME"
+        lu = lecture(droits_statut="reserve_nationaux", eco_depense=None, eco_marche=None, eco_transfert=None)
+        L.appliquer(m, L.combiner(lu, lu), "2026-12-13T00:00:00+00:00")
+        self.assertEqual(m["annotation"]["arbitrage"], [])          # les lecteurs s'accordent : pas d'arbitre
+        self.assertIn("aide_sans_effet", motifs([]))
+        dec = []
+        B.nouvelle_decision(dec, base, m["uid"], "correction", champ="rev_modestes", valeur="perd_fortement")
+        self.assertNotIn("aide_sans_effet", motifs(dec))            # corrigee
+        dec = []
+        B.nouvelle_decision(dec, base, m["uid"], "validation")
+        self.assertNotIn("aide_sans_effet", motifs(dec))            # confirmee
+
 
 class ArbitrageTests(unittest.TestCase):
     def test_litiges_anonymes_ordre_tire_et_probabilites(self):

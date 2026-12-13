@@ -390,3 +390,39 @@ Mêmes 287 mesures, 3 appels par mesure. `essai_q2_2027.py --sans-pause` retire 
 - **Sans pause** : aucune erreur ni HTTP 429 sur les 2 583 appels de ces trois lectures ; pplx-decider passe de 39 à 41 min à 27 min pour 861 appels (environ −30 % de durée, le reste du temps est pris hors de l'appel). La troisième lecture sans pause est identique aux deux premières (287 sur 287) : la pause ne sert à rien chez cheaperinference. Pour une renotation complète (≈ 33 000 appels par lecteur), l'écart est de l'ordre de 8 heures par lecteur.
 
 **Conséquence pour les choix ouverts** : chez cheaperinference, garder `drex-max-v1.1` et `pplx-decider-v1.2`, sans pause pour pplx-decider. Rapports : `runs/essai_q2_ci_versions.*`, `runs/essai_q2_ci_sans_pause.*`, comparaison gratuite des six lectures `runs/essai_q2_ci_versions_comparaison.*`.
+
+## 2026-12-13 : audit Gemini du q2, trié, et deux corrections
+
+Conversation partagée par l'utilisateur : Gemini a lu d'abord la page Méthode, puis `questionnaire_q2_2027.py` et `docs/questionnaire_q2_2027.md`. Il n'a pas lu la [spec v8](../spec_q2_v8_2027.md), d'où plusieurs redites. Vérifications en lecture seule, sur la base d'avant la réextraction du 9 décembre (12 467 mesures actives lues en q2, dont 12 053 avec les deux lectures retrouvées dans les caches).
+
+**Corrigé.**
+- **Aide selon le statut, sans effet sur les ménages.** Gemini signale que le contrôle de cohérence des revenus (`signal_menages`) ne regarde que les transferts vers les modestes. Le défaut est réel : suppression de l'AME, APL ou logement social réservés, prestations sous condition sont publiés « aucun ménage touché », contre la définition même de `a_menages`.
+  - Son correctif (ajouter `vers_aises_ou_entreprises`) enverrait 230 mesures de plus à l'arbitre, surtout des allègements de normes pour les entreprises, et manquerait la plupart des cas, classés « neutre » ou hors économie.
+  - Règle retenue (`Q2.aide_sans_effet`) : l'accès aux droits change selon le statut, le texte nomme une aide, et aucune classe de revenu ne gagne ni ne perd. Elle joue dans les deux sens (restriction et ouverture).
+  - Ces mesures vont en **validation humaine** (motif `aide_sans_effet`, « Aide sans effet » au tableau de bord), pas à l'arbitre. Sur la base du jour : 30 mesures (Dupont-Aignan 7, Le Pen 4, Lisnard 4, Zemmour 4, Mélenchon 3, Attal 2, Retailleau 2, Tondelier 2, Glucksmann 1, Philippe 1). La liste de mots peut en manquer.
+- **Obstacle juridique sans budget.** Le coût et le financement n'entrent plus dans `Q2.faisabilite` : il reste le texte nécessaire, et un cran de moins pour une rupture qui passe par un traité. 318 valeurs publiées changent pour cette raison, sur 7 456 (274 passent de 75 à 50, 44 de 25 à 50). Aucune position, aucun gauche – droite, aucune importance ne bouge. Méthode, Coulisses et libellé de l'export mis à jour.
+
+**Juste, mais déjà dans la v8 ou à décider après la renotation** : domaines de l'axe société (A4), commerce (A5), décentralisation dans les contre-pouvoirs (A2, C9), degré compté deux fois (C2), plafond de l'économie (C3). Ajouté à la spec : variante de l'axe société où la fermeté pénale seule pèse moins (C11).
+
+**À décider pendant l'essai v8 : qui tranche les revenus.** Sur les 15 mesures aux revenus disputés relues le 16 novembre, l'arbitre est juste 22 fois sur 48, drex-max 24, pplx-decider 30. Gemini a raison de le relever ; l'échantillon est petit.
+
+**À nuancer.**
+- *« 40 % de litiges »* : 52 % des mesures sont arbitrées, souvent pour une seule question. Quand les deux lecteurs ouvrent la question, ils s'accordent à 82-97 %. Alpha de Krippendorff nominal, « sans objet » compris : 0,84 à 0,87 sur l'économie, 0,79 sur la société, 0,94 sur l'entrée et le séjour, 0,77 sur le degré, 0,65 à 0,76 sur les classes de revenu, 0,60 sur les alliances (c'est la condition qui divise : 0,88 une fois le bloc ouvert).
+- *Biais de l'arbitre* : en économie, il déplace les notes de +0,3 point en moyenne par rapport à la moyenne des deux lecteurs (2 923 mesures), et de moins de 3 points pour chaque candidat. En société, +2,4 points, et de −7 à +7 selon le candidat, sur peu de mesures (17 à 86). L'ordre A/B est déjà tiré par mesure.
+- *Philippe et Attal plus « ordre » que Retailleau* : ses chiffres viennent de q1. Recalcul approché en q2 : Philippe +48, Retailleau +39, Attal +34, Le Pen +28. Sa formule (0,4 × autorité + 0,6 × libertés) donne Philippe +37 et Retailleau +39, parce que 21 des 54 mesures de Philippe sont purement pénales. Elle ne doit pas être réglée sur Chapel Hill, notre seul contrôle extérieur.
+
+**Faux** : le JSON du site serait cassé (le fichier en ligne est valide : 13 048 propositions, 29 millions de caractères ; Gemini s'arrête vers le milieu). Axes territoire, numérique, sobriété : examinés et écartés dans la v8.
+
+**Seule idée d'axe neuve** : droits universels ou soumis à une contrepartie (travail, comportement). `droits_statut` ne voit que le statut. À compter avant d'ajouter une question ; il reste une place sur 48.
+
+### La relecture humaine et la v8
+
+- **Les questions posées sont celles de la v8** depuis le 2 décembre, sur les deux pages (28 questions). Copie locale du 9 décembre : 33 fiches sur 120, toutes complètes en v8, dont 12 commencées en v7 ; la page en ligne a reçu des réponses depuis. Tirage par axe : à peine commencé.
+- **Le bilan, lui, compare encore des réponses humaines v8 à des lectures v7** : aucun modèle n'a lu la v8. Sur `a_soc` et `inst_controle`, réécrites, un écart peut venir de la question et non du lecteur.
+- **Les erreurs portent sur l'attribution, pas sur le sens.** Questions de sens que la v8 ne touche pas, lecteurs d'accord, 53 réponses : 32 justes, 19 écarts parce que le bloc est ouvert d'un côté et fermé de l'autre, 2 erreurs de sens ou de niveau. Ce sont les conditions, surtout `a_eco`, qu'il faut surveiller à l'essai v8. Provisoire.
+- **Textes changés** : la réextraction du 9 décembre a modifié le titre ou le résumé de 98 des 120 fiches et de 83 des 105. L'essai v8 doit lire les fiches avec **leur texte figé** (`donnees.json` du tirage), pas celui de la base, sinon la comparaison est faussée.
+- **Représentativité** : les 120 le sont (strates candidat × arbitrage, thèmes étalés, ordre mélangé). Un nouveau tirage au hasard n'apporterait rien. Il manque en revanche des cas sur ce que la v8 change : 11 fiches seulement, sur 225, touchent le budget des ménages, pour 11 statuts possibles (A3) et pour départager l'arbitre ; et le tirage par axe part des blocs ouverts en v7, donc il ne voit pas ce que l'élargissement de `a_soc` (A1) fait entrer. **Proposé, pas fait** : un tirage ciblé d'une quarantaine de fiches, 30 sur les ménages (dont des mesures `aide_sans_effet` et des revenus disputés) et 10 sur la police, les peines et la vie en ligne.
+
+**Défaut trouvé en chemin, corrigé** : `test_safety_stop` (`tests/test_chaine_2027.py`) lisait le vrai `.env` et lançait un vrai arbitrage de rapprochement, environ 0,0009 $ à chaque passage de la suite (0,0018 $ le 13 décembre), et échouait sans clé. L'arbitrage et le `.env` y sont maintenant simulés.
+
+Vérifié : tous les tests passent, sans clé ni appel. La base et l'export ne sont pas recalculés : les corrections y entreront au prochain `mise-a-jour` (gratuit). Scripts hors dépôt (dossier temporaire de la session).

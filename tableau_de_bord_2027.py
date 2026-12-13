@@ -59,7 +59,7 @@ LIBELLES_MOTIFS = {
     "mesure_modifiee": "Mesure modifiée", "decision_a_revoir": "Décision à revoir",
     "rapprochement_incertain": "Rapprochement incertain", "deplacement_fort": "Déplacement fort",
     "axe_perdu_ou_gagne": "Axe perdu ou gagné", "nouvelle_mesure": "Nouvelle mesure", "confiance_basse": "Confiance basse",
-    "divergence_lectures": "Lectures divergentes", "non_reprise": "Non reprise"}
+    "divergence_lectures": "Lectures divergentes", "aide_sans_effet": "Aide sans effet", "non_reprise": "Non reprise"}
 
 
 def normal(texte: Any) -> str:
