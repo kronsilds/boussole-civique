@@ -699,6 +699,10 @@ def preparer(racine: Path, taille: int = TAILLE, graine: int = GRAINE,
     items = {x["uid"]: CX.item(par_uid[x["uid"]], noms, c["corpus"] / "texts", lexique, masque) for x in tires}
     themes = {t["id"]: t.get("label") or t["id"] for t in base.get("themes") or []}
     donnees = fiches(tires, items, themes, journal["graine"], tirage)
+    for uid, fiche in donnees["mesures"].items():   # cadre extrait avec la proposition (extraction v2) : affichage seulement
+        cadre = (par_uid[uid].get("proposition") or {}).get("context")
+        if cadre:
+            fiche["contexte"] = _propre(masque(cadre))
     r = refs(racine, {x["uid"] for x in tires})
     # Controle : sans arbitrage, la reponse publiee est celle du lecteur 1
     sans = [x["uid"] for x in tires if not x["arbitree"] and (r.get(x["uid"]) or {}).get("lecteur1")]

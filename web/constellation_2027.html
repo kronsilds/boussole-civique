@@ -5253,6 +5253,7 @@ function propDetail(box, p) {
     box.append(sg);
   }
   if (p.desc) { const d = document.createElement("p"); d.textContent = maskText(p.desc); box.append(d); }
+  if (p.cx) { const c = document.createElement("p"); c.className = "muted"; c.textContent = "Cadre dans le programme : « " + maskText(p.cx) + " »"; box.append(c); }
   if (p.quote) {   // la citation dans son point du programme (ctx : [avant, après]), le contexte en retrait
     const q = document.createElement("blockquote"), [av, ap] = p.ctx || [];
     const ctx = t => { const e = document.createElement("span"); e.className = "ctx"; e.textContent = maskText(t); return e; };

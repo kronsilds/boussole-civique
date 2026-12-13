@@ -280,7 +280,7 @@ def _nouvelle_version(m: dict[str, Any], p: dict[str, Any], nature: str, date: s
                           "description": p.get("description"), "empreinte": B.empreinte(p.get("title"), p.get("description")),
                           "sources": p.get("source_evidence") or [], "nature": nature})
     m["proposition"] = {**m["proposition"], **{k: p[k] for k in ("title", "description", "source_url", "source_title",
-                                                                 "source_date", "source_page", "source_evidence") if k in p}}
+                                                                 "source_date", "source_page", "source_evidence", "context") if k in p}}
     m["a_annoter"] = True  # les notes restent celles de l'ancienne version jusqu'a la reannotation (phase 3)
 
 
@@ -316,10 +316,29 @@ def plan(base: dict[str, Any], data: dict[str, Any], noms: set[str] | None = Non
     return out
 
 
+def conserver_non_reprises(base: dict, uids, date: str) -> int:
+    """Remet « active » une mesure que la reextraction n'a pas retrouvee (ancien texte, sans cadre) et la marque
+    `historique.conservee` : les integrations suivantes ne la repassent pas en « non reprise » ; une integration qui la
+    retrouve enleve la marque. Rend le nombre de mesures remises."""
+    uids = set(uids)
+    n = 0
+    for m in base["mesures"]:
+        if m["uid"] in uids and m["statut"] == "non_reprise":
+            m["statut"] = "active"
+            m["historique"]["conservee"] = date
+            n += 1
+    return n
+
+
 def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, dict[str, Any]],
              verdicts_arbitre: dict[str, dict[str, Any]] | None = None, marqueurs: dict[str, dict[str, Any]] | None = None,
-             remplacements: dict[str, str] | None = None, date: str | None = None) -> dict[str, Any]:
+             remplacements: dict[str, str] | None = None, date: str | None = None,
+             adopter_textes: bool = False) -> dict[str, Any]:
     """Integre un export (complet ou partiel) dans la base. Modifie la base en place, renvoie le rapport.
+
+    `adopter_textes` (reextraction avec de nouvelles consignes, 2026-12-09) : une mesure retrouvee « meme » prend le titre et
+    la description du nouvel export (nouvelle version, nature « reextraction », a reannoter) au lieu de garder les
+    anciens ; sans lui seul le cadre (`context`) est repris. L'uid, les decisions et les fiches relues restent attaches.
 
     - identifiant corpus connu : mise a jour (nouvelle version si le texte change) ;
     - inconnu : verdict du pre-tri, ou de l'arbitre pour les paires douteuses ;
@@ -334,7 +353,7 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
     provisoires: dict[str, dict[str, Any]] = {}  # identifiant corpus d'une nouvelle mesure -> mesure creee
     touchees: set[str] = set()
     rapport = {k: 0 for k in ("connues", "nouvelles_versions", "meme", "precisee", "modifiee", "nouvelles", "incertaines",
-                              "non_reprises", "reprises")}
+                              "non_reprises", "reprises", "reecrites")}
 
     def creer(p: dict[str, Any], rapprochement: dict[str, Any] | None) -> dict[str, Any]:
         cand = p["candidate_id"]
@@ -387,8 +406,13 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
         if verdict in ("meme", "precisee", "modifiee") and cible is not None:
             cible.setdefault("historique", {}).setdefault("alias", []).append(cid)
             cible.setdefault("rapprochements", []).append({**trace, "corpus_id": cid, "verdict": verdict})
-            if verdict == "meme":
+            if verdict == "meme" and adopter_textes and                     cible["versions"][-1]["empreinte"] != B.empreinte(p.get("title"), p.get("description")):
+                _nouvelle_version(cible, p, "reextraction", date)
+                rapport["reecrites"] += 1
+            elif verdict == "meme":
                 _ajouter_sources(cible, p)
+                if p.get("context"):   # cadre de la proposition : metadonnee d'affichage, sans nouvelle version
+                    cible["proposition"] = {**cible["proposition"], "context": p["context"]}
             else:
                 _nouvelle_version(cible, p, verdict, date)
             if cible["statut"] == "non_reprise":
@@ -399,10 +423,13 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
         provisoires[cid] = creer(p, {**trace, "verdict": "differente" if verdict == "differente" else "nouvelle"})
         rapport["nouvelles"] += 1
 
+    for m in base["mesures"]:   # retrouvee : la marque n'a plus lieu d'etre
+        if m["uid"] in touchees:
+            m["historique"].pop("conservee", None)
     couverts = {d for p in data["proposals"] for d in _documents(p)} | set((remplacements or {}).keys())
     for m in base["mesures"]:
-        if m["uid"] in touchees or m["statut"] != "active":
-            continue
+        if m["uid"] in touchees or m["statut"] != "active" or m["historique"].get("conservee"):
+            continue   # « conservee » : gardee a la main apres une reextraction qui ne l'a pas retrouvee
         docs = {s.get("document_id") or (s.get("position") or {}).get("document_id") for s in m["versions"][-1]["sources"]} - {None}
         if docs and docs <= couverts:
             m["statut"] = "non_reprise"

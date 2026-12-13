@@ -27,7 +27,7 @@ from scoring_context_2027 import (
 )
 
 CORPUS_VERSION = 1
-EXTRACTION_VERSION = 1
+EXTRACTION_VERSION = 2   # 2 : `context` (cadre de la proposition) et description qui se comprend seule (2026-12-09)
 MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024
 CHUNK_CHARACTERS = 10000
 EXTRACTION_INSTRUCTIONS = (
@@ -43,11 +43,20 @@ EXTRACTION_INSTRUCTIONS = (
     "Quand candidates en contient plusieurs, attribue une mesure a un candidat seulement s'il est explicitement concerne. "
     "Un \"nous\" de simple constat ou de critique n'est pas un engagement. "
     "Separe les actions independantes, mais conserve les conditions et le mecanisme de chaque mesure. "
+    "Une proposition doit se comprendre sans le reste du document : quand une action est un alinea d'un point plus large "
+    "(point numerote, liste introduite par une phrase, section titree), sa description dit a quoi elle sert dans ce point "
+    "et reprend son objet et son objectif, en n'utilisant que ce que le texte dit (exemple : une extension de formation "
+    "placee a la fin d'un point sur la lutte contre les discriminations est decrite comme une mesure de lutte contre les "
+    "discriminations). Le titre reste court. "
+    "`context` : extrait verbatim (de 15 a 300 caracteres) du texte fourni qui donne le cadre de la proposition quand la "
+    "citation seule ne le donne pas : intitule du point, phrase d'introduction de la liste, titre de section, objectif annonce ; "
+    "chaine vide si la citation se suffit. Ne recopie pas la citation dans context. "
     "Un constat, une critique ou une proposition citee pour etre rejetee n'est pas un engagement. "
     "Classe chaque mesure dans un theme_id de themes, independamment de son candidat. "
     "Retourne un objet JSON strict {\"proposals\": [{\"candidate_id\": texte, \"title\": titre court, "
     "\"description\": action et conditions, \"theme_id\": identifiant, \"segment_id\": identifiant fourni, "
-    "\"quote\": citation verbatim de 30 a 1500 caracteres dans ce segment}]}. "
+    "\"quote\": citation verbatim de 30 a 1500 caracteres dans ce segment, "
+    "\"context\": extrait verbatim ou chaine vide}]}. "
     "Chaque proposition exige une citation continue exacte ; ne paraphrase pas quote. "
     "N'ajoute aucun champ de score. Si aucun engagement attribuable n'apparait, proposals=[]. "
     "Ne deduis pas l'importance de la seule position dans le document. "
@@ -948,6 +957,25 @@ def load_navigateur_hotes(path: Path | None) -> set[str]:
 
 
 MIN_QUOTE_CHARS = 30
+MIN_CONTEXT_CHARS = 15
+MAX_CONTEXT_CHARS = 400
+
+
+def verified_context(context: Any, chunk: dict[str, Any], quote: str) -> str:
+    """Cadre d'une proposition (intitule du point, phrase d'introduction, titre de section) : extrait du texte du morceau,
+    retrouve tel quel (ligatures, espaces, cesures et apostrophes ignores) et rendu avec le texte exact de la source.
+    Chaine vide si absent, introuvable, trop long ou s'il recouvre la citation : jamais un rejet de la proposition."""
+    if not isinstance(context, str) or len(normalized(context)) < MIN_CONTEXT_CHARS:
+        return ""
+    wanted = normalized(context)
+    if wanted in normalized(quote) or normalized(quote) in wanted:
+        return ""
+    for segment in chunk["segments"]:
+        located = locate_quote(wanted, segment["text"], minimum=MIN_CONTEXT_CHARS - 3)
+        if located:
+            found = normalized(segment["text"][located[0]:located[1]])
+            return found if MIN_CONTEXT_CHARS <= len(found) <= MAX_CONTEXT_CHARS else ""
+    return ""
 TOLERANT_MIN_QUOTE_CHARS = 15
 
 
@@ -980,14 +1008,16 @@ def validate_proposals(result: dict[str, Any], doc: dict[str, Any], chunk: dict[
         expected_fields = {"candidate_id", "theme_id", "title", "description", "segment_id", "quote"}
         if not isinstance(p, dict):
             raise ValueError("Extraction: candidat/theme inconnu.")
+        # `context` est facultatif (absent des extractions de la version 1, et le modele peut l'omettre) ; jamais rejet
+        fields = set(p) - {"context"}
         if p.get("candidate_id") not in candidates or p.get("theme_id") not in themes:
-            if rejected is None or set(p) != expected_fields or not all(isinstance(v, str) for v in p.values()):
+            if rejected is None or fields != expected_fields or not all(isinstance(p[k], str) for k in expected_fields):
                 raise ValueError("Extraction: candidat/theme inconnu.")
             rejected.append({**{k: p[k].strip() for k in ("candidate_id", "theme_id", "title", "description")},
                              "segment_id": p["segment_id"], "quote": normalized(p["quote"]),
                              "reason": "candidat/theme inconnu"})
             continue
-        if set(p) != expected_fields:
+        if fields != expected_fields:
             raise ValueError("Extraction: champs inattendus ou manquants ; aucun score ne doit etre produit.")
         for key, limit in (("title", 250), ("description", 2500), ("quote", 1500)):
             if not isinstance(p.get(key), str) or not 1 <= len(p[key].strip()) <= limit:
@@ -1017,6 +1047,7 @@ def validate_proposals(result: dict[str, Any], doc: dict[str, Any], chunk: dict[
             continue
         offset = segment["offset"] + start
         validated.append({key: p[key].strip() for key in ("candidate_id", "theme_id", "title", "description")} | {
+            "context": verified_context(p.get("context"), chunk, quote),
             "evidence": {"document_id": doc["id"], "content_hash": doc["content_hash"],
                          "text_hash": doc.get("text_hash"),
                          "segment_id": segment["id"].split(":")[0], "page": segment.get("page"),
@@ -1204,6 +1235,7 @@ def export_proposals(root: Path, manifest: dict[str, Any], doc_ids: list[str], d
                 proposal = grouped.setdefault(identity, {
                     "id": "corpus-" + identity[:24], "candidate_id": p["candidate_id"],
                     "theme_id": p["theme_id"], "theme": p["theme_id"], "title": p["title"], "description": p["description"],
+                    "context": p.get("context") or "",
                     "source_url": evidence["source_url"], "source_title": evidence["source_title"],
                     "source_date": evidence["source_date"], "source_page": evidence.get("page"),
                     "source_type": "document_programme", "source_evidence": [],

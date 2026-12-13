@@ -88,6 +88,42 @@ class IntegrationTests(unittest.TestCase):
         # Les identifiants deja vus sont reconnus au run suivant : rien de nouveau.
         self.assertEqual(R.plan(base, export), {})
 
+    def test_reextraction_garde_l_uid_et_adopte_les_textes_et_le_cadre(self):
+        for adopter in (False, True):
+            base = base_initiale()
+            smic = base["mesures"][0]
+            nouveau = mesure(30, "Hausse du SMIC pour lutter contre la pauvreté au travail",
+                             "Porter le SMIC à 1600 euros nets pour lutter contre la pauvreté au travail.", doc="doc-a", seg="s001")
+            nouveau["context"] = "Lutter contre la pauvreté au travail"
+            pre = R.plan(base, data(nouveau))
+            self.assertEqual(pre[nouveau["id"]]["verdict"], "meme")   # meme citation : meme mesure, uid conserve
+            rapport = R.integrer(base, data(nouveau), pre, adopter_textes=adopter)
+            self.assertEqual(len(base["mesures"]), 3)
+            self.assertEqual(smic["proposition"]["context"], "Lutter contre la pauvreté au travail")   # cadre repris dans les deux cas
+            if adopter:
+                self.assertEqual((rapport["reecrites"], len(smic["versions"]), smic["versions"][-1]["nature"]), (1, 2, "reextraction"))
+                self.assertIn("pauvreté", smic["proposition"]["description"])
+                self.assertTrue(smic["a_annoter"])
+                vues = B.calculer(base, [])
+                B.construire_file(base, vues, {})
+                self.assertNotIn("mesure_modifiee", {f["motif"] for f in smic["file"]})   # pas de relecture en bloc
+                self.assertEqual(B.exporter(base, vues, {})["proposals"][0]["cx"], "Lutter contre la pauvreté au travail")
+            else:
+                self.assertEqual((rapport["reecrites"], len(smic["versions"])), (0, 1))
+                self.assertEqual(smic["proposition"]["description"], SMIC[1])
+
+    def test_mesure_conservee_n_est_pas_repassee_en_non_reprise(self):
+        base = base_initiale()
+        autre = mesure(40, "Hausse de la prime d'activité", "Relever la prime d'activité de dix pour cent.", doc="doc-a", seg="s005")
+        export = data(autre)   # n'a pas la citation du SMIC : la mesure du SMIC n'est pas retrouvée
+        R.integrer(base, export, R.plan(base, export))
+        smic = base["mesures"][0]
+        self.assertEqual(smic["statut"], "non_reprise")
+        self.assertEqual(R.conserver_non_reprises(base, [smic["uid"]], "2026-12-09"), 1)
+        self.assertEqual((smic["statut"], smic["historique"]["conservee"]), ("active", "2026-12-09"))
+        R.integrer(base, export, R.plan(base, export))   # même export : elle reste active
+        self.assertEqual(smic["statut"], "active")
+
     def test_uncertain_and_modified(self):
         base = base_initiale()
         uid_smic = base["mesures"][0]["uid"]

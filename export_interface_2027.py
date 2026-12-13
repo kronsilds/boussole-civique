@@ -58,6 +58,8 @@ def compact(p: dict[str, Any], marker: dict[str, Any] | None) -> dict[str, Any]:
                  for k in dims if (details.get(k) or {}).get("method")},
         "tags": p.get("threshold_tags") or [],
     }
+    if p.get("context"):   # cadre de la proposition (extrait du programme : intitule du point, introduction, section)
+        row["cx"] = short(p["context"], 300)
     if p.get("indicateurs"):   # indicateurs de frequence (antidiscrimination), comptes par candidat dans la constellation
         row["ind"] = p["indicateurs"]
     revision = p.get("revision")

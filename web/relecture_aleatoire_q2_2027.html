@@ -266,6 +266,7 @@ function fiche(f, l) {
   s.append(head);   // titre, résumé et citation : collés en haut pendant les questions
   // Passage et lexique sous l'en-tête, sans le suivre (le passage déplié prendrait tout l'écran)
   const plus = el("div", { class: "sheet-plus" });
+  if (m.contexte) plus.append(el("p", { class: "lex" }, "Cadre repéré dans le programme : « " + m.contexte + " »"));
   const pt = pointEl(m); if (pt) plus.append(pt);
   if (m.passage) plus.append(el("details", { class: "passage" }, el("summary", {}, "Passage du document autour de la citation"), el("pre", {}, m.passage)));
   if (m.lexique && Object.keys(m.lexique).length) plus.append(el("p", { class: "lex" }, "Lexique de l’auteur : " +

@@ -207,7 +207,8 @@ def cmd_integrer(c: dict[str, Path], args: argparse.Namespace) -> int:
             B.ecrire_json(c["cache_rapprochement"], cache)
         verdicts = {cid: cache[R.cle_paire(args.modele, pr)] for cid, pr in paires.items()
                     if R.cle_paire(args.modele, pr) in cache}
-        rapport = R.integrer(base, data, pre, verdicts, marqueurs, remplacements)
+        rapport = R.integrer(base, data, pre, verdicts, marqueurs, remplacements,
+                             adopter_textes=getattr(args, "adopter_textes", False))
         B.ecrire_json(c["base"], base, c["sauvegardes"])
         print(f"Integration : {json.dumps(rapport, ensure_ascii=False)} ; cout {cout:.4f} $")
         print(json.dumps(executer(c, list(ETAPES_GRATUITES), {**rapport, "cout_arbitrage": round(cout, 4)}),
@@ -714,6 +715,9 @@ def main() -> int:
                    help="Essai ponctuel ; defaut : BOUSSOLE_EFFORT_NOTATION du .env")
     p.add_argument("--remplace", action="append", metavar="ANCIEN_DOC=NOUVEAU_DOC",
                    help="Document remplace : ses mesures non retrouvees passent en non reprise")
+    p.add_argument("--adopter-textes", action="store_true",
+                   help="Reextraction a nouvelles consignes : une mesure retrouvee prend le titre et la description du "
+                        "nouvel export (nouvelle version, a reannoter) ; sans l'option, seul le cadre `context` est repris")
     p = sub.add_parser("annoter", help="Questionnaire q1 (plan gratuit sans --max-cost)")
     p.add_argument("--pilote", help="Rapport de pilote dont les mesures forment l'echantillon (ex. archives/pilotes/pilote_descripteurs_2027.json)")
     p.add_argument("--uid", action="append")

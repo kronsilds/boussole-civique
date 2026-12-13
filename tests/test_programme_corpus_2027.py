@@ -302,6 +302,28 @@ class CorpusTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 corpus.validate_proposals(result, doc, chunk, self.themes)
 
+    def test_context_is_verified_and_never_rejects_the_proposal(self):
+        cadre = "5. Rendre obligatoire la formation à la non-discrimination et à la déconstruction des préjugés."
+        action = "Étendre l’obligation de formation des dirigeants d’agences immobilières à tous les professionnels."
+        texte = "Autre point. " + cadre + " Appliquer des sanctions. " + action + " 43. Suite."
+        doc = {"id": "d", "content_hash": "h", "text_hash": "t",
+               "bindings": [{"candidate_id": "test", "candidate_name": "Candidat Test"}]}
+        chunk = {"segments": [{"id": "s1", "text": texte, "offset": 0, "page": 1}]}
+
+        def lire(**extra):
+            p = {"candidate_id": "test", "theme_id": "logement", "title": "Formation immobilier", "description": "d",
+                 "segment_id": "s1", "quote": action, **extra}
+            return corpus.validate_proposals({"proposals": [p]}, doc, chunk, {"logement": "Logement"})[0]["context"]
+
+        self.assertEqual(lire(context="5. Rendre obligatoire la formation à la non-discrimination et à la déconstruction des préjugés."), cadre)
+        # ligatures, espaces et casse ignores : le texte rendu est celui de la source
+        self.assertEqual(lire(context="5.  rendre OBLIGATOIRE la formation à la non-discrimination et à la déconstruction des préjugés."), cadre)
+        self.assertEqual(lire(), "")                                          # facultatif (extraction v1, oubli du modele)
+        self.assertEqual(lire(context="Un cadre que le texte ne contient pas du tout."), "")   # invente : ecarte, pas de rejet
+        self.assertEqual(lire(context="trop court"), "")
+        self.assertEqual(lire(context=action), "")                           # recopie de la citation
+        self.assertEqual(lire(context=42), "")
+
     def test_tolerant_quote_matching_stores_the_exact_source_text(self):
         source_a = "Preambule sans lien. Nous voulons arra- cher le pouvoir aux speculateurs pour la spéciﬁcité nationale."
         source_b = "Autre segment : Nous baisserons le prix de l’électricité de 30 % pour tous les foyers français."
