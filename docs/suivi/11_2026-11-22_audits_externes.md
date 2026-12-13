@@ -421,7 +421,18 @@ Conversation partagée par l'utilisateur : Gemini a lu d'abord la page Méthode,
 - **Le bilan, lui, compare encore des réponses humaines v8 à des lectures v7** : aucun modèle n'a lu la v8. Sur `a_soc` et `inst_controle`, réécrites, un écart peut venir de la question et non du lecteur.
 - **Les erreurs portent sur l'attribution, pas sur le sens.** Questions de sens que la v8 ne touche pas, lecteurs d'accord, 53 réponses : 32 justes, 19 écarts parce que le bloc est ouvert d'un côté et fermé de l'autre, 2 erreurs de sens ou de niveau. Ce sont les conditions, surtout `a_eco`, qu'il faut surveiller à l'essai v8. Provisoire.
 - **Textes changés** : la réextraction du 9 décembre a modifié le titre ou le résumé de 98 des 120 fiches et de 83 des 105. L'essai v8 doit lire les fiches avec **leur texte figé** (`donnees.json` du tirage), pas celui de la base, sinon la comparaison est faussée.
-- **Représentativité** : les 120 le sont (strates candidat × arbitrage, thèmes étalés, ordre mélangé). Un nouveau tirage au hasard n'apporterait rien. Il manque en revanche des cas sur ce que la v8 change : 11 fiches seulement, sur 225, touchent le budget des ménages, pour 11 statuts possibles (A3) et pour départager l'arbitre ; et le tirage par axe part des blocs ouverts en v7, donc il ne voit pas ce que l'élargissement de `a_soc` (A1) fait entrer. **Proposé, pas fait** : un tirage ciblé d'une quarantaine de fiches, 30 sur les ménages (dont des mesures `aide_sans_effet` et des revenus disputés) et 10 sur la police, les peines et la vie en ligne.
+- **Représentativité** : les 120 le sont (strates candidat × arbitrage, thèmes étalés, ordre mélangé). Un nouveau tirage au hasard n'apporterait rien. Il manque en revanche des cas sur ce que la v8 change : 11 fiches seulement, sur 225, touchent le budget des ménages, pour 11 statuts possibles (A3) et pour départager l'arbitre ; et le tirage par axe part des blocs ouverts en v7, donc il ne voit pas ce que l'élargissement de `a_soc` (A1) fait entrer. D'où un tirage ciblé de 40 fiches, ci-dessous.
+
+### Tirage ciblé : 40 fiches (fait le 13 décembre, 0 $)
+
+Page privée : https://claude.ai/artifact/XPyV5uBcoeNoWZfCsJBhkE (« Relecture, troisième lot », questions v8, réponses dans la base de l'artifact). Commande : `relecture_q2_2027.py aleatoire --tirage ciblee` ([relecture_ciblee_q2_2027.py](../../relecture_ciblee_q2_2027.py)), graine 20271213, dossier `runs/relecture_q2_2027/ciblee/`.
+
+- **Ménages, 30** : 8 aides selon le statut lues sans effet ; 22 mesures qui touchent un budget, 2 par statut de A3, l'une aux revenus disputés, l'autre non (indépendants : 2 disputées, faute d'autre cas).
+- **Société, 10** : mesures hors de l'axe en v7, sur ce que A1 nomme : 4 police (unités, armes, contrôle), 2 peines, 4 vie en ligne.
+- 18 candidats, 1 à 3 fiches chacun. 394 mesures déjà dans un lot de relecture ou un étalon sont exclues.
+- **Non représentatif** : il départage des lectures, il ne donne aucun taux d'ensemble et n'entre pas dans le bilan public.
+- Statut et sujet sont approchés par mots-clés, pour répartir les fiches seulement. Les mots-clés de la société ont été resserrés deux fois avant toute relecture : le premier tirage ramenait surtout des effectifs et des constructions de prisons. Les 30 fiches des ménages n'ont pas changé.
+- Les lectures v7 des deux modèles manquent pour 32 fiches sur 40, dont le texte a changé le 9 décembre. Ce n'est pas gênant : ces fiches attendent les lectures v8, faites sur le texte figé de `donnees.json`.
 
 **Défaut trouvé en chemin, corrigé** : `test_safety_stop` (`tests/test_chaine_2027.py`) lisait le vrai `.env` et lançait un vrai arbitrage de rapprochement, environ 0,0009 $ à chaque passage de la suite (0,0018 $ le 13 décembre), et échouait sans clé. L'arbitrage et le `.env` y sont maintenant simulés.
 

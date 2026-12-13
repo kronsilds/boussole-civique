@@ -403,7 +403,7 @@ function avancement() {
       el("div", { class: "card" }, el("div", { class: "big" }, `${faites.length}/${D.fiches.length}`), el("div", { class: "lbl" }, "fiches relues")),
       acompleter ? el("div", { class: "card" }, el("div", { class: "big" }, `${acompleter}`), el("div", { class: "lbl" }, "fiches à compléter (questions ajoutées)")) : null,
       el("div", { class: "card" }, el("div", { class: "big" }, `${fid}/${jugees}`), el("div", { class: "lbl" }, "résumés jugés fidèles"))),
-    el("p", { class: "muted", style: "margin:0;font-size:14px" }, D.sorte === "axes" ? "Les taux de justesse se calculent hors de cette page : posez reponses.json dans runs/relecture_q2_2027/axes/ puis lancez « python relecture_q2_2027.py relecture-llm --tirage axes »." : "Les taux de justesse se calculent hors de cette page, quand toutes les fiches sont relues : posez reponses.json dans runs/relecture_q2_2027/aleatoire/ puis lancez « python relecture_q2_2027.py bilan-aleatoire »."),
+    el("p", { class: "muted", style: "margin:0;font-size:14px" }, D.sorte === "ciblee" ? "Ces fiches seront comparées aux lectures v8 des modèles, quand elles existeront. Posez alors reponses.json dans runs/relecture_q2_2027/ciblee/." : D.sorte === "axes" ? "Les taux de justesse se calculent hors de cette page : posez reponses.json dans runs/relecture_q2_2027/axes/ puis lancez « python relecture_q2_2027.py relecture-llm --tirage axes »." : "Les taux de justesse se calculent hors de cette page, quand toutes les fiches sont relues : posez reponses.json dans runs/relecture_q2_2027/aleatoire/ puis lancez « python relecture_q2_2027.py bilan-aleatoire »."),
     el("div", { style: "display:flex;flex-wrap:wrap;gap:10px;align-items:center" }, telecharger, etat));
 }
 

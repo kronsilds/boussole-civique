@@ -406,8 +406,9 @@ def main() -> int:
     p.add_argument("--page", action="store_true", help="aleatoire : refaire seulement la page de saisie (memes fiches)")
     p.add_argument("--v8", action="store_true", help="aleatoire : passer la page aux questions v8 (memes fiches ; questions v7 gardees pour relecture-llm)")
     p.add_argument("--fiches", type=int, help="relecture-llm : nombre de fiches lues (defaut : toutes celles du tirage)")
-    p.add_argument("--tirage", choices=("aleatoire", "axes"), default="aleatoire",
-                   help="aleatoire, relecture-llm : tirage au hasard (defaut) ou tirage complementaire par axe")
+    p.add_argument("--tirage", choices=("aleatoire", "axes", "ciblee"), default="aleatoire",
+                   help="aleatoire, relecture-llm : tirage au hasard (defaut) ou tirage complementaire par axe ; aleatoire : "
+                        "tirage cible sur les menages et la societe (relecture_ciblee_q2_2027.py)")
     p.add_argument("--par-axe", type=int, default=RA.PAR_AXE, help="aleatoire --tirage axes : fiches par axe")
     p.add_argument("--modeles", nargs="+", help="relecture-llm : modele:effort (defaut : Opus 5.5, GPT-6.2 Sol, Gemini 4 Argon)")
     p.add_argument("--max-cost", type=float, default=0.0, help="relecture-llm : plafond en dollars (0 : plan, aucun appel)")
@@ -433,10 +434,13 @@ def main() -> int:
         journal = RA.preparer(racine, args.taille, args.graine, tirage=args.tirage, par_axe=args.par_axe)
         cles = ("graine", "population", "empreinte_population", "taille", "arbitrees", "par_candidat",
                 "controle_lecteur1", "lectures_manquantes") + (
-            ("exclues", "strates") if args.tirage == "axes" else ("themes_population", "themes_echantillon"))
+            ("exclues", "strates") if args.tirage != "aleatoire" else ("themes_population", "themes_echantillon"))
         print(json.dumps({k: journal[k] for k in cles}, ensure_ascii=False, indent=1))
         print(f"Page de saisie : {dossier_t / 'relecture.html'}")
         return 0
+    if args.commande == "relecture-llm" and args.tirage == "ciblee":
+        print("Tirage cible : pas de lecture par les modeles forts ; il attend les lectures v8.")
+        return 1
     if args.commande == "relecture-llm":
         RL.executer(racine, args.fiches,
                     RL.modeles(args.modeles), args.max_cost, tirage=args.tirage)
