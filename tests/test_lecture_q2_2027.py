@@ -251,5 +251,23 @@ class ChaineTests(unittest.TestCase):
         self.assertIn("Base passee au questionnaire q2", self.sortie)
 
 
+
+class EcritureEspaceeTests(unittest.TestCase):
+    def test_cache_is_written_at_intervals_and_at_the_end(self):
+        import boussole_2027 as BO
+        cache, ecrits = {}, []
+        e = BO.EcritureEspacee(cache, lambda: ecrits.append(dict(cache)), delai=3600)
+        e({"a": 1})
+        e({"b": 2})
+        self.assertEqual((cache, ecrits), ({"a": 1, "b": 2}, []))
+        e.vider()
+        e.vider()   # rien de neuf : pas de seconde ecriture
+        self.assertEqual(ecrits, [{"a": 1, "b": 2}])
+        e.delai = 0
+        cache["c"] = 3
+        e(cache)    # l'arbitre direct rend le cache lui-meme
+        self.assertEqual(ecrits[1:], [{"a": 1, "b": 2, "c": 3}])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -468,6 +468,27 @@ def cmd_contexte(c: dict[str, Path], args: argparse.Namespace) -> int:
 A_TAILLE_LOT = 10  # mesures par requete (comme l'annotation q1)
 
 
+class EcritureEspacee:
+    """Cache des lectures ecrit au plus toutes les `delai` secondes, puis par `vider` a la fin du run. Le fichier est reecrit en
+    entier (343 Mo le 2026-12-13, 25 a 30 s) : l'ecrire apres chaque mesure prenait dix fois le temps des appels."""
+
+    def __init__(self, cache: dict[str, Any], ecrire: Any, delai: float = 300.0):
+        self.cache, self.ecrire, self.delai = cache, ecrire, delai
+        self.dernier, self.en_attente = time.monotonic(), False
+
+    def __call__(self, nouveau: dict[str, Any]) -> None:
+        if nouveau is not self.cache:
+            self.cache.update(nouveau)
+        self.en_attente = True
+        if time.monotonic() - self.dernier >= self.delai:
+            self.vider()
+
+    def vider(self) -> None:
+        if self.en_attente:
+            self.ecrire()
+            self.dernier, self.en_attente = time.monotonic(), False
+
+
 def cmd_lecture_q2(c: dict[str, Path], args: argparse.Namespace) -> int:
     """Lecture q2 : lecteur 1, lecteur 2 (modeles de decision, appels directs), puis arbitre sur la file des motifs
     (direct, ou --batch-submit / --batch-collect). Plan gratuit sans --max-cost. Les mesures dont toutes les lectures
@@ -516,9 +537,7 @@ def cmd_lecture_q2(c: dict[str, Path], args: argparse.Namespace) -> int:
             cles = {cle, *(os.getenv(M.variable_cle(x), "").strip() for x in L.LECTEURS)} - {""}
             journal = LLMJournal(secrets=tuple(cles))
 
-            def ecrire(nouveau):
-                cache.update(nouveau)
-                B.ecrire_json(cache_path, cache)
+            ecrire = EcritureEspacee(cache, lambda: B.ecrire_json(cache_path, cache))
 
             try:
                 arb = types.SimpleNamespace(requete=ARB.requete, lire=ARB.lire, cle=ARB.cle, ETAPE="arbitrage_q2")
@@ -560,12 +579,13 @@ def cmd_lecture_q2(c: dict[str, Path], args: argparse.Namespace) -> int:
                     elif file and reste > 0:
                         lots = [file[i:i + L.TAILLE_LOT] for i in range(0, len(file), L.TAILLE_LOT)]
                         stats = CX.relire_direct(lots, L.ARBITRE, L.EFFORT_ARBITRE, cle, journal, cache, args.max_cost,
-                                                 ecrire=lambda ca: B.ecrire_json(cache_path, ca),
+                                                 ecrire=ecrire,
                                                  cout_estime=L.COUTS[L.ARBITRE], methode=arb)
                         print(f"  {L.ARBITRE} (arbitre, {len(file)} mesures en file) : {json.dumps(stats)}")
                         et = L.etat(items, caches)
                 cout = journal_cost(journal.path)
             finally:
+                ecrire.vider()   # erreur ou interruption comprise : aucune lecture payee perdue
                 journal.close()
         elif items:
             print("Aucun appel lance. --max-cost <dollars> (lecteurs puis arbitre en direct), ou, les lecteurs lus, "

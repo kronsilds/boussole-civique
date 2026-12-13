@@ -483,6 +483,31 @@ Faite sur l'état à 59 étalons, avant le dernier commit. Vérifiée en lecture
 - Grille cumulable des bénéficiaires : les 48 places sont prises, et l'effet sur les revenus est déjà parmi les réponses les moins fiables.
 - Immigration plus fine : l'entrée et le séjour (`ouv_sens`) sont déjà séparés de l'accès aux droits (`droits_statut`).
 
+### Analyse de Fable sur la v8 (13 décembre, 0 $)
+
+Deux passes (dépôt et site, puis spec et suivi complets), suivies d'une relecture critique par Fable de ses propres recommandations. Vérifiée en lecture seule. Aucune question changée, aucun axe ajouté.
+
+**Sa priorité n° 1, tester l'arbitre, est trop forte.** Le chiffre cité (22 sur 48) ne porte que sur les revenus de 15 mesures choisies parce qu'elles étaient disputées. Sur les 51 fiches au hasard déjà relues, toutes questions confondues (bilan provisoire, humain en v8 contre lecteurs en v7, un relecteur par fiche) :
+
+| Les deux lecteurs | Réponses | Publiée juste | drex-max | pplx-decider |
+|---|---|---|---|---|
+| en désaccord | 37 | 22 | 14 | 18 |
+| d'accord | 740 | 637 | 638 | 638 |
+
+103 des 118 erreurs sont sur des réponses où les lecteurs sont d'accord, dont 74 d'attribution (bloc ou question ouverte d'un seul côté) : la relecture humaine et le texte des conditions comptent plus que l'arbitre.
+
+**Retenu.**
+- L'essai v8 compare l'arbitre à chaque lecteur, famille par famille (spec, partie E).
+- L'économie en trois parties sur la fiche d'un candidat : C15, à l'affichage, sans lecture nouvelle.
+- **Contradiction dans `a_eco`** : son « oui » cite le nombre d'agents publics, son « non » la sécurité, la justice et la défense. Sur 14 recrutements de policiers, de douaniers, de magistrats ou de surveillants (mots-clés, puis tri à la main), 12 n'ont pas de note en économie ; deux mesures presque identiques de Tondelier sur la justice sont traitées différemment. Limite ajoutée à Coulisses. Le texte n'est pas touché : les fiches de relecture posent déjà cette question ; à reprendre avec les autres écarts de `a_eco`, une fois les 120 fiches finies.
+
+**Déjà prévu ou fait** : accord entre humains (30 fiches pour les volontaires ; en ajouter selon leur résultat), incertitude affichée (C14), commerce, collectivités, nucléaire et déclarations (C8, C9, C13, C1), société par domaine (C7), test d'attribution fictive (à décider plus tard). Le second lecteur ne voit pas la réponse du premier.
+
+**Écarté.**
+- Pondérer les classes de revenu par leur part de la population : 1 091 mesures, 6 changent de signe, 3 points au plus sur la moyenne d'un candidat.
+- Axes commerce et géopolitique, les deux que Fable garde : décrits par A5, trop peu de mesures pour un axe.
+- Solde budgétaire par programme : il pénaliserait les programmes chiffrés, et nos coûts sont des ordres de grandeur.
+
 ### Double lecture : 30 fiches (13 décembre, 0 $)
 
 Page privée : https://claude.ai/artifact/AkjcU4q7ZSP9J3sqiF3ZgV (« Relecture, seconde lecture »). Commande : `relecture_q2_2027.py aleatoire --tirage double` ([relecture_double_q2_2027.py](../../relecture_double_q2_2027.py)), graine 20271214, dossier `runs/relecture_q2_2027/double/`.
