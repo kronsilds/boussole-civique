@@ -84,3 +84,9 @@ Retour de l'utilisateur : Mélenchon et Glucksmann, Philippe et Le Pen ont des c
 - Les couleurs sont relues dans le registre à chaque export (`base_2027.statuts_du_registre`), comme le statut : changer une couleur ne demande pas de réintégrer le corpus. La veille de l'amont ne compare pas les couleurs.
 - Noms masqués : on tire au sort un candidat dont on emprunte les deux couleurs, pour qu'elles restent ensemble.
 - 375 tests passent ; vérifié dans le navigateur de l'application en clair, en sombre et en noms masqués, sans erreur en console.
+
+## 2026-12-14 : visite guidée en mode « tour » et page découpée
+
+- **Visite** : le bandeau au-dessus du graphique (qui le repoussait sous le bas de l'écran) est remplacé par une infobulle placée à côté de ce dont elle parle, avec voile, cadres et flèche animée. Six chapitres gardés, découpés en 3 à 5 pas (proposition, place, deux axes, marges ; thème, étoile, cadres en pointillés ; libellés ; quarts, étoiles pâles ; titres d'axe ; commandes). Le premier pas de chaque chapitre repart de ce qu'on vient de voir et le bouton annonce le suivant. Flèches du clavier, Échap ; sur téléphone, feuille en bas (en haut si elle cacherait la cible). Candidat sans étoile à branches sur ces axes : texte adapté, pas sautés.
+- **Découpage** : `web/constellation_2027.html` passe de 558 Ko à la page seule ; feuilles et scripts dans `web/constellation/` (scripts classiques, sans étape de construction). Code déplacé sans changement ; `demarrage.js` lance la lecture des données en dernier. Serveur (liste `ANNEXES`, CSP `'self'`), paquet et page de relecture du site adaptés.
+- Vérifié dans le navigateur (1366 × 800 et 375 × 812), 458 tests. Pas encore publié ni essayé par un visiteur.

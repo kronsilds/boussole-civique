@@ -1,6 +1,7 @@
 import ast
 import gzip
 import http.client
+import re
 import tempfile
 import threading
 import unittest
@@ -60,6 +61,18 @@ class ServeurConstellationTests(unittest.TestCase):
                 status, _, corps = self.get(chemin)
                 self.assertEqual(status, 404)
                 self.assertNotIn(b"SECRET", corps)
+
+    def test_stylesheets_and_scripts_of_the_page_are_served(self):
+        page = (Path(SC.__file__).parent / "web/constellation_2027.html").read_text(encoding="utf-8")
+        appeles = re.findall(r'(?:src|href)="/(web/constellation/[^"]+)"', page)
+        self.assertEqual(appeles, list(SC.ANNEXES))  # la page et la liste du serveur, meme ordre
+        self.assertEqual(sorted(f.name for f in (Path(SC.__file__).parent / "web/constellation").iterdir()),
+                         sorted(Path(f).name for f in SC.ANNEXES))
+        (self.dir / "web/constellation").mkdir()
+        (self.dir / "web/constellation/etat.js").write_text("const a = 1;", encoding="utf-8")
+        status, h, corps = self.reponse("/web/constellation/etat.js", {})
+        self.assertEqual((status, h["Content-Type"], corps), (200, "text/javascript; charset=utf-8", b"const a = 1;"))
+        self.assertEqual(self.get("/web/constellation/autre.js")[0], 404)
 
     def test_robots_and_sitemap_are_served_when_packaged(self):
         self.assertEqual(self.get("/robots.txt")[0], 404)

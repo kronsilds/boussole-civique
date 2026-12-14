@@ -17,7 +17,7 @@ class PaquetTests(unittest.TestCase):
                          ("donnees/donnees_interface_2027.json", json.dumps({"meta": {"genere_le": "2026-11-23T21:16:00+00:00"}, "proposals": [{"id": "m"}], "candidates": [{"id": "c"}]})),
                          ("donnees/sources_2027.json", json.dumps({"ajouts": [{"url": "https://exemple.fr/a", "note": "interne"},
                                                                               {"url": "file:///D:/depot.pdf"}]})),
-                         (".env", "SECRET=1"), ("donnees/base_2027.json", "{}"), ("donnees/cache_lecture_q2_2027.json", "{}")):
+                         (".env", "SECRET=1"), *((f, "/* a */") for f in P.ANNEXES), ("donnees/base_2027.json", "{}"), ("donnees/cache_lecture_q2_2027.json", "{}")):
             (self.dir / f).parent.mkdir(parents=True, exist_ok=True)
             (self.dir / f).write_text(texte, encoding="utf-8")
 

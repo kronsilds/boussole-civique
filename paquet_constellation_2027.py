@@ -16,8 +16,11 @@ import re
 import shutil
 from pathlib import Path
 
+from serveur_constellation_2027 import ANNEXES
+
 FICHIERS = ("serveur_constellation_2027.py", "contributions_2027.py", "web/constellation_2027.html",
-            "donnees/donnees_interface_2027.json", "web/partage_2027.png", "relecture_site_2027.py")
+            "donnees/donnees_interface_2027.json", "web/partage_2027.png", "relecture_site_2027.py",
+            *ANNEXES)
 # Seconde lecture humaine (relecture_site_2027.py preparer) : les deux fichiers ou aucun. Les liens des volontaires restent sur
 # le PC ; le fichier des fiches n'en contient que les empreintes.
 RELECTURE = ("web/relecture_2027.html", "donnees/relecture_2027.json")

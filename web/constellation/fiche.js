@@ -1,0 +1,939 @@
+"use strict";
+// ---------- Fiche détaillée ----------
+const LABELS = {
+  chiffre: "chiffrée", precis: "précise", orientation_generale: "orientation générale",
+  decret_ou_arrete: "décret ou arrêté", loi_ordinaire: "loi ordinaire", loi_de_finances_ou_securite_sociale: "loi de finances ou de sécurité sociale",
+  loi_organique: "loi organique", revision_constitutionnelle: "révision constitutionnelle", traite_europeen_ou_international: "traité européen ou international",
+  non_identifiable: "non identifiable", immediat_moins_1_an: "moins d’un an", mandat_1_a_5_ans: "pendant le quinquennat",
+  long_terme_plus_5_ans: "plus de cinq ans", non_precise: "non précisé",
+};
+const lab = v => v == null ? "—" : (LABELS[v] || String(v).replaceAll("_", " "));
+const METH = { jev: "1re lecture", revision: "relu", relecture: "relu (ciblé)", corpus: "corpus", derive: "déduit", "questionnaire-q1": "", "questionnaire-q2": "" };
+const FIN_LABELS = { non_finance: "non financé : rien n’est dit", evoque: "évoqué, sans mécanisme vérifiable", designe: "recette ou économie désignée" };
+// q2 : la portée n'est posée que si la mesure a un public (ménages, entreprises, environnement) ; sinon elle reste vide.
+const SANS_PUBLIC = "aucun public direct";
+// Repères calculés (export : p.tags, libellés historiques du pipeline, repérés ici par leur pictogramme). Affichés en mots
+// factuels, sans pictogramme ni jugement : ils disent ce que demande la mesure, pas ce qu'elle vaut.
+const SIG_LIBELLES = {
+  "📢": ["orientation générale", "Le texte donne un objectif ou une intention, sans dire par quel moyen l’atteindre (loi, budget, organisme…)."],
+  "🦄": ["Constitution ou traité", "Pour aboutir, la mesure suppose de réviser la Constitution ou de passer par un traité : la procédure demande une majorité renforcée, un référendum ou l’accord d’autres pays."],
+  "💸": ["plus de 10 Md€ par an", "Coût estimé à plus de 10 milliards d’euros par an. C’est un ordre de grandeur estimé par le modèle, pas un montant publié par le candidat."],
+  "🎯": ["public très restreint", "La mesure ne concerne qu’un cas précis ou un très petit nombre de personnes."],
+  "⚖️": ["question constitutionnelle", "La mesure pourrait être jugée contraire à la Constitution."],
+  "🤝": ["soutenue au-delà de son camp", "Une proposition proche existe chez des candidats d’autres familles politiques."],
+};
+// Précision « chiffrée » (p.prec) et financement (p.cat.financement, posé seulement pour une mesure qui coûte).
+const CHIFFREE = ["chiffrée", "La mesure s’engage sur un chiffre : un montant, un nombre, un taux, un seuil, une durée ou une échéance."];
+const FINANCEMENT = {
+  non_finance: ["financement non précisé", "La mesure a un coût, et le texte ne dit pas comment la payer."],
+  evoque: ["financement évoqué", "Le texte parle du financement sans mécanisme vérifiable (croissance attendue, lutte contre la fraude…)."],
+  designe: ["financement désigné", "Le texte désigne une recette, une économie ou un redéploiement précis pour payer la mesure."],
+};
+// Lecture d'une proposition (export : p.lec ; lecteurs et arbitre les plus fréquents dans meta.lecture, notés 1 sur la ligne).
+const LIT_LIBELLES = { sens: "le sens de la mesure (ce qui la place sur les axes)", revenus: "l’effet sur les revenus des ménages",
+  revenus_coherence: "l’accord entre l’effet sur les ménages et le reste de la lecture", portee: "le public touché", degre: "l’ampleur du changement" };
+// Questions du questionnaire q2 qui produisent chaque repère (pour dire si les modèles en ont débattu).
+const SIG_QUESTIONS = { "📢": ["levier", "chiffree"], "🦄": ["instrument"], "💸": ["cout"], "🎯": ["portee"] };
+const nomQuestion = k => { const q = ((D.meta.questionnaire_q2 || {}).questions || {})[k]; return LIT_LIBELLES[k] || (q ? `« ${q.libelle} »` : k); };
+const enListe = xs => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} et ${xs[xs.length - 1]}`;
+function lectureDe(p) {
+  const l = p.lec || {}, L = D.meta.lecture || {};
+  return { ...l, m: l.m === 1 ? L.m : l.m, arb: l.arb === 1 ? L.arb : l.arb };
+}
+function parasLecture(p) {
+  const l = lectureDe(p), out = [];
+  if (!l.m || !l.m.length) return ["Le détail de la lecture n’est pas disponible pour cette version de la proposition."];
+  if (l.m.length > 1) {
+    out.push(`Lue à l’aveugle, sans le nom du candidat, par deux modèles (${enListe(l.m)}) qui répondent chacun, sans se concerter, au même questionnaire.`);
+    if (l.lit && l.lit.length) {
+      out.push(`Leurs réponses différaient sur ${enListe(l.lit.map(nomQuestion))}.`);
+      if (l.arb && l.vote) out.push(`Un troisième modèle (${l.arb}) a donc relu toute la proposition, lui aussi à l’aveugle. Pour chaque question, la réponse retenue est celle d’au moins deux des trois modèles.`);
+      else if (l.arb) {
+        out.push(`Un troisième modèle (${l.arb}) a reçu les deux lectures, sans savoir laquelle venait de qui, et a tranché les seules questions en litige.`);
+        out.push(`Les questions de moyen (coût, instrument juridique, financement, chiffrage, moyen d’action) ne sont pas arbitrées : la réponse retenue est celle du premier modèle (${l.m[0]}).`);
+      }
+    } else {
+      out.push("Ils ont donné les mêmes réponses aux questions qui décident des positions : sens de la mesure, public touché, ampleur du changement, effet sur les revenus.");
+      out.push(`Pour les questions de moyen (coût, instrument juridique, financement, chiffrage, moyen d’action), la réponse retenue est celle du premier modèle (${l.m[0]}), sans arbitrage.`);
+    }
+  } else out.push(`Lue à l’aveugle, sans le nom du candidat, par un modèle (${l.m[0]}) qui répond au questionnaire.`);
+  if (l.raison) out.push(`${l.vote ? "Note du troisième modèle" : "Raison donnée par l’arbitre"} : « ${maskText(l.raison)} »`);
+  if (l.sig && l.sig.length) out.push(l.vote
+    ? `À vérifier en priorité : ${enListe(l.sig.map(nomQuestion))} (pas de majorité entre les trois modèles, et la réponse du premier est gardée ; ou, pour les revenus, réponse commune des deux premiers corrigée par le troisième).`
+    : `À vérifier en priorité : ${enListe(l.sig.map(nomQuestion))} (choix de l’arbitre peu sûr, ou réponse qu’aucun des deux premiers modèles n’avait donnée).`);
+  out.push("Les modèles ne donnent aucune note : les positions sur les axes sont calculées à partir de leurs réponses, par des formules publiques (page Méthode).");
+  return out;
+}
+function parasStatut(p) {
+  const l = lectureDe(p), rel = l.rel || [], out = [STATUTS[p.badge][1]];
+  if (p.badge === "non_relue") {
+    if (rel.includes("nouvelle_mesure")) out.push("Elle est arrivée avec une mise à jour récente du programme.");
+    if (rel.includes("confiance_basse")) out.push("Au moins une réponse sur le sens de la mesure est peu sûre : le modèle s’est déclaré peu confiant (moins de 0,5 sur 1).");
+  }
+  if (l.m) out.push("Comment les modèles l’ont lue : voir la pastille voisine.");
+  return out;
+}
+// Ce que les modèles ont fait de la ou des questions qui produisent une pastille.
+function parasQuestion(p, qs) {
+  const l = lectureDe(p), out = [];
+  const debat = qs.filter(k => (l.lit || []).includes(k)), douteux = qs.filter(k => (l.sig || []).includes(k));
+  if (debat.length) out.push(`Les deux modèles ont répondu différemment à ${enListe(debat.map(nomQuestion))} ; ${l.arb ? (l.vote ? "la réponse retenue est celle d’au moins deux des trois modèles" : "un troisième a tranché") : "la réponse retenue est celle du premier"}.`);
+  else if (l.m && l.m.length > 1 && qs.every(k => k === "portee" || k === "degre")) out.push("Les deux modèles ont donné la même réponse.");
+  else if (l.m && l.m.length > 1 && l.arb && l.vote && !douteux.length) out.push("Réponse donnée par au moins deux des trois modèles qui ont lu la proposition.");
+  else if (l.m && l.m.length > 1 && !douteux.length) out.push(`Question non arbitrée : la réponse retenue est celle du premier modèle (${l.m[0]}).`);
+  if (douteux.length) out.push(l.vote ? `Pas de majorité entre les trois modèles sur ${enListe(douteux.map(nomQuestion))} (ou, pour les revenus, réponse commune des deux premiers corrigée par le troisième) : la question est signalée pour la relecture.`
+    : `Point signalé pour la relecture : ${enListe(douteux.map(nomQuestion))}.`);
+  const conf = { financement: p.conf.financement, cout: p.conf.cost_estimate, instrument: p.conf.legal_instrument }[qs[0]];
+  if (conf != null) out.push(`Confiance déclarée : ${confWord(conf)}.`);
+  return out;
+}
+// Statut de publication (export : p.badge). Pas de badge ne veut pas dire « relue » : aucune vérification n'est en attente.
+const STATUTS = {
+  non_relue: ["non relue", "Publiée avant toute relecture humaine : la proposition et ses positions viennent seulement des modèles. Une erreur ? « Signaler une erreur », en bas de la fiche."],
+  en_revision: ["en révision", "Le document du candidat a changé. Cette fiche montre encore l’ancienne version de la proposition, jusqu’à ce qu’un relecteur valide la nouvelle."],
+  non_reprise: ["non reprise", "Absente de la dernière version du document du candidat : retirée ou reformulée. Elle reste affichée, signalée, en attendant une vérification."],
+};
+const COST_LABELS = { sans_impact_notable: "sans impact notable", cout_faible: "coût < 0,1 Md€/an", cout_modere: "coût 0,1–1 Md€/an",
+  cout_important: "coût 1–10 Md€/an", cout_massif: "coût > 10 Md€/an", gain_faible: "gain < 0,1 Md€/an", gain_modere: "gain 0,1–1 Md€/an",
+  gain_important: "gain 1–10 Md€/an", gain_massif: "gain > 10 Md€/an", indeterminable: "indéterminable" };
+// Accès aux droits (compris dans Immigration) et effet sur les revenus (copie de Gain ou perte) ne sont plus listés à part.
+const DIM_ROWS = ["eco", "soc", "ouverture", "sov", "ecolo", "inst", "inter", "defense", "rights_income", "revenu_position", "revenu_effet", "revenu_redistrib", "rupture", "feasibility"];
+const GUIDE_OUVERT = new Set();  // rubriques du guide dépliées par le lecteur
+// Guide fermé par le lecteur : retenu dans ce navigateur (commodité seulement ; sans stockage, il reste ouvert).
+let GUIDE_FERME = false;
+try { GUIDE_FERME = localStorage.getItem("constellation-guide-ferme") === "1"; } catch {}
+function guideFerme(v) {
+  GUIDE_FERME = v;
+  try { if (v) localStorage.setItem("constellation-guide-ferme", "1"); else localStorage.removeItem("constellation-guide-ferme"); } catch {}
+}
+// « Comment lire la carte » (accueil) : vue d'ensemble, guide affiché (rouvert s'il était fermé) et mis en vue.
+function ouvrirGuide() {
+  if (GUIDE_FERME) { guideFerme(false); if (!state.selected) renderDetail(); }
+  if (state.list) { state.list = false; syncView(); render(); }
+  versEnsemble();
+  if (state.selected) { state.selected = null; renderDetail(); }
+  requestAnimationFrame(() => $("detail").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" }));
+}
+let DETAIL_CLE;  // fiche affichée : quand elle change, la page remonte en haut de la carte si celle-ci a défilé au-dessus
+function renderDetail(stars = LAST_STARS) { renderDetailCorps(stars); syncTiroir(); margeSelection(); }
+// Marge ouverte d'elle-même : thème ouvert rangé dans une marge, ou proposition affichée dans la fiche et rangée dans une
+// marge. La marge se referme quand plus rien ne la retient.
+function margeSelection() {
+  const S = SCENE; if (!S || state.list || !S.railBg) return;
+  const pid = state.selected && state.selected.prop;
+  const rp = pid ? S.railProps.find(e => e.g._pid === pid) : null;
+  const theme = S.zoomStar && railOf(S.zoomStar);
+  const force = theme ? (theme.onX ? "x" : "y") : rp ? (rp.onX ? "x" : "y") : null;
+  const avant = S.railForce;
+  S.railForce = force;
+  if (force) openRail(force, false);
+  else if (avant && S.railOpen === avant) openRail(null);
+  pingSelection();
+}
+// Toute sélection est signalée un instant sur le graphique par l'anneau du survol : la proposition affichée (dans le
+// graphique ou une marge ; son étoile si le thème n'est pas ouvert), l'étoile du thème, ou l'étoile du candidat.
+// Une seule fois par sélection (un nouveau rendu ne la refait pas clignoter) ; pas pendant la visite, qui a son anneau.
+let PING_CLE = null, PING_T = 0, PING_FIN = 0, PING_SIGNAL = null;
+function pingSelection() {
+  const sel = state.selected;
+  const cle = !SCENE || state.list || !sel || VISITE ? null : sel.prop ? "p:" + sel.prop : sel.star ? "s:" + sel.star : sel.cand ? "c:" + sel.cand : null;
+  if (!cle) { PING_CLE = null; return; }
+  if (PING_CLE === cle) {  // graphique redessiné pendant le signal (tiroir ouvert, largeur changée) : on le remet sur la nouvelle scène
+    if (PING_SIGNAL && performance.now() < PING_FIN) requestAnimationFrame(() => { if (PING_CLE === cle && performance.now() < PING_FIN) PING_SIGNAL(true); });
+    return;
+  }
+  PING_CLE = cle; clearTimeout(PING_T);
+  const signaler = PING_SIGNAL = on => sel.cand ? pingCentre(sel.cand, on) : flashProp(sel.prop || null, on, sel.star);
+  PING_FIN = performance.now() + 2400;
+  // une image plus tard : l'ouverture depuis une liste de la fiche (goToProp) efface d'abord la mise en avant du survol
+  requestAnimationFrame(() => {
+    if (PING_CLE !== cle) return;
+    signaler(true);
+    PING_T = setTimeout(() => signaler(false), 2400);
+  });
+}
+function pingCentre(c, on) {
+  const C = SCENE && SCENE.centres.find(x => x.ctr.c === c); if (!C) return;
+  C.g.classList.toggle("flash", on);
+  if (on && !C.g.querySelector(".flash-ring")) C.g.insertBefore(el("circle", { r: 20, class: "flash-ring" }), C.g.firstChild);
+}
+// Deux colonnes : la colonne de droite (fiche, guide) n'est là que si elle a quelque chose à montrer.
+function syncTiroir() {
+  const ferme = $("detail").classList.contains("guide-ferme") && !CHOIX && matchMedia("(min-width: 1001px)").matches;
+  $("app").classList.toggle("tiroir-ferme", ferme);
+}
+function renderDetailCorps(stars = LAST_STARS) {
+  planUrl();  // la fiche ouverte fait partie de l'adresse de la vue
+  const box = $("detail"); box.replaceChildren(); box.classList.remove("guide", "guide-ferme", "a-cand"); box.style.removeProperty("--cand");
+  box.head = null;  // en-tête de la fiche précédente (nom du candidat…) : ne pas le reprendre dans le guide
+  const sel = state.selected;
+  box.setAttribute("aria-live", sel ? "polite" : "off");  // le guide ne se relit pas à chaque rendu
+  const cle = JSON.stringify(sel ? { c: sel.cand, p: sel.prop, s: sel.star } : null);
+  if (cle !== DETAIL_CLE) {
+    if (DETAIL_CLE !== undefined) queueMicrotask(() => {  // après la construction : une fiche plus courte recale d'abord la page
+      const f = document.querySelector(".filters"), ch = $("choixPanneau");
+      const haut = (f && getComputedStyle(f).position === "sticky" ? f.offsetHeight : 0)
+        + (CHOIX && getComputedStyle(ch).position === "sticky" ? ch.offsetHeight + 12 : 0);  // panneau des choix collé au-dessus
+      const dy = box.getBoundingClientRect().top - haut - 8;
+      if (dy < 0) window.scrollBy({ top: dy, behavior: reducedMotion() ? "auto" : "smooth" });
+    });
+    DETAIL_CLE = cle;
+  }
+  if (sel) {
+    box.head = document.createElement("div"); box.head.className = "detail-head"; box.append(box.head);
+    // visible seulement en une colonne (tablette en portrait, téléphone) : la fiche est alors sous le graphique
+    const up = document.createElement("button"); up.type = "button"; up.className = "linkbtn backchart"; up.textContent = "↑ Revenir au graphique";
+    up.addEventListener("click", () => $("chartView").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }));
+    box.head.append(up);
+  }
+  if (sel && sel.cand && CANDS.has(sel.cand)) return candDetail(box, sel.cand, stars || []);
+  if (sel && sel.prop) { const p = D.proposals.find(q => q.id === sel.prop); if (p) return propDetail(box, p); }
+  if (sel && sel.star && stars) { const s = stars.find(q => q.key === sel.star); if (s) return starDetail(box, s); }
+  // Rien d'ouvert : le guide de lecture, en haut de la colonne, à côté du graphique (refermable ; « Comment lire la carte » le rouvre).
+  box.classList.add("guide");
+  if (GUIDE_FERME && !VISITE) { box.classList.add("guide-ferme"); return; }
+  box.append($("guideTpl").content.cloneNode(true));
+  const fermer = document.createElement("button");
+  fermer.type = "button"; fermer.className = "guide-fermer"; fermer.textContent = "×";
+  fermer.setAttribute("aria-label", "Fermer le guide"); fermer.title = "Fermer le guide (« Aide », puis « Comment lire la carte », le rouvre)";
+  fermer.addEventListener("click", () => { guideFerme(true); renderDetail(); $("guideBtn").focus(); });
+  box.prepend(fermer);
+  if (box.head) box.prepend(box.head);  // sélection disparue : l'en-tête reste en tête
+  const ux = uiOf(state.x), uy = uiOf(state.y);
+  box.querySelector('[data-guide="axes"]').textContent = `En ce moment : « ${ux.title} » de gauche à droite (de « ${ux.poles[0]} » à « ${ux.poles[1]} ») et « ${uy.title} » de bas en haut (de « ${uy.poles[0]} » à « ${uy.poles[1]} »). La liste des axes dit ce que mesure chacun.`;
+  const n = visibleProps().length;
+  box.querySelector('[data-guide="compte"]').textContent = `${n.toLocaleString("fr-FR")} propositions affichées.`;
+  for (const d of box.querySelectorAll("details")) {  // garder ouvert ce que le lecteur a déplié
+    const cle = d.querySelector("summary").textContent;
+    d.open = GUIDE_OUVERT.has(cle);
+    d.addEventListener("toggle", () => { if (d.open) GUIDE_OUVERT.add(cle); else GUIDE_OUVERT.delete(cle); });
+  }
+}
+// Glisser-déposer d'un curseur de la fiche sur le graphique : deux zones de dépôt apparaissent, en bas (axe horizontal)
+// et à gauche (axe vertical). L'axe déjà de l'autre côté est échangé. La fiche ouverte reste ouverte.
+let GLISSE = null, GARDER_SELECTION = false;
+function zonesDepot() {
+  let zx = $("depotX");
+  if (zx) return [zx, $("depotY")];
+  const mk = (id, cote) => {
+    const d = document.createElement("div"); d.id = id; d.className = "depot depot-" + cote;
+    d.addEventListener("dragover", e => { if (!GLISSE) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; d.classList.add("survol"); });
+    d.addEventListener("dragleave", () => d.classList.remove("survol"));
+    d.addEventListener("drop", e => { e.preventDefault(); const k = GLISSE; finGlisse(); if (k) choisirAxe(cote, k); });
+    $("chartView").append(d); return d;
+  };
+  return [mk("depotX", "x"), mk("depotY", "y")];
+}
+function debutGlisse(k) {
+  GLISSE = k;
+  const [zx, zy] = zonesDepot(), t = uiOf(k).title;
+  zx.textContent = state.x === k ? `Déjà l’axe horizontal` : `Axe horizontal : « ${t} »${state.y === k ? " (échangé avec le vertical)" : ""}`;
+  zy.textContent = state.y === k ? `Déjà l’axe vertical` : `Axe vertical : « ${t} »${state.x === k ? " (échangé avec l’horizontal)" : ""}`;
+  if (state.list) return;  // vue en liste : pas de graphique où déposer
+  $("chartView").classList.add("glisse");
+}
+function finGlisse() {
+  GLISSE = null; $("chartView").classList.remove("glisse");
+  for (const d of document.querySelectorAll(".depot")) d.classList.remove("survol");
+}
+function choisirAxe(cote, k) {
+  const autre = cote === "x" ? "y" : "x";
+  if (state[cote] === k) return;
+  if (state[autre] === k) { state[autre] = state[cote]; $(autre === "x" ? "axisX" : "axisY").value = state[cote]; }
+  const sel = $(cote === "x" ? "axisX" : "axisY"); sel.value = k;
+  // Même chemin que le menu (caméra, aide des menus, rendu), sauf que l'étoile ou la proposition ouverte reste
+  // ouverte et cadrée avec les nouveaux axes (le menu, lui, revient à la vue d'ensemble). Les filtres de
+  // candidats et de thèmes ne sont jamais touchés par un changement d'axe.
+  GARDER_SELECTION = true;
+  try { sel.dispatchEvent(new Event("change")); } finally { GARDER_SELECTION = false; }
+}
+// Curseur : piste colorée du pôle bas au pôle haut ; point = valeur ; zone claire = écart (moitié centrale) ; anneau = 1re lecture.
+function slider(k, { value, range, jev, meta, tip, vide }) {
+  const ax = AXES[k], u = uiOf(k), [lo, hi] = ax.range, pct = v => clamp((v - lo) / (hi - lo) * 100, 0, 100);
+  const wrap = document.createElement("div"); wrap.className = "slider" + (value == null ? " sl-na" : "");
+  const head = document.createElement("div"); head.className = "sl-head";
+  const name = document.createElement("span"); name.textContent = u.title;
+  if (u.exp) { const x = document.createElement("span"); x.className = "badge exp"; x.textContent = "expérimental"; x.title = u.exp; name.append(x); }
+  const m = document.createElement("span"); m.className = "sl-meta"; for (const x of meta || []) if (x) m.append(x);
+  head.append(name, m);
+  const track = document.createElement("div"); track.className = "sl-track"; track.style.background = gradientCss(k);
+  if (range) { const r = document.createElement("span"); r.className = "sl-range"; r.style.left = pct(range[0]) + "%"; r.style.width = Math.max(pct(range[1]) - pct(range[0]), 1.5) + "%"; track.append(r); }
+  if (jev != null) { const j = document.createElement("span"); j.className = "sl-jev"; j.style.left = pct(jev) + "%"; j.title = "1re lecture : " + qual(k, jev) + " (" + fmtAxis(k, jev) + ")"; track.append(j); }
+  if (value != null) { const mk = document.createElement("span"); mk.className = "sl-mark"; mk.style.left = pct(value) + "%"; track.append(mk); }
+  const poles = document.createElement("div"); poles.className = "sl-poles";
+  const a = document.createElement("span"); a.textContent = u.poles[0] || "";
+  const v = document.createElement("span"); v.className = "sl-val";
+  v.textContent = value == null && vide ? vide : qual(k, value);
+  if (value != null) v.title = `Note ${fmtAxis(k, value)}, sur une échelle de ${fmtAxis(k, lo)} à ${fmtAxis(k, hi)}`;  // le chiffre reste accessible, sans s'afficher
+  const b = document.createElement("span"); b.textContent = u.poles[1] || "";
+  poles.append(a, v, b);
+  const interactif = (meta || []).some(x => x && x.tagName === "BUTTON");  // un bouton dans un role="img" serait inaccessible
+  const desc = `${u.title} : ${value == null && vide ? vide : qual(k, value)}${value != null ? " (" + fmtAxis(k, value) + ")" : ""}, de « ${u.poles[0]} » à « ${u.poles[1]} »`;
+  if (interactif) { track.setAttribute("role", "img"); track.setAttribute("aria-label", desc); } else { wrap.setAttribute("role", "img"); wrap.setAttribute("aria-label", desc); }
+  wrap.append(head, track, poles);
+  const glissable = !TOUCH && [...$("axisX").options].some(o => o.value === k);
+  if (glissable) {
+    wrap.draggable = true; wrap.classList.add("sl-drag");
+    if (tip) tip = { ...tip, foot: (tip.foot ? tip.foot + " " : "") + "Glisser ce curseur vers le bas du graphique ou son bord gauche pour en faire un axe." };
+    wrap.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", k); e.dataTransfer.effectAllowed = "copy"; hideTip(); debutGlisse(k); });
+    wrap.addEventListener("dragend", finGlisse);
+  }
+  if (tip) {
+    wrap.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, { ...tip, gauche: true }));  // fiche à droite
+    wrap.addEventListener("pointerleave", leaveTip);
+    wrap.addEventListener("click", e => { if (LAST_TYPE === "touch" && !e.target.closest("button")) showTip(e.clientX, e.clientY, { ...tip, gauche: true }); });  // au doigt : un toucher affiche l'infobulle
+  }
+  return wrap;
+}
+// Fiche d'un candidat : son centre sur les deux axes réglés, puis chaque thème avec son curseur sur ces axes.
+// Le graphique suit : un thème ouvert se referme et la constellation se cadre sur le candidat.
+function selectCand(id) {
+  state.selected = { cand: id }; state.listAxis = null;
+  renderDetail(); markSelectedCand(); revealDetail();
+  if (state.list || !SCENE) return;
+  USER_CAM = false;
+  if (state.zoom) animate(CAM, candCam(id), 1, 0, () => { state.zoom = null; render(); }, 560);
+  else animate(CAM, candCam(id), 1, 1, null, 450);
+}
+function markSelectedCand() {
+  if (!SCENE) return;
+  ecrireReplis();
+  const id = state.selected && state.selected.cand;
+  for (const { g, lg, ctr } of SCENE.centres) { g.classList.toggle("sel", ctr.c === id); lg.classList.toggle("sel", ctr.c === id); }
+  for (const { g, s } of [...SCENE.stars, ...SCENE.rails]) g.classList.toggle("sel-c", s.c === id);  // départ simple : ses thèmes restent dépliés
+  for (const L of SCENE.links) L.el.classList.toggle("sel-c", L.s.c === id);
+  placerEtiquettes();
+}
+// En-tête de toutes les fiches : un fil d'Ariane qui sert de titre. Fiche d'un candidat : son nom ; d'un thème : candidat ·
+// thème ; d'une proposition : candidat · thème, puis son titre à la ligne. Chaque niveau au-dessus de celui qui est affiché
+// est un lien qui y revient. Au survol, chaque niveau se montre sur le graphique : le candidat (ses thèmes reliés à son
+// étoile, qui est signalée), le thème (son étoile signalée) ; s'il est sorti de la vue, la caméra va le chercher.
+// × : fermer la fiche (vue d'ensemble).
+function enteteFiche(box, { c, t, titre }) {
+  const fil = document.createElement("h3"); fil.className = "fil-titre" + (titre ? " fil-haut" : "");
+  const niveau = (contenu, aller, survol, tt) => {
+    const e = document.createElement(aller ? "button" : "span");
+    e.className = "fil-niveau" + (aller ? " fil-lien" : "");
+    if (aller) { e.type = "button"; e.title = tt; e.addEventListener("click", aller); }
+    e.append(...contenu);
+    e.addEventListener("pointerenter", ev => { if (ev.pointerType !== "touch") survol(true); });
+    e.addEventListener("pointerleave", ev => { if (ev.pointerType !== "touch") survol(false); });
+    if (aller) { e.addEventListener("focus", () => { if (LAST_TYPE === "key") survol(true); }); e.addEventListener("blur", () => survol(false)); }
+    return e;
+  };
+  const survolCand = on => {
+    HL.c = on ? c : null; HL.t = null; HL.star = false; applyHighlight();
+    pingCentre(c, on); voirDansLaVue(on ? { cand: c } : null);
+  };
+  fil.append(niveau([etoileEl(c), candName(c)], t || titre ? () => selectCand(c) : null, survolCand, "Fiche du candidat, constellation cadrée sur lui"));
+  if (t) {
+    const key = c + "|" + t;
+    const ouvrirTheme = () => {
+      const s = LAST_STARS.find(q => q.key === key);
+      if (s && !state.list && (s.sx || s.sy) && state.zoom !== s.key) return zoomIn(s);  // le graphique ouvre le thème
+      state.selected = { star: key }; renderDetail(); if (SCENE && SCENE.props.length) highlightSelectedProp();
+    };
+    const sep = document.createElement("span"); sep.className = "sep"; sep.textContent = "·"; sep.setAttribute("aria-hidden", "true");
+    fil.append(sep, niveau([pictoEl(t, candColor(c)), themeName(t)], titre ? ouvrirTheme : null, on => flashProp(null, on, key, true), "Fiche du thème, ouvert sur le graphique"));
+  }
+  box.head.append(fil);
+  if (titre) { const h = document.createElement("h3"); h.className = "fiche-titre"; h.textContent = titre; box.head.append(h); }
+  const x = document.createElement("button"); x.type = "button"; x.className = "guide-fermer fiche-fermer"; x.textContent = "×";
+  x.setAttribute("aria-label", "Fermer la fiche"); x.title = "Fermer la fiche et revenir à la vue d’ensemble";
+  x.addEventListener("click", versEnsemble);
+  box.head.append(x);
+}
+// Survol, dans la fiche, d'un élément du graphique (proposition, thème, candidat) : s'il est hors de la vue (zoom,
+// déplacement), la caméra glisse juste assez pour le montrer, après un court arrêt du pointeur (parcourir une liste ne fait
+// pas danser la carte). La vue reste ensuite où elle est ; « Recadrer » revient au cadrage initial.
+let VOIR_T = 0;
+function voirDansLaVue(cible) {
+  clearTimeout(VOIR_T);
+  if (!cible || !SCENE || state.list || VISITE) return;
+  VOIR_T = setTimeout(() => {
+    const S = SCENE; if (!S || !CAM || state.list) return;
+    let x = null, y = null;
+    if (cible.cand) { const C = S.centres.find(k => k.ctr.c === cible.cand); if (C && C.x != null) { x = C.x; y = C.y; } }
+    else {
+      const e = cible.prop && [...S.props, ...S.railProps].find(k => k.g._pid === cible.prop);
+      const st = !e && cible.star && [...S.stars, ...S.rails].find(k => k.s.key === cible.star);
+      // vraie place (un glyphe écarté peut être dessiné jusqu'à une cinquantaine de pixels plus loin) ; en marge : son seul axe
+      if (e) { if (e.x != null) { x = e.x; y = e.y; } else if (e.onX) x = e.ox; else y = e.oy; }
+      else if (st && st.ox != null) { if (!st.R || st.onX) x = st.ox; if (!st.R || !st.onX) y = st.oy; }
+    }
+    amenerDansLaVue(x, y);
+  }, 250);
+}
+function amenerDansLaVue(px, py) {
+  const S = SCENE, G = S.G, m = mapper(CAM, G), marge = Math.min(60, G.PW / 5, G.PH / 5);
+  const ecart = (v, a, b) => v == null ? 0 : v < a ? v - a : v > b ? v - b : 0;
+  const ex = ecart(px, G.M.l + marge, G.M.l + G.PW - marge), ey = ecart(py, G.M.t + marge, G.M.t + G.PH - marge);
+  if (!ex && !ey) return;
+  const c = CAM, dx = ex / m.kx, dy = -ey / m.ky, pe = S.pe == null ? 1 : S.pe;
+  USER_CAM = true;
+  animate(CAM, clampCam({ x0: c.x0 + dx, x1: c.x1 + dx, y0: c.y0 + dy, y1: c.y1 + dy }), pe, pe, null, 450);
+}
+let CHIFFRES_OUVERT = false;  // fiche d'un candidat : « Détails chiffrés » replié tant que le lecteur ne l'ouvre pas
+function candDetail(box, id, stars) {
+  const c = CANDS.get(id);
+  enteteFiche(box, { c: id }); couleurFiche(box, id);
+  const mine = stars.filter(s => s.c === id).sort((a, b) => b.n - a.n);
+  const nProps = mine.reduce((a, s) => a + s.n, 0);
+  const sub = document.createElement("div"); sub.className = "muted cand-sub";
+  const ident = state.masked ? "" : [c.party_short, c.movement].filter((v, i, a) => v && a.indexOf(v) === i).join(" · ");
+  sub.textContent = (ident ? ident + " · " : "") + (estRetire(id) ? retraitTexte(id) + " " : "") + (mine.length
+    ? `${nProps.toLocaleString("fr-FR")} proposition${nProps > 1 ? "s" : ""} sur ${mine.length} thème${mine.length > 1 ? "s" : ""}.`
+    : "Aucune proposition affichée : candidat ou thèmes masqués, ou recherche sans résultat.");
+  box.head.append(sub);
+  if (!mine.length) return;
+  // Centre du candidat, tous thèmes confondus, sur les axes du graphique.
+  const ctr = centres(mine).find(x => x.c === id);
+  for (const k of [state.x, state.y]) {
+    const tip = { title: `${uiOf(k).title} · ${candName(id)}`, rows: [{ k, v: ctr ? (k === state.x ? ctr.x : ctr.y) : null }],
+      foot: `Position d’ensemble du candidat sur cet axe, tous thèmes réunis.${ctr && ctr.fragile ? " Elle repose sur peu de propositions : elle peut encore bouger." : ""}` };
+    box.append(slider(k, { value: ctr ? (k === state.x ? ctr.x : ctr.y) : null, meta: [ctr && ctr.fragile ? "position fragile" : ""], tip }));
+  }
+  // Ce qui se lit d'abord : ses propositions les plus importantes (titre, thème), un clic ouvre la citation et la source.
+  const top = mine.flatMap(s => s.props.map(p => ({ p, s, i: importance(p) }))).filter(x => x.i != null).sort((a, b) => b.i - a.i).slice(0, 4);
+  if (top.length) {
+    const bloc = document.createElement("div"); bloc.className = "cand-top";
+    const ht = document.createElement("h4"); ht.className = "muted"; ht.textContent = "Ses propositions les plus importantes";
+    const ul = document.createElement("ul");
+    for (const { p, s, i } of top) {
+      const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.className = "cand-top-item";
+      const t = document.createElement("span"); t.className = "ct-titre"; t.textContent = maskText(p.title);
+      const m = document.createElement("span"); m.className = "muted"; m.append(pictoEl(s.t, candColor(s.c)), `${themeName(s.t)} · importance ${qual("importance", i).toLowerCase()}`);
+      b.append(t, m); b.title = "Lire la citation et la source";
+      b.addEventListener("click", () => goToProp(s, p));
+      b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") flashProp(p.id, true, s.key, true); });
+      b.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") flashProp(p.id, false, s.key, true); });
+      li.append(b); ul.append(li);
+    }
+    bloc.append(ht, ul); box.append(bloc);
+  }
+  const chiffres = document.createElement("details"); chiffres.className = "cand-chiffres"; chiffres.open = CHIFFRES_OUVERT;
+  chiffres.addEventListener("toggle", () => { CHIFFRES_OUVERT = chiffres.open; });
+  const sm = document.createElement("summary"); sm.textContent = "Détails chiffrés : fréquences et couverture";
+  chiffres.append(sm, frequenceCand(id), couvertureCand(id, mine, stars));
+  box.append(chiffres);
+  // Tri des thèmes : par nombre de propositions ou par importance (valeur centrale de l'importance de ses propositions, comme le halo).
+  const imp = new Map(mine.map(s => { const st = stats(axisVals(s.props, "importance")); return [s.key, st ? st.c : null]; }));
+  const parImp = state.candSort === "imp";
+  if (parImp) mine.sort((a, b) => (imp.get(b.key) ?? -1) - (imp.get(a.key) ?? -1) || b.n - a.n);
+  const tri = document.createElement("div"); tri.className = "tri";
+  const ht = document.createElement("h4"); ht.className = "muted"; ht.textContent = `Thèmes (${mine.length})`;
+  const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Trier les thèmes");
+  for (const [val, txt, tt] of [["n", "Plus fournis", "Du thème qui compte le plus de propositions au moins fourni"],
+    ["imp", "Plus importants", "Du thème le plus important dans le programme au moins important (importance de ses propositions)"]]) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.title = tt;
+    b.setAttribute("aria-pressed", String((state.candSort || "n") === val));
+    b.addEventListener("click", () => { state.candSort = val; renderDetail(); });
+    seg.append(b);
+  }
+  tri.append(ht, seg);
+  box.append(tri);
+  for (const s of mine) {
+    const sec = document.createElement("div"); sec.className = "cand-theme";
+    const head = document.createElement("button"); head.type = "button"; head.className = "cand-theme-head";
+    const t = document.createElement("span"); t.className = "ct-nom"; t.append(pictoEl(s.t, candColor(s.c)), themeName(s.t));
+    const n = document.createElement("span"); n.className = "muted";
+    const nTxt = `${s.n} proposition${s.n > 1 ? "s" : ""}${s.n < 10 ? " · fragile" : ""}`, iv = imp.get(s.key);
+    n.textContent = parImp ? `${iv == null ? "importance inconnue" : `${qual("importance", iv)} (${Math.round(iv)})`} · ${s.n} prop.` : nTxt;
+    if (parImp) n.title = nTxt;
+    head.append(t, n);
+    head.title = s.sx || s.sy ? "Ouvrir les propositions de ce thème sur le graphique" : "Voir le détail de ce thème";
+    head.addEventListener("click", () => {
+      if (!state.list && (s.sx || s.sy) && state.zoom !== s.key) { zoomIn(s); revealDetail(); }
+      else { state.selected = { star: s.key }; renderDetail(); }
+    });
+    // Mise en évidence de l'étoile sur le graphique (même geste que dans les listes de la fiche d'une étoile).
+    head.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") flashProp(null, true, s.key, true); });
+    head.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") flashProp(null, false, s.key, true); });
+    head.addEventListener("focus", () => { if (LAST_TYPE !== "touch") flashProp(null, true, s.key, true); });
+    head.addEventListener("blur", () => { if (LAST_TYPE !== "touch") flashProp(null, false, s.key, true); });
+    sec.append(head);
+    for (const k of [state.x, state.y]) {
+      const st = k === state.x ? s.sx : s.sy;
+      const tip = { title: `${uiOf(k).title} · ${themeName(s.t)}`, rows: [{ k, v: st ? st.c : null, range: st ? [st.lo, st.hi] : null, note: lecture(k, st) }],
+        foot: st ? partAxe(st.n, s.n)
+          : "Aucune proposition de ce thème ne touche à cet axe." };
+      sec.append(slider(k, { value: st ? st.c : null, range: st ? [st.lo, st.hi] : null, tip }));
+    }
+    box.append(sec);
+  }
+}
+// Indicateurs de fréquence : propositions comptées pour 1 000 propositions du programme (toutes celles de l'export, quels
+// que soient les filtres), et non une position sur un axe.
+// Un indicateur n'est affiché que si l'export en contient (démocratie directe et probité : questionnaire q2). « -k » :
+// mesure qui retire de la décision directe, comptée en moins.
+const INDICATEURS = {
+  democratie_directe: ["Démocratie directe", "Propositions qui créent ou élargissent une procédure durable de décision par les citoyens (référendum d’initiative citoyenne, droit de pétition contraignant…), moins celles qui en retirent. Un référendum ponctuel n’est pas compté. Fréquence dans tout le programme, pas une position."],
+  probite: ["Probité", "Propositions dont l’objet est la transparence, les conflits d’intérêts, la lutte contre la corruption ou l’encadrement du lobbying. Fréquence dans tout le programme, pas une position."],
+  antidiscrimination: ["Protection contre les discriminations", "Propositions dont l’objet principal est de protéger contre une discrimination ou une violence liée à ce que sont les personnes (racisme, sexisme, homophobie, handicap, religion), qu’elles aient ou non une position sur l’axe des libertés. Fréquence dans tout le programme, pas une position."],
+};
+function frequences() {
+  if (D._freq) return D._freq;
+  const par = new Map(), vus = new Set();
+  for (const p of D.proposals) { const f = par.get(p.c) || { n: 0 }; f.n++;
+    for (const x of p.ind || []) { const moins = x[0] === "-", k = moins ? x.slice(1) : x; vus.add(k); f[k] = (f[k] || 0) + (moins ? -1 : 1); }
+    par.set(p.c, f); }
+  par.vus = vus;
+  return (D._freq = par);
+}
+// Axes à sens unique (revue d'Opus, décision du 2026-11-23) : presque toutes les positions vont dans le même sens, et les
+// centres se tassent (environnement : plusieurs candidats entre +42 et +46). La fiche d'un candidat donne aussi la
+// fréquence nette : positions dans le sens dominant moins positions dans l'autre (hors zone neutre −10 à +10), pour
+// 1 000 propositions du programme (tout l'export, quels que soient les filtres). 1 : pôle haut dominant ; −1 : pôle bas.
+const SENS_UNIQUE = { ecolo: 1, defense: 1, inst: -1 };
+function frequencesNettes() {
+  if (D._net) return D._net;
+  const par = new Map();
+  for (const p of D.proposals) {
+    const f = par.get(p.c) || { n: 0 }; f.n++;
+    for (const [k, s] of Object.entries(SENS_UNIQUE)) {
+      const x = p.v[k]; if (x == null) continue;
+      const t = f[k] || (f[k] = { dom: 0, opp: 0 });
+      if (s * x > 10) t.dom++; else if (s * x < -10) t.opp++;
+    }
+    par.set(p.c, f);
+  }
+  return (D._net = par);
+}
+function frequenceCand(id) {
+  const box = document.createElement("div"); box.className = "cand-freq";
+  const net = frequencesNettes(), g = net.get(id) || { n: 0 };
+  const signe = x => (x > 0 ? "+" : "") + Math.round(x).toLocaleString("fr-FR").replace("-", "−");
+  for (const [k, s] of Object.entries(SENS_UNIQUE)) {
+    const t = g[k]; if (!AXES[k] || !t || !(t.dom + t.opp)) continue;
+    const taux = [...net.values()].filter(x => x.n).map(x => (x[k] ? 1000 * (x[k].dom - x[k].opp) : 0) / x.n);
+    const moy = taux.reduce((a, b) => a + b, 0) / taux.length, pole = uiOf(k).poles[s > 0 ? 1 : 0].toLowerCase();
+    const row = document.createElement("div"); row.className = "muted";
+    row.textContent = `${uiOf(k).title}, fréquence nette : ${signe(1000 * (t.dom - t.opp) / g.n)} pour 1 000 propositions dans le sens « ${pole} »`
+      + ` (${t.dom} dans ce sens, ${t.opp} dans l’autre, sur ${nbFr(g.n)} ; moyenne des candidats : ${signe(moy)}).`;
+    row.title = "Sur cet axe, presque toutes les propositions vont dans le même sens : beaucoup de candidats ont presque le même centre. La fréquence nette compte les propositions qui vont dans ce sens, moins celles qui vont dans l’autre, pour 1 000 propositions du programme. Elle mesure la place du sujet dans le programme, pas une position ; elle dépend aussi du découpage des propositions.";
+    box.append(row);
+  }
+  const par = frequences(), f = par.get(id) || { n: 0 };
+  for (const [k, [label, aide]] of Object.entries(INDICATEURS)) {
+    if (!par.vus.has(k)) continue;
+    const taux = f.n ? 1000 * (f[k] || 0) / f.n : null;
+    const tous = [...par.values()].filter(x => x.n).map(x => 1000 * (x[k] || 0) / x.n);
+    const moy = tous.length ? tous.reduce((a, b) => a + b, 0) / tous.length : null;
+    const row = document.createElement("div"); row.className = "muted";
+    row.textContent = `${label} : ${taux == null ? "—" : taux.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} pour 1 000 propositions`
+      + ` (${f[k] || 0} sur ${f.n.toLocaleString("fr-FR")})${moy == null ? "" : ` ; moyenne des candidats : ${moy.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}`}.`;
+    row.title = aide;
+    box.append(row);
+  }
+  return box;
+}
+// Couverture d'un candidat, sur tout l'export (quels que soient les filtres) : propositions sans aucun axe, lues avec
+// l'ancienne rédaction du questionnaire (lec.v5), propositions écologiques dont l'effet sur les revenus est lu.
+// Écologie et revenus : protection de l'environnement (écologie > 10) ; « vers les modestes » : redistribution < −10 (gains
+// aux modestes ou pertes aux plus aisés) ; « à la charge des ménages » : effet moyen négatif sans redistribution vers les
+// modestes. Peu de mesures sont concernées : l'indicateur est affiché à partir de ECO_REV_MIN mesures, avec un avertissement.
+const ECO_REV_MIN = 5;
+function couvertures() {
+  if (D._cov) return D._cov;
+  const par = new Map();
+  for (const p of D.proposals) {
+    const f = par.get(p.c) || { n: 0, sans: 0, v5: 0, eco: 0, prog: 0, charge: 0 };
+    f.n++; if (sansAxe(p)) f.sans++; if (p.lec && p.lec.v5) f.v5++;
+    const e = p.v.ecolo, r = p.v.revenu_redistrib, ef = p.v.revenu_effet;
+    if (e != null && e > 10 && r != null) { f.eco++; if (r < -10) f.prog++; else if (ef != null && ef < 0) f.charge++; }
+    par.set(p.c, f);
+  }
+  return (D._cov = par);
+}
+function couvertureCand(id, mine, stars) {
+  const box = document.createElement("div"); box.className = "cand-freq cand-couv";
+  const ligne = (txt, aide) => { const d = document.createElement("div"); d.className = "muted"; d.textContent = txt; if (aide) d.title = aide; box.append(d); return d; };
+  const cov = couvertures(), f = cov.get(id);
+  if (f && f.n) {
+    const taux = [...cov.values()].filter(x => x.n).map(x => x.sans / x.n), moy = taux.reduce((a, b) => a + b, 0) / taux.length;
+    ligne(`Sans position : ${pctFr(f.sans, f.n)} de ses propositions ne touchent aucun axe (${nbFr(f.sans)} sur ${nbFr(f.n)} ; moyenne des candidats : ${Math.round(100 * moy)} %).`,
+      "Propositions sans position sur aucun axe : déclarations sans dispositif, organisation de l’administration, procédure, ou sujet qu’aucun axe ne mesure (territoire, moyens de la police…). Elles restent dans les listes, mais pas sur la carte.");
+    if ([...cov.values()].some(x => x.v5))
+      ligne(`Ancienne rédaction du questionnaire : ${pctFr(f.v5, f.n)} de ses propositions ont été lues avant la réécriture de quatre groupes de questions.`,
+        "Deux rédactions du questionnaire coexistent (voir « Dans les coulisses », § 7). Un candidat ajouté récemment est surtout lu avec la nouvelle.");
+    if (f.eco >= ECO_REV_MIN)
+      ligne(`Écologie et revenus (peu de cas, à lire avec prudence) : sur ${f.eco} propositions qui protègent l’environnement et dont l’effet sur les revenus est lu, ${f.prog} vont plutôt vers les ménages modestes, ${f.charge} sont à la charge des ménages sans les épargner.`,
+        "Qui paie la transition : propositions notées du côté « plus de protection » de l’écologie et dont l’effet sur les cinq classes de revenu est lu. « Vers les modestes » : les gains vont aux modestes ou les pertes aux plus aisés. « À la charge des ménages » : les ménages touchés perdent en moyenne, sans que les modestes soient épargnés.");
+  }
+  // Dispersion sur les axes affichés : un même centre peut venir de propositions qui vont toutes dans le même sens, ou
+  // de propositions opposées.
+  const props = mine.flatMap(s => s.props);
+  for (const k of [state.x, state.y]) {
+    if (!AXES[k] || !AXES[k].signed) continue;
+    const st = stats(axisVals(props, k)); if (!st || st.n < 3) continue;
+    const [bas, haut] = uiOf(k).poles;
+    ligne(`Dispersion (${uiOf(k).title}) : ${Math.round(100 * st.fNeg)} % de ses propositions notées sont côté « ${bas} », ${Math.round(100 * st.fPos)} % côté « ${haut} » ; la moitié centrale va de ${fmt(st.q1)} à ${fmt(st.q3)}.`,
+      "Parts pondérées par l’importance des propositions, hors zone neutre (−10 à +10). Deux candidats au même centre peuvent avoir des programmes très homogènes ou très partagés.");
+  }
+  // Sensibilité du gauche – droite aux poids
+  if (AXES.ideologie) {
+    const sens = sensibiliteIdeo(stars).get(id);
+    if (sens && Object.keys(sens).length > 1) {
+      const vals = LECTURES_IDEO.filter(([k]) => sens[k]).map(([k, nom]) => ({ nom, ...sens[k] }));
+      const solides = vals.filter(v => !v.fragile), base = solides.length > 1 ? solides : vals;
+      const xs = base.map(v => v.x), rs = base.map(v => v.rang);
+      const lo = base[xs.indexOf(Math.min(...xs))], hi = base[xs.indexOf(Math.max(...xs))];
+      const d = document.createElement("details"); d.className = "muted cand-sens";
+      const sm = document.createElement("summary");
+      sm.textContent = `Gauche – droite selon les poids : de ${fmt(lo.x)} (${lo.nom.toLowerCase()}) à ${fmt(hi.x)} (${hi.nom.toLowerCase()}) ; rang ${Math.min(...rs)} à ${Math.max(...rs)} sur ${vals[0].n} candidats affichés (du plus à gauche au plus à droite)${base !== vals && solides.length < vals.length ? ", hors lectures qui reposent sur peu de propositions" : ""}.`;
+      const ul = document.createElement("ul");
+      for (const v of vals) { const li = document.createElement("li"); li.textContent = `${v.nom} : ${fmt(v.x)}, rang ${v.rang}${v.fragile ? " (peu de propositions : fragile)" : ""}`; ul.append(li); }
+      d.append(sm, ul); box.append(d);
+    }
+  }
+  return box;
+}
+function starDetail(box, s) {
+  couleurFiche(box, s.c);
+  enteteFiche(box, { c: s.c, t: s.t });
+  const m = document.createElement("div"); m.className = "muted";
+  m.textContent = `${nbProps(s.n)}${s.n < 10 ? " : c’est peu, la place de l’étoile peut encore bouger" : ""}.`;
+  box.head.append(m);
+  for (const k of [state.x, state.y, ...DIM_ROWS.filter(k => k !== state.x && k !== state.y)]) {
+    if (!AXES[k] || AXES[k].haloOnly) continue;
+    const st = stats(axisVals(s.props, k));
+    const open = state.listAxis === k;
+    // Le décompte est un bouton : il déplie la liste des propositions concernées (et de celles qui ne le sont pas).
+    const n = document.createElement("button"); n.type = "button"; n.className = "sl-count";
+    n.textContent = (st ? `${st.n} notée${st.n > 1 ? "s" : ""}` : "aucune notée") + (s.n ? (open ? " ▴" : " ▾") : "");
+    n.setAttribute("aria-expanded", String(open));
+    n.title = open ? "Masquer la liste des propositions" : "Voir quelles propositions sont notées sur cet axe";
+    n.addEventListener("click", e => { e.stopPropagation(); state.listAxis = open ? null : k; renderDetail(); });
+    const tip = { title: `${uiOf(k).title} · ${themeName(s.t)}`, rows: [{ k, v: st ? st.c : null, range: st ? [st.lo, st.hi] : null, note: lecture(k, st) }],
+      foot: (uiOf(k).aide ? uiOf(k).aide + " " : "") + (st ? partAxe(st.n, s.n)
+        : "Aucune proposition de ce thème ne touche à cet axe.") };
+    box.append(slider(k, { value: st ? st.c : null, range: st ? [st.lo, st.hi] : null, meta: [n], tip }));
+    if (open) box.append(axisList(s, k));
+  }
+}
+// Liste des propositions d'une étoile pour un axe : notées (de la plus basse à la plus haute valeur), puis non concernées.
+// Cliquer ouvre la proposition et, si l'étoile est placée, la fait apparaître sur le graphique ; le survol la repère.
+function axisList(s, k) {
+  const get = AXES[k].get, noted = [], other = [];
+  for (const p of s.props) { const v = get(p); (v == null ? other : noted).push({ p, v }); }
+  noted.sort((a, b) => a.v - b.v);
+  const wrap = document.createElement("div"); wrap.className = "axlist";
+  const group = (items, title, na) => {
+    if (!items.length) return;
+    if (title) { const h = document.createElement("h4"); h.textContent = title; wrap.append(h); }
+    const ul = document.createElement("ul");
+    for (const { p, v } of items) {
+      const li = document.createElement("li"); if (na) li.className = "na";
+      const b = document.createElement("button"); b.type = "button";
+      const t = document.createElement("span"); t.textContent = maskText(p.title) || p.id;
+      const val = document.createElement("span"); val.className = "al-v";
+      val.textContent = v == null ? "" : qual(k, v);
+      if (v != null) val.title = `Note ${fmtAxis(k, v)}`;
+      b.append(t, val);
+      // Souris : le survol met la proposition en évidence sur le graphique, le clic l'ouvre. Doigt : un premier toucher la met en évidence
+      // (jusqu'au toucher suivant ailleurs), un second toucher l'ouvre.
+      const clef = "l:" + p.id;
+      b.dataset.arm = clef;
+      b.addEventListener("click", e => {
+        if (deuxTemps(e, clef, () => { flashProp(p.id, true, s.key, true); b.classList.add("armed"); }, () => { flashProp(p.id, false, s.key, true); b.classList.remove("armed"); })) goToProp(s, p);
+      });
+      b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") flashProp(p.id, true, s.key, true); });
+      b.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") flashProp(p.id, false, s.key, true); });
+      b.addEventListener("focus", () => { if (LAST_TYPE !== "touch") flashProp(p.id, true, s.key, true); });
+      b.addEventListener("blur", () => { if (LAST_TYPE !== "touch") flashProp(p.id, false, s.key, true); });
+      li.append(b); ul.append(li);
+    }
+    wrap.append(ul);
+  };
+  group(noted, `Notées sur « ${uiOf(k).title} » (${noted.length})`, false);
+  group(other, `Non concernées (${other.length})`, true);
+  return wrap;
+}
+// Ouvre une proposition depuis la fiche : zoome d'abord sur son étoile si elle est placée (le graphique la montre), puis la sélectionne.
+function goToProp(s, p) {
+  const star = LAST_STARS.find(x => x.key === s.key);
+  if (!state.list && star && (star.sx || star.sy) && state.zoom !== star.key) zoomIn(star);
+  state.selected = { prop: p.id, star: s.key };
+  renderDetail();
+  if (SCENE && !state.list) highlightSelectedProp();
+  flashProp(p.id, false, s.key);
+}
+// Met en évidence, sur le graphique, la proposition d'une liste de la fiche : anneau qui pulse, les autres propositions s'estompent.
+// Si l'étoile n'est pas ouverte (les propositions ne sont pas dessinées), c'est l'étoile qui est mise en évidence.
+function flashProp(id, on, starKey, voir = false) {
+  if (!SCENE || state.list) return;
+  const enMarge = SCENE.railProps.find(({ g }) => g._pid === id);
+  const cibles = [...SCENE.props, ...SCENE.railProps].filter(({ g }) => g._pid === id).map(({ g }) => g);
+  const etoile = !cibles.length && starKey && [...SCENE.stars, ...(SCENE.rails || [])].find(x => x.s.key === starKey);
+  if (etoile) cibles.push(etoile.g);
+  // dans une marge (proposition, ou étoile d'un thème noté sur un seul axe) : la marge s'ouvre le temps du survol
+  const marge = enMarge ? (enMarge.onX ? "x" : "y") : etoile && etoile.R ? (etoile.onX ? "x" : "y") : null;
+  if (marge && on) openRail(marge, false);
+  else if (marge) { clearTimeout(RAIL_CLOSE); RAIL_CLOSE = setTimeout(() => openRail(null), 250); }
+  for (const g of cibles) {
+    g.classList.toggle("flash", on);
+    if (on && !g.querySelector(".flash-ring")) { const c = el("circle", { r: 15, class: "flash-ring" }); g.insertBefore(c, g.firstChild); }
+    if (on) g.parentNode.append(g);  // au premier plan, au-dessus des points voisins
+  }
+  $("chart").classList.toggle("flashing", on && !etoile && cibles.length > 0);
+  if (voir) voirDansLaVue(on ? { prop: id, star: starKey } : null);
+}
+const fmt = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v));
+function fmtAxis(k, v) { return AXES[k] && AXES[k].signed ? fmt(v) : String(Math.round(v)); }
+function addRow(table, cells) {
+  const tr = document.createElement("tr");
+  cells.forEach((c, i) => { const td = document.createElement("td"); td.textContent = c; if (i === 2) td.className = "num"; tr.append(td); });
+  table.append(tr);
+}
+function maskText(text) {
+  if (!state.masked || !text) return text;
+  let out = text;
+  for (const c of CANDS.values()) for (const n of [c.name, c.last_name, c.movement, c.party_short]) {
+    if (n && n.length >= 2) out = out.split(n).join("[candidat]");
+  }
+  return out;
+}
+function propDetail(box, p) {
+  enteteFiche(box, { c: p.c, t: p.t, titre: maskText(p.title) || p.id });
+  const meta = document.createElement("div"); meta.className = "muted";
+  couleurFiche(box, p.c);
+  meta.textContent = `Proposition ${lab(p.prec)} · importance ${qual("importance", importance(p)).toLowerCase()}${p.sel === "theme_complet" ? " · hors sélection d’affichage" : ""}`;
+  box.head.append(meta);
+  // Statut de publication, lecture par les modèles, puis repères calculés, en haut avec la précision et l'importance.
+  // Chaque pastille a une infobulle détaillée : ce qu'elle veut dire, et ce que les modèles ont répondu à la question qui la produit.
+  const pastilles = [], lec = lectureDe(p);
+  if (lec.val) pastilles.push(["sig statut relue", "relue", [`Relue et validée par une personne le ${dateFr(lec.val)}.`, ...parasLecture(p)]]);
+  else if (STATUTS[p.badge]) pastilles.push(["sig statut " + p.badge, STATUTS[p.badge][0], parasStatut(p)]);
+  if (lec.m) pastilles.push(["sig", lec.arb ? "arbitrée par un 3e modèle" : lec.m.length > 1 ? "2 modèles d’accord" : "lue par un modèle", parasLecture(p)]);
+  const avecQuestion = (aide, ...qs) => [aide, ...parasQuestion(p, qs)];
+  if (p.prec === "chiffre") pastilles.push(["sig", CHIFFREE[0], avecQuestion(CHIFFREE[1], "chiffree")]);
+  if (FINANCEMENT[p.cat.financement]) pastilles.push(["sig", FINANCEMENT[p.cat.financement][0], avecQuestion(FINANCEMENT[p.cat.financement][1], "financement", "cout")]);
+  for (const t of p.tags || []) {
+    const cle = t.split(" ")[0], [mot, aide] = SIG_LIBELLES[cle] || [t.replace(/^\S+\s/, ""), ""];
+    pastilles.push(["sig", mot, aide ? avecQuestion(aide, ...(SIG_QUESTIONS[cle] || [])) : []]);
+  }
+  if (pastilles.length) {
+    const sg = document.createElement("div"); sg.className = "sigs";
+    for (const [cls, mot, paras] of pastilles) {
+      const x = document.createElement("span"); x.className = cls; x.textContent = mot;
+      if (paras.length) {
+        const tip = { title: mot[0].toUpperCase() + mot.slice(1), paras, gauche: true };
+        x.tabIndex = 0; x.setAttribute("aria-label", `${mot} : ${paras.join(" ")}`);
+        x.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, tip));
+        x.addEventListener("pointerleave", leaveTip);
+        x.addEventListener("click", e => { if (LAST_TYPE === "touch") showTip(e.clientX, e.clientY, tip); });
+        x.addEventListener("focus", () => { if (LAST_TYPE !== "touch") { const r = x.getBoundingClientRect(); showTip(r.left, r.bottom, tip); } });
+        x.addEventListener("blur", hideTip);
+      }
+      sg.append(x);
+    }
+    box.append(sg);
+  }
+  if (p.desc) { const d = document.createElement("p"); d.textContent = maskText(p.desc); box.append(d); }
+  if (p.cx) { const c = document.createElement("p"); c.className = "muted"; c.textContent = "Cadre dans le programme : « " + maskText(p.cx) + " »"; box.append(c); }
+  if (p.quote) {   // la citation dans son point du programme (ctx : [avant, après]), le contexte en retrait
+    const q = document.createElement("blockquote"), [av, ap] = p.ctx || [];
+    const ctx = t => { const e = document.createElement("span"); e.className = "ctx"; e.textContent = maskText(t); return e; };
+    const cit = document.createElement("span"); cit.className = "cit"; cit.textContent = "« " + maskText(p.quote) + " »";
+    if (av) q.append(ctx(av), " ");
+    q.append(cit);
+    if (ap) q.append(" ", ctx(ap));
+    if (av || ap) q.title = "Le point du programme où se trouve la proposition ; la citation est en texte plein.";
+    box.append(q);
+  }
+  const src = document.createElement("div"); src.className = "muted";
+  if (state.masked) src.textContent = "Source masquée (mode noms masqués).";
+  else if (p.url) {
+    const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = (p.src || "Source") + (p.page ? ", p. " + p.page : ""); src.append(a);
+  }
+  box.append(src);
+  const dis = new Set((p.rev && p.rev.dis) || []);
+  for (const k of DIM_ROWS) {
+    if (!AXES[k]) continue;
+    const meth = p.meth[k];
+    const badge = document.createElement("span");
+    badge.className = "badge" + (dis.has(k) ? " dis" : meth === "revision" || meth === "relecture" ? " rev" : "");
+    badge.textContent = dis.has(k) ? "lectures divergentes" : meth in METH ? METH[meth] : meth || "";
+    const conf = document.createElement("span");
+    conf.textContent = p.conf[k] != null && AXES[k].get(p) != null ? confWord(p.conf[k]) : "";
+    if (p.conf[k] != null) conf.title = "Confiance déclarée : " + p.conf[k].toFixed(2).replace(".", ",");
+    const jev = p.rev && p.rev.jev && k in p.rev.jev ? p.rev.jev[k] : null;
+    const val = AXES[k].get(p), expl = (p.expl || {})[k];
+    const sansPublic = k === "rights_income" && val == null && p.meth.rights_income === "questionnaire-q2";
+    const tip = { title: AXES[k].label, rows: [{ k, v: val }],
+      foot: sansPublic ? "Vide : la mesure ne s’adresse directement ni à des ménages, ni à des entreprises, ni à l’environnement (organisation de l’État, diplomatie, institutions…). Sa portée n’est pas évaluée."
+        : (val == null ? "Non applicable : la mesure ne concerne pas cet axe, ou son orientation n’est pas déterminée par le texte."
+        : (expl ? `Lecture : ${expl}. ` : "") + (p.conf[k] != null ? `Confiance déclarée : ${confWord(p.conf[k])} (${p.conf[k].toFixed(2).replace(".", ",")}).` : "")) };
+    // Méthode courante (questionnaire) : pas de pastille du tout (une pastille vide laissait un petit trait à côté de la confiance).
+    box.append(slider(k, { value: val, jev, meta: badge.textContent ? [conf, badge] : [conf], tip, vide: sansPublic ? SANS_PUBLIC : null }));
+  }
+  const t = document.createElement("table"); t.className = "vals";
+  // Horizon : retiré du questionnaire (décision du 2026-11-06), toujours vide en q2 ; la ligne n'apparaît que s'il est renseigné.
+  for (const k of ["legal_instrument", "horizon"]) if (k !== "horizon" || p.cat.horizon != null) addRow(t, [k === "legal_instrument" ? "Instrument juridique" : "Horizon (indicatif)", lab(p.cat[k]), p.cat[k] != null ? confWord(p.conf[k]) : ""]);
+  // Ordre de grandeur estimé : jamais un montant publié, jamais additionné (inconnu ≠ zéro).
+  const budget = p.v.budget_net_bn_year != null ? `publié : ${String(p.v.budget_net_bn_year).replace(".", ",")} Md€/an` : "non chiffré";
+  const est = p.cat.cost_estimate != null ? ` · estimé : ${COST_LABELS[p.cat.cost_estimate] || lab(p.cat.cost_estimate)}` : "";
+  addRow(t, ["Budget (indicatif)", budget + est, confWord(p.conf.cost_estimate)]);
+  if (p.cat.financement != null) addRow(t, ["Financement", FIN_LABELS[p.cat.financement] || lab(p.cat.financement), confWord(p.conf.financement)]);
+  box.append(t);
+  if (p.rev && p.rev.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = "Note d’audit (seconde lecture) : " + maskText(p.rev.note) + (p.rev.note.length >= 219 ? "…" : ""); box.append(n); }
+  if (p.rel && p.rel.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = "Note d’audit (relecture ciblée) : " + maskText(p.rel.note) + (p.rel.note.length >= 219 ? "…" : ""); box.append(n); }
+  if (p.rev && Object.keys(p.rev.jev || {}).length) { const n = document.createElement("div"); n.className = "muted"; n.textContent = "Anneau gris sur un curseur : note de 1re lecture, avant la seconde lecture."; box.append(n); }
+  if (!state.masked && p.votes && p.votes.length) votesDetail(box, p);  // le groupe et le lien officiel révéleraient le candidat
+  signalerDetail(box, p);
+}
+// ---------- Signaler une erreur sur une proposition (relu au tableau de bord, onglet Signalements) ----------
+const SIG_CATEGORIES = { extraction: "Extraction : la proposition elle-même", annotation: "Notation : une position ou une valeur", autre: "Autre" };
+const SIG_EXTRACTION = { absente: "Absente du document, ou citation introuvable", deformee: "Mal résumée ou déformée",
+  pas_une_proposition: "Pas une proposition (constat, slogan, rappel)", theme: "Mauvais thème", candidat: "Mauvais candidat ou mauvaise source",
+  doublon: "Doublon d’une autre proposition" };
+const SIG_AUTRES_VALEURS = { importance: "Importance", precision: "Précision", instrument: "Instrument juridique", cout: "Budget" };
+let SIG_OUVERT = null, SIG_BROUILLON = null;
+const SIG_ENVOYES = new Set();
+const signalementsOuverts = () => SIG_OUVERT || (SIG_OUVERT = fetch("/api/contributions", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null).then(j => !!(j && j.signalements)).catch(() => false));
+function sigDetails(cat) {
+  if (cat === "extraction") return SIG_EXTRACTION;
+  if (cat === "annotation") return { ...Object.fromEntries(DIM_ROWS.filter(k => AXES[k]).map(k => [k, `Position : ${uiOf(k).title}`])), ...SIG_AUTRES_VALEURS };
+  return null;
+}
+function signalerDetail(box, p) {
+  const d = document.createElement("details"); d.className = "report";
+  const sm = document.createElement("summary"); sm.textContent = "Signaler une erreur"; d.append(sm);
+  if (SIG_ENVOYES.has(p.id)) {
+    const ok = document.createElement("p"); ok.className = "muted"; ok.textContent = "Merci, votre signalement a été envoyé. Il sera relu à la main.";
+    d.append(ok); box.append(d); return;
+  }
+  const f = document.createElement("form"); f.noValidate = true;
+  f.innerHTML = `<fieldset><legend>Type d’erreur</legend>${Object.entries(SIG_CATEGORIES).map(([k, v]) =>
+      `<label><input type="radio" name="categorie" value="${k}"> ${escHtml(v)}</label>`).join("")}</fieldset>
+    <label class="field hidden" data-r="detail">Précision (facultatif)<select name="detail"></select></label>
+    <label class="field">Ce qui est faux, et pourquoi (obligatoire)<textarea name="motif" maxlength="1500" placeholder="ex. le document dit l’inverse, page 12 : « … »"></textarea></label>
+    <span class="compte" aria-hidden="true"></span>
+    <label class="hp" aria-hidden="true">Site web<input name="site_web" tabindex="-1" autocomplete="off"></label>
+    <div class="actions"><button type="submit" class="primary">Envoyer</button><span class="msg" role="status" aria-live="polite"></span></div>
+    <p class="muted">Sans nom ni adresse électronique. Relu à la main : la proposition ne change qu’après correction par un relecteur.</p>`;
+  d.append(f); box.append(d);
+  const q = sel => f.querySelector(sel), msg = (t, g = "") => { const m = q(".msg"); m.textContent = t; m.className = "msg " + g; };
+  const detailSel = q("[name=detail]"), motif = q("[name=motif]");
+  const majDetails = () => {
+    const cat = (q("[name=categorie]:checked") || {}).value, opts = sigDetails(cat);
+    q("[data-r=detail]").classList.toggle("hidden", !opts);
+    const garde = detailSel.value;
+    detailSel.innerHTML = opts ? `<option value="">—</option>` + Object.entries(opts).map(([k, v]) => `<option value="${k}">${escHtml(v)}</option>`).join("") : "";
+    if (opts && garde in opts) detailSel.value = garde;
+  };
+  const compte = () => { q(".compte").textContent = `${motif.value.trim().length} / 1500`; };
+  const garder = () => { SIG_BROUILLON = { uid: p.id, open: d.open, cat: (q("[name=categorie]:checked") || {}).value, detail: detailSel.value, motif: motif.value }; };
+  if (SIG_BROUILLON && SIG_BROUILLON.uid === p.id) {  // la fiche a été redessinée : on garde la saisie en cours
+    const b = SIG_BROUILLON;
+    if (b.cat) q(`[name=categorie][value=${b.cat}]`).checked = true;
+    majDetails(); detailSel.value = b.detail || ""; motif.value = b.motif || ""; d.open = b.open;
+  }
+  compte();
+  f.addEventListener("change", e => { if (e.target.name === "categorie") majDetails(); garder(); });
+  f.addEventListener("input", () => { compte(); garder(); });
+  d.addEventListener("toggle", () => {
+    garder();
+    if (d.open) signalementsOuverts().then(ouvert => {
+      if (ouvert) return;
+      f.querySelectorAll("input, select, textarea, button").forEach(x => { x.disabled = true; });
+      msg("Le signalement n’est pas ouvert ici : page consultée hors du serveur de la constellation, ou contributions fermées.", "warn");
+    });
+  });
+  f.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const cat = (q("[name=categorie]:checked") || {}).value, texte = motif.value.trim();
+    if (!cat) { msg("Choisissez le type d’erreur.", "err"); return; }
+    if (texte.length < 10) { msg("Expliquez l’erreur en quelques mots (10 caractères au moins).", "err"); motif.focus(); return; }
+    const corps = { uid: p.id, categorie: cat, motif: texte, ...(detailSel.value ? { detail: detailSel.value } : {}),
+      ...(q("[name=site_web]").value ? { site_web: q("[name=site_web]").value } : {}) };
+    const bouton = q("button[type=submit]"); bouton.disabled = true; msg("Envoi…");
+    try {
+      const r = await fetch("/api/signalement", { method: "POST", headers: { "Content-Type": "application/json", "X-Boussole": "1" }, body: JSON.stringify(corps) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erreur || `Erreur ${r.status}`);
+      SIG_ENVOYES.add(p.id); SIG_BROUILLON = null;
+      f.replaceWith(Object.assign(document.createElement("p"), { className: "msg ok", textContent: `Merci ! Signalement enregistré${j.id ? ` (${j.id})` : ""}. Il sera relu à la main.` }));
+    } catch (e) {
+      msg(e.message === "Failed to fetch" ? "Envoi impossible : le serveur ne répond pas." : e.message, "err");
+      bouton.disabled = false;
+    }
+  });
+}
+const VOTE_POS = { pour: "pour", contre: "contre", abstention: "abstention", non_votant: "non-votant", absent: "absent" };
+const VOTE_REL = { conforme: "reprend la proposition", partielle: "la reprend en partie", contraire: "va à l’encontre de la proposition" };
+const VOTE_PORTEE = { mesure: "vote sur la mesure", article: "article", amendement: "amendement", texte_compose: "texte composite" };
+// Votes de l'Assemblée reliés à la main à cette proposition (tableau de bord, onglet Votes). Affichés, jamais déduits.
+function votesDetail(box, p) {
+  const wrap = document.createElement("div"); wrap.className = "votes";
+  const h = document.createElement("h4"); h.textContent = p.votes.length > 1 ? `Votes à l’Assemblée (${p.votes.length})` : "Vote à l’Assemblée"; wrap.append(h);
+  for (const v of p.votes) {
+    const row = document.createElement("div"); row.className = "vote";
+    const l1 = document.createElement("div");
+    const pos = document.createElement("span"); pos.className = "pos"; pos.textContent = VOTE_POS[v.p] || v.p; l1.append(pos);
+    let tail = ` · ${v.d || ""}`;
+    if (v.dl) tail += " · par délégation (position du délégant)";
+    if (v.mp) tail += ` · mise au point après le scrutin : ${VOTE_POS[v.mp] || v.mp}`;
+    l1.append(tail);
+    const l2 = document.createElement("div");
+    if (v.u) { const a = document.createElement("a"); a.href = v.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = v.t || "Scrutin"; l2.append(a); } else l2.textContent = v.t || "";
+    const l3 = document.createElement("div"); l3.className = "muted";
+    l3.textContent = `Le texte voté ${VOTE_REL[v.r] || v.r} · portée : ${VOTE_PORTEE[v.po] || v.po}${v.g ? ` · groupe ${v.g} : ${VOTE_POS[v.gp] || v.gp || "?"}` : ""}`;
+    row.append(l1, l2, l3); wrap.append(row);
+  }
+  const n = document.createElement("div"); n.className = "muted";
+  n.textContent = "Liens validés à la main, source : open data de l’Assemblée nationale. Le vote du groupe n’est donné que pour le contexte. Ces votes n’entrent pas dans l’importance ni dans les positions.";
+  wrap.append(n); box.append(wrap);
+}
+
+// ---------- Non évalué ----------
+let UNRATED_OUVERT = false;  // carte « Non placé sur ces axes » : repliée tant que le lecteur ne l'ouvre pas (ouverte avec un thème)
+function renderUnrated(stars = LAST_STARS) {
+  const cadre = $("unrated"); cadre.replaceChildren();
+  const zoomStar = state.zoom && stars.find(s => s.key === state.zoom);
+  const box = document.createElement("details"); box.open = UNRATED_OUVERT || !!zoomStar;
+  const sum = document.createElement("summary"), h = document.createElement("h2"); h.textContent = "Non placé sur ces axes";
+  sum.append(h); box.append(sum); cadre.append(box);
+  box.addEventListener("toggle", () => { if (!zoomStar) UNRATED_OUVERT = box.open; });
+  if (zoomStar) {
+    const vx = p => AXES[state.x].get(p), vy = p => AXES[state.y].get(p);
+    const marge = zoomStar.props.filter(p => (vx(p) == null) !== (vy(p) == null)).length;
+    const miss = zoomStar.props.filter(p => vx(p) == null && vy(p) == null);
+    const p = document.createElement("div");
+    p.textContent = (marge ? `${marge} proposition(s) notée(s) sur un seul axe, en marge. ` : "")
+      + (miss.length ? `${miss.length} proposition(s) ne relèvent d’aucun des deux axes :` : "Aucune proposition hors des deux axes.");
+    box.append(p);
+    if (miss.length) {
+      const ul = document.createElement("ul");
+      for (const q of miss.slice(0, 60)) {
+        const li = document.createElement("li"); const b = document.createElement("button"); b.className = "linkbtn";
+        b.textContent = maskText(q.title) || q.id; b.addEventListener("click", () => { state.selected = { prop: q.id, star: zoomStar.key }; renderDetail(); });
+        li.append(b); ul.append(li);
+      }
+      box.append(ul);
+    }
+    return;
+  }
+  const enMarge = stars.filter(railOf).length;
+  const missing = stars.filter(s => !s.sx && !s.sy);
+  const p = document.createElement("div");
+  p.textContent = (enMarge ? `${enMarge} étoile(s) notée(s) sur un seul axe, placée(s) en marge. ` : "")
+    + (missing.length ? `${missing.length} étoile(s) sans aucune proposition concernée par ces deux axes :` : "Toutes les autres étoiles sont placées.");
+  box.append(p);
+  if (missing.length) {
+    const ul = document.createElement("ul");
+    for (const s of missing.sort((a, b) => candName(a.c).localeCompare(candName(b.c), "fr"))) {
+      // le candidat ouvre sa fiche, le thème la fiche de l'étoile (absente du graphique, elle n'a pas de place où zoomer)
+      const li = document.createElement("li");
+      const bc = document.createElement("button"); bc.type = "button"; bc.className = "linkbtn"; bc.textContent = candShort(s.c);
+      bc.title = "Ouvrir la fiche du candidat"; bc.addEventListener("click", () => selectCand(s.c));
+      const bt = document.createElement("button"); bt.type = "button"; bt.className = "linkbtn"; bt.append(pictoEl(s.t, candColor(s.c)), `${themeName(s.t)} (${s.n})`);
+      bt.title = "Voir ses propositions sur ce thème";
+      bt.addEventListener("click", () => { state.selected = { star: s.key }; state.listAxis = null; renderDetail(); markSelectedCand(); revealDetail(); });
+      li.append(bc, " · ", bt); ul.append(li);
+    }
+    box.append(ul);
+  }
+}

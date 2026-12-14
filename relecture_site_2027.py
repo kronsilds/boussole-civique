@@ -182,12 +182,12 @@ main a { color: inherit; } .filters input { accent-color: var(--pen); }
 """
 
 
-def page_site(gabarit: str, constellation: str) -> str:
+def page_site(gabarit: str, constellation: str, feuille_polices: str) -> str:
     """Page du site, sans aucune fiche (le serveur les donne a qui a un lien) : gabarit commun des relectures, habillage et
     icone de la constellation, polices integrees. La CSP du serveur interdit toute ressource exterieure."""
     contact = re.search(r'href="mailto:([^"]+)"', constellation)
     icone = re.search(r'<link rel="icon"[^>]*>', constellation)
-    polices = re.findall(r"@font-face \{ font-family: \"Spectral\".*?\}", constellation, flags=re.S)
+    polices = re.findall(r"@font-face \{ font-family: \"Spectral\".*?\}", feuille_polices, flags=re.S)
     if not contact or not icone or not polices:
         raise ValueError("Constellation inattendue : adresse de contact, icone ou police introuvable.")
     html = _remplacer(gabarit, r'<html lang="fr">', f'<html lang="fr" data-site="1" data-contact="{contact.group(1)}">')
@@ -232,7 +232,8 @@ def preparer(racine: Path, nombre: int = NOMBRE_LIENS) -> dict[str, Any]:
         raise ValueError("Les fiches du tirage ont change depuis la premiere preparation : les reponses deja recues (f01, f02...) "
                          "ne designeraient plus les memes mesures. Mettre de cote site.json et les lectures avant de recommencer.")
     page = page_site((racine / "web/relecture_aleatoire_q2_2027.html").read_text(encoding="utf-8"),
-                     (racine / "web/constellation_2027.html").read_text(encoding="utf-8"))
+                     (racine / "web/constellation_2027.html").read_text(encoding="utf-8"),
+                     (racine / "web/constellation/polices.css").read_text(encoding="utf-8"))
     liens = completer_liens(racine, nombre)
     CT.ecrire_json(dossier / "site.json", {"uids": uids})
     CT.ecrire_json(racine / FICHES, {"ouverte": True, "volontaires": [{"id": v["id"], "empreinte": empreinte(v["jeton"])} for v in liens],

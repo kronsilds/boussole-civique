@@ -1,0 +1,118 @@
+"use strict";
+// ---------- Infobulle ----------
+function miniBar(k, v, range) {
+  const ax = AXES[k], [lo, hi] = ax.range, pct = x => clamp((x - lo) / (hi - lo) * 100, 0, 100);
+  const bar = document.createElement("div"); bar.className = "mb"; bar.style.background = gradientCss(k);
+  if (range && range[0] != null) { const r = document.createElement("span"); r.className = "mb-r"; r.style.left = pct(range[0]) + "%"; r.style.width = Math.max(pct(range[1]) - pct(range[0]), 2) + "%"; bar.append(r); }
+  if (v != null) { const d = document.createElement("span"); d.className = "mb-d"; d.style.left = pct(v) + "%"; bar.append(d); }
+  return bar;
+}
+// Tactile : pas de survol. Premier toucher d'un élément = aperçu (infobulle, mise en avant) ; un toucher sur l'infobulle
+// (ou un second toucher sur l'élément) l'ouvre. Souris, stylet et clavier : inchangés (survol, clic). Renvoie true quand
+// l'élément doit s'ouvrir tout de suite ; ouvrir : ce que fait le toucher sur l'infobulle.
+function desarmer() { const a = ARMED; ARMED = null; if (a && a.off) a.off(); hideTip(); }
+function deuxTemps(e, key, apercu, off, ouvrir) {
+  if (LAST_TYPE !== "touch") return true;
+  if (ARMED && ARMED.key === key) { desarmer(); return true; }
+  desarmer(); ARMED = { key, off, ouvrir };
+  apercu(e.clientX, e.clientY);
+  const t = $("tooltip");
+  if (ouvrir && t.style.display === "block") t.classList.add("tt-ouvrable");
+  return false;
+}
+function toucherBulle() {
+  const a = ARMED; if (!a || !a.ouvrir) return;
+  desarmer(); a.ouvrir();
+}
+const leaveTip = e => { if (e.pointerType !== "touch") hideTip(); };  // au doigt, l'infobulle reste jusqu'au toucher suivant
+let GESTE_FERME = false;  // ce toucher a refermé un aperçu ou une marge ouverte (le clic sur le fond qui suit ne remonte pas)
+document.addEventListener("pointerdown", e => {
+  LAST_TYPE = e.pointerType || "mouse";
+  GESTE_FERME = LAST_TYPE === "touch" && (!!ARMED || !!(SCENE && SCENE.railOpen));
+  if (LAST_TYPE !== "touch") return;
+  DOIGT = true;
+  if (ARMED && e.target.closest && e.target.closest("#tooltip")) return;  // toucher l'infobulle ouvre l'élément (toucherBulle)
+  const a = e.target.closest && e.target.closest("[data-arm]");
+  if (!a || !ARMED || a.dataset.arm !== ARMED.key) desarmer();  // un toucher ailleurs (fond, pincement, autre élément) ferme l'aperçu
+}, true);
+// Doigt posé : aucune infobulle tant qu'il n'est pas relevé (un glisser, pour défiler ou déplacer la carte, n'en ouvre pas) ;
+// le toucher, lui, l'ouvre au relâchement (clic).
+let DOIGT = false;
+for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, e => { if (e.pointerType === "touch") DOIGT = false; }, true);
+document.addEventListener("keydown", () => { LAST_TYPE = "key"; }, true);
+let TIP_FIXED = null, TIP_RAIL = null;
+function showTip(x, y, tip) {
+  if (DOIGT) return;
+  const t = $("tooltip");
+  t.classList.remove("tt-ouvrable");
+  if (tip.fixedRail && TIP_FIXED === tip && t.style.display === "block") return;  // l'aide de la marge ne suit pas le pointeur
+  TIP_FIXED = tip.fixedRail ? tip : null;
+  TIP_RAIL = tip.outsideRail || tip.fixedRail || null;
+  t.replaceChildren();
+  const h = document.createElement("div"); h.className = "tt-title"; h.textContent = tip.title || ""; t.append(h);
+  if (tip.rows && tip.rows.length) {
+    const grid = document.createElement("div"); grid.className = "tt-grid";
+    for (const r of tip.rows) {
+      const name = document.createElement("span"); name.className = "tt-k"; name.textContent = uiOf(r.k).title;
+      const q = document.createElement("strong"); q.textContent = r.v == null ? (r.vide || "sans rapport") : qual(r.k, r.v);
+      if (r.v == null) q.className = "tt-na";
+      const bar = miniBar(r.k, r.v, r.range); if (r.v == null) bar.classList.add("mb-na");
+      grid.append(name, bar, q);
+      if (r.note) { const nt = document.createElement("div"); nt.className = "tt-note"; nt.textContent = r.note; grid.append(nt); }
+    }
+    t.append(grid);
+  }
+  for (const txt of tip.paras || []) { const d = document.createElement("p"); d.className = "tt-para"; d.textContent = txt; t.append(d); }
+  if (tip.foot) { const f = document.createElement("div"); f.className = "tt-foot"; f.textContent = LAST_TYPE === "touch" ? tip.foot.replace("Cliquer", ARMED && ARMED.ouvrir ? "Touchez cette bulle" : "Touchez encore") : tip.foot; t.append(f); }
+  t.style.display = "block";
+  const w = t.offsetWidth, hh = t.offsetHeight;
+  const place = cands => placeTip(t, cands, w, hh, tip, x, y);
+  const railAxis = tip.outsideRail || tip.fixedRail;
+  if (railAxis && SCENE) {  // toujours hors de la bande : au-dessus en horizontal, sur le côté libre en vertical
+    const b = railBoxCible(railAxis), svg = $("chart"), p1 = svg.createSVGPoint(), p2 = svg.createSVGPoint();
+    p1.x = b.x; p1.y = b.y; p2.x = b.x + b.width; p2.y = b.y + b.height;
+    const a = p1.matrixTransform(svg.getScreenCTM()), z = p2.matrixTransform(svg.getScreenCTM());
+    const box = { l: Math.min(a.x, z.x), r: Math.max(a.x, z.x), t: Math.min(a.y, z.y), b: Math.max(a.y, z.y) };
+    if (railAxis === "x") {
+      const cx = tip.fixedRail ? (box.l + box.r) / 2 : x, above = box.t - hh - 8, top = above >= 8 ? above : box.b + 8;
+      place([[cx - w / 2, top], [x + 12, top], [x - w - 12, top]]);
+      return;
+    }
+    const cy = tip.fixedRail ? (box.t + box.b) / 2 : y, left = box.l - w - 8, right = box.r + 8;
+    // à gauche si possible, sinon à droite de la marge
+    const side = left >= 8 ? left : right + w <= innerWidth - 8 ? right : null;
+    if (side != null) { place([[side, cy - hh / 2], [side, cy + 12], [side, cy - hh - 12]]); return; }
+    // petit écran : aucun côté assez large ; au-dessus de la marge, ou en dessous à défaut
+    const above = box.t - hh - 8;
+    place([[(box.l + box.r) / 2 - w / 2, above >= 8 ? above : box.b + 8]]);
+    return;
+  }
+  if (LAST_TYPE === "touch") {  // au-dessus du doigt, centrée : la main ne la cache pas
+    const above = [x - w / 2, y - hh - 28], below = [x - w / 2, y + 34];
+    place([...(y - hh - 28 >= 8 ? [above, below] : [below, above]), [x - w - 24, y - hh / 2], [x + 24, y - hh / 2]]);
+    return;
+  }
+  // À droite du curseur s'il y a la place ; sinon à gauche (fiche de détail, bord droit de l'écran). Dessous, sinon dessus.
+  const gauche = tip.gauche || x + 14 + w > innerWidth - 8;
+  const g = [[x - w - 14, y + 14], [x - w - 14, y - hh - 14]], d = [[x + 14, y + 14], [x + 14, y - hh - 14]];
+  place(tip.gauche ? g : gauche ? [...g, ...d] : [...d, ...g]);
+}
+// Pose l'infobulle à la première position proposée qui ne recouvre ni le centre de son candidat ni le pointeur ;
+// à défaut, à celle qui en recouvre le moins.
+function placeTip(t, cands, w, hh, tip, x, y) {
+  const maxX = Math.max(8, innerWidth - w - 8), maxY = Math.max(8, innerHeight - hh - 8), obst = [];
+  const C = tip.c && SCENE && SCENE.centres.find(C => C.ctr.c === tip.c);
+  if (C) {
+    const r = C.g.getBoundingClientRect();
+    if (r.width) obst.push({ l: r.left - 6, r: r.right + 6, t: r.top - 6, b: r.bottom + 6, k: 1 });
+  }
+  if (!tip.fixedRail) obst.push({ l: x - 4, r: x + 4, t: y - 4, b: y + 4, k: 50 });  // ne pas cacher l'élément visé
+  let best = null, bestA = Infinity;
+  for (const [l0, t0] of cands) {
+    const l = clamp(l0, 8, maxX), tp = clamp(t0, 8, maxY);
+    const a = obst.reduce((s, o) => s + o.k * Math.max(0, Math.min(l + w, o.r) - Math.max(l, o.l)) * Math.max(0, Math.min(tp + hh, o.b) - Math.max(tp, o.t)), 0);
+    if (a < bestA) { best = [l, tp]; bestA = a; if (!a) break; }
+  }
+  t.style.left = best[0] + "px"; t.style.top = best[1] + "px";
+}
+function hideTip() { TIP_FIXED = null; TIP_RAIL = null; const t = $("tooltip"); t.style.display = "none"; t.classList.remove("tt-ouvrable"); }

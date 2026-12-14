@@ -37,6 +37,12 @@ import relecture_site_2027 as RS
 PAGE = "/web/constellation_2027.html"
 RELECTURE = "/relecture"
 EXPORT = "donnees/donnees_interface_2027.json"
+# Feuilles et scripts de la page (web/constellation/), liste explicite : seuls ceux-ci sont publies. L'ordre des scripts est
+# celui de la page.
+ANNEXES = tuple(f"web/constellation/{n}" for n in (
+    "polices.css", "style.css", "visite.css", "etat.js", "donnees.js", "commandes.js", "adresse-vue.js", "rendu.js", "scene.js",
+    "etiquettes.js", "camera.js", "infobulle.js", "fiche.js", "accueil.js", "visite.js", "pages.js", "demarrage.js"))
+TYPES_ANNEXES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 FICHIERS = {  # adresse publiee -> (chemin relatif a la racine, type)
     PAGE: ("web/constellation_2027.html", "text/html; charset=utf-8"),
     "/donnees/donnees_interface_2027.json": (EXPORT, "application/json; charset=utf-8"),
@@ -44,6 +50,7 @@ FICHIERS = {  # adresse publiee -> (chemin relatif a la racine, type)
     RELECTURE: (RS.PAGE_SITE, "text/html; charset=utf-8"),  # 404 tant que « relecture_site_2027.py preparer » n'a pas ete lance
     "/robots.txt": ("web/robots.txt", "text/plain; charset=utf-8"),  # ecrits par le paquet (domaine de l'adresse canonique)
     "/sitemap.xml": ("web/sitemap.xml", "application/xml; charset=utf-8"),
+    **{f"/{f}": (f, TYPES_ANNEXES[Path(f).suffix]) for f in ANNEXES},
 }
 CONTRIBUTIONS = "donnees/contributions_2027.json"
 SIGNALEMENTS = "donnees/signalements_2027.json"
@@ -53,7 +60,7 @@ DEBIT = {"source": ((600, 5), (86400, 20)),          # (fenetre en secondes, dep
          "signalement": ((600, 10), (86400, 40))}
 DELAI = 30           # secondes sans activite avant de couper une connexion
 BLOC = 64 * 1024     # envoi par blocs : le delai s'applique a chaque bloc, un visiteur lent n'est pas coupe
-CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; "
+CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 
 

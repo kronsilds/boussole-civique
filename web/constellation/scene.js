@@ -1,0 +1,466 @@
+"use strict";
+// ---------- Constellation : une scène fixe en coordonnées d'échelle, vue par une caméra ----------
+// La caméra (domaine visible) change au zoom et au déplacement ; le fond coloré, les repères et les étoiles
+// restent attachés à leurs valeurs : on ne perd pas l'orientation.
+let SCENE = null, CAM = null, OVERVIEW = null, USER_CAM = false, PENDING = null, ANIM = 0;
+const FOCUS = new Set();
+
+// Hauteur du graphique. Deux colonnes : la carte va jusqu'en bas de l'écran, où qu'elle soit. En haut de page, sous le
+// bandeau et les réglages, elle est entière à l'écran dès l'arrivée ; au défilement, son haut monte jusqu'à la barre
+// collée et le graphique grandit d'autant (bas de la carte « collé » au bas de l'écran, ajusterHauteur).
+function hauteurGraphique(W) {
+  let fenetre = Infinity;
+  if (innerWidth > 1000) {
+    const svg = $("chart"), carte = $("chartView"), hs = svg.getBoundingClientRect().height;
+    const cadre = carte.offsetHeight && hs ? carte.offsetHeight - hs : 60;  // fil d'Ariane et bords de la carte
+    const colle = (document.querySelector(".filters")?.offsetHeight || 0) + 8;  // haut de la carte une fois collée
+    const haut = Math.max(carte.getBoundingClientRect().top, colle);
+    fenetre = innerHeight - haut - cadre - 14;
+  }
+  return Math.round(Math.min(Math.max(W * .9, 400), 900, Math.max(fenetre, 400)));
+}
+function geom() {
+  const svg = $("chart");
+  const W = Math.max(svg.clientWidth || 800, 320);
+  const H = hauteurGraphique(W);
+  const R = 26;  // bandes de marge : étoiles et propositions notées sur un seul axe
+  const M = { l: 30 + R, r: 10, t: 10, b: 54 + R };
+  return { W, H, M, R, Ex: R, Ey: R, PW: W - M.l - M.r, PH: H - M.t - M.b };  // Ex, Ey : largeur actuelle des marges (bas, gauche)
+}
+function mapper(cam, G) {
+  const kx = G.PW / (cam.x1 - cam.x0), ky = G.PH / (cam.y1 - cam.y0);
+  return { kx, ky, sx: v => G.M.l + (v - cam.x0) * kx, sy: v => G.M.t + G.PH - (v - cam.y0) * ky };
+}
+
+function renderChart(stars) {
+  cancelAnimationFrame(ANIM); cancelAnimationFrame(RAIL_ANIM); clearTimeout(RAIL_CLOSE); WZ = null;
+  clearTimeout(REPLI);
+  if (HL.star) { HL.c = null; HL.t = null; HL.star = false; }  // les éléments survolés viennent d'être remplacés : pas de mise en avant orpheline
+  const zoomStar = state.zoom && stars.find(s => s.key === state.zoom);
+  renderCrumbs(zoomStar);  // avant geom : la hauteur du fil d'Ariane entre dans celle du graphique (carte collante)
+  const svg = $("chart"), G = geom();
+  svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`); svg.replaceChildren();
+  const defs = el("defs", {}, svg);
+  const plotClip = el("rect", { x: G.M.l, y: G.M.t, width: G.PW, height: G.PH, rx: 10 }, el("clipPath", { id: "plotclip" }, defs));
+  zoneGradient(defs, "zx", [0, 0, 1, 0], poleColors(state.x));
+  zoneGradient(defs, "zy", [0, 1, 0, 0], poleColors(state.y));
+  const radials = new Map();
+  const radialFor = color => {
+    if (!radials.has(color)) {
+      const id = "rg" + radials.size, g = el("radialGradient", { id }, defs);
+      el("stop", { offset: 0, style: `stop-color:${color};stop-opacity:.42` }, g);
+      el("stop", { offset: .55, style: `stop-color:${color};stop-opacity:.16` }, g);
+      el("stop", { offset: 1, style: `stop-color:${color};stop-opacity:0` }, g);
+      radials.set(color, id);
+    }
+    return `url(#${radials.get(color)})`;
+  };
+  const plot = el("g", { "clip-path": "url(#plotclip)" }, svg);
+  const plotBg = el("rect", { x: G.M.l, y: G.M.t, width: G.PW, height: G.PH, class: "plotbg" }, plot);
+  const S = SCENE = { G, G0: G, stars: [], centres: [], links: [], props: [], zoomStar: null, focusEls: new Map() };
+  // Départ simple : seules les étoiles à branches (les candidats) ; les étoiles des thèmes d'un candidat se déplient
+  // au survol de son étoile, et restent affichées quand sa fiche est ouverte (markSelectedCand). Une recherche, un thème
+  // ouvert, une comparaison ou trois candidats au plus les montrent d'office.
+  S.simple = !state.etoilesThemes && !searchWords().length;
+  svg.classList.toggle("simple", S.simple);
+  const montre = s => visibleCandCount() <= 3 || (state.colorMode === "compare" && state.compare.includes(s.c))
+    || (zoomStar && (zoomStar === s || (state.themeCompare && s.t === zoomStar.t)));
+  S.zx = el("rect", { fill: "url(#zx)" }, plot);
+  S.zy = el("rect", { fill: "url(#zy)" }, plot);
+  S.quadG = el("g", {}, plot);
+  S.midX = el("line", { class: "midline" }, plot); S.midY = el("line", { class: "midline" }, plot);
+  const linksG = el("g", {}, plot), anchorsG = el("g", {}, plot);
+  S.focusG = el("g", {}, plot);
+  const starsG = el("g", {}, plot), plinksG = el("g", {}, plot), propsG = el("g", {}, plot), centresG = el("g", {}, plot);
+  S.axesG = el("g", {}, svg);
+  S.pillsG = el("g", {}, svg);  // titres des axes cliquables : créés une fois par rendu, déplacés par drawAxes (le focus clavier reste)
+  S.pills = { x: pastilleAxe("x", S.pillsG), y: pastilleAxe("y", S.pillsG) };
+  const frame = el("rect", { x: G.M.l + .5, y: G.M.t + .5, width: G.PW - 1, height: G.PH - 1, rx: 10, fill: "none", stroke: "var(--line)" }, svg);
+  // Bandes de marge : sous le graphique pour l'axe horizontal seul, à gauche pour l'axe vertical seul.
+  const RX = { x: G.M.l, y: G.M.t + G.PH + 3, width: G.PW, height: G.R - 6 }, RY = { x: G.M.l - G.R + 3, y: G.M.t, width: G.R - 6, height: G.PH };
+  S.railClip = { x: el("rect", RX, el("clipPath", { id: "railxclip" }, defs)), y: el("rect", RY, el("clipPath", { id: "railyclip" }, defs)) };
+  S.railBg = {}; S.railHelp = {}; S.railOpen = null;
+  S.railX = el("g", { "clip-path": "url(#railxclip)" }, svg);
+  S.railY = el("g", { "clip-path": "url(#railyclip)" }, svg);
+  // Traits partant d'une marge (étoile vers le centre du candidat, étoile ouverte vers ses propositions) : découpés sur le graphique et ses marges.
+  const linkClip = el("rect", { x: G.M.l - G.R, y: G.M.t, width: G.PW + G.R, height: G.PH + G.R }, el("clipPath", { id: "linkclip" }, defs));
+  S.geomEls = { plotClip, plotBg, frame, linkClip };  // suivent le retrait du graphique quand une marge s'ouvre (setGeom)
+  S.railLinkG = el("g", { "clip-path": "url(#linkclip)" }, svg);
+  // Noms des candidats et des étoiles des thèmes : au-dessus de tous les traits (y compris ceux qui partent des marges),
+  // découpés sur le graphique.
+  S.etiqG = el("g", { "clip-path": "url(#plotclip)", class: "etiquettes" }, svg);
+  S.railLabelG = el("g", {}, svg);  // noms des étoiles en marge, hors découpe : ils débordent sur le graphique quand la marge est fermée
+  for (const [r, g, k, other, axis] of [[RX, S.railX, state.x, state.y, "x"], [RY, S.railY, state.y, state.x, "y"]]) {
+    const bg = el("rect", { ...r, rx: 5, class: "rail" }, g);
+    S.railBg[axis] = bg;
+    S.braceG = S.braceG || {}; S.braceG[axis] = el("g", { "pointer-events": "none" }, g);  // zones de la marge (layoutFocus), sous les marques
+    S.railHelp[axis] = { title: axis === "x" ? `Marge du bas : sans rapport avec « ${uiOf(other).title} »` : `Marge de gauche : sans rapport avec « ${uiOf(other).title} »`, rows: [], fixedRail: axis,
+      foot: `Ces thèmes n’ont aucune proposition qui touche à « ${uiOf(other).title} » : on ne peut pas les placer ${axis === "x" ? "en hauteur" : "de gauche à droite"}. Ils sont rangés ici, ${axis === "x" ? "de gauche à droite" : "de bas en haut"}, selon leur seule position sur « ${uiOf(k).title} ». Ils comptent quand même dans la position d’ensemble du candidat. Les traits en tirets les relient à leur candidat.` };
+    // Survol : la marge s'élargit et ses marques s'étalent, pour viser plus facilement une proposition.
+    // Souris : la marge s'ouvre au survol. Doigt : elle s'ouvre et se ferme par un tap sur son fond (elle se ferme aussi en touchant ailleurs).
+    g.addEventListener("pointerenter", e => { if (e.pointerType === "touch") return; clearTimeout(RAIL_CLOSE); openRail(axis); });
+    g.addEventListener("pointerleave", e => { if (e.pointerType === "touch") return; RAIL_CLOSE = setTimeout(() => openRail(null), 250); });
+    let type = "mouse"; bg.addEventListener("pointerdown", e => { type = e.pointerType; });
+    bg.addEventListener("click", () => { if (!DRAGGED && type !== "mouse") openRail(SCENE.railOpen === axis ? null : axis); });
+    bg.addEventListener("pointermove", () => showRailHelp(axis));
+    bg.addEventListener("pointerleave", hideTip);
+  }
+  S.railAnchorG = { x: el("g", {}, S.railX), y: el("g", {}, S.railY) };
+  S.rails = []; S.railProps = [];
+
+  S.zoomStar = zoomStar || null;
+  const placed = stars.filter(s => s.sx && s.sy).sort((a, b) => b.n - a.n);
+  const hMax = state.halo === "n" ? Math.max(...stars.map(s => s.n), 1) : null;
+  const ctrs = state.centres ? centres(stars) : [];
+  const ctrMap = new Map(ctrs.map(c => [c.c, c]));
+  for (const s of placed) {
+    const color = candColor(s.c);
+    if (ctrMap.has(s.c)) S.links.push({ el: el("line", { class: "link", "data-c": s.c, stroke: color }, linksG), s, ctr: ctrMap.get(s.c) });
+    const g = buildStar(starsG, s, color, hMax, radialFor, zoomStar);
+    g.classList.add("th"); if (montre(s)) g.classList.add("montre");
+    const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, anchorsG);
+    S.stars.push({ g, s, anchor });
+  }
+  // Étoiles notées sur un seul axe : en marge, à leur position sur cet axe (aucune valeur inventée pour l'autre).
+  const singles = stars.filter(railOf).sort((a, b) => b.n - a.n);
+  singles.forEach((s, i) => {
+    const R = railOf(s), color = candColor(s.c);
+    const g = el("g", { class: "star rail-star", tabindex: 0, role: "button", "data-c": s.c, "data-t": s.t,
+      style: `--fiab:${(Math.min(1, .3 + .7 * Math.min(s.n, 10) / 10)).toFixed(2)}`,
+      "aria-label": `${candName(s.c)}, ${themeName(s.t)} : noté seulement sur ${uiOf(R.k).title}, ${qual(R.k, R.st.c)}` }, R.onX ? S.railX : S.railY);
+    if (zoomStar && zoomStar !== s && !(state.themeCompare && s.t === zoomStar.t)) g.classList.add("dimz");
+    g.classList.add("th"); if (montre(s)) g.classList.add("montre");
+    el("circle", { r: state.pictos ? 9 : 5, fill: "var(--surface-1)", stroke: color, "stroke-width": 2, class: "core" }, g);
+    if (state.pictos) pictoSvg(g, s.t, color);
+    const hit = el("circle", { r: TOUCH ? 13 : state.pictos ? 10 : 7, class: "hit" }, g);
+    const lg = el("g", {}, S.railLabelG);
+    const labelLead = el("line", { class: "rail-label-lead", stroke: color, visibility: "hidden" }, lg);
+    const tl = el("text", { class: "tl" }, lg);
+    const tip = { title: `${candName(s.c)} · ${themeFull(s.t)}`, c: s.c, outsideRail: R.onX ? "x" : "y",
+      rows: [{ k: R.k, v: R.st.c, range: [R.st.lo, R.st.hi], note: lecture(R.k, R.st) }, { k: R.other, v: null }],
+      foot: `${s.n > 1 ? `Aucune de ses ${s.n} propositions ne touche` : "Sa seule proposition ne touche pas"} à « ${uiOf(R.other).title} » : l’étoile est rangée dans la marge, à sa place sur « ${uiOf(R.k).title} ». Cliquer pour voir ${s.n > 1 ? "les propositions" : "la proposition"}.` };
+    // option « graphique et marges à part » : les zones de l'étoile apparaissent dans sa marge pendant le survol (layoutFocus)
+    const railOn = (x, y) => { showTip(x, y, tip); hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
+    survolDiffere(hit, s, zoomStar, railOn, e => {
+      leaveTip(e); if (e.pointerType !== "touch") unhoverCand();
+      if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); }
+    });
+    const open = () => zoomIn(s);  // comme une étoile du graphique : ouverture sur ses propositions, reliées à elle
+    g.dataset.arm = "r:" + s.key;
+    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "r:" + s.key, (x, y) => { showTip(x, y, tip); hoverCand(s.c); }, () => { hideTip(); unhoverCand(); }, open)) open(); });
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, R.onX ? S.railAnchorG.x : S.railAnchorG.y);
+    const entry = { g, s, R, i, j: ((i % 3) - 1) * 4, anchor, lg, tl, labelLead, labelW: 0, onX: R.onX, v: R.st.c };
+    S.rails.push(entry);
+    if (ctrMap.has(s.c)) S.links.push({ el: el("line", { class: "link via-marge", "data-c": s.c, stroke: color }, S.railLinkG), s, ctr: ctrMap.get(s.c), rail: entry });
+  });
+  for (const ctr of ctrs) {
+    const g = el("g", { class: "centre", "data-c": ctr.c }, centresG);
+    const lg = el("g", { class: "centre-etiq", "data-c": ctr.c }, S.etiqG);  // son nom, au-dessus des traits
+    if (zoomStar) { g.classList.add("dimz"); lg.classList.add("dimz"); }
+    const color = candColor(ctr.c);
+    const lead = el("line", { class: "lead", stroke: "var(--text-muted)", "stroke-width": 1 }, lg);
+    // Étoile à cinq branches : distincte des étoiles rondes des thèmes. Position fragile : pâle, contour en pointillés.
+    const RB = S.simple ? 15 : 12.5;  // départ simple : les candidats sont seuls à l'écran, leur étoile est un peu plus grande
+    el("path", { d: etoileBranches(RB + .5, RB * .45), fill: "none", stroke: "var(--plot-bg)", "stroke-width": 4, "stroke-linejoin": "round" }, g);
+    el("path", { d: etoileBranches(RB, RB * .424), class: "ctr-etoile", fill: color, stroke: color, "stroke-width": 1.6, "stroke-linejoin": "round",
+      ...(ctr.fragile ? { "fill-opacity": .35, "stroke-dasharray": "3 2.2" } : {}) }, g);
+    const hit = el("circle", { r: TOUCH ? 20 : RB + 1.5, class: "hit" }, g);  // cible continue : aucun trou entre les branches
+    if (ctr.fragile) g.classList.add("fragile");
+    const pill = el("rect", { class: "centre-pill", rx: 7.5, stroke: color }, lg);  // nom dans une pastille
+    const txt = el("text", { class: "centre-label" }, lg); txt.textContent = candShort(ctr.c) + (ctr.fragile ? " ?" : "");
+    const tipCentre = () => ({
+      title: candName(ctr.c), c: ctr.c, rows: [{ k: state.x, v: ctr.x }, { k: state.y, v: ctr.y }],
+      foot: `Position d’ensemble du candidat, tous thèmes réunis (${ctr.nx} thème${ctr.nx > 1 ? "s" : ""} pour « ${uiOf(state.x).title} », ${ctr.ny} pour « ${uiOf(state.y).title} »). `
+        + (state.weighted ? "Les thèmes les plus importants dans son programme comptent davantage." : "Chaque thème compte autant.")
+        + (ctr.fragile ? ` Position incertaine sur « ${uiOf(ctr.faible.k).title} » : ${ctr.faible.n ? `seulement ${nbProps(ctr.faible.n)}` : "aucune proposition"}. Quelques propositions de plus pourraient la déplacer nettement.` : "")
+        + " Cliquer pour ouvrir sa fiche." });
+    g.setAttribute("tabindex", 0); g.setAttribute("role", "button");
+    g.setAttribute("aria-label", `${candName(ctr.c)} : centre du candidat, ouvrir sa fiche`);
+    hit.addEventListener("pointermove", e => { if (PTS.size) return; showTip(e.clientX, e.clientY, tipCentre()); hoverCand(ctr.c); });
+    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });
+    g.addEventListener("focus", () => { if (LAST_TYPE !== "key") return; const r = g.getBoundingClientRect(); showTip(r.right, r.top, tipCentre()); hoverCand(ctr.c); });
+    g.addEventListener("blur", () => { if (LAST_TYPE === "key") { hideTip(); unhoverCand(); } });  // au doigt, toucher la bulle ferait perdre le focus avant le clic
+    g.dataset.arm = "c:" + ctr.c;
+    // Clic : fiche du candidat dans la colonne de droite (au doigt, un premier toucher montre l'aperçu).
+    g.addEventListener("click", e => {
+      if (DRAGGED) return; e.stopPropagation();
+      if (deuxTemps(e, "c:" + ctr.c, (x, y) => { showTip(x, y, tipCentre()); hoverCand(ctr.c); }, () => { hideTip(); unhoverCand(); }, () => selectCand(ctr.c))) selectCand(ctr.c);
+    });
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCand(ctr.c); } });
+    lierEtiquette(lg, g, hit);
+    S.centres.push({ g, lg, txt, pill, lead, ctr });
+  }
+  FOCUS.clear();
+  if (zoomStar) {
+    FOCUS.add(zoomStar.key);
+    buildProps(zoomStar, plinksG, propsG);
+  }
+  // Recherche en cours, sans étoile ouverte : les propositions trouvées apparaissent sur la carte (si elles restent lisibles).
+  const nTrouvees = stars.reduce((a, s) => a + s.n, 0);
+  S.search = !zoomStar && searchWords().length > 0 && nTrouvees <= SEARCH_MAX_POINTS;
+  svg.classList.toggle("recherche", S.search);
+  let extra = null;
+  if (S.search) {
+    const count = new Map();
+    for (const s of stars) buildProps(s, plinksG, propsG, count);
+    extra = { xs: [], ys: [] };
+    for (const { q } of S.props) { extra.xs.push(q.vx); extra.ys.push(q.vy); }
+    for (const { q, onX, v } of S.railProps) (onX ? extra.xs : extra.ys).push(v);
+  }
+  OVERVIEW = overviewCam(placed, singles, extra);
+  S.placed = placed; S.singles = singles;
+  markSelectedCand();
+  const target = (VISITE && camVisite(zoomStar)) || (USER_CAM && CAM ? clampCam(CAM) : zoomStar ? zoomCam(zoomStar) : candFocus() ? candCam(candFocus(), placed, singles) : OVERVIEW);
+  if (PENDING) {
+    const p = PENDING; PENDING = null;
+    animate(p.from || target, target, p.p0, p.p1, null, p.dur);
+  } else layout(target, 1);
+  applyHighlight();
+  decorerVisite(S);
+  if (GLISSEMENT) { const avant = GLISSEMENT; GLISSEMENT = null; glisserEtoiles(avant); }
+}
+// Changement d'axe : chaque étoile glisse de son ancienne place à la nouvelle (on suit les mêmes objets). Ses éléments sont
+// décalés puis ramenés (animation CSS sur les enfants : la position du groupe reste celle que layout a écrite).
+let GLISSEMENT = null;  // positions avant un changement d'axe (GLISSE, lui, sert au glisser-déposer d'un curseur)
+const lireTranslate = g => { const m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute("transform") || ""); return m ? [parseFloat(m[1]), parseFloat(m[2])] : null; };
+function positionsEtoiles() {
+  if (!SCENE || state.list) return null;
+  const pos = new Map();
+  for (const C of SCENE.centres) { const q = lireTranslate(C.g); if (q) pos.set("c:" + C.ctr.c, q); }
+  if (!SCENE.simple) for (const st of SCENE.stars) { const q = lireTranslate(st.g); if (q) pos.set(st.s.key, q); }
+  return pos;
+}
+function glisserEtoiles(avant) {
+  if (!avant || !SCENE || reducedMotion() || !Element.prototype.animate) return;
+  const anime = (g, cle, nom) => {  // nom : groupe du nom, dans le calque des noms, à la même place que l'étoile
+    const a = avant.get(cle), b = lireTranslate(g);
+    if (!a || !b) return;
+    const dx = a[0] - b[0], dy = a[1] - b[1];
+    if (Math.hypot(dx, dy) < 1) return;
+    for (const ch of [...g.children, ...(nom ? nom.children : [])]) ch.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0px, 0px)" }], { duration: 900, easing: "cubic-bezier(.2, .8, .3, 1)" });
+  };
+  for (const C of SCENE.centres) anime(C.g, "c:" + C.ctr.c, C.lg);
+  if (!SCENE.simple) for (const st of SCENE.stars) anime(st.g, st.s.key, st.g._lg);
+}
+function zoneGradient(defs, id, [x1, y1, x2, y2], [a, b]) {
+  const g = el("linearGradient", { id, x1, y1, x2, y2 }, defs);
+  el("stop", { offset: 0, style: `stop-color:${a};stop-opacity:var(--zone-op)` }, g);
+  el("stop", { offset: .5, style: `stop-color:${a};stop-opacity:0` }, g);
+  el("stop", { offset: .5, style: `stop-color:${b};stop-opacity:0` }, g);
+  el("stop", { offset: 1, style: `stop-color:${b};stop-opacity:var(--zone-op)` }, g);
+}
+
+// Thème ouvert : survoler à la souris l'étoile d'un autre thème (souvent en passant, vers celle d'un autre candidat)
+// n'affiche sa constellation qu'après SURVOL_DELAI ms sur l'étoile ; une étoile du thème ouvert répond tout de suite.
+const SURVOL_DELAI = 350;
+function survolDiffere(hit, s, zoomStar, on, off) {
+  let attente = null, pret = false, xy = null;
+  hit.addEventListener("pointermove", e => {
+    if (PTS.size) return;
+    const lent = e.pointerType === "mouse" && zoomStar && s.t !== zoomStar.t;
+    if (!lent || pret) { on(e.clientX, e.clientY, e); return; }
+    xy = [e.clientX, e.clientY, e];
+    if (!attente) attente = setTimeout(() => { attente = null; if (hit.isConnected) { pret = true; on(...xy); } }, SURVOL_DELAI);
+  });
+  hit.addEventListener("pointerleave", e => { clearTimeout(attente); attente = null; pret = false; off(e); });
+}
+// Un nom (celui d'un candidat ou d'une étoile) se survole, se touche et se clique comme son étoile : mêmes infobulles,
+// même clic, même premier toucher en aperçu (la clé data-arm est celle de l'étoile).
+function lierEtiquette(lg, g, hit) {
+  lg.dataset.arm = g.dataset.arm;
+  const xy = e => ({ pointerType: e.pointerType, clientX: e.clientX, clientY: e.clientY });
+  lg.addEventListener("click", e => { e.stopPropagation(); if (VISITE) return; g.dispatchEvent(new MouseEvent("click", { clientX: e.clientX, clientY: e.clientY, detail: e.detail })); });
+  lg.addEventListener("pointermove", e => { if (!VISITE) hit.dispatchEvent(new PointerEvent("pointermove", xy(e))); });
+  lg.addEventListener("pointerleave", e => hit.dispatchEvent(new PointerEvent("pointerleave", xy(e))));
+}
+function buildStar(layer, s, color, hMax, radialFor, zoomStar) {
+  const reliability = Math.min(1, .3 + .7 * Math.min(s.n, 10) / 10);
+  const g = el("g", { class: "star", tabindex: 0, role: "button", "data-c": s.c, "data-t": s.t, style: `--fiab:${reliability.toFixed(2)}`, "aria-label": starLabel(s) }, layer);
+  const lg = el("g", { class: "etiq", "data-c": s.c, "data-t": s.t }, SCENE.etiqG);  // son nom, au-dessus des traits (placerEtiquettes)
+  const memeTheme = zoomStar && zoomStar !== s && state.themeCompare && s.t === zoomStar.t;
+  if (zoomStar && zoomStar !== s && !memeTheme) { g.classList.add("dimz"); lg.classList.add("dimz"); }
+  if (s.halo != null) {
+    const ax = AXES[state.halo];
+    const norm = state.halo === "n" ? s.halo / hMax : (s.halo - ax.range[0]) / (ax.range[1] - ax.range[0]);
+    el("circle", { r: 7 + 20 * clamp(norm, 0, 1), fill: radialFor(color), class: "halo" }, g);
+  }
+  if (state.pictos) {
+    el("circle", { r: 9, fill: "var(--surface-1)", stroke: color, "stroke-width": 2, class: "core" }, g);
+    pictoSvg(g, s.t, color);
+  } else el("circle", { r: 5, fill: color, stroke: "var(--surface-1)", "stroke-width": 1.5, class: "core" }, g);
+  const hit = el("circle", { r: TOUCH ? 20 : 13, class: "hit" }, g);
+  const tl = el("text", { x: 12, y: 4, class: "tl" }, lg);
+  const peu = visibleCandCount() <= 3;
+  // thème ouvert : l'étoile ouverte et celles des autres candidats sur ce thème portent « Candidat · Thème »
+  tl.textContent = state.labels || zoomStar === s || memeTheme ? candShort(s.c) + " · " + themeName(s.t) : peu ? themeName(s.t) : candShort(s.c);
+  if (state.labels || peu || zoomStar === s || memeTheme) tl.classList.add("show");
+  g._tl = tl; g._lg = lg; tl._def = tl.textContent;  // nom par défaut, remplacé le temps d'un survol (applyHighlight)
+  const tipOn = (x, y) => { showTip(x, y, starTip(s)); hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
+  const tipOff = () => { hideTip(); unhoverCand(); if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); } };
+  g.dataset.arm = "s:" + s.key;
+  g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "s:" + s.key, tipOn, tipOff, () => zoomIn(s))) zoomIn(s); });
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoomIn(s); } });
+  survolDiffere(hit, s, zoomStar, tipOn, e => { if (e.pointerType !== "touch") tipOff(); });
+  // Focus au clavier seulement : à la souris, le focus pris au bouton enfoncé sélectionnait l'étoile, la fiche ouverte
+  // redessinait ou déplaçait l'étoile avant le bouton relâché, et le clic se perdait (il fallait cliquer deux fois).
+  g.addEventListener("focus", () => { if (LAST_TYPE !== "key") return; const r = g.getBoundingClientRect(); tipOn(r.right, r.top); if (!state.zoom) { state.selected = { star: s.key }; renderDetail(); } });
+  g.addEventListener("blur", () => { if (LAST_TYPE === "key") tipOff(); });  // au doigt, toucher la bulle ferait perdre le focus avant le clic
+  lierEtiquette(lg, g, hit);
+  return g;
+}
+
+// Recherche : propositions de toutes les étoiles à leur vraie place, reliées à leur étoile comme dans un thème ouvert.
+// count est alors partagé entre les étoiles pour que des notes identiques de candidats différents ne se superposent pas.
+function buildProps(s, plinksG, propsG, count = new Map()) {
+  const color = candColor(s.c), ax = AXES[state.x], ay = AXES[state.y];
+  const pts = s.props.map(p => ({ p, vx: ax.get(p), vy: ay.get(p), imp: importance(p) })).filter(q => q.vx != null && q.vy != null)
+    .sort((a, b) => (b.imp || 0) - (a.imp || 0));
+  // Propositions de même note : disposées en tournesol autour du point (écart fixe à l'écran, aucune valeur déplacée).
+  for (const q of pts) {
+    const key = q.vx + "|" + q.vy, i = count.get(key) || 0; count.set(key, i + 1);
+    const r = 9 * Math.sqrt(i), th = i * 2.39996;
+    q.ox = r * Math.cos(th); q.oy = r * Math.sin(th);
+    const line = el("line", { class: "plink", "data-c": s.c, "data-t": s.t, stroke: color }, plinksG);
+    const isSel = state.selected && state.selected.prop === q.p.id;
+    const g = el("g", { class: "star", tabindex: 0, role: "button", "data-c": s.c, "data-t": s.t,
+      "aria-label": `${maskText(q.p.title)} : ${qual(state.x, q.vx)}, ${qual(state.y, q.vy)}` }, propsG);
+    g.classList.add("pt");
+    q.r = 3.5 + 6 * clamp((q.imp || 0) / 80, 0, 1);
+    el("circle", { r: q.r, fill: color, "fill-opacity": .9,
+      stroke: isSel ? "var(--text-primary)" : "var(--surface-1)", "stroke-width": isSel ? 2 : 1.2, class: "core" }, g);
+    const hit = el("circle", { r: TOUCH ? 14 : 10, class: "hit" }, g);
+    const open = () => { state.selected = { prop: q.p.id, star: s.key }; renderDetail(); highlightSelectedProp(); revealDetail(); };
+    const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, rows: [{ k: state.x, v: q.vx }, { k: state.y, v: q.vy }, { k: "importance", v: q.imp }], foot: "Cliquer pour lire la citation et la source." };
+    g.dataset.arm = "p:" + q.p.id;
+    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "p:" + q.p.id, (x, y) => { showTip(x, y, tip); hoverStar(s); }, () => { hideTip(); unhoverCand(); }, open)) open(); });
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s); } });
+    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });
+    g._pid = q.p.id;
+    SCENE.props.push({ g, line, q, s });
+  }
+  // Propositions notées sur un seul des deux axes : en marge, à leur valeur sur cet axe.
+  const solo = s.props.map(p => ({ p, vx: ax.get(p), vy: ay.get(p), imp: importance(p) })).filter(q => (q.vx == null) !== (q.vy == null));
+  const base = SCENE.railProps.length;
+  solo.forEach((q, i0) => {
+    const i = base + i0, onX = q.vx != null, k = onX ? state.x : state.y, v = onX ? q.vx : q.vy;
+    const isSel = state.selected && state.selected.prop === q.p.id;
+    const line = el("line", { class: "plink via-marge", "data-c": s.c, "data-t": s.t, stroke: color }, SCENE.railLinkG);  // trait vers son étoile, en tirets
+    const g = el("g", { class: "star rail-prop pt", tabindex: 0, role: "button", "data-c": s.c, "data-t": s.t,
+      "aria-label": `${maskText(q.p.title)} : ${qual(k, v)} (noté seulement sur cet axe)` }, onX ? SCENE.railX : SCENE.railY);
+    el("circle", { r: 3 + 3 * clamp((q.imp || 0) / 80, 0, 1), fill: color, "fill-opacity": .85,
+      stroke: isSel ? "var(--text-primary)" : "var(--surface-1)", "stroke-width": isSel ? 2 : 1, class: "core" }, g);
+    const hit = el("circle", { r: TOUCH ? 11 : 7, class: "hit" }, g);
+    const open = () => { state.selected = { prop: q.p.id, star: s.key }; renderDetail(); highlightSelectedProp(); revealDetail(); };
+    const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, outsideRail: onX ? "x" : "y",
+      rows: [{ k, v }, { k: onX ? state.y : state.x, v: null }, ...(q.imp != null ? [{ k: "importance", v: q.imp }] : [])],
+      foot: `Cette proposition ne touche pas à « ${uiOf(onX ? state.y : state.x).title} » : elle est rangée dans la marge, à sa place sur « ${uiOf(k).title} ». Le trait en tirets la relie à son étoile. Cliquer pour lire la citation et la source.` };
+    g.dataset.arm = "p:" + q.p.id;
+    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "p:" + q.p.id, (x, y) => { showTip(x, y, tip); hoverStar(s); }, () => { hideTip(); unhoverCand(); }, open)) open(); });
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s); } });
+    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });
+    g._pid = q.p.id;
+    const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, onX ? SCENE.railAnchorG.x : SCENE.railAnchorG.y);
+    SCENE.railProps.push({ g, q, s, onX, v, i, j: ((i % 3) - 1) * 4, anchor, line });
+  });
+}
+// Une colonne (tablette en portrait) : la fiche est sous le graphique ; après un choix sur le graphique, on la fait apparaître si elle est hors d'écran.
+function revealDetail() {
+  if (!matchMedia("(max-width: 1000px)").matches) return;
+  const d = $("detail"), r = d.getBoundingClientRect();
+  if (r.top > innerHeight * .8 || r.bottom < 40) d.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+}
+function highlightSelectedProp() {
+  for (const { g } of [...SCENE.props, ...SCENE.railProps]) {
+    const sel = state.selected && state.selected.prop === g._pid, c = g.querySelector(".core");
+    c.setAttribute("stroke", sel ? "var(--text-primary)" : "var(--surface-1)"); c.setAttribute("stroke-width", sel ? 2 : 1.2);
+  }
+}
+
+// Place tous les éléments pour une caméra donnée ; pe = déploiement des propositions (0 = repliées sur l'étoile).
+// Appelée à chaque image d'un zoom ou d'un déplacement : on n'écrit un attribut que s'il change (un attribut écrit oblige
+// le navigateur à recalculer le style de l'élément), les positions à l'écran sont gardées pour les étiquettes.
+function layout(cam, pe = 1) {
+  const S = SCENE; if (!S) return;
+  CAM = cam;
+  const G = S.G, m = mapper(cam, G), ax = AXES[state.x], ay = AXES[state.y];
+  const X0 = m.sx(ax.range[0]), X1 = m.sx(ax.range[1]), Y0 = m.sy(ay.range[1]), Y1 = m.sy(ay.range[0]);
+  setA(S.zx, { x: X0, y: G.M.t, width: X1 - X0, height: G.PH });
+  setA(S.zy, { x: G.M.l, y: Y0, width: G.PW, height: Y1 - Y0 });
+  const mx = m.sx((ax.range[0] + ax.range[1]) / 2), my = m.sy((ay.range[0] + ay.range[1]) / 2);
+  setA(S.midX, { x1: mx, x2: mx, y1: G.M.t, y2: G.M.t + G.PH });
+  setA(S.midY, { x1: G.M.l, x2: G.M.l + G.PW, y1: my, y2: my });
+  const places = ecarterEtoiles(S.stars, m, G, { masse: e => e.s.n, memoire: S.memEtoiles || (S.memEtoiles = new Map()), cle: e => e.s.key }), starPos = new Map();
+  for (const C of S.centres) {
+    C.x = m.sx(C.ctr.x); C.y = m.sy(C.ctr.y);
+    const t = `translate(${C.x.toFixed(1)},${C.y.toFixed(1)})`;
+    C.g.setAttribute("transform", t); C.lg.setAttribute("transform", t);
+  }
+  // départ simple : une étoile de thème repliée est rangée sous l'étoile de son candidat, d'où elle se déplie (CSS --dx, --dy)
+  const ctrPos = new Map(S.simple ? S.centres.map(C => [C.ctr.c, [C.x, C.y]]) : []);
+  for (const p of places) {
+    const st = p.item;
+    st.px = p.x; st.py = p.y; st.ox = p.x0; st.oy = p.y0;  // place dessinée (écartée) et vraie place
+    st.g.setAttribute("transform", `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`);
+    const cp = ctrPos.get(st.s.c);
+    if (cp) { st.vdx = cp[0] - p.x; st.vdy = cp[1] - p.y; }  // écrit seulement quand l'étoile se plie ou se déplie (ecrireReplis)
+    ancre(st.anchor, p);
+    starPos.set(st.s.key, p);
+  }
+  S.pe = pe;
+  layoutRails(m);
+  layoutCandidateLinks(m);
+  if (S.zoomStar && S.props.length) {  // une étoile en marge n'a que des propositions en marge (layoutRails)
+    const ouverte = starPos.get(S.zoomStar.key), cx = ouverte ? ouverte.x : m.sx(S.zoomStar.sx.c), cy = ouverte ? ouverte.y : m.sy(S.zoomStar.sy.c);
+    const pos = ecarterDeLEtoile(S.props, m, cx, cy);
+    S.props.forEach((e, i) => {
+      const x = e.x = lerp(cx, pos[i][0], pe), y = e.y = lerp(cy, pos[i][1], pe);
+      e.g.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`); opacite(e.g, pe);
+      setA(e.line, { x1: cx.toFixed(1), y1: cy.toFixed(1), x2: x.toFixed(1), y2: y.toFixed(1) });
+    });
+  } else if (S.search) {
+    for (const e of S.props) {
+      const x = e.x = m.sx(e.q.vx) + e.q.ox, y = e.y = m.sy(e.q.vy) + e.q.oy, etoile = starPos.get(e.s.key);
+      e.g.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`); opacite(e.g, 1);
+      setA(e.line, { x1: etoile.x.toFixed(1), y1: etoile.y.toFixed(1), x2: x.toFixed(1), y2: y.toFixed(1) });
+    }
+  }
+  layoutFocus(m);
+  drawQuads(S.quadG, cam, m, G);
+  drawAxes(S.axesG, cam, m, G);
+  placerEtiquettes();
+}
+function setA(e, attrs) { for (const k in attrs) e.setAttribute(k, attrs[k]); }
+// Trait d'un glyphe écarté vers sa vraie place : tracé seulement si le glyphe a bougé de plus de 2 px.
+function ancre(line, p) {
+  const vis = Math.hypot(p.x - p.x0, p.y - p.y0) > 2;
+  if (vis) setA(line, { x1: p.x0.toFixed(1), y1: p.y0.toFixed(1), x2: p.x.toFixed(1), y2: p.y.toFixed(1) });
+  if (line._vis !== vis) { line._vis = vis; line.setAttribute("visibility", vis ? "visible" : "hidden"); }
+}
+// Départ simple : une étoile de thème repliée est rangée sous l'étoile de son candidat, d'où elle se déplie (transition CSS
+// depuis translate(--dx, --dy) scale(.3)). L'écart n'est écrit qu'avant qu'une étoile se plie ou se déplie (survol, fiche,
+// visite), puis le style est recalculé une fois : la transition part de la bonne place. L'écrire à chaque image d'un zoom
+// recalculait le style de toutes les étoiles cachées (de 57 à 26 images par seconde).
+function ecrireReplis() {
+  const S = SCENE; if (!S || !S.simple) return;
+  let ecrit = false;
+  for (const st of S.stars) {
+    if (st.vdx == null) continue;
+    const dx = st.vdx.toFixed(0) + "px", dy = st.vdy.toFixed(0) + "px";
+    if (dx !== st.dx) { st.dx = dx; st.g.style.setProperty("--dx", dx); ecrit = true; }
+    if (dy !== st.dy) { st.dy = dy; st.g.style.setProperty("--dy", dy); ecrit = true; }
+  }
+  if (!ecrit) return;
+  // sans transition le temps d'écrire : sinon l'étoile repliée glisserait d'abord de son ancienne place à la nouvelle
+  const svg = $("chart"); svg.classList.add("fige");
+  getComputedStyle(S.stars[0].g.firstChild).transform;  // style à jour avant le changement de classe
+  svg.classList.remove("fige");
+}
+// Opacité d'un groupe (propositions qui sortent de leur étoile) : retirée à 1, pour qu'aucune couche ne soit créée.
+function opacite(g, v) {
+  if (g._op === v) return;
+  g._op = v;
+  if (v >= 1) g.removeAttribute("opacity"); else g.setAttribute("opacity", v);
+}

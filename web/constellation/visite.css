@@ -1,0 +1,48 @@
+/* Visite guidée : voile percé sur ce dont on parle, cadres, flèche qui bouge et infobulle. Couleurs de l'interface
+   seulement (encre) : rien qui ressemble à une donnée. */
+.crumbs.crumbs-visite { display: none; }
+#chart[class*="visite-"] .etiq > .tl, #chart[class*="visite-"] .centre-etiq > .centre-label, #chart[class*="visite-"] .centre-etiq > .centre-pill { pointer-events: none; }
+#chart.visite-e0 .star, #chart.visite-e0 .centre, #chart.visite-e0 .centre-etiq, #chart.visite-e0 .etiq, #chart.visite-e0 .link, #chart.visite-e0 .star-anchor { opacity: 0 !important; pointer-events: none; }
+#chart.visite-e1 .star:not(.visite-cible), #chart.visite-e1 .plink, #chart.visite-e1 .centre, #chart.visite-e1 .centre-etiq { opacity: 0 !important; pointer-events: none; }
+#chart.visite-e1 .tl, #chart.visite-e1 .rail-label-lead, #chart.visite-e1 .star-anchor { visibility: hidden !important; }
+#chart.simple .star.th.visite-replie { opacity: 0 !important; }
+#chart.simple .star.th.visite-replie > * { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.3) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  #chart.visite-lent .star.th { transition: opacity .6s ease var(--delai, 0s); }
+  #chart.visite-lent .star.th > * { transition: transform 1s cubic-bezier(.2, .8, .3, 1) var(--delai, 0s), opacity .2s, fill-opacity .2s, stroke-opacity .2s; }
+}
+.visite-calque { position: fixed; inset: 0; z-index: 32; pointer-events: none; overflow: hidden; }
+.visite-voile { width: 100%; height: 100%; display: block; }
+.visite-voile .voile { fill: #000; opacity: .38; }
+.visite-cadre-fond { fill: none; stroke: var(--surface-1); stroke-width: 5; }
+.visite-cadre { fill: none; stroke: var(--text-primary); stroke-width: 2; }
+.visite-fleche { position: absolute; left: 0; top: 0; width: 32px; height: 32px; }
+.visite-fleche svg { width: 100%; height: 100%; overflow: visible; }
+.visite-fleche path { fill: var(--text-primary); stroke: var(--surface-1); stroke-width: 2; stroke-linejoin: round; }
+.visite-bulle { position: fixed; z-index: 33; box-sizing: border-box; width: min(340px, calc(100vw - 20px)); max-height: calc(100vh - 20px); overflow: auto;
+  padding: 10px 14px 12px; background: var(--surface-1); border: 1.5px solid var(--text-primary); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+.visite-bulle.visite-intro { width: min(460px, calc(100vw - 20px)); }
+body.en-visite #tooltip { z-index: 34; }
+.visite-tete { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); }
+.visite-points { display: inline-flex; gap: 5px; }
+.visite-points i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: inline-block; }
+.visite-points i.on { background: var(--text-muted); }
+.visite-points i.ici { background: var(--text-primary); width: 16px; border-radius: 4px; }
+.visite-passer { margin-left: auto; font-size: 12px; padding: 3px 10px; }
+.visite-titre { font-family: var(--font-titre); font-size: 18px; font-weight: 600; margin: 6px 0 2px; color: var(--text-primary); }
+.visite-texte { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; color: var(--text-secondary); }
+.visite-note { margin: -2px 0 8px; font-size: 12px; color: var(--text-muted); font-style: italic; }
+.visite-chips { margin: 6px 0 8px; }
+.visite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.visite-rang { margin-left: auto; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.visite-masque { padding-bottom: 0; font-size: 12.5px; }
+@media (max-width: 640px) {
+  .visite-bulle, .visite-bulle.visite-intro { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 60vh; }
+  .visite-bulle.visite-intro { max-height: 80vh; }
+  .visite-bulle.en-haut { top: 8px; bottom: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visite-fleche svg { animation: visite-fleche .9s ease-in-out infinite alternate; }
+  .visite-bulle { transition: left .3s ease, top .3s ease; }
+}
+@keyframes visite-fleche { from { transform: translateY(-5px); } to { transform: translateY(3px); } }

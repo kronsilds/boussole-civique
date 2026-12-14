@@ -20,7 +20,8 @@ def racine_factice() -> Path:
     d = Path(tempfile.mkdtemp())
     for x in ("web", "donnees", RS.DOUBLE):
         (d / x).mkdir(parents=True, exist_ok=True)
-    for f in ("relecture_aleatoire_q2_2027.html", "constellation_2027.html"):
+    (d / "web/constellation").mkdir()
+    for f in ("relecture_aleatoire_q2_2027.html", "constellation_2027.html", "constellation/polices.css"):
         (d / "web" / f).write_bytes((RACINE / "web" / f).read_bytes())
     (d / "donnees" / "donnees_interface_2027.json").write_text('{"proposals": []}', encoding="utf-8")
     v8 = RA.definitions_v8(RACINE)
