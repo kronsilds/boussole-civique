@@ -129,7 +129,7 @@ Décision de l'utilisateur de ne lancer aucune notation avant la fin de la relec
 
 - Recherche des programmes des 15 déclarés sans fiche (en direct et par leur parti) : texte repéré pour 11 (Becht, Chevé, Collovati, Lalanne, Legendre, Mikolajczak, Mlekuz, Platret, Polony, Riner, Tinland) ; rien pour Billetdoux, Durif, Labib et Mathieu. Résultats et adresses dans `meta.other_declared[].programme_recherche`. Aucune fiche créée, rien de collecté ni lu.
 - Lassalle marqué `statut: pressenti` (déclaré selon franceinfo, pressenti selon Wikipédia) : non affiché.
-- L'export porte `declares` (`base_2027.declares_du_registre`) ; `/candidats/` liste à part les programmes repérés pas encore lus, les candidats sans programme trouvé et les retraits. La constellation ne change pas. Visible sur le site après un nouvel export et une publication.
+- L'export porte `declares` (`base_2027.declares_du_registre`) ; `/candidats/` liste à part les programmes repérés pas encore lus, les candidats sans programme trouvé et les retraits. La constellation ne change pas. Publié le 2026-12-14.
 - Sous-pages (constat, rien modifié) : la page `attalpresident.fr/programme` enregistrée dans le corpus lie 205 pages non collectées (224 fiches de mesure sur le site) ; la fiche Attal n'a pas de `parcours` et le plafond `max_pages` est 200. Aucune détection ne signale ces liens.
 
 ## Sous-pages et fiches détaillées (2026-12-14)
@@ -142,7 +142,7 @@ Signalé par l'utilisateur sur m-attal-0343 : la mesure venait d'une page de ré
 
 Collecte gratuite faite : les 224 fiches, sans échec ; les six pages « chantiers » de la fiche redirigent désormais vers des pages de synthèse et ont changé, comme la page programme et l'actualité. À lire : 238 morceaux (environ 1,10 $ au coût réel du 2026-12-09, 0,0045 $ l'appel). Pages de synthèse (france-puissante, urgences, vies-meilleures, autre-presidence) exclues : elles relistent les fiches. Aucune extraction ni notation. Limite : le rapprochement d'une fiche avec la mesure tirée du résumé repose sur la comparaison des textes et l'arbitrage ; à contrôler en plan avant d'intégrer, sinon des doublons entreraient.
 
-Lecture payée ensuite, à la demande de l'utilisateur (0,53 $, plafond 1,50 $), puis **résultat non intégré** : 1003 des 1537 propositions tirées des fiches venaient des blocs « La mesure dans l'actualité » et « À lire aussi » répétés en bas de 220 fiches, et la comparaison des textes ne reconnaissait pas m-attal-0343 dans sa propre fiche. Remplacé (accord de l'utilisateur, 2026-12-14) par `fiches_2027.py` : lecture sans modèle, blocs d'actualité coupés, rattachement par le titre du lien (162 fiches), choix à la main pour les 62 autres (25 mesures existantes, 37 nouvelles ; jugés par Claude, à relire), une fiche = une mesure. Les fiches ne vont plus à l'extraction. `--appliquer` essayé sur une copie des données, pas sur la base.
+Lecture payée ensuite, à la demande de l'utilisateur (0,53 $, plafond 1,50 $), puis **résultat non intégré** : 1003 des 1537 propositions tirées des fiches venaient des blocs « La mesure dans l'actualité » et « À lire aussi » répétés en bas de 220 fiches, et la comparaison des textes ne reconnaissait pas m-attal-0343 dans sa propre fiche. Remplacé (accord de l'utilisateur, 2026-12-14) par `fiches_2027.py` : lecture sans modèle, blocs d'actualité coupés, rattachement par le titre du lien (162 fiches), choix à la main pour les 62 autres (25 mesures existantes, 37 nouvelles ; jugés par Claude, à relire), une fiche = une mesure. Les fiches ne vont plus à l'extraction. `--appliquer` essayé sur une copie des données, puis appliqué à la base le même jour, avec l'accord de l'utilisateur : 187 mesures rattachées, 37 créées, Attal à 875 mesures actives (872 après la réparation ci-dessous).
 
 Constaté au passage, non corrigé : certaines mesures portent les preuves d'autres engagements (m-attal-0025, 0028, 0033, 0039) et il existe des doublons (m-attal-0802 et 0809).
 
@@ -152,8 +152,9 @@ l'intégration, corrigé par `a77d2be`, mais dont la base gardait les dégâts).
 identiques écartées d'une même cible ne font qu'une mesure, les remplacements de texte très éloignés sont signalés
 (`remplacements_eloignes`). Réparé dans la base : 37 mesures rendues à leur engagement d'origine (fusion de leur jumelle,
 décisions d'auteur « reparation », réversibles), 5 mesures recréées pour les textes sans autre porteur, 852 identifiants
-faux retirés, citations étrangères retirées, fiches Plan Eau et quotas déplacées vers 0370 et 0038. Aucune notation lancée,
-rien publié. État d'avant : `sauvegardes/base_2027_avant_reparation_20261214.json`. Reste : un étalon v8
+faux retirés, citations étrangères retirées, fiches Plan Eau et quotas déplacées vers 0370 et 0038. Au moment de la réparation,
+aucune notation ni publication ; le même soir, 37 mesures neuves puis 202 textes changés notés (0,55 $, lecteur 1
+`nace-ai/drex-max` par OpenRouter le temps de ces passages) et le site publié. État d'avant : `sauvegardes/base_2027_avant_reparation_20261214.json`. Reste : un étalon v8
 (`m-dupont-aignan-0004`) porte le texte « crédit d'impôt production », désormais sous `m-dupont-aignan-0417` ; à la
 prochaine intégration, `m-philippe-0007`, `0027`, `0035` et `0195` passeraient en « non reprise » ; les 240 paires
 « deux engagements dans une phrase » ne sont pas traitées.
@@ -166,6 +167,13 @@ dont la citation y est déjà, aucune preuve retirée.
 
 **Contrôle de la base dans `mise-a-jour` (2026-12-14).** Étape gratuite `controle` (`controle_2027.py`) : dérive de texte,
 citations sans lien lexical, descriptions identiques ; signale sans modifier, nouveaux cas seuls mis en avant. Mesuré sur
-la base : avant réparation, 34 des 37 mesures détournées ; après, 31 cas (6 dérives, 11 citations, 14 groupes identiques).
-Des restes réels y figurent, à traiter : texte d'un autre engagement (`m-dupont-aignan-0012`, `m-lisnard-0490`,
-`m-melenchon-0294`) et citations étrangères gardées par la réparation (`m-philippe-0007`, `0032`, `0583`).
+la base : avant réparation, 34 des 37 mesures détournées ; après, 31 cas (6 dérives, 11 citations, 14 groupes identiques),
+dont des restes réels, traités ensuite :
+
+**Restes du contrôle de la base (2026-12-14, 0 $, à la demande de l'utilisateur).** `m-dupont-aignan-0012`,
+`m-lisnard-0490` et `m-melenchon-0294` ont repris leur engagement d'origine (nouvelle mesure `m-lisnard-0592` pour le
+contenu pris à tort), 6 citations d'un autre engagement retirées de `m-philippe-0007`, `0032` et `0583`, 14 doublons
+fusionnés (17 décisions en tout). Le contrôle passe de 31 cas à 11, jugés légitimes sauf `m-tondelier-1285`, à juger.
+Publié avec l'accord de l'utilisateur : 14 958 propositions. Script, détail et export d'avant :
+`runs/reparation_restes_2026-12-14/`. À la prochaine intégration : trois titres de mesures fusionnées changeront et
+`m-dupont-aignan-0843` sera signalée « identifiant incohérent », sans effet sur son texte.
