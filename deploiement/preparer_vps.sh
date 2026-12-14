@@ -11,11 +11,11 @@ ICI=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 if command -v apt-get >/dev/null 2>&1; then
   apt-get update
-  apt-get install -y python3 caddy tar
+  apt-get install -y python3 python3-numpy caddy tar
   PYTHON=$(command -v python3)
 elif command -v dnf >/dev/null 2>&1; then
   # AlmaLinux 9 : python3 y est en 3.9, le serveur demande 3.10+ ; Caddy vient du depot COPR officiel du projet Caddy.
-  dnf install -y 'dnf-command(copr)' python3.12 tar
+  dnf install -y 'dnf-command(copr)' python3.12 python3.12-numpy tar
   dnf copr enable -y @caddy/caddy
   dnf install -y caddy
   PYTHON=$(command -v python3.12)

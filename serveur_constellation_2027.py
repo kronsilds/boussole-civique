@@ -12,6 +12,8 @@ Seules ecritures (fermees par --sans-contributions) :
   Sources du tableau de bord ; aucun lien propose n'est ouvert par le serveur ;
 - POST /api/signalement (fiche d'une proposition) ajoute une erreur signalee a donnees/signalements_2027.json, a traiter
   dans l'onglet Signalements du tableau de bord ;
+- POST /api/recherche (recherche par le sens, fermee par --sans-recherche ou sans cle dans .env.recherche) n'ecrit que le
+  cout du mois ; le texte cherche part chez OpenRouter et n'est ni journalise ni enregistre.
 En lecture aussi : les pages fixes /candidats/... construites depuis l'export (pages_candidats_2027.py).
 - POST /api/relecture (page /relecture, seconde lecture humaine) enregistre les reponses d'un volontaire, reconnu au lien
   personnel qu'il a recu, dans donnees/relectures/ ; GET rend ses fiches et ses reponses (relecture_site_2027.py).
@@ -34,6 +36,7 @@ from urllib.parse import urlparse
 
 import contributions_2027 as CT
 import pages_candidats_2027 as PC
+import recherche_semantique_2027 as RC
 import relecture_site_2027 as RS
 
 PAGE = "/web/constellation_2027.html"
@@ -43,7 +46,7 @@ EXPORT = "donnees/donnees_interface_2027.json"
 # celui de la page.
 ANNEXES = tuple(f"web/constellation/{n}" for n in (
     "polices.css", "style.css", "visite.css", "etat.js", "donnees.js", "commandes.js", "adresse-vue.js", "rendu.js", "scene.js",
-    "etiquettes.js", "camera.js", "infobulle.js", "fiche.js", "accueil.js", "visite.js", "aide.js", "pages.js", "demarrage.js"))
+    "etiquettes.js", "camera.js", "infobulle.js", "fiche.js", "sens.js", "accueil.js", "visite.js", "aide.js", "pages.js", "demarrage.js"))
 TYPES_ANNEXES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 FICHIERS = {  # adresse publiee -> (chemin relatif a la racine, type)
     PAGE: ("web/constellation_2027.html", "text/html; charset=utf-8"),
@@ -59,7 +62,8 @@ SIGNALEMENTS = "donnees/signalements_2027.json"
 SOURCES = "donnees/sources_2027.json"
 TAILLE_MAX = 8 * 1024
 DEBIT = {"source": ((600, 5), (86400, 20)),          # (fenetre en secondes, depots au plus) par adresse
-         "signalement": ((600, 10), (86400, 40))}
+         "signalement": ((600, 10), (86400, 40)),
+         "recherche": ((60, 12), (86400, 200))}
 DELAI = 30           # secondes sans activite avant de couper une connexion
 BLOC = 64 * 1024     # envoi par blocs : le delai s'applique a chaque bloc, un visiteur lent n'est pas coupe
 CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; "
@@ -163,6 +167,10 @@ class Contributions:
             self._cache = (cle, {c["id"] for c in data.get("candidates") or []}, liens, props)
         return self._cache[1], self._cache[2], self._cache[3]
 
+    def limiter_recherche(self, adresse: str) -> None:
+        with self.verrou:
+            self._debit("recherche", adresse).append(time.monotonic())
+
     def _debit(self, genre: str, adresse: str) -> deque[float]:
         maintenant, regles = time.monotonic(), DEBIT[genre]
         file = self.depots.setdefault((genre, adresse), deque())
@@ -198,7 +206,9 @@ class Contributions:
             return {"ok": True, "id": e["id"]}
 
 
-def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = False):
+def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = False, recherche: RC.EnLigne | bool = True):
+    moteur = RC.EnLigne(racine) if recherche is True else recherche or None
+    debits = Contributions(racine)  # limite de debit de la recherche, meme quand les contributions sont fermees
     depot = Contributions(racine) if contributions else None
     relectures = RS.Relectures(racine) if contributions else None
     publication = Publication(racine)
@@ -244,7 +254,8 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                 chemin = PAGE
             if chemin == "/api/contributions" and corps:
                 return self._json({"ouvertes": depot is not None, "types": list(CT.TYPES_SOURCE),
-                                   "signalements": depot is not None})
+                                   "signalements": depot is not None,
+                                   "recherche": moteur is not None and moteur.disponible()})
             if chemin == "/api/relecture" and corps:
                 return self._relecture(None)
             if chemin == PC.RACINE.rstrip("/"):
@@ -295,7 +306,8 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
 
         def do_POST(self):
             chemin = urlparse(self.path).path
-            if chemin not in ("/api/contribution", "/api/signalement", "/api/relecture") or depot is None:
+            ferme = moteur is None if chemin == "/api/recherche" else depot is None
+            if chemin not in ("/api/contribution", "/api/signalement", "/api/relecture", "/api/recherche") or ferme:
                 return self._json({"erreur": "Introuvable."}, 404)
             # En-tete propre a la page et corps JSON : un formulaire d'un autre site ne peut pas deposer a la place du visiteur.
             if self.headers.get("X-Boussole") != "1" or not (self.headers.get("Content-Type") or "").startswith("application/json"):
@@ -309,6 +321,9 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                     raise ValueError("Requête invalide.")
                 if chemin == "/api/relecture":
                     return self._relecture(corps)
+                if chemin == "/api/recherche":
+                    debits.limiter_recherche(adresse_client(self.client_address[0], self.headers.get("X-Forwarded-For"), proxy))
+                    return self._json(moteur.chercher(corps.get("q")))
                 envoi = depot.deposer if chemin == "/api/contribution" else depot.signaler
                 adresse = adresse_client(self.client_address[0], self.headers.get("X-Forwarded-For"), proxy)
                 return self._json(envoi(corps, adresse))
@@ -337,13 +352,14 @@ def main() -> int:
     parser.add_argument("--reseau", action="store_true", help="Ecoute aussi sur le reseau local")
     parser.add_argument("--sans-contributions", action="store_true",
                         help="Refuse les sources proposees et les erreurs signalees (lecture seule stricte)")
+    parser.add_argument("--sans-recherche", action="store_true", help="Ferme la recherche par le sens")
     parser.add_argument("--proxy", action="store_true",
                         help="Derriere un proxy HTTPS sur cette machine : limite le debit par visiteur (X-Forwarded-For)")
     args = parser.parse_args()
     if args.proxy and args.reseau:
         parser.error("--proxy et --reseau sont incompatibles : derriere un proxy, le serveur n'ecoute que sur 127.0.0.1.")
     racine = Path(args.racine)
-    handler = fabriquer_handler(racine, not args.sans_contributions, args.proxy)
+    handler = fabriquer_handler(racine, not args.sans_contributions, args.proxy, not args.sans_recherche)
     try:
         serveur = Serveur(("0.0.0.0" if args.reseau else "127.0.0.1", args.port), handler)
     except OSError as exc:

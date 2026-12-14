@@ -33,7 +33,7 @@ const AIDE_INTERFACE = [
   [".cmp-bandeau", "Comparaison", "Les candidats comparés gardent leur couleur, les autres passent en gris. On en retire, on en ajoute ou on termine ici."],
   ["#crumbs", "Où l’on est", "Cette ligne dit ce que montre la carte, et porte les boutons pour revenir en arrière ou changer de cadrage."],
   ["#vues, .vues-champ", "Vues", "Des vues prêtes à l’emploi, celles que vous enregistrez dans ce navigateur, et le lien à copier pour partager la vue affichée."],
-  [".recherche", "Recherche", "Elle garde les propositions dont le titre ou la citation contient les mots tapés ; la carte et la liste suivent."],
+  [".recherche", "Recherche", "« Mots » garde les propositions qui contiennent les mots tapés. « Sens », après Entrée, garde celles qui parlent du même sujet, même autrement dites. La carte et la liste suivent."],
   ["#candsNom, #candsLib", "Candidats affichés", "Ouvre la liste des candidats, à côté de la carte : en masquer, en montrer, en comparer deux ou trois."],
   ["#themesNom, #themesLib", "Thèmes affichés", "Ouvre la liste des thèmes : un thème masqué ne compte plus dans la carte ni dans la position des candidats."],
   ["#choixPanneau", "Choisir", "Un clic affiche ou masque. Au survol, ce que désigne la ligne ressort sur la carte."],

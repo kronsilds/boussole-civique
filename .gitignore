@@ -57,3 +57,4 @@ __pycache__/
 !/archives/donnees/contexte_*.json
 !/archives/donnees/selection_*.json
 !/archives/donnees/schema_et_donnees_exemple.json
+donnees/recherche_sens_2027.*

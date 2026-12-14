@@ -14,7 +14,12 @@ function Verifier([string]$etape) {
     if ($LASTEXITCODE -ne 0) { throw "Echec : $etape (code $LASTEXITCODE)." }
 }
 
-python (Join-Path $racine 'paquet_constellation_2027.py') --racine $racine
+# The search index (63 MB) is only sent when the server has another one.
+$indexDistant = ssh $Hote 'sha256sum /srv/boussole/donnees/recherche_sens_2027.json 2>/dev/null | cut -d" " -f1'
+$options = @()
+if ($indexDistant) { $options = '--index-distant', $indexDistant.Trim() }
+
+python (Join-Path $racine 'paquet_constellation_2027.py') --racine $racine @options
 Verifier 'preparation du paquet'
 
 if ($Domaine) {

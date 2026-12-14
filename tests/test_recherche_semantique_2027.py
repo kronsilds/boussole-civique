@@ -88,6 +88,65 @@ class RapprochementTests(unittest.TestCase):
         self.assertEqual(RS.completer_export(export, base, Path(tempfile.mkdtemp())), None)  # sans index
 
 
+class EnLigneTests(unittest.TestCase):
+    def test_index_compact_recherche_et_erreurs(self):
+        racine = Path(tempfile.mkdtemp())
+        (racine / "donnees").mkdir()
+        base = json.loads(json.dumps(BASE))
+        export = {"proposals": [{"id": m["uid"], "c": m["candidate_id"]} for m in base["mesures"]] + [{"id": "m-z-1", "c": "z"}]}
+        idx = RS.Index(racine / "donnees" / "index")
+        enc = EncodeurFactice()
+        moteur = RS.Moteur("api", idx.moteur.modele, 1024, "", 0.5, 0.20, 0.35, "index")
+        en_ligne = RS.EnLigne(racine, encodeur=enc, moteur=moteur)
+        self.assertFalse(en_ligne.disponible())                              # pas encore d'index
+        with self.assertRaises(RS.Indisponible):
+            en_ligne.chercher("le smic")
+        RS.mettre_a_jour_index(base, idx, enc)
+        self.assertEqual(RS.publier_index(export, base, idx, racine / "donnees"), 5)  # m-z-1 sans vecteur : absent
+        self.assertTrue(en_ligne.disponible())
+        r = en_ligne.chercher("  le   smic ")
+        self.assertEqual({u for u, _ in r["resultats"]}, {"m-a-1", "m-b-1"})
+        appels = enc.appels
+        en_ligne.chercher("le smic")
+        self.assertEqual(enc.appels, appels)                                 # meme phrase : pas de second appel
+        with self.assertRaises(ValueError):
+            en_ligne.chercher("a")
+
+    def test_route_du_serveur(self):
+        import serveur_constellation_2027 as SC
+
+        class Faux:
+            def disponible(self):
+                return True
+
+            def chercher(self, q):
+                if q == "panne":
+                    raise RS.Indisponible("plafond atteint")
+                return {"resultats": [["m-a-1", 0.9]], "faible": False}
+
+        srv = SC.Serveur(("127.0.0.1", 0), SC.fabriquer_handler(Path(tempfile.mkdtemp()), False, recherche=Faux()))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        url = f"http://127.0.0.1:{srv.server_address[1]}/api/"
+
+        def poster(q, entetes={"Content-Type": "application/json", "X-Boussole": "1"}):
+            req = urllib.request.Request(url + "recherche", json.dumps({"q": q}).encode(), entetes)
+            try:
+                with urllib.request.urlopen(req) as r:
+                    return r.status, json.load(r)
+            except urllib.error.HTTPError as exc:
+                return exc.code, json.load(exc)
+
+        with urllib.request.urlopen(url + "contributions") as r:
+            self.assertTrue(json.load(r)["recherche"])
+        self.assertEqual(poster("le smic"), (200, {"resultats": [["m-a-1", 0.9]], "faible": False}))  # sans contributions
+        self.assertEqual(poster("le smic", {"Content-Type": "application/json"})[0], 403)
+        self.assertEqual(poster("panne")[0], 503)
+        codes = [poster("le smic")[0] for _ in range(12)]
+        self.assertEqual(codes[-1], 429)                                     # debit limite par visiteur
+
+
 class RechercheTests(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())

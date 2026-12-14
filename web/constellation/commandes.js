@@ -50,8 +50,11 @@ function buildControls() {
     const dark = currentDark(); document.documentElement.dataset.theme = dark ? "light" : "dark"; render();
   });
   $("tabStars").addEventListener("click", () => { state.tab = "stars"; state.sort = { key: "n", dir: -1 }; state.rows = 200; render(); });
-  $("tabProps").addEventListener("click", () => { state.tab = "props"; state.sort = { key: "imp", dir: -1 }; state.rows = 200; render(); });
-  $("search").addEventListener("input", e => { state.search = e.target.value.trim(); state.rows = 200; render(); });
+  $("tabProps").addEventListener("click", () => { state.tab = "props"; state.sort = sensActif() ? { key: "prox", dir: 1 } : { key: "imp", dir: -1 }; state.rows = 200; render(); });
+  $("search").addEventListener("input", e => {
+    if (state.sens) { if (!e.target.value.trim() && state.search) { state.search = ""; render(); } return; }  // « Sens » : sur Entrée
+    state.search = e.target.value.trim(); state.rows = 200; render(); });
+  initSens();
   $("more").addEventListener("click", () => { state.rows += 300; render(); });
   $("allOn").addEventListener("click", () => {  // les candidats en lice ; un retiré s'affiche d'un clic sur son nom
     state.hiddenCands.clear(); for (const id of CANDS.keys()) if (estRetire(id)) state.hiddenCands.add(id); render();

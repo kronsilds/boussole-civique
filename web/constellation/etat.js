@@ -7,7 +7,7 @@ let ARMED = null, LAST_TYPE = "mouse";  // dernier type de pointeur (mouse, pen,
 const TOUCH = matchMedia("(pointer: coarse)").matches;  // écran tactile : zones de toucher plus grandes, gestes du doigt
 const state = {
   x: "eco", y: "culturel", halo: "importance", scope: "all", colorMode: "party", weighted: true, centres: true,
-  labels: false, fit: true, pictos: true, zonesMarges: false, etoilesThemes: false, themeCompare: true, themeCam: "cadree", candSort: "n", stat: "robust", masked: false, list: false, tab: "stars", search: "", zoom: null, selected: null,
+  labels: false, fit: true, pictos: true, zonesMarges: false, etoilesThemes: false, themeCompare: true, themeCam: "cadree", candSort: "n", stat: "robust", masked: false, list: false, tab: "stars", search: "", sens: false, zoom: null, selected: null,
   listAxis: null, hiddenCands: new Set(), hiddenThemes: new Set(), compare: [], rows: 200, sort: { key: "n", dir: -1 },
   w: { cult_soc: 1, cult_ouv: 1, ideo_eco: 1, ideo_cult: 2, ideo_sov: .5, ideo_ecolo: .5, imp_programme: .5, imp_media: .25, imp_votes: .25 },
 };

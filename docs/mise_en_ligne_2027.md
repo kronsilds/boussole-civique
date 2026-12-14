@@ -77,6 +77,22 @@ python .\relecture_site_2027.py liens                       # nombre de fiches r
 - Connexions inactives coupées après 30 secondes ; en-têtes de sécurité (CSP, `nosniff`, pas de référent).
 - Aucun journal d'accès, ni dans le serveur ni dans Caddy, conformément à la page Avertissement. Vérifier aussi les journaux éventuels de l'hébergeur.
 
+## Recherche par le sens
+
+Elle ne s'ouvre que si le serveur a les trois : numpy, l'index (`donnees/recherche_sens_2027.npy` et `.json`, envoyés par `publier.ps1`) et la clé. Sans l'un d'eux, la page garde la seule recherche par mots.
+
+1. Sur un VPS préparé avant le 2026-12-14, installer numpy : `apt-get install -y python3-numpy` (AlmaLinux : `dnf install -y python3.12-numpy`).
+2. Créer chez OpenRouter une clé réservée à la recherche, avec une limite de crédit chez eux.
+3. L'écrire sur le VPS dans `/srv/boussole/.env.recherche` (jamais dans le paquet), puis `chown root:boussole` et `chmod 640` :
+
+   ```
+   OPENROUTER_RECHERCHE_KEY=...
+   RECHERCHE_PLAFOND_MENSUEL=1
+   ```
+4. `systemctl restart boussole-constellation`.
+
+La dépense du mois est dans `donnees/budget_recherche_2027.json` sur le VPS. Le service est limité à 700 Mo (`MemoryMax`) : vérifier la mémoire après la première mise en ligne. `--sans-recherche` ferme la route.
+
 ## Commandes utiles sur le VPS
 
 ```sh

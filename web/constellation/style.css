@@ -86,6 +86,11 @@ button[aria-pressed="true"] { background: var(--accent); color: #fff; border-col
 .spacer { flex: 1; }
 .recherche-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 #searchCount { font-size: 13px; }
+/* Recherche : par les mots ou par le sens */
+.recherche-mode { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.recherche-mode button { border: 0; border-radius: 0; padding: 3px 11px; font-size: 12px; background: transparent; color: var(--text-secondary); }
+.recherche-mode button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+#sensNote { font-size: 12px; margin: 4px 0 0; max-width: 46ch; }
 details.settings { padding: 0 20px; background: var(--surface-1); border-bottom: 1px solid var(--line); }
 details.settings summary { cursor: pointer; padding: 8px 0; color: var(--text-secondary); font-size: 13px; }
 .adv { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; padding: 2px 0 12px; }

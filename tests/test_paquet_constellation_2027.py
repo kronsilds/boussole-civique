@@ -12,7 +12,7 @@ PAGE = '<link rel="canonical" href="https://exemple.fr/"><h2>Mentions légales</
 class PaquetTests(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
-        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"), ("pages_candidats_2027.py", "# p"),
+        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"), ("pages_candidats_2027.py", "# p"), ("recherche_semantique_2027.py", "# q"),
                          ("web/constellation_2027.html", PAGE), ("web/partage_2027.png", "png"),
                          ("donnees/donnees_interface_2027.json", json.dumps({"meta": {"genere_le": "2026-11-23T21:16:00+00:00"}, "proposals": [{"id": "m"}], "candidates": [{"id": "c"}]})),
                          ("donnees/sources_2027.json", json.dumps({"ajouts": [{"url": "https://exemple.fr/a", "note": "interne"},
@@ -46,6 +46,14 @@ class PaquetTests(unittest.TestCase):
         publies = P.construire(self.dir, self.dir / P.SORTIE)
         self.assertLessEqual(set(P.RELECTURE), set(publies))
         self.assertFalse((self.dir / P.SORTIE / "donnees/relecture_liens_2027.json").exists())
+
+    def test_search_index_is_sent_only_when_the_server_has_another(self):
+        self.assertNotIn(P.INDEX_RECHERCHE[0], P.construire(self.dir, self.dir / P.SORTIE))
+        for f in P.INDEX_RECHERCHE:
+            (self.dir / f).write_text("index", encoding="utf-8")
+        self.assertLessEqual(set(P.INDEX_RECHERCHE), set(P.construire(self.dir, self.dir / P.SORTIE)))
+        meme = hashlib.sha256(b"index").hexdigest()
+        self.assertNotIn(P.INDEX_RECHERCHE[0], P.construire(self.dir, self.dir / P.SORTIE, meme))
 
     def test_robots_and_sitemap_follow_canonical_address(self):
         sortie = self.dir / P.SORTIE

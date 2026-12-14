@@ -296,8 +296,8 @@ function hautDeListe() {
 // Au dernier chapitre, chaque pas règle lui-même la recherche et la vue (carte ou liste).
 function reglerPas(P) {
   const mot = P.mot || "", liste = !!P.liste;
-  if (state.search === mot && state.list === liste) return;
-  state.search = mot; $("search").value = mot;
+  if (!state.sens && state.search === mot && state.list === liste) return;
+  state.sens = false; state.search = mot; $("search").value = mot;
   if (state.list !== liste) {
     state.list = liste;
     if (liste) { state.tab = "props"; state.sort = { key: "imp", dir: -1 }; state.rows = 200; }

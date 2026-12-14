@@ -6,7 +6,7 @@ set -eu
 ARCHIVE=${1:?Usage : boussole-installer paquet.tgz}
 RACINE=/srv/boussole
 SERVICE=boussole-constellation
-ESSENTIELS="serveur_constellation_2027.py contributions_2027.py relecture_site_2027.py pages_candidats_2027.py web/constellation_2027.html donnees/donnees_interface_2027.json"
+ESSENTIELS="serveur_constellation_2027.py contributions_2027.py relecture_site_2027.py pages_candidats_2027.py recherche_semantique_2027.py web/constellation_2027.html donnees/donnees_interface_2027.json"
 
 ARRIVEE=$(mktemp -d "$RACINE/.arrivee.XXXXXX")
 PRECEDENT=$(mktemp -d "$RACINE/.precedent.XXXXXX")

@@ -11,17 +11,20 @@ function renderList(stars, props) {
       my: s.sy && s.sy.c, halo: s.halo, open: () => { state.list = false; syncView(); state.zoom = s.key; state.selected = { star: s.key }; USER_CAM = false; render(); } }));
   } else {
     cols = [["cand", "Candidat"], ["theme", "Thème"], ["title", "Proposition"], ["vx", uiOf(state.x).title, 1], ["vy", uiOf(state.y).title, 1], ["imp", "Importance", 1], ["prec", "Précision"]];
+    // rang de proximité parmi les propositions affichées (candidats ou thèmes masqués : pas de numéros sautés)
+    const rangs = new Map(sensActif() ? props.map(p => p.id).sort((a, b) => SENS.rang.get(a) - SENS.rang.get(b)).map((id, i) => [id, i + 1]) : []);
     rows = props.map(p => ({ key: p.id, cand: candName(p.c), theme: themeFull(p.t), title: maskText(p.title), vx: AXES[state.x].get(p), vy: AXES[state.y].get(p),
-      imp: importance(p), prec: lab(p.prec), open: () => { state.selected = { prop: p.id, star: p.c + "|" + p.t }; renderDetail(); } }));
+      imp: importance(p), prec: lab(p.prec), prox: rangs.get(p.id), open: () => { state.selected = { prop: p.id, star: p.c + "|" + p.t }; renderDetail(); } }));
   }
-  const { key, dir } = state.sort;
+  if (state.tab === "props" && sensActif()) cols.unshift(["prox", "Proximité", 1]);  // rang : 1 = le plus proche du sujet
+  const [key, dir] = cols.some(c => c[0] === state.sort.key) ? [state.sort.key, state.sort.dir] : [cols.some(c => c[0] === "imp") ? "imp" : "n", -1];
   rows.sort((a, b) => { const va = a[key], vb = b[key]; if (va == null) return 1; if (vb == null) return -1; return (va > vb ? 1 : va < vb ? -1 : 0) * dir; });
   const thead = document.createElement("thead"), tr = document.createElement("tr");
   for (const [k, label] of cols) {
     const th = document.createElement("th"); th.scope = "col";
     if (k === key) th.setAttribute("aria-sort", dir > 0 ? "ascending" : "descending");
     const b = document.createElement("button"); b.textContent = label + (k === key ? (dir > 0 ? " ▲" : " ▼") : "");
-    b.addEventListener("click", () => { state.sort = { key: k, dir: k === key ? -dir : -1 }; render(); });
+    b.addEventListener("click", () => { state.sort = { key: k, dir: k === key ? -dir : k === "prox" ? 1 : -1 }; render(); });
     th.append(b); tr.append(th);
   }
   thead.append(tr); table.append(thead);
@@ -34,7 +37,7 @@ function renderList(stars, props) {
       if (num) {
         td.className = "num";
         const ak = axisOfCol[k];
-        td.textContent = v == null ? "—" : k === "n" || (k === "halo" && state.halo === "n") ? String(v) : `${qual(ak, v)} · ${fmtAxis(ak, v)}`;
+        td.textContent = v == null ? "—" : k === "n" || k === "prox" || (k === "halo" && state.halo === "n") ? String(v) : `${qual(ak, v)} · ${fmtAxis(ak, v)}`;
       } else td.textContent = v == null ? "—" : v;
       row.append(td);
     }

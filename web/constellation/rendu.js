@@ -10,12 +10,16 @@ function visibleProps() {
 const foldText = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 let SEARCH_KEY = null, SEARCH_WORDS = [];
 function searchWords() {
+  if (state.sens && !sensActif()) return [];  // « Sens » : rien n'est filtré tant que la réponse n'est pas là
   if (SEARCH_KEY !== state.search) { SEARCH_KEY = state.search; SEARCH_WORDS = foldText(state.search).split(/\s+/).filter(Boolean); }
   return SEARCH_WORDS;
 }
 const SEARCH_MAX_POINTS = 400;  // au-delà, trop de points pour rester lisibles : seules les étoiles sont tracées
 let SEARCH_TEXT = new Map(), SEARCH_MASKED = null;
 function matchesSearch(p, words) {
+  return state.sens ? SENS.scores.has(p.id) : matchesWords(p, words);
+}
+function matchesWords(p, words) {
   if (SEARCH_MASKED !== state.masked) { SEARCH_TEXT = new Map(); SEARCH_MASKED = state.masked; }
   let t = SEARCH_TEXT.get(p.id);
   if (t === undefined) { t = foldText(maskText(p.title) + " " + maskText(p.quote)); SEARCH_TEXT.set(p.id, t); }
@@ -108,12 +112,15 @@ function railOf(s) {
 function render() {
   if (!D) return;
   document.documentElement.dataset.dark = currentDark() ? "1" : "0";
+  syncSens();
   renderLegend();
   const props = visibleProps();
   const stars = buildStars(props);
   LAST_STARS = stars;
-  $("searchCount").textContent = searchWords().length ? `${props.length.toLocaleString("fr-FR")} proposition${props.length > 1 ? "s" : ""} trouvée${props.length > 1 ? "s" : ""}`
-    + (props.length > SEARCH_MAX_POINTS && !state.list ? ` · plus de ${SEARCH_MAX_POINTS} : précisez la recherche pour les voir une à une` : "") : "";
+  const n = `${props.length.toLocaleString("fr-FR")} proposition${props.length > 1 ? "s" : ""}`;
+  $("searchCount").textContent = state.sens && SENS_ATTENTE ? "Recherche…" : !searchWords().length ? SENS_MESSAGE
+    : (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n + (state.sens ? ` proche${props.length > 1 ? "s" : ""} du sujet` + (SENS.faible ? " · correspondance faible : le sujet est peut-être absent des programmes" : "") : ` trouvée${props.length > 1 ? "s" : ""}`)
+    + (props.length > SEARCH_MAX_POINTS && !state.list ? ` · plus de ${SEARCH_MAX_POINTS} : précisez la recherche pour les voir une à une` : "");
   if (state.zoom && !stars.find(s => s.key === state.zoom && (s.sx || s.sy))) state.zoom = null;  // une étoile en marge s'ouvre aussi
   $("chartView").classList.toggle("hidden", state.list);
   $("listView").classList.toggle("hidden", !state.list);

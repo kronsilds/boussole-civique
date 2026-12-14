@@ -401,6 +401,106 @@ def rapprocher(export: dict[str, Any], base: dict[str, Any], index: Index, seuil
     return bilan
 
 
+# --- Recherche de la constellation en ligne ---------------------------------------------------------------------------
+
+INDEX_SITE = "recherche_sens_2027"   # .npy (int8, 4096 dimensions) + .json : les seuls fichiers d'index envoyes au serveur
+SITE_LIMITE = 400                    # au plus autant de resultats (au-dela la carte ne dessine plus les points)
+SITE_BLOC = 2000                     # propositions comparees a la fois : l'index reste en 8 bits en memoire
+
+
+def publier_index(export: dict[str, Any], base: dict[str, Any], index: Index, donnees: Path) -> int:
+    """Index compact des propositions de l'export, pour le serveur : chaque vecteur en entiers 8 bits a sa propre echelle
+    (quasiment sans perte, docs : boussole, 2026-12-14). Reecrit seulement si son contenu change."""
+    np = index.np
+    cle_de = {m["uid"]: cle(texte_mesure(m)) for m in base["mesures"]}
+    uids = [r["id"] for r in export.get("proposals") or [] if cle_de.get(r["id"]) in index.pos]
+    if not uids:
+        return 0
+    M = index.vec[[index.pos[cle_de[u]] for u in uids]].astype("float32")
+    M = np.round(M * (127 / np.maximum(np.abs(M).max(axis=1, keepdims=True), 1e-9))).astype(np.int8)
+    meta = {"modele": index.moteur.modele, "empreinte": hashlib.sha256(M.tobytes()).hexdigest()[:24], "uids": uids}
+    npy, js = donnees / f"{INDEX_SITE}.npy", donnees / f"{INDEX_SITE}.json"
+    texte = json.dumps(meta)
+    if not (npy.exists() and js.exists() and js.read_text(encoding="utf-8") == texte):
+        np.save(npy, M)
+        js.write_text(texte, encoding="utf-8")
+    return len(uids)
+
+
+class EnLigne:
+    """Recherche par le sens servie au public : index 8 bits, requete par l'API (cle de .env.recherche, plafond mensuel).
+    Le texte cherche n'est ni journalise ni ecrit. Toute impossibilite leve Indisponible."""
+
+    def __init__(self, racine: Path, encodeur: Any = None, moteur: Moteur = API):
+        self.racine, self.encodeur, self.moteur = racine, encodeur, moteur
+        self.npy, self.meta = (racine / "donnees" / f"{INDEX_SITE}{s}" for s in (".npy", ".json"))
+        self.verrou = threading.Lock()
+        self.cache: OrderedDict[str, Any] = OrderedDict()
+        self.cle_index = None
+
+    def disponible(self) -> bool:
+        if not (self.npy.is_file() and self.meta.is_file()):
+            return False
+        try:
+            import numpy  # noqa: F401
+            return self.encodeur is not None or bool(lire_config(self.racine).get("OPENROUTER_RECHERCHE_KEY"))
+        except (ImportError, ValueError, OSError):
+            return False
+
+    def _charger(self) -> None:
+        import numpy as np
+        etat = self.meta.stat()
+        if self.cle_index == (etat.st_mtime_ns, etat.st_size):
+            return
+        meta = json.loads(self.meta.read_text(encoding="utf-8"))
+        M = np.load(self.npy)
+        if meta.get("modele") != self.moteur.modele or len(M) != len(meta.get("uids") or []) or not len(M):
+            raise Indisponible("index de la recherche illisible ou d'un autre modele")
+        rayons = np.concatenate([np.linalg.norm(M[k:k + SITE_BLOC].astype("float32"), axis=1)
+                                 for k in range(0, len(M), SITE_BLOC)])
+        rayons = np.maximum(rayons, 1e-9)
+        somme = np.zeros(M.shape[1], dtype="float32")
+        for k in range(0, len(M), SITE_BLOC):
+            somme += (M[k:k + SITE_BLOC].astype("float32") / rayons[k:k + SITE_BLOC, None]).sum(axis=0)
+        moyenne = somme / len(M)  # meme centrage que la recherche locale
+        produits = np.concatenate([(M[k:k + SITE_BLOC].astype("float32") @ moyenne) / rayons[k:k + SITE_BLOC]
+                                   for k in range(0, len(M), SITE_BLOC)])
+        normes = np.sqrt(np.maximum(1 - 2 * produits + float(moyenne @ moyenne), 1e-9))
+        self.np, self.M, self.uids, self.rayons, self.moyenne, self.normes = np, M, meta["uids"], rayons, moyenne, normes
+        self.cle_index = (etat.st_mtime_ns, etat.st_size)
+
+    def chercher(self, q: str) -> dict[str, Any]:
+        q = " ".join(str(q or "").split())[:200]
+        if len(q) < 3:
+            raise ValueError("Décrivez le sujet en quelques mots.")
+        with self.verrou:
+            try:
+                self._charger()
+            except (ImportError, OSError) as exc:
+                raise Indisponible("index de la recherche absent") from exc
+            if self.encodeur is None:
+                self.encodeur = EncodeurAPI.depuis_config(self.racine, self.racine / "donnees" / "budget_recherche_2027.json")
+            v = self.cache.get(q)
+        if v is None:  # hors du verrou : l'appel reseau ne bloque pas les autres visiteurs
+            v = self.encodeur.encoder([q], requete=True)[0]
+        with self.verrou:  # un seul calcul a la fois : la memoire reste bornee
+            self.cache[q] = v
+            self.cache.move_to_end(q)
+            if len(self.cache) > 500:
+                self.cache.popitem(last=False)
+            np = self.np
+            w = v - self.moyenne
+            w = w / max(float(np.linalg.norm(w)), 1e-9)
+            produits = np.concatenate([self.M[k:k + SITE_BLOC].astype("float32") @ w
+                                       for k in range(0, len(self.M), SITE_BLOC)])
+            scores = (produits / self.rayons - float(self.moyenne @ w)) / self.normes
+            ordre = np.argsort(-scores)[:SITE_LIMITE]
+            haut = float(scores[ordre[0]])
+            coupure = max(haut * self.moteur.ratio, self.moteur.score_min)
+            return {"resultats": [[self.uids[i], round(float(scores[i]), 3)] for i in ordre if scores[i] >= coupure],
+                    "faible": haut < self.moteur.score_faible}
+
+
 def completer_export(export: dict[str, Any], base: dict[str, Any], donnees: Path) -> dict[str, int] | None:
     """Rapprochements poses dans l'export avec l'index de l'API deja calcule (aucun appel). None, et rien n'est ajoute,
     sans numpy ou sans index : l'export reste valable sans eux."""
@@ -408,7 +508,10 @@ def completer_export(export: dict[str, Any], base: dict[str, Any], donnees: Path
         index = Index(donnees / API.fichier_index, API)
     except ImportError:
         return None
-    return rapprocher(export, base, index) if index.cles else None
+    if not index.cles:
+        return None
+    publier_index(export, base, index, donnees)
+    return rapprocher(export, base, index)
 
 
 # --- Recherche et rangement par direction ----------------------------------------------------------------------------

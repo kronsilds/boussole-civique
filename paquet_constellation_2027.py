@@ -21,7 +21,9 @@ from serveur_constellation_2027 import ANNEXES
 
 FICHIERS = ("serveur_constellation_2027.py", "contributions_2027.py", "web/constellation_2027.html",
             "donnees/donnees_interface_2027.json", "web/partage_2027.png", "relecture_site_2027.py",
-            "pages_candidats_2027.py", *ANNEXES)
+            "pages_candidats_2027.py", "recherche_semantique_2027.py", *ANNEXES)
+# Index 8 bits de la recherche par le sens (63 Mo) : les deux fichiers ou aucun ; omis quand le serveur a deja le meme.
+INDEX_RECHERCHE = ("donnees/recherche_sens_2027.npy", "donnees/recherche_sens_2027.json")
 # Seconde lecture humaine (relecture_site_2027.py preparer) : les deux fichiers ou aucun. Les liens des volontaires restent sur
 # le PC ; le fichier des fiches n'en contient que les empreintes.
 RELECTURE = ("web/relecture_2027.html", "donnees/relecture_2027.json")
@@ -65,11 +67,14 @@ def adresse_canonique(page: str) -> str | None:
     return m.group(1) if m else None
 
 
-def construire(racine: Path, sortie: Path) -> list[str]:
+def construire(racine: Path, sortie: Path, index_distant: str | None = None) -> list[str]:
     """Copie la liste stricte dans `sortie` (videe d'abord) et ecrit les empreintes SHA256SUMS."""
     if sortie.exists():
         shutil.rmtree(sortie)
     fichiers = [*FICHIERS, *(f for f in RELECTURE if (racine / f).is_file())]
+    if all((racine / f).is_file() for f in INDEX_RECHERCHE):
+        if hashlib.sha256((racine / INDEX_RECHERCHE[1]).read_bytes()).hexdigest() != index_distant:
+            fichiers += INDEX_RECHERCHE
     for f in fichiers:
         (sortie / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(racine / f, sortie / f)
@@ -98,6 +103,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--racine", type=Path, default=Path("."))
     parser.add_argument("--essai", action="store_true", help="N'exige pas les mentions legales (paquet a ne pas publier)")
+    parser.add_argument("--index-distant", help="SHA-256 du recherche_sens_2027.json du serveur : index omis s'il est identique")
     args = parser.parse_args()
     erreurs = controler(args.racine, args.essai)
     if erreurs:
@@ -106,7 +112,7 @@ def main() -> int:
             print(f"  - {e}")
         return 2
     sortie = args.racine / SORTIE
-    publies = construire(args.racine, sortie)
+    publies = construire(args.racine, sortie, args.index_distant)
     taille = sum((sortie / f).stat().st_size for f in publies) / 1e6
     print(f"Paquet pret dans {SORTIE} : {len(publies)} fichiers, {taille:.1f} Mo." + (" ESSAI : ne pas publier." if args.essai else ""))
     return 0

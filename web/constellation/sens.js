@@ -1,0 +1,66 @@
+"use strict";
+// ---------- Recherche par le sens ----------
+// « Mots » filtre pendant la frappe ; « Sens » envoie la phrase au serveur sur Entrée seulement, qui rend les propositions
+// les plus proches (identifiant et score). La carte et la liste se filtrent ensuite comme avec les mots. Le choix n'est
+// proposé que si le serveur sait répondre (clé, index) ; sinon la page reste celle de la recherche par mots.
+let SENS = null;          // { q, scores: Map(id → score), rang: Map(id → 1, 2…), faible }
+let SENS_ATTENTE = null;  // phrase envoyée, réponse pas encore reçue
+let SENS_MESSAGE = "";
+let SENS_OUVERTE = false;
+const sensActif = () => state.sens && !!SENS && SENS.q === state.search;
+
+// Appelé à chaque rendu : commandes à jour, et recherche lancée si la vue demande une phrase pas encore cherchée (lien partagé).
+function syncSens() {
+  $("modeRecherche").classList.toggle("hidden", !SENS_OUVERTE && !state.sens);
+  $("modeMots").setAttribute("aria-pressed", String(!state.sens));
+  $("modeSens").setAttribute("aria-pressed", String(state.sens));
+  $("sensBtn").classList.toggle("hidden", !state.sens);
+  $("sensNote").classList.toggle("hidden", !state.sens || sensActif());  // avant l'envoi ; ensuite le bandeau reste bas
+  $("search").placeholder = state.sens ? "décrivez un sujet, puis Entrée" : "mots du titre ou de la citation";
+  if (state.sens && state.search && !sensActif() && SENS_ATTENTE !== state.search) chercherSens(state.search);
+}
+async function chercherSens(q) {
+  SENS_ATTENTE = q; SENS_MESSAGE = "";
+  let reponse = null, erreur = "";
+  try {
+    const r = await fetch("/api/recherche", { method: "POST", headers: { "Content-Type": "application/json", "X-Boussole": "1" }, body: JSON.stringify({ q }) });
+    reponse = await r.json().catch(() => null);
+    if (!r.ok) { erreur = (reponse && reponse.erreur) || "Recherche par le sens indisponible."; reponse = null; }
+  } catch { erreur = "Recherche par le sens injoignable."; }
+  if (SENS_ATTENTE !== q) return;  // une autre phrase a été envoyée depuis
+  SENS_ATTENTE = null;
+  if (!state.sens || state.search !== q) return;
+  if (!reponse) {  // repli : la même phrase, cherchée par les mots
+    state.sens = false; SENS = null; SENS_MESSAGE = erreur + " Recherche par les mots.";
+  } else {
+    // petit avantage aux propositions qui contiennent aussi les mots tapés (comme au tableau de bord)
+    const mots = foldText(q).split(/\s+/).filter(Boolean), par = new Map(D.proposals.map(p => [p.id, p]));
+    const liste = reponse.resultats.filter(([id]) => par.has(id))
+      .map(([id, s]) => [id, s + (matchesWords(par.get(id), mots) ? 0.05 : 0)]).sort((a, b) => b[1] - a[1]);
+    SENS = { q, scores: new Map(liste), rang: new Map(liste.map(([id], i) => [id, i + 1])), faible: reponse.faible };
+    state.rows = 200;
+    if (state.list) { state.tab = "props"; state.sort = { key: "prox", dir: 1 }; }
+  }
+  render();
+}
+function lancerRecherche() {
+  state.search = $("search").value.trim().slice(0, 200); state.rows = 200;
+  if (state.sens && SENS_MESSAGE) SENS_MESSAGE = "";
+  render();
+}
+function choisirModeRecherche(sens) {
+  if (state.sens === sens) return;
+  state.sens = sens; SENS_MESSAGE = ""; SENS_ATTENTE = null;
+  // vers « Sens » : rien ne part avant Entrée ; vers « Mots » : la phrase du champ filtre aussitôt
+  state.search = sens ? "" : $("search").value.trim().slice(0, 200);
+  render();
+  $("search").focus();
+}
+function initSens() {
+  $("modeMots").addEventListener("click", () => choisirModeRecherche(false));
+  $("modeSens").addEventListener("click", () => choisirModeRecherche(true));
+  $("sensBtn").addEventListener("click", lancerRecherche);
+  $("search").addEventListener("keydown", e => { if (e.key === "Enter" && state.sens) { e.preventDefault(); lancerRecherche(); } });
+  fetch("/api/contributions", { cache: "no-store" }).then(r => r.ok ? r.json() : null)
+    .then(j => { SENS_OUVERTE = !!(j && j.recherche); if (D) syncSens(); }).catch(() => {});
+}

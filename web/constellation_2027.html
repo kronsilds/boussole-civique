@@ -94,9 +94,12 @@
   <div class="field recherche">
     <label for="search">Rechercher une proposition</label>
     <div class="recherche-ligne">
+      <span class="recherche-mode hidden" id="modeRecherche" role="group" aria-label="Façon de chercher"><button type="button" id="modeMots" aria-pressed="true" title="Les propositions qui contiennent ces mots, pendant la frappe">Mots</button><button type="button" id="modeSens" aria-pressed="false" title="Les propositions qui parlent de ce sujet, même avec d’autres mots">Sens</button></span>
       <input type="search" id="search" placeholder="mots du titre ou de la citation" autocomplete="off">
+      <button type="button" class="hidden" id="sensBtn">Chercher</button>
       <span class="muted" id="searchCount" aria-live="polite"></span>
     </div>
+    <p class="muted hidden" id="sensNote">Votre texte est envoyé à OpenRouter pour être comparé aux propositions : n’écrivez rien de personnel. Le sujet est retrouvé, pas l’avis : des positions opposées sortent ensemble.</p>
   </div>
   <div class="field menu-champ">
     <span id="candsLib">Candidats</span>
@@ -653,7 +656,7 @@
   <h3>Police de caractères</h3>
   <p>Les titres sont composés en Spectral, dessinée par Production Type (Copyright 2017 The Spectral Project Authors), sous licence <a href="https://scripts.sil.org/OFL">SIL Open Font License 1.1</a>. La police est intégrée à la page : son affichage ne fait appel à aucun service tiers.</p>
   <h3>Données personnelles</h3>
-  <p>Le site ne dépose aucun cookie et ne mesure pas l’audience. L’adresse IP sert seulement, en mémoire, à limiter le nombre d’envois des formulaires ; elle n’est pas enregistrée. Les formulaires ne demandent ni nom ni adresse électronique : merci de ne pas écrire de données personnelles dans les champs libres. Les volontaires qui relisent des fiches reçoivent un lien numéroté : le site garde leurs réponses, leurs commentaires et leur date avec ce numéro, sans nom ni adresse, et les efface sur demande. Leur navigateur garde une copie de ces réponses. Pour toute demande sur vos données, écrivez à l’adresse de contact. Vous pouvez aussi saisir la CNIL.</p>
+  <p>Le site ne dépose aucun cookie et ne mesure pas l’audience. L’adresse IP sert seulement, en mémoire, à limiter le nombre d’envois des formulaires ; elle n’est pas enregistrée. La recherche « Sens » envoie le texte tapé à OpenRouter, qui le transmet au fournisseur du modèle de recherche ; le site ne l’enregistre pas et ne le journalise pas, et n’y joint ni adresse IP ni identifiant. La recherche « Mots » se fait entièrement dans votre navigateur. Les formulaires ne demandent ni nom ni adresse électronique : merci de ne pas écrire de données personnelles dans les champs libres. Les volontaires qui relisent des fiches reçoivent un lien numéroté : le site garde leurs réponses, leurs commentaires et leur date avec ce numéro, sans nom ni adresse, et les efface sur demande. Leur navigateur garde une copie de ces réponses. Pour toute demande sur vos données, écrivez à l’adresse de contact. Vous pouvez aussi saisir la CNIL.</p>
 </article>
 </div>
 <div id="tooltip" role="status"></div>
@@ -668,6 +671,7 @@
 <script src="/web/constellation/camera.js"></script>
 <script src="/web/constellation/infobulle.js"></script>
 <script src="/web/constellation/fiche.js"></script>
+<script src="/web/constellation/sens.js"></script>
 <script src="/web/constellation/accueil.js"></script>
 <script src="/web/constellation/visite.js"></script>
 <script src="/web/constellation/aide.js"></script>

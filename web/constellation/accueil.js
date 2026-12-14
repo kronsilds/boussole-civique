@@ -149,7 +149,7 @@ function accueilEcran(ecran, arg) {
 // Les portes : chacune remet la carte en vue d'ensemble (sans recherche), puis ouvre ce qui est demandé.
 function porteDepart() {
   VISITE = null;  // toute porte, la visite comprise, repart sans visite en cours
-  state.search = ""; $("search").value = ""; state.zoom = null; state.selected = null; USER_CAM = false;
+  state.search = ""; state.sens = false; $("search").value = ""; state.zoom = null; state.selected = null; USER_CAM = false;
   state.hiddenCands = new Set(DEPART.hiddenCands); state.hiddenThemes = new Set();  // tous les candidats en lice, tous les thèmes
   if (state.colorMode === "compare") { state.colorMode = "party"; state.compare = []; }
   if (state.list) { state.list = false; syncView(); }

@@ -49,6 +49,7 @@ function paramsVue(s = state) {
   const w = Object.keys(d.w).filter(k => Math.abs(s.w[k] - d.w[k]) > 1e-9);
   if (w.length) p.push(["poids", w.map(k => k + ":" + Math.round(s.w[k] * 1000) / 1000).join(",")]);
   if (s.search) p.push(["recherche", s.search]);
+  if (s.search && s.sens) p.push(["sens", "1"]);
   if (s.list) p.push(["vue", "liste"]);
   if (s.list && s.tab === "props") p.push(["onglet", "propositions"]);
   if (s.masked) p.push(["noms", "masques"]);
@@ -81,6 +82,7 @@ function lireVue(qs) {
     if (Object.prototype.hasOwnProperty.call(s.w, k) && v !== "" && isFinite(n) && n >= 0 && n <= 3) s.w[k] = n;
   }
   if (q.get("recherche")) s.search = q.get("recherche").trim().slice(0, 200);
+  s.sens = !!s.search && q.get("sens") === "1";
   s.list = q.get("vue") === "liste";
   if (s.list && q.get("onglet") === "propositions") { s.tab = "props"; s.sort = { key: "imp", dir: -1 }; }
   s.masked = q.get("noms") === "masques";
