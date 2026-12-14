@@ -99,7 +99,7 @@ class ServeurConstellationTests(unittest.TestCase):
         appeles = re.findall(r'(?:src|href)="/(web/constellation/[^"]+)"', page)
         self.assertEqual(appeles, list(SC.ANNEXES))  # la page et la liste du serveur, meme ordre
         self.assertEqual(sorted(f.name for f in (Path(SC.__file__).parent / "web/constellation").iterdir()),
-                         sorted(Path(f).name for f in SC.ANNEXES))
+                         sorted(Path(f).name for f in SC.ANNEXES + SC.ANNEXES_PAGES))
         (self.dir / "web/constellation").mkdir()
         (self.dir / "web/constellation/etat.js").write_text("const a = 1;", encoding="utf-8")
         status, h, corps = self.reponse("/web/constellation/etat.js", {})

@@ -47,6 +47,7 @@ EXPORT = "donnees/donnees_interface_2027.json"
 ANNEXES = tuple(f"web/constellation/{n}" for n in (
     "polices.css", "style.css", "visite.css", "etat.js", "donnees.js", "commandes.js", "adresse-vue.js", "rendu.js", "scene.js",
     "etiquettes.js", "camera.js", "infobulle.js", "fiche.js", "sens.js", "accueil.js", "visite.js", "aide.js", "pages.js", "demarrage.js"))
+ANNEXES_PAGES = ("web/constellation/pages_recherche.css", "web/constellation/pages_recherche.js")  # pages /candidats/
 TYPES_ANNEXES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 FICHIERS = {  # adresse publiee -> (chemin relatif a la racine, type)
     PAGE: ("web/constellation_2027.html", "text/html; charset=utf-8"),
@@ -55,7 +56,7 @@ FICHIERS = {  # adresse publiee -> (chemin relatif a la racine, type)
     RELECTURE: (RS.PAGE_SITE, "text/html; charset=utf-8"),  # 404 tant que « relecture_site_2027.py preparer » n'a pas ete lance
     "/robots.txt": ("web/robots.txt", "text/plain; charset=utf-8"),  # ecrits par le paquet (domaine de l'adresse canonique)
     "/sitemap.xml": ("web/sitemap.xml", "application/xml; charset=utf-8"),
-    **{f"/{f}": (f, TYPES_ANNEXES[Path(f).suffix]) for f in ANNEXES},
+    **{f"/{f}": (f, TYPES_ANNEXES[Path(f).suffix]) for f in ANNEXES + ANNEXES_PAGES},
 }
 CONTRIBUTIONS = "donnees/contributions_2027.json"
 SIGNALEMENTS = "donnees/signalements_2027.json"
@@ -85,6 +86,44 @@ def adresse_client(pair: str, transmise: str | None, proxy: bool) -> str:
     return str(ip.ipv4_mapped or ip) if ip.version == 6 else str(ip)
 
 
+# Recherche sur les pages /candidats/... : ajoutee a la page seulement quand le serveur sait repondre.
+AJOUT_RECHERCHE = ('<link rel="stylesheet" href="/web/constellation/pages_recherche.css">'
+                   '<script src="/web/constellation/pages_recherche.js" defer></script>\n</body>')
+PAR_PAGE_CANDIDAT, PAR_CANDIDAT_LISTE = 40, 3  # fiches montrees : sur un candidat, puis par candidat sur la liste
+
+
+def resultats_html(corpus: PC.Corpus, trouve: dict, candidat: str) -> dict:
+    """Resultats de la recherche mis en forme comme les pages (meme fiche, deja echappee) : ceux d'un candidat, ou ceux de
+    tous les candidats en lice, groupes, le plus proche d'abord."""
+    props = [p for p in (corpus.par_id.get(u) for u, _ in trouve["resultats"]) if p]
+
+    def fiche(p: dict) -> str:
+        return (f'<p class="theme">{PC.e(corpus.themes.get(p["t"]))}</p>'
+                + PC.fiche(corpus, p).replace("<article id=", "<article data-uid=", 1))  # la page porte deja ces id
+
+    if candidat:
+        montrees = props[:PAR_PAGE_CANDIDAT]
+        corps = "".join(map(fiche, montrees))
+        message = f"{PC.pluriel(len(montrees))} proche{'s' if len(montrees) > 1 else ''} du sujet"
+        if len(props) > len(montrees):
+            message = f"Les {len(montrees)} propositions les plus proches du sujet sur {len(props)}"
+    else:
+        groupes: dict[str, list[dict]] = {}
+        for p in props:
+            if p["c"] in corpus.candidats and corpus.candidats[p["c"]].get("status") != "retire":
+                groupes.setdefault(p["c"], []).append(p)
+        corps = "".join(
+            f'<section {PC.teinte(corpus.candidats[c])}><h2>{PC.etoile()}<a href="{PC.RACINE}{PC.e(c)}">'
+            f'{PC.e(corpus.candidats[c]["name"])}</a></h2>{"".join(map(fiche, liste[:PAR_CANDIDAT_LISTE]))}</section>'
+            for c, liste in groupes.items())
+        message = f"{len(groupes)} candidat{'s' if len(groupes) > 1 else ''} sur ce sujet, {PAR_CANDIDAT_LISTE} propositions au plus chacun"
+    if not corps:
+        message = "Aucune proposition assez proche de ce sujet."
+    elif trouve["faible"]:
+        message += " · correspondance faible : le sujet est peut-être absent des programmes"
+    return {"html": corps, "message": message}
+
+
 def accepte_gzip(valeur: str | None) -> bool:
     for partie in (valeur or "").lower().split(","):
         nom, _, params = partie.partition(";")
@@ -101,7 +140,9 @@ class Publication:
         self.verrou = threading.Lock()
         self.fichiers: dict[str, dict] = {}
         self.pages: dict[str, dict] = {}
-        self.pages_cle: tuple[int, int] | None = None
+        self.pages_cle: tuple | None = None
+        self.corpus: PC.Corpus | None = None
+        self.moteur: RC.EnLigne | None = None
 
     def lire(self, chemin: str) -> dict | None:
         fichier = self.racine / FICHIERS[chemin][0]
@@ -124,14 +165,17 @@ class Publication:
         export, page = self.racine / EXPORT, self.racine / PAGE.lstrip("/")
         if not export.is_file():
             return None
-        cle = (export.stat().st_mtime_ns, export.stat().st_size)
+        cherche = self.moteur is not None and self.moteur.disponible()
+        cle = (export.stat().st_mtime_ns, export.stat().st_size, cherche)
         with self.verrou:
             if self.pages_cle != cle:
                 source = page.read_text(encoding="utf-8") if page.is_file() else ""
                 lu = re.search(r'<link rel="canonical" href="(https://[\w.-]+/)"', source)
                 data = CT.lire_json(export, {}) or {}
-                self.pages = {c: {"brut": t.encode("utf-8")}
-                              for c, t in PC.pages(data, lu and lu.group(1), PC.pictos(source)).items()}
+                dessins = PC.pictos(source)
+                self.corpus = PC.Corpus(data, dessins)
+                self.pages = {c: {"brut": (t.replace("</body>", AJOUT_RECHERCHE, 1) if cherche else t).encode("utf-8")}
+                              for c, t in PC.pages(data, lu and lu.group(1), dessins).items()}
                 self.pages_cle = cle
             entree = self.pages.get(chemin)
             if entree and "etag" not in entree:  # compresse a la premiere visite
@@ -212,6 +256,7 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
     depot = Contributions(racine) if contributions else None
     relectures = RS.Relectures(racine) if contributions else None
     publication = Publication(racine)
+    publication.moteur = moteur
 
     class Handler(BaseHTTPRequestHandler):
         timeout = DELAI
@@ -284,6 +329,17 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                 entetes["Content-Encoding"] = "gzip"
             self._envoyer(200, entree["gzip" if compresse else "brut"], type_, corps, entetes)
 
+        def _recherche(self, corps: dict) -> dict:
+            """La constellation recoit des identifiants ; les pages des candidats (`pages`), des fiches en HTML."""
+            if not corps.get("pages"):
+                return moteur.chercher(corps.get("q"))
+            publication.page_candidat(PC.RACINE)  # corpus a jour avec l'export
+            corpus, candidat = publication.corpus, str(corps.get("candidat") or "")
+            if corpus is None or (candidat and candidat not in corpus.candidats):
+                raise ValueError("Candidat inconnu.")
+            garder = {p["id"] for liste in corpus.props[candidat].values() for p in liste} if candidat else None
+            return resultats_html(corpus, moteur.chercher(corps.get("q"), garder), candidat)
+
         def _relecture(self, corps: dict | None) -> None:
             """Lien personnel dans l'en-tete X-Relecture (jamais dans l'adresse) : lecture des fiches, ou enregistrement."""
             if relectures is None:
@@ -323,7 +379,7 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                     return self._relecture(corps)
                 if chemin == "/api/recherche":
                     debits.limiter_recherche(adresse_client(self.client_address[0], self.headers.get("X-Forwarded-For"), proxy))
-                    return self._json(moteur.chercher(corps.get("q")))
+                    return self._json(self._recherche(corps))
                 envoi = depot.deposer if chemin == "/api/contribution" else depot.signaler
                 adresse = adresse_client(self.client_address[0], self.headers.get("X-Forwarded-For"), proxy)
                 return self._json(envoi(corps, adresse))

@@ -469,7 +469,8 @@ class EnLigne:
         self.np, self.M, self.uids, self.rayons, self.moyenne, self.normes = np, M, meta["uids"], rayons, moyenne, normes
         self.cle_index = (etat.st_mtime_ns, etat.st_size)
 
-    def chercher(self, q: str) -> dict[str, Any]:
+    def chercher(self, q: str, garder: set[str] | None = None) -> dict[str, Any]:
+        """`garder` : ne chercher que parmi ces propositions ; la coupure est alors relative au meilleur d'entre elles."""
         q = " ".join(str(q or "").split())[:200]
         if len(q) < 3:
             raise ValueError("Décrivez le sujet en quelques mots.")
@@ -494,8 +495,12 @@ class EnLigne:
             produits = np.concatenate([self.M[k:k + SITE_BLOC].astype("float32") @ w
                                        for k in range(0, len(self.M), SITE_BLOC)])
             scores = (produits / self.rayons - float(self.moyenne @ w)) / self.normes
+            if garder is not None:
+                scores = np.where(np.fromiter((u in garder for u in self.uids), bool, len(self.uids)), scores, -np.inf)
             ordre = np.argsort(-scores)[:SITE_LIMITE]
             haut = float(scores[ordre[0]])
+            if not np.isfinite(haut):
+                return {"resultats": [], "faible": True}
             coupure = max(haut * self.moteur.ratio, self.moteur.score_min)
             return {"resultats": [[self.uids[i], round(float(scores[i]), 3)] for i in ordre if scores[i] >= coupure],
                     "faible": haut < self.moteur.score_faible}
