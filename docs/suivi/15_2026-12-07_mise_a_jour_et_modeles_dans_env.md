@@ -163,3 +163,9 @@ Complément (2026-12-14) : un faux identifiant donnait encore ses **citations** 
 (texte ou citation principale proche de la première ou de la dernière version, ou rattachement tranché par l'arbitre) ;
 sinon il est listé dans `alias_incoherents`. Rejoué en mémoire sur la base réparée : 3 refus, tous des reformulations
 dont la citation y est déjà, aucune preuve retirée.
+
+**Contrôle de la base dans `mise-a-jour` (2026-12-14).** Étape gratuite `controle` (`controle_2027.py`) : dérive de texte,
+citations sans lien lexical, descriptions identiques ; signale sans modifier, nouveaux cas seuls mis en avant. Mesuré sur
+la base : avant réparation, 34 des 37 mesures détournées ; après, 31 cas (6 dérives, 11 citations, 14 groupes identiques).
+Des restes réels y figurent, à traiter : texte d'un autre engagement (`m-dupont-aignan-0012`, `m-lisnard-0490`,
+`m-melenchon-0294`) et citations étrangères gardées par la réparation (`m-philippe-0007`, `0032`, `0583`).

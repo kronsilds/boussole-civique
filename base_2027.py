@@ -779,7 +779,8 @@ def nouveautes(precedent: dict[str, dict[str, Any]], export: dict[str, Any], dat
 # --- Bilan ------------------------------------------------------------------------------------------------------------
 
 def bilan(base: dict[str, Any], file: Counter, nouv: dict[str, Any] | None, etapes: list[str], cout: float,
-          rapport_migration: dict[str, int] | None = None) -> tuple[dict[str, Any], str]:
+          rapport_migration: dict[str, int] | None = None,
+          controle: dict[str, Any] | None = None) -> tuple[dict[str, Any], str]:
     statuts = Counter(m["statut"] for m in base["mesures"])
     data = {"date": maintenant(), "etapes": etapes, "cout": cout, "mesures": dict(statuts), "file": dict(file),
             "migration": rapport_migration,
@@ -792,4 +793,14 @@ def bilan(base: dict[str, Any], file: Counter, nouv: dict[str, Any] | None, etap
         lignes.append("- Migration : " + ", ".join(f"{k} {v}" for k, v in rapport_migration.items()))
     if nouv:
         lignes.append("- Nouveautés : " + ", ".join(f"{k} {len(v)}" for k, v in nouv.items() if isinstance(v, list)))
+    if controle:   # controle_2027.passer : les nouveaux cas en tete, le detail dans son rapport
+        data["controle"] = {k: controle[k] for k in ("cas", "total", "nouveaux")}
+        lignes.append(f"- Contrôle de la base : {controle['total']} cas à relire ("
+                      + ", ".join(f"{k} {v}" for k, v in controle["cas"].items())
+                      + f"), dont {controle['nouveaux']} nouveaux"
+                      + (" (premier passage)" if controle["premier_passage"] else "")
+                      + f" ; rapport : {Path(controle['rapport']).name}")
+        lignes += [f"  - nouveau, {x}" for x in controle["a_voir"]]
+        if controle["nouveaux"] > len(controle["a_voir"]):
+            lignes.append(f"  - … et {controle['nouveaux'] - len(controle['a_voir'])} autres dans le rapport")
     return data, "\n".join(lignes) + "\n"

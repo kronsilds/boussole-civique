@@ -562,7 +562,7 @@ Spécification : `docs/spec_pipeline_unifie_2027.md`. Toutes les étapes passent
 python .\boussole_2027.py migrer --input .\export.json [--selection .\selection.json]
 
 python .\boussole_2027.py plan                         # état de la base, file, batch en cours (gratuit)
-python .\boussole_2027.py mise-a-jour                  # calculs -> file -> export -> bilan (gratuit)
+python .\boussole_2027.py mise-a-jour                  # calculs -> file -> export -> contrôle -> bilan (gratuit)
 python .\boussole_2027.py etape export                 # une étape seule
 python .\boussole_2027.py file --motif nouvelle_mesure --limit 20
 
@@ -576,6 +576,7 @@ python .\boussole_2027.py decision --uid m-roussel-0412 --type fusion --cible m-
 - `donnees/base_2027.json` est la source de vérité, avec 5 sauvegardes dans `sauvegardes/`. `donnees/donnees_interface_2027.json` (identifiants `m-<candidat>-<n>`) et `donnees/nouveautes_2027.json` sont régénérés à chaque run. Bilans dans `runs/`.
 - Relancer `migrer` avec un nouvel export garde les `uid`, les annotations, les décisions et la file (un texte changé est marqué `a_annoter`). Une mesure absente devient `non_reprise`. Une mesure au texte changé reçoit une nouvelle version, et l'ancienne reste publiée jusqu'à validation.
 - Importance : calcul structurel gratuit (mesures proches, redites, précision, position), qui remplace la note LLM.
+- Contrôle de la base (étape `controle`, [controle_2027.py](../controle_2027.py)), sans appel ni modification : signale les mesures dont le texte n'a presque plus de mot commun avec leur première version (ou leur dernière réparation), les citations sans mot commun avec leur mesure et les mesures actives à la description identique chez un même candidat. Le bilan donne le nombre de cas et liste les nouveaux depuis le dernier passage (`donnees/controle_base_2027.json`) ; tous sont dans `runs/controle_<date>.md`. Ce sont des signalements à relire : une reformulation légitime peut y figurer. Au premier passage, tous les cas sont nouveaux.
 - Un verrou (`.boussole.lock`) empêche deux runs simultanés ; `--force-verrou` seulement si un run précédent a planté.
 
 ### Sauvegarde des données non versionnées
@@ -605,7 +606,7 @@ python .\boussole_2027.py tableau-de-bord          # puis ouvrir http://127.0.0.
 python .\tableau_de_bord_2027.py --port 8766        # équivalent, autre port
 ```
 
-- **Accueil** : file par motif, mesures par statut, nouveautés du dernier export, batch en cours (état lu localement), dernier bilan. Le bouton **Appliquer** lance la mise à jour gratuite (calculs, file, export, bilan) pour reporter les décisions dans la constellation.
+- **Accueil** : file par motif, mesures par statut, nouveautés du dernier export, batch en cours (état lu localement), dernier bilan. Le bouton **Appliquer** lance la mise à jour gratuite (calculs, file, export, contrôle, bilan) pour reporter les décisions dans la constellation.
 - **À valider** : file triée par priorité, filtres par motif, candidat et thème. La fiche montre la citation, le lien vers la source à la bonne page, la position sur chaque axe (avec l'ancienne note eco), les réponses du questionnaire en listes déroulantes (corriger recalcule la note aussitôt), les mesures proches pour fusionner et l'historique des décisions. Raccourcis : `J` / `K` pour la suivante ou la précédente, `V` pour valider.
 - **Mesures** : recherche plein texte, filtres, mêmes fiches. Le sélecteur **Par le sens** cherche par embeddings les propositions sur un sujet décrit avec ses mots, même formulées autrement, puis les range par direction sur l'axe le plus présent parmi elles (positions calculées à l'aveugle ; le modèle ne connaît pas le sens). Moteur principal : `qwen/qwen3-embedding-8b` par OpenRouter, avec une clé dédiée dans `.env.recherche` (copier `.env.recherche.example` : `OPENROUTER_RECHERCHE_KEY`, `RECHERCHE_PLAFOND_MENSUEL` en dollars, 1 par défaut ; fixer aussi une limite de crédit à la clé chez OpenRouter). Le texte de la recherche part chez OpenRouter, sans être journalisé ; dépense par mois dans `donnees/budget_recherche_2027.json` ; environ 0,01 $ le million de jetons, soit presque rien par requête. Index de l'API : `python .\recherche_semantique_2027.py index` (plan ; reprend sans appel les vecteurs payés par `essai_embeddings_2027.py`), `index --max-cost 0.05` pour calculer le reste ; le tableau de bord indexe ensuite lui-même les mesures nouvelles ou modifiées, dans la limite du plafond mensuel. Sans clé, en cas de panne ou au plafond, la page bascule sur le modèle local, moins précis, et le dit. Mise en place du modèle local, une fois : dépendances optionnelles `python -m pip install onnxruntime tokenizers numpy`, modèle `onnx-community/Qwen3-Embedding-0.6B-ONNX` (fichiers `onnx/model_int8.onnx`, `tokenizer.json` et configuration, environ 625 Mo) dans `modeles/qwen3-embedding-0.6b/`, puis `python .\recherche_semantique_2027.py index --local` (environ 30 minutes la première fois ; ensuite seules les mesures nouvelles ou modifiées sont encodées, aussi à la première recherche après une mise à jour). Index : `donnees/index_recherche_2027.*` (API) et `donnees/index_recherche_local_2027.*` (local), ignorés par git.
 - **Sources** : ajout d'un document par URL ou fichier (PDF, HTML, TXT, DOCX, 50 Mo maximum, copié dans `corpus_programmes/depots/`) avec candidat, type et date. Les ajouts sont enregistrés dans `donnees/sources_2027.json` avec le statut « en attente », puis collectés et extraits par la chaîne complète (`mise-a-jour --complet`).
@@ -760,7 +761,7 @@ Ordre des étapes :
 2. Intégration des seuls documents nouveaux ou modifiés (`base.meta.documents_integres` ; au premier passage, le corpus actuel sert d'amorce), avec rapprochement.
 3. Annotation avec le contexte (passage et lexique) de toutes les mesures à lire, puis annotation q1 seule en secours.
 4. Compléments `soc_finalite` puis `degre_rupture`.
-5. Calculs, file, export, bilan.
+5. Calculs, file, export, contrôle de la base, bilan.
 
 - Le plafond `--max-cost` couvre toute la chaîne, chaque étape recevant ce qui reste ; `--mensuel` le réduit d'après `donnees/budget_2027.json`.
 - Arrêt de sécurité au-delà de 300 propositions nouvelles d'un coup (relancer avec `--forcer` après vérification).

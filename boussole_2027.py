@@ -2,9 +2,9 @@
 
   python .\\boussole_2027.py plan                         # etat, file, etapes a venir (gratuit)
   python .\\boussole_2027.py migrer --input export.json [--selection selection.json]   # creation initiale de la base
-  python .\\boussole_2027.py mise-a-jour                  # calculs -> file -> export -> bilan (gratuit en phase 1)
+  python .\\boussole_2027.py mise-a-jour                  # calculs -> file -> export -> controle -> bilan (gratuit)
   python .\\boussole_2027.py integrer --input nouvel_export.json [--plan] [--max-cost 0.1 | --sans-arbitrage]
-  python .\\boussole_2027.py etape calculs|file|export|bilan
+  python .\\boussole_2027.py etape calculs|file|export|controle|bilan
   python .\\boussole_2027.py decision --uid m-roussel-0001 --type validation
   python .\\boussole_2027.py file [--motif nouvelle_mesure] [--limit 20]
 
@@ -31,7 +31,7 @@ from typing import Any
 
 import base_2027 as B
 
-ETAPES_GRATUITES = ("calculs", "file", "export", "bilan")
+ETAPES_GRATUITES = ("calculs", "file", "export", "controle", "bilan")
 A_VENIR = {"sources et extraction": "mise-a-jour --complet (sources ajoutees au tableau de bord comprises)",
            "rapprochement": "fait : boussole_2027.py integrer --input <export>", "annotation": "boussole_2027.py annoter (questionnaire q1)"}
 
@@ -76,6 +76,7 @@ def chemins(args: argparse.Namespace) -> dict[str, Path]:
             "relecture_aleatoire": d / "relecture_aleatoire_q2_2027.json",
             "runs": racine / "runs", "sauvegardes": racine / "sauvegardes", "logs": racine / "logs",
             "corpus": racine / "corpus_programmes", "amont": racine / "upstream_repo",
+            "controle": d / "controle_base_2027.json",   # cas vus au dernier controle
             "verrou": racine / ".boussole.lock", "verrou_chaine": racine / ".boussole_chaine.lock"}
 
 
@@ -94,7 +95,7 @@ def export_precedent(c: dict[str, Path], base: dict[str, Any]) -> dict[str, dict
 
 
 def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str, int] | None = None,
-             changement_methode: bool = False) -> dict[str, Any]:
+             changement_methode: bool = False, depuis_controle: str | None = None) -> dict[str, Any]:
     base = charger_base(c)
     decisions = B.lire_json(c["decisions"], [])
     precedent = export_precedent(c, base)
@@ -125,9 +126,15 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
     resume = {"file": dict(file), "nouveautes": {k: len(v) for k, v in (nouv or {}).items() if isinstance(v, list)}}
     if "export" in etapes and rapproches:
         resume["rapprochements"] = rapproches
+    stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
+    controle = None
+    if "controle" in etapes:   # sans appel ; signale, ne modifie rien
+        import controle_2027
+        controle = controle_2027.passer(base, c["controle"], c["runs"] / f"controle_{stamp}.md", depuis=depuis_controle)
+        # nombres seulement a l'ecran : les textes des cas (« ’ », « → ») ne passent pas sur une console Windows
+        resume["controle"] = {k: controle[k] for k in ("cas", "total", "nouveaux", "rapport")}
     if "bilan" in etapes:
-        data, md = B.bilan(base, file, nouv, etapes, 0.0, rapport_migration)
-        stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
+        data, md = B.bilan(base, file, nouv, etapes, 0.0, rapport_migration, controle)
         B.ecrire_json(c["runs"] / f"{stamp}.json", data)
         (c["runs"] / f"{stamp}.md").write_text(md, encoding="utf-8")
         resume["bilan"] = str(c["runs"] / f"{stamp}.md")

@@ -28,7 +28,7 @@ python -m unittest discover -s tests -p "test_base_2027.py"      # un fichier
 # Pipeline unifié
 python .\boussole_2027.py plan                                       # état (gratuit)
 python .\boussole_2027.py modeles                                    # modèle de chaque rôle et son origine (.env, défaut, corpus) ; gratuit
-python .\boussole_2027.py mise-a-jour                                # calculs -> file -> export -> bilan (gratuit)
+python .\boussole_2027.py mise-a-jour                                # calculs -> file -> export -> contrôle -> bilan (gratuit)
 python .\boussole_2027.py mise-a-jour --complet                      # chaîne complète en plan (collecte gratuite, aucun appel payant)
 python .\boussole_2027.py mise-a-jour --complet --max-cost 1 --mensuel 5   # chaîne complète plafonnée
 python .\boussole_2027.py annoter [--complement soc_finalite|degre_rupture | --contexte] [--max-cost X | --batch-submit --max-cost X | --batch-collect]
@@ -52,6 +52,7 @@ python .\paquet_constellation_2027.py [--essai]
 
 - [boussole_2027.py](boussole_2027.py) : orchestrateur (`plan`, `migrer`, `integrer`, `annoter`, `mise-a-jour`, `etape`, `decision`, `file`, `planifier`, `tableau-de-bord`, `votes`, `sauvegarder`) et `chemins()`.
 - [base_2027.py](base_2027.py) : base unique (`donnees/base_2027.json`, uid stables `m-<candidat>-<n>`, versions, statuts), décisions humaines (`donnees/decisions_2027.json`, jamais écrasées par un run), calculs, file de validation, export, bilan, importance structurelle (sans LLM).
+- [controle_2027.py](controle_2027.py) : étape gratuite `controle` de `mise-a-jour` (2026-12-14), sans appel ni modification de la base, après les calculs (les fusions décidées doivent être appliquées) : texte courant sans lien avec la première version ou la dernière réparation (racines communes < `SEUIL_DERIVE`, citation principale comprise), citations sans mot commun avec leur mesure, descriptions identiques entre mesures actives d'un candidat. Nombres dans le bilan, nouveaux cas seuls mis en avant (`donnees/controle_base_2027.json`, ignoré), rapport `runs/controle_<date>.md` (`.md` seulement : le tableau de bord lit les `.json` de `runs/` comme des bilans). Ne pas imprimer les textes des cas à l'écran (console cp1252). Les seuils se mesurent sur la base réelle avant d'être changés.
 - [chaine_2027.py](chaine_2027.py) : chaîne complète (sources ajoutées, collecte et extraction via [update_corpus_2027.py](update_corpus_2027.py), intégration, annotation, compléments, étapes gratuites), plafonds par run et mensuel.
 - [questionnaire_2027.py](questionnaire_2027.py) (questions, formules, idéologie), [annotation_2027.py](annotation_2027.py) (requêtes, cache, application), [descripteurs_2027.py](descripteurs_2027.py) (formule eco et vocabulaire repris par q1).
 - [contexte_2027.py](contexte_2027.py) : méthode standard de notation, le questionnaire q1 lu avec le passage du document et le lexique (`annoter --contexte [--tous]`) ([lexique_2027.py](lexique_2027.py), `donnees/lexique_2027.json`) ; réponse « indéterminé » aux questions de sens (`Q.normaliser`).

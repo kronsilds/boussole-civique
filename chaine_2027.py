@@ -143,6 +143,7 @@ def chaine(c: dict[str, Path], args: argparse.Namespace, BO: Any) -> int:
     racine = Path(args.racine)
     budget_path = c["budget"]
     debut = time.time()
+    debut_iso = B.maintenant()  # controle de la base : les cas apparus pendant ce run restent « nouveaux » dans son bilan
     plafond = max(0.0, args.max_cost)
     if args.mensuel:
         reste_mois = round(args.mensuel - depense_du_mois(budget_path), 4)
@@ -232,7 +233,7 @@ def chaine(c: dict[str, Path], args: argparse.Namespace, BO: Any) -> int:
         print("== 5. Calculs, file, export, bilan")
         cout = depense_depuis(debut, c["logs"])
         print(json.dumps(BO.executer(c, list(BO.ETAPES_GRATUITES), {"chaine": etapes, "cout": cout, "plafond": plafond},
-                                     changement_methode=True), ensure_ascii=False, indent=1))
+                                     changement_methode=True, depuis_controle=debut_iso), ensure_ascii=False, indent=1))
         if payant and restant() <= 0:
             code = 3
             print("Plafond atteint : relancer pour finir les etapes restantes (tout ce qui est fait reste en cache).")
