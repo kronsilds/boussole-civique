@@ -169,13 +169,62 @@ class ParcoursTests(unittest.TestCase):
         self.assertEqual(statuts["logement"], "ready")
 
 
+class FichesDetailleesTests(unittest.TestCase):
+    def setUp(self):
+        temporaire = tempfile.TemporaryDirectory()
+        self.addCleanup(temporaire.cleanup)
+        self.root = Path(temporaire.name)
+        self.manifest = corpus.load_manifest(self.root)
+
+    def parcourir(self, parcours):
+        data = donnees(parcours)
+        ids = corpus.inventory(data, self.manifest, [])
+        with patch("urllib.request.urlopen", side_effect=faux_urlopen([])):
+            corpus.collect(self.root, self.manifest, ids, pause=0)
+            corpus.parcourir(self.root, self.manifest, ids, pause=0)
+        return data, {d["url"]: d for d in (self.manifest["documents"][i] for i in corpus.inventory(data, self.manifest, []))}
+
+    def test_les_fiches_sont_marquees_sans_changer_leur_rattachement(self):
+        data, sans = self.parcourir({"profondeur": 1})
+        liaisons = {u: [dict(b) for b in d["bindings"]] for u, d in sans.items()}
+        data, avec = self.parcourir({"profondeur": 1, "details": ["/programme/logement"]})
+        self.assertEqual(avec[f"{HOTE}/programme/logement"]["fiche"], f"{HOTE}/programme")
+        self.assertNotIn("fiche", avec[f"{HOTE}/programme/sante"])
+        self.assertEqual({u: d["bindings"] for u, d in avec.items()}, liaisons)   # aucune re-extraction
+
+    def test_resumes_d_une_fiche(self):
+        fiche = {"source_url": f"{HOTE}/programme/mesures/a", "fiche": True, "arbre": f"{HOTE}/programme"}
+        resume = {"source_url": f"{HOTE}/programme"}
+        chapitre = {"source_url": f"{HOTE}/programme/axe#bloc"}
+        ailleurs = {"source_url": f"{HOTE}/actualites/discours"}
+        autre = {"source_url": f"{HOTE}/programme-bis"}
+        self.assertEqual(corpus.sans_resumes([resume, chapitre, fiche, ailleurs, autre]), [fiche, ailleurs, autre])
+        self.assertEqual(corpus.sans_resumes([resume, chapitre]), [resume, chapitre])   # sans fiche, rien n'est ecarte
+
+    def test_rapport_des_sous_pages_non_collectees(self):
+        ids = corpus.inventory(donnees(None), self.manifest, [])
+        with patch("urllib.request.urlopen", side_effect=faux_urlopen([])):
+            corpus.collect(self.root, self.manifest, ids, pause=0)
+        lignes = corpus.sous_pages_non_collectees(self.root, self.manifest, minimum=2)
+        self.assertEqual([(x["candidat"], x["page"], x["total"]) for x in lignes], [("test", f"{HOTE}/programme", 3)])
+        self.assertIn("test : 3 sous", "\n".join(corpus.lignes_sous_pages(lignes)))
+        self.assertEqual(corpus.sous_pages_non_collectees(self.root, self.manifest, minimum=4), [])
+        exclues = {f"{HOTE}/programme/sante", f"{HOTE}/programme/logement"}
+        self.assertEqual(corpus.sous_pages_non_collectees(self.root, self.manifest, exclues, minimum=2), [])
+        self.parcourir({"profondeur": 1})
+        self.assertEqual(corpus.sous_pages_non_collectees(self.root, self.manifest, minimum=1), [])
+        self.parcourir({"profondeur": 1, "exclure": ["/programme/sante"]})   # ecartee expres : pas signalee
+        self.assertEqual(corpus.sous_pages_non_collectees(self.root, self.manifest, minimum=1), [])
+        self.assertEqual(corpus.lignes_sous_pages([]), [])
+
+
 class OptionsTests(unittest.TestCase):
     def test_valeurs_par_defaut_et_validation(self):
         self.assertIsNone(corpus.normaliser_parcours(None))
         self.assertEqual(corpus.normaliser_parcours(True)["portee"], "arborescence")
         self.assertEqual(corpus.normaliser_parcours({"exclure": [" /Contact "]})["exclure"], ["/contact"])
-        for invalide in ({"portee": "internet"}, {"profondeur": 0}, {"profondeur": 6}, {"max_pages": 201},
-                         {"max_pages": "10"}, {"exclure": "x"}, "oui"):
+        for invalide in ({"portee": "internet"}, {"profondeur": 0}, {"profondeur": 6}, {"max_pages": 401},
+                         {"max_pages": "10"}, {"exclure": "x"}, {"details": "x"}, "oui"):
             with self.assertRaises(ValueError, msg=str(invalide)):
                 corpus.normaliser_parcours(invalide)
 

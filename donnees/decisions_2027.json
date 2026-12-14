@@ -357,5 +357,395 @@
   "type": "fusion",
   "cible": "m-dupont-aignan-0429",
   "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000037",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-attal-0809",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-attal-0033",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-attal-0033"
+ },
+ {
+  "id": "d-000038",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-attal-0802",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-attal-0033",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-attal-0033"
+ },
+ {
+  "id": "d-000039",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-attal-0801",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-attal-0039",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-attal-0039"
+ },
+ {
+  "id": "d-000040",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-branco-0851",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-branco-0005",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-branco-0005"
+ },
+ {
+  "id": "d-000041",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-branco-0873",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-branco-0494",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-branco-0494"
+ },
+ {
+  "id": "d-000042",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-dupont-aignan-1014",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0004",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-dupont-aignan-0004"
+ },
+ {
+  "id": "d-000043",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-dupont-aignan-1036",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0004",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-dupont-aignan-0004"
+ },
+ {
+  "id": "d-000044",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-dupont-aignan-1000",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0411",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-dupont-aignan-0411"
+ },
+ {
+  "id": "d-000045",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-ruffin-0748",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-ruffin-0239",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-ruffin-0239"
+ },
+ {
+  "id": "d-000046",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0468",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0021",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0021"
+ },
+ {
+  "id": "d-000047",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0465",
+  "version": 3,
+  "type": "fusion",
+  "cible": "m-philippe-0022",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0022"
+ },
+ {
+  "id": "d-000048",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0541",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0101",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0101"
+ },
+ {
+  "id": "d-000049",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0389",
+  "version": 3,
+  "type": "fusion",
+  "cible": "m-philippe-0172",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0172"
+ },
+ {
+  "id": "d-000050",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0545",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0008",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0008"
+ },
+ {
+  "id": "d-000051",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0515",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0010",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0010"
+ },
+ {
+  "id": "d-000052",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0111",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0014",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0014"
+ },
+ {
+  "id": "d-000053",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0273",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0018",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0018"
+ },
+ {
+  "id": "d-000054",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0126",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0020",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0020"
+ },
+ {
+  "id": "d-000055",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0466",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0023",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0023"
+ },
+ {
+  "id": "d-000056",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0518",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0026",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0026"
+ },
+ {
+  "id": "d-000057",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0467",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0028",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0028"
+ },
+ {
+  "id": "d-000058",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0558",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0033",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0033"
+ },
+ {
+  "id": "d-000059",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0471",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0035",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0035"
+ },
+ {
+  "id": "d-000060",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0415",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0038",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0038"
+ },
+ {
+  "id": "d-000061",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0567",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0049",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0049"
+ },
+ {
+  "id": "d-000062",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0573",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0050",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0050"
+ },
+ {
+  "id": "d-000063",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0402",
+  "version": 3,
+  "type": "fusion",
+  "cible": "m-philippe-0050",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0050"
+ },
+ {
+  "id": "d-000064",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0244",
+  "version": 4,
+  "type": "fusion",
+  "cible": "m-philippe-0051",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0051"
+ },
+ {
+  "id": "d-000065",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0386",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0053",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0053"
+ },
+ {
+  "id": "d-000066",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0564",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0064",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0064"
+ },
+ {
+  "id": "d-000067",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0355",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0068",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0068"
+ },
+ {
+  "id": "d-000068",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0453",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0102",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0102"
+ },
+ {
+  "id": "d-000069",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0456",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0123",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0123"
+ },
+ {
+  "id": "d-000070",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0318",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0170",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0170"
+ },
+ {
+  "id": "d-000071",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0566",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0178",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0178"
+ },
+ {
+  "id": "d-000072",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0560",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0185",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0185"
+ },
+ {
+  "id": "d-000073",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0267",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0195",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0195"
+ },
+ {
+  "id": "d-000074",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0472",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0032",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0032"
+ },
+ {
+  "id": "d-000075",
+  "date": "2026-12-14T18:21:27+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0150",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0022",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0022"
  }
 ]

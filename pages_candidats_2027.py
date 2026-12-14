@@ -57,6 +57,9 @@ border:1px solid var(--trait);border-radius:12px;text-decoration:none;font-size:
 .jauge{grid-column:1/-1;height:4px;border-radius:2px;background:var(--creux);overflow:hidden}.jauge i{display:block;height:100%;background:var(--cc)}
 .candidats a{grid-template-columns:auto 1fr auto;font-size:15px}.candidats .etoile{font-size:24px}
 .candidats b{display:block;font-family:var(--titre);font-size:17px}
+.declares{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:14px 0 22px;padding:0;list-style:none}
+.declares li{display:flex;flex-direction:column;padding:11px 14px;border:1px dashed var(--trait);border-radius:12px;font-size:14px;line-height:1.4}
+.declares b{font-family:var(--titre);font-size:17px}.declares .liens{margin-top:4px;font-size:13px}
 h2{font-size:21px;display:flex;align-items:center;gap:10px;margin:34px 0 10px}
 section>h2{position:sticky;top:var(--haut);z-index:3;background:var(--fond);margin:26px 0 0;padding:12px 0 10px;border-bottom:1px solid var(--trait)}
 section>h2 .retour{margin-left:auto;font:13px/1.4 system-ui,sans-serif;color:var(--gris);text-decoration:none;white-space:nowrap}
@@ -171,6 +174,9 @@ class Corpus:
         self.props = par
         self.par_id = {p.get("id"): p for themes in par.values() for liste in themes.values() for p in liste}
         self.candidats = {c["id"]: c for c in sorted(export.get("candidates") or [], key=cle_nom) if c.get("id") in par}
+        # declares dont aucune proposition n'est publiee : listes sur la page Candidats, sans page propre ni place sur la carte
+        self.sans = sorted((d for d in export.get("declares") or [] if d.get("id") not in self.candidats and d.get("name")),
+                           key=lambda d: cle_nom({**d, "id": d["name"]}))
 
     def total(self, cid: str) -> int:
         return sum(len(x) for x in self.props[cid].values())
@@ -278,6 +284,42 @@ def entete(corpus: Corpus, cid: str, chiffres: list[tuple[int, str]]) -> str:
     return out + retrait(corpus, cid)
 
 
+def carte_declare(d: dict) -> str:
+    """Candidat declare sans proposition publiee : nom, parti, texte repere et source de la declaration. Ni etoile ni
+    couleur : l'etoile designe un candidat place sur la carte."""
+    liens = []
+    if d.get("programme"):
+        texte = (f"Programme de {d['ancien']}" if d.get("ancien")
+                 else "Communiqué de candidature" if d.get("nature") == "communique" else "Programme")
+        liens.append(lien(d["programme"], e(texte)))
+    r = d.get("retrait")
+    if r:
+        jour = date_fr(r.get("date"))
+        liens.append(lien(r.get("source_url"), e("Candidature retirée" + (f" le {jour}" if jour else ""))))
+    elif d.get("source"):
+        liens.append(lien(d["source"], "Source de la candidature"))
+    return (f'<li><b>{e(d["name"])}</b><span class="muted">{e(d.get("party"))}</span>'
+            f'<span class="liens">{" · ".join(liens)}</span></li>')
+
+
+def sans_proposition(declares: list[dict]) -> str:
+    """Deux listes : texte repere mais pas encore lu, et aucun programme trouve."""
+    out = ""
+    reperes = [d for d in declares if d.get("programme")]
+    rien = [d for d in declares if not d.get("programme")]
+    if reperes:
+        out += (f'<h2>Programme repéré, pas encore lu ({len(reperes)})</h2><p class="muted">Ces candidats déclarés ont publié '
+                'un programme ou un texte de campagne que nous n’avons pas encore lu : ils ne sont pas sur la carte.</p>'
+                f'<ul class="declares">{"".join(map(carte_declare, reperes))}</ul>')
+    if rien:
+        jour = date_fr(max((d.get("verifie_le") or "" for d in rien), default=""))
+        out += (f'<h2>Aucun programme trouvé ({len(rien)})</h2><p class="muted">Candidats déclarés pour lesquels nous n’avons '
+                f'trouvé aucun texte de programme{f" (recherche du {e(jour)})" if jour else ""}. Vous en connaissez un ? '
+                '<a href="/#contribuer">Signalez-le-nous</a>.</p>'
+                f'<ul class="declares">{"".join(map(carte_declare, rien))}</ul>')
+    return out
+
+
 def page_liste(corpus: Corpus, adresse: str | None) -> str:
     def ligne(cid: str) -> str:
         c = corpus.candidats[cid]
@@ -293,8 +335,14 @@ def page_liste(corpus: Corpus, adresse: str | None) -> str:
              '<p>Candidats par ordre alphabétique, avec le nombre de propositions tirées de leurs documents. Chacune est citée '
              'mot pour mot.</p></div>'
              f'<ul class="grille candidats">{"".join(map(ligne, en_lice))}</ul>')
-    if retires:
-        corps += f'<h2>Candidatures retirées</h2><ul class="grille candidats">{"".join(map(ligne, retires))}</ul>'
+    corps += sans_proposition([d for d in corpus.sans if not d.get("retrait")])
+    partis = [d for d in corpus.sans if d.get("retrait")]
+    if retires or partis:
+        corps += '<h2>Candidatures retirées</h2>'
+        if retires:
+            corps += f'<ul class="grille candidats">{"".join(map(ligne, retires))}</ul>'
+        if partis:
+            corps += f'<ul class="declares">{"".join(map(carte_declare, partis))}</ul>'
     haut = ('<a href="/">‹ <span class="acc">Constellation</span></a><span class="qui"><span>Candidats</span></span>'
             '<a class="bouton" href="/#methode">Méthode</a>')
     return gabarit("Programmes des candidats à la présidentielle 2027, candidat par candidat",

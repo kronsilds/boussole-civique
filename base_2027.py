@@ -26,6 +26,7 @@ import pipeline_scoring_2027 as ps
 import point_programme_2027 as PP
 import questionnaire_2027 as Q
 import questionnaire_q2_2027 as Q2
+from programme_corpus_2027 import sans_resumes
 from scoring_context_2027 import dimension_value, update_importance
 
 VERSION_BASE = 1
@@ -78,6 +79,11 @@ def ecrire_json(path: Path, data: Any, sauvegardes: Path | None = None, garder: 
 
 # --- Migration ----------------------------------------------------------------------------------------------------
 
+def a_une_fiche(m: dict[str, Any]) -> bool:
+    """La source principale est une fiche detaillee (fiches_2027) : les autres pages ne remplacent plus son texte."""
+    return bool((m["versions"][-1].get("sources") or [{}])[0].get("fiche"))
+
+
 def migrer(data: dict[str, Any], marqueurs: dict[str, dict[str, Any]] | None = None,
            base: dict[str, Any] | None = None, date: str | None = None) -> tuple[dict[str, Any], dict[str, int]]:
     """Cree la base, ou la met a jour en gardant uid, versions, decisions et file (cle : identifiant corpus)."""
@@ -107,7 +113,8 @@ def migrer(data: dict[str, Any], marqueurs: dict[str, dict[str, Any]] | None = N
         elif m["statut"] == "non_reprise":
             m["statut"] = "active"
             rapport["reprises"] += 1
-        if not m["versions"] or m["versions"][-1]["empreinte"] != texte:
+        fiche = bool(m["versions"] and a_une_fiche(m))   # le texte d'une fiche detaillee ne se remplace pas
+        if not fiche and (not m["versions"] or m["versions"][-1]["empreinte"] != texte):
             if m["versions"]:
                 rapport["nouvelles_versions"] += 1
                 m["a_annoter"] = True  # notes de l'ancienne version gardees jusqu'a la reannotation
@@ -115,13 +122,13 @@ def migrer(data: dict[str, Any], marqueurs: dict[str, dict[str, Any]] | None = N
                                   "description": p.get("description"), "empreinte": texte,
                                   "sources": p.get("source_evidence") or []})
         m["theme_id"] = p.get("theme_id")
-        m["proposition"] = proposition
+        m["proposition"] = m["proposition"] if fiche else proposition
         m.setdefault("annotation", None)  # l'annotation q1 n'est jamais ecrasee par une migration
         m["affichage"] = {"selection": marque.get("selection") or p.get("selection") or "n8",
                           "precision": marque.get("precision") or p.get("precision"),
                           "precision_llm": marque.get("precision_llm", p.get("precision_llm"))}
     for m in base["mesures"]:
-        if m["historique"]["corpus_id"] not in vus and m["statut"] == "active":
+        if m["historique"]["corpus_id"] not in vus and m["statut"] == "active" and not a_une_fiche(m):
             m["statut"] = "non_reprise"
             rapport["non_reprises"] += 1
     base["meta"].update(mis_a_jour_le=date, source=data.get("meta", {}).get("pipeline"))
@@ -206,16 +213,20 @@ def importance_structurelle(p: dict[str, Any], precision: str | None) -> int:
 
     15 + 30 propositions connexes + 20 redites + 20 precision + 15 debut de document, plus 15 si la mesure figure sous un
     titre de mise en avant (plafonne a 100). Une declaration de presse n'a pas de position dans un programme (neutre) ni de
-    titre de mise en avant ; sans document de programme qui l'appuie, son importance est plafonnee a 60."""
+    titre de mise en avant ; sans document de programme qui l'appuie, son importance est plafonnee a 60. Une fiche
+    detaillee et ses resumes comptent pour une fois ; la place dans le programme et le titre se lisent dans le resume (une
+    fiche a sa propre page, dont les intertitres ne disent rien de la priorite)."""
     rep = p.get("repetition") or {}
-    preuves = [e for e in p.get("source_evidence") or [] if isinstance(e, dict)]
+    toutes = [e for e in p.get("source_evidence") or [] if isinstance(e, dict)]
+    preuves = sans_resumes(toutes)
     programme = [e for e in preuves if not est_declaration(e)]
+    places = [e for e in toutes if not est_declaration(e) and not e.get("fiche")]
     proches = min(rep.get("related_proposals") or 0, 6) / 6
     redites = min(1, (rep.get("similar_proposals") or 0) + max(0, (rep.get("documents") or 1) - 1) + max(0, len(preuves) - 1))
     prec = {"chiffre": 1.0, "precis": .6}.get(precision or p.get("precision"), 0.0)
-    pos = ((programme or [{}])[0].get("position") or {})
+    pos = ((places or [{}])[0].get("position") or {})
     debut = 1 - pos["segment_index"] / max(pos["segment_total"], 1) if pos.get("segment_total") else .5
-    en_avant = any(TITRE_MIS_EN_AVANT.search(str(e.get("heading") or "")) for e in programme)
+    en_avant = any(TITRE_MIS_EN_AVANT.search(str(e.get("heading") or "")) for e in places)
     score = min(100, round(15 + 30 * proches + 20 * redites + 20 * prec + 15 * debut + (BONUS_MIS_EN_AVANT if en_avant else 0)))
     return min(score, PLAFOND_DECLARATION) if preuves and not programme else score
 
@@ -551,6 +562,36 @@ def statuts_du_registre(base: dict[str, Any], registre: dict[str, Any]) -> None:
                                "source_url": retrait.get("source_url")}
         else:
             cand.pop("retrait", None)
+
+
+def declares_du_registre(registre: dict[str, Any]) -> list[dict[str, Any]]:
+    """Tous les candidats declares du registre, avec ou sans programme, pour la page « Candidats » : fiches (statut declare
+    ou retire) et autres declares (`meta.other_declared`, sauf les seuls pressentis). La page affiche a part ceux dont
+    aucune proposition n'est publiee ; la carte les ignore. `programme` : adresse du texte repere, ou None."""
+    out: list[dict[str, Any]] = []
+
+    def retrait(x: dict[str, Any]) -> dict[str, Any] | None:
+        r = x.get("retrait")
+        return {"date": r.get("date"), "source_url": lien_public(r.get("source_url"))} if r else None
+
+    for c in registre.get("candidates", []):
+        if c.get("status") not in ("declare", "retire"):
+            continue
+        p = c.get("program") or {}
+        out.append({"id": c.get("id"), "name": f"{c.get('first_name')} {c.get('last_name')}", "last_name": c.get("last_name"),
+                    "party": c.get("party"), "programme": lien_public(p.get("main_url")),
+                    "ancien": str(p.get("published_date") or "")[:4] if p.get("status") == "ancien" else None,
+                    "source": lien_public(c.get("status_source_url")), "retrait": retrait(c)})
+    for o in (registre.get("meta") or {}).get("other_declared") or []:
+        if o.get("statut") == "pressenti":
+            continue
+        recherche = o.get("programme_recherche") or {}
+        trouve = str(recherche.get("resultat") or "").startswith("programme")
+        out.append({"name": o.get("name"), "last_name": str(o.get("name") or "").split(" ")[-1], "party": o.get("party"),
+                    "programme": lien_public(recherche.get("url")) if trouve else None,
+                    "nature": recherche.get("nature"), "verifie_le": recherche.get("verifie_le"),
+                    "source": lien_public(o.get("source_url")), "retrait": retrait(o)})
+    return out
 
 
 def journal(base: dict[str, Any], publiees: set[str]) -> dict[str, Any]:

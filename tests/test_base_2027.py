@@ -264,6 +264,21 @@ class FileAndExportTests(unittest.TestCase):
         p["source_evidence"] = [{"source_kind": "discours", "position": {"segment_index": 9, "segment_total": 10}}]
         self.assertEqual(B.importance_structurelle(p, None), round(15 + 15 * .5))  # position neutre, pas celle de la fin du texte
 
+    def test_importance_fiche_detaillee(self):
+        """Le resume d'une mesure et sa fiche comptent pour une fois ; la place et le titre se lisent dans le resume."""
+        p = prop(5)
+        p.update(precision="precis", repetition={})
+        resume = {"source_url": "https://ex.org/programme", "heading": "Mes priorités",
+                  "position": {"segment_index": 0, "segment_total": 10}}
+        fiche = {"source_url": "https://ex.org/programme/mesures/a", "fiche": True, "arbre": "https://ex.org/programme",
+                 "heading": "Grace a cette mesure", "position": {"segment_index": 9, "segment_total": 10}}
+        p["source_evidence"] = [resume]
+        seul = B.importance_structurelle(p, None)
+        p["source_evidence"] = [fiche, resume]
+        self.assertEqual(B.importance_structurelle(p, None), seul)
+        p["source_evidence"] = [fiche]   # pas de resume : position neutre, pas de titre de mise en avant
+        self.assertEqual(B.importance_structurelle(p, None), round(15 + 20 * .6 + 15 * .5))
+
     def test_nouveautes(self):
         precedent = {"a": {"id": "a", "c": "x", "t": "y", "title": "A", "v": {"eco": 0}},
                      "b": {"id": "b", "c": "x", "t": "y", "title": "B", "v": {"eco": 0}}}

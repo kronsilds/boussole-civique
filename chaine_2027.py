@@ -102,7 +102,7 @@ def documents_a_integrer(base: dict[str, Any], manifeste: dict[str, Any]) -> tup
     Rattrapage : un document extrait, absent du registre mais dont la base contient deja des mesures, est enregistre
     comme integre (sans quoi ses propositions ecartees a la selection reviendraient comme nouvelles).
     """
-    prets = {i: d.get("text_hash") for i, d in manifeste["documents"].items() if extrait(d)}
+    prets = {i: d.get("text_hash") for i, d in manifeste["documents"].items() if extrait(d) and not d.get("fiche")}
     integres = base["meta"].get("documents_integres")
     if integres is None:
         base["meta"]["documents_integres"] = prets

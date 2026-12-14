@@ -124,3 +124,36 @@ Décision de l'utilisateur de ne lancer aucune notation avant la fin de la relec
   - `m-arthaud-0057` (« À bas l'Europe-forteresse », citation coupée) : question du niveau de décision mise « sans objet » ; sa note Europe revient à -85, sur 2 propositions ;
   - export : 14 967 propositions, aucun doublon exact.
 - **Étalons v8 de A1 à A6 et A10** : l'utilisateur a relu les 62 fiches ; 88 réponses attendues sur 88 confirmées, aucun « je ne sais pas ». Avec les précédents : 246 sur 246.
+
+## Tous les déclarés sur la page Candidats (2026-12-14)
+
+- Recherche des programmes des 15 déclarés sans fiche (en direct et par leur parti) : texte repéré pour 11 (Becht, Chevé, Collovati, Lalanne, Legendre, Mikolajczak, Mlekuz, Platret, Polony, Riner, Tinland) ; rien pour Billetdoux, Durif, Labib et Mathieu. Résultats et adresses dans `meta.other_declared[].programme_recherche`. Aucune fiche créée, rien de collecté ni lu.
+- Lassalle marqué `statut: pressenti` (déclaré selon franceinfo, pressenti selon Wikipédia) : non affiché.
+- L'export porte `declares` (`base_2027.declares_du_registre`) ; `/candidats/` liste à part les programmes repérés pas encore lus, les candidats sans programme trouvé et les retraits. La constellation ne change pas. Visible sur le site après un nouvel export et une publication.
+- Sous-pages (constat, rien modifié) : la page `attalpresident.fr/programme` enregistrée dans le corpus lie 205 pages non collectées (224 fiches de mesure sur le site) ; la fiche Attal n'a pas de `parcours` et le plafond `max_pages` est 200. Aucune détection ne signale ces liens.
+
+## Sous-pages et fiches détaillées (2026-12-14)
+
+Signalé par l'utilisateur sur m-attal-0343 : la mesure venait d'une page de résumé alors que chaque bloc renvoie à une fiche plus complète. Trois changements demandés et faits :
+
+- rapport gratuit des sous-pages liées non collectées (`plan` et collecte) ; au 2026-12-14, seul Attal dépasse le seuil de cinq (Philippe en a 3, Villepin quelques articles) ;
+- option `details` du parcours : la fiche détaillée devient la source principale (nouvelle version « fiche » à l'intégration), ses résumés ne comptent pas comme redites, un résumé ne remplace pas son texte ;
+- parcours activé pour Attal (profondeur 1, 300 pages au plus, listes par public et par thématique exclues : elles ne font que relister), plafond général porté à 400.
+
+Collecte gratuite faite : les 224 fiches, sans échec ; les six pages « chantiers » de la fiche redirigent désormais vers des pages de synthèse et ont changé, comme la page programme et l'actualité. À lire : 238 morceaux (environ 1,10 $ au coût réel du 2026-12-09, 0,0045 $ l'appel). Pages de synthèse (france-puissante, urgences, vies-meilleures, autre-presidence) exclues : elles relistent les fiches. Aucune extraction ni notation. Limite : le rapprochement d'une fiche avec la mesure tirée du résumé repose sur la comparaison des textes et l'arbitrage ; à contrôler en plan avant d'intégrer, sinon des doublons entreraient.
+
+Lecture payée ensuite, à la demande de l'utilisateur (0,53 $, plafond 1,50 $), puis **résultat non intégré** : 1003 des 1537 propositions tirées des fiches venaient des blocs « La mesure dans l'actualité » et « À lire aussi » répétés en bas de 220 fiches, et la comparaison des textes ne reconnaissait pas m-attal-0343 dans sa propre fiche. Remplacé (accord de l'utilisateur, 2026-12-14) par `fiches_2027.py` : lecture sans modèle, blocs d'actualité coupés, rattachement par le titre du lien (162 fiches), choix à la main pour les 62 autres (25 mesures existantes, 37 nouvelles ; jugés par Claude, à relire), une fiche = une mesure. Les fiches ne vont plus à l'extraction. `--appliquer` essayé sur une copie des données, pas sur la base.
+
+Constaté au passage, non corrigé : certaines mesures portent les preuves d'autres engagements (m-attal-0025, 0028, 0033, 0039) et il existe des doublons (m-attal-0802 et 0809).
+
+**Réparation des rattachements faux (2026-12-14).** Diagnostic : `runs/diagnostic_preuves_melangees.md` (défaut de position de
+l'intégration, corrigé par `a77d2be`, mais dont la base gardait les dégâts). Corrigé dans le code : un identifiant rattaché
+à tort ne donne plus son texte à une mesure (`alias_incoherents` dans le rapport d'intégration), deux propositions
+identiques écartées d'une même cible ne font qu'une mesure, les remplacements de texte très éloignés sont signalés
+(`remplacements_eloignes`). Réparé dans la base : 37 mesures rendues à leur engagement d'origine (fusion de leur jumelle,
+décisions d'auteur « reparation », réversibles), 5 mesures recréées pour les textes sans autre porteur, 852 identifiants
+faux retirés, citations étrangères retirées, fiches Plan Eau et quotas déplacées vers 0370 et 0038. Aucune notation lancée,
+rien publié. État d'avant : `sauvegardes/base_2027_avant_reparation_20261214.json`. Reste : un étalon v8
+(`m-dupont-aignan-0004`) porte le texte « crédit d'impôt production », désormais sous `m-dupont-aignan-0417` ; à la
+prochaine intégration, `m-philippe-0007`, `0027`, `0035` et `0195` passeraient en « non reprise » ; les 240 paires
+« deux engagements dans une phrase » ne sont pas traitées.

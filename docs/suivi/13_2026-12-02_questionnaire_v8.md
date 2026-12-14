@@ -214,3 +214,35 @@ Demande de l'utilisateur, avant de tout commiter : poser les questions v8 dans l
 - **Bilan** : il ne compare que les questions que les lectures v7 connaissent ; sur les 12 fiches, il donne le même résultat avec les données v7 ou v8. Les réponses aux questions nouvelles attendent les lectures v8.
 - **Vérifications** : essai de la page dans Edge sans fenêtre (fiche v7 à compléter, puis fiche neuve, bloc société coché) ; 9 tests ajoutés (`tests/test_relecture_v8_2027.py`). Pages republiées : [Relecture au hasard](https://claude.ai/artifact/GyDMqCf7oiZbQdxDrH5ae3) (version 4) et [Relecture complémentaire](https://claude.ai/artifact/NKGjQQLkWP5bCqHWermGLb) (version 2) ; les données v7 d'avant sont gardées dans `runs/relecture_q2_2027/*/donnees_v7_avant_2026-12-02.json`.
 - **À faire** : prévenir le second relecteur (les fiches sont plus longues, environ 13 à 14 réponses au lieu de 8 à 9, et les fiches déjà faites demandent un complément).
+
+## 2026-12-14 : candidats pour l'essai de la v8, chiffrés sans appel payant
+
+Question de l'utilisateur : d'après [Artificial Analysis](https://artificialanalysis.ai/models), quels modèles amélioreraient la qualité en restant économiques, chez CheaperInference d'abord, puis OpenRouter. Rien n'est lancé ni changé. Prix relevés le 14 décembre ; ils bougent (Haiku 5.5 chez CheaperInference : 0,07 $ le 8, 0,09 $ le 14).
+
+**Ce que le classement ne dit pas** : il donne les indices à l'effort maximal (nos appels sont à l'effort bas), ni prix par million ni taux d'hallucination par modèle, et ne couvre pas les modèles de décision. Il mesure une capacité générale, pas la lecture de programmes en français.
+
+**Arbitre et notation** (dollars par million de jetons, entrée / sortie) :
+
+| Modèle | indice AA | CheaperInference, direct | OpenRouter, batch | par mesure arbitrée | renotation v8 |
+|---|---|---|---|---|---|
+| `gpt-6.1-terra` (actuel) | 51 | 0,65 / 3,25 | 0,50 / 2,50 | 0,0018 $ | environ 12 $ |
+| `gemini-4-hydrogen` | 54 | 0,98 / 4,88 | 0,75 / 3,75 | 0,0027 $ (0,0035 $ en direct chez CI) | environ 18 $ (23 $ chez CI) |
+| `gpt-6.2-sol` | 57 | 1,30 / 6,50 | 1,00 / 5,00 | 0,0035 $ | environ 24 $ |
+
+Les coûts par mesure supposent le nombre de jetons de Terra (renotation v5 : 10,29 $ pour 5 809 mesures) ; le raisonnement d'Hydrogen peut le changer. Pas de `-batch` chez CheaperInference pour Hydrogen, ni pour aucun Gemini 4, ni pour `gpt-6.1-terra` ou `gpt-6.2-sol`. Voie retenue pour l'essai : batch OpenRouter (seul le nom du modèle change ; un arbitre `ci/` demanderait du code).
+
+**Essai de l'arbitre** : Hydrogen contre Terra sur les mêmes litiges, jugés sur les réponses humaines, famille par famille (déjà prévu par la [spec v8](../spec_q2_v8_2027.md)). Environ 1 $ en batch pour environ 150 mesures en litige (hypothèse : les litiges ne seront connus qu'après la lecture v8). À faire après le code de la v8, avec le texte figé des fiches (la réextraction a changé les titres).
+
+**Extraction** : seul `muse-ember` paraît au-dessus de Haiku 5.5 pour un prix voisin (indice 41 pour la « 1.1 » contre 37 ; 0,07 / 0,37 chez CI, 0,10 / 0,50 chez OpenRouter). Non vérifié : que le `muse-ember` vendu soit la 1.1. Changer réextrairait les 244 documents : pas proposé.
+
+**Lecteurs de décision à essayer** (jamais lus par nous ; coût d'un essai sur les 287 mesures, environ) :
+
+| Modèle | CheaperInference | OpenRouter | essai |
+|---|---|---|---|
+| `microsoft-decision-1.1` | 0,03 $ | 0,042 $ | 0,11 $ |
+| `d1.3-ultra` (Liquid) | 0,03 $ | 0,042 $ | 0,11 $ |
+| `gpt-6-luna-decisions` | 0,07 $ | 0,10 $ | 0,25 $ |
+| `gemini-decision-1` | 0,09 $ | 0,10 $ | 0,32 $ |
+
+Environ 0,80 $ chez CheaperInference, plafond proposé 1 $. Référence : `pplx-decider-v1.2` à 0,02 $, `drex-max-v1.1` à 0,03 $. Qualité inconnue ; `d1.2-ultra`, prédécesseur de `d1.3-ultra`, avait été écarté. Non vérifié : le nombre de questions acceptées par appel.
+

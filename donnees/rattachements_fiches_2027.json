@@ -1,0 +1,205 @@
+{
+ "note": "Choix pour les fiches detaillees (2026-12-14, juges par Claude, a relire) : sans lien sur, uid (la fiche decrit cette mesure) ou creer (mesure nouvelle dans ce theme) ; titre « fiche » quand la campagne a reecrit la mesure.",
+ "choix": {
+  "https://attalpresident.fr/programme/mesures/plan-voltaire-esprit-critique": {
+   "uid": "m-attal-0331"
+  },
+  "https://attalpresident.fr/programme/mesures/facturation-tarif-camping": {
+   "uid": "m-attal-0036"
+  },
+  "https://attalpresident.fr/programme/mesures/amende-des-le-premier-acte-maltraitance": {
+   "uid": "m-attal-0009"
+  },
+  "https://attalpresident.fr/programme/mesures/ministere-de-l-eau": {
+   "uid": "m-attal-0359"
+  },
+  "https://attalpresident.fr/programme/mesures/reponse-subvention-quatre-vingt-dix-jours": {
+   "uid": "m-attal-0033"
+  },
+  "https://attalpresident.fr/programme/mesures/former-tous-francais-ia": {
+   "uid": "m-attal-0422"
+  },
+  "https://attalpresident.fr/programme/mesures/journee-referendaire-annuelle": {
+   "uid": "m-attal-0010"
+  },
+  "https://attalpresident.fr/programme/mesures/trois-cent-cinquante-deputes": {
+   "uid": "m-attal-0736"
+  },
+  "https://attalpresident.fr/programme/mesures/evaluer-licences-masters": {
+   "uid": "m-attal-0479"
+  },
+  "https://attalpresident.fr/programme/mesures/audit-algorithmes-recrutement": {
+   "uid": "m-attal-0482"
+  },
+  "https://attalpresident.fr/programme/mesures/double-regle-d-or-depenses-d-avenir": {
+   "uid": "m-attal-0433"
+  },
+  "https://attalpresident.fr/programme/mesures/operations-coup-de-poing-frontieres-ports-aeroports": {
+   "uid": "m-attal-0144"
+  },
+  "https://attalpresident.fr/programme/mesures/plus-de-douaniers-grands-ports-et-ports-de-plaisance": {
+   "uid": "m-attal-0146"
+  },
+  "https://attalpresident.fr/programme/mesures/expulser-trafiquants-logements-sociaux": {
+   "uid": "m-attal-0143"
+  },
+  "https://attalpresident.fr/programme/mesures/delit-d-entrisme": {
+   "uid": "m-attal-0239"
+  },
+  "https://attalpresident.fr/programme/mesures/controle-financements-etrangers-lieux-de-culte": {
+   "uid": "m-attal-0240"
+  },
+  "https://attalpresident.fr/programme/mesures/dissoudre-plus-vite-associations-hostiles-republique": {
+   "uid": "m-attal-0241"
+  },
+  "https://attalpresident.fr/programme/mesures/reservistes-police-gendarmerie-voie-publique": {
+   "uid": "m-attal-0129"
+  },
+  "https://attalpresident.fr/programme/mesures/police-municipale-armee-villes-10-000-habitants": {
+   "uid": "m-attal-0135"
+  },
+  "https://attalpresident.fr/programme/mesures/perenniser-videoprotection-algorithmique": {
+   "uid": "m-attal-0123"
+  },
+  "https://attalpresident.fr/programme/mesures/unites-drones-et-antidrones": {
+   "uid": "m-attal-0126"
+  },
+  "https://attalpresident.fr/programme/mesures/interdiction-territoire-delit-etranger-irregulier": {
+   "uid": "m-attal-0223"
+  },
+  "https://attalpresident.fr/programme/mesures/places-de-retention-3-000-en-plus-2030": {
+   "uid": "m-attal-0225"
+  },
+  "https://attalpresident.fr/programme/mesures/voiture-electrique-dix-mille-euros": {
+   "uid": "m-attal-0099"
+  },
+  "https://attalpresident.fr/programme/mesures/effort-de-defense-3-pour-cent-2032-3-5-pour-cent-2035": {
+   "uid": "m-attal-0755"
+  },
+  "https://attalpresident.fr/programme/mesures/retablir-redoublement": {
+   "creer": "education"
+  },
+  "https://attalpresident.fr/programme/mesures/aesh-cent-euros-corps-dedie": {
+   "creer": "education"
+  },
+  "https://attalpresident.fr/programme/mesures/revoir-matieres-et-programmes-scolaires": {
+   "creer": "education"
+  },
+  "https://attalpresident.fr/programme/mesures/ateliers-metiers-des-le-college": {
+   "creer": "education"
+  },
+  "https://attalpresident.fr/programme/mesures/orientation-des-le-college-filieres-bouchees": {
+   "creer": "education"
+  },
+  "https://attalpresident.fr/programme/mesures/parcoursup-pour-l-alternance": {
+   "creer": "education"
+  },
+  "https://attalpresident.fr/programme/mesures/certification-intelligence-artificielle": {
+   "creer": "education"
+  },
+  "https://attalpresident.fr/programme/mesures/accompagner-insertion-et-entrepreneuriat-des-jeunes": {
+   "creer": "emploi"
+  },
+  "https://attalpresident.fr/programme/mesures/pac-moyens-renforces": {
+   "creer": "agriculture"
+  },
+  "https://attalpresident.fr/programme/mesures/referendum-transformer-justice-si-blocages": {
+   "creer": "institutions"
+  },
+  "https://attalpresident.fr/programme/mesures/remunerer-famille-elargie-enfant-place": {
+   "creer": "famille"
+  },
+  "https://attalpresident.fr/programme/mesures/allocations-familiales-versees-a-l-ase-des-le-placement": {
+   "creer": "famille"
+  },
+  "https://attalpresident.fr/programme/mesures/ia-souveraine-policiers-hors-des-bureaux": {
+   "creer": "securite"
+  },
+  "https://attalpresident.fr/programme/mesures/aide-au-developpement-conditionnee-aux-retours": {
+   "creer": "immigration"
+  },
+  "https://attalpresident.fr/programme/mesures/matieres-premieres-diplomatie": {
+   "creer": "international"
+  },
+  "https://attalpresident.fr/programme/mesures/vaccination-papillomavirus-obligatoire": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/financement-sante-cinq-ans": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/depistage-cancer-equipe-de-soins": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/depistage-cancer-du-poumon": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/essai-clinique-90-jours": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/donnees-de-sante-chercheurs-30-jours": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/reponse-medicale-48-heures": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/depistage-adapte-au-risque": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/orienter-malades-vers-essais-cliniques": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/bilan-de-fertilite-gratuit": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/endometriose-diagnostic-en-un-an": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/zero-perturbateur-endocrinien-cantines-maternites-produits-bebes": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/recherche-causes-infertilite": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/diagnostic-preimplantatoire-aneuploidies-dpi-a": {
+   "creer": "sante"
+  },
+  "https://attalpresident.fr/programme/mesures/deux-ans-sans-impot-plus-value-immobiliere": {
+   "creer": "logement"
+  },
+  "https://attalpresident.fr/programme/mesures/garantie-universelle-des-loyers": {
+   "creer": "logement"
+  },
+  "https://attalpresident.fr/programme/mesures/statut-du-bailleur-prive": {
+   "creer": "logement"
+  },
+  "https://attalpresident.fr/programme/mesures/simplifier-normes-de-construction": {
+   "creer": "logement"
+  },
+  "https://attalpresident.fr/programme/mesures/ministre-d-etat-charge-des-outre-mer": {
+   "creer": "outre_mer"
+  },
+  "https://attalpresident.fr/programme/mesures/former-hauts-fonctionnaires-realites-ultramarines": {
+   "creer": "outre_mer"
+  },
+  "https://attalpresident.fr/programme/mesures/plan-investissement-dix-ans-outre-mer": {
+   "creer": "outre_mer"
+  },
+  "https://attalpresident.fr/programme/mesures/national-trust-a-la-francaise-patrimoine": {
+   "creer": "culture"
+  },
+  "https://attalpresident.fr/programme/mesures/leasing-electrique-premiere-ligne": {
+   "uid": "m-attal-0761",
+   "titre": "fiche"
+  },
+  "https://attalpresident.fr/programme/mesures/loi-de-stabilite-fiscale": {
+   "uid": "m-attal-0003",
+   "titre": "fiche"
+  },
+  "https://attalpresident.fr/programme/mesures/plan-eau-a-euro-constant": {
+   "uid": "m-attal-0370"
+  },
+  "https://attalpresident.fr/programme/mesures/quotas-migratoires-revises": {
+   "uid": "m-attal-0038"
+  }
+ }
+}

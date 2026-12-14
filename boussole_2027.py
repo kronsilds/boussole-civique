@@ -111,6 +111,8 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
             B.statuts_du_registre(base, B.lire_json(c["candidats"], {}))
         export = B.exporter(base, vues, precedent, liens, manifeste=B.lire_json(c["corpus"] / "manifest.json", {}),
                             ajouts=B.lire_json(c["sources"], {}).get("ajouts"), textes=c["corpus"] / "texts")
+        if c["candidats"].exists():   # page Candidats : tous les declares, y compris sans proposition
+            export["declares"] = B.declares_du_registre(B.lire_json(c["candidats"], {}))
         alea = B.lire_json(c["relecture_aleatoire"])   # taux de la relecture au hasard (page Coulisses, § 6.3)
         if (alea or {}).get("publiable"):   # pas de taux provisoires dans un export public
             export["meta"]["relecture_aleatoire"] = alea
@@ -142,6 +144,15 @@ def cmd_plan(c: dict[str, Path], args: argparse.Namespace) -> int:
     print(f"Base : {len(base['mesures'])} mesures ({dict(statuts)}), mise a jour {base['meta'].get('mis_a_jour_le')}.")
     print(f"File (dernier calcul) : {dict(file) or 'vide'}.")
     print(f"Decisions : {len(B.lire_json(c['decisions'], []))}.")
+    manifeste = B.lire_json(c["corpus"] / "manifest.json")
+    if manifeste:
+        import programme_corpus_2027 as pc
+        _, exclues = pc.load_source_overrides(c["surcharges"])
+        for ligne in pc.lignes_sous_pages(pc.sous_pages_non_collectees(c["corpus"], manifeste, exclues)):
+            print(ligne)
+        if any(d.get("fiche") for d in manifeste["documents"].values()):
+            import fiches_2027 as F
+            print("Fiches detaillees : " + F.resume(F.charger(c)[2]) + " (fiches_2027.py)")
     for nom in [c["batch_annotation"], *sorted(c["donnees"].glob("complement_*_batch_2027.json"))]:
         batch = B.lire_json(nom)
         if batch and not batch.get("collected_at"):

@@ -103,7 +103,7 @@ def load_manifest(root: Path) -> dict[str, Any]:
 PARCOURS_PORTEES = ("arborescence", "domaine")
 PARCOURS_DEFAUT = {"portee": "arborescence", "profondeur": 2, "max_pages": 25}
 PARCOURS_MAX_PROFONDEUR = 5
-PARCOURS_MAX_PAGES = 200
+PARCOURS_MAX_PAGES = 400
 # Ressources sans texte de programme : jamais suivies (les PDF le sont, plafonnes par max_pages).
 EXTENSIONS_IGNOREES = (".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".ico", ".css", ".js", ".json", ".xml",
                        ".zip", ".mp3", ".mp4", ".webm", ".avi", ".mov", ".woff", ".woff2", ".docx", ".xlsx", ".pptx")
@@ -114,7 +114,8 @@ def normaliser_parcours(valeur: Any) -> dict[str, Any] | None:
 
     portee : « arborescence » (meme hote, sous le dossier de l'URL de depart) ou « domaine » (meme hote, tout chemin) ;
     profondeur : nombre de clics depuis la page de depart ; max_pages : plafond de pages decouvertes ; exclure : fragments
-    d'URL a ne pas suivre.
+    d'URL a ne pas suivre ; details : fragments d'URL des fiches detaillees (une page par mesure), source principale
+    de la mesure qu'elles decrivent (voir sans_resumes).
     """
     if valeur in (None, False):
         return None
@@ -133,7 +134,75 @@ def normaliser_parcours(valeur: Any) -> dict[str, Any] | None:
     if not isinstance(exclure, list) or not all(isinstance(x, str) and x.strip() for x in exclure):
         raise ValueError("Parcours : exclure doit etre une liste de textes.")
     resultat["exclure"] = [x.strip().lower() for x in exclure]
+    details = valeur.get("details") or []
+    if not isinstance(details, list) or not all(isinstance(x, str) and x.strip() for x in details):
+        raise ValueError("Parcours : details doit etre une liste de textes.")
+    if details:
+        resultat["details"] = [x.strip().lower() for x in details]
     return resultat
+
+
+def marquer_fiche(document: dict[str, Any], racine_url: str, options: dict[str, Any]) -> None:
+    """Page decouverte qui est une fiche detaillee (options « details ») : on garde l'adresse de la page de depart, ce
+    qui permet de reconnaitre ses resumes. Hors du rattachement : aucune extraction n'est relancee."""
+    if any(motif in document["url"].lower() for motif in options.get("details", [])):
+        document["fiche"] = racine_url
+    else:
+        document.pop("fiche", None)
+
+
+def sans_resumes(preuves: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Preuves d'une mesure sans les resumes de ses fiches detaillees : quand une fiche la decrit, les autres pages du
+    meme site sous la page de depart la relistent seulement, ce n'est pas une redite. Sans fiche : tout est garde."""
+    arbres = [str(e["arbre"]).rstrip("/") for e in preuves if e.get("fiche") and e.get("arbre")]
+
+    def resume(e: dict[str, Any]) -> bool:
+        url = urldefrag(str(e.get("source_url") or ""))[0].rstrip("/")
+        return not e.get("fiche") and any(url == a or url.startswith(a + "/") for a in arbres)
+
+    return [e for e in preuves if not resume(e)]
+
+
+def sous_pages_non_collectees(root: Path, manifest: dict[str, Any], exclude_urls: set[str] | None = None,
+                              minimum: int = 5) -> list[dict[str, Any]]:
+    """Pages du corpus qui lient des sous-pages absentes du corpus (meme hote, sous leur propre dossier) : une page de
+    programme dont les blocs renvoient a des fiches, sans parcours ou avec un parcours tronque. Lecture des copies
+    enregistrees : aucun appel reseau. Une ligne par candidat et page : {candidat, page, total, exemples}. Ce qu'un
+    parcours du meme candidat exclut est tenu pour ecarte expres et n'est pas signale."""
+    connues = {url_parcours(u) for d in manifest.get("documents", {}).values()
+               for u in (d.get("url"), d.get("final_url")) if u and http_url(u)}
+    connues |= {url_parcours(u) for u in exclude_urls or set() if http_url(u)}
+    ecartees: dict[str, set[str]] = {}
+    for doc in manifest.get("documents", {}).values():
+        for b in doc.get("bindings", []):
+            ecartees.setdefault(b["candidate_id"], set()).update((doc.get("parcours") or {}).get("exclure", []))
+    lignes = []
+    for doc in manifest.get("documents", {}).values():
+        if (doc.get("parcours_de") or doc.get("status") != "ready" or doc.get("format") != "html"
+                or not doc.get("raw_path") or not doc.get("bindings")):
+            continue
+        depart = doc.get("final_url") or doc["url"]
+        chemin = corpus_path(root, doc["raw_path"])
+        if not http_url(depart) or prefixe_arborescence(depart) == "/" or not chemin.is_file():
+            continue
+        exclure = set().union(*(ecartees.get(b["candidate_id"], set()) for b in doc["bindings"]))
+        options = {"portee": "arborescence", "exclure": sorted(exclure)}
+        absentes = sorted({url for url in map(url_parcours, liens_html(chemin.read_bytes(), depart))
+                           if url not in connues and not urlsplit(url).query and lien_admis(url, depart, options)})
+        if len(absentes) >= minimum:
+            for cid in sorted({b["candidate_id"] for b in doc["bindings"]}):
+                lignes.append({"candidat": cid, "page": doc["url"], "total": len(absentes), "exemples": absentes[:3]})
+    return sorted(lignes, key=lambda x: (-x["total"], x["candidat"]))
+
+
+def lignes_sous_pages(lignes: list[dict[str, Any]], limite: int = 8) -> list[str]:
+    """Texte du rapport, pour le plan et la collecte."""
+    if not lignes:
+        return []
+    out = [f"Sous-pages liees mais non collectees ({len(lignes)} page(s)) : activer « parcours » sur la source si elles "
+           "detaillent des mesures."]
+    out += [f"  {x['candidat']} : {x['total']} sous l'adresse {x['page']} (ex. {x['exemples'][0]})" for x in lignes[:limite]]
+    return out
 
 
 class LiensHTML(html.parser.HTMLParser):
@@ -403,6 +472,7 @@ def inventory(data: dict[str, Any], manifest: dict[str, Any], candidate_ids: lis
                 continue
             enfant = documents.setdefault(enfant_id, {"id": enfant_id, "url": url, "status": "pending", "bindings": []})
             enfant["parcours_de"], enfant["profondeur"] = doc_id, decouverte["profondeur"]
+            marquer_fiche(enfant, document["url"], options)
             bindings.setdefault(enfant_id, [])
             for b in liaisons_enfant(bindings[doc_id], url):
                 if b not in bindings[enfant_id]:
@@ -721,6 +791,7 @@ def _parcourir(root: Path, manifest: dict[str, Any], doc_ids: list[str], *, excl
                         enfant["bindings"] = liaisons_enfant(racine["bindings"], url)
                     enfant.setdefault("parcours_de", racine_id)
                     enfant.setdefault("profondeur", profondeur)
+                    marquer_fiche(enfant, racine["url"], options)
                     nouveaux.append(enfant_id)
                 if tronque:
                     break
@@ -1066,6 +1137,8 @@ def extract_proposals(root: Path, manifest: dict[str, Any], doc_ids: list[str], 
               "rejected_proposals": 0}
     for doc_id in doc_ids:
         doc = manifest["documents"][doc_id]
+        if doc.get("fiche"):   # une fiche detaillee se lit sans modele (fiches_2027)
+            continue
         if doc.get("status") != "ready":
             counts["unavailable_documents"] += 1
             journal.write("extraction_skipped", document_id=doc_id, status=doc.get("status"), error=doc.get("error"))
@@ -1152,7 +1225,7 @@ def source_evidence(root: Path, doc: dict[str, Any], p: dict[str, Any]) -> dict[
         url = urldefrag(url)[0] + f"#page={evidence['page']}"
     return {**evidence, "text_hash": doc.get("text_hash"), "source_url": url, "source_title": binding.get("title"),
             "source_date": binding.get("published_date"), "source_kind": binding["role"],
-            "collected_at": doc["downloaded_at"]}
+            "collected_at": doc["downloaded_at"], **({"fiche": True, "arbre": doc["fiche"]} if doc.get("fiche") else {})}
 
 
 TOPIC_STOPWORDS = frozenset(
@@ -1176,11 +1249,12 @@ def export_proposals(root: Path, manifest: dict[str, Any], doc_ids: list[str], d
     expected_manifest = {"version": CORPUS_VERSION, "documents": {}}
     expected_ids = inventory(data, expected_manifest, selected_candidates, replace_urls, exclude_urls)
     omitted = [doc_id for doc_id in expected_ids if doc_id not in doc_ids]
-    incomplete = [doc_id for doc_id in doc_ids if manifest["documents"][doc_id].get("status") != "ready"
+    incomplete = [doc_id for doc_id in doc_ids if not manifest["documents"][doc_id].get("fiche") and (
+                  manifest["documents"][doc_id].get("status") != "ready"
                   or not manifest["documents"][doc_id].get("extraction", {}).get("complete")
                   or manifest["documents"][doc_id].get("extraction", {}).get("content_hash") != manifest["documents"][doc_id].get("content_hash")
                   or manifest["documents"][doc_id].get("extraction", {}).get("text_hash") != manifest["documents"][doc_id].get("text_hash")
-                  or manifest["documents"][doc_id].get("extraction", {}).get("bindings_hash") != digest(manifest["documents"][doc_id]["bindings"])]
+                  or manifest["documents"][doc_id].get("extraction", {}).get("bindings_hash") != digest(manifest["documents"][doc_id]["bindings"]))]
     if (incomplete or omitted) and not allow_partial:
         raise ValueError(f"Corpus incomplet ({len(incomplete)} documents incomplets, {len(omitted)} non selectionnes). "
                          "Completer collecte/extraction ou utiliser --allow-partial.")
@@ -1198,13 +1272,13 @@ def export_proposals(root: Path, manifest: dict[str, Any], doc_ids: list[str], d
         outline = list(dict.fromkeys(s["heading"] for s in text_document["segments"] if s.get("heading")))
         coverage.append({"document_id": doc_id, "url": doc["url"], "status": doc["status"],
                          "content_hash": doc.get("content_hash"), "candidate_ids": sorted({b["candidate_id"] for b in doc["bindings"]}),
-                         "complete": extraction.get("complete", False), "total_chunks": extraction.get("total_chunks", 0),
+                         "complete": bool(doc.get("fiche")) or extraction.get("complete", False), "total_chunks": extraction.get("total_chunks", 0),
                          "ready_chunks": sum(c.get("status") == "ready" for c in extraction.get("chunks", [])),
                          "document_outline": outline[:100], "outline_truncated": len(outline) > 100,
                          "page_count": max((s.get("page") or 0 for s in text_document["segments"]), default=0),
                          "text_characters": sum(len(s["text"]) for s in text_document["segments"]),
                          "text_incomplete_pages": doc.get("text_incomplete_pages", []), "error": doc.get("error")})
-        if doc.get("status") != "ready":
+        if doc.get("status") != "ready" or doc.get("fiche"):
             continue
         if (extraction.get("content_hash") != doc["content_hash"] or extraction.get("text_hash") != doc.get("text_hash")
                 or extraction.get("bindings_hash") != digest(doc["bindings"])):

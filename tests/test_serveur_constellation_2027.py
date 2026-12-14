@@ -62,6 +62,30 @@ class ServeurConstellationTests(unittest.TestCase):
         self.assertIn('<article id="m-a-1">', corps)
         self.assertNotIn("<details>", self.get("/candidats/b/sante")[2].decode("utf-8"))  # sans voisin : rien
 
+    def test_candidate_list_shows_every_declared_candidate(self):
+        export = {"candidates": [{"id": "a", "name": "Ada", "last_name": "Ada"}],
+                  "themes": [{"id": "sante", "label": "Santé"}],
+                  "proposals": [{"id": "m-a-1", "c": "a", "t": "sante", "title": "Un"}],
+                  "declares": [
+                      {"id": "a", "name": "Ada", "last_name": "Ada", "programme": "https://a.test/"},
+                      {"name": "Zoé <Z>", "last_name": "Zed", "programme": "https://z.test/", "ancien": "2022"},
+                      {"name": "Max Rien", "last_name": "Rien", "programme": None, "verifie_le": "2026-12-14",
+                       "source": "javascript:alert(1)"},
+                      {"name": "Kim Parti", "last_name": "Parti", "programme": None,
+                       "retrait": {"date": "2026-12-03", "source_url": "https://k.test/"}}]}
+        (self.dir / "donnees" / "donnees_interface_2027.json").write_text(json.dumps(export), encoding="utf-8")
+        corps = self.get("/candidats/")[2].decode("utf-8")
+        self.assertEqual(corps.count("<b>Ada</b>"), 1)  # deja dans la grille : pas repete
+        repere, reste = corps.split("Aucun programme trouvé (1)")
+        self.assertIn("Programme repéré, pas encore lu (1)", repere)
+        self.assertIn('<b>Zoé &lt;Z&gt;</b>', repere)
+        self.assertIn('<a href="https://z.test/" rel="noopener noreferrer">Programme de 2022</a>', repere)
+        self.assertIn("14 décembre 2026", reste)
+        self.assertLess(reste.index("Max Rien"), reste.index("Candidatures retirées"))
+        self.assertIn("Candidature retirée le 3 décembre 2026", reste.split("Candidatures retirées")[1])
+        self.assertNotIn("javascript:", corps)
+        self.assertEqual(self.get("/candidats/Max")[0], 404)  # pas de page propre
+
     def test_candidate_pages_are_built_from_the_export(self):
         export = {"candidates": [{"id": "a", "name": "Ada <Test>", "last_name": "Test"}],
                   "themes": [{"id": "sante", "label": "Santé"}],

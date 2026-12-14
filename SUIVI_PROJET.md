@@ -86,6 +86,7 @@ Décisions datées depuis le 2026-11-05 :
       - double lecture humaine (2026-12-13) : 30 fiches déjà relues, à faire relire à l'aveugle par des volontaires, chacun de son côté et sans voir les autres ([page privée](https://claude.ai/artifact/AkjcU4q7ZSP9J3sqiF3ZgV), `--tirage double`) ; calcul de l'accord à écrire une fois la page remplie ;
       - les mêmes fiches sur le site, à `/relecture`, sans compte et avec un lien personnel par volontaire (`relecture_site_2027.py`, 2026-12-13) : en ligne depuis le 2026-12-13 ([11](docs/suivi/11_2026-11-22_audits_externes.md)) ;
       - suite : relecture humaine (120 fiches tirées au hasard, 105 par axe), code de la v8 avec la fusion des étalons, essai plafonné, choix des lecteurs, renotation ;
+      - candidats pour cet essai, chiffrés le 2026-12-14 sans appel payant ([13](docs/suivi/13_2026-12-02_questionnaire_v8.md)) : arbitre `gemini-4-hydrogen` contre Terra en batch OpenRouter (environ 1 $) et quatre lecteurs de décision jamais lus (`microsoft-decision-1.1`, `d1.3-ultra`, `gpt-6-luna-decisions`, `gemini-decision-1`, environ 0,80 $) ;
     - fait le 2026-11-23 : « faisabilité » renommée « obstacle juridique » dans la constellation et le libellé de l'export (champ `feasibility` et échelle inchangés) ;
     - revue critique d'Opus triée le 2026-11-23 (chiffres reproduits sur l'export par son script). Fait le même jour :
       - phrase de la page Méthode sur la lecture à l'aveugle corrigée ;
