@@ -246,3 +246,6 @@ Les coûts par mesure supposent le nombre de jetons de Terra (renotation v5 : 10
 
 Environ 0,80 $ chez CheaperInference, plafond proposé 1 $. Référence : `pplx-decider-v1.2` à 0,02 $, `drex-max-v1.1` à 0,03 $. Qualité inconnue ; `d1.2-ultra`, prédécesseur de `d1.3-ultra`, avait été écarté. Non vérifié : le nombre de questions acceptées par appel.
 
+**2026-12-14.** cheaperinference ne propose plus `drex-max-v1.1` (HTTP 404) ; il reste `drex-max-v1.2`, dont l'essai du
+26 novembre ([suivi 11](11_2026-11-22_audits_externes.md)) a montré qu'il rend les mêmes réponses que la v1.1, à un tarif
+un peu plus haut. `BOUSSOLE_MODELE_LECTEUR1` est donc à passer à `ci/drex-max-v1.2`.
