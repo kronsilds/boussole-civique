@@ -58,7 +58,7 @@ class ServeurConstellationTests(unittest.TestCase):
                                 {"id": "m-b-1", "c": "b", "t": "sante", "title": "Deux <x>"}]}
         (self.dir / "donnees" / "donnees_interface_2027.json").write_text(json.dumps(export), encoding="utf-8")
         corps = self.get("/candidats/a/sante")[2].decode("utf-8")
-        self.assertIn('Bob &lt;B&gt; : <a href="/candidats/b/sante#m-b-1">Deux &lt;x&gt;</a>', corps)
+        self.assertIn('<span>Bob &lt;B&gt;</span><a href="/candidats/b/sante#m-b-1">Deux &lt;x&gt;</a>', corps)
         self.assertIn('<article id="m-a-1">', corps)
         self.assertNotIn("<details>", self.get("/candidats/b/sante")[2].decode("utf-8"))  # sans voisin : rien
 
@@ -77,6 +77,7 @@ class ServeurConstellationTests(unittest.TestCase):
             self.assertIn(b"Ada &lt;Test&gt;", corps)
             self.assertNotIn(b"<script", corps)
             self.assertNotIn(b"javascript:", corps)
+            self.assertIn(b'<header class="haut">', corps)  # le nom du candidat reste en haut
         for chemin in ("/candidats/b", "/candidats/a/logement", "/candidats/../.env", "/candidats/a/"):
             with self.subTest(chemin):
                 self.assertEqual(self.get(chemin)[0], 404)

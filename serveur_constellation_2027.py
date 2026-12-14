@@ -123,10 +123,11 @@ class Publication:
         cle = (export.stat().st_mtime_ns, export.stat().st_size)
         with self.verrou:
             if self.pages_cle != cle:
-                lu = re.search(r'<link rel="canonical" href="(https://[\w.-]+/)"', page.read_text(encoding="utf-8")) \
-                    if page.is_file() else None
+                source = page.read_text(encoding="utf-8") if page.is_file() else ""
+                lu = re.search(r'<link rel="canonical" href="(https://[\w.-]+/)"', source)
                 data = CT.lire_json(export, {}) or {}
-                self.pages = {c: {"brut": t.encode("utf-8")} for c, t in PC.pages(data, lu and lu.group(1)).items()}
+                self.pages = {c: {"brut": t.encode("utf-8")}
+                              for c, t in PC.pages(data, lu and lu.group(1), PC.pictos(source)).items()}
                 self.pages_cle = cle
             entree = self.pages.get(chemin)
             if entree and "etag" not in entree:  # compresse a la premiere visite
