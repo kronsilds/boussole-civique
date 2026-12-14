@@ -19,6 +19,7 @@ ranges par direction sur l'axe le plus present parmi eux. Essais et choix des mo
     python recherche_semantique_2027.py index --max-cost 0.05     # complete l'index par l'API (cle de .env.recherche)
     python recherche_semantique_2027.py index --local             # index du moteur local (gratuit, environ 30 min)
     python recherche_semantique_2027.py chercher "aide a mourir" [--local]
+    python recherche_semantique_2027.py rapprocher                # memes sujets chez les autres candidats, dans l'export (gratuit)
 
 L'index de l'API reprend d'abord, sans appel, les vecteurs deja payes par essai_embeddings_2027.py (meme texte, meme
 cle). Le tableau de bord indexe lui-meme les mesures nouvelles ou modifiees, dans la limite du plafond mensuel.
@@ -352,6 +353,64 @@ def mettre_a_jour_index(base: dict[str, Any], index: Index, encodeur: Any, suivi
     return len(textes)
 
 
+# --- Rapprochements entre candidats (precalcules a l'export) ----------------------------------------------------------
+
+VOISINS_MAX = 3          # au plus trois candidats differents par proposition
+VOISINS_SEUIL = 0.50     # score centre minimal : en dessous, le « meme sujet » devient lache
+VOISINS_BLOC = 1000      # propositions comparees a la fois (memoire bornee)
+
+
+def rapprocher(export: dict[str, Any], base: dict[str, Any], index: Index, seuil: float = VOISINS_SEUIL,
+               combien: int = VOISINS_MAX) -> dict[str, int]:
+    """Ajoute a chaque proposition de l'export `px` : les uid des propositions les plus proches chez d'AUTRES candidats
+    (une par candidat, la plus proche d'abord). Sans appel : seuls les textes deja indexes sont compares. Les candidatures
+    retirees et les propositions non reprises ne sont jamais proposees. Proche veut dire meme sujet, pas meme avis."""
+    np = index.np
+    cle_de = {m["uid"]: cle(texte_mesure(m)) for m in base["mesures"]}
+    rows = export.get("proposals") or []
+    for r in rows:
+        r.pop("px", None)
+    indexees = [r for r in rows if cle_de.get(r["id"]) in index.pos]
+    bilan = {"rapprochees": 0, "non_indexees": len(rows) - len(indexees)}
+    if not indexees:
+        return bilan
+    M = index.vec[[index.pos[cle_de[r["id"]]] for r in indexees]].astype("float32")
+    M -= M.mean(axis=0)  # meme centrage que la recherche : retire ce qui est commun a tous les textes
+    M /= np.maximum(np.linalg.norm(M, axis=1, keepdims=True), 1e-9)
+    retires = {c["id"] for c in export.get("candidates") or [] if c.get("status") == "retire"}
+    cibles = [i for i, r in enumerate(indexees) if r["c"] not in retires and r.get("badge") != "non_reprise"]
+    if not cibles:
+        return bilan
+    T = M[cibles]
+    for debut in range(0, len(M), VOISINS_BLOC):
+        S = M[debut:debut + VOISINS_BLOC] @ T.T
+        for i, scores in enumerate(S, debut):
+            r = indexees[i]
+            proches = np.flatnonzero(scores >= seuil)
+            vus, px = {r["c"]}, []
+            for j in proches[np.argsort(-scores[proches], kind="stable")]:
+                autre = indexees[cibles[j]]
+                if autre["c"] not in vus:
+                    vus.add(autre["c"])
+                    px.append(autre["id"])
+                    if len(px) == combien:
+                        break
+            if px:
+                r["px"] = px
+                bilan["rapprochees"] += 1
+    return bilan
+
+
+def completer_export(export: dict[str, Any], base: dict[str, Any], donnees: Path) -> dict[str, int] | None:
+    """Rapprochements poses dans l'export avec l'index de l'API deja calcule (aucun appel). None, et rien n'est ajoute,
+    sans numpy ou sans index : l'export reste valable sans eux."""
+    try:
+        index = Index(donnees / API.fichier_index, API)
+    except ImportError:
+        return None
+    return rapprocher(export, base, index) if index.cles else None
+
+
 # --- Recherche et rangement par direction ----------------------------------------------------------------------------
 
 def libelles_axes(base: dict[str, Any]) -> dict[str, dict[str, str]]:
@@ -516,7 +575,7 @@ def chercher_avec_secours(recherches: list[Recherche], base: dict[str, Any], q: 
 def main(argv: list[str] | None = None) -> int:
     import boussole_2027 as BO
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("action", choices=("index", "chercher"))
+    ap.add_argument("action", choices=("index", "chercher", "rapprocher"))
     ap.add_argument("requete", nargs="?")
     ap.add_argument("--racine", default=".")
     ap.add_argument("--local", action="store_true", help="moteur local (gratuit) au lieu de l'API")
@@ -534,6 +593,17 @@ def main(argv: list[str] | None = None) -> int:
         if i % 500 < (TAILLE_LOT if a.local else EncodeurAPI.LOT) or i == n:
             print(f"  {i}/{n} ({time.perf_counter() - t0:.0f} s)", flush=True)
 
+    if a.action == "rapprocher":
+        import base_2027 as B
+        export = B.lire_json(c["export"])
+        bilan = completer_export(export, base, c["donnees"]) if export else None
+        if bilan is None:
+            print("Arret : export, index de l'API ou numpy absent.")
+            return 2
+        B.ecrire_json(c["export"], export, compact=True)
+        print(f"{bilan['rapprochees']} propositions rapprochees d'un autre candidat, {bilan['non_indexees']} non indexees "
+              f"({time.perf_counter() - t0:.0f} s)")
+        return 0
     if a.action == "index":
         idx = Index(chemin, moteur)
         textes = textes_a_indexer(base)

@@ -46,3 +46,24 @@ body.en-visite #tooltip { z-index: 34; }
   .visite-bulle { transition: left .3s ease, top .3s ease; }
 }
 @keyframes visite-fleche { from { transform: translateY(-5px); } to { transform: translateY(3px); } }
+/* Aide « Qu'est-ce que c'est ? » : un panneau dans un coin, des cadres, rien qui bloque la carte ; l'infobulle ordinaire
+   laisse la place à l'explication. */
+body.en-aide #tooltip { display: none !important; }
+.visite-bulle.aide-panneau { right: 12px; bottom: 12px; max-height: 60vh; transition: none; display: flex; flex-direction: column; overflow: hidden; }
+.aide-panneau > div:nth-child(2) { overflow: auto; min-height: 0; }
+.aide-panneau > :not(:nth-child(2)) { flex: none; }
+.visite-bulle.aide-panneau.ailleurs { right: auto; left: 12px; }
+.aide-cote { margin-left: auto; font-size: 13px; padding: 2px 9px; }
+.aide-panneau .visite-passer { margin-left: 0; }
+.aide-btn { white-space: nowrap; }
+@media (max-width: 640px) { .aide-btn span { display: none; } }
+.tabs .aide-btn { margin-left: auto; }
+body.en-aide .aide-btn { background: var(--text-primary); color: var(--surface-1); }
+/* Téléphone : feuille basse et courte, au-dessus du bouton « Réglages » ; ⇄ la monte en haut. */
+@media (max-width: 640px) {
+  .visite-bulle.aide-panneau, .visite-bulle.aide-panneau.ailleurs { left: 8px; right: 8px; bottom: 64px; max-height: 34vh; }
+  .visite-bulle.aide-panneau.ailleurs { top: 8px; bottom: auto; }
+  body.en-aide { padding-bottom: 45vh; }
+  .aide-panneau .visite-note { display: none; }
+  .visite-bulle.aide-panneau .visite-actions { padding-top: 6px; }
+}

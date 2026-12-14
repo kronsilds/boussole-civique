@@ -748,6 +748,7 @@ function propDetail(box, p) {
     a.textContent = (p.src || "Source") + (p.page ? ", p. " + p.page : ""); src.append(a);
   }
   box.append(src);
+  voisinsDetail(box, p);
   const dis = new Set((p.rev && p.rev.dis) || []);
   for (const k of DIM_ROWS) {
     if (!AXES[k]) continue;
@@ -782,6 +783,26 @@ function propDetail(box, p) {
   if (p.rev && Object.keys(p.rev.jev || {}).length) { const n = document.createElement("div"); n.className = "muted"; n.textContent = "Anneau gris sur un curseur : note de 1re lecture, avant la seconde lecture."; box.append(n); }
   if (!state.masked && p.votes && p.votes.length) votesDetail(box, p);  // le groupe et le lien officiel révéleraient le candidat
   signalerDetail(box, p);
+}
+// Le même sujet chez d'autres candidats (p.px, calculé à l'export par le sens) : un par candidat, le plus proche d'abord.
+let PAR_ID = null;
+function voisinsDetail(box, p) {
+  if (!PAR_ID) PAR_ID = new Map(D.proposals.map(q => [q.id, q]));
+  const proches = (p.px || []).map(id => PAR_ID.get(id)).filter(Boolean);
+  if (!proches.length) return;
+  const wrap = document.createElement("div"); wrap.className = "axlist voisins-props";
+  const h = document.createElement("h4"); h.textContent = "Le même sujet chez d’autres candidats";
+  const ul = document.createElement("ul");
+  for (const q of proches) {
+    const li = document.createElement("li"), b = document.createElement("button"); b.type = "button";
+    const qui = document.createElement("span"); qui.className = "vp-qui"; qui.append(etoileEl(q.c), candName(q.c));
+    const t = document.createElement("span"); t.textContent = maskText(q.title) || q.id;
+    b.append(qui, t);
+    b.addEventListener("click", () => goToProp({ key: q.c + "|" + q.t }, q));
+    li.append(b); ul.append(li);
+  }
+  const n = document.createElement("div"); n.className = "muted"; n.textContent = "Rapprochement automatique par le sens : le même sujet, pas forcément le même avis.";
+  wrap.append(h, ul, n); box.append(wrap);
 }
 // ---------- Signaler une erreur sur une proposition (relu au tableau de bord, onglet Signalements) ----------
 const SIG_CATEGORIES = { extraction: "Extraction : la proposition elle-même", annotation: "Notation : une position ou une valeur", autre: "Autre" };

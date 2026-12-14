@@ -9,6 +9,7 @@
 let VISITE = null;
 const VISITE_DERNIERE = 6;
 function lancerVisite() {
+  fermerAide();
   const depart = serialiser(paramsVue());
   porteDepart();
   VISITE = { etape: 0, pas: 0, c: null, depart, y1: state.y };
@@ -198,31 +199,19 @@ function quartDe(C) {
   return `${ux.poles[C.ctr.x > (ax.range[0] + ax.range[1]) / 2 ? 1 : 0]} · ${uy.poles[C.ctr.y > (ay.range[0] + ay.range[1]) / 2 ? 1 : 0].toLowerCase()}`;
 }
 const fragileVisite = () => sceneVisite().centres.find(C => C.ctr.fragile);
-function texteFragile() {
-  const C = fragileVisite(); if (!C) return "";
-  const n = C.ctr.faible.n;
-  return `Pâle, contour en pointillés : la place de cette étoile repose sur trop peu de propositions. Ici, ${candName(C.ctr.c)} n’en a ${n ? `que ${n}` : "aucune"} sur «\u00a0${uiOf(C.ctr.faible.k).title}\u00a0» (il en faut 7). `
-    + "Quelques-unes de plus, par exemple dans un programme complété, pourraient la déplacer nettement. Cela ne dit rien de sa candidature.";
-}
+const texteFragile = () => { const C = fragileVisite(); return C ? DEFS.fragile(C) : ""; };
 function voisinVisite() {
   const C0 = centreVisite(); if (!C0) return null;
   const d = C => Math.hypot(C.ctr.x - C0.ctr.x, C.ctr.y - C0.ctr.y);
   return sceneVisite().centres.filter(C => C !== C0 && C.ctr.x != null && C.ctr.y != null).sort((a, b) => d(a) - d(b))[0] || null;
 }
 const survol = () => TOUCH ? "Touchez" : "Survolez";
-// Ce qu'un axe demande, en une phrase ; les deux axes combinés ont la leur (leur aide parle de réglages).
-const QUESTIONS_COMBINEES = {
-  culturel: "Cet axe réunit deux questions : la mesure étend-elle les libertés ou renforce-t-elle l’ordre ? Ouvre-t-elle ou ferme-t-elle à l’immigration ?",
-  ideologie: "Cet axe résume l’économie, la société, l’Europe et l’environnement en une seule ligne : une convention, pas une mesure directe.",
-};
-const questionAxe = k => QUESTIONS_COMBINEES[k] || aideAxe(k);
-
 const CHAPITRES = [null,
   { titre: "Une proposition", pas: V => {
     const p = propVisite(), nom = candName(V.c), vx = p ? AXES[state.x].get(p) : null, vy = p ? AXES[state.y].get(p) : null;
     const axe = (cote, k, v) => ({
-      titre: `${cote === "x" ? "De gauche à droite" : "De bas en haut"} : ${uiOf(k).title}`,
-      texte: `${questionAxe(k)} Plus une proposition est ${cote === "x" ? "à gauche" : "en bas"}, plus elle va vers «\u00a0${uiOf(k).poles[0]}\u00a0» ; plus elle est ${cote === "x" ? "à droite" : "en haut"}, vers «\u00a0${uiOf(k).poles[1]}\u00a0». `
+      titre: DEFS.titreAxe(cote, k),
+      texte: `${DEFS.question(k)} ${DEFS.sens(cote, k)} `
         + (v == null ? "Cette proposition n’en dit rien." : `Cette proposition : «\u00a0${qual(k, v)}\u00a0».`),
       cible: () => reperesAxe(cote) });
     return [
@@ -234,8 +223,7 @@ const CHAPITRES = [null,
       axe("x", state.x, vx),
       axe("y", state.y, vy),
       { titre: "Les marges", cible: marges,
-        texte: "Les deux bandes, sous la carte et à sa gauche, recueillent ce qui ne touche qu’à un seul des deux axes : on le range à sa place sur celui-là, sans inventer l’autre."
-          + (vx == null || vy == null ? " C’est le cas de cette proposition." : "") },
+        texte: DEFS.marges + (vx == null || vy == null ? " C’est le cas de cette proposition." : "") },
     ];
   } },
   { titre: "Son thème", pas: V => {
@@ -244,10 +232,10 @@ const CHAPITRES = [null,
       { titre: "Elle n’est pas seule", cible: () => autour([...sceneVisite().props, ...sceneVisite().railProps].map(x => x.g).find(g => g._pid === V.pid)),
         texte: `La proposition que vous venez de lire est ${n > 1 ? `l’une des ${n}` : "la seule"} de ${candName(V.c)} sur «\u00a0${themeName(V.t)}\u00a0».${n > 1 ? " Chaque point autour d’elle en est une autre." : ""}` },
       { titre: "La pastille du thème", cible: () => autour((etoileVisite() || {}).g),
-        texte: "La pastille ronde les résume : elle est placée au milieu d’elles. Son pictogramme dit le thème, sa couleur le candidat."
+        texte: DEFS.pastille
           + (st && railOf(st.s) ? " Ce thème ne touche qu’à un des deux axes : la pastille est dans la marge." : "") },
       { titre: "Les cadres en pointillés", cible: zonesVisite, facultatif: true,
-        texte: "Le cadre en tirets contient une proposition sur deux ; le cadre pâle, en petits points, les contient toutes. Petits cadres : des propositions proches. Grands cadres : des propositions variées." },
+        texte: DEFS.zones },
     ];
   } },
   { titre: "Tous ses thèmes", pas: V => [
@@ -269,8 +257,7 @@ const CHAPITRES = [null,
         texte: centreVisite() ? `Les thèmes de ${candName(V.c)} se replient dans son étoile. Les autres candidats arrivent, chacun avec la sienne.`
           : `${candName(V.c)} ne touche qu’à un des deux axes : pas d’étoile ici. Les autres candidats arrivent, chacun avec la sienne.` },
       { titre: "Les quatre quarts", facultatif: true, cible: () => dansGraphique("text.quad").flatMap(t => ensemble([t], 5)),
-        texte: "Les deux traits du milieu découpent la carte en quatre quarts, nommés d’après les deux axes."
-          + (q ? ` ${candName(V.c)} est dans «\u00a0${q}\u00a0».` : "") + " Deux étoiles proches le sont sur ces deux axes, pas forcément ailleurs." },
+        texte: DEFS.quarts + (q ? ` ${candName(V.c)} est dans «\u00a0${q}\u00a0».` : "") + ` ${DEFS.proches}` },
       { titre: "Une étoile pâle", facultatif: true, cible: () => autour((fragileVisite() || {}).g, 40),
         texte: texteFragile() },
       { titre: "Ouvrir un autre candidat", cible: () => autour((voisinVisite() || centreVisite() || sceneVisite().centres[0] || {}).g, 48),
@@ -294,7 +281,7 @@ const CHAPITRES = [null,
     { titre: "La même chose en liste", mot: MOT_EXEMPLE, liste: true, cible: () => [...hautDeListe(), ...commandes(["viewToggle"])],
       texte: "La liste donne les mêmes propositions dans un tableau à trier ; une ligne ouvre la citation et la source. Ce bouton bascule entre la carte et la liste." },
     { titre: "La carte est à vous", cible: () => commandes(["guideBtn"]),
-      texte: "«\u00a0Aide\u00a0» relance cette visite. Les pages Méthode et Avertissement disent d’où viennent les positions, et ce qu’elles ne disent pas." },
+      texte: "Après la visite, le bouton «\u00a0?\u00a0», au-dessus de la carte, explique ce que vous pointez. «\u00a0Aide\u00a0» relance cette visite. Les pages Méthode et Avertissement disent d’où viennent les positions, et ce qu’elles ne disent pas." },
   ] },
 ];
 const MOT_EXEMPLE = "forêt";  // un mot d'usage courant, présent chez plusieurs candidats sans en désigner un
@@ -341,7 +328,8 @@ function avancerVisite(sens) {
 }
 
 let TOUR = null;  // calque (voile, cadres, flèche) et infobulle, tant que la visite est en cours
-function creerTour() {
+// Le même calque sert à la visite et à l'aide (aide.js) ; jamais les deux à la fois.
+function creerCalque(nom) {
   const calque = document.createElement("div"); calque.className = "visite-calque"; calque.setAttribute("aria-hidden", "true");
   const svg = el("svg", { class: "visite-voile" }, calque);
   const masque = el("mask", { id: "visiteTrous" }, el("defs", {}, svg));
@@ -352,14 +340,18 @@ function creerTour() {
   const fleche = document.createElement("div"); fleche.className = "visite-fleche";
   fleche.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 22 4 12h5V2h6v10h5z"/></svg>`;
   calque.append(fleche);
-  const bulle = document.createElement("div"); bulle.className = "visite-bulle"; bulle.setAttribute("role", "dialog"); bulle.setAttribute("aria-label", "Visite guidée");
+  const bulle = document.createElement("div"); bulle.className = "visite-bulle"; bulle.setAttribute("role", "dialog"); bulle.setAttribute("aria-label", nom);
+  return { calque, trous, voile, cadres, fleche, bulle, cle: null, pas: null, trace: "", raf: 0, defiler: 0 };
+}
+function creerTour() {
+  TOUR = creerCalque("Visite guidée");
+  const { calque, bulle } = TOUR;
   bulle.addEventListener("keydown", e => {
     if (e.target.matches("input") || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
     e.preventDefault(); avancerVisite(e.key === "ArrowRight" ? 1 : -1);
   });
   document.body.append(calque, bulle);
   document.body.classList.add("en-visite");
-  TOUR = { calque, trous, voile, cadres, fleche, bulle, cle: null, pas: null, trace: "", raf: 0, defiler: 0 };
   const suivre = () => { if (!VISITE) { retirerTour(); return; } placerTour(); TOUR.raf = requestAnimationFrame(suivre); };
   TOUR.raf = requestAnimationFrame(suivre);
 }
@@ -442,8 +434,12 @@ function montrerCible() {
 function placerTour() {
   const T = TOUR, V = VISITE;
   const cache = !!pageCourante() || (state.list && !(T.pas && T.pas.liste)) || !!$("axePop") || !!document.querySelector("dialog[open]");
+  placerCalque(T, cache, cache ? [] : T.pas.cible(), !V.etape);
+}
+// surGraphique : accueil de la visite, sans voile, l'infobulle posée sur la carte.
+function placerCalque(T, cache, cibles, surGraphique) {
   const W = document.documentElement.clientWidth, H = innerHeight;
-  const rs = cache ? [] : T.pas.cible().map(r => {  // bornées à la fenêtre
+  const rs = cibles.map(r => {  // bornées à la fenêtre
     const x = Math.max(r.x, 2), y = Math.max(r.y, 2);
     return { x, y, w: Math.min(r.x + r.w, W - 2) - x, h: Math.min(r.y + r.h, H - 2) - y };
   }).filter(r => r.w > 4 && r.h > 4);
@@ -460,14 +456,14 @@ function placerTour() {
     el("rect", { ...a, class: "visite-cadre-fond" }, T.cadres);
     el("rect", { ...a, class: "visite-cadre" }, T.cadres);
   }
-  T.voile.style.display = V.etape && rs.length ? "" : "none";
+  T.voile.style.display = !surGraphique && rs.length ? "" : "none";
   const feuille = matchMedia("(max-width: 640px)").matches, E = 46;  // écart laissé à la flèche
   let x, y;
   const borne = (v, max) => clamp(v, 10, Math.max(max - 10, 10));
   if (!rs.length) {
     const g = $("chart").getBoundingClientRect();
-    x = borne((V.etape ? W : g.left * 2 + g.width) / 2 - bw / 2, W - bw);
-    y = V.etape ? H - bh - 16 : borne(Math.max(g.top, 0) + 24, H - bh);
+    x = borne((surGraphique ? g.left * 2 + g.width : W) / 2 - bw / 2, W - bw);
+    y = surGraphique ? borne(Math.max(g.top, 0) + 24, H - bh) : H - bh - 16;
   } else {
     const x0 = Math.min(...rs.map(r => r.x)), y0 = Math.min(...rs.map(r => r.y)), x1 = Math.max(...rs.map(r => r.x + r.w)), y1 = Math.max(...rs.map(r => r.y + r.h));
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;

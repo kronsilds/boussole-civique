@@ -1,6 +1,7 @@
 import ast
 import gzip
 import http.client
+import json
 import re
 import tempfile
 import threading
@@ -49,6 +50,36 @@ class ServeurConstellationTests(unittest.TestCase):
         self.assertEqual((r.status, r.getheader("Content-Type"), r.getheader("Content-Encoding"), r.read()),
                          (200, "image/png", None, b"\x89PNG-image"))
         c.close()
+
+    def test_candidate_pages_link_the_same_topic_elsewhere(self):
+        export = {"candidates": [{"id": "a", "name": "Ada"}, {"id": "b", "name": "Bob <B>"}],
+                  "themes": [{"id": "sante", "label": "Santé"}],
+                  "proposals": [{"id": "m-a-1", "c": "a", "t": "sante", "title": "Un", "px": ["m-b-1", "absent"]},
+                                {"id": "m-b-1", "c": "b", "t": "sante", "title": "Deux <x>"}]}
+        (self.dir / "donnees" / "donnees_interface_2027.json").write_text(json.dumps(export), encoding="utf-8")
+        corps = self.get("/candidats/a/sante")[2].decode("utf-8")
+        self.assertIn('Bob &lt;B&gt; : <a href="/candidats/b/sante#m-b-1">Deux &lt;x&gt;</a>', corps)
+        self.assertIn('<article id="m-a-1">', corps)
+        self.assertNotIn("<details>", self.get("/candidats/b/sante")[2].decode("utf-8"))  # sans voisin : rien
+
+    def test_candidate_pages_are_built_from_the_export(self):
+        export = {"candidates": [{"id": "a", "name": "Ada <Test>", "last_name": "Test"}],
+                  "themes": [{"id": "sante", "label": "Santé"}],
+                  "proposals": [{"id": "m-1", "c": "a", "t": "sante", "title": "Titre", "quote": "<script>x</script>",
+                                 "url": "javascript:alert(1)"}]}
+        (self.dir / "donnees" / "donnees_interface_2027.json").write_text(json.dumps(export), encoding="utf-8")
+        self.assertEqual(self.get("/candidats")[:2], (301, "/candidats/"))
+        self.assertIn(b'href="/candidats/a"', self.get("/candidats/")[2])
+        for chemin in ("/candidats/a", "/candidats/a/sante"):
+            code, _, corps = self.get(chemin)
+            self.assertEqual(code, 200)
+            self.assertIn(b"&lt;script&gt;x&lt;/script&gt;", corps)
+            self.assertIn(b"Ada &lt;Test&gt;", corps)
+            self.assertNotIn(b"<script", corps)
+            self.assertNotIn(b"javascript:", corps)
+        for chemin in ("/candidats/b", "/candidats/a/logement", "/candidats/../.env", "/candidats/a/"):
+            with self.subTest(chemin):
+                self.assertEqual(self.get(chemin)[0], 404)
 
     def test_only_page_and_export_are_served(self):
         self.assertEqual(self.get("/")[0], 200)  # la page est servie a son adresse canonique
@@ -136,8 +167,9 @@ class AdresseClientTests(unittest.TestCase):
 class ModulesEnLigneTests(unittest.TestCase):
     def test_online_server_needs_no_pipeline_module(self):
         racine = Path(SC.__file__).parent
-        for nom, permis in (("serveur_constellation_2027.py", {"contributions_2027", "relecture_site_2027"}),
-                            ("relecture_site_2027.py", {"contributions_2027"}), ("contributions_2027.py", set())):
+        for nom, permis in (("serveur_constellation_2027.py", {"contributions_2027", "relecture_site_2027", "pages_candidats_2027"}),
+                            ("relecture_site_2027.py", {"contributions_2027"}), ("contributions_2027.py", set()),
+                            ("pages_candidats_2027.py", set())):
             arbre = ast.parse((racine / nom).read_text(encoding="utf-8"))
             modules = {a.name for n in arbre.body if isinstance(n, ast.Import) for a in n.names}
             modules |= {n.module for n in arbre.body if isinstance(n, ast.ImportFrom)}

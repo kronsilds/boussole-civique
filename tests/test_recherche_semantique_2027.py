@@ -67,6 +67,27 @@ class RangementTests(unittest.TestCase):
         self.assertEqual(len(r["groupes"]), 1)
 
 
+class RapprochementTests(unittest.TestCase):
+    def test_un_voisin_par_autre_candidat_sans_retires_ni_non_repris(self):
+        mesures = [mesure(f"m-{c}-{n}", c, t, None) for c, n, t in (
+            ("a", 1, "SMIC un"), ("a", 2, "SMIC deux"), ("b", 1, "SMIC trois"), ("b", 2, "SMIC quatre"),
+            ("c", 1, "SMIC cinq"), ("d", 1, "SMIC six"), ("e", 1, "Retraite"), ("f", 1, "Voiture"))]
+        base = {"mesures": mesures}
+        rows = [{"id": m["uid"], "c": m["candidate_id"]} for m in mesures] + [{"id": "m-z-1", "c": "z", "px": ["x"]}]
+        rows[4]["badge"] = "non_reprise"                                    # c : jamais propose
+        export = {"proposals": rows, "candidates": [{"id": "d", "status": "retire"}]}   # d : jamais propose
+        idx = RS.Index(Path(tempfile.mkdtemp()) / "index")
+        RS.mettre_a_jour_index(base, idx, EncodeurFactice())
+        bilan = RS.rapprocher(export, base, idx)
+        self.assertEqual(bilan["non_indexees"], 1)
+        self.assertNotIn("px", rows[-1])                                    # ancien rapprochement efface
+        px = {r["id"]: r.get("px", []) for r in rows}
+        self.assertEqual([u.split("-")[1] for u in px["m-a-1"]], ["b"])     # un seul par candidat, pas le sien
+        self.assertEqual(sorted(u.split("-")[1] for u in px["m-d-1"]), ["a", "b"])  # un retire recoit des voisins
+        self.assertEqual(px["m-e-1"], [])                                   # sujet sans equivalent : rien
+        self.assertEqual(RS.completer_export(export, base, Path(tempfile.mkdtemp())), None)  # sans index
+
+
 class RechercheTests(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())

@@ -114,11 +114,15 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         alea = B.lire_json(c["relecture_aleatoire"])   # taux de la relecture au hasard (page Coulisses, § 6.3)
         if (alea or {}).get("publiable"):   # pas de taux provisoires dans un export public
             export["meta"]["relecture_aleatoire"] = alea
+        import recherche_semantique_2027 as RS  # « meme sujet chez d'autres candidats » : sans appel, facultatif
+        rapproches = RS.completer_export(export, base, c["donnees"])
         nouv = B.nouveautes(precedent, export)
         B.ecrire_json(c["export"], export, compact=True)
         B.ecrire_json(c["nouveautes"], nouv)
     B.ecrire_json(c["base"], base, c["sauvegardes"])
     resume = {"file": dict(file), "nouveautes": {k: len(v) for k, v in (nouv or {}).items() if isinstance(v, list)}}
+    if "export" in etapes and rapproches:
+        resume["rapprochements"] = rapproches
     if "bilan" in etapes:
         data, md = B.bilan(base, file, nouv, etapes, 0.0, rapport_migration)
         stamp = datetime.now().strftime("%Y-%m-%d_%H%M")

@@ -12,6 +12,7 @@ Seules ecritures (fermees par --sans-contributions) :
   Sources du tableau de bord ; aucun lien propose n'est ouvert par le serveur ;
 - POST /api/signalement (fiche d'une proposition) ajoute une erreur signalee a donnees/signalements_2027.json, a traiter
   dans l'onglet Signalements du tableau de bord ;
+En lecture aussi : les pages fixes /candidats/... construites depuis l'export (pages_candidats_2027.py).
 - POST /api/relecture (page /relecture, seconde lecture humaine) enregistre les reponses d'un volontaire, reconnu au lien
   personnel qu'il a recu, dans donnees/relectures/ ; GET rend ses fiches et ses reponses (relecture_site_2027.py).
 Aucune donnee personnelle gardee (l'adresse IP ne sert qu'a limiter le debit, en memoire).
@@ -32,6 +33,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import contributions_2027 as CT
+import pages_candidats_2027 as PC
 import relecture_site_2027 as RS
 
 PAGE = "/web/constellation_2027.html"
@@ -41,7 +43,7 @@ EXPORT = "donnees/donnees_interface_2027.json"
 # celui de la page.
 ANNEXES = tuple(f"web/constellation/{n}" for n in (
     "polices.css", "style.css", "visite.css", "etat.js", "donnees.js", "commandes.js", "adresse-vue.js", "rendu.js", "scene.js",
-    "etiquettes.js", "camera.js", "infobulle.js", "fiche.js", "accueil.js", "visite.js", "pages.js", "demarrage.js"))
+    "etiquettes.js", "camera.js", "infobulle.js", "fiche.js", "accueil.js", "visite.js", "aide.js", "pages.js", "demarrage.js"))
 TYPES_ANNEXES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 FICHIERS = {  # adresse publiee -> (chemin relatif a la racine, type)
     PAGE: ("web/constellation_2027.html", "text/html; charset=utf-8"),
@@ -94,6 +96,8 @@ class Publication:
         self.racine = racine
         self.verrou = threading.Lock()
         self.fichiers: dict[str, dict] = {}
+        self.pages: dict[str, dict] = {}
+        self.pages_cle: tuple[int, int] | None = None
 
     def lire(self, chemin: str) -> dict | None:
         fichier = self.racine / FICHIERS[chemin][0]
@@ -110,9 +114,30 @@ class Publication:
                 self.fichiers[chemin] = entree
             return entree
 
+    def page_candidat(self, chemin: str) -> dict | None:
+        """Page fixe d'un candidat (ou liste, ou theme), construite en memoire a chaque nouvel export. Le chemin demande ne
+        sert que de cle : aucun fichier n'est ouvert d'apres lui."""
+        export, page = self.racine / EXPORT, self.racine / PAGE.lstrip("/")
+        if not export.is_file():
+            return None
+        cle = (export.stat().st_mtime_ns, export.stat().st_size)
+        with self.verrou:
+            if self.pages_cle != cle:
+                lu = re.search(r'<link rel="canonical" href="(https://[\w.-]+/)"', page.read_text(encoding="utf-8")) \
+                    if page.is_file() else None
+                data = CT.lire_json(export, {}) or {}
+                self.pages = {c: {"brut": t.encode("utf-8")} for c, t in PC.pages(data, lu and lu.group(1)).items()}
+                self.pages_cle = cle
+            entree = self.pages.get(chemin)
+            if entree and "etag" not in entree:  # compresse a la premiere visite
+                entree.update(gzip=gzip.compress(entree["brut"], 6, mtime=0),
+                              etag=hashlib.sha256(entree["brut"]).hexdigest()[:24])
+            return entree
+
     def prechauffer(self) -> None:
         for chemin in FICHIERS:
             self.lire(chemin)
+        self.page_candidat(PC.RACINE)
 
 
 class Contributions:
@@ -221,14 +246,20 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                                    "signalements": depot is not None})
             if chemin == "/api/relecture" and corps:
                 return self._relecture(None)
-            entree = publication.lire(chemin) if chemin in FICHIERS else None
+            if chemin == PC.RACINE.rstrip("/"):
+                self.send_response(301)
+                self.send_header("Location", PC.RACINE)
+                self.send_header("Content-Length", "0")
+                return self.end_headers()
+            candidat = chemin.startswith(PC.RACINE)
+            entree = publication.page_candidat(chemin) if candidat else publication.lire(chemin) if chemin in FICHIERS else None
             if entree is None:
                 return self._envoyer(404, "Introuvable.".encode("utf-8"), "text/plain; charset=utf-8", corps)
-            type_ = FICHIERS[chemin][1]
+            type_ = "text/html; charset=utf-8" if candidat else FICHIERS[chemin][1]
             compresse = not type_.startswith("image/") and accepte_gzip(self.headers.get("Accept-Encoding"))
             etag = f'"{entree["etag"]}{"-gz" if compresse else ""}"'
             entetes = {"ETag": etag, "Vary": "Accept-Encoding"}
-            if chemin in (PAGE, RELECTURE):
+            if candidat or chemin in (PAGE, RELECTURE):
                 entetes["Content-Security-Policy"] = CSP
             connus = [e.strip().removeprefix("W/") for e in (self.headers.get("If-None-Match") or "").split(",")]
             if etag in connus:  # export regenere a chaque run : le navigateur revalide, sans tout retelecharger

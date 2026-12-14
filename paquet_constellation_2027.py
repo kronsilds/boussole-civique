@@ -16,11 +16,12 @@ import re
 import shutil
 from pathlib import Path
 
+from pages_candidats_2027 import chemins as pages_candidats
 from serveur_constellation_2027 import ANNEXES
 
 FICHIERS = ("serveur_constellation_2027.py", "contributions_2027.py", "web/constellation_2027.html",
             "donnees/donnees_interface_2027.json", "web/partage_2027.png", "relecture_site_2027.py",
-            *ANNEXES)
+            "pages_candidats_2027.py", *ANNEXES)
 # Seconde lecture humaine (relecture_site_2027.py preparer) : les deux fichiers ou aucun. Les liens des volontaires restent sur
 # le PC ; le fichier des fiches n'en contient que les empreintes.
 RELECTURE = ("web/relecture_2027.html", "donnees/relecture_2027.json")
@@ -78,11 +79,13 @@ def construire(racine: Path, sortie: Path) -> list[str]:
     publies = [*fichiers, SOURCES]
     adresse = adresse_canonique((racine / FICHIERS[2]).read_text(encoding="utf-8"))
     if adresse:
-        date = str(json.loads((racine / FICHIERS[3]).read_bytes()).get("meta", {}).get("genere_le") or "")[:10]
+        export = json.loads((racine / FICHIERS[3]).read_bytes())
+        date = str(export.get("meta", {}).get("genere_le") or "")[:10]
         modifie = f"<lastmod>{date}</lastmod>" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) else ""
         robots = f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {adresse}sitemap.xml\n"
         plan = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                f"<url><loc>{adresse}</loc>{modifie}</url>\n</urlset>\n")
+                + "".join(f"<url><loc>{adresse}{c.lstrip('/')}</loc>{modifie}</url>\n" for c in ["", *pages_candidats(export)])
+                + "</urlset>\n")
         (sortie / ROBOTS).write_text(robots, encoding="utf-8", newline="\n")
         (sortie / PLAN_SITE).write_text(plan, encoding="utf-8", newline="\n")
         publies += [ROBOTS, PLAN_SITE]

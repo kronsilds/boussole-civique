@@ -1,0 +1,302 @@
+"use strict";
+// ---------- Aide « Qu'est-ce que c'est ? » : expliquer ce qu'on pointe, à tout moment ----------
+// L'aide accompagne sans rien bloquer : ce qu'on survole s'encadre et s'explique dans un panneau posé dans un coin, un
+// clic agit comme d'habitude. Au doigt, un premier toucher explique et un second agit (comme les étoiles en temps normal,
+// deuxTemps) ; glisser et pincer restent ceux de la carte. L'infobulle ordinaire est masquée le temps de l'aide.
+// Les définitions de DEFS servent aussi à la visite guidée (visite.js) : une explication ne se corrige qu'ici.
+
+const DEFS = {
+  // Ce qu'un axe demande, en une phrase ; les deux axes combinés ont la leur (leur aide parle de réglages).
+  question: k => ({
+    culturel: "Cet axe réunit deux questions : la mesure étend-elle les libertés ou renforce-t-elle l’ordre ? Ouvre-t-elle ou ferme-t-elle à l’immigration ?",
+    ideologie: "Cet axe résume l’économie, la société, l’Europe et l’environnement en une seule ligne : une convention, pas une mesure directe.",
+  })[k] || aideAxe(k),
+  sens: (cote, k) => `Plus une proposition est ${cote === "x" ? "à gauche" : "en bas"}, plus elle va vers « ${uiOf(k).poles[0]} » ; plus elle est ${cote === "x" ? "à droite" : "en haut"}, vers « ${uiOf(k).poles[1]} ».`,
+  titreAxe: (cote, k) => `${cote === "x" ? "De gauche à droite" : "De bas en haut"} : ${uiOf(k).title}`,
+  marges: "Les deux bandes, sous la carte et à sa gauche, recueillent ce qui ne touche qu’à un seul des deux axes : on le range à sa place sur celui-là, sans inventer l’autre.",
+  zones: "Le cadre en tirets contient une proposition sur deux ; le cadre pâle, en petits points, les contient toutes. Petits cadres : des propositions proches. Grands cadres : des propositions variées.",
+  pastille: "La pastille ronde les résume : elle est placée au milieu d’elles. Son pictogramme dit le thème, sa couleur le candidat.",
+  quarts: "Les deux traits du milieu découpent la carte en quatre quarts, nommés d’après les deux axes.",
+  proches: "Deux étoiles proches le sont sur ces deux axes, pas forcément ailleurs.",
+  fragile: C => {
+    const n = C.ctr.faible.n;
+    return `Pâle, contour en pointillés : la place de cette étoile repose sur trop peu de propositions. Ici, ${candName(C.ctr.c)} n’en a ${n ? `que ${n}` : "aucune"} sur « ${uiOf(C.ctr.faible.k).title} » (il en faut 7). `
+      + "Quelques-unes de plus, par exemple dans un programme complété, pourraient la déplacer nettement. Cela ne dit rien de sa candidature.";
+  },
+};
+
+// Commandes et panneaux hors du graphique : le premier sélecteur qui contient ce qu'on pointe l'emporte.
+const AIDE_INTERFACE = [
+  [".voisins-props", "Le même sujet ailleurs", "Les propositions les plus proches par le sens chez d’autres candidats : le même sujet, pas forcément le même avis."],
+  [".vue-etoiles", "Candidats ou + thèmes", "« Candidats » ne montre qu’une étoile par candidat ; « + thèmes » ajoute les pastilles de thème de tous."],
+  [".zoomctl", "Zoom", "Rapprocher, éloigner, ou revenir au cadrage de départ. On déplace aussi la carte en la faisant glisser."],
+  [".cmp-bandeau", "Comparaison", "Les candidats comparés gardent leur couleur, les autres passent en gris. On en retire, on en ajoute ou on termine ici."],
+  ["#crumbs", "Où l’on est", "Cette ligne dit ce que montre la carte, et porte les boutons pour revenir en arrière ou changer de cadrage."],
+  ["#vues, .vues-champ", "Vues", "Des vues prêtes à l’emploi, celles que vous enregistrez dans ce navigateur, et le lien à copier pour partager la vue affichée."],
+  [".recherche", "Recherche", "Elle garde les propositions dont le titre ou la citation contient les mots tapés ; la carte et la liste suivent."],
+  ["#candsNom, #candsLib", "Candidats affichés", "Ouvre la liste des candidats, à côté de la carte : en masquer, en montrer, en comparer deux ou trois."],
+  ["#themesNom, #themesLib", "Thèmes affichés", "Ouvre la liste des thèmes : un thème masqué ne compte plus dans la carte ni dans la position des candidats."],
+  ["#choixPanneau", "Choisir", "Un clic affiche ou masque. Au survol, ce que désigne la ligne ressort sur la carte."],
+  ["#guideBtn", "Aide", "Les points de départ, la visite guidée et le guide de lecture."],
+  ["#masked", "Noms masqués", "Cache les noms et les couleurs pour comparer les positions sans savoir qui est qui."],
+  ["#viewToggle", "Carte ou liste", "La liste donne les mêmes données dans un tableau à trier."],
+  ["#themeToggle", "Clair ou sombre", "Change l’habillage de la page, pas les données."],
+  ["#reglagesBtn", "Réglages", "Ouvre la recherche, les filtres et les autres réglages de la vue."],
+  [".field:has(#axisX), .field:has(#axisY)", "Choisir les axes", "Ce que la carte montre de gauche à droite et de bas en haut. On les change aussi en cliquant leur titre sur la carte."],
+  [".field:has(#axisHalo)", "Halo", "Le halo autour d’une pastille : plus il est grand, plus la valeur choisie ici est forte."],
+  [".field:has(#scope)", "Quelles propositions", "Toutes les propositions notées, ou les huit plus importantes par thème et candidat, pour comparer à volume égal."],
+  [".field:has(#stat)", "Position d’une pastille", "La façon de résumer les propositions en un point. La moyenne robuste écarte les extrêmes."],
+  [".toggle:has(input)", "Réglage d’affichage", null],  // son libellé et son infobulle disent ce qu'il fait
+  ["#weights", "Poids", "Comment se composent les axes qui en réunissent plusieurs : une convention que vous pouvez changer."],
+  ["#settingsPanel", "Plus de réglages", "Axes, halo, nombre de propositions, pondération : ce qui change la façon de calculer et de dessiner la carte."],
+  ["#notice", "Avertissement", "Les positions viennent de notes produites par des modèles à partir des textes, sans le nom des candidats."],
+  [".pagenav", "Les pages du site", "Avertissement, Méthode, Coulisses, Journal, Sources : d’où viennent les données, et ce qu’elles ne disent pas."],
+  ["#detail blockquote", "La citation", "Les mots exacts du document du candidat. La proposition en est le résumé."],
+  ["#detail a[href^='http']", "La source", "Le document d’où vient la citation, sur le site où il a été publié."],
+  [".sl-meta", "Combien de propositions", "Le nombre de propositions qui disent quelque chose sur cet axe. Un clic les affiche."],
+  [".slider", e => e.querySelector(".sl-head span").textContent, e => e.classList.contains("sl-na")
+    ? "Aucune de ces propositions ne dit rien sur cet axe : pas de position, plutôt qu’une position inventée."
+    : "La position sur cet axe, entre ses deux pôles : le rond la situe, la bande montre où se trouve une proposition sur deux. On peut faire glisser cette ligne sur un axe de la carte."],
+  [".fil-titre", "Le chemin", "Le candidat, puis le thème, puis la proposition : un clic sur un niveau y remonte."],
+  [".fiche-fermer, .backchart", "Refermer", "Ferme cette fiche et revient à la carte."],
+  ["#detail", "La fiche", "Elle détaille ce qui est sélectionné sur la carte : un candidat, un thème ou une proposition, jusqu’à la citation et la source."],
+  ["#unrated", "Non placé sur ces axes", "Des propositions qui ne disent rien sur les deux axes affichés : elles ne sont nulle part sur la carte."],
+  ["#tabStars, #tabProps", "Deux tableaux", "Les pastilles (un candidat sur un thème) ou les propositions une à une."],
+  ["#table th", "Trier", "Un clic sur un titre de colonne range le tableau selon cette colonne."],
+  ["#listView", "La liste", "Les mêmes données que la carte, en tableau. Une ligne ouvre le détail."],
+];
+
+// cle : ce qui est expliqué ; arme : élément au doigt déjà expliqué (le toucher suivant agit) ; dernier : dernier élément
+// cliqué, celui dont parlent les boutons du panneau (ils restent ainsi atteignables, quoi qu'on survole en chemin).
+let AIDE = null;
+
+function basculerAide() { if (AIDE) fermerAide(); else ouvrirAide(); }
+function ouvrirAide() {
+  if (AIDE || !D || pageCourante() || document.querySelector("dialog[open]")) return;
+  if (VISITE) finVisite(true);
+  hideTip();
+  const T = creerCalque("Qu’est-ce que c’est ?");
+  T.voile.style.display = T.fleche.style.display = "none";  // rien ne s'assombrit : la carte reste à manipuler
+  T.bulle.classList.add("aide-panneau");
+  document.body.append(T.calque, T.bulle);
+  document.body.classList.add("en-aide");
+  AIDE = { T, vue: null, dernier: null, arme: null, point: null, attente: 0 };
+  const suivre = () => { if (!AIDE) return; encadrerAide(); T.raf = requestAnimationFrame(suivre); };
+  montrerAide(null);
+  T.raf = requestAnimationFrame(suivre);
+}
+function fermerAide() {
+  if (!AIDE) return;
+  const { T, attente } = AIDE;
+  clearTimeout(attente); cancelAnimationFrame(T.raf); AIDE = null;
+  T.calque.remove(); T.bulle.remove();
+  document.body.classList.remove("en-aide");
+}
+// Cadres autour de ce qui est expliqué, relus à chaque image (la caméra bouge) ; écrits seulement s'ils changent.
+function encadrerAide() {
+  const T = AIDE.T, cache = !!document.querySelector("dialog[open]");
+  const rs = cache || !AIDE.vue ? [] : AIDE.vue.rects().filter(r => r.w > 4 && r.h > 4);
+  const trace = JSON.stringify([cache, rs.map(r => [r.x, r.y, r.w, r.h].map(Math.round))]);
+  if (trace === T.trace) return;
+  T.trace = trace;
+  T.calque.style.display = T.bulle.style.display = cache ? "none" : "";
+  T.cadres.replaceChildren();
+  for (const r of rs) {
+    const a = { x: r.x, y: r.y, width: r.w, height: r.h, rx: 10 };
+    el("rect", { ...a, class: "visite-cadre-fond" }, T.cadres);
+    el("rect", { ...a, class: "visite-cadre" }, T.cadres);
+  }
+}
+function montrerAide(vue) {
+  const A = AIDE, T = A.T, b = T.bulle;
+  const cle = (vue ? vue.cle : "") + "|" + (A.dernier ? A.dernier.cle : "");
+  A.vue = vue;
+  if (cle === T.cle) return;
+  T.cle = cle; T.trace = "";
+  b.replaceChildren();
+  const tete = document.createElement("div"); tete.className = "visite-tete";
+  const num = document.createElement("span"); num.className = "visite-num"; num.textContent = "Qu’est-ce que c’est ?";
+  const cote = document.createElement("button"); cote.type = "button"; cote.className = "aide-cote"; cote.textContent = "⇄";
+  cote.title = "Déplacer ce panneau"; cote.setAttribute("aria-label", cote.title);
+  cote.addEventListener("click", () => b.classList.toggle("ailleurs"));
+  const fermer = document.createElement("button"); fermer.type = "button"; fermer.className = "visite-passer"; fermer.textContent = "Fermer";
+  fermer.addEventListener("click", fermerAide);
+  tete.append(num, cote, fermer);
+  const corps = document.createElement("div"); corps.setAttribute("aria-live", "polite");
+  const h = document.createElement("h2"); h.className = "visite-titre"; h.textContent = vue ? vue.titre : "Montrez ce qui vous intrigue";
+  const t = document.createElement("p"); t.className = "visite-texte";
+  t.textContent = vue ? vue.texte : (TOUCH ? "Un premier toucher explique, un second agit. Glisser et pincer déplacent la carte comme d’habitude."
+    : "Survolez un élément : il s’encadre et s’explique. Cliquez pour agir, comme d’habitude. Échap pour fermer.");
+  corps.append(h, t);
+  b.append(tete, corps);
+  const d = A.dernier;
+  if (!d || !d.chapitre) return;
+  const sur = document.createElement("p"); sur.className = "visite-note"; sur.textContent = `À propos de : ${d.titre}`;
+  const actions = document.createElement("div"); actions.className = "visite-actions";
+  const bt = document.createElement("button"); bt.type = "button"; bt.textContent = "Voir dans la visite";
+  bt.addEventListener("click", () => visiterDepuisAide(d.chapitre, d.c));
+  const a = document.createElement("a"); a.href = "#methode"; a.textContent = "Méthode";
+  actions.append(bt, a);
+  b.append(sur, actions);
+}
+// Le chapitre qui parle de ce qu'on a cliqué ; sans candidat désigné, la visite commence par son choix.
+function visiterDepuisAide(chapitre, c) {
+  fermerAide();
+  lancerVisite();
+  if (c && choisirVisite(c) && chapitre > 1) etapeVisite(chapitre);
+}
+
+// ----- Ce qu'on pointe -----
+const agir = () => TOUCH ? "Touchez encore" : "Cliquez";
+const rectDe = e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+const dans = (x, y, r, marge = 0) => x >= r.x - marge && x <= r.x + r.w + marge && y >= r.y - marge && y <= r.y + r.h + marge;
+const vu = e => !!e && e.isConnected && getComputedStyle(e).visibility !== "hidden";
+// Distance d'un point à un trait du graphique, en pixels de la fenêtre.
+function distanceTrait(x, y, l) {
+  const m = l.getScreenCTM(); if (!m) return Infinity;
+  const p = n => new DOMPoint(+l.getAttribute("x" + n), +l.getAttribute("y" + n)).matrixTransform(m);
+  const a = p(1), b = p(2), dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
+  const u = L ? clamp(((x - a.x) * dx + (y - a.y) * dy) / L, 0, 1) : 0;
+  return Math.hypot(x - a.x - u * dx, y - a.y - u * dy);
+}
+function reperer(x, y) {
+  if (!AIDE) return null;
+  const dessous = document.elementFromPoint(x, y);
+  if (!dessous || dessous.closest(".visite-bulle")) return null;
+  if (dessous.closest(".aide-btn")) return { cle: "aide", titre: "Cette aide", texte: "Un second clic sur ce bouton, ou Échap, la referme.", rects: () => [rectDe(dessous)] };
+  if (dessous.closest("#chart") && SCENE && !state.list) return reperer_carte(x, y);
+  for (const [sel, titre, texte] of AIDE_INTERFACE) {
+    const e = dessous.closest(sel); if (!e) continue;
+    const lire = v => typeof v === "function" ? v(e) : v;
+    const nom = lire(titre), t = lire(texte) || [e.textContent.trim(), e.title].filter(Boolean).join(". ");
+    return { cle: sel + "|" + nom + "|" + t, titre: nom, texte: t, rects: () => e.isConnected ? [rectDe(e)] : [] };
+  }
+  return null;
+}
+function reperer_carte(x, y) {
+  const S = SCENE, svg = $("chart");
+  // La marque la plus proche du pointeur : proposition, étoile de candidat, pastille.
+  let mieux = null;
+  const essayer = (e, portee, fiche) => {
+    if (!vu(e)) return;
+    const r = rectDe(e.querySelector(".core, .ctr-etoile") || e), d = Math.hypot(x - r.x - r.w / 2, y - r.y - r.h / 2);
+    if (d <= Math.max(portee, r.w / 2) && (!mieux || d < mieux.d)) mieux = { d, fiche };
+  };
+  for (const p of [...S.props, ...S.railProps]) essayer(p.g, 9, () => aideProposition(p));
+  for (const C of S.centres) essayer(C.g, 16, () => aideCandidat(C));
+  for (const st of [...S.stars, ...S.rails]) essayer(st.g, 12, () => aidePastille(st));
+  if (mieux) return mieux.fiche();
+  // Les noms, qui se cliquent comme leur marque.
+  for (const C of S.centres) if (vu(C.pill) && dans(x, y, rectDe(C.pill))) return aideCandidat(C);
+  for (const st of [...S.stars, ...S.rails]) {
+    const tl = (st.g._lg || st.lg || st.g).querySelector("text");
+    if (tl && vu(tl) && dans(x, y, rectDe(tl), 2)) return aidePastille(st);
+  }
+  for (const cote of ["x", "y"]) if (reperesAxe(cote).some(r => dans(x, y, r))) return aideAxeCarte(cote);
+  if (dansGraphique("text.quad").some(t => dans(x, y, rectDe(t), 3))) return aideQuarts(x, y);
+  for (const l of dansGraphique("line.star-anchor")) if (vu(l) && distanceTrait(x, y, l) < 5) return aideTrait(l, "Vraie place", "La pastille a été écartée pour rester lisible ; ce trait mène à sa vraie place.");
+  for (const { el: l } of S.links) if (vu(l) && distanceTrait(x, y, l) < 5)
+    return aideTrait(l, "Un trait vers le candidat", "Il relie une pastille à l’étoile de son candidat. Plus il est long, plus ce thème s’écarte de sa position d’ensemble.");
+  for (const l of dansGraphique("line.plink")) if (vu(l) && distanceTrait(x, y, l) < 4)
+    return aideTrait(l, "Un trait vers la pastille", "Il relie une proposition à la pastille de son thème. En tirets, il part d’une marge.");
+  // Les zones d'une pastille, puis les marges, puis le fond.
+  const zones = [...S.focusEls.values()].flatMap(g => [...g.children]).concat(Object.values(S.braceG || {}).flatMap(g => [...g.children]));
+  const zone = zones.filter(z => dans(x, y, rectDe(z))).sort((a, b) => rectDe(a).w * rectDe(a).h - rectDe(b).w * rectDe(b).h)[0];
+  if (zone) return { cle: "zones", titre: "Les cadres en pointillés", texte: DEFS.zones, chapitre: 2,
+    rects: () => dansLeCadre(ensemble([...(zone.parentNode || svg).children].filter(vu), 2)) };
+  for (const [axe, fond] of Object.entries(S.railBg || {})) if (vu(fond) && dans(x, y, rectDe(fond))) {
+    const aide = S.railHelp[axe];
+    return { cle: "marge" + axe, titre: aide ? aide.title : "Les marges", texte: DEFS.marges, chapitre: 1, rects: () => ensemble([fond], 2) };
+  }
+  if ([S.midX, S.midY].some(l => distanceTrait(x, y, l) < 6)) return aideQuarts(x, y);
+  if (dans(x, y, rectDe(S.geomEls.plotBg))) return aideQuarts(x, y);
+  return null;
+}
+function aideProposition(e) {
+  const { q, s, onX } = e, seul = onX !== undefined;
+  return { cle: "p" + q.p.id, titre: maskText(q.p.title), chapitre: 1, c: s.c,
+    texte: `Un point, c’est une proposition : ici, de ${candName(s.c)} sur « ${themeName(s.t)} ». Sa place vient de ce qu’elle dit, lue sans le nom de son auteur ; sa taille dit son importance.`
+      + (seul ? ` Elle ne touche qu’à « ${uiOf(onX ? state.x : state.y).title} » : elle est dans la marge.` : "")
+      + ` ${agir()} pour lire la citation et la source.`,
+    rects: () => autour(e.g, 30) };
+}
+function aideCandidat(C) {
+  const c = C.ctr.c, x = C.ctr.x, y = C.ctr.y;
+  const ou = [x != null && `« ${qual(state.x, x)} » (${uiOf(state.x).title})`, y != null && `« ${qual(state.y, y)} » (${uiOf(state.y).title})`].filter(Boolean).join(" et ");
+  return { cle: "c" + c, titre: candName(c), chapitre: C.ctr.fragile ? 4 : 3, c,
+    texte: `Une étoile à cinq branches : un candidat, tous thèmes réunis. Elle est placée ici : ${ou}. ${DEFS.proches} `
+      + (C.ctr.fragile ? DEFS.fragile(C) : `${agir()} pour ouvrir sa fiche.`),
+    rects: () => autour(C.g, 44) };
+}
+function aidePastille(st) {
+  const s = st.s, R = railOf(s);
+  return { cle: "s" + s.key, titre: `${candName(s.c)} · ${themeName(s.t)}`, chapitre: 2, c: s.c,
+    texte: `Un candidat sur un seul thème, ici ${nbProps(s.n)}. ${DEFS.pastille}`
+      + (R ? ` Ce thème ne touche qu’à « ${uiOf(R.k).title} » : la pastille est dans la marge.` : "")
+      + (s.halo != null && !R ? " Le halo autour d’elle est d’autant plus grand que le thème compte." : "")
+      + (s.n < 10 ? " Peu de propositions : sa place peut encore bouger." : ""),
+    rects: () => autour(st.g, 36) };
+}
+function aideAxeCarte(cote) {
+  const k = state[cote];
+  return { cle: "axe" + cote + k, titre: DEFS.titreAxe(cote, k), chapitre: 1,
+    texte: `${DEFS.question(k)} ${DEFS.sens(cote, k)} ${agir()} sur le titre de l’axe pour en choisir un autre.`,
+    rects: () => reperesAxe(cote) };
+}
+function aideQuarts(x, y) {
+  const S = SCENE, f = rectDe(S.geomEls.plotBg);
+  const mx = rectDe(S.midX).x, my = rectDe(S.midY).y, droite = x > mx ? 1 : 0, haut = y < my ? 1 : 0;
+  const nom = `${uiOf(state.x).poles[droite]} · ${uiOf(state.y).poles[haut].toLowerCase()}`;
+  return { cle: "q" + droite + haut, titre: nom, chapitre: 4, texte: `${DEFS.quarts} Celui-ci : « ${nom} ». ${DEFS.proches}`,
+    rects: () => {
+      const g = rectDe(S.geomEls.plotBg), cx = clamp(rectDe(S.midX).x, g.x, g.x + g.w), cy = clamp(rectDe(S.midY).y, g.y, g.y + g.h);
+      return [{ x: droite ? cx : g.x, y: haut ? g.y : cy, w: droite ? g.x + g.w - cx : cx - g.x, h: haut ? cy - g.y : g.y + g.h - cy }];
+    } };
+}
+function aideTrait(l, titre, texte) { return { cle: titre + l.getAttribute("x1") + l.getAttribute("y1"), titre, texte, chapitre: 3, rects: () => vu(l) ? ensemble([l], 5) : [] }; }
+
+// Bouton « ? » (au-dessus du graphique et dans la liste), touche « ? » et Échap ; au clavier, l'élément atteint s'explique.
+function boutonAide() {
+  const b = document.createElement("button"); b.type = "button"; b.className = "aide-btn"; b.innerHTML = "?<span> Qu’est-ce que c’est</span>";
+  b.setAttribute("aria-label", "Qu’est-ce que c’est ?");
+  b.title = "Expliquer ce qu’on pointe (touche ?)";
+  b.addEventListener("click", basculerAide);
+  return b;
+}
+function initAide() {
+  document.querySelector("#listView .tabs").append(boutonAide());
+  const aPointer = e => AIDE && !(e.target.closest && e.target.closest(".visite-bulle"));
+  // Souris et stylet : l'explication suit le pointeur quand il se pose (pas à chaque élément traversé).
+  document.addEventListener("pointermove", e => {
+    if (!aPointer(e) || e.pointerType === "touch" || e.buttons) { if (AIDE) { clearTimeout(AIDE.attente); AIDE.attente = 0; } return; }
+    AIDE.point = [e.clientX, e.clientY];
+    clearTimeout(AIDE.attente);
+    AIDE.attente = setTimeout(() => { if (!AIDE) return; AIDE.attente = 0; const v = reperer(...AIDE.point); if (v) montrerAide(v); }, 120);
+  }, true);
+  // Lu avant que la page n'agisse. Au doigt, le premier toucher d'un élément l'explique seulement ; les marques du graphique
+  // font déjà ce premier temps elles-mêmes (data-arm), et une saisie ou un menu s'ouvrent tout de suite.
+  document.addEventListener("click", e => {
+    if (!e.isTrusted || !aPointer(e) || e.target.closest(".aide-btn")) return;
+    const vue = reperer(e.clientX, e.clientY);
+    if (!vue) return;
+    clearTimeout(AIDE.attente); AIDE.attente = 0;
+    if (LAST_TYPE === "touch") {
+      const premier = AIDE.arme !== vue.cle;
+      AIDE.arme = premier ? vue.cle : null;
+      if (premier && !e.target.closest("[data-arm], select, input[type=search], input[type=text], textarea")) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }
+    AIDE.dernier = vue;
+    montrerAide(vue);
+  }, true);
+  document.addEventListener("focusin", e => {
+    if (!aPointer(e) || LAST_TYPE !== "key" || !e.target.getBoundingClientRect) return;
+    const r = e.target.getBoundingClientRect(), v = reperer(r.left + r.width / 2, r.top + r.height / 2);
+    if (v) { AIDE.dernier = v; montrerAide(v); }
+  });
+  document.addEventListener("keydown", e => {
+    const saisie = e.target.matches && e.target.matches("input, textarea, select");
+    if (e.key === "?" && !saisie && !e.ctrlKey && !e.metaKey) { e.preventDefault(); basculerAide(); return; }
+    if (AIDE && e.key === "Escape" && !document.querySelector("dialog[open], #axePop")) { e.preventDefault(); e.stopImmediatePropagation(); fermerAide(); }
+  }, true);
+  window.addEventListener("hashchange", fermerAide);
+}

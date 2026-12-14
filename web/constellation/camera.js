@@ -340,6 +340,7 @@ function renderCrumbs(zoomStar) {
     const b = document.createElement("button"); b.textContent = label; b.title = title; b.setAttribute("aria-label", title);
     b.addEventListener("click", fn); ctl.append(b);
   }
+  ctl.prepend(boutonAide());
   c.append(ctl);
 }
 

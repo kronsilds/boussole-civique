@@ -15,6 +15,7 @@ function buildControls() {
   icone($("guideBtn"), "aide"); icone($("themeToggle"), "contraste"); syncMasque(); syncView();
   $("guideBtn").addEventListener("click", () => ouvrirAccueil());
   initAccueil();
+  initAide();
   // Téléphone : « Plus de réglages » rejoint la feuille des réglages ; grand écran : sous la barre, comme avant.
   const tel = matchMedia("(max-width: 760px)"), btn = $("reglagesBtn");
   const syncFeuille = () => { const o = document.body.classList.contains("reglages-ouverts"); btn.textContent = o ? "Fermer les réglages" : "Réglages"; btn.setAttribute("aria-expanded", String(o)); };

@@ -12,7 +12,7 @@ PAGE = '<link rel="canonical" href="https://exemple.fr/"><h2>Mentions légales</
 class PaquetTests(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
-        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"),
+        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"), ("pages_candidats_2027.py", "# p"),
                          ("web/constellation_2027.html", PAGE), ("web/partage_2027.png", "png"),
                          ("donnees/donnees_interface_2027.json", json.dumps({"meta": {"genere_le": "2026-11-23T21:16:00+00:00"}, "proposals": [{"id": "m"}], "candidates": [{"id": "c"}]})),
                          ("donnees/sources_2027.json", json.dumps({"ajouts": [{"url": "https://exemple.fr/a", "note": "interne"},
@@ -53,6 +53,15 @@ class PaquetTests(unittest.TestCase):
         self.assertIn("Sitemap: https://exemple.fr/sitemap.xml", (sortie / P.ROBOTS).read_text(encoding="utf-8"))
         self.assertIn("<loc>https://exemple.fr/</loc><lastmod>2026-11-23</lastmod>",
                       (sortie / P.PLAN_SITE).read_text(encoding="utf-8"))
+
+    def test_sitemap_lists_candidate_pages(self):
+        export = {"meta": {}, "candidates": [{"id": "a", "name": "A"}], "themes": [{"id": "sante"}],
+                  "proposals": [{"id": "m", "c": "a", "t": "sante"}]}
+        (self.dir / "donnees/donnees_interface_2027.json").write_text(json.dumps(export), encoding="utf-8")
+        P.construire(self.dir, self.dir / P.SORTIE)
+        plan = (self.dir / P.SORTIE / P.PLAN_SITE).read_text(encoding="utf-8")
+        for chemin in ("candidats/", "candidats/a", "candidats/a/sante"):
+            self.assertIn(f"<loc>https://exemple.fr/{chemin}</loc>", plan)
 
     def test_canonical_address_is_required_except_for_a_trial(self):
         (self.dir / "web/constellation_2027.html").write_text(PAGE.split(">", 1)[1], encoding="utf-8")
