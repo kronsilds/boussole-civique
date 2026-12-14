@@ -157,3 +157,9 @@ rien publié. État d'avant : `sauvegardes/base_2027_avant_reparation_20261214.j
 (`m-dupont-aignan-0004`) porte le texte « crédit d'impôt production », désormais sous `m-dupont-aignan-0417` ; à la
 prochaine intégration, `m-philippe-0007`, `0027`, `0035` et `0195` passeraient en « non reprise » ; les 240 paires
 « deux engagements dans une phrase » ne sont pas traitées.
+
+Complément (2026-12-14) : un faux identifiant donnait encore ses **citations** à la mesure quand la proposition d'origine
+était aussi dans l'export. Les preuves d'un autre identifiant ne sont plus reprises que si `_alias_coherent` le confirme
+(texte ou citation principale proche de la première ou de la dernière version, ou rattachement tranché par l'arbitre) ;
+sinon il est listé dans `alias_incoherents`. Rejoué en mémoire sur la base réparée : 3 refus, tous des reformulations
+dont la citation y est déjà, aucune preuve retirée.

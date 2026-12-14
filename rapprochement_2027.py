@@ -385,6 +385,25 @@ def _texte_courant(m: dict[str, Any], textes: dict[str, Any], connues: dict[str,
     return next((p for p in siens if similarite(e, empreinte_texte(p.get("title"), p.get("description"))) >= SEUIL_PASSAGE), None)
 
 
+def _alias_coherent(m: dict[str, Any], cid: str, p: dict[str, Any]) -> bool:
+    """La proposition connue sous cet identifiant parle bien de la mesure, qui peut donc en prendre les preuves.
+
+    Oui pour son identifiant d'origine, un rattachement tranche par l'arbitre, un texte qui ressemble a la premiere ou a
+    la derniere version, ou une citation qui ressemble a leur citation principale. Les autres preuves d'une version ne
+    comptent pas : ce sont elles qu'un faux rattachement a pu ajouter (2026-12-14)."""
+    if cid == m["historique"]["corpus_id"]:
+        return True
+    if any(r.get("corpus_id") == cid and r.get("methode") == "arbitre" and r.get("verdict") in ("meme", "precisee", "modifiee")
+           for r in m.get("rapprochements") or []):
+        return True
+    versions = (m["versions"][0], m["versions"][-1])
+    e = empreinte_texte(p.get("title"), p.get("description"))
+    if any(similarite(e, empreinte_texte(v.get("title"), v.get("description"))) >= SEUIL_PASSAGE for v in versions):
+        return True
+    principales = [normaliser((v.get("sources") or [{}])[0].get("quote")) for v in versions]
+    return any(_memes_mots(normaliser(ev.get("quote")), q) for ev in p.get("source_evidence") or [] for q in principales)
+
+
 def conserver_non_reprises(base: dict, uids, date: str) -> int:
     """Remet « active » une mesure que la reextraction n'a pas retrouvee (ancien texte, sans cadre) et la marque
     `historique.conservee` : les integrations suivantes ne la repassent pas en « non reprise » ; une integration qui la
@@ -487,11 +506,14 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
                 touchees.add(m["uid"])
                 continue
             if textes_connus[m["uid"]] is not p or B.a_une_fiche(m):   # autre identifiant, ou fiche : une source de plus
+                touchees.add(m["uid"])
+                if not _alias_coherent(m, cid, p):   # ni son texte ni ses preuves : un autre engagement
+                    rapport["alias_incoherents"].append({"uid": m["uid"], "corpus_id": cid, "titre": p.get("title")})
+                    continue
                 _ajouter_sources(m, p)
                 if B.a_une_fiche(m) and m["statut"] == "non_reprise":
                     m["statut"] = "active"
                     rapport["reprises"] += 1
-                touchees.add(m["uid"])
                 continue
             if m["statut"] == "non_reprise":
                 m["statut"] = "active"
