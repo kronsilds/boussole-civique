@@ -43,7 +43,7 @@ function renderList(stars, props) {
     tbody.append(row);
   }
   table.append(tbody);
-  const cap = document.createElement("caption"); cap.className = "sr"; cap.textContent = state.tab === "stars" ? "Étoiles candidat × thème" : "Propositions"; table.prepend(cap);
+  const cap = document.createElement("caption"); cap.className = "sr"; cap.textContent = state.tab === "stars" ? "Pastilles candidat × thème" : "Propositions"; table.prepend(cap);
   $("more").classList.toggle("hidden", rows.length <= state.rows);
   $("more").textContent = `Afficher plus (${rows.length - state.rows} restantes)`;
 }

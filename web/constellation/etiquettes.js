@@ -56,7 +56,7 @@ function placerEtiquettes() {
   const S = SCENE; if (!S || !CAM || state.list || !S.rails) return;
   textesMarges();
   const G = S.G, zoneGraphe = [G.M.l + 2, G.M.t + 2, G.M.l + G.PW - 2, G.M.t + G.PH - 2];
-  const RB = S.simple ? 15 : 12.5, rT = state.pictos ? 10 : 6;
+  const RB = S.simple ? 12.5 : 11, rT = state.pictos ? 10 : 6;
   const cl = (g, c) => g.classList.contains(c);
   const estompe = g => cl(g, "dim") || (cl(g, "dimz") && !cl(g, "hl"));
   const deplie = g => !S.simple || cl(g, "hl") || cl(g, "montre") || cl(g, "sel-c");

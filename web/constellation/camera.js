@@ -277,7 +277,7 @@ function starTip(s) {
   const rows = [{ k: state.x, v: s.sx.c, range: [s.sx.lo, s.sx.hi], note: lecture(state.x, s.sx) },
     { k: state.y, v: s.sy.c, range: [s.sy.lo, s.sy.hi], note: lecture(state.y, s.sy) }];
   if (state.halo !== "n" && state.halo !== state.x && state.halo !== state.y) rows.push({ k: state.halo, v: s.halo });
-  const few = s.n < 10 ? " C’est peu : la place de l’étoile peut encore bouger." : "";
+  const few = s.n < 10 ? " C’est peu : la place de la pastille peut encore bouger." : "";
   return { title: `${candName(s.c)} · ${themeFull(s.t)}`, rows, c: s.c,
     foot: `${nbProps(s.n)} sur ce thème.${few} Cliquer pour les voir une à une.` };
 }
@@ -291,15 +291,15 @@ function renderCrumbs(zoomStar) {
     const sansEffet = searchWords().length > 0 || visibleCandCount() <= 3;  // les étoiles des thèmes sont alors montrées d'office
     const simple = !state.etoilesThemes && !sansEffet;
     msg.textContent = simple
-      ? (TOUCH ? "Chaque étoile à branches est un candidat. Touchez-la pour déplier ses thèmes et ouvrir sa fiche."
-        : "Chaque étoile à branches est un candidat. Survolez-la : elle se déplie en étoiles rondes, une par thème. Cliquez pour sa fiche.")
-      : TOUCH ? "Touchez une étoile pour la voir, touchez-la encore pour ouvrir ses propositions. Un doigt déplace, deux doigts pincent pour zoomer, double tap sur le fond pour zoomer."
-      : "Cliquez une étoile ronde pour ouvrir ses propositions, l’étoile à branches d’un candidat pour sa fiche. Glissez pour vous déplacer, Ctrl + molette ou double-clic pour zoomer.";
+      ? (TOUCH ? "Chaque étoile est un candidat. Touchez-la pour déplier ses thèmes et ouvrir sa fiche."
+        : "Chaque étoile est un candidat. Survolez-la : elle se déplie en pastilles, une par thème. Cliquez pour sa fiche.")
+      : TOUCH ? "Touchez une pastille pour la voir, touchez-la encore pour ouvrir ses propositions. Un doigt déplace, deux doigts pincent pour zoomer, double tap sur le fond pour zoomer."
+      : "Cliquez une pastille pour ouvrir ses propositions, l’étoile d’un candidat pour sa fiche. Glissez pour vous déplacer, Ctrl + molette ou double-clic pour zoomer.";
     // Étoiles affichées : les candidats seuls (départ simple) ou aussi les thèmes de tous
     const vue = document.createElement("span"); vue.className = "vue-etoiles";
-    const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Étoiles affichées");
+    const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Marques affichées");
     for (const [val, txt, tt] of [[false, "Candidats", "Une étoile par candidat ; ses thèmes se déplient au survol"],
-      [true, "+ thèmes", "Aussi les étoiles rondes des thèmes de tous les candidats"]]) {
+      [true, "+ thèmes", "Aussi les pastilles des thèmes de tous les candidats"]]) {
       const bt = document.createElement("button"); bt.type = "button"; bt.textContent = txt; bt.title = tt;
       bt.setAttribute("aria-pressed", String(state.etoilesThemes === val));
       bt.addEventListener("click", () => { if (state.etoilesThemes === val) return; state.etoilesThemes = val; $("etoilesThemes").checked = val; render(); });
@@ -312,14 +312,14 @@ function renderCrumbs(zoomStar) {
     const back = document.createElement("button"); back.textContent = "← Vue d’ensemble";
     back.addEventListener("click", zoomOut);
     const b = document.createElement("b"); b.append(etoileEl(zoomStar.c), candName(zoomStar.c) + " · ", pictoEl(zoomStar.t, candColor(zoomStar.c)), themeName(zoomStar.t));
-    msg.textContent = `Chaque point est une proposition (taille = importance) ; l’étoile est leur centre de gravité. Les points trop proches d’elle sont écartés autour (zoomez pour les voir à leur vraie place).` + (TOUCH ? " Touchez le fond pour remonter." : " Clic sur le fond pour remonter.");
+    msg.textContent = `Chaque point est une proposition (taille = importance) ; la pastille est leur centre de gravité. Les points trop proches d’elle sont écartés autour (zoomez pour les voir à leur vraie place).` + (TOUCH ? " Touchez le fond pour remonter." : " Clic sur le fond pour remonter.");
     // Autres candidats sur ce thème (actif par défaut) et cadrage : sur l'étoile ou sur tout le thème.
     const lbl = document.createElement("label"); lbl.className = "toggle";
     const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = state.themeCompare;
     cb.addEventListener("change", () => { state.themeCompare = cb.checked; USER_CAM = false; PENDING = { from: CAM, p0: 1, p1: 1 }; render(); });
     lbl.append(cb, document.createTextNode(" Autres candidats sur ce thème"));
     const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Cadrage");
-    for (const [val, txt, tt] of [["cadree", "Vue cadrée", "Cadrer sur l’étoile ouverte et ses propositions"], ["theme", "Vue du thème", "Cadrer sur toutes les étoiles de ce thème"]]) {
+    for (const [val, txt, tt] of [["cadree", "Vue cadrée", "Cadrer sur la pastille ouverte et ses propositions"], ["theme", "Vue du thème", "Cadrer sur toutes les pastilles de ce thème"]]) {
       const bt = document.createElement("button"); bt.textContent = txt; bt.title = tt;
       bt.setAttribute("aria-pressed", String(state.themeCam === val)); bt.disabled = !state.themeCompare && val === "theme";
       bt.addEventListener("click", () => { state.themeCam = val; USER_CAM = false; animate(CAM, zoomCam(zoomStar), 1, 1, null, 450); renderCrumbs(zoomStar); });

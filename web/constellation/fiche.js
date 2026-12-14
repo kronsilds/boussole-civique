@@ -592,7 +592,7 @@ function starDetail(box, s) {
   couleurFiche(box, s.c);
   enteteFiche(box, { c: s.c, t: s.t });
   const m = document.createElement("div"); m.className = "muted";
-  m.textContent = `${nbProps(s.n)}${s.n < 10 ? " : c’est peu, la place de l’étoile peut encore bouger" : ""}.`;
+  m.textContent = `${nbProps(s.n)}${s.n < 10 ? " : c’est peu, la place de la pastille peut encore bouger" : ""}.`;
   box.head.append(m);
   for (const k of [state.x, state.y, ...DIM_ROWS.filter(k => k !== state.x && k !== state.y)]) {
     if (!AXES[k] || AXES[k].haloOnly) continue;
@@ -919,8 +919,8 @@ function renderUnrated(stars = LAST_STARS) {
   const enMarge = stars.filter(railOf).length;
   const missing = stars.filter(s => !s.sx && !s.sy);
   const p = document.createElement("div");
-  p.textContent = (enMarge ? `${enMarge} étoile(s) notée(s) sur un seul axe, placée(s) en marge. ` : "")
-    + (missing.length ? `${missing.length} étoile(s) sans aucune proposition concernée par ces deux axes :` : "Toutes les autres étoiles sont placées.");
+  p.textContent = (enMarge ? `${enMarge} pastille(s) notée(s) sur un seul axe, placée(s) en marge. ` : "")
+    + (missing.length ? `${missing.length} pastille(s) sans aucune proposition concernée par ces deux axes :` : "Toutes les autres pastilles sont placées.");
   box.append(p);
   if (missing.length) {
     const ul = document.createElement("ul");

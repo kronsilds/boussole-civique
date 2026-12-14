@@ -138,7 +138,7 @@ function renderChart(stars) {
     const tl = el("text", { class: "tl" }, lg);
     const tip = { title: `${candName(s.c)} · ${themeFull(s.t)}`, c: s.c, outsideRail: R.onX ? "x" : "y",
       rows: [{ k: R.k, v: R.st.c, range: [R.st.lo, R.st.hi], note: lecture(R.k, R.st) }, { k: R.other, v: null }],
-      foot: `${s.n > 1 ? `Aucune de ses ${s.n} propositions ne touche` : "Sa seule proposition ne touche pas"} à « ${uiOf(R.other).title} » : l’étoile est rangée dans la marge, à sa place sur « ${uiOf(R.k).title} ». Cliquer pour voir ${s.n > 1 ? "les propositions" : "la proposition"}.` };
+      foot: `${s.n > 1 ? `Aucune de ses ${s.n} propositions ne touche` : "Sa seule proposition ne touche pas"} à « ${uiOf(R.other).title} » : la pastille est rangée dans la marge, à sa place sur « ${uiOf(R.k).title} ». Cliquer pour voir ${s.n > 1 ? "les propositions" : "la proposition"}.` };
     // option « graphique et marges à part » : les zones de l'étoile apparaissent dans sa marge pendant le survol (layoutFocus)
     const railOn = (x, y) => { showTip(x, y, tip); hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
     survolDiffere(hit, s, zoomStar, railOn, e => {
@@ -161,14 +161,14 @@ function renderChart(stars) {
     const color = candColor(ctr.c);
     const lead = el("line", { class: "lead", stroke: "var(--text-muted)", "stroke-width": 1 }, lg);
     // Étoile à cinq branches : distincte des étoiles rondes des thèmes. Position fragile : pâle, contour en pointillés.
-    const RB = S.simple ? 15 : 12.5;  // départ simple : les candidats sont seuls à l'écran, leur étoile est un peu plus grande
+    const RB = S.simple ? 12.5 : 11;  // départ simple : les candidats sont seuls à l'écran, leur étoile est un peu plus grande
     el("path", { d: etoileBranches(RB + .5, RB * .45), fill: "none", stroke: "var(--plot-bg)", "stroke-width": 4, "stroke-linejoin": "round" }, g);
     el("path", { d: etoileBranches(RB, RB * .424), class: "ctr-etoile", fill: color, stroke: color, "stroke-width": 1.6, "stroke-linejoin": "round",
       ...(ctr.fragile ? { "fill-opacity": .35, "stroke-dasharray": "3 2.2" } : {}) }, g);
     const hit = el("circle", { r: TOUCH ? 20 : RB + 1.5, class: "hit" }, g);  // cible continue : aucun trou entre les branches
     if (ctr.fragile) g.classList.add("fragile");
     const pill = el("rect", { class: "centre-pill", rx: 7.5, stroke: color }, lg);  // nom dans une pastille
-    const txt = el("text", { class: "centre-label" }, lg); txt.textContent = candShort(ctr.c) + (ctr.fragile ? " ?" : "");
+    const txt = el("text", { class: "centre-label" }, lg); txt.textContent = candShort(ctr.c);
     const tipCentre = () => ({
       title: candName(ctr.c), c: ctr.c, rows: [{ k: state.x, v: ctr.x }, { k: state.y, v: ctr.y }],
       foot: `Position d’ensemble du candidat, tous thèmes réunis (${ctr.nx} thème${ctr.nx > 1 ? "s" : ""} pour « ${uiOf(state.x).title} », ${ctr.ny} pour « ${uiOf(state.y).title} »). `
@@ -355,7 +355,7 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     const open = () => { state.selected = { prop: q.p.id, star: s.key }; renderDetail(); highlightSelectedProp(); revealDetail(); };
     const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, outsideRail: onX ? "x" : "y",
       rows: [{ k, v }, { k: onX ? state.y : state.x, v: null }, ...(q.imp != null ? [{ k: "importance", v: q.imp }] : [])],
-      foot: `Cette proposition ne touche pas à « ${uiOf(onX ? state.y : state.x).title} » : elle est rangée dans la marge, à sa place sur « ${uiOf(k).title} ». Le trait en tirets la relie à son étoile. Cliquer pour lire la citation et la source.` };
+      foot: `Cette proposition ne touche pas à « ${uiOf(onX ? state.y : state.x).title} » : elle est rangée dans la marge, à sa place sur « ${uiOf(k).title} ». Le trait en tirets la relie à sa pastille. Cliquer pour lire la citation et la source.` };
     g.dataset.arm = "p:" + q.p.id;
     g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "p:" + q.p.id, (x, y) => { showTip(x, y, tip); hoverStar(s); }, () => { hideTip(); unhoverCand(); }, open)) open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });

@@ -59,6 +59,7 @@ function poserEtape(n, avant) {
   const tous = () => new Set(DEPART.hiddenCands), seul = c => new Set([...CANDS.keys()].filter(id => id !== c));
   USER_CAM = false;
   if (state.list) { state.list = false; syncView(); }
+  if (n < VISITE_DERNIERE && state.search) { state.search = ""; $("search").value = ""; }
   const axeY = n >= 5 ? V.y2 : V.y1, axeChange = state.y !== axeY;
   if (n === 0) { state.zoom = null; state.selected = null; state.hiddenCands = tous(); }
   else if (n <= 2) {
@@ -102,6 +103,10 @@ function finVisite(garder = true) {
   const V = VISITE; if (!V) return;
   VISITE = null;
   retirerTour();
+  if (V.etape === VISITE_DERNIERE && (state.search || state.list)) {
+    state.search = ""; $("search").value = "";
+    if (state.list) { state.list = false; syncView(); }
+  }
   if (garder) render(); else appliquerVue(V.depart);
 }
 // Ce qui est montré à chaque chapitre (classes du graphique) ; puis l'infobulle et ses cadres.
@@ -192,20 +197,33 @@ function quartDe(C) {
   if (!C || C.ctr.x == null || C.ctr.y == null) return null;
   return `${ux.poles[C.ctr.x > (ax.range[0] + ax.range[1]) / 2 ? 1 : 0]} · ${uy.poles[C.ctr.y > (ay.range[0] + ay.range[1]) / 2 ? 1 : 0].toLowerCase()}`;
 }
+const fragileVisite = () => sceneVisite().centres.find(C => C.ctr.fragile);
+function texteFragile() {
+  const C = fragileVisite(); if (!C) return "";
+  const n = C.ctr.faible.n;
+  return `Pâle, contour en pointillés : la place de cette étoile repose sur trop peu de propositions. Ici, ${candName(C.ctr.c)} n’en a ${n ? `que ${n}` : "aucune"} sur «\u00a0${uiOf(C.ctr.faible.k).title}\u00a0» (il en faut 7). `
+    + "Quelques-unes de plus, par exemple dans un programme complété, pourraient la déplacer nettement. Cela ne dit rien de sa candidature.";
+}
 function voisinVisite() {
   const C0 = centreVisite(); if (!C0) return null;
   const d = C => Math.hypot(C.ctr.x - C0.ctr.x, C.ctr.y - C0.ctr.y);
   return sceneVisite().centres.filter(C => C !== C0 && C.ctr.x != null && C.ctr.y != null).sort((a, b) => d(a) - d(b))[0] || null;
 }
 const survol = () => TOUCH ? "Touchez" : "Survolez";
+// Ce qu'un axe demande, en une phrase ; les deux axes combinés ont la leur (leur aide parle de réglages).
+const QUESTIONS_COMBINEES = {
+  culturel: "Cet axe réunit deux questions : la mesure étend-elle les libertés ou renforce-t-elle l’ordre ? Ouvre-t-elle ou ferme-t-elle à l’immigration ?",
+  ideologie: "Cet axe résume l’économie, la société, l’Europe et l’environnement en une seule ligne : une convention, pas une mesure directe.",
+};
+const questionAxe = k => QUESTIONS_COMBINEES[k] || aideAxe(k);
 
 const CHAPITRES = [null,
   { titre: "Une proposition", pas: V => {
     const p = propVisite(), nom = candName(V.c), vx = p ? AXES[state.x].get(p) : null, vy = p ? AXES[state.y].get(p) : null;
     const axe = (cote, k, v) => ({
-      titre: cote === "x" ? "De gauche à droite" : "De bas en haut",
-      texte: `L’axe ${cote === "x" ? "horizontal" : "vertical"} : «\u00a0${uiOf(k).title}\u00a0». ${cote === "x" ? "À gauche" : "En bas"}, «\u00a0${uiOf(k).poles[0]}\u00a0» ; ${cote === "x" ? "à droite" : "en haut"}, «\u00a0${uiOf(k).poles[1]}\u00a0». `
-        + (v == null ? "Votre proposition n’en dit rien." : `Votre proposition : «\u00a0${qual(k, v)}\u00a0».`),
+      titre: `${cote === "x" ? "De gauche à droite" : "De bas en haut"} : ${uiOf(k).title}`,
+      texte: `${questionAxe(k)} Plus une proposition est ${cote === "x" ? "à gauche" : "en bas"}, plus elle va vers «\u00a0${uiOf(k).poles[0]}\u00a0» ; plus elle est ${cote === "x" ? "à droite" : "en haut"}, vers «\u00a0${uiOf(k).poles[1]}\u00a0». `
+        + (v == null ? "Cette proposition n’en dit rien." : `Cette proposition : «\u00a0${qual(k, v)}\u00a0».`),
       cible: () => reperesAxe(cote) });
     return [
       { titre: "Mot pour mot", cible: () => ensemble([$("detail").querySelector("blockquote") || $("detail")]),
@@ -217,7 +235,7 @@ const CHAPITRES = [null,
       axe("y", state.y, vy),
       { titre: "Les marges", cible: marges,
         texte: "Les deux bandes, sous la carte et à sa gauche, recueillent ce qui ne touche qu’à un seul des deux axes : on le range à sa place sur celui-là, sans inventer l’autre."
-          + (vx == null || vy == null ? " C’est le cas de votre proposition." : "") },
+          + (vx == null || vy == null ? " C’est le cas de cette proposition." : "") },
     ];
   } },
   { titre: "Son thème", pas: V => {
@@ -225,21 +243,21 @@ const CHAPITRES = [null,
     return [
       { titre: "Elle n’est pas seule", cible: () => autour([...sceneVisite().props, ...sceneVisite().railProps].map(x => x.g).find(g => g._pid === V.pid)),
         texte: `La proposition que vous venez de lire est ${n > 1 ? `l’une des ${n}` : "la seule"} de ${candName(V.c)} sur «\u00a0${themeName(V.t)}\u00a0».${n > 1 ? " Chaque point autour d’elle en est une autre." : ""}` },
-      { titre: "L’étoile du thème", cible: () => autour((etoileVisite() || {}).g),
-        texte: "L’étoile ronde les résume : elle est placée au milieu d’elles. Son pictogramme dit le thème, sa couleur le candidat."
-          + (st && railOf(st.s) ? " Ce thème ne touche qu’à un des deux axes : l’étoile est dans la marge." : "") },
+      { titre: "La pastille du thème", cible: () => autour((etoileVisite() || {}).g),
+        texte: "La pastille ronde les résume : elle est placée au milieu d’elles. Son pictogramme dit le thème, sa couleur le candidat."
+          + (st && railOf(st.s) ? " Ce thème ne touche qu’à un des deux axes : la pastille est dans la marge." : "") },
       { titre: "Les cadres en pointillés", cible: zonesVisite, facultatif: true,
         texte: "Le cadre en tirets contient une proposition sur deux ; le cadre pâle, en petits points, les contient toutes. Petits cadres : des propositions proches. Grands cadres : des propositions variées." },
     ];
   } },
   { titre: "Tous ses thèmes", pas: V => [
     { titre: "Un thème parmi d’autres", cible: () => autour((etoileVisite() || {}).g),
-      texte: `Voici de nouveau l’étoile «\u00a0${themeName(V.t)}\u00a0». Chaque autre thème de ${candName(V.c)} a la sienne, dans la carte ou dans les marges.` },
-    { titre: "L’étoile à branches", facultatif: true, cible: () => autour((centreVisite() || {}).g, 48),
+      texte: `Voici de nouveau la pastille «\u00a0${themeName(V.t)}\u00a0». Chaque autre thème de ${candName(V.c)} a la sienne, dans la carte ou dans les marges.` },
+    { titre: "L’étoile du candidat", facultatif: true, cible: () => autour((centreVisite() || {}).g, 48),
       texte: `C’est ${candName(V.c)}, tous thèmes réunis. Les traits la relient à ses thèmes${state.weighted ? " ; ceux qui pèsent plus dans son programme la tirent davantage" : ""}.` },
     { titre: "Les libellés", facultatif: true,
       cible: () => sceneVisite().stars.filter(x => x.s.c === V.c && x.g._lg).map(x => ensemble([...x.g._lg.querySelectorAll("text")], 3)).flat().slice(0, 3),
-      texte: `Ils nomment le thème de chaque étoile. Faute de place, certains sont cachés : ${survol().toLowerCase()} l’étoile pour le lire.` },
+      texte: `Ils nomment le thème de chaque pastille. Faute de place, certains sont cachés : ${survol().toLowerCase()} la pastille pour le lire.` },
     { titre: "Sa fiche", cible: () => ensemble([$("detail")]),
       texte: "Elle commence par ses propositions les plus importantes ; un clic sur l’une ouvre la citation et la source." },
   ] },
@@ -248,16 +266,16 @@ const CHAPITRES = [null,
     return [
       // Un candidat qui ne touche qu'à un des deux axes n'a pas d'étoile à branches : on le dit, et on montre les autres.
       { titre: "Une étoile chacun", cible: () => centreVisite() ? autour(centreVisite().g, 48) : sceneVisite().centres.slice(0, 3).flatMap(C => autour(C.g, 40)),
-        texte: centreVisite() ? `Les thèmes de ${candName(V.c)} se replient dans son étoile à branches. Les autres candidats arrivent, chacun avec la sienne.`
-          : `${candName(V.c)} ne touche qu’à un des deux axes : pas d’étoile à branches ici. Les autres candidats arrivent, chacun avec la sienne.` },
+        texte: centreVisite() ? `Les thèmes de ${candName(V.c)} se replient dans son étoile. Les autres candidats arrivent, chacun avec la sienne.`
+          : `${candName(V.c)} ne touche qu’à un des deux axes : pas d’étoile ici. Les autres candidats arrivent, chacun avec la sienne.` },
       { titre: "Les quatre quarts", facultatif: true, cible: () => dansGraphique("text.quad").flatMap(t => ensemble([t], 5)),
         texte: "Les deux traits du milieu découpent la carte en quatre quarts, nommés d’après les deux axes."
           + (q ? ` ${candName(V.c)} est dans «\u00a0${q}\u00a0».` : "") + " Deux étoiles proches le sont sur ces deux axes, pas forcément ailleurs." },
-      { titre: "Une étoile pâle, un «\u00a0?\u00a0»", facultatif: true, cible: () => sceneVisite().centres.filter(C => C.ctr.fragile).slice(0, 3).flatMap(C => autour(C.g, 40)),
-        texte: "Trop peu de propositions sur l’un des axes : la place de ce candidat peut encore beaucoup bouger." },
+      { titre: "Une étoile pâle", facultatif: true, cible: () => autour((fragileVisite() || {}).g, 40),
+        texte: texteFragile() },
       { titre: "Ouvrir un autre candidat", cible: () => autour((voisinVisite() || centreVisite() || sceneVisite().centres[0] || {}).g, 48),
-        texte: TOUCH ? "Touchez une étoile à branches : elle se déplie en thèmes. Touchez-la encore pour sa fiche."
-          : "Survolez une étoile à branches : elle se déplie en thèmes. Cliquez-la pour ouvrir sa fiche." },
+        texte: TOUCH ? "Touchez une étoile : elle se déplie en thèmes. Touchez-la encore pour sa fiche."
+          : "Survolez une étoile : elle se déplie en thèmes. Cliquez-la pour ouvrir sa fiche." },
     ];
   } },
   { titre: "Un autre axe", pas: V => [
@@ -269,12 +287,37 @@ const CHAPITRES = [null,
   { titre: "À vous", pas: () => [
     { titre: "Qui et quoi afficher", cible: () => commandes(["candsNom", "themesNom"]),
       texte: "«\u00a0Candidats\u00a0» et «\u00a0Thèmes\u00a0» filtrent la carte ; le panneau des candidats permet aussi d’en comparer deux ou trois." },
-    { titre: "Chercher et lire en liste", cible: () => commandes(["search", "viewToggle"]),
-      texte: "Cherchez des mots dans les propositions, ou passez à la liste pour les trier et les lire." },
+    { titre: "Chercher un mot", mot: MOT_EXEMPLE, cible: () => commandes(["search"]),
+      texte: `La recherche garde les propositions dont le titre ou la citation contient les mots tapés. Essai avec «\u00a0${MOT_EXEMPLE}\u00a0».` },
+    { titre: "Les résultats sur la carte", mot: MOT_EXEMPLE, cible: () => ensemble([$("chart")], 0),
+      texte: texteRecherche() },
+    { titre: "La même chose en liste", mot: MOT_EXEMPLE, liste: true, cible: () => [...hautDeListe(), ...commandes(["viewToggle"])],
+      texte: "La liste donne les mêmes propositions dans un tableau à trier ; une ligne ouvre la citation et la source. Ce bouton bascule entre la carte et la liste." },
     { titre: "La carte est à vous", cible: () => commandes(["guideBtn"]),
       texte: "«\u00a0Aide\u00a0» relance cette visite. Les pages Méthode et Avertissement disent d’où viennent les positions, et ce qu’elles ne disent pas." },
   ] },
 ];
+const MOT_EXEMPLE = "forêt";  // un mot d'usage courant, présent chez plusieurs candidats sans en désigner un
+function texteRecherche() {
+  const n = LAST_STARS.reduce((a, s) => a + s.n, 0), c = new Set(LAST_STARS.map(s => s.c)).size;
+  return `${nbProps(n)} contiennent «\u00a0${MOT_EXEMPLE}\u00a0», chez ${c} candidats. `
+    + (n <= SEARCH_MAX_POINTS ? `Chaque point en est une, dans la carte ou ses marges : ${survol().toLowerCase()}-le pour la lire.` : "Trop nombreuses pour être dessinées : les pastilles montrent où elles se trouvent.");
+}
+function hautDeListe() {
+  return ensemble([$("listView")], 0).map(r => ({ ...r, h: Math.min(r.h, 240) }));
+}
+// Au dernier chapitre, chaque pas règle lui-même la recherche et la vue (carte ou liste).
+function reglerPas(P) {
+  const mot = P.mot || "", liste = !!P.liste;
+  if (state.search === mot && state.list === liste) return;
+  state.search = mot; $("search").value = mot;
+  if (state.list !== liste) {
+    state.list = liste;
+    if (liste) { state.tab = "props"; state.sort = { key: "imp", dir: -1 }; state.rows = 200; }
+    syncView();
+  }
+  render();
+}
 // Commandes de la barre ; sur téléphone elles sont dans la feuille des réglages, désignée par son bouton.
 function commandes(ids) {
   const vues = ids.flatMap(id => ensemble([$(id)], 5)).filter(r => r.y + r.h > 0 && r.y < innerHeight);
@@ -330,7 +373,9 @@ function retirerTour() {
 function majTour() {
   const V = VISITE; if (!V) return;
   if (!TOUR) creerTour();
-  const pas = pasVisite(), e = V.etape;
+  const e = V.etape;
+  if (e === VISITE_DERNIERE) reglerPas(pasVisite()[V.pas] || {});
+  const pas = pasVisite();
   V.pas = clamp(V.pas, 0, Math.max(pas.length - 1, 0));
   const P = TOUR.pas = e ? pas[V.pas] : { titre: "Découvrir la carte en une minute", cible: () => [] };
   const cle = [e, V.pas, V.c, state.masked, V.erreur || ""].join("|");
@@ -396,7 +441,7 @@ function montrerCible() {
 // rien n'a bougé.
 function placerTour() {
   const T = TOUR, V = VISITE;
-  const cache = !!pageCourante() || state.list || !!$("axePop") || !!document.querySelector("dialog[open]");
+  const cache = !!pageCourante() || (state.list && !(T.pas && T.pas.liste)) || !!$("axePop") || !!document.querySelector("dialog[open]");
   const W = document.documentElement.clientWidth, H = innerHeight;
   const rs = cache ? [] : T.pas.cible().map(r => {  // bornées à la fenêtre
     const x = Math.max(r.x, 2), y = Math.max(r.y, 2);
