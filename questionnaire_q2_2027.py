@@ -1,5 +1,10 @@
-"""Questionnaire q2 : projet a l'essai (docs/questionnaire_q2_2027.md). Rien ici n'est branche sur le pipeline :
-la production reste en q1 (questionnaire_2027.py) tant qu'aucune decision n'est prise.
+"""Questionnaire q2, redaction v8 (docs/spec_q2_v8_2027.md). La production est en q2 depuis la renotation du
+2026-11-16 ; les textes de la v7 sont figes dans donnees/gel_q2_v7_2027.json.
+
+v8 (A1 a A10) : condition « societe » etendue a la police et a la vie en ligne ; contre-pouvoirs sans les cours
+europeennes ; la portee est calculee depuis deux publics (particuliers, professionnels) et leur taille ; questions
+descriptives, hors axes et non arbitrees : domaines (societe, institutions, Europe, voie de l'ecologie), statut des
+menages, age vise, etendue geographique.
 
 Ce qui change par rapport a q1 (review du 2026-11-10, docs/review_notation_2027.md) :
 - une condition oui/non par bloc (`CONDITIONS`), decidee avant les questions du bloc : elle remplace `applies_if`, la
@@ -105,11 +110,18 @@ CONDITIONS: dict[str, dict[str, str]] = {
         "question": "La mesure change-t-elle ce que les personnes ont le droit de faire, ou la façon dont l'État les "
                     "contrôle et les sanctionne ?",
         "oui": "Elle touche aux libertés individuelles et publiques, aux mœurs, à la vie privée, à la laïcité, aux "
-               "discriminations, à l'ordre public, aux pouvoirs de la police, aux peines ou à la surveillance.",
-        "non": "Elle crée ou finance un service, une aide ou un « droit à » une prestation (logement, vacances, formation, "
-               "soins) : ce n'est pas une liberté. Ou elle porte seulement sur les moyens ou l'organisation de la police, "
-               "de la justice ou de l'administration ; ou sur l'entrée et le séjour des étrangers ; ou sur le contrôle "
-               "des élus et des institutions ; ou sur des règles imposées aux entreprises."},
+               "discriminations, à l'ordre public, aux pouvoirs de la police, à la doctrine et aux méthodes du "
+               "maintien de l'ordre (unités, armes que la police porte ou non et règles de leur usage, techniques "
+               "d'interpellation, contrôle de la police), aux peines et à leur exécution (aménagements, remises, "
+               "libération conditionnelle, juge de l'application des peines) ou à la surveillance ; ou aux règles qui "
+               "décident de ce que les personnes peuvent publier, voir ou garder privé en ligne (contenus, âge "
+               "minimal, anonymat, données personnelles), même quand elles s'imposent aux plateformes.",
+        "non": "Elle crée ou finance un service, une aide ou un « droit à » une prestation (logement, vacances, "
+               "formation, soins) : ce n'est pas une liberté. Ou elle porte seulement sur les effectifs, le budget, "
+               "le matériel courant (véhicules, gilets, locaux) ou l'organisation de la police, de la justice ou de "
+               "l'administration, sans changer leurs pouvoirs ni leurs méthodes ; ou sur l'entrée et le séjour des "
+               "étrangers ; ou sur le contrôle des élus et des institutions ; ou sur les règles économiques imposées "
+               "aux entreprises (concurrence, fiscalité, prix)."},
     "a_sov": {
         "question": "La mesure change-t-elle le partage des décisions entre la France et l'Union européenne ou une "
                     "organisation internationale ?",
@@ -169,6 +181,29 @@ CONDITIONS: dict[str, dict[str, str]] = {
                "militaire, renseignement militaire, cyberdéfense.",
         "non": "Elle porte sur la police, la sécurité civile, la diplomatie ou les anciens combattants sans changer les "
                "moyens des armées."},
+    "a_particuliers": {
+        "question": "La mesure change-t-elle directement la situation de personnes en tant que particuliers : leurs "
+                    "droits, leurs obligations, leurs revenus, les prix qu'elles paient ou le service qu'elles "
+                    "reçoivent ?",
+        "oui": "Elle change, dès son application, ce que des personnes peuvent ou doivent faire, ce qu'elles "
+               "reçoivent ou paient, ou un service qu'elles utilisent : ménages, salariés, élèves, étudiants, "
+               "patients, usagers, locataires, contribuables, consommateurs, mineurs, étrangers. Les usagers d'un "
+               "organisme comptent quand le service qu'ils reçoivent change par la mesure elle-même.",
+        "non": "Elle ne touche que des entreprises, des professions ou des organismes ; ou son effet sur les "
+               "personnes ne passe que par l'économie en général (croissance, emploi, prix futurs, recettes "
+               "publiques) ; ou elle ne nomme aucun public (objectif, orientation, politique d'ensemble, position "
+               "diplomatique, organisation de l'État) ; ou elle ne touche que des personnes hors de France."},
+    "a_professionnels": {
+        "question": "La mesure change-t-elle directement les règles, les aides, les impôts ou le marché d'acteurs "
+                    "professionnels : entreprises, indépendants, professions, établissements, administrations, "
+                    "collectivités ?",
+        "oui": "Elle s'impose à ces acteurs dans leur activité, les aide, les taxe, les crée, les supprime, les "
+               "nationalise ou change leur marché ; ou elle change l'organisation, les missions, les moyens ou les "
+               "agents d'une administration ou d'un établissement (hôpitaux, écoles, EHPAD). Une profession "
+               "(médecins, agriculteurs, soignants, enseignants) compte ici, même quand la mesure change son revenu.",
+        "non": "Elle ne touche les entreprises et les organismes qu'à travers l'économie en général ; ou elle ne "
+               "s'adresse qu'à des particuliers, les administrations n'y faisant qu'appliquer une règle nouvelle ; ou "
+               "elle ne nomme aucun acteur (objectif, orientation, position diplomatique)."},
 }
 
 # --- Questions ---------------------------------------------------------------------------------------------------------
@@ -205,28 +240,55 @@ _COMPENSE = "ou effets qui se compensent"
 
 QUESTIONS: dict[str, dict[str, Any]] = {
     # --- nature de la mesure : toutes les mesures --------------------------------------------------------------------------
-    "portee": _q("Portée", "echelle", "moyen",
-                 "Combien de personnes ou d'organisations la mesure concerne-t-elle directement, c'est-à-dire celles dont "
-                 "les droits, les obligations, les revenus ou les prix changent dès son application ? Seul le nombre "
-                 "compte, pas la façon dont le groupe est défini. Un événement de la vie (entrée dans les études, "
-                 "naissance, départ à la retraite) se compte sur une année ; un statut (étudiant, retraité, locataire) "
-                 "sur tous ceux qui l'ont. Une mesure qui vise des entreprises ou des organismes compte ces "
-                 "organisations, pas leurs clients ni leurs salariés.",
-                 {"individuelle": "Quelques acteurs : un organisme, une entreprise, quelques sites ou projets, une "
-                                  "agence à créer ; ou moins de 10 000 personnes environ (un statut rare, une profession "
-                                  "très réduite)",
-                  "ciblee": "Entre 10 000 et un million de personnes environ, ou une catégorie d'organisations : une "
-                            "classe d'âge (environ 800 000, donc les candidats à l'entrée dans le supérieur une année "
-                            "donnée), les agriculteurs (environ 400 000), les médecins (environ 230 000), les "
-                            "enseignants (environ 870 000), les entreprises qui reçoivent une aide publique, les "
-                            "entreprises d'une industrie de quelques milliers de sociétés (défense, nucléaire, "
-                            "aéronautique), les communes d'un type",
-                  "large": "Plus d'un million de personnes, un secteur de très nombreuses entreprises (agriculture, "
-                           "commerce, bâtiment) ou toute la population : les étudiants "
-                           "(environ 3 millions), les fonctionnaires (environ 5,7 millions), les allocataires du RSA "
-                           "(environ 1,9 million), tous les salariés, tous les retraités, tous les locataires, tous les "
-                           "contribuables, toutes les entreprises, les consommateurs d'électricité"},
-                 ("a_menages", "a_eco", "a_ecolo")),
+    "taille_particuliers": _q("Particuliers touchés", "echelle", "moyen",
+                 "Combien de personnes la mesure touche-t-elle directement ? Un événement de la vie (naissance, "
+                 "entrée dans les études, départ à la retraite) se compte sur une année ; un statut (étudiant, "
+                 "retraité, locataire) sur tous ceux qui l'ont.",
+                 {"petit_groupe": "Un petit groupe : moins de 10 000 personnes environ (un statut rare)",
+                  "groupe": "Un groupe : de 10 000 à un million de personnes environ (une classe d'âge, c'est-à-dire "
+                            "les personnes nées la même année : environ 800 000 ; les candidats au supérieur une "
+                            "année donnée ; les détenus ; les boursiers)",
+                  "large": "Plus d'un million de personnes, ou toute la population : les étudiants (environ 3 "
+                           "millions), les retraités, les locataires, les salariés, les contribuables, les "
+                           "consommateurs d'électricité, les patients de l'hôpital"}, "a_particuliers"),
+    "taille_professionnels": _q("Professionnels touchés", "echelle", "moyen",
+                 "Combien d'acteurs professionnels la mesure touche-t-elle directement ?",
+                 {"quelques_acteurs": "Quelques acteurs : une ou quelques entreprises, un organisme ou une agence "
+                                      "(même à créer), quelques sites ou projets",
+                  "filiere": "Une profession, une filière ou une catégorie : les agriculteurs, les médecins, les "
+                             "hôpitaux, les entreprises d'une industrie (défense, nucléaire, aéronautique), les "
+                             "communes d'un type",
+                  "plusieurs_filieres": "Plusieurs filières, un grand secteur ou toutes les entreprises : "
+                                        "l'industrie, le commerce, le bâtiment, la fonction publique, tous les "
+                                        "employeurs, les entreprises aidées en général"}, "a_professionnels"),
+    "age_vise": _q("Âge visé", "choix", "moyen",
+                 "La mesure vise-t-elle une tranche d'âge particulière, nommée ou impliquée par son public ?",
+                 {"tous_ages": "Aucune : tous les âges, ou un public défini par autre chose que l'âge (salariés, "
+                               "locataires, patients, contribuables)",
+                  "enfants": "Enfants et adolescents, moins de 18 ans : petite enfance, élèves, mineurs, protection "
+                             "de l'enfance ; et leurs parents quand la mesure vise l'enfant (garde, allocation pour "
+                             "enfant)",
+                  "jeunes": "Jeunes adultes, de 18 à 29 ans environ : étudiants, apprentis, premier emploi, service "
+                            "national",
+                  "ages": "Seniors et personnes âgées, à partir de 55 ans environ : emploi des seniors, retraités, "
+                          "pensions, dépendance, EHPAD"}, "a_particuliers"),
+    "etendue_geo": _q("Étendue géographique", "choix", "moyen",
+                 "Où la mesure agit-elle directement : là où sa règle s'applique, ou, pour une mesure tournée vers "
+                 "l'étranger, là où elle cherche son effet ? Une règle européenne ou internationale appliquée ou "
+                 "transposée en France compte « nationale ». Une mesure propre à l'outre-mer compte « outre-mer », "
+                 "même pour un lieu précis.",
+                 {"locale": "Locale : un lieu précis : une commune, une ville, un site, un projet (un aéroport, une "
+                            "usine, un canal)",
+                  "territoriale": "Territoriale : une partie du pays : une région, la Corse, ou un type de territoire "
+                                  "(zones rurales, montagne, littoral, métropoles, quartiers prioritaires)",
+                  "outre_mer": "Outre-mer : un ou plusieurs territoires d'outre-mer, ou leurs liens avec l'Hexagone",
+                  "nationale": "Nationale : tout le pays, le cas courant",
+                  "europeenne": "Européenne : l'Union européenne ou des pays d'Europe (Royaume-Uni, Suisse, Ukraine, "
+                                "Balkans) : changer une règle de l'Union ou refuser de l'appliquer, la place de la "
+                                "France dans l'Union (sortir, désobéir, renégocier), un texte européen à porter",
+                  "mondiale": "Mondiale : hors d'Europe ou le monde entier : d'autres continents, la politique "
+                              "étrangère au-delà de l'Europe, une institution ou un accord mondial (ONU, OMC, FMI, "
+                              "accord de Paris), l'aide au développement"}),
     "chiffree": _q("Engagement chiffré", "oui_non", "moyen",
                    "La mesure cite-t-elle un chiffre qui l'engage : un montant, un nombre, un taux, un seuil, une durée "
                    "ou une échéance ?",
@@ -386,9 +448,46 @@ QUESTIONS: dict[str, dict[str, Any]] = {
                             "discriminations liées à l'origine, au handicap ou à la religion, y compris par des sanctions",
                        NON: "Son objet principal est l'ordre public, la sécurité, la délinquance en général, les mœurs ou "
                             "une autre liberté"}, "a_soc"),
+    "soc_domaine": _q("Domaine de l'axe société", "choix", "vise",
+                 "Quel domaine la mesure touche-t-elle d'abord ?",
+                 {"penal_police": "Délits, peines, police, justice pénale, prisons, surveillance",
+                  "protection": "Protection de la santé, des enfants, des animaux ou de l'environnement par une "
+                                "obligation ou une interdiction faite aux particuliers : écrans, tabac, chasse, "
+                                "vitesse ; y compris en ligne quand la règle est faite pour protéger les mineurs (âge "
+                                "minimal des réseaux sociaux, durée d'écran)",
+                  "moeurs_famille": "Mœurs, famille et corps : mariage, filiation, PMA, GPA, IVG, fin de vie, "
+                                    "drogues, prostitution",
+                  "identite_religion": "Identité, religion, langue et laïcité : signes religieux, langue française, "
+                                       "écriture inclusive, assimilation",
+                  "libertes_publiques": "Libertés publiques : expression, manifestation, association, vie privée et "
+                                        "données, en ligne compris (contenus, anonymat, chiffrement), sauf une règle "
+                                        "faite pour protéger les mineurs, qui va dans la protection",
+                  "devoirs_civiques": "Devoirs civiques : service national ou militaire, obligations des citoyens "
+                                      "envers la collectivité",
+                  "egalite_discriminations": "Égalité et discriminations : racisme, antisémitisme, sexisme, "
+                                             "homophobie, handicap, âge ; égalité entre les femmes et les hommes, "
+                                             "parité ; prévenir, contrôler ou sanctionner une discrimination ou un "
+                                             "propos raciste. Mais les violences sexistes et sexuelles et les "
+                                             "contrôles d'identité vont avec la police et les peines, la modération "
+                                             "des contenus en ligne avec les libertés publiques"}, "a_soc"),
     "sov_niveau": _q("Niveau de décision", "echelle", "vise", "Vers quel niveau la mesure déplace-t-elle la décision ?",
                      _ordre(Q1.QUESTIONS["sov_niveau"]["criteria"], "vers_europe_international", "equilibre", "vers_national"),
                      "a_sov"),
+    "sov_objet": _q("Objet du partage Europe ou nation", "choix", "vise",
+                 "Quel domaine de décision la mesure déplace-t-elle d'abord ?",
+                 {"institutions_droit": "Les institutions et le droit de l'Union : traités, primauté du droit "
+                                        "européen, cours européennes, élargissement, vote à la majorité, sortie de "
+                                        "l'Union",
+                  "commerce": "Le commerce : accords de libre-échange, droits de douane, préférence européenne ou "
+                              "nationale, marché unique",
+                  "monnaie_budget": "La monnaie et le budget : euro, règles budgétaires, budget et emprunt communs, "
+                                    "contribution française",
+                  "politiques_communes": "Les politiques communes : agriculture, énergie, climat, migrations, "
+                                         "numérique",
+                  "defense_diplomatie": "La défense et la diplomatie européennes : défense commune, politique "
+                                        "étrangère commune",
+                  "organisations_internationales": "Une organisation internationale hors de l'Union : ONU, OMC, OMS, "
+                                                   "juridictions internationales"}, "a_sov"),
     "ouv_sens": _q("Entrée et séjour des étrangers", "echelle", "vise",
                    "La mesure facilite-t-elle ou restreint-elle l'entrée, le séjour, l'asile ou la naturalisation des "
                    "étrangers ?",
@@ -403,6 +502,28 @@ QUESTIONS: dict[str, dict[str, Any]] = {
                    "La mesure allège-t-elle ou renforce-t-elle la protection de l'environnement, du climat ou de la "
                    "biodiversité ?",
                    _ordre(Q1.QUESTIONS["env_sens"]["criteria"], "allege", "neutre", "protege"), "a_ecolo"),
+    "ecolo_voie": _q("Voie de l'écologie", "choix", "vise",
+                 "Sur quoi la mesure agit-elle d'abord pour avoir cet effet sur l'environnement, le climat ou "
+                 "l'énergie, qu'elle renforce ou qu'elle allège la protection ? Le nucléaire, les énergies "
+                 "renouvelables et la nature passent avant les autres réponses quand la mesure porte sur eux, même si "
+                 "elle agit par une règle ou un financement.",
+                 {"nucleaire_developper": "Nucléaire, pour le développer ou le garder : nouveaux réacteurs, "
+                                          "prolongation des centrales, recherche et filière nucléaires",
+                  "nucleaire_reduire": "Nucléaire, pour le réduire ou en sortir : fermeture de centrales, arrêt des "
+                                       "nouveaux réacteurs",
+                  "renouvelables": "Énergies renouvelables, pour les développer ou les freiner : éolien, solaire, "
+                                   "hydraulique, géothermie, biogaz",
+                  "regles_sobriete": "Consommer, rouler, produire ou polluer moins, par une règle, une interdiction "
+                                     "ou un prix : normes, taxe carbone, réparation et déchets, limites de vitesse ou "
+                                     "de vols, énergies fossiles ; ou au contraire supprimer ou assouplir ces règles",
+                  "equipements": "Équiper autrement, par l'investissement, l'aide ou la technique : rénovation des "
+                                 "bâtiments, train et transports publics, véhicules électriques, hydrogène, industrie "
+                                 "décarbonée ; ou au contraire réduire ou supprimer ces aides ou ces investissements",
+                  "nature_agriculture": "Nature, eau, animaux et agriculture, pour les protéger davantage ou moins : "
+                                        "biodiversité, forêts, pesticides, élevage, pêche, chasse, retenues d'eau, "
+                                        "artificialisation des sols",
+                  "cadre_general": "Aucune en particulier : planification, objectifs climatiques, accords "
+                                   "internationaux, institutions ou financement d'ensemble de l'écologie"}, "a_ecolo"),
     # Institutions (2026-11-11) : la probite (consensuelle) est comptee a part, hors axe ; deux aspects juges separement,
     # car un meme programme peut vouloir plus de referendum et moins de juges ; un referendum ponctuel n'est pas une
     # procedure durable ; un effet qui depend d'un contenu encore a ecrire n'est pas note.
@@ -431,24 +552,40 @@ QUESTIONS: dict[str, dict[str, Any]] = {
                                 "révocation des élus, assemblée citoyenne tirée au sort dont l'avis s'impose"},
                       "a_institutions"),
     "inst_controle": _q("Contre-pouvoirs", "echelle", "vise",
-                        "La mesure renforce-t-elle ou affaiblit-elle les contre-pouvoirs qui limitent le Gouvernement et "
-                        "la majorité : Parlement et opposition, juges, Conseil constitutionnel, cours européennes, "
-                        "autorités indépendantes, collectivités, médias ?",
-                        {"renforce": "Les renforce : plus de pouvoirs de contrôle au Parlement ou à l'opposition, "
-                                     "proportionnelle, indépendance des juges, du parquet ou des médias, compétences ou "
-                                     "autonomie des collectivités, autorité indépendante créée ou renforcée, fin du 49.3 "
-                                     "ou des ordonnances",
-                         "inchange": f"Ne touche pas aux contre-pouvoirs, {_COMPENSE}. Un référendum ou une initiative à "
-                                     "la main des citoyens (référendum d'initiative citoyenne, référendum obligatoire, "
-                                     "pétition) reste ici, même s'il permet de voter une loi sans le Parlement : donner la "
-                                     "décision aux électeurs n'affaiblit pas un contre-pouvoir, sauf s'il sert à annuler "
-                                     "une décision des juges ou du Conseil constitutionnel",
-                         "affaiblit": "Les affaiblit : plus de pouvoirs au Président ou au Gouvernement, ordonnances, "
-                                      "référendum décidé par l'exécutif pour contourner le Parlement, vote ou référendum "
-                                      "qui permet d'annuler une décision des juges ou du Conseil constitutionnel, rôle des "
-                                      "juges, des cours européennes ou des autorités indépendantes limité, organe de "
-                                      "contrôle supprimé, recentralisation"},
-                        "a_institutions"),
+                 "La mesure renforce-t-elle ou affaiblit-elle les contre-pouvoirs qui limitent le Gouvernement et la "
+                 "majorité : Parlement et opposition, juges et Conseil constitutionnel, autorités indépendantes, "
+                 "collectivités, médias ?",
+                 {"renforce": "Les renforce : plus de pouvoirs de contrôle au Parlement ou à l'opposition, "
+                              "proportionnelle, indépendance des juges, du parquet ou des médias, compétences ou "
+                              "autonomie des collectivités, autorité indépendante créée ou renforcée, fin du 49.3 ou "
+                              "des ordonnances",
+                  "inchange": "Ne touche pas aux contre-pouvoirs, ou effets qui se compensent. Un référendum ou une "
+                              "initiative à la main des citoyens (référendum d'initiative citoyenne, référendum "
+                              "obligatoire, pétition) reste ici, même s'il permet de voter une loi sans le Parlement "
+                              ": donner la décision aux électeurs n'affaiblit pas un contre-pouvoir, sauf s'il sert à "
+                              "annuler une décision des juges ou du Conseil constitutionnel. Limiter le rôle des "
+                              "cours européennes, du droit européen ou des institutions de l'Union, ou au contraire "
+                              "le renforcer, relève du partage entre la France et l'Europe (une autre question) : "
+                              "ici, inchangé. Limiter le contrôle des juges français, y compris quand ils écartent "
+                              "une loi contraire à un traité, reste un affaiblissement",
+                  "affaiblit": "Les affaiblit : plus de pouvoirs au Président ou au Gouvernement, ordonnances, "
+                               "référendum décidé par l'exécutif pour contourner le Parlement, vote ou référendum qui "
+                               "permet d'annuler une décision des juges ou du Conseil constitutionnel, rôle des juges "
+                               "ou des autorités indépendantes limité, organe de contrôle supprimé, recentralisation"}, "a_institutions"),
+    "inst_domaine": _q("Domaine institutionnel", "choix", "vise",
+                 "Pour ce qui touche au pouvoir politique, quel pouvoir la mesure change-t-elle d'abord ?",
+                 {"executif": "Le Président ou le Gouvernement : leurs pouvoirs, 49.3, ordonnances, nominations, état "
+                              "d'urgence",
+                  "parlement": "Le Parlement : pouvoirs de contrôle, droits de l'opposition, procédure législative",
+                  "election": "L'élection : mode de scrutin, proportionnelle, nombre et cumul des mandats, vote "
+                              "blanc, droit de vote",
+                  "juges": "Les juges : indépendance de la justice et du parquet, Conseil constitutionnel",
+                  "collectivites": "Les collectivités : compétences, autonomie financière ou statut des communes, "
+                                   "départements, régions, outre-mer, Corse",
+                  "medias_autorites": "Les médias et les autorités indépendantes : indépendance, pluralisme, "
+                                      "autorités de contrôle",
+                  "citoyens": "Les citoyens : référendum, initiative citoyenne, assemblée tirée au sort, révocation "
+                              "des élus"}, "a_institutions"),
     "int_alliances": _q("Alliances", "echelle", "vise",
                         "La mesure lie-t-elle davantage la France à ses alliés, ou lui fait-elle prendre ses distances ?",
                         {"alliances": "Lie davantage la France à ses alliés : engagement dans l'OTAN, lien avec les "
@@ -493,6 +630,21 @@ for _k, (_lib, _def, _pos) in Q1.CLASSES_REVENU.items():
                        "donné, juge l'ordre de grandeur que le dispositif implique : « modérément » n'est pas la réponse "
                        "par défaut. « Pas concernée » seulement si aucun ménage de la classe n'est touché.",
                        dict(_EFFET), "a_menages")
+QUESTIONS.update({
+    "statut_menages": _q("Statut des ménages touchés", "choix", "moyen",
+                 "Parmi les ménages que la mesure touche directement, quel groupe vise-t-elle d'abord ?",
+                 {"salaries": "Salariés",
+                  "fonctionnaires": "Agents publics",
+                  "independants": "Indépendants, artisans, commerçants, professions libérales",
+                  "agriculteurs": "Agriculteurs, éleveurs, pêcheurs",
+                  "retraites": "Retraités",
+                  "jeunes": "Jeunes, étudiants, apprentis",
+                  "familles": "Familles avec enfants, parents",
+                  "locataires": "Locataires",
+                  "proprietaires": "Propriétaires, épargnants, héritiers",
+                  "chomeurs_allocataires": "Chômeurs, allocataires de minima sociaux",
+                  "tous": "Tous les ménages, sans statut particulier (consommateurs, contribuables)"}, "a_menages"),
+})
 
 QUESTIONS_SENS = ("eco_depense", "eco_marche", "eco_transfert", "soc_autorite", "soc_libertes", "sov_niveau", "ouv_sens", "droits_statut",
                   "env_sens", "inst_direct", "inst_controle", "int_alliances", "def_effort")
@@ -518,9 +670,11 @@ DEGRE_FORCE = {"ajustement": 0.0, "notable": .7, "rupture": 1.0}       # force m
 DEGRE_AMPLEUR = {"ajustement": .2, "notable": .6, "rupture": 1.0}
 DECLARATION = {"ajustement": .15, "notable": .5, "rupture": .85}       # une intention ne pese jamais comme un dispositif
 AXES_PORTEE = ("eco", "ecolo")       # axes ou le nombre de personnes concernees change l'ampleur
-# Portee : posee seulement si la mesure a un public (menages, economie ou ecologie), sinon null. Trois niveaux : « large »
-# et « generale » de q1 sont fusionnes (confusion la plus frequente entre modeles, 7,5 points au plus sur une note).
+# Portee (v8) : la plus grande des deux tailles de public, sur l'echelle d'avant ; null sans public. Les lectures
+# d'avant la v8 ont leur propre reponse `portee`. Trois niveaux : « large » et « generale » de q1 sont fusionnes
+# (confusion la plus frequente entre modeles, 7,5 points au plus sur une note).
 PORTEE = {"individuelle": 0.0, "ciblee": .5, "large": 1.0}
+TAILLES = ("taille_particuliers", "taille_professionnels")
 # Economie : sens = 0,5 x budget public + 0,5 x regles et propriete + 0,75 x qui gagne et qui paie, borne a [-1, 1].
 # Qui gagne et qui paie compte plus que la taille du budget (q1 : 0,75 pour l'action publique, 0,5 pour la redistribution).
 POIDS_ECO = {"eco_depense": .5, "eco_marche": .5, "eco_transfert": .75}
@@ -534,6 +688,11 @@ COUTS = ("cout_faible", "cout_modere", "cout_important", "cout_massif")
 # sens (essai du 2026-11-11 : 42 notes sur 42 « plus de decision directe », personne ne propose la probite contraire) ;
 # un centre ne departagerait personne, seule la place dans le programme le fait. Par candidat : mesures comptees pour
 # 1 000 mesures de son programme (`frequences`).
+# Indicateurs de la v8, tires d'un domaine : mesures comptees dans un sens moins celles de l'autre. Null tant qu'aucune
+# mesure du candidat n'a la question du domaine (lecture d'avant la v8).
+INDICATEURS_V8 = {"decentralisation": "Décentralisation : collectivités renforcées moins collectivités affaiblies",
+                  "mode_scrutin": "Mode de scrutin : mesures sur les élections et les mandats",
+                  "protection_commerciale": "Protection commerciale : commerce ramené vers la nation moins vers l'Europe"}
 INDICATEURS = {"democratie_directe": "Démocratie directe : procédure durable de décision par les citoyens créée ou élargie",
                "probite": "Probité : transparence, conflits d'intérêts, lutte contre la corruption, lobbying",
                "antidiscrimination": "Protection contre les discriminations ou les violences liées à ce que sont les "
@@ -544,6 +703,15 @@ def sens(k: str, valeur: str) -> float:
     """Position d'une option sur son echelle : -1 (premiere option) a +1 (derniere)."""
     options = list(QUESTIONS[k]["options"])
     return -1 + 2 * options.index(valeur) / (len(options) - 1)
+
+
+def portee(r: dict[str, Any]) -> str | None:
+    """Portee d'une lecture : calculee depuis les deux tailles (v8), sinon la reponse `portee` (avant la v8)."""
+    if "portee" in r:   # une lecture v8 n'a jamais cette cle
+        return r["portee"]
+    cles = list(PORTEE)   # les options des tailles sont dans le meme ordre : rang -> portee
+    rangs = [list(QUESTIONS[k]["options"]).index(r[k]) for k in TAILLES if r.get(k)]
+    return cles[max(rangs)] if rangs else None
 
 
 def levier(r: dict[str, Any]) -> str:
@@ -567,7 +735,8 @@ def force(axe: str, r: dict[str, Any]) -> float:
 def ampleur(axe: str, r: dict[str, Any]) -> float:
     a = DEGRE_AMPLEUR[r["degre"]]
     if axe in AXES_PORTEE:
-        a = (a + PORTEE[r["portee"]]) / 2 if r.get("portee") else a
+        p = portee(r)
+        a = (a + PORTEE[p]) / 2 if p else a
     return D.AMPLEUR_MIN + (1 - D.AMPLEUR_MIN) * a
 
 
@@ -596,6 +765,10 @@ def calculer(r: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
                          "rights_status": Q1.DROITS.get(r.get("droits_statut"))}
     expl: dict[str, str] = {}
     profil = Q1.profil_revenu(r)
+    v.update({champ: r.get(champ) if garde else None for champ, garde in (
+        ("statut_menages", profil), ("soc_domaine", r.get("soc_autorite")), ("sov_objet", r.get("sov_niveau")),
+        ("inst_domaine", r.get("inst_objet") == "pouvoir"), ("ecolo_voie", r.get("env_sens")),
+        ("age_vise", True), ("etendue_geo", True), *((k, True) for k in TAILLES))})
     for axe_revenu, cle in Q1.AXES_REVENU.items():
         v[axe_revenu] = profil[cle] if profil else None
     v["income_direction"] = profil["effet"] if profil else None   # q1 : question revenus_sens
@@ -639,6 +812,12 @@ def calculer(r: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
     v["democratie_directe"] = r["inst_direct"] if objet == "pouvoir" and r.get("inst_direct") not in (None, "inchange") else None
     if objet == "pouvoir" and r.get("inst_controle") and sens("inst_controle", r["inst_controle"]):
         poser("inst", sens("inst_controle", r["inst_controle"]), "inst_controle")
+    domaine = v["inst_domaine"]
+    v["decentralisation"] = None if not domaine else 0 if domaine != "collectivites" \
+        else {"renforce": 1, "affaiblit": -1}.get(r.get("inst_controle"), 0)
+    v["mode_scrutin"] = None if not domaine else int(domaine == "election")
+    v["protection_commerciale"] = None if not v["sov_objet"] else 0 if v["sov_objet"] != "commerce" \
+        else {"vers_national": 1, "vers_europe_international": -1}.get(r.get("sov_niveau"), 0)
     return v, expl
 
 
@@ -647,10 +826,14 @@ def frequences(valeurs: list[dict[str, Any]], n_mesures: int) -> dict[str, float
     `calculer` de ses mesures ; `n_mesures` : toutes ses mesures, notees ou non). Une mesure qui retire de la decision
     directe compte en moins."""
     if not n_mesures:
-        return dict.fromkeys(INDICATEURS)
+        return dict.fromkeys((*INDICATEURS, *INDICATEURS_V8))
     compte = {"democratie_directe": sum({"etend": 1, "recule": -1}.get(v.get("democratie_directe"), 0) for v in valeurs),
               **{k: sum(v.get(k) is True for v in valeurs) for k in ("probite", "antidiscrimination")}}
-    return {k: round(1000 * n / n_mesures, 1) for k, n in compte.items()}
+    out = {k: round(1000 * n / n_mesures, 1) for k, n in compte.items()}
+    for k in INDICATEURS_V8:
+        lus = [v[k] for v in valeurs if v.get(k) is not None]
+        out[k] = round(1000 * sum(lus) / n_mesures, 1) if lus else None
+    return out
 
 
 def ideologie(v: dict[str, Any]) -> int | None:
@@ -713,5 +896,8 @@ def motifs_arbitrage(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
         motifs.append("revenus")
     elif sans_effet_menages(a) and (signal_menages(a) or signal_menages(b)):
         motifs.append("revenus_coherence")
-    motifs += [k for k in ("portee", "degre") if a.get(k) != b.get(k)]
+    if portee(a) != portee(b):   # la portee calculee, pas les quatre reponses dont elle sort
+        motifs.append("portee")
+    if a.get("degre") != b.get("degre"):
+        motifs.append("degre")
     return motifs

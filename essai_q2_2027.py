@@ -52,8 +52,9 @@ import questionnaire_q2_2027 as Q2
 from commun_2027 import blind_names
 from scoring_context_2027 import digest, number
 
-METHODE = "essai-q2-v7"   # v6 : reecriture du 2026-11-16 (portee, degre, a_menages, revenus, autorite, libertes) ;
-                           # v7 : retouche apres l'essai sur la relecture (revenus en part du revenu, portee)
+METHODE = "essai-q2-v8"   # v8 : docs/spec_q2_v8_2027.md (A1 a A10), 13 conditions et 35 questions
+# Textes de la v7 figes : cles des lectures payees avant la v8 et questions des pages de relecture d'avant la v8.
+GEL_V7 = Path(__file__).with_name("donnees") / "gel_q2_v7_2027.json"
 # Textes de la v5 figes : cles de cache des lectures payees avant la reecriture (voir cle_v5_decision, cle_v5_chat).
 GEL_V5 = Path(__file__).with_name("donnees") / "gel_q2_v5_2027.json"
 SEUIL = .5
@@ -90,8 +91,8 @@ CONSIGNE = (
     "2. `assessments` : pour chaque question de `rubric.questions`, choisis exactement une clé de `options`. Si la "
     "question a un champ `si` et que tu as répondu false à cette condition (à toutes, si `si` en liste "
     "plusieurs), réponds null.\n"
-    "Il y a deux familles de questions. `levier`, `portee`, `chiffree`, `instrument`, `cout`, `financement` et les "
-    "questions `rev_` décrivent ce que le texte prévoit réellement. `degre` et les questions d'axe décrivent ce que "
+    "Il y a deux familles de questions. `levier`, `chiffree`, `instrument`, `cout`, `financement`, les tailles de "
+    "public, l'âge, l'étendue, le statut et les questions `rev_` décrivent ce que le texte prévoit réellement. `degre` et les questions d'axe décrivent ce que "
     "la mesure vise, même si les moyens ne sont pas précisés. Les options d'une échelle vont d'un pôle à l'autre : "
     "lis-les toutes avant de choisir. L'option du milieu (« inchangé », « neutre », « équilibre ») est réservée aux "
     "mesures dont les effets se compensent réellement ; ne la choisis jamais parce que les moyens, le coût ou le "
@@ -185,6 +186,22 @@ def gel_v5() -> dict[str, Any]:
     return _GEL
 
 
+_GEL_V7: dict[str, Any] = {}
+
+
+def gel_v7() -> dict[str, Any]:
+    """Textes de la v7 (donnees/gel_q2_v7_2027.json), lus une fois."""
+    if not _GEL_V7:
+        _GEL_V7.update(json.loads(GEL_V7.read_text(encoding="utf-8")))
+    return _GEL_V7
+
+
+def cle_v7_decision(modele: str, it: dict[str, Any]) -> str:
+    """Cle d'une lecture « modele de decision » payee en v7 (lecture complete, trois appels)."""
+    g = gel_v7()
+    return digest({"methode": g["methode"], "modele": modele, "item": it, "regles": g["regles"], "questions": g["questions_decision"]})
+
+
 def cle_v5_decision(modele: str, it: dict[str, Any]) -> str:
     """Cle d'une lecture « modele de decision » payee en v5 (meme formule que methode_decision().cle a l'epoque)."""
     g = gel_v5()
@@ -209,11 +226,14 @@ RAPPEL_SENS = (" Juge ce que la mesure vise, même si les moyens ne sont pas pr�
 RAPPEL_ASPECT = (" Juge ce que la mesure vise, même si les moyens ne sont pas précisés ; le niveau du milieu est la "
                  "bonne réponse si la mesure ne touche pas cet aspect.")
 SANS_RAPPEL = ("a_dispositif", "a_menages")
-LOTS = (("a_dispositif", "levier", "portee", "chiffree", "degre", "instrument", "cout", "financement", "a_menages",
-         *Q1.CLASSES_REVENU),
-        ("a_eco", *Q2.POIDS_ECO, "a_soc", "soc_autorite", "soc_libertes", "soc_egalite", "a_ecolo", "env_sens"),
-        ("a_sov", "sov_niveau", "a_immigration", "ouv_sens", "a_droits", "droits_statut", "a_institutions", "inst_objet",
-         "inst_direct", "inst_controle", "a_alliances", "int_alliances", "a_defense", "def_effort"))
+# Trois appels de 16 questions, la limite d'OpenRouter : 48, toutes les places sont prises.
+LOTS = (("a_dispositif", "levier", "chiffree", "instrument", "cout", "financement", "a_menages",
+         *Q1.CLASSES_REVENU, "statut_menages", "a_particuliers", "taille_particuliers", "age_vise"),
+        ("a_eco", *Q2.POIDS_ECO, "a_soc", "soc_autorite", "soc_libertes", "soc_egalite", "soc_domaine", "a_ecolo", "env_sens",
+         "ecolo_voie", "a_professionnels", "taille_professionnels", "degre", "etendue_geo"),
+        ("a_sov", "sov_niveau", "sov_objet", "a_immigration", "ouv_sens", "a_droits", "droits_statut", "a_institutions",
+         "inst_objet", "inst_direct", "inst_controle", "inst_domaine", "a_alliances", "int_alliances", "a_defense",
+         "def_effort"))
 
 
 def questions_decision(echelles: str = "score") -> dict[str, dict[str, Any]]:
@@ -243,9 +263,9 @@ def _proba(ans: Any, nom: str) -> float:
     return DX._proba(ans, nom)
 
 
-def _option(ans: Any, k: str) -> tuple[str, float]:
+def _option(ans: Any, k: str, q: dict[str, Any] | None = None) -> tuple[str, float]:
     """Option retenue et confiance d'une reponse `choice` ou `score`."""
-    options = list(Q2.QUESTIONS[k]["options"])
+    options = list((q or Q2.QUESTIONS[k])["options"])
     if not isinstance(ans, dict) or ans.get("type") == "refusal":
         raise ValueError(f"Question sans reponse : {k}.")
     probs = {str(a): b for a, b in (ans.get("probabilities") or {}).items() if number(b)} \
@@ -268,14 +288,16 @@ def _option(ans: Any, k: str) -> tuple[str, float]:
     return val, float(conf)
 
 
-def lire_decision(reponse: dict[str, Any], seuil: float = SEUIL) -> dict[str, Any]:
+def lire_decision(reponse: dict[str, Any], seuil: float = SEUIL, textes: dict[str, Any] | None = None) -> dict[str, Any]:
     """Reponses fusionnees des trois appels -> lecture. Condition sous le seuil : questions du bloc a null. La confiance
     d'une reponse est bornee par la probabilite de sa condition. `brut` garde les probabilites (changer de seuil sans
-    repayer)."""
+    repayer).
+    `textes` : textes figes d'une redaction precedente ({"conditions", "questions"}), pour une lecture payee avec eux."""
     brut = DX._answers(reponse)
-    cond = {c: _proba(brut.get(c), c) for c in Q2.CONDITIONS}
+    conditions, questions = ((textes["conditions"], textes["questions"]) if textes else (Q2.CONDITIONS, Q2.QUESTIONS))
+    cond = {c: _proba(brut.get(c), c) for c in conditions}
     assessments = {}
-    for k, q in Q2.QUESTIONS.items():
+    for k, q in questions.items():
         c = max((cond[x] for x in Q2.conditions_de(q)), default=None)   # probabilite de la condition la mieux remplie
         if c is not None and c < seuil:
             assessments[k] = {"value": None, "confidence": round(1 - c, 2)}
@@ -284,7 +306,7 @@ def lire_decision(reponse: dict[str, Any], seuil: float = SEUIL) -> dict[str, An
             p = _proba(brut.get(k), k)
             val, conf = (Q2.OUI if p >= .5 else Q2.NON), abs(2 * p - 1)
         else:
-            val, conf = _option(brut.get(k), k)
+            val, conf = _option(brut.get(k), k, q)
         assessments[k] = {"value": val, "confidence": round(conf if c is None else min(conf, c), 2)}
     return {"conditions": {c: round(p, 3) for c, p in cond.items()}, "assessments": assessments, "note": "",
             "brut": garder(brut)}

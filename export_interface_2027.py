@@ -62,6 +62,8 @@ def compact(p: dict[str, Any], marker: dict[str, Any] | None) -> dict[str, Any]:
         row["cx"] = short(p["context"], 300)
     if p.get("indicateurs"):   # indicateurs de frequence (antidiscrimination), comptes par candidat dans la constellation
         row["ind"] = p["indicateurs"]
+    if p.get("profil"):   # reponses descriptives de la v8 (statut, domaines, age, etendue, tailles des publics)
+        row["d"] = p["profil"]
     revision = p.get("revision")
     relecture = p.get("relecture_ciblee") if isinstance(p.get("relecture_ciblee"), dict) else {}
     if isinstance(revision, dict) or relecture:

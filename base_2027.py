@@ -258,7 +258,8 @@ def vue(m: dict[str, Any], decisions: list[dict[str, Any]]) -> tuple[dict[str, A
         p["importance_sources"] = {**(p.get("importance_sources") or {}), "programme": importance_structurelle(p, p.get("precision"))}
         ps.derive_fields(p)
         reponses = {**a["reponses"], **etat["corrections"]}
-        p["threshold_tags"] = Q.etiquettes({**reponses, "levier": Q2.levier(reponses), "precision": p.get("precision")})
+        p["threshold_tags"] = Q.etiquettes({**reponses, "levier": Q2.levier(reponses), "portee": Q2.portee(reponses),
+                                            "precision": p.get("precision")})
         p["ideology"] = Q2.ideologie(p.get("axes") or {})
         update_importance(p)
         return p, etat
@@ -305,16 +306,20 @@ def appliquer_q1(p: dict[str, Any], a: dict[str, Any], corrections: dict[str, An
     return q
 
 
+PUBLIC_Q2 = ("portee", *Q2.TAILLES)   # reponses dont sort la portee : `portee` avant la v8, les deux tailles ensuite
 AXES_Q2 = (*(k for k in AXES_Q1), "inst", "inter", "defense", "financement")
 REPONSES_PAR_AXE_Q2 = {
-    **{axe: (*qs, "levier", "degre", *(("portee",) if axe in Q2.AXES_PORTEE else ()))
+    **{axe: (*qs, "levier", "degre", *(PUBLIC_Q2 if axe in Q2.AXES_PORTEE else ()))
        for axe, qs in {"eco": tuple(Q2.POIDS_ECO), "soc": ("soc_autorite", "soc_libertes", "soc_egalite"),
                        "sov": ("sov_niveau",), "ouverture": ("ouv_sens", "droits_statut"), "ecolo": ("env_sens",),
                        "inst": ("inst_objet", "inst_controle"), "inter": ("int_alliances",), "defense": ("def_effort",)}.items()},
     "rupture": ("degre",), "legal_instrument": ("instrument",), "cost_estimate": ("cout",), "financement": ("financement",),
     "feasibility": ("instrument", "degre"), "rights_status": ("droits_statut",),
-    "rights_income": ("portee",), **{k: tuple(Q.CLASSES_REVENU) for k in Q.AXES_REVENU},
+    "rights_income": PUBLIC_Q2, **{k: tuple(Q.CLASSES_REVENU) for k in Q.AXES_REVENU},
 }
+# Reponses descriptives de la v8, hors axes (export `d`) : champ calcule -> cle courte.
+PROFIL_Q2 = {"statut_menages": "st", "soc_domaine": "soc", "sov_objet": "sov", "inst_domaine": "inst", "ecolo_voie": "voie",
+             "age_vise": "age", "etendue_geo": "geo", "taille_particuliers": "tp", "taille_professionnels": "tr"}
 _INDICATEUR_Q2 = {"etend": "democratie_directe", "recule": "-democratie_directe"}
 
 
@@ -341,13 +346,16 @@ def appliquer_q2(p: dict[str, Any], a: dict[str, Any], corrections: dict[str, An
     for k in AXES_Q2:
         q["axes"][k] = valeurs.get(k)
     q["axes"]["horizon"] = None
-    portee = Q2.PORTEE.get(reponses.get("portee"))
+    portee = Q2.PORTEE.get(Q2.portee(reponses))
     indicateurs = [k for k in ("probite", "antidiscrimination") if valeurs.get(k) is True]
+    for k in Q2.INDICATEURS_V8:   # « -k » : mesure comptee en moins
+        indicateurs += [k] if (valeurs.get(k) or 0) > 0 else [f"-{k}"] if (valeurs.get(k) or 0) < 0 else []
     if valeurs.get("democratie_directe") in _INDICATEUR_Q2:   # une mesure qui retire de la decision directe compte en moins
         indicateurs.insert(0, _INDICATEUR_Q2[valeurs["democratie_directe"]])
     q.update(feasibility=valeurs["feasibility"], rights_status=valeurs["rights_status"],
              rights_income=None if portee is None else round(100 * portee),
-             precision=valeurs["precision"], revision=None, relecture_ciblee=None, indicateurs=indicateurs or None)
+             precision=valeurs["precision"], revision=None, relecture_ciblee=None, indicateurs=indicateurs or None,
+             profil={c: valeurs[k] for k, c in PROFIL_Q2.items() if valeurs.get(k)} or None)
     for k, deps in REPONSES_PAR_AXE_Q2.items():
         valeur = q["axes"].get(k) if k in AXES_Q2 else q.get(k)
         q["score_details"][k] = {"status": "scored" if valeur is not None else "not_applicable", "method": "questionnaire-q2",

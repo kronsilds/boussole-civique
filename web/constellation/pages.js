@@ -277,6 +277,7 @@ function coulisses() {
     const sb = $("clSensibilite"); sb.className = ""; sb.innerHTML = t;
   }
   relectureAleatoire(M.relecture_aleatoire);
+  profilCorpus();
   if (COULISSES_ANNEXES) return;
   COULISSES_ANNEXES = true;
   // Liens internes (annexes) : défilement, sans changer l'adresse de la page.
@@ -300,6 +301,20 @@ function coulisses() {
   for (const l of leviers) b += `<tr><td>${escHtml(LEVIER_COURT[l] || l)}</td>${axes.map(x => `<td class="num">${decFr(F.forces[x][l])}</td>`).join("")}</tr>`;
   b += `</tbody></table></div>`;
   const fb = $("clForces"); fb.className = ""; fb.innerHTML = axes.length ? b : "Forces absentes des données.";
+}
+
+// § 3.5 : réponses descriptives de la v8, sur tout le corpus. Rien tant qu’aucune proposition n’en a.
+function profilCorpus() {
+  const box = $("clProfil"), P = profils();
+  box.hidden = !P.lus;
+  if (!P.lus) return;
+  const table = (titre, lignes) => lignes.length ? `<div class="tablewrap"><table class="data"><thead><tr><th>${escHtml(titre)}</th><th class="num">Propositions</th></tr></thead><tbody>`
+    + lignes.map(([lib, v]) => `<tr><td>${escHtml(lib)}</td><td class="num">${escHtml(v)}</td></tr>`).join("") + `</tbody></table></div>` : "";
+  const simple = (titre, libelles, compte) => table(titre, Object.entries(libelles).filter(([k]) => compte[k]).map(([k, lib]) => [lib, nbFr(compte[k])]));
+  let h = Object.entries(PROFILS).map(([k, [titre, libelles]]) =>
+    table(titre, Object.entries(libelles).filter(([c]) => P.tous[k][c]).map(([c, lib]) => [lib, detailProfil(k, c, P.tous[k][c])]))).join("");
+  h += simple("Âge visé", AGES_V8, P.tous.age) + simple("Étendue géographique", ETENDUES_V8, P.tous.geo);
+  $("clProfilTables").innerHTML = h;
 }
 
 // § 6.3 et § 7 : relecture humaine à l'aveugle d'un échantillon tiré au hasard (meta.relecture_aleatoire, écrit par

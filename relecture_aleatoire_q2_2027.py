@@ -225,34 +225,36 @@ def tirer_axes(pop: list[dict[str, Any]], ouverts: dict[str, set[str]], exclus: 
 
 
 # --- Fiches et page ----------------------------------------------------------------------------------------------------
-def _option(k: str, v: str, t: str) -> list[str]:
-    prefixe = {Q2.OUI: "Oui. ", Q2.NON: "Non. "}.get(v, "") if Q2.QUESTIONS[k]["type"] == "oui_non" else ""
+def _option(type_: str, v: str, t: str) -> list[str]:
+    prefixe = {Q2.OUI: "Oui. ", Q2.NON: "Non. "}.get(v, "") if type_ == "oui_non" else ""
     return [v, prefixe + t]
 
 
 def questions_page() -> dict[str, Any]:
-    """Questions de la page, redaction actuelle du q2 (memes textes que les lecteurs) ; `si` : blocs qui ouvrent la
-    question (cochee par le relecteur)."""
+    """Questions de la page, redaction v7 figee (celle des lectures que les fiches comparent) ; `si` : blocs qui ouvrent
+    la question (cochee par le relecteur). La v8 se pose par-dessus (`questions_page_v8`)."""
+    import essai_q2_2027 as E
+    g = E.gel_v7()
     qs: dict[str, Any] = {"fidelite": {"libelle": "Fidélité du résumé", "question": "Le titre et le résumé rendent-ils "
                                        "fidèlement la citation ? Juge l'extraction, pas la mesure.",
                                        "options": [[k, t] for k, t in FIDELITE.items()]}}
-    c = Q2.CONDITIONS["a_dispositif"]
+    c = g["conditions"]["a_dispositif"]
     qs["a_dispositif"] = {"libelle": "Dispositif", "question": c["question"],
                           "options": [["oui", "Oui. " + c["oui"]], ["non", "Non. " + c["non"]]]}
     qs["blocs"] = {"libelle": "Blocs touchés", "question": "Cochez chaque bloc que la mesure touche (aucun : « aucun de "
                    "ces blocs »). Les questions de sens des blocs cochés s'afficheront ensuite.",
-                   "blocs": [{"k": b, "question": Q2.CONDITIONS[b]["question"], "oui": Q2.CONDITIONS[b]["oui"],
-                              "non": Q2.CONDITIONS[b]["non"]} for b in BLOCS]}
+                   "blocs": [{"k": b, "question": g["conditions"][b]["question"], "oui": g["conditions"][b]["oui"],
+                              "non": g["conditions"][b]["non"]} for b in BLOCS]}
     for k in ("degre", "portee"):
-        q = Q2.QUESTIONS[k]
-        qs[k] = {"libelle": q["libelle"], "question": q["question"], "options": [_option(k, v, t) for v, t in q["options"].items()],
+        q = g["questions"][k]
+        qs[k] = {"libelle": q["libelle"], "question": q["question"], "options": [_option(g["questions"][k]["type"], v, t) for v, t in q["options"].items()],
                  "si": list(PUBLIC) if k == "portee" else None}
     for b, ks in SENS_DU_BLOC.items():
         for k in ks:
-            q = Q2.QUESTIONS[k]
+            q = g["questions"][k]
             qs[k] = {"libelle": q["libelle"], "question": q["question"], "si": [b],
-                     "options": [_option(k, v, t) for v, t in q["options"].items()]}
-    q = Q2.QUESTIONS[CLASSES[0]]
+                     "options": [_option(g["questions"][k]["type"], v, t) for v, t in q["options"].items()]}
+    q = g["questions"][CLASSES[0]]
     qs["revenus"] = {"libelle": "Effet financier par classe de revenu", "si": ["a_menages"],
                      "question": q["question"].split(". ", 1)[1],
                      "classes": [{"k": k, "libelle": lib, "definition": d} for k, (lib, d, _pos) in Q1.CLASSES_REVENU.items()],
@@ -295,7 +297,7 @@ def questions_page_v8(v8: dict[str, Any]) -> dict[str, Any]:
             continue
         if k in qs8:   # question reecrite : memes cles d'options, autres textes
             q = {**q, "libelle": qs8[k]["libelle"], "question": qs8[k]["question"],
-                 "options": [_option(k, v, t) for v, t in qs8[k]["options"].items()]}
+                 "options": [_option(qs8[k]["type"], v, t) for v, t in qs8[k]["options"].items()]}
         out[k] = q
         if k == "degre":
             for c, suites in (("a_particuliers", ("taille_particuliers", "age_vise")), ("a_professionnels", ("taille_professionnels",))):
@@ -401,7 +403,7 @@ def bloc_ouvert(r: dict[str, Any] | None, c: str) -> bool | None:
 
 def references(racine: Path, uids: set[str]) -> dict[str, dict[str, Any]]:
     """uid -> reponses publiees (apres arbitrage) et lectures des deux lecteurs qui les ont produites : lecture v5 pour
-    une annotation v5, lecture actuelle (v7, ou v5 completee par la passe ciblee) sinon. Aucun appel : les caches."""
+    une annotation v5, lecture de l'annotation (v8, ou v7 et v5 completee d'avant la v8) sinon. Aucun appel : les caches."""
     import annotation_2027 as A
     import base_2027 as B
     import boussole_2027 as BO
@@ -424,8 +426,10 @@ def references(racine: Path, uids: set[str]) -> dict[str, dict[str, Any]]:
         for x in L.LECTEURS:
             if a.get("methode") == E.METHODE:
                 lu = et[x]["lues"].get(it["id"])
-            else:
+            elif str(a.get("methode") or "").startswith("essai-q2-v5"):
                 lu = L._cherche(caches, E.cle_v5_decision(x, it))
+            else:
+                lu = L.ancienne(caches, x, it)
             lus.append(E.reponses(lu) if lu else None)
         out[m["uid"]] = {"publiee": a["reponses"], "lecteur1": lus[0], "lecteur2": lus[1], "methode": a.get("methode"),
                          "arbitrage": a.get("arbitrage") or [], "modele": a.get("modele")}

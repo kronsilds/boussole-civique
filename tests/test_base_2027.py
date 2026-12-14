@@ -358,7 +358,7 @@ class Q2ExportTests(unittest.TestCase):
         out, rows, base = self.exporter(
             m2={**dispositif, "inst_objet": "pouvoir", "inst_direct": "etend", "inst_controle": "renforce", "financement": None},
             m3={"levier": "depense_ou_service", "instrument": "loi_ordinaire", "cout": "cout_massif", "financement": "non_finance",
-                "portee": "large", "def_effort": "augmente", "int_alliances": "alliances",
+                "taille_particuliers": "large", "def_effort": "augmente", "int_alliances": "alliances",
                 "eco_depense": "augmente", "eco_marche": "inchange", "eco_transfert": "neutre"},
             m4={**dispositif, "instrument": "loi_ordinaire", "inst_objet": "probite", "soc_autorite": "renforce",
                 "soc_libertes": "etend", "soc_egalite": "oui"})

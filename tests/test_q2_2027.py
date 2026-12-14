@@ -10,7 +10,7 @@ import questionnaire_q2_2027 as Q2
 
 ITEM = {"id": "abc12345", "theme": "institutions", "title": "Référendum d'initiative citoyenne", "description": "Créer le RIC.",
         "quote": "Nous créerons le RIC.", "passage": "Avant. Nous créerons le RIC. Après."}
-BASE = {"levier": "obligation_ou_interdiction", "portee": "large", "chiffree": "non", "degre": "notable"}
+BASE = {"levier": "obligation_ou_interdiction", "taille_particuliers": "large", "chiffree": "non", "degre": "notable"}
 
 
 def reponses(**r):
@@ -41,8 +41,8 @@ def api(ouvertes=("a_institutions",), valeurs=None, proba=.9, refus=None):
 class QuestionnaireTests(unittest.TestCase):
     def test_every_question_is_gated_by_a_known_condition_and_fits_the_api_lots(self):
         self.assertTrue(all(c in Q2.CONDITIONS for q in Q2.QUESTIONS.values() for c in Q2.conditions_de(q)))
-        self.assertEqual(Q2.conditions_de(Q2.QUESTIONS["portee"]), ("a_menages", "a_eco", "a_ecolo"))   # un public, ou rien
-        self.assertEqual(list(Q2.QUESTIONS["portee"]["options"]), ["individuelle", "ciblee", "large"])
+        self.assertNotIn("portee", Q2.QUESTIONS)   # calculee depuis les deux tailles de public
+        self.assertEqual([len(Q2.QUESTIONS[k]["options"]) for k in Q2.TAILLES], [len(Q2.PORTEE)] * 2)
         self.assertTrue(all(set(c) == {"question", "oui", "non"} for c in Q2.CONDITIONS.values()))
         poses = [k for lot in E.LOTS for k in lot]
         self.assertEqual(sorted(poses), sorted([*Q2.CONDITIONS, *Q2.QUESTIONS]))   # chaque question posee une fois
@@ -144,8 +144,9 @@ class QuestionnaireTests(unittest.TestCase):
         valeurs = [{"democratie_directe": "etend", "probite": False}, {"democratie_directe": "etend", "probite": None},
                    {"democratie_directe": "recule", "probite": None}, {"democratie_directe": None, "probite": True}]
         valeurs[0]["antidiscrimination"] = True
-        self.assertEqual(Q2.frequences(valeurs, 500), {"democratie_directe": 2.0, "probite": 2.0, "antidiscrimination": 2.0})   # pour 1 000 mesures
-        self.assertEqual(Q2.frequences([], 0), dict.fromkeys(Q2.INDICATEURS))
+        self.assertEqual(Q2.frequences(valeurs, 500), {"democratie_directe": 2.0, "probite": 2.0, "antidiscrimination": 2.0,
+                                                      **dict.fromkeys(Q2.INDICATEURS_V8)})   # pour 1 000 mesures
+        self.assertEqual(Q2.frequences([], 0), dict.fromkeys((*Q2.INDICATEURS, *Q2.INDICATEURS_V8)))
 
 class TexteTests(unittest.TestCase):
     def lot(self, conditions=None, valeurs=None, sans=None):
@@ -177,7 +178,7 @@ class TexteTests(unittest.TestCase):
         self.assertGreater(v["inst"], 0)
         self.assertIsNone(v["sov"])
         with self.assertRaises(ValueError):
-            E.lire(self.lot(sans="portee"), [ITEM])
+            E.lire(self.lot(sans="degre"), [ITEM])
         with self.assertRaises(ValueError):
             E.lire(self.lot(valeurs={"degre": "inconnu"}), [ITEM])
         self.assertNotEqual(E.cle("m", ITEM, "low"), E.cle("m", ITEM, "medium"))

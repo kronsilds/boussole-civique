@@ -12,7 +12,7 @@ Pour chaque mesure de la file (`questionnaire_q2_2027.motifs_arbitrage`), l'arbi
 Il repond, par litige, une option pour chaque question (celle de A, celle de B ou une autre si les deux ont tort), sa
 confiance et une raison d'une ou deux phrases, affichee dans la fiche du tableau de bord.
 
-Litiges : chaque question de sens disputee, la portee, le degre ; les cinq classes de revenu forment un seul litige
+Litiges : chaque question de sens disputee, la portee, le degre ; la portee se tranche sur les deux tailles de public ; les cinq classes de revenu forment un seul litige
 (motif « revenus ») ; sur le motif de coherence (les deux lectures d'accord : aucun menage touche, alors que la mesure
 preleve, fixe un prix ou un revenu, ou transfere vers les modestes), le litige porte la reponse commune et un doute a
 lever.
@@ -29,10 +29,11 @@ import questionnaire_2027 as Q1
 import questionnaire_q2_2027 as Q2
 from scoring_context_2027 import digest, number
 
-METHODE = "arbitrage-q2-v2"   # v2 : condition montree dans « sans_objet », ampleur sans montant (2026-11-16)
+METHODE = "arbitrage-q2-v3"   # v2 : condition montree dans « sans_objet », ampleur sans montant ; v3 : portee calculee (v8)
 SANS_OBJET = "sans_objet"
 CLASSES = tuple(Q1.CLASSES_REVENU)
-QUESTIONS_LITIGE = (*Q2.QUESTIONS_SENS, "portee", "degre")
+# Litige -> questions posees a l'arbitre. La portee est calculee : il repond sur les deux tailles de public.
+QUESTIONS_LITIGE = {**{k: (k,) for k in Q2.QUESTIONS_SENS}, "portee": Q2.TAILLES, "degre": ("degre",)}
 PROBA_MIN = .05            # probabilites plus basses non montrees a l'arbitre
 CONF_FAIBLE = .5           # arbitrage sous ce seuil : signale (file « lectures divergentes »)
 
@@ -108,9 +109,10 @@ def litiges(l1: dict[str, Any], l2: dict[str, Any], uid: str) -> list[dict[str, 
         return []
     a, b = (l2, l1) if _echange(uid) else (l1, l2)
     out = []
-    for k in QUESTIONS_LITIGE:
-        if r1.get(k) != r2.get(k):
-            out.append({"litige": k, "questions": [k], "A": _cote(a, (k,)), "B": _cote(b, (k,))})
+    for litige, qs in QUESTIONS_LITIGE.items():
+        differe = "portee" in motifs if litige == "portee" else r1.get(litige) != r2.get(litige)
+        if differe:
+            out.append({"litige": litige, "questions": list(qs), "A": _cote(a, qs), "B": _cote(b, qs)})
     if "revenus" in motifs or "revenus_coherence" in motifs:
         x = {"litige": "revenus", "questions": list(CLASSES), "A": _cote(a, CLASSES), "B": _cote(b, CLASSES)}
         if "revenus_coherence" in motifs:

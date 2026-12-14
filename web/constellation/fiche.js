@@ -414,7 +414,7 @@ function candDetail(box, id, stars) {
   const chiffres = document.createElement("details"); chiffres.className = "cand-chiffres"; chiffres.open = CHIFFRES_OUVERT;
   chiffres.addEventListener("toggle", () => { CHIFFRES_OUVERT = chiffres.open; });
   const sm = document.createElement("summary"); sm.textContent = "Détails chiffrés : fréquences et couverture";
-  chiffres.append(sm, frequenceCand(id), couvertureCand(id, mine, stars));
+  chiffres.append(sm, frequenceCand(id), couvertureCand(id, mine, stars), profilCand(id));
   box.append(chiffres);
   // Tri des thèmes : par nombre de propositions ou par importance (valeur centrale de l'importance de ses propositions, comme le halo).
   const imp = new Map(mine.map(s => { const st = stats(axisVals(s.props, "importance")); return [s.key, st ? st.c : null]; }));
@@ -470,7 +470,98 @@ const INDICATEURS = {
   democratie_directe: ["Démocratie directe", "Propositions qui créent ou élargissent une procédure durable de décision par les citoyens (référendum d’initiative citoyenne, droit de pétition contraignant…), moins celles qui en retirent. Un référendum ponctuel n’est pas compté. Fréquence dans tout le programme, pas une position."],
   probite: ["Probité", "Propositions dont l’objet est la transparence, les conflits d’intérêts, la lutte contre la corruption ou l’encadrement du lobbying. Fréquence dans tout le programme, pas une position."],
   antidiscrimination: ["Protection contre les discriminations", "Propositions dont l’objet principal est de protéger contre une discrimination ou une violence liée à ce que sont les personnes (racisme, sexisme, homophobie, handicap, religion), qu’elles aient ou non une position sur l’axe des libertés. Fréquence dans tout le programme, pas une position."],
+  decentralisation: ["Décentralisation", "Propositions qui renforcent les collectivités (communes, départements, régions, outre-mer), moins celles qui les affaiblissent. Fréquence dans tout le programme, pas une position."],
+  mode_scrutin: ["Élections et mode de scrutin", "Propositions sur les élections et les mandats : mode de scrutin, proportionnelle, cumul, vote. Fréquence dans tout le programme, pas une position."],
+  protection_commerciale: ["Protection commerciale", "Propositions sur le commerce qui ramènent la décision vers la nation, moins celles qui la portent vers l’Europe ou l’international. Fréquence dans tout le programme, pas une position."],
 };
+// ---------- Réponses descriptives (questionnaire v8, export p.d) : des décomptes, jamais des positions ----------
+// Chaque tableau : clé du champ -> [titre, libellés courts, sens lu sur un axe (axe, mot si > 0, mot si < 0)].
+const PROFILS = {
+  inst: ["Contre-pouvoirs par domaine", { executif: "Président et Gouvernement", parlement: "Parlement", election: "élections",
+    juges: "juges", collectivites: "collectivités", medias_autorites: "médias et autorités indépendantes", citoyens: "citoyens" }, ["inst", "affaibli|affaiblis", "renforcé|renforcés"]],
+  soc: ["Société par domaine", { penal_police: "police et justice pénale", protection: "protections", moeurs_famille: "mœurs et famille",
+    identite_religion: "identité et religion", libertes_publiques: "libertés publiques", devoirs_civiques: "devoirs civiques",
+    egalite_discriminations: "égalité et discriminations" }, ["soc", "côté ordre", "côté libertés"]],
+  sov: ["Europe ou nation par domaine", { institutions_droit: "institutions et droit de l’Union", commerce: "commerce",
+    monnaie_budget: "monnaie et budget", politiques_communes: "politiques communes", defense_diplomatie: "défense et diplomatie",
+    organisations_internationales: "organisations internationales" }, ["sov", "vers la nation", "vers l’Europe ou l’international"]],
+  st: ["Ménages par statut", { salaries: "salariés", fonctionnaires: "agents publics", independants: "indépendants",
+    agriculteurs: "agriculteurs", retraites: "retraités", jeunes: "jeunes et étudiants", familles: "familles", locataires: "locataires",
+    proprietaires: "propriétaires et épargnants", chomeurs_allocataires: "chômeurs et allocataires", tous: "tous les ménages" },
+    ["revenu_effet", "gagnant|gagnants", "perdant|perdants"]],
+  voie: ["Écologie par voie", { nucleaire_developper: "nucléaire, développer", nucleaire_reduire: "nucléaire, réduire",
+    renouvelables: "énergies renouvelables", regles_sobriete: "règles et sobriété", equipements: "équipements",
+    nature_agriculture: "nature et agriculture", cadre_general: "cadre général" }, ["ecolo", "protège|protègent", "allège|allègent"]],
+};
+const SANS_SENS = ["nucleaire_developper", "nucleaire_reduire"];   // l’option porte déjà son sens : jamais croisée avec l’axe
+const AGES_V8 = { enfants: "enfants et adolescents", jeunes: "jeunes adultes", ages: "55 ans et plus" };
+const ETENDUES_V8 = { locale: "locale", territoriale: "territoriale", outre_mer: "outre-mer", nationale: "nationale",
+  europeenne: "à l’échelle européenne", mondiale: "à l’échelle mondiale" };
+const PARTICULIERS_V8 = { petit_groupe: "un petit groupe", groupe: "un groupe", large: "plus d’un million de personnes" };
+const PROFESSIONNELS_V8 = { quelques_acteurs: "quelques acteurs", filiere: "une filière", plusieurs_filieres: "plusieurs filières" };
+const STATUT_MIN = 5;
+// Décomptes par candidat et pour tout le corpus, sur tout l’export (quels que soient les filtres).
+function profils() {
+  if (D._prof) return D._prof;
+  const vide = () => ({ n: 0, geo: {}, age: {}, inst: {}, soc: {}, sov: {}, st: {}, voie: {} });
+  const par = new Map(), tous = vide(); let lus = 0;
+  for (const p of D.proposals) {
+    const f = par.get(p.c) || vide(); par.set(p.c, f);
+    for (const x of [f, tous]) {
+      x.n++;
+      const d = p.d; if (!d) continue;
+      for (const k of ["geo", "age"]) if (d[k]) x[k][d[k]] = (x[k][d[k]] || 0) + 1;
+      for (const [k, [, , [axe]]] of Object.entries(PROFILS)) {
+        if (!d[k]) continue;
+        const t = x[k][d[k]] || (x[k][d[k]] = { n: 0, plus: 0, moins: 0 }), v = p.v[axe];
+        t.n++; if (v > 0 && !SANS_SENS.includes(d[k])) t.plus++; else if (v < 0 && !SANS_SENS.includes(d[k])) t.moins++;
+      }
+    }
+    if (p.d) lus++;
+  }
+  return (D._prof = { par, tous, lus });
+}
+const detailProfil = (k, cle, t) => {
+  const [, , [, haut, bas]] = PROFILS[k], accord = (n, mots) => n && `${nbFr(n)} ${mots.split("|")[n > 1 && mots.includes("|") ? 1 : 0]}`,
+    sens = [accord(t.plus, haut), accord(t.moins, bas)].filter(Boolean);
+  return sens.length ? `${nbFr(t.n)} (${sens.join(", ")})` : nbFr(t.n);
+};
+function profilCand(id) {
+  const box = document.createElement("div"); box.className = "cand-freq cand-profil";
+  const P = profils(), f = P.par.get(id);
+  if (!P.lus || !f || !f.n) return box;
+  const ligne = (txt, aide) => { const d = document.createElement("div"); d.className = "muted"; d.textContent = txt; if (aide) d.title = aide; box.append(d); };
+  for (const [k, [titre, libelles]] of Object.entries(PROFILS)) {
+    const vus = Object.entries(f[k]).sort((a, b) => b[1].n - a[1].n);
+    if (!vus.length || (k === "st" && vus.reduce((a, [, t]) => a + t.n, 0) < STATUT_MIN)) continue;
+    ligne(`${titre} : ${vus.map(([c, t]) => `${libelles[c] || c} ${detailProfil(k, c, t)}`).join(" ; ")}.`,
+      k === "st" ? "Un seul groupe par proposition, le principal. Peu de cas pour certains statuts : à lire avec prudence. Gagnants et perdants selon l’effet sur le budget des ménages."
+        : "Nombre de propositions par domaine ; entre parenthèses, leur sens quand elles sont notées sur l’axe. Un décompte, pas une position.");
+  }
+  if (Object.keys(f.age).length) {
+    ligne(`Âges visés, pour 1 000 propositions : ${Object.entries(AGES_V8).map(([k, lib]) => `${lib} ${nbFr(Math.round(1000 * (f.age[k] || 0) / f.n))} (moyenne des candidats : ${nbFr(Math.round(moyenneProfil(x => 1000 * (x.age[k] || 0) / x.n)))})`).join(" ; ")}.`,
+      "À qui s’adresse la proposition, pas dans quel sens elle va.");
+  }
+  if (Object.keys(f.geo).length) {
+    ligne(`Étendue : ${Object.entries(ETENDUES_V8).filter(([k]) => f.geo[k]).map(([k, lib]) => `${lib} ${pctFr(f.geo[k], f.n)} (moyenne : ${Math.round(moyenneProfil(x => 100 * (x.geo[k] || 0) / x.n))} %)`).join(" ; ")}.`,
+      "Là où la proposition agit. « À l’échelle européenne » ne veut pas dire pro-européen : sortir de l’Union se joue aussi à cette échelle.");
+  }
+  return box;
+}
+function moyenneProfil(taux) {
+  const xs = [...profils().par.values()].filter(x => x.n).map(taux);
+  return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
+}
+// Lignes de la fiche d’une proposition : public touché en mots, étendue, domaines.
+function lignesProfil(t, p) {
+  const d = p.d; if (!d) return;
+  const publics = [d.tp && `particuliers : ${PARTICULIERS_V8[d.tp]}`, d.tr && `professionnels : ${PROFESSIONNELS_V8[d.tr]}`].filter(Boolean);
+  if (publics.length) addRow(t, ["Publics", publics.join(" · "), ""]);
+  if (d.age && AGES_V8[d.age]) addRow(t, ["Âge visé", AGES_V8[d.age], ""]);
+  if (d.geo) addRow(t, ["Étendue", ETENDUES_V8[d.geo] || d.geo, ""]);
+  for (const [k, [titre, libelles]] of Object.entries(PROFILS))
+    if (d[k]) addRow(t, [{ inst: "Domaine institutionnel", soc: "Domaine de société", sov: "Domaine Europe ou nation", st: "Ménages visés", voie: "Voie écologique" }[k], libelles[d[k]] || d[k], ""]);
+}
 function frequences() {
   if (D._freq) return D._freq;
   const par = new Map(), vus = new Set();
@@ -777,6 +868,7 @@ function propDetail(box, p) {
   const est = p.cat.cost_estimate != null ? ` · estimé : ${COST_LABELS[p.cat.cost_estimate] || lab(p.cat.cost_estimate)}` : "";
   addRow(t, ["Budget (indicatif)", budget + est, confWord(p.conf.cost_estimate)]);
   if (p.cat.financement != null) addRow(t, ["Financement", FIN_LABELS[p.cat.financement] || lab(p.cat.financement), confWord(p.conf.financement)]);
+  lignesProfil(t, p);
   box.append(t);
   if (p.rev && p.rev.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = "Note d’audit (seconde lecture) : " + maskText(p.rev.note) + (p.rev.note.length >= 219 ? "…" : ""); box.append(n); }
   if (p.rel && p.rel.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = "Note d’audit (relecture ciblée) : " + maskText(p.rel.note) + (p.rel.note.length >= 219 ? "…" : ""); box.append(n); }

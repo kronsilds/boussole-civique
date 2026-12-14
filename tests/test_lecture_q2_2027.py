@@ -18,7 +18,7 @@ from test_base_2027 import data, prop
 from test_q2_2027 import api
 
 ECO = {"levier": "depense_ou_service", "instrument": "loi_ordinaire", "cout": "cout_modere", "financement": "evoque",
-       "portee": "large", "eco_depense": "augmente", "eco_marche": "inchange", "eco_transfert": "neutre"}
+       "taille_particuliers": "large", "eco_depense": "augmente", "eco_marche": "inchange", "eco_transfert": "neutre"}
 
 
 def lecture(conf=.8, **r):
@@ -131,16 +131,16 @@ class ArbitrageTests(unittest.TestCase):
         self.assertNotIn("drex", json.dumps(ARB.litiges(l1, l2, "a")))   # pas de nom de modele
 
     def test_lecture_de_la_reponse(self):
-        l1, l2 = lecture(degre="notable"), lecture(degre="rupture", portee=None)
+        l1, l2 = lecture(degre="notable"), lecture(degre="rupture", taille_particuliers=None)
         it = ARB.item({"id": "m1", "title": "T"}, ARB.litiges(l1, l2, "m1"))
         self.assertEqual([x["litige"] for x in it["litiges"]], ["portee", "degre"])
         req = ARB.requete(L.ARBITRE, [it], "low")
-        self.assertIn(ARB.SANS_OBJET, json.loads(req["messages"][0]["content"].split("\n", 4)[-1])["questions"]["portee"]["options"])
+        self.assertIn(ARB.SANS_OBJET, json.loads(req["messages"][0]["content"].split("\n", 4)[-1])["questions"]["taille_particuliers"]["options"])
         bon = {"arbitrages": [{"id": "m1", "litiges": [
-            {"litige": "portee", "reponses": [{"question": "portee", "reponse": "sans_objet"}], "confiance": .7, "raison": "R1"},
+            {"litige": "portee", "reponses": [{"question": k, "reponse": "sans_objet"} for k in Q2.TAILLES], "confiance": .7, "raison": "R1"},
             {"litige": "degre", "reponses": [{"question": "degre", "reponse": "rupture"}], "confiance": .9, "raison": "R2"}]}]}
         out = ARB.lire(chat(bon), [it])
-        self.assertEqual(out["m1"]["litiges"]["portee"], {"reponses": {"portee": None}, "confiance": .7, "raison": "R1"})
+        self.assertEqual(out["m1"]["litiges"]["portee"], {"reponses": dict.fromkeys(Q2.TAILLES), "confiance": .7, "raison": "R1"})
         mauvais = json.loads(json.dumps(bon))
         mauvais["arbitrages"][0]["litiges"][1]["reponses"][0]["reponse"] = "enorme"
         with self.assertRaises(ValueError):                               # hors options : mesure ecartee
@@ -150,33 +150,7 @@ class ArbitrageTests(unittest.TestCase):
         self.assertNotEqual(ARB.cle(L.ARBITRE, it, "low"), ARB.cle(L.ARBITRE, {**it, "litiges": []}, "low"))
 
 
-class PasseCibleeTests(unittest.TestCase):
-    def test_v5_puis_passe_ciblee_fusionnee(self):
-        it = {"id": "m1", "title": "Le RN et les insoumis veulent", "description": "Selon Jordan Bardella."}
-        v5 = E.lire_decision(api(ouvertes=("a_dispositif", "a_eco"), valeurs={**ECO, "degre": "ajustement"}))
-        caches = [{E.cle_v5_decision(x, it): v5 for x in L.LECTEURS}]
-        et = L.etat([it], caches)
-        self.assertEqual(et[L.LECTEUR1]["lues"], {})
-        (lu,) = et[L.LECTEUR1]["ciblees"]
-        self.assertEqual((lu["title"], lu["description"]), ("Le [parti] et les [parti] veulent", "Selon [personnalité]."))
-        self.assertEqual(L.plan([it], et)["lecteur1_passe_ciblee"], 1)
-        cib = L.methode_cible()
-        (req,) = cib.requetes(L.LECTEUR1, lu)
-        self.assertEqual(list(req["questions"]), list(L.QUESTIONS_CIBLE))
-        rep = api(ouvertes=("a_dispositif", "a_eco", "a_menages"), valeurs={**ECO, "degre": "notable"})
-        nouveau = cib.lire(rep)
-        self.assertEqual(set(nouveau["brut"]), set(L.QUESTIONS_CIBLE))
-        caches[0].update({cib.cle(x, lu): nouveau for x in L.LECTEURS})
-        et = L.etat([it], caches)
-        x = et[L.LECTEUR1]["lues"]["m1"]
-        self.assertEqual(E.reponses(x)["degre"], "notable")              # question reecrite : la passe ciblee
-        self.assertEqual(E.reponses(x)["levier"], ECO["levier"])         # les autres : la v5
-        self.assertIsNotNone(E.reponses(x)["rev_modestes"])               # condition rouverte par la passe ciblee
-        self.assertEqual(L.plan([it], et)["lecteur1_passe_ciblee"], 0)
-        bad = {k: v for k, v in rep["answers"].items() if k != "portee"}
-        with self.assertRaises(ValueError):
-            cib.lire({"answers": bad})
-
+class MasquageTests(unittest.TestCase):
     def test_masquage_complementaire(self):
         self.assertEqual(masquer_alias({"id": "RN", "passage": "le PS, LR et l'EELV ; Les écologistes ; LE PEUPLE ; "
                                                                 "Front National"}),

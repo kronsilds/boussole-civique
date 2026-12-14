@@ -527,8 +527,8 @@ def cmd_lecture_q2(c: dict[str, Path], args: argparse.Namespace) -> int:
         et = L.etat(items, caches)
         print(f"Plan lecture q2 ({L.METHODE}) : {json.dumps(L.plan(items, et), ensure_ascii=False)}")
         import modeles_2027 as M
-        print(f"  lecteurs : {L.LECTEUR1} ({M.fournisseur(L.LECTEUR1)}), puis {L.LECTEUR2} ({M.fournisseur(L.LECTEUR2)}) "
-              f"(passe ciblee sur les questions reecrites si la mesure est lue en v5) ; arbitre : {L.ARBITRE} "
+        print(f"  lecteurs : {L.LECTEUR1} ({M.fournisseur(L.LECTEUR1)}), puis {L.LECTEUR2} ({M.fournisseur(L.LECTEUR2)}) ; "
+              f"arbitre : {L.ARBITRE} "
               f"({L.EFFORT_ARBITRE}) sur les litiges.")
         import arbitrage_q2_2027 as ARB
         etat_arb = c["batch_arbitrage_q2"]

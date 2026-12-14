@@ -98,7 +98,7 @@ def question_page(k: str) -> dict[str, Any]:
         c = Q2.CONDITIONS[k]
         return {"libelle": k.replace("a_", "Condition : ").replace("_", " "), "question": c["question"], "condition": True,
                 "options": [["oui", "Oui. " + c["oui"]], ["non", "Non. " + c["non"]]]}
-    q = Q2.QUESTIONS[k]
+    q = Q2.QUESTIONS.get(k) or __import__("essai_q2_2027").gel_v7()["questions"][k]   # question retiree par la v8
     return {"libelle": q["libelle"], "question": q["question"], "condition": False,
             "options": [[v, ({Q2.OUI: "Oui. ", Q2.NON: "Non. "}.get(v, "") if q["type"] == "oui_non" else "") + t]
                         for v, t in q["options"].items()],
@@ -324,7 +324,7 @@ def humaines(donnees: dict[str, Any], reponses: dict[str, dict[str, Any]]) -> di
         r = (reponses.get(f["id"]) or {}).get("reponses") or {}
         for q in f["questions"]:
             v = r.get(q["k"])
-            if q["k"] in Q2.QUESTIONS and v not in (None, "__ne_sait_pas__"):
+            if (q["k"] in Q2.QUESTIONS or q["k"] == "portee") and v not in (None, "__ne_sait_pas__"):
                 out[(f["uid"], q["k"])] = None if v == SANS_OBJET else v
     return out
 
@@ -360,8 +360,9 @@ def evaluer(racine: Path, donnees: dict[str, Any], reponses: dict[str, dict[str,
             v5 = L._cherche(caches, E.cle_v5_decision(x, it))
             if v5:
                 sources[f"lecteur{n}_v5"][m["uid"]] = E.reponses(v5)
-            if it["id"] in et[x]["lues"]:
-                sources[f"lecteur{n}_v6"][m["uid"]] = E.reponses(et[x]["lues"][it["id"]])
+            v7 = L.ancienne(caches, x, it)
+            if v7:
+                sources[f"lecteur{n}_v6"][m["uid"]] = E.reponses(v7)
         if (m.get("annotation") or {}).get("reponses"):
             sources["base_avant"][m["uid"]] = m["annotation"]["reponses"]
         if it["id"] in res:
@@ -377,10 +378,10 @@ def evaluer(racine: Path, donnees: dict[str, Any], reponses: dict[str, dict[str,
                 stats[famille(k)][s]["justes"] += egales(k, par_uid[u].get(k), v)
     ordre = ("lecteur1_v5", "lecteur2_v5", "base_avant", "lecteur1_v6", "lecteur2_v6", "combinaison_v6")
     out = {"mesures": len(mesures), "arbitrees": sum(it["id"] in et["arbitres"] for it in items),
-           "file_arbitre": len(et["file"]), "passe_ciblee_a_faire": {x: len(et[x]["ciblees"]) for x in L.LECTEURS},
+           "file_arbitre": len(et["file"]), "lectures_a_faire": {x: len(et[x]["completes"]) for x in L.LECTEURS},
            "familles": {f: {s: dict(v) for s, v in d.items()} for f, d in stats.items()}}
     md = ["# Lectures q2 comparées à la relecture humaine", "",
-          f"{out['mesures']} mesures relues ; passe ciblée encore à faire : {out['passe_ciblee_a_faire']} ; "
+          f"{out['mesures']} mesures relues ; lectures actuelles à faire : {out['lectures_a_faire']} ; "
           f"arbitrées : {out['arbitrees']} (file de l'arbitre : {out['file_arbitre']}).", "",
           "| Famille | " + " | ".join(ordre) + " |", "|---|" + "---|" * len(ordre)]
     for f in ("portee", "degre", "revenus", "societe", "autres"):
