@@ -203,9 +203,13 @@ def page_site(gabarit: str, constellation: str, feuille_polices: str) -> str:
     return html
 
 
-def anonymiser(d: dict[str, Any], uids: list[str]) -> dict[str, Any]:
-    """Fiches du tirage sous les identifiants f01, f02... Le reste est repris a l'identique."""
-    ids = {u: f"f{i:02d}" for i, u in enumerate(uids, 1)}
+def anonymiser(d: dict[str, Any], uids: list[str], numerotation: list[str] | None = None) -> dict[str, Any]:
+    """Fiches du tirage sous les identifiants f01, f02... Le reste est repris a l'identique.
+
+    `numerotation` : liste des mesures dans l'ordre de leurs identifiants, retirees comprises (site.json) : une fiche
+    retiree garde son numero, que la remplacante ne reprend pas.
+    """
+    ids = {u: f"f{i:02d}" for i, u in enumerate(numerotation or uids, 1)}
     return {"version": 1, "sorte": "double", "nsp": d["nsp"], "sans_objet": d["sans_objet"], "questions": d["questions"],
             "mesures": {ids[u]: d["mesures"][u] for u in uids}, "fiches": [{"id": ids[u], "uid": ids[u]} for u in uids]}
 
@@ -228,16 +232,18 @@ def preparer(racine: Path, nombre: int = NOMBRE_LIENS) -> dict[str, Any]:
         raise ValueError("Tirage absent : lancer d'abord « relecture_q2_2027.py aleatoire --tirage double ».")
     uids = [f["uid"] for f in d["fiches"]]
     connue = CT.lire_json(dossier / "site.json", None)
-    if connue and connue["uids"] != uids:
+    retirees = list((connue or {}).get("retirees", []))
+    numerotation = list(connue["uids"]) if connue else uids
+    if connue and [u for u in numerotation if u not in retirees] != uids:
         raise ValueError("Les fiches du tirage ont change depuis la premiere preparation : les reponses deja recues (f01, f02...) "
                          "ne designeraient plus les memes mesures. Mettre de cote site.json et les lectures avant de recommencer.")
     page = page_site((racine / "web/relecture_aleatoire_q2_2027.html").read_text(encoding="utf-8"),
                      (racine / "web/constellation_2027.html").read_text(encoding="utf-8"),
                      (racine / "web/constellation/polices.css").read_text(encoding="utf-8"))
     liens = completer_liens(racine, nombre)
-    CT.ecrire_json(dossier / "site.json", {"uids": uids})
+    CT.ecrire_json(dossier / "site.json", {"uids": numerotation, **({"retirees": retirees} if retirees else {})})
     CT.ecrire_json(racine / FICHES, {"ouverte": True, "volontaires": [{"id": v["id"], "empreinte": empreinte(v["jeton"])} for v in liens],
-                                     "donnees": anonymiser(d, uids)})
+                                     "donnees": anonymiser(d, uids, numerotation)})
     (racine / PAGE_SITE).write_text(page, encoding="utf-8", newline="\n")
     return {"fiches": len(uids), "liens": len(liens)}
 
