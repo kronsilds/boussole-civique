@@ -177,3 +177,4 @@ fusionnés (17 décisions en tout). Le contrôle passe de 31 cas à 11, jugés l
 Publié avec l'accord de l'utilisateur : 14 958 propositions. Script, détail et export d'avant :
 `runs/reparation_restes_2026-12-14/`. À la prochaine intégration : trois titres de mesures fusionnées changeront et
 `m-dupont-aignan-0843` sera signalée « identifiant incohérent », sans effet sur son texte.
+`m-lisnard-0490`, restaurée mais encore lue sur l'ancien contenu, a été relue le 2026-12-15 (0,001 $, lecteur 1 `nace-ai/drex-max` par OpenRouter, lecteur 2 `ci/pplx-decider-v1.2`, aucun litige) : version 6, aucune position sur les grands axes (mesure sans effet idéologique), pas encore republiée.

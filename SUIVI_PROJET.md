@@ -53,7 +53,6 @@ Décisions datées depuis le 2026-11-05 :
 
 - **`.env`** (par l'utilisateur) : `BOUSSOLE_MODELE_LECTEUR1=ci/drex-max-v1.2` ; la v1.1 répond HTTP 404, la v1.2 rend les mêmes réponses ([13](docs/suivi/13_2026-12-02_questionnaire_v8.md)).
 - **Contrôle de la base** : 11 cas laissés en l'état après examen ; `m-tondelier-1285` est à juger (la mesure parlait de relocalisation en général, elle ne parle plus que des médicaments et des stocks stratégiques).
-- **`m-lisnard-0490`** est à relire (lecture payante, sur demande) : son annotation porte encore sur l'état d'avant réparation ; publiée sans position sur les grands axes.
 - **Étalon v8** `m-dupont-aignan-0004` : son texte « crédit d'impôt production » est désormais sous `m-dupont-aignan-0417`.
 - **Fiches d'Attal** : les 62 rattachements faits à la main sont à relire (`donnees/rattachements_fiches_2027.json`).
 - **Relecture humaine**, puis renotation v8 ([13](docs/suivi/13_2026-12-02_questionnaire_v8.md)).
