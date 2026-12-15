@@ -917,5 +917,140 @@
   "type": "fusion",
   "cible": "m-villepin-0759",
   "motif": "Réparation du 2026-12-14 : même engagement que m-villepin-0759 (description identique)"
+ },
+ {
+  "id": "d-000093",
+  "date": "2026-12-15T15:27:11+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0022",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Slogan de meeting (profession de foi), pas une proposition : aucun acte ni dispositif. Relecture humaine : non-dispositif, deformation."
+ },
+ {
+  "id": "d-000094",
+  "date": "2026-12-15T15:33:55+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0002",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000095",
+  "date": "2026-12-15T15:33:58+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0009",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000096",
+  "date": "2026-12-15T15:34:02+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0010",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000097",
+  "date": "2026-12-15T15:34:06+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0012",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000098",
+  "date": "2026-12-15T15:34:09+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0013",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000099",
+  "date": "2026-12-15T15:34:14+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0014",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000100",
+  "date": "2026-12-15T15:34:18+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0052",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000101",
+  "date": "2026-12-15T15:34:22+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0054",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000102",
+  "date": "2026-12-15T15:34:25+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0055",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000103",
+  "date": "2026-12-15T15:34:29+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0058",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000104",
+  "date": "2026-12-15T15:34:33+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0059",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000105",
+  "date": "2026-12-15T15:34:37+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0060",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000106",
+  "date": "2026-12-15T15:34:40+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0943",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000107",
+  "date": "2026-12-15T15:34:44+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0646",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
  }
 ]
