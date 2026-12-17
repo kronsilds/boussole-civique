@@ -1,0 +1,954 @@
+{
+ "format": 1,
+ "decision": "2026-12-17",
+ "regles": {
+  "page_candidats_min": 3,
+  "page_propositions_min": 15,
+  "note": "Un sous-theme n'a sa page que s'il atteint ces deux seuils ; sinon il reste dans la base sans page. Un libelle dit un sujet, jamais une position."
+ },
+ "inter_themes": true,
+ "sous_themes": [
+  {
+   "id": "industrie",
+   "theme": "economie",
+   "label": "Industrie et relocalisation",
+   "indice": "réindustrialisation, production nationale, secteurs stratégiques"
+  },
+  {
+   "id": "financement-investissement",
+   "theme": "economie",
+   "label": "Épargne, banques et investissement",
+   "indice": "fonds souverains, épargne, financement de l'économie"
+  },
+  {
+   "id": "commerce-importations",
+   "theme": "economie",
+   "label": "Commerce, importations et concurrence",
+   "indice": "contrôles aux frontières, origine, concurrence déloyale"
+  },
+  {
+   "id": "simplification-entreprises",
+   "theme": "economie",
+   "label": "Simplification pour les entreprises",
+   "indice": "normes, règles, lourdeur administrative"
+  },
+  {
+   "id": "aides-entreprises",
+   "theme": "economie",
+   "label": "Aides publiques aux entreprises",
+   "indice": "conditionnalité, commande publique, critères"
+  },
+  {
+   "id": "dette-deficit",
+   "theme": "economie",
+   "label": "Déficit, dette et budget",
+   "indice": "règle budgétaire, économies, loi de finances"
+  },
+  {
+   "id": "ess",
+   "theme": "economie",
+   "label": "Économie sociale et solidaire",
+   "indice": "coopératives, gestion, contrôle démocratique"
+  },
+  {
+   "id": "salaires-smic",
+   "theme": "economie",
+   "label": "Salaires et SMIC",
+   "indice": "hausse des salaires, rémunération, revenu"
+  },
+  {
+   "id": "investissements-etrangers",
+   "theme": "economie",
+   "label": "Investissements étrangers et actionnaires",
+   "indice": ""
+  },
+  {
+   "id": "prix-alimentaires",
+   "theme": "economie",
+   "label": "Prix, marges et inflation",
+   "indice": "blocage des prix, frais bancaires, marges"
+  },
+  {
+   "id": "minima-sociaux",
+   "theme": "economie",
+   "label": "Garantie de revenu et pauvreté",
+   "indice": "garantie d'autonomie, RSA, minima"
+  },
+  {
+   "id": "financement-securite-sociale",
+   "theme": "fiscalite",
+   "label": "Financement de la protection sociale",
+   "indice": "cotisations, contribution sur les profits, branches de la Sécurité sociale (maladie, autonomie), ONDAM"
+  },
+  {
+   "id": "succession-patrimoine",
+   "theme": "fiscalite",
+   "label": "Héritage et patrimoine",
+   "indice": "droits de succession, impôt sur la fortune"
+  },
+  {
+   "id": "fraude-fiscale",
+   "theme": "fiscalite",
+   "label": "Fraude et évasion fiscales",
+   "indice": "lutte contre la fraude, taxation des transactions"
+  },
+  {
+   "id": "fiscalite-ecologique",
+   "theme": "fiscalite",
+   "label": "Fiscalité écologique et carbone",
+   "indice": ""
+  },
+  {
+   "id": "exonerations-credits",
+   "theme": "fiscalite",
+   "label": "Exonérations et crédits d'impôt",
+   "indice": "CIR, exonérations de cotisations, IS"
+  },
+  {
+   "id": "fiscalite-immobiliere",
+   "theme": "fiscalite",
+   "label": "Fiscalité immobilière",
+   "indice": "plus-values, amortissement, taxe foncière"
+  },
+  {
+   "id": "tva",
+   "theme": "fiscalite",
+   "label": "TVA et taxes sur la consommation",
+   "indice": ""
+  },
+  {
+   "id": "impots-production",
+   "theme": "fiscalite",
+   "label": "Impôts de production et des entreprises",
+   "indice": "CVAE, CFE, impôts de production"
+  },
+  {
+   "id": "niches-fiscales",
+   "theme": "fiscalite",
+   "label": "Niches fiscales",
+   "indice": ""
+  },
+  {
+   "id": "formation-reconversion",
+   "theme": "emploi",
+   "label": "Formation et reconversion",
+   "indice": "apprentissage, métiers"
+  },
+  {
+   "id": "democratie-entreprise",
+   "theme": "emploi",
+   "label": "Pouvoir des salariés dans l'entreprise",
+   "indice": "représentation, dialogue social"
+  },
+  {
+   "id": "creation-emplois-jeunes",
+   "theme": "emploi",
+   "label": "Création d'emplois et emploi des jeunes",
+   "indice": ""
+  },
+  {
+   "id": "temps-de-travail",
+   "theme": "emploi",
+   "label": "Temps de travail",
+   "indice": "32 heures, temps partiel, congés"
+  },
+  {
+   "id": "assurance-chomage",
+   "theme": "emploi",
+   "label": "Assurance chômage",
+   "indice": ""
+  },
+  {
+   "id": "code-du-travail",
+   "theme": "emploi",
+   "label": "Droit du travail",
+   "indice": "lois travail, licenciement"
+  },
+  {
+   "id": "discriminations-travail",
+   "theme": "emploi",
+   "label": "Discriminations et conditions de travail",
+   "indice": "testing, handicap, accidents, chaleur"
+  },
+  {
+   "id": "statuts-metiers",
+   "theme": "emploi",
+   "label": "Statuts et revalorisation des métiers",
+   "indice": ""
+  },
+  {
+   "id": "age-depart",
+   "theme": "retraites",
+   "label": "Âge de départ et durée de cotisation",
+   "indice": ""
+  },
+  {
+   "id": "penibilite-carrieres",
+   "theme": "retraites",
+   "label": "Pénibilité et carrières longues",
+   "indice": ""
+  },
+  {
+   "id": "repartition-capitalisation",
+   "theme": "retraites",
+   "label": "Répartition et capitalisation",
+   "indice": ""
+  },
+  {
+   "id": "prix-electricite",
+   "theme": "energie",
+   "label": "Prix de l'électricité",
+   "indice": ""
+  },
+  {
+   "id": "renouvelables",
+   "theme": "energie",
+   "label": "Éolien, solaire et énergies renouvelables",
+   "indice": ""
+  },
+  {
+   "id": "renovation-energetique",
+   "theme": "energie",
+   "label": "Rénovation énergétique",
+   "indice": ""
+  },
+  {
+   "id": "nucleaire",
+   "theme": "energie",
+   "label": "Nucléaire",
+   "indice": "EPR, parc existant, déchets, sûreté"
+  },
+  {
+   "id": "sortie-fossiles",
+   "theme": "energie",
+   "label": "Énergies fossiles et dépendance",
+   "indice": ""
+  },
+  {
+   "id": "barrages",
+   "theme": "energie",
+   "label": "Barrages hydroélectriques",
+   "indice": ""
+  },
+  {
+   "id": "adaptation-climat",
+   "theme": "ecologie",
+   "label": "Adaptation au changement climatique",
+   "indice": "chaleur, canicule"
+  },
+  {
+   "id": "biodiversite",
+   "theme": "ecologie",
+   "label": "Biodiversité et espaces protégés",
+   "indice": ""
+  },
+  {
+   "id": "planification-ecologique",
+   "theme": "ecologie",
+   "label": "Planification écologique",
+   "indice": ""
+  },
+  {
+   "id": "pollutions-moratoires",
+   "theme": "ecologie",
+   "label": "Pollutions, plastiques et usages de l'eau",
+   "indice": "bassines, PFAS, pêche"
+  },
+  {
+   "id": "economie-circulaire",
+   "theme": "ecologie",
+   "label": "Réemploi, réparation et déchets",
+   "indice": ""
+  },
+  {
+   "id": "justice-environnementale",
+   "theme": "ecologie",
+   "label": "Responsabilité environnementale",
+   "indice": ""
+  },
+  {
+   "id": "forets",
+   "theme": "ecologie",
+   "label": "Forêts",
+   "indice": "gestion forestière, incendies, bois, forêts privées et publiques"
+  },
+  {
+   "id": "faune-sauvage",
+   "theme": "ecologie",
+   "label": "Faune sauvage et chasse",
+   "indice": "espèces sauvages, chasse, détention d'animaux sauvages, trafic"
+  },
+  {
+   "id": "vehicules-electriques",
+   "theme": "ecologie",
+   "label": "Véhicules électriques",
+   "indice": "leasing social"
+  },
+  {
+   "id": "taxe-carbone",
+   "theme": "ecologie",
+   "label": "Carbone et neutralité climatique",
+   "indice": ""
+  },
+  {
+   "id": "fret-transports",
+   "theme": "ecologie",
+   "label": "Fret, rail et mobilités",
+   "indice": ""
+  },
+  {
+   "id": "elevage-animaux",
+   "theme": "agriculture",
+   "label": "Élevage et bien-être animal",
+   "indice": ""
+  },
+  {
+   "id": "peche",
+   "theme": "agriculture",
+   "label": "Pêche et produits de la mer",
+   "indice": ""
+  },
+  {
+   "id": "pac-aides",
+   "theme": "agriculture",
+   "label": "PAC et aides agricoles",
+   "indice": ""
+  },
+  {
+   "id": "souverainete-alimentaire",
+   "theme": "agriculture",
+   "label": "Souveraineté alimentaire",
+   "indice": ""
+  },
+  {
+   "id": "revenu-agriculteurs",
+   "theme": "agriculture",
+   "label": "Revenus et prix des produits agricoles",
+   "indice": ""
+  },
+  {
+   "id": "foncier-installation",
+   "theme": "agriculture",
+   "label": "Foncier agricole et installation",
+   "indice": "transmission, reprise"
+  },
+  {
+   "id": "transition-agricole",
+   "theme": "agriculture",
+   "label": "Transition agricole",
+   "indice": ""
+  },
+  {
+   "id": "urbanisme-construction",
+   "theme": "logement",
+   "label": "Urbanisme et procédures de construction",
+   "indice": ""
+  },
+  {
+   "id": "logement-social",
+   "theme": "logement",
+   "label": "Logement social",
+   "indice": ""
+  },
+  {
+   "id": "renovation-logement",
+   "theme": "logement",
+   "label": "Rénovation des logements",
+   "indice": "rénovation d'ampleur, confort d'été"
+  },
+  {
+   "id": "hebergement-urgence",
+   "theme": "logement",
+   "label": "Hébergement d'urgence",
+   "indice": ""
+  },
+  {
+   "id": "production-logements",
+   "theme": "logement",
+   "label": "Production de logements",
+   "indice": "objectifs annuels"
+  },
+  {
+   "id": "loyers",
+   "theme": "logement",
+   "label": "Loyers et location",
+   "indice": ""
+  },
+  {
+   "id": "accession-propriete",
+   "theme": "logement",
+   "label": "Accession à la propriété",
+   "indice": "prêt à taux zéro"
+  },
+  {
+   "id": "locations-touristiques",
+   "theme": "logement",
+   "label": "Meublés touristiques",
+   "indice": ""
+  },
+  {
+   "id": "expulsions",
+   "theme": "logement",
+   "label": "Expulsions locatives",
+   "indice": ""
+  },
+  {
+   "id": "logements-vacants",
+   "theme": "logement",
+   "label": "Bureaux et logements vacants",
+   "indice": ""
+  },
+  {
+   "id": "hopital-acces-soins",
+   "theme": "sante",
+   "label": "Hôpital et accès aux soins",
+   "indice": "déserts médicaux, soignants"
+  },
+  {
+   "id": "prevention-sante-publique",
+   "theme": "sante",
+   "label": "Prévention et santé publique",
+   "indice": ""
+  },
+  {
+   "id": "professions-medicales",
+   "theme": "sante",
+   "label": "Professions de santé",
+   "indice": ""
+  },
+  {
+   "id": "remboursement",
+   "theme": "sante",
+   "label": "Remboursement et reste à charge",
+   "indice": ""
+  },
+  {
+   "id": "autonomie-dependance",
+   "theme": "sante",
+   "label": "Autonomie, grand âge et handicap",
+   "indice": "EHPAD, aidants"
+  },
+  {
+   "id": "gouvernance-sante",
+   "theme": "sante",
+   "label": "Organisation du système de santé",
+   "indice": "ARS, tarification"
+  },
+  {
+   "id": "medicaments",
+   "theme": "sante",
+   "label": "Médicaments",
+   "indice": ""
+  },
+  {
+   "id": "sante-reproductive",
+   "theme": "sante",
+   "label": "Santé reproductive",
+   "indice": ""
+  },
+  {
+   "id": "formation-orientation",
+   "theme": "education",
+   "label": "Orientation et formations professionnelles",
+   "indice": ""
+  },
+  {
+   "id": "enseignants",
+   "theme": "education",
+   "label": "Enseignants : recrutement et statut",
+   "indice": ""
+  },
+  {
+   "id": "recherche-universites",
+   "theme": "education",
+   "label": "Recherche et universités",
+   "indice": ""
+  },
+  {
+   "id": "savoirs-fondamentaux",
+   "theme": "education",
+   "label": "Savoirs fondamentaux et programmes",
+   "indice": ""
+  },
+  {
+   "id": "parcoursup-examens",
+   "theme": "education",
+   "label": "Parcoursup, brevet et baccalauréat",
+   "indice": ""
+  },
+  {
+   "id": "vie-scolaire",
+   "theme": "education",
+   "label": "Vie scolaire, harcèlement, éducation à la vie affective",
+   "indice": ""
+  },
+  {
+   "id": "bourses-etudiants",
+   "theme": "education",
+   "label": "Bourses et vie étudiante",
+   "indice": ""
+  },
+  {
+   "id": "autonomie-etablissements",
+   "theme": "education",
+   "label": "Autonomie et évaluation des établissements",
+   "indice": ""
+  },
+  {
+   "id": "rythmes-scolaires",
+   "theme": "education",
+   "label": "Rythmes et temps scolaires",
+   "indice": ""
+  },
+  {
+   "id": "eleves-handicapes",
+   "theme": "education",
+   "label": "Élèves en situation de handicap",
+   "indice": ""
+  },
+  {
+   "id": "batiments-scolaires",
+   "theme": "education",
+   "label": "Bâtiments scolaires",
+   "indice": ""
+  },
+  {
+   "id": "police",
+   "theme": "securite",
+   "label": "Police et forces de l'ordre",
+   "indice": ""
+  },
+  {
+   "id": "narcotrafic",
+   "theme": "securite",
+   "label": "Narcotrafic et criminalité organisée",
+   "indice": ""
+  },
+  {
+   "id": "securite-civile",
+   "theme": "securite",
+   "label": "Sécurité civile et pompiers",
+   "indice": ""
+  },
+  {
+   "id": "violences-victimes",
+   "theme": "securite",
+   "label": "Violences faites aux femmes et victimes",
+   "indice": ""
+  },
+  {
+   "id": "magistrats-justice",
+   "theme": "securite",
+   "label": "Magistrats et fonctionnement de la justice",
+   "indice": ""
+  },
+  {
+   "id": "peines-prisons",
+   "theme": "securite",
+   "label": "Peines et prisons",
+   "indice": ""
+  },
+  {
+   "id": "terrorisme-radicalisation",
+   "theme": "securite",
+   "label": "Terrorisme et radicalisation",
+   "indice": ""
+  },
+  {
+   "id": "racisme-discriminations",
+   "theme": "securite",
+   "label": "Racisme et antisémitisme",
+   "indice": ""
+  },
+  {
+   "id": "justice-mineurs",
+   "theme": "securite",
+   "label": "Justice des mineurs",
+   "indice": ""
+  },
+  {
+   "id": "protection-enfants",
+   "theme": "securite",
+   "label": "Protection des mineurs et contrôle d'honorabilité",
+   "indice": ""
+  },
+  {
+   "id": "libertes-publiques",
+   "theme": "securite",
+   "label": "Libertés publiques et lois contestées",
+   "indice": "abrogations de lois sécuritaires"
+  },
+  {
+   "id": "integration-nationalite",
+   "theme": "immigration",
+   "label": "Intégration, séjour et nationalité",
+   "indice": ""
+  },
+  {
+   "id": "expulsions-retention",
+   "theme": "immigration",
+   "label": "Expulsions et rétention",
+   "indice": ""
+  },
+  {
+   "id": "asile",
+   "theme": "immigration",
+   "label": "Droit d'asile",
+   "indice": ""
+  },
+  {
+   "id": "frontieres-schengen",
+   "theme": "immigration",
+   "label": "Frontières et Schengen",
+   "indice": ""
+  },
+  {
+   "id": "immigration-travail",
+   "theme": "immigration",
+   "label": "Immigration de travail et quotas",
+   "indice": ""
+  },
+  {
+   "id": "referendum",
+   "theme": "institutions",
+   "label": "Référendum et Constitution",
+   "indice": ""
+  },
+  {
+   "id": "normes-administration",
+   "theme": "institutions",
+   "label": "Normes et simplification administrative",
+   "indice": ""
+  },
+  {
+   "id": "decentralisation",
+   "theme": "institutions",
+   "label": "Régions, communes et décentralisation",
+   "indice": "suppression des régions, agences, pouvoirs des communes, subsidiarité"
+  },
+  {
+   "id": "participation-citoyenne",
+   "theme": "institutions",
+   "label": "Démocratie participative",
+   "indice": ""
+  },
+  {
+   "id": "droits-libertes",
+   "theme": "institutions",
+   "label": "Droits et libertés, lanceurs d'alerte",
+   "indice": ""
+  },
+  {
+   "id": "haute-fonction-publique",
+   "theme": "institutions",
+   "label": "Administration d'État",
+   "indice": ""
+  },
+  {
+   "id": "mode-de-scrutin",
+   "theme": "institutions",
+   "label": "Mode de scrutin et vote",
+   "indice": ""
+  },
+  {
+   "id": "transparence-lobbying",
+   "theme": "institutions",
+   "label": "Transparence et lobbying",
+   "indice": ""
+  },
+  {
+   "id": "conflits-interets",
+   "theme": "institutions",
+   "label": "Pantouflage et conflits d'intérêts",
+   "indice": ""
+  },
+  {
+   "id": "pouvoirs-president-parlement",
+   "theme": "institutions",
+   "label": "Président, gouvernement et Parlement",
+   "indice": ""
+  },
+  {
+   "id": "sixieme-republique",
+   "theme": "institutions",
+   "label": "Refondation de la République",
+   "indice": ""
+  },
+  {
+   "id": "sortie-traites",
+   "theme": "europe",
+   "label": "Traités, sortie de l'UE et libre-échange",
+   "indice": ""
+  },
+  {
+   "id": "cooperation-europeenne",
+   "theme": "europe",
+   "label": "Coopération entre États européens",
+   "indice": ""
+  },
+  {
+   "id": "regles-marche-europeen",
+   "theme": "europe",
+   "label": "Règles et marché européens",
+   "indice": ""
+  },
+  {
+   "id": "budget-europeen",
+   "theme": "europe",
+   "label": "Budget et fonds européens",
+   "indice": ""
+  },
+  {
+   "id": "souverainete-europeenne",
+   "theme": "europe",
+   "label": "Souveraineté européenne",
+   "indice": ""
+  },
+  {
+   "id": "surtransposition",
+   "theme": "europe",
+   "label": "Directives et surtransposition",
+   "indice": ""
+  },
+  {
+   "id": "harmonisation",
+   "theme": "europe",
+   "label": "Harmonisation sociale, fiscale et écologique",
+   "indice": ""
+  },
+  {
+   "id": "proche-orient",
+   "theme": "international",
+   "label": "Palestine, Israël et Proche-Orient",
+   "indice": ""
+  },
+  {
+   "id": "defense-armees",
+   "theme": "international",
+   "label": "Défense, armées et budget militaire",
+   "indice": ""
+  },
+  {
+   "id": "accords-commerciaux",
+   "theme": "international",
+   "label": "Accords commerciaux et sanctions",
+   "indice": ""
+  },
+  {
+   "id": "diplomatie",
+   "theme": "international",
+   "label": "Diplomatie et coopération",
+   "indice": ""
+  },
+  {
+   "id": "afrique-francophonie",
+   "theme": "international",
+   "label": "Afrique et francophonie",
+   "indice": ""
+  },
+  {
+   "id": "onu-droit-international",
+   "theme": "international",
+   "label": "ONU et droit international",
+   "indice": ""
+  },
+  {
+   "id": "defense-europeenne",
+   "theme": "international",
+   "label": "Défense européenne",
+   "indice": ""
+  },
+  {
+   "id": "marine",
+   "theme": "international",
+   "label": "Marine et forces navales",
+   "indice": ""
+  },
+  {
+   "id": "desarmement",
+   "theme": "international",
+   "label": "Armes nucléaires et désarmement",
+   "indice": ""
+  },
+  {
+   "id": "cyber-drones",
+   "theme": "international",
+   "label": "Cyberdéfense, drones et IA militaire",
+   "indice": ""
+  },
+  {
+   "id": "otan-dissuasion",
+   "theme": "international",
+   "label": "OTAN et dissuasion nucléaire",
+   "indice": ""
+  },
+  {
+   "id": "aide-developpement",
+   "theme": "international",
+   "label": "Aide au développement",
+   "indice": ""
+  },
+  {
+   "id": "ukraine",
+   "theme": "international",
+   "label": "Ukraine et Russie",
+   "indice": ""
+  },
+  {
+   "id": "acces-numerique",
+   "theme": "numerique",
+   "label": "Accès et services numériques",
+   "indice": ""
+  },
+  {
+   "id": "plateformes-reseaux",
+   "theme": "numerique",
+   "label": "Plateformes, réseaux sociaux et mineurs",
+   "indice": ""
+  },
+  {
+   "id": "ia-usages",
+   "theme": "numerique",
+   "label": "Intelligence artificielle : usages et encadrement",
+   "indice": ""
+  },
+  {
+   "id": "souverainete-numerique",
+   "theme": "numerique",
+   "label": "Souveraineté et infrastructures numériques",
+   "indice": ""
+  },
+  {
+   "id": "donnees",
+   "theme": "numerique",
+   "label": "Données et logiciels libres",
+   "indice": ""
+  },
+  {
+   "id": "tech-europeenne",
+   "theme": "numerique",
+   "label": "Industrie technologique européenne, quantique",
+   "indice": ""
+  },
+  {
+   "id": "lieux-culturels",
+   "theme": "culture",
+   "label": "Lieux et accès à la culture",
+   "indice": ""
+  },
+  {
+   "id": "concentration-medias",
+   "theme": "culture",
+   "label": "Concentration et indépendance des médias",
+   "indice": ""
+  },
+  {
+   "id": "audiovisuel-public",
+   "theme": "culture",
+   "label": "Audiovisuel public et financement des médias",
+   "indice": ""
+  },
+  {
+   "id": "politique-culturelle",
+   "theme": "culture",
+   "label": "Politique culturelle et francophonie",
+   "indice": ""
+  },
+  {
+   "id": "patrimoine",
+   "theme": "culture",
+   "label": "Patrimoine",
+   "indice": ""
+  },
+  {
+   "id": "artistes-auteurs",
+   "theme": "culture",
+   "label": "Artistes et auteurs",
+   "indice": ""
+  },
+  {
+   "id": "collectivites-finances",
+   "theme": "services_publics",
+   "label": "Finances des collectivités",
+   "indice": ""
+  },
+  {
+   "id": "acces-services-publics",
+   "theme": "services_publics",
+   "label": "Accès aux services publics",
+   "indice": ""
+  },
+  {
+   "id": "droits-sociaux-guichets",
+   "theme": "services_publics",
+   "label": "Accès aux droits et simplification des démarches",
+   "indice": ""
+  },
+  {
+   "id": "fonction-publique",
+   "theme": "services_publics",
+   "label": "Fonctionnaires et agents publics",
+   "indice": ""
+  },
+  {
+   "id": "equipements-accessibilite",
+   "theme": "services_publics",
+   "label": "Accessibilité et équipements publics",
+   "indice": ""
+  },
+  {
+   "id": "ferroviaire-sncf",
+   "theme": "services_publics",
+   "label": "Rail, SNCF et lignes",
+   "indice": ""
+  },
+  {
+   "id": "mobilite-sociale",
+   "theme": "services_publics",
+   "label": "Gratuité et tarifs des transports",
+   "indice": ""
+  },
+  {
+   "id": "petite-enfance-enfance",
+   "theme": "famille",
+   "label": "Petite enfance et protection de l'enfance",
+   "indice": ""
+  },
+  {
+   "id": "allocations-familiales",
+   "theme": "famille",
+   "label": "Allocations et politique familiale",
+   "indice": ""
+  },
+  {
+   "id": "egalite-femmes-hommes",
+   "theme": "famille",
+   "label": "Égalité femmes-hommes et lutte contre les discriminations",
+   "indice": ""
+  },
+  {
+   "id": "conges-aidants",
+   "theme": "famille",
+   "label": "Congés parentaux et aidants",
+   "indice": ""
+  },
+  {
+   "id": "jeunesse-associations",
+   "theme": "famille",
+   "label": "Jeunesse et vie associative",
+   "indice": ""
+  },
+  {
+   "id": "filiation-bioethique",
+   "theme": "famille",
+   "label": "Filiation et bioéthique",
+   "indice": ""
+  },
+  {
+   "id": "animaux-compagnie",
+   "theme": "famille",
+   "label": "Animaux de compagnie",
+   "indice": ""
+  }
+ ]
+}

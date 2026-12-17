@@ -1,6 +1,6 @@
-# Sous-thèmes : liste proposée à valider (2026-12-17)
+# Sous-thèmes : liste arrêtée le 2026-12-17
 
-Suite de [comparateurs_2027.md](comparateurs_2027.md) (Poligraph : environ 60 sous-thèmes pour comparer à un grain utile) et de la piste « un rapprochement par sous-thème ». **Rien n'est appliqué** : cette liste sert à être corrigée, puis à classer les propositions (appel payant, à chiffrer en plan, plafonné).
+Suite de [comparateurs_2027.md](comparateurs_2027.md) (Poligraph : environ 60 sous-thèmes pour comparer à un grain utile) et de la piste « un rapprochement par sous-thème ». **Liste validée le 2026-12-17** et fixée dans `donnees/sous_themes_2027.json` (voir « Décisions » en bas). Aucune proposition n'est encore classée : le classement est un appel payant, à chiffrer en plan, plafonné.
 
 ## Comment la liste a été faite (gratuit)
 
@@ -11,7 +11,7 @@ Règles de la liste :
 - **Au moins 3 candidats et une douzaine de propositions** pour avoir une page publiée ; en dessous, le sous-thème existe mais reste sans page.
 - Un sous-thème appartient à un seul thème ; une proposition n'a qu'un sous-thème, ou aucun (« Autres » : jamais publié comme page).
 
-## Liste proposée (75 sous-thèmes)
+## Liste (157 sous-thèmes dans le fichier ; le décompte « 75 » annoncé d'abord était faux)
 
 `slug` · libellé · effectif estimé (candidats) · ce qui y entre
 
@@ -227,3 +227,11 @@ Règles de la liste :
 - Les groupes viennent d'un regroupement automatique : certains mélangent deux sujets (« lutte contre l'islamisme » et « contre le racisme » ; « forêts » et « animaux sauvages ») ou un seul candidat très prolixe (santé reproductive, animaux de compagnie, jeunesses communistes).
 - Les effectifs sont des tailles de groupes, pas des comptes de propositions classées.
 - Aucune relecture humaine encore.
+
+## Décisions du 2026-12-17
+
+- **Niveau de détail** : au moins 3 candidats et 15 propositions pour qu'un sous-thème ait sa page ; sinon il reste dans la base, sans page. Les groupes signalés « à fusionner » ont été fusionnés ; `forets-animaux` est séparé en `forets` et `faune-sauvage` ; `financement-securite-sociale-sante` est rattaché à `financement-securite-sociale` ; communes et régions sont réunies dans `decentralisation`.
+- **Libellés** relus et acceptés (point 3), y compris les paires sensibles.
+- **Sous-thème d'un autre thème** autorisé (point 4) : une proposition garde son thème d'origine pour la carte et peut avoir un sous-thème d'un autre thème.
+- **Propositions hors politique publique** (point 2) : rejetées. 103 rejets enregistrés (102 de Roussel, 1 d'Arthaud) : vie interne du parti, adhésions, formation de cadres, campagnes militantes, stratégie électorale, relations entre partis. Motif commun dans `donnees/decisions_2027.json`, même critère que m-arthaud-0022. Gardées volontairement : celles qui portent un acte public même quand elles viennent du même texte (droit à la formation des militants locataires, campagne d'opinion pour la loi sur les reprises en SCOP, Chypre, Sécurité sociale, démocratie participative…).
+- **Suite** : le classement (point 5), dans l'ordre : plan gratuit, chiffrage, plafond, essai sur un échantillon relu à la main.
