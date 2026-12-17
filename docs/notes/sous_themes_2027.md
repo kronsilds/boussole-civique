@@ -11,7 +11,7 @@ Règles de la liste :
 - **Au moins 3 candidats et une douzaine de propositions** pour avoir une page publiée ; en dessous, le sous-thème existe mais reste sans page.
 - Un sous-thème appartient à un seul thème ; une proposition n'a qu'un sous-thème, ou aucun (« Autres » : jamais publié comme page).
 
-## Liste (165 sous-thèmes dans le fichier, dont 8 ajoutés le 2026-12-17 après l'essai de 300 pour combler les « aucun » : réforme des retraites, souveraineté énergétique, mobilités, pauvreté, 3 pour l'outre-mer, publicité audiovisuelle)
+## Liste (191 sous-thèmes dans le fichier : 157 d'origine, 8 ajoutés le 2026-12-17 après l'essai de 300, puis 26 après le classement complet pour les sujets récurrents des « aucun »)
 
 `slug` · libellé · effectif estimé (candidats) · ce qui y entre
 

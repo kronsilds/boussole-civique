@@ -997,6 +997,162 @@
    "theme": "culture",
    "label": "Publicité et audiovisuel privé",
    "indice": "temps de publicité, chaînes privées, contribution des exploitants"
+  },
+  {
+   "id": "classes-prioritaire",
+   "theme": "education",
+   "label": "Taille des classes et éducation prioritaire",
+   "indice": "effectifs par classe, élèves par enseignant, REP, dédoublement"
+  },
+  {
+   "id": "ecole-privee-mixite",
+   "theme": "education",
+   "label": "École privée, carte scolaire et mixité",
+   "indice": "enseignement privé sous contrat, carte scolaire, mixité sociale"
+  },
+  {
+   "id": "service-civique-national",
+   "theme": "education",
+   "label": "Service civique, service national et formation des jeunes",
+   "indice": "service universel, conscription, formation des jeunes"
+  },
+  {
+   "id": "internats-soutien",
+   "theme": "education",
+   "label": "Internats et soutien scolaire",
+   "indice": "internats d'excellence, soutien scolaire, aide aux devoirs"
+  },
+  {
+   "id": "monnaie-bce",
+   "theme": "economie",
+   "label": "Monnaie, BCE et franc",
+   "indice": "euro, BCE, franc, monnaie commune, politique monétaire"
+  },
+  {
+   "id": "privatisations-entreprises-publiques",
+   "theme": "economie",
+   "label": "Privatisations et entreprises publiques",
+   "indice": "cessions, nationalisations, entreprises publiques"
+  },
+  {
+   "id": "tpe-pme-artisans",
+   "theme": "economie",
+   "label": "TPE, PME et artisans",
+   "indice": "petites entreprises, artisans, créateurs d'activité"
+  },
+  {
+   "id": "assurance",
+   "theme": "economie",
+   "label": "Assurance",
+   "indice": "assurance habitation, catastrophes naturelles, assurance publique"
+  },
+  {
+   "id": "privileges-elus",
+   "theme": "institutions",
+   "label": "Privilèges des élus et statut des anciens présidents",
+   "indice": "avantages des anciens élus, nomination de droit, indemnités"
+  },
+  {
+   "id": "protection-animale-droit",
+   "theme": "institutions",
+   "label": "Protection animale : droit et associations",
+   "indice": "statut juridique de l'animal, associations de protection, cause animale"
+  },
+  {
+   "id": "fiscalite-capital",
+   "theme": "fiscalite",
+   "label": "Fiscalité du capital",
+   "indice": "flat tax, plus-values, exit tax, taxation du capital"
+  },
+  {
+   "id": "dalo-droit-logement",
+   "theme": "logement",
+   "label": "DALO et droit au logement",
+   "indice": "droit au logement opposable, ménages prioritaires, service public du logement"
+  },
+  {
+   "id": "speculation-credit-immobilier",
+   "theme": "logement",
+   "label": "Spéculation immobilière et crédit",
+   "indice": "bulles immobilières, crédits à l'habitat, foncier"
+  },
+  {
+   "id": "action-logement",
+   "theme": "logement",
+   "label": "Action Logement",
+   "indice": "1 % logement, participation des employeurs, réforme"
+  },
+  {
+   "id": "electricite-decarbonee",
+   "theme": "energie",
+   "label": "Électricité décarbonée et électrification",
+   "indice": "production décarbonée, électrification des usages, hydrogène"
+  },
+  {
+   "id": "aides-energie",
+   "theme": "energie",
+   "label": "Aides à l'énergie",
+   "indice": "chèque énergie, certificats d'économies d'énergie, pompes à chaleur"
+  },
+  {
+   "id": "renseignement-cyber",
+   "theme": "securite",
+   "label": "Renseignement, cybercriminalité et ingérences",
+   "indice": "services de renseignement, Viginum, cybersécurité, ingérences étrangères"
+  },
+  {
+   "id": "arrets-maladie-fraude",
+   "theme": "sante",
+   "label": "Arrêts maladie et fraude à l'assurance maladie",
+   "indice": "contrôle des arrêts, fraude sociale, indemnités journalières"
+  },
+  {
+   "id": "experimentation-animale",
+   "theme": "sante",
+   "label": "Expérimentation animale",
+   "indice": "tests sur animaux, méthodes substitutives, validation"
+  },
+  {
+   "id": "elargissement-ue",
+   "theme": "europe",
+   "label": "Élargissement de l'Union européenne",
+   "indice": "adhésion de nouveaux États, pause, accélération"
+  },
+  {
+   "id": "federalisme-europeen",
+   "theme": "europe",
+   "label": "Fédéralisme européen",
+   "indice": "Europe fédérale, intégration politique, réforme des institutions européennes"
+  },
+  {
+   "id": "petites-pensions",
+   "theme": "retraites",
+   "label": "Petites pensions et minimum de pension",
+   "indice": "revalorisation des petites retraites, minimum contributif, pensions et SMIC"
+  },
+  {
+   "id": "investissement-rattrapage-outre-mer",
+   "theme": "outre_mer",
+   "label": "Investissement et rattrapage des outre-mer",
+   "indice": "plan d'investissement, rattrapage, Mayotte, sargasses"
+  },
+  {
+   "id": "presse-lecture",
+   "theme": "culture",
+   "label": "Presse, lecture et industries culturelles",
+   "indice": "presse, abonnements, lecture publique, création"
+  },
+  {
+   "id": "espace",
+   "theme": "international",
+   "label": "Espace",
+   "indice": "exploration spatiale, démilitarisation, ressources, filière spatiale"
+  },
+  {
+   "id": "securite-emploi-formation",
+   "theme": "emploi",
+   "label": "Sécurité d'emploi et de formation",
+   "indice": "sécurité d'emploi, de formation et de revenu, continuité du salaire"
   }
  ]
 }
