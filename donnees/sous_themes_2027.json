@@ -857,7 +857,7 @@
   {
    "id": "patrimoine",
    "theme": "culture",
-   "label": "Patrimoine",
+   "label": "Patrimoine et restitutions",
    "indice": ""
   },
   {
@@ -949,6 +949,54 @@
    "theme": "famille",
    "label": "Animaux de compagnie",
    "indice": ""
+  },
+  {
+   "id": "reforme-gouvernance",
+   "theme": "retraites",
+   "label": "Réforme des retraites et gouvernance du système",
+   "indice": "abrogation ou arrêt de la réforme, pilotage par les partenaires sociaux, régimes, abattement des retraités"
+  },
+  {
+   "id": "souverainete-energetique",
+   "theme": "energie",
+   "label": "Indépendance et souveraineté énergétique",
+   "indice": "dépendance aux importations, objectifs européens, relocalisation, heures creuses"
+  },
+  {
+   "id": "mobilites-quotidien",
+   "theme": "services_publics",
+   "label": "Mobilités et transports du quotidien",
+   "indice": "droit à la mobilité, transports en commun, routes, mobilité rurale"
+  },
+  {
+   "id": "pauvrete-minima",
+   "theme": "famille",
+   "label": "Pauvreté et minima sociaux",
+   "indice": "lutte contre la pauvreté, aller-vers, minima sociaux, CAF, droits opposables"
+  },
+  {
+   "id": "nouvelle-caledonie",
+   "theme": "outre_mer",
+   "label": "Nouvelle-Calédonie",
+   "indice": "accords de Nouméa, statut, dialogue politique"
+  },
+  {
+   "id": "vie-chere-outre-mer",
+   "theme": "outre_mer",
+   "label": "Vie chère et économie des outre-mer",
+   "indice": "prix, continuité territoriale, développement économique"
+  },
+  {
+   "id": "statuts-autonomie",
+   "theme": "outre_mer",
+   "label": "Statuts, autonomie et institutions des outre-mer",
+   "indice": "collectivités, autonomie, représentation, droit local"
+  },
+  {
+   "id": "publicite-audiovisuel-prive",
+   "theme": "culture",
+   "label": "Publicité et audiovisuel privé",
+   "indice": "temps de publicité, chaînes privées, contribution des exploitants"
   }
  ]
 }
