@@ -174,7 +174,7 @@ class Publication:
                 data = CT.lire_json(export, {}) or {}
                 dessins = PC.pictos(source)
                 self.corpus = PC.Corpus(data, dessins)
-                self.pages = {c: {"brut": (t.replace("</body>", AJOUT_RECHERCHE, 1) if cherche else t).encode("utf-8")}
+                self.pages = {c: {"brut": (t.replace("</body>", AJOUT_RECHERCHE, 1) if cherche and c.startswith(PC.RACINE) else t).encode("utf-8")}
                               for c, t in PC.pages(data, lu and lu.group(1), dessins).items()}
                 self.pages_cle = cle
             entree = self.pages.get(chemin)
@@ -303,12 +303,12 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                                    "recherche": moteur is not None and moteur.disponible()})
             if chemin == "/api/relecture" and corps:
                 return self._relecture(None)
-            if chemin == PC.RACINE.rstrip("/"):
+            if chemin in (PC.RACINE.rstrip("/"), PC.THEMES.rstrip("/")):
                 self.send_response(301)
-                self.send_header("Location", PC.RACINE)
+                self.send_header("Location", chemin + "/")
                 self.send_header("Content-Length", "0")
                 return self.end_headers()
-            candidat = chemin.startswith(PC.RACINE)
+            candidat = PC.est_page(chemin)
             entree = publication.page_candidat(chemin) if candidat else publication.lire(chemin) if chemin in FICHIERS else None
             if entree is None:
                 return self._envoyer(404, "Introuvable.".encode("utf-8"), "text/plain; charset=utf-8", corps)

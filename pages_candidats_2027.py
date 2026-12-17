@@ -3,6 +3,8 @@
     /candidats/                  liste des candidats
     /candidats/<id>              un candidat : documents lus, propositions les plus importantes par theme
     /candidats/<id>/<theme>      toutes ses propositions sur un theme
+    /themes/                     liste des themes
+    /themes/<theme>              un theme chez tous les candidats (citations, ordre alphabetique)
 
 Le serveur les fabrique en memoire a chaque nouvel export ; le paquet les inscrit dans le plan du site. Bibliotheque standard
 seulement (le module part sur le VPS). Aucune position sur les axes n'est recalculee ici : la carte reste la seule a le faire.
@@ -15,6 +17,8 @@ import re
 import unicodedata
 
 RACINE = "/candidats/"
+THEMES = "/themes/"
+PAR_CANDIDAT = 3  # propositions montrees par candidat sur la page d'un theme
 PAR_THEME = 5  # propositions montrees par theme sur la page d'un candidat
 BADGES = {"non_relue": "non relue", "en_revision": "en révision", "non_reprise": "non reprise dans la dernière lecture"}
 MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
@@ -184,9 +188,19 @@ class Corpus:
     def themes_de(self, cid: str) -> list[str]:
         return [t for t in self.themes if t in self.props[cid]]
 
+    def themes_traites(self) -> list[str]:
+        """Themes sur lesquels au moins un candidat a une proposition."""
+        return [t for t in self.themes if any(t in self.props[c] for c in self.candidats)]
+
     def chemins(self) -> list[str]:
-        return [RACINE] + [x for cid in self.candidats
-                           for x in (RACINE + cid, *(f"{RACINE}{cid}/{t}" for t in self.themes_de(cid)))]
+        return ([RACINE] + [x for cid in self.candidats
+                            for x in (RACINE + cid, *(f"{RACINE}{cid}/{t}" for t in self.themes_de(cid)))]
+                + [THEMES] + [THEMES + t for t in self.themes_traites()])
+
+
+def est_page(chemin: str) -> bool:
+    """Chemin d'une page fixe construite ici (candidats ou themes)."""
+    return chemin.startswith((RACINE, THEMES))
 
 
 def gabarit(titre: str, description: str, chemin: str, adresse: str | None, barre: str, corps: str, genere: str,
@@ -335,6 +349,7 @@ def page_liste(corpus: Corpus, adresse: str | None) -> str:
              '<p>Candidats par ordre alphabétique, avec le nombre de propositions tirées de leurs documents. Chacune est citée '
              'mot pour mot.</p></div>'
              f'<ul class="grille candidats">{"".join(map(ligne, en_lice))}</ul>')
+    corps += f'<p><a class="bouton" href="{THEMES}">Voir les propositions thème par thème →</a></p>'
     corps += sans_proposition([d for d in corpus.sans if not d.get("retrait")])
     partis = [d for d in corpus.sans if d.get("retrait")]
     if retires or partis:
@@ -380,9 +395,10 @@ def page_candidat(corpus: Corpus, cid: str, adresse: str | None) -> str:
 def page_theme(corpus: Corpus, cid: str, t: str, adresse: str | None) -> str:
     c, liste, theme = corpus.candidats[cid], corpus.props[cid][t], corpus.themes[t]
     corps = (f'<div class="tete">{picto(corpus, t)}<h1>{e(theme)}</h1><p>{e(c["name"])} · {pluriel(len(liste))}</p>'
-             '<p class="muted">Rangées par importance dans le programme (calculée, sans jugement de valeur).</p></div>'
+             '<p class="muted">Rangées d’après leur place dans le programme : titre de mise en avant (« priorités », « mesure phare »…), répétitions, précision. Poids à valider, <a href="/#methode">voir la méthode</a>.</p></div>'
              + retrait(corpus, cid))
     corps += "".join(fiche(corpus, p) for p in liste)
+    corps += f'<p><a class="bouton" href="{THEMES}{e(t)}">{e(theme)} : ce que proposent les autres candidats →</a></p>'
     autres = [x for x in corpus.themes_de(cid) if x != t]
     if autres:
         corps += '<h2>Autres thèmes</h2><ul class="themes">' + "".join(
@@ -390,6 +406,65 @@ def page_theme(corpus: Corpus, cid: str, t: str, adresse: str | None) -> str:
     return gabarit(f"{theme} : les propositions de {c['name']} (présidentielle 2027)",
                    f"{pluriel(len(liste))} de {c['name']} sur le thème « {theme} », citées mot pour mot avec leur source.",
                    f"{RACINE}{cid}/{t}", adresse, barre(corpus, cid, t), corps, corpus.genere, teinte(c))
+
+
+def barre_theme(corpus: Corpus, t: str | None = None) -> str:
+    retour = '<a href="/">‹ <span class="acc">Constellation</span></a>' if t is None else \
+        f'<a href="{THEMES}">‹ <span class="acc">Tous les thèmes</span></a>'
+    qui = "<span>Thèmes</span>" if t is None else f"<span>{e(corpus.themes[t])}</span>"
+    carte = "/" if t is None else f"/?themes={e(t)}"
+    return (f'{retour}<span class="qui"><span class="noms">{qui}</span></span>'
+            f'<a class="bouton" href="{carte}">Sur la carte</a>')
+
+
+def page_themes(corpus: Corpus, adresse: str | None) -> str:
+    lignes = []
+    for t in corpus.themes_traites():
+        qui = [c for c in corpus.candidats if t in corpus.props[c]]
+        n = sum(len(corpus.props[c][t]) for c in qui)
+        lignes.append(f'<li><a href="{THEMES}{e(t)}">{picto(corpus, t)}<span>{e(corpus.themes[t])}</span>'
+                      f'<span class="n">{nb(n)}</span></a></li>')
+    corps = ('<div class="tete"><h1>Les thèmes de la présidentielle 2027</h1><p>Chaque thème rassemble ce que proposent les '
+             'candidats, cité mot pour mot depuis leurs programmes.</p></div>'
+             f'<ul class="grille">{"".join(lignes)}</ul>')
+    return gabarit("Les thèmes de la présidentielle 2027 : que proposent les candidats ?",
+                   f"{len(lignes)} thèmes (économie, retraites, immigration, écologie…) : ce que proposent les candidats à la "
+                   "présidentielle 2027, cité depuis leurs programmes avec le lien vers la source.",
+                   THEMES, adresse, barre_theme(corpus), corps, corpus.genere)
+
+
+def page_theme_commun(corpus: Corpus, t: str, adresse: str | None) -> str:
+    """Un theme chez tous les candidats : ordre alphabetique, les candidatures retirees a la fin. Aucune position."""
+    theme = corpus.themes[t]
+    qui = [c for c in corpus.candidats if t in corpus.props[c]]
+    en_lice = [c for c in qui if corpus.candidats[c].get("status") != "retire"]
+    retires = [c for c in qui if c not in en_lice]
+
+    def bloc(cid: str) -> str:
+        c, liste = corpus.candidats[cid], corpus.props[cid][t]
+        reste = len(liste) - PAR_CANDIDAT
+        plus = (f'<p><a class="bouton" href="{RACINE}{e(cid)}/{e(t)}">Les {nb(len(liste))} propositions de {e(c["name"])} sur ce thème →</a></p>'
+                if reste > 0 else f'<p><a href="{RACINE}{e(cid)}/{e(t)}">La page de {e(c["name"])} sur ce thème →</a></p>')
+        return (f'<section {teinte(c)}><h2>{etoile()}<a href="{RACINE}{e(cid)}">{e(c["name"])}</a>'
+                f'<span class="muted">{pluriel(len(liste))}</span></h2>'
+                + "".join(fiche(corpus, p) for p in liste[:PAR_CANDIDAT]) + plus + "</section>")
+    total = sum(len(corpus.props[c][t]) for c in qui)
+    corps = (f'<div class="tete">{picto(corpus, t)}<h1>{e(theme)}</h1>'
+             f'<p>{pluriel(total)} de {pluriel(len(qui), "candidat")}, citées mot pour mot</p>'
+             f'<p class="muted">Candidats par ordre alphabétique. Pour chacun, seules les {PAR_CANDIDAT} propositions les mieux '
+             'placées sont montrées ici (le total est indiqué, un lien mène à la liste complète). Rangées d’après leur place dans le programme : titre de mise en avant (« priorités », « mesure phare »…), répétitions, précision. Poids à valider, <a href="/#methode">voir la méthode</a>. Une absence ne veut pas '
+             'dire que le candidat n’a rien proposé : seuls les documents lus sont pris en compte.</p></div>')
+    corps += "".join(map(bloc, en_lice))
+    if retires:
+        corps += '<h2>Candidatures retirées</h2>' + "".join(map(bloc, retires))
+    autres = [x for x in corpus.themes_traites() if x != t]
+    if autres:
+        corps += '<h2>Autres thèmes</h2><ul class="themes">' + "".join(
+            f'<li><a href="{THEMES}{e(x)}">{picto(corpus, x)}{e(corpus.themes[x])}</a></li>' for x in autres) + "</ul>"
+    return gabarit(f"{theme} : que proposent les candidats à la présidentielle 2027 ?",
+                   f"{pluriel(total)} sur le thème « {theme} » de {pluriel(len(qui), 'candidat')} à la présidentielle 2027, "
+                   "citées mot pour mot avec le lien vers la source.",
+                   THEMES + t, adresse, barre_theme(corpus, t), corps, corpus.genere)
 
 
 def pages(export: dict, adresse: str | None = None, dessins: dict[str, str] | None = None) -> dict[str, str]:
@@ -403,6 +478,9 @@ def pages(export: dict, adresse: str | None = None, dessins: dict[str, str] | No
         out[RACINE + cid] = page_candidat(corpus, cid, adresse)
         for t in corpus.themes_de(cid):
             out[f"{RACINE}{cid}/{t}"] = page_theme(corpus, cid, t, adresse)
+    out[THEMES] = page_themes(corpus, adresse)
+    for t in corpus.themes_traites():
+        out[THEMES + t] = page_theme_commun(corpus, t, adresse)
     return out
 
 

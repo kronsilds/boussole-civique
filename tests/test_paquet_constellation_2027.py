@@ -68,7 +68,7 @@ class PaquetTests(unittest.TestCase):
         (self.dir / "donnees/donnees_interface_2027.json").write_text(json.dumps(export), encoding="utf-8")
         P.construire(self.dir, self.dir / P.SORTIE)
         plan = (self.dir / P.SORTIE / P.PLAN_SITE).read_text(encoding="utf-8")
-        for chemin in ("candidats/", "candidats/a", "candidats/a/sante"):
+        for chemin in ("candidats/", "candidats/a", "candidats/a/sante", "themes/", "themes/sante"):
             self.assertIn(f"<loc>https://exemple.fr/{chemin}</loc>", plan)
 
     def test_canonical_address_is_required_except_for_a_trial(self):

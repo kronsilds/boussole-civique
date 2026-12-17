@@ -93,6 +93,12 @@ class ServeurConstellationTests(unittest.TestCase):
                                  "url": "javascript:alert(1)"}]}
         (self.dir / "donnees" / "donnees_interface_2027.json").write_text(json.dumps(export), encoding="utf-8")
         self.assertEqual(self.get("/candidats")[:2], (301, "/candidats/"))
+        self.assertEqual(self.get("/themes")[:2], (301, "/themes/"))
+        theme = self.get("/themes/sante")
+        self.assertEqual(theme[0], 200)
+        self.assertIn(b'href="/candidats/a/sante"', theme[2])
+        self.assertEqual(self.get("/themes/inconnu")[0], 404)
+        self.assertEqual(self.get("/themes/")[0], 200)
         self.assertIn(b'href="/candidats/a"', self.get("/candidats/")[2])
         for chemin in ("/candidats/a", "/candidats/a/sante"):
             code, _, corps = self.get(chemin)
