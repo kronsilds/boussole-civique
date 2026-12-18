@@ -2,6 +2,10 @@
 
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [15](15_2026-12-07_mise_a_jour_et_modeles_dans_env.md).
 
+Commité (`642057f`, branche `pipeline-unifie`) et **publié le 2026-12-18** : 14 840 propositions en ligne. Vérifié ensuite sur
+atlasdesprogrammes.fr : les trois affichages, les titres des marges, le fil d'Ariane et les pages de thèmes, sans erreur. La
+recherche « Sens » n'a pas été essayée.
+
 ## Pipeline
 
 - Questions à réponses fermées par sujet (`donnees/questions_sujets_2027.json`, avec les règles de codage des 25 sujets) et lecture
