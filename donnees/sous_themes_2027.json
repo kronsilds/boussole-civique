@@ -1032,7 +1032,8 @@
    "id": "privatisations-entreprises-publiques",
    "theme": "economie",
    "label": "Privatisations et entreprises publiques",
-   "indice": "cessions, nationalisations, entreprises publiques"
+   "indice": "cessions, nationalisations, entreprises publiques",
+   "titre": "Nationalisations, privatisations et entreprises publiques"
   },
   {
    "id": "tpe-pme-artisans",
@@ -1056,7 +1057,8 @@
    "id": "protection-animale-droit",
    "theme": "institutions",
    "label": "Protection animale : droit et associations",
-   "indice": "statut juridique de l'animal, associations de protection, cause animale"
+   "indice": "statut juridique de l'animal, associations de protection, cause animale",
+   "titre": "Bien-être et protection des animaux"
   },
   {
    "id": "fiscalite-capital",
@@ -1154,5 +1156,9 @@
    "label": "Sécurité d'emploi et de formation",
    "indice": "sécurité d'emploi, de formation et de revenu, continuité du salaire"
   }
- ]
+ ],
+ "corrections": {
+  "m-tondelier-1109": "protection-animale-droit",
+  "m-roussel-0195": "participation-citoyenne"
+ }
 }
