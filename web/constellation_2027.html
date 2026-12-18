@@ -43,6 +43,7 @@
 <link rel="stylesheet" href="/web/constellation/polices.css">
 <link rel="stylesheet" href="/web/constellation/style.css">
 <link rel="stylesheet" href="/web/constellation/visite.css">
+<link rel="stylesheet" href="/web/constellation/affichages.css">
 </head>
 <body>
 <!-- Pictos des thèmes (maquette du relooking) : dessin au trait, viewBox 24, couleur courante. -->
@@ -86,6 +87,15 @@
 </header>
 
 <div class="filters" role="group" aria-label="Réglages de la vue">
+  <!-- Trois affichages (affichage.js) ; sur téléphone, ce choix est placé au-dessus de la vue. -->
+  <div class="field nv-niveau" id="niveauChoix">
+    <span id="niveauLib">Affichage</span>
+    <span class="seg" role="group" aria-labelledby="niveauLib">
+      <button type="button" data-vue="sujet" title="Un sujet et la réponse de chacun, sans axes">Sujet</button>
+      <button type="button" data-vue="rangees" title="Un axe, une rangée par candidat">Rangées</button>
+      <button type="button" data-vue="carte" title="Les candidats placés sur deux axes">Carte</button>
+    </span>
+  </div>
   <div class="field vues-champ">
     <span id="vuesLib">Vue</span>
     <details class="vues" id="vues">
@@ -110,6 +120,10 @@
   <div class="field menu-champ">
     <span id="themesLib">Thèmes</span>
     <button type="button" class="menu-btn" id="themesNom" aria-describedby="themesLib" aria-controls="choixPanneau" aria-expanded="false" title="Choisir les thèmes affichés, à côté du graphique">Tous</button>
+  </div>
+  <div class="field menu-champ">
+    <span id="sujetsLib">Sujets</span>
+    <button type="button" class="menu-btn" id="sujetsNom" aria-describedby="sujetsLib" aria-controls="choixPanneau" aria-expanded="false" title="Choisir des sujets précis : nucléaire, loyers, retraite…">Tous</button>
   </div>
   <span class="spacer"></span>
   <button id="guideBtn" class="icone-btn" data-libelle="Aide" type="button" aria-label="Aide et points de départ" title="Aide : par où commencer, comment lire la carte"></button>
@@ -152,6 +166,8 @@
   <div id="accueilCorps"></div>
 </dialog>
 <main id="app" class="hidden">
+  <section class="card sj-rangees hidden" id="rangeesView" aria-label="Une rangée par candidat"></section>
+  <section class="card sj-reponses hidden" id="reponsesView" aria-label="Le sujet : qui répond quoi"></section>
   <section class="card chartcard" id="chartView" aria-label="Constellation">
     <div class="crumbs" id="crumbs"></div>
     <svg id="chart" role="group" aria-label="Constellation des candidats par thème"></svg>
@@ -167,28 +183,30 @@
   <aside class="side">
     <!-- Candidats et thèmes affichés : à côté du graphique (sans le couvrir), ouvert par les boutons de la barre, il reste
          ouvert pour enchaîner les choix (ouvrirChoix). -->
-    <div class="card choix-panneau hidden" id="choixPanneau" role="region" aria-label="Candidats et thèmes affichés" tabindex="-1">
+    <div class="card choix-panneau hidden" id="choixPanneau" role="region" aria-label="Choisir des candidats, des thèmes, des sujets" tabindex="-1">
       <div class="choix-tete">
         <span class="seg" role="group" aria-label="Liste">
           <button type="button" id="ongletCands" aria-pressed="true">Candidats</button>
           <button type="button" id="ongletThemes" aria-pressed="false">Thèmes</button>
+          <button type="button" id="ongletSujets" aria-pressed="false">Sujets</button>
         </span>
         <button type="button" class="guide-fermer" id="choixFermer" aria-label="Fermer" title="Fermer (Échap)">×</button>
       </div>
       <div id="choixCands">
         <p class="muted choix-aide" id="compareHint"></p>
-        <div class="legend" id="legend" role="group" aria-label="Afficher ou masquer les candidats"></div>
-        <div class="legend-actions">
-          <button class="linkbtn" id="allOn" type="button">Tous</button>
-          <button class="linkbtn" id="allOff" type="button">Aucun</button>
-          <span class="spacer"></span>
-          <button class="linkbtn" id="comparerBtn" type="button">Comparer deux ou trois candidats…</button>
-        </div>
+        <div class="legend" id="legend" role="group" aria-label="Choisir des candidats"></div>
+        <div class="legend-actions"><button class="linkbtn" id="allOn" type="button" hidden>Tout afficher</button></div>
       </div>
       <div id="choixThemes" hidden>
-        <p class="muted choix-aide">Un clic affiche ou masque un thème ; au survol, ses pastilles ressortent chez tous les candidats.</p>
-        <div class="legend" id="themeLegend" role="group" aria-label="Afficher ou masquer les thèmes"></div>
-        <div class="legend-actions"><button class="linkbtn" id="themesOn" type="button">Tous</button><button class="linkbtn" id="themesOff" type="button">Aucun</button></div>
+        <p class="muted choix-aide" id="themesHint"></p>
+        <div class="legend" id="themeLegend" role="group" aria-label="Choisir des thèmes"></div>
+        <div class="legend-actions"><button class="linkbtn" id="themesOn" type="button" hidden>Tout afficher</button></div>
+      </div>
+      <div id="choixSujets" hidden>
+        <p class="muted choix-aide" id="sujetsHint"></p>
+        <input type="search" class="sj-cherche" id="sujetCherche" placeholder="Chercher un sujet" aria-label="Chercher un sujet" autocomplete="off">
+        <div class="legend sj-liste" id="sujetLegend" role="group" aria-label="Choisir des sujets"></div>
+        <div class="legend-actions"><button class="linkbtn" id="sujetsOn" type="button" hidden>Tout afficher</button></div>
       </div>
     </div>
     <div class="card detail" id="detail" aria-live="polite"></div>
@@ -260,6 +278,8 @@
   <p>Cette constellation est un projet indépendant, sans lien avec un candidat, un parti, un média ou une institution. Elle aide à explorer et à comparer les programmes de l’élection présidentielle de 2027. Elle ne dit pas pour qui voter et ne juge pas la valeur des propositions.</p>
   <h3>Des données produites par des modèles, en grande partie non relues</h3>
   <p>Les propositions sont tirées automatiquement des documents publiés par les candidats, puis décrites par un modèle de langage. Chaque étape peut se tromper : une proposition mal résumée, rangée dans le mauvais thème, ou dont le sens est mal lu. <span data-stat="relecture"></span> Le badge « non relue » le signale dans chaque fiche.</p>
+  <h3>Même réponse, réponse opposée</h3>
+  <p>Sur certains sujets, le site dit qui propose la même chose et qui propose l’inverse. Ce rapprochement vient de réponses choisies par un modèle à une question précise, non vérifiées par une personne : ouvrez la citation avant d’en tirer une conclusion. Voir la <a href="#methode">Méthode</a>.</p>
   <h3>Des positions qui simplifient</h3>
   <p>Placer une proposition sur un axe « gauche – droite » ou « Europe – Nation » est une convention. Les axes et leurs formules sont des choix de conception, expliqués dans la page <a href="#methode">Méthode</a> ; d’autres choix donneraient d’autres positions. Un programme ne se résume pas à un point : lisez les propositions et leurs citations.</p>
   <h3>Un corpus incomplet et daté</h3>
@@ -373,6 +393,15 @@
     <li><b>plus de 10 Md€ par an</b> : coût estimé (ordre de grandeur, pas un montant publié) ;</li>
     <li><b>public très restreint</b> : un cas précis ou un très petit nombre de personnes.</li>
   </ul>
+
+  <h3 id="methode-reponses">6. Qui répond quoi sur un sujet</h3>
+  <p>Les propositions sont d’abord rangées par un modèle dans des sujets précis (nucléaire, loyers, âge de départ à la retraite), à partir de leur titre et de leur description, sans le nom du candidat. Pour une partie de ces sujets, une ou deux questions à réponses fermées ont été écrites, par exemple « Que prévoit la mesure pour la fixation des loyers ? ». Un modèle de langage a ensuite choisi la réponse de chaque proposition du sujet à partir de son titre et de sa citation, noms et partis masqués ; les propositions nouvelles ou modifiées sont lues de la même façon à chaque mise à jour.</p>
+  <ul>
+    <li><b>Même réponse</b> : les deux propositions ont la même réponse à la question.</li>
+    <li><b>Réponse opposée</b> : leurs réponses sont dans des camps opposés. Les camps sont fixés question par question et écrits sous la fiche de la proposition.</li>
+    <li><b>Autre réponse</b> : différentes, sans être opposées.</li>
+  </ul>
+  <p>Ces réponses ne sont <b>pas encore vérifiées par une personne</b> et peuvent être fausses : la citation et le document font foi. Une proposition qui porte sur un autre aspect du sujet, ou qui ne tranche pas, n’est rapprochée ni opposée à aucune autre. Les réponses ne changent rien aux positions sur les axes. Une absence dans une colonne ne veut pas dire que le candidat n’a pas d’avis : seuls les documents lus comptent.</p>
 
   <h3>En quoi cette méthode évite certains biais</h3>
   <dl class="bias">
@@ -675,6 +704,12 @@
 <script src="/web/constellation/camera.js"></script>
 <script src="/web/constellation/infobulle.js"></script>
 <script src="/web/constellation/fiche.js"></script>
+<script src="/web/constellation/choix.js"></script>
+<script src="/web/constellation/sujets.js"></script>
+<script src="/web/constellation/reponses.js"></script>
+<script src="/web/constellation/rangees.js"></script>
+<script src="/web/constellation/voisinage.js"></script>
+<script src="/web/constellation/affichage.js"></script>
 <script src="/web/constellation/sens.js"></script>
 <script src="/web/constellation/accueil.js"></script>
 <script src="/web/constellation/visite.js"></script>

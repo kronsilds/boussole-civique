@@ -15,11 +15,13 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import statistics
+import time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import export_interface_2027 as ei
 import pipeline_scoring_2027 as ps
@@ -57,24 +59,37 @@ def empreinte(title: Any, description: Any) -> str:
 
 # --- Fichiers ---------------------------------------------------------------------------------------------------
 
+def _patienter(action: Callable[[], Any]) -> Any:
+    """Windows refuse de lire un fichier pendant qu'on le remplace, et de le remplacer pendant qu'on le lit (tableau de bord,
+    antivirus) : on reessaie un instant."""
+    for essai in range(40):
+        try:
+            return action()
+        except PermissionError:
+            if essai == 39:
+                raise
+            time.sleep(.05)
+
+
 def lire_json(path: Path, defaut: Any = None) -> Any:
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else defaut
+    return json.loads(_patienter(lambda: path.read_text(encoding="utf-8"))) if path.exists() else defaut
 
 
 def ecrire_json(path: Path, data: Any, sauvegardes: Path | None = None, garder: int = 5, compact: bool = False) -> None:
-    """Ecriture atomique (fichier temporaire puis renommage), avec rotation des sauvegardes si demandee."""
+    """Ecriture atomique (fichier temporaire puis renommage), avec rotation des sauvegardes si demandee. L'ancienne version
+    est copiee, pas deplacee : le fichier reste lisible pendant toute l'ecriture (le tableau de bord le relit)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if sauvegardes and path.exists():
         sauvegardes.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        os.replace(path, sauvegardes / f"{path.stem}_{stamp}{path.suffix}")
+        shutil.copy2(path, sauvegardes / f"{path.stem}_{stamp}{path.suffix}")
         anciennes = sorted(sauvegardes.glob(f"{path.stem}_*{path.suffix}"))
         for vieille in anciennes[:-garder]:
             vieille.unlink()
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":") if compact else None,
                               indent=None if compact else 1), encoding="utf-8")
-    os.replace(tmp, path)
+    _patienter(lambda: os.replace(tmp, path))
 
 
 # --- Migration ----------------------------------------------------------------------------------------------------

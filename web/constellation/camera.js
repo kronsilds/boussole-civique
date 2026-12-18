@@ -73,6 +73,7 @@ function animate(from, to, p0, p1, done, dur = 650) {
   ANIM = requestAnimationFrame(step);
 }
 function zoomIn(s) {
+  if (forme() !== "carte") { state.selected = { star: s.key }; renderDetail(); return; }  // hors carte : sa fiche seule
   if (state.zoom === s.key) return;
   const from = CAM;
   state.zoom = s.key; state.selected = { star: s.key }; USER_CAM = false;
@@ -184,7 +185,7 @@ function setupPanZoom() {
       // (et, le doigt ayant été capturé par le graphique, il tombe sur le fond ou sur une étoile : il ne doit rien ouvrir ni remonter)
     }
     // Double tap (doigt ou stylet) sur le fond : zoom avant ; sur une étoile, le premier tap l'a déjà ouverte.
-    if (etaitTap && e.type === "pointerup" && e.pointerType !== "mouse" && !e.target.closest(".star, .centre, .rail, .etiq, .centre-etiq")) {
+    if (etaitTap && e.type === "pointerup" && e.pointerType !== "mouse" && !e.target.closest(".star, .centre, .rail, .rail-titre, .etiq, .centre-etiq")) {
       const now = performance.now();
       if (dernierTap && now - dernierTap.t < 320 && Math.hypot(px - dernierTap.x, py - dernierTap.y) < 30) {
         dernierTap = null; animate(CAM, zoomBy(2, px, py), 1, 1, null, 300);
@@ -197,7 +198,7 @@ function setupPanZoom() {
   let remonte = 0;
   svg.addEventListener("click", e => {
     clearTimeout(remonte);
-    if (DRAGGED || !SCENE || VISITE || e.detail > 1 || GESTE_FERME || e.target.closest(".star, .centre, .rail, .axe-choix, .etiq, .centre-etiq")) return;
+    if (DRAGGED || !SCENE || VISITE || e.detail > 1 || GESTE_FERME || e.target.closest(".star, .centre, .rail, .rail-titre, .axe-choix, .etiq, .centre-etiq")) return;
     remonte = setTimeout(remonter, 280);
   });
   svg.addEventListener("dblclick", e => {  // souris : double-clic sur le fond (ou une marge : son axe seul) ; Maj + double-clic dézoome
@@ -288,7 +289,7 @@ function renderCrumbs(zoomStar) {
   if (VISITE) return;
   const msg = document.createElement("span"); msg.className = "msg";
   if (!zoomStar) {
-    const sansEffet = searchWords().length > 0 || visibleCandCount() <= 3;  // les étoiles des thèmes sont alors montrées d'office
+    const sansEffet = filtreActif() || visibleCandCount() <= 3;  // les étoiles des thèmes sont alors montrées d'office
     const simple = !state.etoilesThemes && !sansEffet;
     msg.textContent = simple
       ? (TOUCH ? "Chaque étoile est un candidat. Touchez-la pour déplier ses thèmes et ouvrir sa fiche."
@@ -306,12 +307,9 @@ function renderCrumbs(zoomStar) {
       seg.append(bt);
     }
     vue.append(seg);
-    if (state.colorMode === "compare") bandeauComparaison(c);
-    else if (sansEffet) c.append(msg); else c.append(vue, msg);
-  } else {
-    const back = document.createElement("button"); back.textContent = "← Vue d’ensemble";
-    back.addEventListener("click", zoomOut);
-    const b = document.createElement("b"); b.append(etoileEl(zoomStar.c), candName(zoomStar.c) + " · ", pictoEl(zoomStar.t, candColor(zoomStar.c)), themeName(zoomStar.t));
+    bandeauChoix(c);
+    if (state.colorMode !== "compare") { if (sansEffet) c.append(msg); else c.append(vue, msg); }
+  } else {  // où l'on est, et le retour : le fil d'Ariane de la barre
     msg.textContent = `Chaque point est une proposition (taille = importance) ; la pastille est leur centre de gravité. Les points trop proches d’elle sont écartés autour (zoomez pour les voir à leur vraie place).` + (TOUCH ? " Touchez le fond pour remonter." : " Clic sur le fond pour remonter.");
     // Autres candidats sur ce thème (actif par défaut) et cadrage : sur l'étoile ou sur tout le thème.
     const lbl = document.createElement("label"); lbl.className = "toggle";
@@ -325,7 +323,7 @@ function renderCrumbs(zoomStar) {
       bt.addEventListener("click", () => { state.themeCam = val; USER_CAM = false; animate(CAM, zoomCam(zoomStar), 1, 1, null, 450); renderCrumbs(zoomStar); });
       seg.append(bt);
     }
-    c.append(back, b, lbl, seg, msg);
+    c.append(lbl, seg, msg);
   }
   const ctl = document.createElement("span"); ctl.className = "zoomctl";
   if (TOUCH) {  // une colonne : le graphique occupe l'écran ; ce bouton rend le défilement de la page au doigt (sinon le doigt déplace la carte)
@@ -342,39 +340,6 @@ function renderCrumbs(zoomStar) {
   }
   ctl.prepend(boutonAide());
   c.append(ctl);
+  if (zoomStar) ligneNoms(c, zoomStar);
 }
 
-// Comparaison en cours : qui est comparé (retirer d'un clic), en ajouter ou changer (assistant), les autres en gris, terminer.
-function bandeauComparaison(c) {
-  const box = document.createElement("span"); box.className = "cmp-bandeau";
-  const t = document.createElement("b"); t.textContent = "Comparaison"; box.append(t);
-  for (const id of state.compare) {
-    const ch = document.createElement("span"); ch.className = "chip";
-    const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = candColor(id);
-    const n = document.createElement("span"); n.textContent = candShort(id);
-    const x = document.createElement("button"); x.type = "button"; x.className = "cmp-retirer"; x.textContent = "×";
-    x.title = `Retirer ${candName(id)} de la comparaison`; x.setAttribute("aria-label", x.title);
-    x.addEventListener("click", () => {
-      const gris = autresEnGris();
-      state.compare = state.compare.filter(k => k !== id); if (!gris) state.hiddenCands.add(id);
-      if (!state.compare.length) finComparaison();
-      if (state.selected && state.selected.cand === id) state.selected = null;
-      render();
-    });
-    ch.append(sw, n, x); hoverable(ch, { c: id }); box.append(ch);
-  }
-  const plus = document.createElement("button"); plus.type = "button"; plus.className = "linkbtn";
-  plus.textContent = state.compare.length < 2 ? "+ Ajouter un candidat" : state.compare.length < 3 ? "+ Ajouter" : "Changer";
-  plus.addEventListener("click", () => ouvrirAccueil("comparer", { choisis: state.compare.slice(), garder: true }));
-  const lbl = document.createElement("label"); lbl.className = "toggle";
-  const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = autresEnGris();
-  cb.addEventListener("change", () => {
-    state.hiddenCands = cb.checked ? new Set([...DEPART.hiddenCands].filter(id => !state.compare.includes(id))) : new Set([...CANDS.keys()].filter(id => !state.compare.includes(id)));
-    render();
-  });
-  lbl.append(cb, document.createTextNode(" Autres candidats en gris"));
-  const fin = document.createElement("button"); fin.type = "button"; fin.textContent = "Terminer la comparaison";
-  fin.addEventListener("click", () => { finComparaison(); render(); });
-  box.append(plus, lbl, fin);
-  c.append(box);
-}

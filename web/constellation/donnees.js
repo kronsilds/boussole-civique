@@ -13,6 +13,9 @@ function init(data) {
   DEPART = copieVue(state);  // réglage de départ : référence des écarts écrits dans l'adresse
   Object.assign(state, lireVue(location.search));  // vue demandée par l'adresse (lien partagé, vue enregistrée)
   if (state.masked) buildMask();
+  // lien vers un sujet sans axes (page du sujet) : ceux où il est le plus noté
+  const demande = new URLSearchParams(location.search);
+  if (state.sujets.length && !demande.has("x") && !demande.has("y")) axesDuSujet(state.sujets);
   buildControls();
   syncControles();
   initVues();

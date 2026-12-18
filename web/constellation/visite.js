@@ -26,8 +26,9 @@ function exempleVisite(c) {
   };
   const plein = choisir((x, y) => x && y) || choisir((x, y) => x || y);
   if (!plein) return null;
-  const relue = p => (lectureDe(p).val ? 1 : 0);
-  const ex = plein[1].slice().sort((a, b) => relue(b) - relue(a) || (importance(b) ?? -1) - (importance(a) ?? -1))[0];
+  const relue = p => (lectureDe(p).val ? 1 : 0), repond = p => (repondA(p).length ? 1 : 0);
+  // à thème égal, on préfère une proposition qui répond à la question d'un sujet : la visite peut alors la montrer
+  const ex = plein[1].slice().sort((a, b) => repond(b) - repond(a) || relue(b) - relue(a) || (importance(b) ?? -1) - (importance(a) ?? -1))[0];
   return { t: plein[0], p: ex };
 }
 function choisirVisite(c) {
@@ -224,6 +225,7 @@ const CHAPITRES = [null,
       axe("y", state.y, vy),
       { titre: "Les marges", cible: marges,
         texte: DEFS.marges + (vx == null || vy == null ? " C’est le cas de cette proposition." : "") },
+      ...saReponse(p),
     ];
   } },
   { titre: "Son thème", pas: V => {
@@ -272,18 +274,28 @@ const CHAPITRES = [null,
       texte: "Cliquez le titre d’un axe, en bas ou à gauche, pour en choisir un autre." },
   ] },
   { titre: "À vous", pas: () => [
-    { titre: "Qui et quoi afficher", cible: () => commandes(["candsNom", "themesNom"]),
-      texte: "«\u00a0Candidats\u00a0» et «\u00a0Thèmes\u00a0» filtrent la carte ; le panneau des candidats permet aussi d’en comparer deux ou trois." },
+    { titre: "Qui et quoi afficher", cible: () => commandes(["candsNom", "themesNom", "sujetsNom"]),
+      texte: "«\u00a0Candidats\u00a0», «\u00a0Thèmes\u00a0» et «\u00a0Sujets\u00a0» filtrent la carte : un clic choisit, un second retire, rien de choisi veut dire tous. Deux ou trois candidats choisis se comparent en couleurs distinctes." },
     { titre: "Chercher un mot", mot: MOT_EXEMPLE, cible: () => commandes(["search"]),
       texte: `La recherche garde les propositions dont le titre ou la citation contient les mots tapés. Essai avec «\u00a0${MOT_EXEMPLE}\u00a0».` },
     { titre: "Les résultats sur la carte", mot: MOT_EXEMPLE, cible: () => ensemble([$("chart")], 0),
       texte: texteRecherche() },
     { titre: "La même chose en liste", mot: MOT_EXEMPLE, liste: true, cible: () => [...hautDeListe(), ...commandes(["viewToggle"])],
       texte: "La liste donne les mêmes propositions dans un tableau à trier ; une ligne ouvre la citation et la source. Ce bouton bascule entre la carte et la liste." },
+    { titre: "Trois affichages", cible: () => commandes(["niveauChoix"]),
+      texte: "«\u00a0Sujet\u00a0» : une question et la réponse de chacun, sans axes. «\u00a0Rangées\u00a0» : un seul axe, une rangée par candidat. «\u00a0Carte\u00a0» : deux axes, ce que vous venez de voir. Les réglages, eux, valent pour les trois." },
     { titre: "La carte est à vous", cible: () => commandes(["guideBtn"]),
       texte: "Après la visite, le bouton «\u00a0?\u00a0», au-dessus de la carte, explique ce que vous pointez. «\u00a0Aide\u00a0» relance cette visite. Les pages Méthode et Avertissement disent d’où viennent les positions, et ce qu’elles ne disent pas." },
   ] },
 ];
+// La proposition de l'exemple répond-elle à la question d'un sujet ? Alors on le dit : sa place ne le montre pas.
+function saReponse(p) {
+  const [r] = p ? repondA(p) : [];
+  if (!r) return [];
+  return [{ titre: "Sa réponse", facultatif: true,
+    cible: () => ensemble([...$("detail").querySelectorAll(".sj-bloc > h4, .sj-bloc .sj-reponse")], 5),
+    texte: `Sur «\u00a0${sujets().get(p.st).label}\u00a0», la question est : «\u00a0${r[0].question}\u00a0» Cette proposition répond : «\u00a0${r[1]}\u00a0». Sa place sur les axes ne le dit pas : deux réponses opposées peuvent se trouver au même endroit.` }];
+}
 const MOT_EXEMPLE = "forêt";  // un mot d'usage courant, présent chez plusieurs candidats sans en désigner un
 function texteRecherche() {
   const n = LAST_STARS.reduce((a, s) => a + s.n, 0), c = new Set(LAST_STARS.map(s => s.c)).size;

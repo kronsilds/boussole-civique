@@ -25,7 +25,7 @@ let DEPART = null, URL_T = 0;
 
 function copieVue(s) {
   return { ...s, w: { ...s.w }, hiddenCands: new Set(s.hiddenCands), hiddenThemes: new Set(s.hiddenThemes), compare: [...s.compare],
-    sort: { ...s.sort }, selected: s.selected ? { ...s.selected } : null };
+    sujets: [...s.sujets], sort: { ...s.sort }, selected: s.selected ? { ...s.selected } : null };
 }
 // Paramètres d'adresse d'un réglage (écarts au départ), dans un ordre fixe : [[clé, valeur], …].
 function paramsVue(s = state) {
@@ -56,6 +56,11 @@ function paramsVue(s = state) {
   else if (sel.prop) p.push(["proposition", sel.prop]);
   else if (etoile) p.push(["etoile", etoile.replace("|", ":")]);
   else if (sel.cand) p.push(["fiche", sel.cand]);
+  if (s.sujets.length) {  // avec les axes : sinon ceux du sujet les remplaceraient à la relecture du lien
+    for (const k of ["x", "y"]) if (!p.some(e => e[0] === k)) p.push([k, s[k]]);
+    p.push(["sujet", s.sujets.join(",")]);
+  }
+  if (s.affichage) p.push(["affichage", s.affichage]);
   return p;
 }
 // Virgules, deux-points et barres obliques restent lisibles dans l'adresse.
@@ -83,7 +88,9 @@ function lireVue(qs) {
   }
   if (q.get("recherche")) s.search = q.get("recherche").trim().slice(0, 200);
   s.sens = !!s.search && q.get("sens") === "1";
-  s.list = q.get("vue") === "liste";
+  s.sujets = String(q.get("sujet") || "").split(",").filter(id => sujets().has(id));
+  s.affichage = ["sujet", "rangees", "carte"].includes(q.get("affichage")) ? q.get("affichage") : "";
+  s.list = q.get("vue") === "liste" && s.affichage !== "sujet";
   if (s.list && q.get("onglet") === "propositions") { s.tab = "props"; s.sort = { key: "imp", dir: -1 }; }
   s.masked = q.get("noms") === "masques";
   if (!s.masked) {
@@ -142,7 +149,7 @@ function ecrireMesVues(v) { try { localStorage.setItem(MES_VUES, JSON.stringify(
 const vueValide = qs => { const q = new URLSearchParams(qs); return ["x", "y"].every(k => !q.has(k) || (AXES[q.get(k)] && !AXES[q.get(k)].haloOnly)); };
 // Nom de la vue affichée : une vue prête ou enregistrée qui donne exactement ce réglage, sinon « Vue libre ».
 function nomVue() {
-  const ici = serialiser(paramsVue());
+  const ici = serialiser(paramsVue({ ...state, affichage: "" }));  // en rangées ou sur la carte, la vue garde son nom
   const trouvee = [...VUES_PRETES.filter(([, qs]) => vueValide(qs)).map(([nom, qs]) => ({ nom, qs })), ...lireMesVues()]
     .find(v => normaliserVue(v.qs) === ici);
   return trouvee ? trouvee.nom : "Vue libre";
@@ -164,7 +171,9 @@ function decrireVue(qs) {
 }
 // Candidats et thèmes affichés : un panneau en haut de la colonne de droite, à côté du graphique (un menu déroulant le
 // couvrait et se refermait à chaque clic). Il reste ouvert tant qu'on ne le ferme pas ; le bouton de la barre le referme.
-let CHOIX = null;  // null (fermé), "cands" ou "themes"
+let CHOIX = null;  // null (fermé), "cands", "themes" ou "sujets"
+// liste choisie : [onglet, contenu, bouton de la barre]
+const ONGLETS = { cands: ["ongletCands", "choixCands", "candsNom"], themes: ["ongletThemes", "choixThemes", "themesNom"], sujets: ["ongletSujets", "choixSujets", "sujetsNom"] };
 function ouvrirChoix(liste) {
   CHOIX = CHOIX === liste ? null : liste;
   syncChoix(); syncTiroir();
@@ -173,13 +182,20 @@ function ouvrirChoix(liste) {
   requestAnimationFrame(() => {
     const p = $("choixPanneau");
     if (matchMedia("(max-width: 1000px)").matches) p.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
-    (CHOIX === "cands" ? $("ongletCands") : $("ongletThemes")).focus({ preventScroll: true });
+    $(ONGLETS[CHOIX][0]).focus({ preventScroll: true });
   });
 }
 function fermerChoix(focus) {
-  const b = CHOIX === "themes" ? $("themesNom") : $("candsNom");
+  const b = $(ONGLETS[CHOIX || "cands"][2]);
   CHOIX = null; syncChoix(); syncTiroir();
   if (focus) b.focus();
+}
+// Le panneau se referme dès qu'on va regarder ailleurs : clic ou Entrée dans une vue, dans la fiche, sur le choix de
+// l'affichage ou le menu des pages. Le bandeau « Candidats choisis » règle le même choix : il le laisse ouvert.
+const AILLEURS = "#chartView, #rangeesView, #reponsesView, #listView, #detail, #unrated, #niveauChoix, #viewToggle, #guideBtn, .pagenav";
+function partirDuChoix(e) {
+  if (!CHOIX || VISITE || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
+  if (e.target.closest && e.target.closest(AILLEURS) && !e.target.closest(".cmp-bandeau")) fermerChoix(false);
 }
 // Deux colonnes : hauteur du panneau ouvert et de l'écart qui le suit (--choix-h), pour coller l'en-tête de la fiche dessous.
 function choixHauteur() {
@@ -188,19 +204,23 @@ function choixHauteur() {
 }
 function syncChoix() {
   $("choixPanneau").classList.toggle("hidden", !CHOIX);
-  $("choixCands").hidden = CHOIX !== "cands"; $("choixThemes").hidden = CHOIX !== "themes";
-  $("ongletCands").setAttribute("aria-pressed", String(CHOIX !== "themes")); $("ongletThemes").setAttribute("aria-pressed", String(CHOIX === "themes"));
-  $("candsNom").setAttribute("aria-expanded", String(CHOIX === "cands")); $("themesNom").setAttribute("aria-expanded", String(CHOIX === "themes"));
+  for (const [liste, [onglet, contenu, barre]] of Object.entries(ONGLETS)) {
+    $(contenu).hidden = CHOIX !== liste;
+    $(onglet).setAttribute("aria-pressed", String((CHOIX || "cands") === liste));
+    $(barre).setAttribute("aria-expanded", String(CHOIX === liste));
+  }
   if (!CHOIX) finApercu();
   choixHauteur();
 }
 function initMenus() {
-  $("candsNom").addEventListener("click", () => ouvrirChoix("cands"));
-  $("themesNom").addEventListener("click", () => ouvrirChoix("themes"));
-  $("ongletCands").addEventListener("click", () => { CHOIX = "cands"; syncChoix(); });
-  $("ongletThemes").addEventListener("click", () => { CHOIX = "themes"; syncChoix(); });
+  for (const [liste, [onglet, , barre]] of Object.entries(ONGLETS)) {
+    $(barre).addEventListener("click", () => ouvrirChoix(liste));
+    $(onglet).addEventListener("click", () => { CHOIX = liste; syncChoix(); });
+  }
   $("choixFermer").addEventListener("click", () => fermerChoix(true));
   $("choixPanneau").addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); fermerChoix(true); } });
+  document.addEventListener("click", partirDuChoix, true);  // en capture : des marques du graphique arrêtent la propagation
+  document.addEventListener("keydown", partirDuChoix, true);
   if (window.ResizeObserver) new ResizeObserver(choixHauteur).observe($("choixPanneau"));
   window.addEventListener("resize", choixHauteur);
   // Aperçu des listes (apercuChoix) : en quittant la liste, la vue revient à son cadrage d'avant.
@@ -210,21 +230,9 @@ function initMenus() {
     $(id).addEventListener("focusout", () => { if (LAST_TYPE === "key") setTimeout(() => { if (!$(id).contains(document.activeElement)) finApercu(); }, 0); });
   }
   $("tooltip").addEventListener("click", toucherBulle);
-  // Comparer : l'écran de l'assistant (choix guidé, deux ou trois candidats), prérempli avec la comparaison en cours ou les
-  // deux ou trois candidats affichés ; le reste de la vue est gardé.
-  $("comparerBtn").addEventListener("click", () => ouvrirAccueil("comparer", { choisis: choixComparaison(), garder: true }));
 }
-function choixComparaison() {
-  if (state.colorMode === "compare") return state.compare.slice();
-  const vis = [...CANDS.keys()].filter(id => !state.hiddenCands.has(id));
-  return vis.length >= 2 && vis.length <= 3 ? vis : [];
-}
-// Comparaison : les autres candidats sont masqués, ou montrés en gris (case du bandeau).
+// Comparaison : les autres candidats sont masqués, ou montrés en gris (bouton du bandeau).
 const autresEnGris = () => [...CANDS.keys()].some(id => !state.compare.includes(id) && !state.hiddenCands.has(id));
-function finComparaison() {
-  state.colorMode = "party"; state.compare = [];
-  state.hiddenCands = new Set(DEPART.hiddenCands);  // tous les candidats en lice reviennent
-}
 function initVues() {
   initMenus();
   const vues = $("vues");

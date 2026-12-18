@@ -3,6 +3,7 @@
   python .\\boussole_2027.py plan                         # etat, file, etapes a venir (gratuit)
   python .\\boussole_2027.py migrer --input export.json [--selection selection.json]   # creation initiale de la base
   python .\\boussole_2027.py mise-a-jour                  # calculs -> file -> export -> controle -> bilan (gratuit)
+  python .\\boussole_2027.py sujets [--max-cost 0.5]      # sous-themes et reponses des nouveautes, puis export (plan sans plafond)
   python .\\boussole_2027.py integrer --input nouvel_export.json [--plan] [--max-cost 0.1 | --sans-arbitrage]
   python .\\boussole_2027.py etape calculs|file|export|controle|bilan
   python .\\boussole_2027.py decision --uid m-roussel-0001 --type validation
@@ -33,7 +34,8 @@ import base_2027 as B
 
 ETAPES_GRATUITES = ("calculs", "file", "export", "controle", "bilan")
 A_VENIR = {"sources et extraction": "mise-a-jour --complet (sources ajoutees au tableau de bord comprises)",
-           "rapprochement": "fait : boussole_2027.py integrer --input <export>", "annotation": "boussole_2027.py annoter (questionnaire q1)"}
+           "rapprochement": "fait : boussole_2027.py integrer --input <export>", "annotation": "boussole_2027.py annoter (questionnaire q1)",
+           "sous-themes et reponses": "mise-a-jour --complet, ou boussole_2027.py sujets [--max-cost <dollars>]"}
 
 
 class Verrou:
@@ -95,7 +97,10 @@ def export_precedent(c: dict[str, Path], base: dict[str, Any]) -> dict[str, dict
 
 
 def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str, int] | None = None,
-             changement_methode: bool = False, depuis_controle: str | None = None) -> dict[str, Any]:
+             changement_methode: bool = False, depuis_controle: str | None = None,
+             lire_reponses: Any = None) -> dict[str, Any]:
+    """`lire_reponses(export)` : appele sur l'export avant d'y poser les reponses aux questions des sujets (il lit les
+    propositions nouvelles, sous plafond, et les range dans son cache)."""
     base = charger_base(c)
     decisions = B.lire_json(c["decisions"], [])
     precedent = export_precedent(c, base)
@@ -121,11 +126,16 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         rapproches = RS.completer_export(export, base, c["donnees"])
         import sous_themes_2027 as ST   # sous-theme de chaque proposition : lu du classement applique, sans appel
         ST.completer_export(export, base, c["donnees"])
+        import reponses_sujets_2027 as RP   # question de chaque sujet et reponse de chaque proposition : sans appel, apres ST
+        lues = lire_reponses(export) if lire_reponses else None
+        RP.completer_export(export, c["donnees"])
         nouv = B.nouveautes(precedent, export)
         B.ecrire_json(c["export"], export, compact=True)
         B.ecrire_json(c["nouveautes"], nouv)
     B.ecrire_json(c["base"], base, c["sauvegardes"])
     resume = {"file": dict(file), "nouveautes": {k: len(v) for k, v in (nouv or {}).items() if isinstance(v, list)}}
+    if "export" in etapes and lues:
+        resume["reponses"] = lues
     if "export" in etapes and rapproches:
         resume["rapprochements"] = rapproches
     stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
@@ -141,6 +151,51 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         (c["runs"] / f"{stamp}.md").write_text(md, encoding="utf-8")
         resume["bilan"] = str(c["runs"] / f"{stamp}.md")
     return resume
+
+
+def classer_sous_themes(c: dict[str, Path], max_cost: float) -> dict[str, Any] | None:
+    """Sous-themes des mesures nouvelles ou modifiees (sous_themes_2027.completer_classement) ; plan sans plafond."""
+    import sous_themes_2027 as ST
+    stats = ST.completer_classement(c["donnees"].parent, charger_base(c), max_cost)
+    if stats is not None:
+        print(f"   Sous-themes : {json.dumps(stats, ensure_ascii=False)}")
+    return stats
+
+
+def lecteur_reponses(c: dict[str, Path], max_cost: float) -> Any:
+    """Pour executer(lire_reponses=...) : reponses aux questions des sujets des propositions pas encore lues."""
+    def lire(export: dict[str, Any]) -> dict[str, Any] | None:
+        import reponses_sujets_2027 as RP
+        stats = RP.completer_reponses(export, c["donnees"].parent, max_cost)
+        if stats is not None:
+            print(f"   Reponses aux questions : {json.dumps(stats, ensure_ascii=False)}")
+        return stats
+    return lire
+
+
+def cmd_sujets(c: dict[str, Path], args: argparse.Namespace) -> int:
+    """Sous-themes et reponses des nouveautes puis export, sans le reste de la chaine. Plan sans --max-cost."""
+    with Verrou(c["verrou"], args.force_verrou):
+        cout = (classer_sous_themes(c, args.max_cost) or {}).get("cout", 0.0)
+        resume = executer(c, list(ETAPES_GRATUITES), lire_reponses=lecteur_reponses(c, max(0.0, args.max_cost - cout)))
+        print(json.dumps(resume, ensure_ascii=False, indent=1))
+    if args.max_cost <= 0:
+        print("Plan : aucun appel (--max-cost <dollars> pour classer et lire les nouveautes).")
+    return 0
+
+
+def a_completer_sujets(c: dict[str, Path], base: dict[str, Any]) -> str | None:
+    """Ligne du plan : ce qui attend un sous-theme ou une reponse (lecture des fichiers seulement)."""
+    import reponses_sujets_2027 as RP
+    import sous_themes_2027 as ST
+    racine = c["donnees"].parent
+    if not ST.fichier_liste(racine).exists():
+        return None
+    lu, export = RP.lire_tout(c["donnees"]), B.lire_json(c["export"])
+    mesures = len(ST.a_completer(base, B.lire_json(ST.fichier_classement(racine), {}) or {}, export))
+    reponses = len(RP.a_lire(export, lu)) if lu and export else 0
+    return (f"Sujets : {mesures} mesure(s) sans sous-theme a jour, {reponses} proposition(s) de sujets a question sans reponse "
+            "lue (boussole_2027.py sujets, ou mise-a-jour --complet, avec --max-cost).")
 
 
 def cmd_plan(c: dict[str, Path], args: argparse.Namespace) -> int:
@@ -166,6 +221,9 @@ def cmd_plan(c: dict[str, Path], args: argparse.Namespace) -> int:
         batch = B.lire_json(nom)
         if batch and not batch.get("collected_at"):
             print(f"Batch {nom.name} : {batch.get('batch_id')} - {batch.get('status')} (a recuperer : --batch-collect).")
+    ligne = a_completer_sujets(c, base)
+    if ligne:
+        print(ligne)
     print("Etapes gratuites (mise-a-jour) : " + " -> ".join(ETAPES_GRATUITES) + ". Cout : 0 $.")
     for etape, quand in A_VENIR.items():
         print(f"  {etape} : {quand}")
@@ -804,6 +862,8 @@ def main() -> int:
     p.add_argument("--sans-sauvegarde", action="store_true",
                    help="Avec --complet : pas de sauvegarde en fin de chaine (faite sinon si une destination est memorisee)")
     sub.add_parser("modeles", help="Modele de chaque role de la chaine et son origine (.env, defaut, corpus) ; gratuit")
+    p = sub.add_parser("sujets", help="Sous-themes et reponses aux questions des propositions nouvelles, puis export")
+    p.add_argument("--max-cost", type=float, default=0.0, help="Plafond en dollars ; sans lui, plan : aucun appel")
     p = sub.add_parser("etape")
     p.add_argument("nom", choices=ETAPES_GRATUITES)
     p.add_argument("--changement-methode", action="store_true")
@@ -891,7 +951,7 @@ def main() -> int:
     commandes = {"plan": cmd_plan, "migrer": cmd_migrer, "integrer": cmd_integrer, "annoter": cmd_annoter, "mise-a-jour": cmd_mise_a_jour, "etape": cmd_etape,
                  "decision": cmd_decision, "file": cmd_file, "tableau-de-bord": cmd_tableau, "votes": cmd_votes,
                  "planifier": cmd_planifier, "sauvegarder": cmd_sauvegarder, "registre": cmd_registre,
-                 "veille": cmd_veille, "modeles": cmd_modeles}
+                 "veille": cmd_veille, "modeles": cmd_modeles, "sujets": cmd_sujets}
     try:
         import modeles_2027 as M
         if args.commande in ("integrer", "annoter", "mise-a-jour", "modeles"):

@@ -40,12 +40,20 @@ document.addEventListener("pointerdown", e => {
 let DOIGT = false;
 for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, e => { if (e.pointerType === "touch") DOIGT = false; }, true);
 document.addEventListener("keydown", () => { LAST_TYPE = "key"; }, true);
-let TIP_FIXED = null, TIP_RAIL = null;
+let TIP_FIXED = null, TIP_RAIL = null, TIP_ANCRE = null;
 function showTip(x, y, tip) {
   if (DOIGT) return;
   const t = $("tooltip");
   t.classList.remove("tt-ouvrable");
   if (tip.fixedRail && TIP_FIXED === tip && t.style.display === "block") return;  // l'aide de la marge ne suit pas le pointeur
+  // Sur une marque (tip.ancre), la bulle se pose d'après la marque, pas d'après le pointeur, et n'en bouge plus tant qu'on
+  // la survole : en suivant la souris au-dessus d'une étoile, elle sautait d'un côté à l'autre.
+  const m = tip.ancre && LAST_TYPE !== "touch" ? tip.ancre.getBoundingClientRect() : null;
+  if (m) {
+    x = m.left + m.width / 2; y = m.top + m.height / 2;
+    if (TIP_ANCRE && TIP_ANCRE.el === tip.ancre && t.style.display === "block" && Math.hypot(x - TIP_ANCRE.x, y - TIP_ANCRE.y) < 4) return;
+  }
+  TIP_ANCRE = m && { el: tip.ancre, x, y };
   TIP_FIXED = tip.fixedRail ? tip : null;
   TIP_RAIL = tip.outsideRail || tip.fixedRail || null;
   t.replaceChildren();
@@ -74,11 +82,11 @@ function showTip(x, y, tip) {
     const a = p1.matrixTransform(svg.getScreenCTM()), z = p2.matrixTransform(svg.getScreenCTM());
     const box = { l: Math.min(a.x, z.x), r: Math.max(a.x, z.x), t: Math.min(a.y, z.y), b: Math.max(a.y, z.y) };
     if (railAxis === "x") {
-      const cx = tip.fixedRail ? (box.l + box.r) / 2 : x, above = box.t - hh - 8, top = above >= 8 ? above : box.b + 8;
+      const cx = tip.fixedRail && !m ? (box.l + box.r) / 2 : x, above = box.t - hh - 8, top = above >= 8 ? above : box.b + 8;
       place([[cx - w / 2, top], [x + 12, top], [x - w - 12, top]]);
       return;
     }
-    const cy = tip.fixedRail ? (box.t + box.b) / 2 : y, left = box.l - w - 8, right = box.r + 8;
+    const cy = tip.fixedRail && !m ? (box.t + box.b) / 2 : y, left = box.l - w - 8, right = box.r + 8;
     // à gauche si possible, sinon à droite de la marge
     const side = left >= 8 ? left : right + w <= innerWidth - 8 ? right : null;
     if (side != null) { place([[side, cy - hh / 2], [side, cy + 12], [side, cy - hh - 12]]); return; }
@@ -90,6 +98,12 @@ function showTip(x, y, tip) {
   if (LAST_TYPE === "touch") {  // au-dessus du doigt, centrée : la main ne la cache pas
     const above = [x - w / 2, y - hh - 28], below = [x - w / 2, y + 34];
     place([...(y - hh - 28 >= 8 ? [above, below] : [below, above]), [x - w - 24, y - hh / 2], [x + 24, y - hh / 2]]);
+    return;
+  }
+  if (m) {  // à côté de la marque, sans la recouvrir
+    const dessous = m.bottom + 4, dessus = m.top - hh - 4;
+    const d = [[m.right + 4, dessous], [m.right + 4, dessus]], g = [[m.left - w - 4, dessous], [m.left - w - 4, dessus]];
+    place(m.right + 4 + w > innerWidth - 8 ? [...g, ...d] : [...d, ...g]);
     return;
   }
   // À droite du curseur s'il y a la place ; sinon à gauche (fiche de détail, bord droit de l'écran). Dessous, sinon dessus.
@@ -107,6 +121,10 @@ function placeTip(t, cands, w, hh, tip, x, y) {
     if (r.width) obst.push({ l: r.left - 6, r: r.right + 6, t: r.top - 6, b: r.bottom + 6, k: 1 });
   }
   if (!tip.fixedRail) obst.push({ l: x - 4, r: x + 4, t: y - 4, b: y + 4, k: 50 });  // ne pas cacher l'élément visé
+  for (const [elem, k] of [[tip.ancre, 50], [tip.eviter, 1]]) {  // la marque survolée et son nom
+    const r = elem && elem.getBoundingClientRect();
+    if (r && r.width) obst.push({ l: r.left - 2, r: r.right + 2, t: r.top - 2, b: r.bottom + 2, k });
+  }
   let best = null, bestA = Infinity;
   for (const [l0, t0] of cands) {
     const l = clamp(l0, 8, maxX), tp = clamp(t0, 8, maxY);
@@ -115,4 +133,4 @@ function placeTip(t, cands, w, hh, tip, x, y) {
   }
   t.style.left = best[0] + "px"; t.style.top = best[1] + "px";
 }
-function hideTip() { TIP_FIXED = null; TIP_RAIL = null; const t = $("tooltip"); t.style.display = "none"; t.classList.remove("tt-ouvrable"); }
+function hideTip() { TIP_FIXED = null; TIP_RAIL = null; TIP_ANCRE = null; const t = $("tooltip"); t.style.display = "none"; t.classList.remove("tt-ouvrable"); }

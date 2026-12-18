@@ -1,0 +1,181 @@
+/* Les trois affichages (Sujet, Rangées, Carte), les sujets précis et le choix en un clic. */
+
+/* ---------- le choix d'affichage, dans la barre ---------- */
+.nv-niveau .seg { display: inline-flex; }
+.nv-niveau .seg button { font-variant: normal; letter-spacing: normal; font-size: 13px; }
+:root[data-habillage] .nv-niveau .seg button { border-radius: 0; }
+:root[data-habillage] .nv-niveau .seg button:first-child { border-radius: 10px 0 0 10px; }
+:root[data-habillage] .nv-niveau .seg button:last-child { border-radius: 0 10px 10px 0; }
+body > .nv-niveau { padding: 10px 16px 0; flex-direction: row; align-items: center; gap: 10px; }
+.sj-cache { display: none !important; }
+/* « Sujet » : ni vues ni thèmes à régler, pas d'axes dans la fiche */
+body.affichage-sujet .filters > .vues-champ, body.affichage-sujet .menu-champ:has(#themesNom), body.affichage-sujet #viewToggle { display: none; }
+body.affichage-sujet #detail .slider, body.affichage-sujet #detail table.vals { display: none; }
+/* la vue qui arrive entre en fondu ; d'une page à la carte, le navigateur enchaîne les deux s'il sait le faire */
+@keyframes nv-entree { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+#app.nv-entre > * { animation: nv-entree .28s ease both; }
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+@media (prefers-reduced-motion: reduce) { #app.nv-entre > * { animation: none; } }
+
+/* ---------- éléments communs ---------- */
+.sj-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+.sj-btn { border: 1px solid currentColor; border-radius: 999px; padding: 4px 13px; background: none; color: inherit;
+  font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
+.sj-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 10px 0; }
+.sj-chips > div { width: 100%; }
+.sj-chip { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 999px;
+  padding: 2px 9px; background: none; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.sj-chip[aria-pressed="true"], :root[data-habillage] .sj-chip[aria-pressed="true"] { background: var(--surface-2); color: var(--text-primary);
+  border-color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-primary); }
+.sj-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.sj-emploi { font-size: 12px; margin: 6px 0 4px; }
+.sj-alerte { font-size: 12px; font-weight: 600; margin: 0 0 4px; }
+.sj-codage { font-size: 11.5px; margin: 4px 0; }
+
+/* ---------- une seule façon de choisir : rien de choisi, les puces sont toutes pleines ; sinon les choisies sont cerclées ---------- */
+.choix-panneau .legend { max-height: min(52vh, 480px); overflow-y: auto; align-content: flex-start; padding: 2px; }
+.choix-panneau .legend p { flex-basis: 100%; }
+.choix-panneau .legend .chip { text-align: left; }
+:root .choix-panneau .legend .chip, :root[data-habillage] .choix-panneau .legend .chip { opacity: 1; background: transparent; border: 1px solid var(--line); color: var(--text-primary); }
+:root .choix-panneau .legend .chip:hover, :root[data-habillage] .choix-panneau .legend .chip:hover { background: var(--surface-2); }
+:root .choix-panneau .legend.a-choix .chip[aria-pressed="false"], :root[data-habillage] .choix-panneau .legend.a-choix .chip[aria-pressed="false"] { opacity: .6; }
+:root .choix-panneau .legend .chip[aria-pressed="true"], :root[data-habillage] .choix-panneau .legend .chip[aria-pressed="true"] { background: var(--surface-2);
+  border-color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-primary); }
+:root .choix-panneau .legend .chip[data-cand] .sw { background: var(--c); border: 0; }
+.choix-panneau .legend .chip .n { color: var(--text-muted); font-size: 11px; font-style: normal; }
+.choix-panneau .chip.retire span:nth-child(2) { font-style: italic; }
+.legend-actions [hidden] { display: none; }
+.sj-cherche { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
+@media (hover: none) { .choix-panneau .legend .chip { padding-top: 7px; padding-bottom: 7px; } }
+
+/* ---------- la colonne de droite et la fiche ---------- */
+.sj-groupe { margin: 10px 0; }
+.sj-qui { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 2px; }
+.sj-bloc ul { margin: 0; }
+.sj-lignes { list-style: none; margin: 6px 0; padding: 0; }
+:root .voisins-props ul.sj-lignes { max-height: none; overflow: visible; }
+.voisins-props .sj-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; align-items: center; border-bottom: 1px solid var(--line); }
+.voisins-props .sj-ligne button.sj-une { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 6px; padding: 4px 0; text-align: left; }
+.sj-nom { display: flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; }
+.sj-titre { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voisins-props .sj-ligne button.sj-plus { display: block; width: auto; padding: 2px 6px; font-size: 11px; color: var(--text-muted); cursor: pointer; }
+.voisins-props .sj-ligne ul { grid-column: 1 / -1; margin: 0 0 6px 118px; }
+.sj-du-theme { margin: 8px 0 12px; }
+.sj-reponse { margin: 4px 0 8px; font-size: 12.5px; }
+.sj-reponse b { display: block; font-size: 14px; }
+.voisins-props h5.sj-rel { margin: 12px 0 2px; font-size: 12.5px; }
+.sj-regle { font-size: 11.5px; }
+
+/* ---------- « Sujet » : une colonne par réponse ---------- */
+.sj-reponses { padding: 12px 14px 14px; min-width: 0; align-self: start; }
+.sj-reponses > .cmp-bandeau, .sj-rangees > .cmp-bandeau { margin-bottom: 8px; }
+/* la question et les titres des colonnes restent sous la barre pendant qu'on défile (--q-h : ancrerQuestions) */
+.sj-question > h3 { position: sticky; top: var(--filtres-h, 0px); z-index: 3; background: var(--surface-1); margin: 6px 0 0; padding: 8px 0; font-size: 17px; }
+.sj-col-tete { position: sticky; top: calc(var(--filtres-h, 0px) + var(--q-h, 0px)); z-index: 2; background: var(--surface-1); padding: 5px 0 6px; }
+.sj-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 10px; align-items: start; }
+.sj-question .sj-colonnes { align-items: stretch; }  /* un titre reste collé sur toute la hauteur de la rangée */
+.sj-colonne { min-width: 0; }
+.sj-col-tete { border-top: 2px solid var(--text-primary); }
+.sj-colonne.hors .sj-col-tete { border-top: 2px dashed var(--muted-mark); }
+.sj-colonne h4 { margin: 0; font-size: 13px; line-height: 1.3; }
+.sj-combien { font-size: 11px; }
+.sj-rep { margin-bottom: 7px; min-width: 0; }
+.sj-rep ul { list-style: none; margin: 1px 0 0; padding: 0; }
+.sj-rep li button, :root[data-habillage] .sj-rep li button { display: block; width: 100%; box-sizing: border-box; text-align: left; border: 1px solid transparent;
+  border-radius: 6px; background: none; color: var(--text-secondary); font: inherit; font-size: 12px; line-height: 1.3; padding: 2px 4px; cursor: pointer; }
+.sj-rep li button:hover { background: var(--surface-2); }
+:root .sj-rep li button.sel { border-color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-primary); color: var(--text-primary); }
+:root .sj-rep li button.rel-meme, :root .sj-rep li button.rel-oppose { color: var(--text-primary); }
+.sj-signe { font-weight: 700; margin-right: 4px; }
+.sj-suite { font-size: 11px; padding-left: 4px; }
+.sj-absents { font-size: 12.5px; color: var(--text-secondary); margin: 8px 0 4px; }
+.sj-reste { margin: 6px 0 10px; font-size: 12.5px; }
+.sj-reste summary { cursor: pointer; color: var(--text-muted); margin-bottom: 6px; }
+.nv-titre { font-family: var(--font-titre); font-size: 20px; font-weight: 600; margin: 4px 0; }
+.nv-tete { align-items: baseline; flex-wrap: wrap; gap: 8px 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.nv-tete:first-of-type { border-top: 0; padding-top: 0; }
+.nv-cherche { width: 100%; max-width: 420px; margin: 6px 0; }
+.nv-sous { font-size: 13px; color: var(--text-secondary); margin: 14px 0 6px; }
+.nv-puces { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 6px; }
+.nv-theme summary { cursor: pointer; padding: 6px 0; font-size: 14px; }
+.nv-theme { border-bottom: 1px solid var(--grid); }
+.nv-explique { font-size: 12.5px; text-align: center; margin: 10px 0 0; }
+.sj-accueil { margin-bottom: 12px; }
+
+/* ---------- Rangées ---------- */
+.sj-rangees { padding: 10px 14px; min-width: 0; align-self: start; }
+@media (min-width: 1001px) {
+  .sj-rangees { position: sticky; top: calc(var(--filtres-h, 0px) + 8px); max-height: calc(100vh - var(--filtres-h, 0px) - 22px); overflow: auto; }
+  .sj-rangees .sj-echelle { top: -10px; }  /* la vue défile en elle-même */
+}
+.sj-axe { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.sj-marques button { font-size: 12.5px; }
+.sj-rang { display: grid; grid-template-columns: 128px minmax(0, 1fr) 88px; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); }
+.sj-rang.sel { background: color-mix(in srgb, var(--cand) 9%, transparent); }
+.sj-rang.vise { background: color-mix(in srgb, var(--cand) 17%, transparent); box-shadow: inset 3px 0 0 var(--text-primary); }
+.sj-rang-nom { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13px;
+  font-weight: 600; color: inherit; text-align: left; cursor: pointer; }
+.sj-zone { position: relative; min-width: 0; }
+.sj-zone::before { content: ""; position: absolute; inset: 0; background: var(--fond); opacity: .2; }
+.sj-zone svg, .sj-hors svg { position: relative; display: block; overflow: visible; }
+.sj-zone .repere { stroke: var(--line); stroke-dasharray: 2 4; }
+.sj-zone .brin { stroke: var(--cand); opacity: .3; }
+.sj-astre { fill: var(--cand); stroke: var(--surface-1); stroke-width: 1.5; cursor: pointer; }
+.sj-astre.fragile { fill-opacity: .35; stroke: var(--cand); stroke-dasharray: 3 2.2; }
+.sj-astre:focus-visible { stroke: var(--text-primary); stroke-width: 2; }
+.sj-point { cursor: pointer; outline: none; }
+.sj-point circle { fill: var(--cand); stroke: var(--surface-1); stroke-width: 1; }
+.sj-hors .sj-point circle { fill: var(--surface-1); stroke: var(--cand); stroke-width: 1.6; }
+.sj-rang .sj-point:hover circle, .sj-rang .sj-point.flash circle, .sj-rang .sj-point:focus-visible circle { stroke: var(--text-primary); stroke-width: 2; }
+.sj-rang .sj-point.sel circle { stroke: var(--text-primary); stroke-width: 3; }
+.sj-pastille { cursor: pointer; outline: none; }
+.sj-pastille:hover circle, .sj-pastille:focus-visible circle { stroke-width: 3; }
+.sj-pastille.sel circle { stroke: var(--text-primary); stroke-width: 3; }
+.sj-echelle { position: sticky; top: var(--filtres-h, 0px); z-index: 2; background: var(--surface-1); font-size: 11px; color: var(--text-muted); }
+.sj-axe-zone { position: relative; height: 48px; }
+.sj-pole { position: absolute; top: 2px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.sj-pole.g { left: 2px; }
+.sj-pole.d { right: 2px; }
+.sj-bande { position: absolute; top: 20px; transform: translateX(-50%); width: 17%; text-align: center; line-height: 1.15; font-style: italic; }
+.sj-hors-titre { text-align: center; line-height: 1.2; }
+@media (max-width: 600px) {
+  .sj-rangees { padding: 8px; }
+  .sj-rang { grid-template-columns: 82px minmax(0, 1fr) 40px; gap: 5px; }
+  .sj-rang-nom { font-size: 11px; gap: 3px; }
+  .sj-bande { display: none; }
+  .sj-axe-zone { height: 24px; }
+  .sj-pole { font-size: 10.5px; }
+  .sj-hors-titre { font-size: 9px; }
+}
+
+/* ---------- sur la carte : la proposition ouverte et les autres du même sujet ; le reste s'estompe ---------- */
+#chart.sj-focus .star, #chart.sj-focus .centre, #chart.sj-focus .plink, #chart.sj-focus .link, #chart.sj-focus .etiquettes,
+#chart.sj-focus .cloud, #chart.sj-focus .star-anchor, #chart.sj-focus .tl, #chart.sj-focus .rail-label-lead { opacity: .13; }
+.sj-calque .sj-lien { stroke-width: 1; opacity: .35; pointer-events: none; }
+.sj-calque .sj-point circle { fill: var(--cand); stroke: var(--surface-1); stroke-width: 1.2; }
+.sj-calque .sj-point.bord circle { fill: var(--surface-1); stroke: var(--cand); stroke-width: 2; }
+.sj-calque .sj-point:hover circle, .sj-calque .sj-point.flash circle, .sj-calque .sj-point:focus-visible circle { stroke: var(--text-primary); stroke-width: 2; }
+.sj-calque .sj-point.ouverte circle { stroke: var(--text-primary); stroke-width: 3; }
+.sj-calque .sj-point.sans:not(.flash) circle { opacity: .45; }
+/* les traits du rapprochement, à l'encre */
+.sj-calque path.sj-lien { fill: none; }
+.sj-calque .sj-lien.meme, .sj-calque .sj-lien.oppose { stroke: var(--text-primary); stroke-width: 1.2; opacity: .6; }
+.sj-calque .sj-lien.oppose.barre { stroke-width: 2.6; opacity: .95; }
+
+/* ---------- le fil d'Ariane : dans la barre collée ; sur téléphone, seul en haut de l'écran ---------- */
+.fil-ariane { flex-basis: 100%; order: 99; font-size: 13px; color: var(--text-secondary); min-width: 0; }
+.fil-ariane[hidden] { display: none; }
+.fil-ariane ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0; padding: 0; list-style: none; }
+.fil-ariane li { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.fil-ariane li + li::before { content: "›"; color: var(--text-muted); }
+.fil-ariane button, :root[data-habillage] .fil-ariane button { display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 4px; background: none;
+  padding: 1px 2px; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.fil-ariane button:hover { background: var(--surface-2); color: var(--text-primary); }
+.fil-ariane [aria-current] { display: inline-block; max-width: min(60ch, 70vw); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  vertical-align: bottom; font-weight: 650; color: var(--text-primary); }
+.fil-ariane [aria-current] svg { vertical-align: -1px; margin-right: 4px; }
+body > .fil-ariane { position: sticky; top: 0; z-index: 6; background: var(--surface-1); border-bottom: 1px solid var(--line); padding: 6px 16px; }
+body.on-page > .fil-ariane { display: none; }
+
+/* ---------- thème ouvert ---------- */
+.sj-nommer { display: block; width: 100%; font-size: 12.5px; color: var(--text-muted); }

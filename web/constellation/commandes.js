@@ -55,13 +55,11 @@ function buildControls() {
     if (state.sens) { if (!e.target.value.trim() && state.search) { state.search = ""; render(); } return; }  // « Sens » : sur Entrée
     state.search = e.target.value.trim(); state.rows = 200; render(); });
   initSens();
+  initAffichage();
   $("more").addEventListener("click", () => { state.rows += 300; render(); });
-  $("allOn").addEventListener("click", () => {  // les candidats en lice ; un retiré s'affiche d'un clic sur son nom
-    state.hiddenCands.clear(); for (const id of CANDS.keys()) if (estRetire(id)) state.hiddenCands.add(id); render();
-  });
-  $("allOff").addEventListener("click", () => { for (const id of CANDS.keys()) state.hiddenCands.add(id); render(); });
-  $("themesOn").addEventListener("click", () => { state.hiddenThemes.clear(); render(); });
-  $("themesOff").addEventListener("click", () => { for (const id of THEMES.keys()) state.hiddenThemes.add(id); render(); });
+  // « Tout afficher » : plus rien de choisi ; le bouton disparaît, le clavier revient sur la première puce
+  for (const [id, liste, vider] of [["allOn", "legend", () => poserCands([])], ["themesOn", "themeLegend", () => poserThemes([])]])
+    $(id).addEventListener("click", () => { vider(); render(); $(liste).querySelector(".chip")?.focus({ preventScroll: true }); });
   buildWeights();
   setupPanZoom();
   let rz = 0; window.addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => render()); });
@@ -73,8 +71,6 @@ function buildControls() {
   }).observe($("chartView"));
   window.addEventListener("scroll", () => { cancelAnimationFrame(hz); hz = requestAnimationFrame(ajusterHauteur); }, { passive: true });
   $("settingsPanel").addEventListener("toggle", hauteur);
-  const filtres = document.querySelector(".filters");
-  if (filtres && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty("--filtres-h", filtres.offsetHeight + "px")).observe(filtres);
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (VISITE && !document.querySelector("dialog[open], #axePop")) { finVisite(true); return; }

@@ -1,4 +1,4 @@
-"""Pages fixes par candidat de la constellation, construites depuis l'export (aucun script, lisibles par les moteurs).
+"""Pages fixes par candidat de la constellation, construites depuis l'export, lisibles sans script et par les moteurs.
 
     /candidats/                  liste des candidats
     /candidats/<id>              un candidat : documents lus, propositions les plus importantes par theme
@@ -21,6 +21,9 @@ RACINE = "/candidats/"
 THEMES = "/themes/"
 PAR_CANDIDAT = 3  # propositions montrees par candidat sur la page d'un theme
 PAR_THEME = 5  # propositions montrees par theme sur la page d'un candidat
+SCRIPT_SUJET = "/web/constellation/pages_sujet.js"
+# Rapprochement des reponses a la question d'un sujet (export : `q` et `rp`), avec les regles de web/constellation/reponses.js.
+RELATIONS = (("meme", "=", "Même réponse"), ("oppose", "≠", "Réponse opposée"), ("autre", "·", "Autre réponse"))
 BADGES = {"non_relue": "non relue", "en_revision": "en révision", "non_reprise": "non reprise dans la dernière lecture"}
 MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
 
@@ -45,9 +48,9 @@ h1,h2,h3{font-family:var(--titre);font-weight:600;line-height:1.25;text-wrap:bal
 .haut{position:sticky;top:0;z-index:5;height:var(--haut);background:var(--carte);border-bottom:1px solid var(--trait)}
 .haut .cadre{display:flex;align-items:center;gap:12px;height:100%}
 .haut a{font-size:14px;text-decoration:none;white-space:nowrap}
-.qui{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--titre);font-weight:600;font-size:18px;white-space:nowrap}
-.qui .noms{display:flex;flex-direction:column;min-width:0;line-height:1.2}.qui .noms>*{overflow:hidden;text-overflow:ellipsis}
-.qui small{font:400 12px/1.3 system-ui,sans-serif;color:var(--gris)}.haut .qui a{font-size:inherit}
+.fil{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin:0;padding:0;list-style:none;white-space:nowrap;font-size:14px;color:var(--gris)}
+.fil li{display:flex;align-items:center;gap:8px;min-width:0}.fil li>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fil li+li::before{content:"›"}.haut .fil a{text-decoration:underline}.fil [aria-current]{color:var(--encre);font-weight:600}.fil .etoile{margin-right:4px}
 .bouton{border:1px solid var(--trait);border-radius:999px;padding:3px 13px}.bouton:hover{background:var(--creux)}
 .tete{padding:30px 0 6px;text-align:center}.tete h1{font-size:clamp(30px,6vw,44px);margin:6px 0 0}
 .tete>.etoile,.tete>.pi{font-size:52px}.tete>.pi{width:44px;height:44px}.tete p{margin:4px 0;color:var(--texte)}
@@ -87,9 +90,40 @@ details li{display:flex;gap:8px;align-items:baseline;background:var(--creux);bor
 details li span{color:var(--gris);font-size:12px;display:block}
 .docs{list-style:none;padding:0}.docs li{padding:9px 0;border-bottom:1px solid var(--trait)}
 .note{margin-top:36px;color:var(--gris);font-size:13px;border-top:1px solid var(--trait);padding-top:14px}
-@media (max-width:560px){.haut .cadre{padding:0 12px;gap:8px}.qui{font-size:16px}.acc{display:none}
+@media (max-width:560px){.haut .cadre{padding:0 12px;gap:8px}.fil{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.3}.fil li{max-width:100%}
+.fil li:not(:nth-last-child(-n+2)){display:none}.fil li:nth-last-child(2){font-size:12px}.fil li:nth-last-child(2)::before{content:"‹"}.fil li:last-child::before{content:none}
 article{padding:15px 16px}blockquote{font-size:16px}.grille{grid-template-columns:1fr 1fr}.candidats{grid-template-columns:1fr}
 .grille:not(.candidats) a{padding:9px 10px;font-size:13px;gap:5px 7px}section>h2{font-size:18px}section>h2 .pi{display:none}}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+.rep{margin-top:12px;border-top:1px solid var(--trait);padding-top:10px}
+.rep-r{margin:0 0 8px}.rep-r span{display:block;font-size:13px;color:var(--gris);line-height:1.4}.rep-r b{font-family:var(--titre);font-size:17px}
+.rep details{margin-top:4px;border-top:0;padding-top:0}
+.rep summary{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;list-style:none}.rep summary::-webkit-details-marker{display:none}
+.rep summary::before{content:"▸";color:var(--gris)}.rep details[open]>summary::before{content:"▾"}
+.rep summary b{font-weight:600}.rep summary .oppose b{border-bottom:2px solid var(--encre)}
+.rep h4{margin:14px 0 6px;font:600 14px/1.4 system-ui,sans-serif}
+.rep details li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px}.rep details li.eteint{opacity:.5}
+.rep details li a.titre{display:block}.rep .plus{font-size:12px;color:var(--gris)}
+.rep-non,.rep-regle{margin:8px 0 0;font-size:13px;color:var(--gris)}
+.rep-alerte{font-size:13px;border:1px dashed var(--trait);border-radius:10px;padding:8px 12px}
+.ciel{margin:14px 0 6px}.ciel svg.cadran{width:100%;max-width:700px;height:auto;display:block;margin:0 auto}
+.cadran text{font:14.5px system-ui,sans-serif;fill:var(--encre)}.cadran .n{fill:var(--gris);font-size:12.5px}
+.cadran .centre{font:600 19px var(--titre)}.cadran .brin{stroke:var(--trait);stroke-width:1}
+.cadran .grain{fill:var(--cc)}.cadran a:hover .grain{stroke:var(--encre);stroke-width:1.5}
+.cadran a:focus-visible{outline:2px solid var(--encre)}.cadran .astre{fill:var(--cc)}
+.cadran g.retire .astre,.cadran g.retire .grain{fill:none;stroke:var(--cc);stroke-width:1.2}.cadran g.retire text{fill:var(--gris)}
+.cadran g.eteint{opacity:.18}
+.rangees{display:none;list-style:none;margin:0;padding:0}.rangees li.eteint{opacity:.3}
+.rangees a{display:grid;grid-template-columns:18px 1fr auto;gap:2px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--trait);text-decoration:none}
+.rangees .grains{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:2px}.rangees .grains i{display:block;border-radius:50%;background:var(--cc)}
+.legende{font-size:13px;color:var(--gris);text-align:center;margin:6px 0 0}
+@media (max-width:620px){.ciel svg.cadran{display:none}.rangees{display:block}}
+.croiser{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 0;padding:0}
+.croiser button{display:flex;align-items:center;gap:6px;font:inherit;font-size:13px;color:var(--encre);background:var(--carte);border:1px solid var(--trait);
+border-radius:999px;padding:3px 11px;cursor:pointer}.croiser button[aria-pressed="true"]{border-color:var(--encre);box-shadow:inset 0 0 0 1px var(--encre)}
+.croiser .titre{width:100%;text-align:center;font-size:13px;color:var(--gris)}
+.retour-carte{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin:14px 0 0;font-size:14px}
+.retour-carte a.bouton{text-decoration:none}
 """
 
 
@@ -229,6 +263,10 @@ def gabarit(titre: str, description: str, chemin: str, adresse: str | None, barr
                     f'<meta property="og:image" content="{e(adresse)}web/partage_2027.png">\n' \
                     '<meta name="twitter:card" content="summary_large_image">\n'
     maj = f" Données du {e(genere)}." if genere else ""
+    if 'class="rep"' in corps:
+        corps = ('<p class="rep-alerte">Sous certaines propositions, « même réponse », « réponse opposée » et « autre réponse » '
+                 'viennent de codes produits par un modèle à partir du titre et de la citation, non vérifiés par une personne : '
+                 'la citation et le document font foi. <a href="/#methode">Méthode</a></p>\n' + corps)
     return f"""<!doctype html>
 <html lang="fr">
 <head>
@@ -244,7 +282,7 @@ def gabarit(titre: str, description: str, chemin: str, adresse: str | None, barr
 <style>{STYLE}</style>
 </head>
 <body {couleur}>
-<header class="haut"><nav class="cadre">{barre}</nav></header>
+<header class="haut"><nav class="cadre" aria-label="Fil d’Ariane">{barre}</nav></header>
 <main>
 {corps}
 <p class="note">Propositions tirées automatiquement des documents publiés, résumées par des modèles, en grande partie sans relecture humaine : la citation et le document font foi. <a href="/#avertissement">Avertissement</a> · <a href="/#methode">Méthode</a> · <a href="/#mentions">Mentions légales</a>.{maj} Ce site n’est pas une consigne de vote.</p>
@@ -254,15 +292,18 @@ def gabarit(titre: str, description: str, chemin: str, adresse: str | None, barr
 """
 
 
+def fil(*etapes: tuple[str | None, str]) -> str:
+    """Fil d'Ariane du bandeau, comme sur la carte : chaque niveau mene au sien, le dernier dit ou l'on est."""
+    lignes = "".join(f'<li><a href="{url}">{texte}</a></li>' for url, texte in etapes[:-1])
+    return f'<ol class="fil">{lignes}<li aria-current="page"><span>{etapes[-1][1]}</span></li></ol>'
+
+
 def barre(corpus: Corpus, cid: str, t: str | None = None) -> str:
     """Bandeau fixe en haut : le nom du candidat (et le theme) reste sous les yeux pendant la lecture."""
-    nom = e(corpus.candidats[cid]["name"])
-    retour = (f'<a href="{RACINE}">‹ <span class="acc">Candidats</span></a>' if t is None else
-              f'<a href="{RACINE}{e(cid)}">‹ <span class="acc">Tous ses thèmes</span></a>')
-    qui = f'<span>{nom}</span>' if t is None else (f'<a href="{RACINE}{e(cid)}">{nom}</a>'
-                                                   f'<small>{e(corpus.themes[t])}</small>')
-    carte = f"/?fiche={e(cid)}"
-    return f'{retour}<span class="qui">{etoile()}<span class="noms">{qui}</span></span><a class="bouton" href="{carte}">Sur la carte</a>'
+    nom = etoile() + e(corpus.candidats[cid]["name"])
+    etapes = [("/", "Constellation"), (RACINE, "Candidats")]
+    etapes += [(None, nom)] if t is None else [(f"{RACINE}{e(cid)}", nom), (None, e(corpus.themes[t]))]
+    return f'{fil(*etapes)}<a class="bouton" href="/?fiche={e(cid)}">Sur la carte</a>'
 
 
 def voisins(corpus: Corpus, p: dict) -> str:
@@ -280,7 +321,69 @@ def voisins(corpus: Corpus, p: dict) -> str:
             'le même avis.</p></details>')
 
 
-def fiche(corpus: Corpus, p: dict, sujet: bool = True) -> str:
+def relation(qs: list[dict], a, b) -> str:
+    """Deux propositions d'un meme sujet, d'apres leurs codes : « oppose » l'emporte sur « meme », « meme » sur « autre » ;
+    « sans » : pas comparables."""
+    vus = set()
+    for q, x, y in zip(qs, a or [], b or []):
+        if x not in q["options"] or y not in q["options"]:
+            continue
+        camp = lambda v: next((i for i, c in enumerate(q["camps"]) if v in c), -1)
+        vus.add("meme" if x == y else "oppose" if camp(x) >= 0 and camp(y) >= 0 and camp(x) != camp(y) else "autre")
+    return next((r for r in ("oppose", "meme", "autre") if r in vus), "sans")
+
+
+def camps_en_mots(q: dict) -> str:
+    return " contre ".join(" ou ".join(f"« {q['options'][k].lower()} »" for k in camp if k in q["options"]) for camp in q["camps"])
+
+
+def reponses(corpus: Corpus, p: dict) -> str | None:
+    """Sujet a question : la reponse de la proposition, puis les autres candidats classes (meme reponse, opposee, autre),
+    replies. None quand il n'y a rien a dire (pas de question, ou proposition pas encore lue : ce n'est pas « ne repond
+    pas »)."""
+    s = p.get("st")
+    qs = (corpus.sous.get(s) or {}).get("q")
+    if not qs or "rp" not in p or s not in corpus.par_sous:
+        return None
+    donnees = [(q, q["options"][x]) for q, x in zip(qs, p["rp"]) if x in q["options"]]
+    if not donnees:
+        return ('<div class="rep"><p class="rep-non">Ne répond pas à la question du sujet : la mesure porte sur un autre aspect, '
+                'ou ne tranche pas.</p></div>')
+    groupes: dict[str, dict[str, list[dict]]] = {r: {} for r, _, _ in RELATIONS}
+    for cid, liste in corpus.par_sous[s].items():
+        if cid == p.get("c") or cid not in corpus.candidats or corpus.candidats[cid].get("status") == "retire":
+            continue
+        for q in liste:
+            r = relation(qs, p["rp"], q.get("rp"))
+            if r in groupes:
+                groupes[r].setdefault(cid, []).append(q)
+    haut = "".join(f'<p class="rep-r"><span>{e(q["question"])}</span><b>{e(rep)}</b></p>' for q, rep in donnees)
+    if not any(groupes.values()):
+        return f'<div class="rep">{haut}<p class="rep-non">Aucun autre candidat n’a répondu à cette question.</p></div>'
+    page, proches, sommaire, corps = corpus.adresse_sous(s), set(p.get("px") or []), "", ""
+    for r, signe, titre in RELATIONS:
+        g = groupes[r]
+        if not g:
+            continue
+        sommaire += f'<span class="{r}">{signe} {titre.lower()} : <b>{len(g)}</b></span>'
+        lignes = ""
+        for cid in (c for c in corpus.candidats if c in g):
+            liste, c = g[cid], corpus.candidats[cid]
+            q = next((x for x in liste if x.get("id") in proches), liste[0])  # la plus proche par le sens, sinon la mieux placee
+            plus = (f'<a class="plus" href="{e(page)}#c-{e(cid)}">et {len(liste) - 1} autre{"s" if len(liste) > 2 else ""}</a>'
+                    if len(liste) > 1 else "")
+            lignes += (f'<li data-c="{e(cid)}" {teinte(c)}>{etoile()}<div><span>{e(c["name"])}</span>'
+                       f'<a class="titre" href="{e(page)}#{e(q.get("id"))}">{e(q.get("title"))}</a>{plus}</div></li>')
+        corps += f'<h4>{signe} {titre} · {pluriel(len(g), "candidat")}</h4><ul>{lignes}</ul>'
+    regles = "".join(f'<p class="rep-regle">Comptées comme opposées : {e(camps_en_mots(q))}.</p>' for q, _ in donnees)
+    return (f'<div class="rep">{haut}<details><summary>{sommaire}</summary>{corps}{regles}'
+            '<p class="rep-regle">Codage par un modèle, non vérifié : la citation et le document font foi.</p>'
+            f'<p class="rep-regle"><a href="/?sujet={e(s)}&amp;affichage=sujet">Voir qui répond quoi, colonne par colonne →</a></p>'
+            '</details></div>')
+
+
+def fiche(corpus: Corpus, p: dict, sujet: bool = True, sur: str | None = None) -> str:
+    """`sur` : sous-theme de la page qui montre la fiche, pour que « Voir sur la carte » garde ce sujet."""
     badge = BADGES.get(p.get("badge"))
     source = lien(p.get("url"), e(p.get("src") or "Source"))
     page = f", p. {e(p['page'])}" if p.get("page") else ""
@@ -291,9 +394,11 @@ def fiche(corpus: Corpus, p: dict, sujet: bool = True) -> str:
     if sujet and s in corpus.par_sous:
         details += f' · Sujet : <a href="{e(corpus.adresse_sous(s))}">{e(corpus.sous[s]["label"])}</a>'
     citation = f"<blockquote>{e(p['quote'])}</blockquote>" if p.get("quote") else ""
+    carte = f'data-prop="{e(p.get("id"))}" href="/?sujet={e(sur)}&amp;proposition={e(p.get("id"))}"' if sur else f'href="/?proposition={e(p.get("id"))}"'
+    suite = reponses(corpus, p)
     return (f"<article id=\"{e(p.get('id'))}\"><h3>{e(p.get('title'))}</h3>{citation}<p class=\"pied\">"
-            f'<span class="source">{details}</span><a class="bouton" href="/?proposition={e(p.get("id"))}">Voir sur la carte</a>'
-            f"</p>{voisins(corpus, p)}</article>")
+            f'<span class="source">{details}</span><a class="bouton" {carte}>Voir sur la carte</a>'
+            f"</p>{voisins(corpus, p) if suite is None else suite}</article>")
 
 
 def retrait(corpus: Corpus, cid: str) -> str:
@@ -378,8 +483,7 @@ def page_liste(corpus: Corpus, adresse: str | None) -> str:
             corps += f'<ul class="grille candidats">{"".join(map(ligne, retires))}</ul>'
         if partis:
             corps += f'<ul class="declares">{"".join(map(carte_declare, partis))}</ul>'
-    haut = ('<a href="/">‹ <span class="acc">Constellation</span></a><span class="qui"><span>Candidats</span></span>'
-            '<a class="bouton" href="/#methode">Méthode</a>')
+    haut = fil(("/", "Constellation"), (None, "Candidats")) + '<a class="bouton" href="/#methode">Méthode</a>'
     return gabarit("Programmes des candidats à la présidentielle 2027, candidat par candidat",
                    f"Les propositions de {len(corpus.candidats)} candidats à la présidentielle 2027, citées depuis leurs programmes "
                    "avec le lien vers la source.", RACINE, adresse, haut, corps, corpus.genere)
@@ -429,12 +533,10 @@ def page_theme(corpus: Corpus, cid: str, t: str, adresse: str | None) -> str:
 
 
 def barre_theme(corpus: Corpus, t: str | None = None) -> str:
-    retour = '<a href="/">‹ <span class="acc">Constellation</span></a>' if t is None else \
-        f'<a href="{THEMES}">‹ <span class="acc">Tous les thèmes</span></a>'
-    qui = "<span>Thèmes</span>" if t is None else f"<span>{e(corpus.themes[t])}</span>"
+    etapes = [("/", "Constellation")]
+    etapes += [(None, "Thèmes")] if t is None else [(THEMES, "Thèmes"), (None, e(corpus.themes[t]))]
     carte = "/" if t is None else f"/?themes={e(t)}"
-    return (f'{retour}<span class="qui"><span class="noms">{qui}</span></span>'
-            f'<a class="bouton" href="{carte}">Sur la carte</a>')
+    return f'{fil(*etapes)}<a class="bouton" href="{carte}">Sur la carte</a>'
 
 
 def page_themes(corpus: Corpus, adresse: str | None) -> str:
@@ -495,6 +597,58 @@ def liens_sujets(corpus: Corpus, sujets: list[str]) -> str:
                    f'<span class="muted">{nb(sum(map(len, corpus.par_sous[s].values())))}</span></a></li>' for s in sujets)
 
 
+def rayon(p: dict, pas: float) -> float:
+    return max(1.3, pas * (0.45 + 0.45 * min(importance(p), 100) / 100))
+
+
+def cadran(corpus: Corpus, s: str) -> str:
+    """Qui parle du sujet : une etoile par candidat sur un cercle, dans l'ordre alphabetique, un point par proposition. La
+    place ne dit rien. Sur petit ecran, les memes en rangees."""
+    groupes = corpus.par_sous[s]
+    qui = [c for c in corpus.candidats if c in groupes]
+    qui.sort(key=lambda c: corpus.candidats[c].get("status") == "retire")  # tri stable : retires a la fin
+    n, nmax = len(qui), max(len(groupes[c]) for c in qui)
+    R, cx, cy = 235, 400, 340
+    amas = min(64.0, math.pi * R / n * 1.08)  # place disponible par candidat, la meme pour tous
+    pas = min(7.5, max(2.2, (amas - 14) / math.sqrt(nmax)))
+    etoiles, rangees = "", ""
+    for i, cid in enumerate(qui):
+        c, liste = corpus.candidats[cid], groupes[cid]
+        a = -math.pi / 2 + 2 * math.pi * i / n
+        x, y = cx + R * math.cos(a), cy + R * math.sin(a)
+        dehors = 14 + pas * math.sqrt(len(liste)) + 12
+        tx, ty = cx + (R + dehors) * math.cos(a), cy + (R + dehors) * math.sin(a)
+        ancre = "middle" if abs(math.cos(a)) < .3 else "start" if math.cos(a) > 0 else "end"
+        grains = ""
+        for j, p in enumerate(liste):
+            d, b = 13 + pas * math.sqrt(j + .6), j * 2.39996  # en spirale autour de l'etoile (angle d'or)
+            grains += (f'<a href="#{e(p.get("id"))}"><circle class="grain" cx="{x + d * math.cos(b):.1f}" cy="{y + d * math.sin(b):.1f}" '
+                       f'r="{rayon(p, pas):.1f}"><title>{e(p.get("title"))}</title></circle></a>')
+        retire = c.get("status") == "retire"
+        nom = e(c.get("last_name") or c["name"]) + (" (retrait)" if retire else "")
+        couleur = teinte(c).replace('class="coul"', 'class="coul retire"', 1) if retire else teinte(c)
+        etoiles += (f'<g data-c="{e(cid)}" {couleur}>'
+                    f'<line class="brin" x1="{cx + 70 * math.cos(a):.1f}" y1="{cy + 70 * math.sin(a):.1f}" '
+                    f'x2="{x - 12 * math.cos(a):.1f}" y2="{y - 12 * math.sin(a):.1f}"/>{grains}'
+                    f'<a href="#c-{e(cid)}" aria-label="{e(c["name"])}, {pluriel(len(liste))}">'
+                    f'<path class="astre" transform="translate({x:.1f} {y:.1f})" d="{ETOILE}"/>'
+                    f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="{ancre}">{nom} <tspan class="n">{len(liste)}</tspan></text></a></g>')
+        petits = "".join(f'<i style="width:{2 * rayon(p, 5.5):.1f}px;height:{2 * rayon(p, 5.5):.1f}px"></i>' for p in liste)
+        rangees += (f'<li data-c="{e(cid)}" {teinte(c)}><a href="#c-{e(cid)}">{etoile()}<span>{e(c["name"])}</span>'
+                    f'<span class="muted">{len(liste)}</span><span class="grains">{petits}</span></a></li>')
+    lignes = [""]
+    for mot in corpus.sous[s]["label"].split():
+        if len(lignes[-1]) + len(mot) > 16 and lignes[-1]:
+            lignes.append("")
+        lignes[-1] = (lignes[-1] + " " + mot).strip()
+    centre = "".join(f'<text class="centre" x="{cx}" y="{cy + (i - (len(lignes) - 1) / 2) * 23 + 6:.0f}" text-anchor="middle">{e(x)}</text>'
+                     for i, x in enumerate(lignes))
+    return (f'<div class="ciel" data-sujet="{e(s)}"><svg class="cadran" viewBox="-50 0 900 680" role="group" aria-label="Qui parle de ce sujet">'
+            f'{etoiles}{centre}</svg><ul class="rangees">{rangees}</ul>'
+            '<p class="legende">Une étoile par candidat, un point par proposition, plus gros selon sa place dans le programme. '
+            'L’ordre autour du sujet est alphabétique : la position ne veut rien dire.</p></div>')
+
+
 def page_sous_theme(corpus: Corpus, s: str, adresse: str | None) -> str:
     """Un sujet chez tous les candidats : memes regles que la page d'un theme ; le reste des propositions est replie."""
     t, nom, groupes = corpus.sous[s]["t"], corpus.sous[s]["label"], corpus.par_sous[s]
@@ -506,10 +660,10 @@ def page_sous_theme(corpus: Corpus, s: str, adresse: str | None) -> str:
         c, liste = corpus.candidats[cid], groupes[cid]
         reste = liste[PAR_CANDIDAT:]
         plus = (f'<details><summary>{"L’autre proposition" if len(reste) == 1 else f"Les {nb(len(reste))} autres propositions"} '
-                f'de {e(c["name"])}</summary>{"".join(fiche(corpus, p, False) for p in reste)}</details>' if reste else "")
-        return (f'<section {teinte(c)}><h2>{etoile()}<a href="{RACINE}{e(cid)}">{e(c["name"])}</a>'
+                f'de {e(c["name"])}</summary>{"".join(fiche(corpus, p, False, s) for p in reste)}</details>' if reste else "")
+        return (f'<section id="c-{e(cid)}" data-c="{e(cid)}" {teinte(c)}><h2>{etoile()}<a href="{RACINE}{e(cid)}">{e(c["name"])}</a>'
                 f'<span class="muted">{pluriel(len(liste))}</span></h2>'
-                + "".join(fiche(corpus, p, False) for p in liste[:PAR_CANDIDAT]) + plus + "</section>")
+                + "".join(fiche(corpus, p, False, s) for p in liste[:PAR_CANDIDAT]) + plus + "</section>")
     total = sum(map(len, groupes.values()))
     theme = corpus.themes[t]
     corps = (f'<div class="tete">{picto(corpus, t)}<h1>{e(nom)}</h1>'
@@ -519,15 +673,16 @@ def page_sous_theme(corpus: Corpus, s: str, adresse: str | None) -> str:
              'le programme (<a href="/#methode">voir la méthode</a>). Le classement par sujet est automatique et peut se tromper. '
              'Un même sujet ne veut pas dire un même avis. Une absence ne veut pas dire que le candidat n’a rien proposé : '
              'seuls les documents lus sont pris en compte.</p></div>')
+    corps += cadran(corpus, s)
     corps += "".join(map(bloc, en_lice))
     if retires:
         corps += '<h2>Candidatures retirées</h2>' + "".join(map(bloc, retires))
     autres = [x for x in corpus.sous_de(t) if x != s]
     if autres:
         corps += f'<h2>Autres sujets du thème</h2><ul class="themes">{liens_sujets(corpus, autres)}</ul>'
-    barre_haut = (f'<a href="{THEMES}{e(t)}">‹ <span class="acc">{e(theme)}</span></a>'
-                  f'<span class="qui"><span class="noms"><span>{e(nom)}</span></span></span>'
-                  f'<a class="bouton" href="/?themes={e(t)}">Sur la carte</a>')
+    barre_haut = (fil(("/", "Constellation"), (THEMES, "Thèmes"), (f"{THEMES}{e(t)}", e(theme)), (None, e(nom)))
+                  + f'<a class="bouton" href="/?sujet={e(s)}">Sur la carte</a>')
+    corps += f'<script src="{SCRIPT_SUJET}" defer></script>'  # revenir a sa carte, croiser des candidats
     return gabarit(f"{nom} : que proposent les candidats à la présidentielle 2027 ?",
                    f"{pluriel(total)} sur « {nom} » de {pluriel(len(qui), 'candidat')} à la présidentielle 2027, "
                    "citées mot pour mot avec le lien vers la source.",

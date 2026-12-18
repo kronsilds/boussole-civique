@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 import pages_candidats_2027 as PC
+import reponses_sujets_2027 as R
 import sous_themes_2027 as S
 
 
@@ -58,6 +59,71 @@ class Appliquer(unittest.TestCase):
         self.appliquer(export, base)
         self.assertNotIn("/themes/sante/hopital", PC.pages(export))
         self.assertNotIn("Sujet :", PC.pages(export)["/themes/sante"])
+
+
+QUESTION = {"cle": "f", "question": "Ouvrir ou fermer des lits ?", "options": {"A": "Fermer", "B": "Garder", "C": "Ouvrir"},
+            "camps": [["A"], ["B", "C"]]}
+
+
+def jeu_repondu(codes):
+    """Une proposition par candidat, dans le sujet « hopital » ; code None : proposition pas encore lue."""
+    export, _ = jeu(candidats=len(codes), chacun=1)
+    export["sous_themes"] = [{"id": "hopital", "t": "sante", "label": "Hôpital", "page": True, "q": [QUESTION]}]
+    for row, code in zip(export["proposals"], codes):
+        row["st"] = "hopital"
+        if code:
+            row["rp"] = code
+    return export
+
+
+class Reponses(unittest.TestCase):
+    def test_meme_opposee_autre(self):
+        for a, b, attendu in (("A", "A", "meme"), ("A", "C", "oppose"), ("B", "C", "autre"), ("A", "X", "sans"), ("N", "N", "sans")):
+            self.assertEqual(PC.relation([QUESTION], a, b), attendu, a + b)
+
+    def test_la_page_classe_les_autres_candidats(self):
+        page = PC.pages(jeu_repondu(["C", "C", "A", "B"]))["/themes/sante/hopital"]
+        premier = page.split('<article id="m-c0-0"')[1].split("</article>")[0]
+        self.assertIn("<b>Ouvrir</b>", premier)
+        self.assertIn("= même réponse : <b>1</b>", premier)
+        self.assertIn("≠ réponse opposée : <b>1</b>", premier)
+        self.assertIn("· autre réponse : <b>1</b>", premier)
+        self.assertIn("non vérifié", page)
+        self.assertIn('href="/?sujet=hopital"', page)
+        self.assertIn('href="/?sujet=hopital&amp;proposition=m-c0-0"', page)
+        self.assertIn('<section id="c-c1" data-c="c1"', page)
+        self.assertIn('class="cadran"', page)
+        self.assertIn(PC.SCRIPT_SUJET, page)
+
+    def test_pas_encore_lue_n_est_pas_sans_reponse(self):
+        page = PC.pages(jeu_repondu(["X", None, "A"]))["/themes/sante/hopital"]
+        article = lambda uid: page.split(f'<article id="{uid}"')[1].split("</article>")[0]
+        self.assertIn("Ne répond pas à la question", article("m-c0-0"))
+        self.assertNotIn("Ne répond pas", article("m-c1-0"))
+        self.assertNotIn('class="rep"', article("m-c1-0"))
+
+    def test_sans_question_la_page_n_annonce_aucune_reponse(self):
+        export = jeu_repondu(["C", "A", "B"])
+        del export["sous_themes"][0]["q"]
+        page = PC.pages(export)["/themes/sante/hopital"]
+        self.assertNotIn("même réponse", page)
+        self.assertNotIn('class="rep', page.split("<main>")[1])
+
+    def test_reponses_posees_sur_l_export_si_le_texte_n_a_pas_change(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            d, export = Path(dossier), jeu_repondu([None, None, None])
+            export["sous_themes"][0].pop("q")
+            lues = {row["id"]: {"st": "hopital", "texte": R.empreinte_texte(row), "codes": ["A"]} for row in export["proposals"]}
+            lues["m-c1-0"]["texte"] = "ancien"
+            (d / R.QUESTIONS).write_text(json.dumps({"questions": {"hopital": [QUESTION]}}), encoding="utf-8")
+            (d / R.REPONSES).write_text(json.dumps({"reponses": lues, "corrections": {"m-c2-0": {"codes": ["N"]}}}), encoding="utf-8")
+            self.assertEqual(R.completer_export(export, d), 2)
+            self.assertEqual([row.get("rp") for row in export["proposals"]], [["A"], None, ["N"]])
+            self.assertEqual(export["sous_themes"][0]["q"], [QUESTION])
+            (d / R.REPONSES).unlink()
+            self.assertEqual(R.completer_export(export, d), 0)
+            self.assertNotIn("q", export["sous_themes"][0])
+            self.assertTrue(all("rp" not in row for row in export["proposals"]))
 
 
 if __name__ == "__main__":

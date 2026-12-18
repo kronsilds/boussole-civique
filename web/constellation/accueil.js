@@ -55,6 +55,12 @@ function accueilEcran(ecran, arg) {
       ["chercher", "Chercher un sujet", "Retraites, nucléaire, école : les propositions qui en parlent, chez tous les candidats."],
       ["comparer", "Comparer des candidats", "Deux ou trois candidats sur les mêmes axes, thème par thème."],
     ];
+    const prets = sujetsAvecQuestion().length;
+    if (prets) {  // la porte la plus simple d'abord : un sujet, sa question, la réponse de chacun
+      const porte = portes.splice(portes.findIndex(x => x[0] === "chercher"), 1)[0];
+      porte.splice(1, 2, "Qui propose quoi sur un sujet ?", "Nucléaire, loyers, retraite : une question, et la réponse de chacun. Sans axes à comprendre.");
+      portes.unshift(porte);
+    }
     for (const [id, t, desc] of portes) {
       const b = document.createElement("button"); b.type = "button"; b.className = "porte"; b.dataset.porte = id;
       b.innerHTML = `${SVG_PORTES[id]}<span class="porte-titre"></span><span class="porte-desc"></span>`;
@@ -67,6 +73,7 @@ function accueilEcran(ecran, arg) {
       grille.append(b);
     }
     corps.append(grille);
+    para("Trois affichages, au choix dans la barre : Sujet (sans axe), Rangées (un axe), Carte (deux axes).", "muted nv-explique");
     const pied = document.createElement("p"); pied.className = "accueil-pied";
     const guide = document.createElement("button"); guide.type = "button"; guide.className = "linkbtn"; guide.textContent = "Comment lire la carte";
     guide.addEventListener("click", () => { fermer(); ouvrirGuide(); });
@@ -97,8 +104,15 @@ function accueilEcran(ecran, arg) {
     fiche.addEventListener("click", () => { fermer(); porteFiche(c); });
     act.append(fiche); corps.append(act);
   } else if (ecran === "chercher") {
-    retour(); titre("Chercher un sujet");
-    para("Un ou plusieurs mots, cherchés dans le titre et la citation de chaque proposition.");
+    const prets = sujetsAvecQuestion();
+    retour(); titre(prets.length ? "Quel sujet ?" : "Chercher un sujet");
+    if (prets.length) {
+      para(`Une question par sujet, et la réponse de chaque candidat. ${prets.length} sujets sont prêts.`);
+      const chips = document.createElement("div"); chips.className = "accueil-chips sj-accueil";
+      for (const s of prets) chips.append(bouton(s.label, () => { fermer(); porteSujet(s.id); }, "chip"));
+      const sous = document.createElement("div"); sous.className = "accueil-sous"; sous.textContent = "Ou chercher des mots dans toutes les propositions";
+      corps.append(chips, sous);
+    } else para("Un ou plusieurs mots, cherchés dans le titre et la citation de chaque proposition.");
     const f = document.createElement("form"); f.className = "accueil-recherche";
     const inp = document.createElement("input"); inp.type = "search"; inp.placeholder = "retraites"; inp.setAttribute("aria-label", "Mots à chercher"); inp.autocomplete = "off";
     const ok = document.createElement("button"); ok.type = "submit"; ok.className = "btn-principal"; ok.textContent = "Chercher";
@@ -118,7 +132,7 @@ function accueilEcran(ecran, arg) {
     corps.append(box);
   } else if (ecran === "comparer") {
     retour(); titre("Quels candidats comparer ?");
-    para("Deux ou trois, chacun dans une couleur bien distincte ; les autres sont masqués. Au-dessus du graphique, « Terminer la comparaison » les fait revenir.");
+    para("Deux ou trois, chacun dans une couleur bien distincte ; les autres sont masqués. Au-dessus du graphique, « Tout afficher » les fait revenir.");
     const garder = !!(arg && arg.garder), choisis = (arg && arg.choisis || []).filter(id => candidatsEnLice().includes(id)).slice(0, 3);
     const box = document.createElement("div"); box.className = "accueil-chips";
     const act = document.createElement("div"); act.className = "accueil-actions";
@@ -151,6 +165,7 @@ function porteDepart() {
   VISITE = null;  // toute porte, la visite comprise, repart sans visite en cours
   state.search = ""; state.sens = false; $("search").value = ""; state.zoom = null; state.selected = null; USER_CAM = false;
   state.hiddenCands = new Set(DEPART.hiddenCands); state.hiddenThemes = new Set();  // tous les candidats en lice, tous les thèmes
+  state.sujets = []; state.affichage = ""; reprendreAxes();
   if (state.colorMode === "compare") { state.colorMode = "party"; state.compare = []; }
   if (state.list) { state.list = false; syncView(); }
 }

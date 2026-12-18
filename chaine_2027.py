@@ -11,8 +11,10 @@ Etapes, dans l'ordre :
    (base.meta.documents_integres) sont rapprochees et integrees ; au premier passage, le corpus actuel sert d'amorce ;
 3. annotation q1 des mesures nouvelles ou modifiees (base passee en q2 : lecture q2, lecture_q2_2027.py, et pas d'etape 4) ;
 4. complements, dans cet ordre : soc_finalite, degre_rupture puis niveau_revenu ;
+   puis sous-theme des mesures nouvelles ou modifiees (sous_themes_2027.completer_classement) ;
    (--sans-annotation : pas d'etapes 3 et 4, par exemple avant une renotation complete) ;
-5. calculs, file, export, bilan (lances par chaque etape) ; depense notee dans budget_2027.json.
+5. calculs, file, export, bilan (lances par chaque etape) ; sur l'export, les propositions nouvelles des sujets a question
+   recoivent leurs reponses (reponses_sujets_2027.completer_reponses) ; depense notee dans budget_2027.json.
 
 Le plafond (--max-cost) couvre toute la chaine : chaque etape recoit ce qui reste. Le plafond mensuel (--mensuel) le
 reduit si besoin. Arret de securite au-dela de SEUIL_NOUVELLES propositions nouvelles (changement de format probable) :
@@ -229,11 +231,19 @@ def chaine(c: dict[str, Path], args: argparse.Namespace, BO: Any) -> int:
                 print(f"== 4. Complement {q}")
                 BO.cmd_annoter(c, argparse.Namespace(**commun, complement=q, max_cost=restant() if payant else 0.0))
                 etapes.append(f"complement:{q}")
-        # 5. Calculs, file, export, bilan
+        lire_reponses = None
+        if not getattr(args, "sans_annotation", False):
+            print("== 4b. Sous-themes des mesures nouvelles ou modifiees")
+            if BO.classer_sous_themes(c, restant() if payant else 0.0) is not None:
+                etapes.append("sous_themes")
+                lire_reponses = lambda export: BO.lecteur_reponses(c, restant() if payant else 0.0)(export)  # noqa: E731
+        # 5. Calculs, file, export (avec les reponses aux questions des nouveautes), bilan
         print("== 5. Calculs, file, export, bilan")
         cout = depense_depuis(debut, c["logs"])
         print(json.dumps(BO.executer(c, list(BO.ETAPES_GRATUITES), {"chaine": etapes, "cout": cout, "plafond": plafond},
-                                     changement_methode=True, depuis_controle=debut_iso), ensure_ascii=False, indent=1))
+                                     changement_methode=True, depuis_controle=debut_iso, lire_reponses=lire_reponses),
+                         ensure_ascii=False, indent=1))
+        cout = depense_depuis(debut, c["logs"])  # lecture des reponses comprise
         if payant and restant() <= 0:
             code = 3
             print("Plafond atteint : relancer pour finir les etapes restantes (tout ce qui est fait reste en cache).")

@@ -1,10 +1,13 @@
 "use strict";
 // ---------- Agrégation ----------
-function visibleProps() {
-  const words = searchWords();
+// sujets : faux pour compter sans le filtre par sujet (listes du panneau).
+function visibleProps({ sujets = true } = {}) {
+  const words = searchWords(), choisis = sujets ? state.sujets : [];
   return D.proposals.filter(p => !state.hiddenCands.has(p.c) && !state.hiddenThemes.has(p.t) && (state.scope === "all" || p.sel === "n8")
-    && (!words.length || matchesSearch(p, words)));
+    && (!choisis.length || choisis.includes(p.st)) && (!words.length || matchesSearch(p, words)));
 }
+// La carte est filtrée (recherche ou sujet) : toutes les pastilles sont montrées, et les points quand ils restent lisibles.
+const filtreActif = () => searchWords().length > 0 || state.sujets.length > 0;
 // Recherche par mots, commune aux deux vues : tous les mots doivent figurer dans le titre ou la citation (sans tenir compte des accents ni de la casse).
 // Le texte cherché est celui qu'on voit : avec les noms masqués, un nom de candidat ne permet pas de retrouver une proposition.
 const foldText = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -111,6 +114,9 @@ function railOf(s) {
 // ---------- Rendu ----------
 function render() {
   if (!D) return;
+  if (VISITE) state.affichage = "";  // la visite se déroule sur la carte
+  normaliserChoix();
+  preparerVues();  // avant que la carte ne mesure sa place
   document.documentElement.dataset.dark = currentDark() ? "1" : "0";
   syncSens();
   renderLegend();
@@ -127,68 +133,59 @@ function render() {
   if (state.list) renderList(stars, props); else renderChart(stars);
   renderDetail(stars);
   renderUnrated(stars);
+  afficherVues();
+  listeSujets();
   espaceDefilement();
   planUrl();
 }
 
+// Les listes du panneau (choix.js) : une puce choisie est cerclée ; rien de choisi, elles sont toutes pleines.
+const AIDE_PUCE = seul => "Clic : choisir ou retirer · Ctrl + clic : " + seul;
 function renderLegend() {
   const leg = $("legend"), ae = document.activeElement;
   const focC = ae && ae.closest && ae.closest("#legend") ? ae.dataset.cand : null, focT = ae && ae.closest && ae.closest("#themeLegend") ? ae.dataset.theme : null;
-  leg.replaceChildren();
+  const cands = choisisCands(), themes = choisisThemes();
+  const nCands = compterSans("hiddenCands", "c"), nThemes = compterSans("hiddenThemes", "t", { sujets: false });
+  leg.replaceChildren(); leg.classList.toggle("a-choix", cands.length > 0);
   const ordre = [...CANDS.keys()].sort((a, b) => (estRetire(a) - estRetire(b)) || candName(a).localeCompare(candName(b), "fr"));
   let sous = false;
   for (const id of ordre) {
     if (estRetire(id) && !sous) {
       sous = true;
-      const l = document.createElement("div"); l.className = "legend-sous"; l.textContent = "Candidatures retirées (masquées au départ)";
+      const l = document.createElement("div"); l.className = "legend-sous"; l.textContent = "Candidatures retirées : comptées seulement si on les choisit";
       leg.append(l);
     }
     const b = document.createElement("button"); b.className = "chip" + (estRetire(id) ? " retire" : ""); b.type = "button"; b.dataset.cand = id;
-    const on = !state.hiddenCands.has(id);
-    b.setAttribute("aria-pressed", String(on));
-    const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = candColor(id);
+    b.setAttribute("aria-pressed", String(cands.includes(id)));
+    const sw = document.createElement("span"); sw.className = "sw";
+    b.style.setProperty("--c", state.compare.includes(id) ? candColor(id) : couleurPropre(id));  // sa couleur, sauf comparé
     const t = document.createElement("span"); t.textContent = candName(id);
-    b.append(sw, t);
-    b.title = (estRetire(id) ? retraitTexte(id) + " " : "")
-      + (state.colorMode === "compare" ? "Clic : ajouter à la comparaison ou l’en retirer (3 au plus)" : "Clic : afficher / masquer · survol : faire ressortir")
-      + " · Ctrl + clic : afficher uniquement ce candidat";
-    b.addEventListener("click", e => {
-      if (e.ctrlKey || e.metaKey) {  // raccourci « aucun, puis ce candidat » ; Cmd + clic sur Mac
-        for (const autre of CANDS.keys()) state.hiddenCands.add(autre);
-        state.hiddenCands.delete(id);
-      } else if (state.colorMode === "compare") {  // retiré de la comparaison : masqué, ou en gris avec les autres
-        const gris = autresEnGris(), i = state.compare.indexOf(id);
-        if (i >= 0) { state.compare.splice(i, 1); if (!gris) state.hiddenCands.add(id); }
-        else { if (state.compare.length >= 3) { const sorti = state.compare.shift(); if (!gris) state.hiddenCands.add(sorti); } state.compare.push(id); state.hiddenCands.delete(id); }
-        if (!state.compare.length) finComparaison();
-      } else if (state.hiddenCands.has(id)) state.hiddenCands.delete(id); else state.hiddenCands.add(id);
-      render();
-    });
+    b.append(sw, t); compte(b, nCands.get(id));
+    b.title = (estRetire(id) ? retraitTexte(id) + " " : "") + AIDE_PUCE("ce candidat seul");
+    b.addEventListener("click", e => { poserCands(basculer(choisisCands(), id, e.ctrlKey || e.metaKey)); render(); });
     hoverable(b, { c: id }); apercuChoix(b, { c: id });
     leg.append(b);
   }
-  const enLice = [...CANDS.keys()].filter(id => !estRetire(id)), vis = [...CANDS.keys()].filter(id => !state.hiddenCands.has(id));
-  $("candsNom").textContent = state.colorMode === "compare" && state.compare.length ? `Comparaison (${state.compare.length})`
-    : vis.length === 1 ? candShort(vis[0]) : vis.length === enLice.length && vis.every(id => !estRetire(id)) ? `Tous (${vis.length})`
-    : `${vis.length} sur ${enLice.length}`;
-  const thVis = [...THEMES.keys()].filter(id => !state.hiddenThemes.has(id));
-  $("themesNom").textContent = thVis.length === THEMES.size ? `Tous (${thVis.length})` : thVis.length <= 2 && thVis.length ? thVis.map(themeName).join(", ") : `${thVis.length} sur ${THEMES.size}`;
-  $("compareHint").textContent = state.colorMode === "compare"
-    ? "Comparaison en cours : un clic ajoute un candidat ou le retire (trois au plus)."
-    : "Un clic affiche ou masque un candidat ; au survol, il ressort sur la carte.";
   if (focC) { const f = leg.querySelector(`[data-cand="${focC}"]`); if (f) f.focus({ preventScroll: true }); }
-  const tl = $("themeLegend"); tl.replaceChildren();
+  const tl = $("themeLegend"); tl.replaceChildren(); tl.classList.toggle("a-choix", themes.length > 0);
   for (const [id, t] of THEMES) {
     const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.theme = id;
-    b.setAttribute("aria-pressed", String(!state.hiddenThemes.has(id)));
+    b.setAttribute("aria-pressed", String(themes.includes(id)));
     b.innerHTML = document.getElementById("pi-" + id) ? `<svg class="chip-picto" viewBox="0 0 24 24" aria-hidden="true"><use href="#pi-${id}"/></svg>` : "";
-    b.append(t.short || t.label);
-    b.title = "Clic : afficher / masquer · survol : faire ressortir ce thème chez tous les candidats";
-    b.addEventListener("click", () => { if (state.hiddenThemes.has(id)) state.hiddenThemes.delete(id); else state.hiddenThemes.add(id); render(); });
+    b.append(t.short || t.label); compte(b, nThemes.get(id));
+    b.title = AIDE_PUCE("ce thème seul");
+    b.addEventListener("click", e => { poserThemes(basculer(choisisThemes(), id, e.ctrlKey || e.metaKey)); render(); });
     hoverable(b, { t: id }); apercuChoix(b, { t: id });
     tl.append(b);
   }
   if (focT) { const f = tl.querySelector(`[data-theme="${focT}"]`); if (f) f.focus({ preventScroll: true }); }
+  const enLice = [...CANDS.keys()].filter(id => !estRetire(id));
+  $("candsNom").textContent = !cands.length ? `Tous (${enLice.length})` : cands.length <= 3 ? cands.map(candShort).join(", ") : `${cands.length} choisis`;
+  $("themesNom").textContent = !themes.length ? `Tous (${THEMES.size})` : themes.length <= 2 ? themes.map(themeName).join(", ") : `${themes.length} choisis`;
+  $("compareHint").textContent = state.colorMode === "compare" ? `${cands.length} choisis, comparés en couleurs distinctes. Un second clic retire.`
+    : consigne(cands.length, "tous les candidats", " Deux ou trois se comparent en couleurs distinctes.");
+  $("themesHint").textContent = consigne(themes.length, "tous les thèmes");
+  $("allOn").hidden = !cands.length; $("themesOn").hidden = !themes.length;
 }
 // Survol d'un candidat ou d'un thème dans le panneau : après un court arrêt, la vue se recadre sur toutes ses étoiles si
 // certaines sont hors de la vue (zoom, déplacement) ; en quittant la liste, elle revient au cadrage d'avant.
@@ -237,13 +234,72 @@ function hoverable(node, sel) {
 function hoverCand(c) { clearTimeout(REPLI); if (HL.star && HL.c === c && HL.t == null) return; HL.c = c; HL.t = null; HL.star = true; applyHighlight(); }
 // Survol d'une proposition : seule son étoile ressort, sans les autres thèmes du candidat ni ses traits vers le centre.
 function hoverStar(s) { clearTimeout(REPLI); if (HL.star && HL.c === s.c && HL.t === s.t) return; HL.c = s.c; HL.t = s.t; HL.star = true; applyHighlight(); }
-// Départ simple : les étoiles dépliées d'un candidat restent un instant après le survol, le temps d'aller jusqu'à elles.
+// ---------- le survol selon l'élan de la souris ----------
+// Une souris qui file (elle accélère ou garde son allure) va ailleurs : ce qu'elle traverse ne se déplie pas. Une souris qui
+// ralentit, ou qui s'attarde, vise ce qu'elle survole.
+const TRACE = [];  // [instant, x, y] des derniers mouvements
+const TRANCHE = 60, REPOS = 50, LENTE = .15, VIVE = 1.4, FREIN = .7;  // ms ; px/ms
+document.addEventListener("pointermove", e => {
+  if (!e.isTrusted || e.pointerType !== "mouse") return;
+  const t = performance.now();
+  TRACE.push([t, e.clientX, e.clientY]);
+  while (TRACE.length > 2 && TRACE[1][0] < t - 3 * TRANCHE) TRACE.shift();
+}, true);
+// Place du pointeur à un instant : entre deux mouvements rapprochés, on interpole ; après un repos, il était immobile.
+function placeA(t) {
+  let i = TRACE.length - 1;
+  while (i > 0 && TRACE[i][0] > t) i--;
+  const a = TRACE[i], b = TRACE[i + 1];
+  if (!b || t <= a[0] || b[0] - a[0] > REPOS) return a;
+  const f = (t - a[0]) / (b[0] - a[0]);
+  return [t, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+function vise() {
+  const fin = TRACE.length > 1 ? TRACE[TRACE.length - 1][0] : -Infinity;
+  if (performance.now() - fin > REPOS) return true;  // arrêtée
+  const allure = quand => { const a = placeA(quand - TRANCHE), b = placeA(quand); return Math.hypot(b[1] - a[1], b[2] - a[2]) / TRANCHE; };
+  const recente = allure(fin), avant = allure(fin - TRANCHE);
+  return recente < LENTE || (recente < VIVE && recente < FREIN * avant);
+}
+// `on` ouvre ou remplace une constellation : seulement quand la souris vise la marque (au moins `patience` ms après y être
+// entrée). Tant qu'elle file, rien ne change, et quitter une marque qu'on n'a fait que traverser ne replie rien.
+// Remplacer la constellation d'un autre candidat demande en plus un court arrêt : on la traverse souvent pour aller vers
+// une étoile de celle qui est ouverte.
+const PATIENCE = 150;
+const patienceSurvol = (c, autreTheme) => autreTheme || (HL.star && HL.c && HL.c !== c) ? PATIENCE : 0;
+function survolSelonElan(hit, on, off, patience = () => 0) {
+  let attente = 0, ouvert = false, xy = null;
+  const viser = () => {
+    attente = 0;
+    if (!hit.isConnected) return;
+    if (vise()) { ouvert = true; on(...xy); } else attente = setTimeout(viser, 50);
+  };
+  hit.addEventListener("pointermove", e => {
+    if (PTS.size) return;
+    xy = [e.clientX, e.clientY];
+    if (ouvert || e.pointerType !== "mouse") { ouvert = true; on(...xy); return; }  // ouvert : la bulle suit le pointeur
+    if (!attente) attente = setTimeout(viser, patience());
+  });
+  hit.addEventListener("pointerleave", e => {
+    clearTimeout(attente); attente = 0;
+    if (ouvert) { ouvert = false; off(e); }
+  });
+}
+// Départ simple : les étoiles dépliées d'un candidat restent un instant après le survol, le temps d'aller jusqu'à elles, et
+// tant que la souris file ou passe sur l'une d'elles (au plus REPLI_MAX ms en route).
+const REPLI_DELAI = 450, REPLI_MAX = 1600;
 let REPLI = 0;
 function unhoverCand() {
   if (!HL.star) return;
   clearTimeout(REPLI);
   const fin = () => { if (!HL.star) return; HL.c = null; HL.t = null; HL.star = false; applyHighlight(); };
-  if (SCENE && SCENE.simple && !state.zoom) REPLI = setTimeout(fin, 450); else fin();
+  if (!SCENE || !SCENE.simple || state.zoom) { fin(); return; }
+  const limite = performance.now() + REPLI_MAX;
+  const attendre = () => {
+    const sur = HL.c && $("chart").querySelector(`[data-c="${HL.c}"] :hover`);
+    if (!sur && (vise() || performance.now() > limite)) fin(); else REPLI = setTimeout(attendre, 100);
+  };
+  REPLI = setTimeout(attendre, REPLI_DELAI);
 }
 // Nom affiché au survol sur une étoile (graphique et marges) : les thèmes du candidat survolé, les candidats du thème
 // survolé ; null pour une étoile non concernée (aucun nom).

@@ -115,18 +115,18 @@ function ouvrirGuide() {
   requestAnimationFrame(() => $("detail").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" }));
 }
 let DETAIL_CLE;  // fiche affichée : quand elle change, la page remonte en haut de la carte si celle-ci a défilé au-dessus
-function renderDetail(stars = LAST_STARS) { renderDetailCorps(stars); syncTiroir(); margeSelection(); }
+function renderDetail(stars = LAST_STARS) { renderDetailCorps(stars); syncTiroir(); margeSelection(); suivreSelection(); }
 // Marge ouverte d'elle-même : thème ouvert rangé dans une marge, ou proposition affichée dans la fiche et rangée dans une
 // marge. La marge se referme quand plus rien ne la retient.
 function margeSelection() {
-  const S = SCENE; if (!S || state.list || !S.railBg) return;
+  const S = SCENE; if (!S || state.list || !S.railBg || forme() !== "carte") return;
   const pid = state.selected && state.selected.prop;
   const rp = pid ? S.railProps.find(e => e.g._pid === pid) : null;
   const theme = S.zoomStar && railOf(S.zoomStar);
   const force = theme ? (theme.onX ? "x" : "y") : rp ? (rp.onX ? "x" : "y") : null;
   const avant = S.railForce;
   S.railForce = force;
-  if (force) openRail(force, false);
+  if (force) openRail(force);
   else if (avant && S.railOpen === avant) openRail(null);
   pingSelection();
 }
@@ -182,13 +182,18 @@ function renderDetailCorps(stars = LAST_STARS) {
   if (sel) {
     box.head = document.createElement("div"); box.head.className = "detail-head"; box.append(box.head);
     // visible seulement en une colonne (tablette en portrait, téléphone) : la fiche est alors sous le graphique
-    const up = document.createElement("button"); up.type = "button"; up.className = "linkbtn backchart"; up.textContent = "↑ Revenir au graphique";
-    up.addEventListener("click", () => $("chartView").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }));
+    const [retour, vue] = { rangees: ["↑ Revenir aux rangées", "rangeesView"], sujet: ["↑ Revenir aux réponses", "reponsesView"] }[forme()] || ["↑ Revenir au graphique", "chartView"];
+    const up = document.createElement("button"); up.type = "button"; up.className = "linkbtn backchart"; up.textContent = retour;
+    up.addEventListener("click", () => $(vue).scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }));
     box.head.append(up);
   }
-  if (sel && sel.cand && CANDS.has(sel.cand)) return candDetail(box, sel.cand, stars || []);
-  if (sel && sel.prop) { const p = D.proposals.find(q => q.id === sel.prop); if (p) return propDetail(box, p); }
-  if (sel && sel.star && stars) { const s = stars.find(q => q.key === sel.star); if (s) return starDetail(box, s); }
+  const prop = sel && sel.prop && D.proposals.find(q => q.id === sel.prop), etoile = sel && sel.star && stars && stars.find(q => q.key === sel.star);
+  const fiche = sel && sel.cand && CANDS.has(sel.cand) ? () => candDetail(box, sel.cand, stars || [])
+    : prop ? () => propDetail(box, prop) : etoile ? () => starDetail(box, etoile) : null;
+  if (fiche) return fiche();
+  if (state.sujets.length) return panneauSujet(box);  // rien d'ouvert : les sujets choisis
+  // « Sujet » sans sujet : la vue a tout dit, la colonne se referme
+  if (state.affichage === "sujet") { box.classList.add("guide", "guide-ferme"); box.replaceChildren(); return; }
   // Rien d'ouvert : le guide de lecture, en haut de la colonne, à côté du graphique (refermable ; « Comment lire la carte » le rouvre).
   box.classList.add("guide");
   if (GUIDE_FERME && !VISITE) { box.classList.add("guide-ferme"); return; }
@@ -200,9 +205,12 @@ function renderDetailCorps(stars = LAST_STARS) {
   box.prepend(fermer);
   if (box.head) box.prepend(box.head);  // sélection disparue : l'en-tête reste en tête
   const ux = uiOf(state.x), uy = uiOf(state.y);
-  box.querySelector('[data-guide="axes"]').textContent = `En ce moment : « ${ux.title} » de gauche à droite (de « ${ux.poles[0]} » à « ${ux.poles[1]} ») et « ${uy.title} » de bas en haut (de « ${uy.poles[0]} » à « ${uy.poles[1]} »). La liste des axes dit ce que mesure chacun.`;
+  if (forme() === "rangees") guideRangees(box);
+  const axes = box.querySelector('[data-guide="axes"]');
+  if (axes) axes.textContent = `En ce moment : « ${ux.title} » de gauche à droite (de « ${ux.poles[0]} » à « ${ux.poles[1]} ») et « ${uy.title} » de bas en haut (de « ${uy.poles[0]} » à « ${uy.poles[1]} »). La liste des axes dit ce que mesure chacun.`;
   const n = visibleProps().length;
-  box.querySelector('[data-guide="compte"]').textContent = `${n.toLocaleString("fr-FR")} propositions affichées.`;
+  const compte = box.querySelector('[data-guide="compte"]');
+  if (compte) compte.textContent = `${n.toLocaleString("fr-FR")} propositions affichées.`;
   for (const d of box.querySelectorAll("details")) {  // garder ouvert ce que le lecteur a déplié
     const cle = d.querySelector("summary").textContent;
     d.open = GUIDE_OUVERT.has(cle);
@@ -407,6 +415,8 @@ function candDetail(box, id, stars) {
       b.addEventListener("click", () => goToProp(s, p));
       b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") flashProp(p.id, true, s.key, true); });
       b.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") flashProp(p.id, false, s.key, true); });
+      b.addEventListener("focus", () => { if (LAST_TYPE !== "touch") flashProp(p.id, true, s.key, true); });
+      b.addEventListener("blur", () => { if (LAST_TYPE !== "touch") flashProp(p.id, false, s.key, true); });
       li.append(b); ul.append(li);
     }
     bloc.append(ht, ul); box.append(bloc);
@@ -610,6 +620,7 @@ function starDetail(box, s) {
     box.append(slider(k, { value: st ? st.c : null, range: st ? [st.lo, st.hi] : null, meta: [n], tip }));
     if (open) box.append(axisList(s, k));
   }
+  sujetsDuTheme(box, s);
 }
 // Liste des propositions d'une étoile pour un axe : notées (de la plus basse à la plus haute valeur), puis non concernées.
 // Cliquer ouvre la proposition et, si l'étoile est placée, la fait apparaître sur le graphique ; le survol la repère.
@@ -651,6 +662,7 @@ function axisList(s, k) {
 }
 // Ouvre une proposition depuis la fiche : zoome d'abord sur son étoile si elle est placée (le graphique la montre), puis la sélectionne.
 function goToProp(s, p) {
+  if (forme() !== "carte") { state.selected = { prop: p.id, star: s.key }; renderDetail(); return; }
   const star = LAST_STARS.find(x => x.key === s.key);
   if (!state.list && star && (star.sx || star.sy) && state.zoom !== star.key) zoomIn(star);
   state.selected = { prop: p.id, star: s.key };
@@ -658,24 +670,42 @@ function goToProp(s, p) {
   if (SCENE && !state.list) highlightSelectedProp();
   flashProp(p.id, false, s.key);
 }
-// Met en évidence, sur le graphique, la proposition d'une liste de la fiche : anneau qui pulse, les autres propositions s'estompent.
-// Si l'étoile n'est pas ouverte (les propositions ne sont pas dessinées), c'est l'étoile qui est mise en évidence.
+// La marque visée grossit et des ondes en partent (voir .onde), sur la carte comme dans les rangées.
+function signalerMarque(m, on) {
+  m.classList.toggle("flash", on);
+  if (on && m._ondes?.[0].isConnected) return;  // déjà en cours : ne pas la relancer
+  m._ondes?.forEach(o => o.remove()); m._ondes = null;
+  if (!on) return;
+  // au centre du point, de la marque déplacée dans son groupe, ou du tracé placé par « translate » (étoile d'une rangée)
+  const rond = m.classList.contains("sj-point") ? m.lastElementChild : null, groupe = m.tagName === "g";
+  const [, x = 0, y = 0] = (!groupe && /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(m.getAttribute("transform"))) || [];
+  m._ondes = [0, 1].map(() => el("circle", { cx: rond ? rond.getAttribute("cx") : x, cy: rond ? rond.getAttribute("cy") : y, r: 34, class: "onde" }));
+  if (groupe) m.prepend(...m._ondes); else m.before(...m._ondes);
+}
+// Met en évidence, sur la carte ou dans les rangées, la proposition d'une liste de la fiche ; sur la carte, les autres
+// s'estompent. Si l'étoile n'est pas ouverte (les propositions ne sont pas dessinées), c'est l'étoile qui est mise en évidence.
 function flashProp(id, on, starKey, voir = false) {
-  if (!SCENE || state.list) return;
+  // le même geste sur les points des rangées et sur ceux des voisins d'une proposition
+  const points = id ? [...document.querySelectorAll(`#rangeesView .sj-point[data-id="${CSS.escape(id)}"], #chart .sj-calque .sj-point[data-id="${CSS.escape(id)}"]`)] : [];
+  if (forme() === "rangees") return flashRang(points, on, starKey);
+  for (const g of points) signalerMarque(g, on);
+  if (!SCENE || state.list || forme() !== "carte") return;
   const enMarge = SCENE.railProps.find(({ g }) => g._pid === id);
   const cibles = [...SCENE.props, ...SCENE.railProps].filter(({ g }) => g._pid === id).map(({ g }) => g);
-  const etoile = !cibles.length && starKey && [...SCENE.stars, ...(SCENE.rails || [])].find(x => x.s.key === starKey);
+  // un point « sur le même sujet » déjà signalé suffit : ne pas allumer en plus l'étoile de son thème
+  const etoile = !cibles.length && !(on && points.length) && starKey && [...SCENE.stars, ...(SCENE.rails || [])].find(x => x.s.key === starKey);
   if (etoile) cibles.push(etoile.g);
   // dans une marge (proposition, ou étoile d'un thème noté sur un seul axe) : la marge s'ouvre le temps du survol
   const marge = enMarge ? (enMarge.onX ? "x" : "y") : etoile && etoile.R ? (etoile.onX ? "x" : "y") : null;
-  if (marge && on) openRail(marge, false);
+  if (marge && on) openRail(marge);
   else if (marge) { clearTimeout(RAIL_CLOSE); RAIL_CLOSE = setTimeout(() => openRail(null), 250); }
   for (const g of cibles) {
+    signalerMarque(g, on && !points.length);  // un point « sur le même sujet » porte déjà les ondes
     g.classList.toggle("flash", on);
     if (on && !g.querySelector(".flash-ring")) { const c = el("circle", { r: 15, class: "flash-ring" }); g.insertBefore(c, g.firstChild); }
     if (on) g.parentNode.append(g);  // au premier plan, au-dessus des points voisins
   }
-  $("chart").classList.toggle("flashing", on && !etoile && cibles.length > 0);
+  $("chart").classList.toggle("flashing", on && !etoile && cibles.length + points.length > 0);
   if (voir) voirDansLaVue(on ? { prop: id, star: starKey } : null);
 }
 const fmt = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v));
@@ -787,6 +817,9 @@ function propDetail(box, p) {
 // Le même sujet chez d'autres candidats (p.px, calculé à l'export par le sens) : un par candidat, le plus proche d'abord.
 let PAR_ID = null;
 function voisinsDetail(box, p) {
+  const sujet = p.st && sujets().get(p.st);
+  if (sujet) return voisinsSujet(box, p, sujet);  // proposition classée : sa réponse et les autres du sujet (reponses.js)
+  if (state.affichage === "sujet") { const r = creer("div", "sj-actions"); r.append(versAxes()); box.append(r); }
   if (!PAR_ID) PAR_ID = new Map(D.proposals.map(q => [q.id, q]));
   const proches = (p.px || []).map(id => PAR_ID.get(id)).filter(Boolean);
   if (!proches.length) return;
@@ -799,6 +832,7 @@ function voisinsDetail(box, p) {
     const t = document.createElement("span"); t.textContent = maskText(q.title) || q.id;
     b.append(qui, t);
     b.addEventListener("click", () => goToProp({ key: q.c + "|" + q.t }, q));
+    surbriller(b, q);
     li.append(b); ul.append(li);
   }
   const n = document.createElement("div"); n.className = "muted"; n.textContent = "Rapprochement automatique par le sens : le même sujet, pas forcément le même avis.";

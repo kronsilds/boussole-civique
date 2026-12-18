@@ -1,6 +1,6 @@
 # Suivi : mise à jour du 2026-12-07, incident d'extraction et modèles dans le .env
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [14](14_2026-11-28_relecture_aleatoire_et_llm.md). Écrit pendant que la relecture humaine (tirage au hasard et tirage par axe) se poursuit : rien n'a été intégré à la base ni noté.
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [14](14_2026-11-28_relecture_aleatoire_et_llm.md). Suivant : [16](16_2026-12-18_trois_affichages.md). Écrit pendant que la relecture humaine (tirage au hasard et tirage par axe) se poursuit : rien n'a été intégré à la base ni noté.
 
 ## Mise à jour demandée le 2026-12-07 (gratuite)
 

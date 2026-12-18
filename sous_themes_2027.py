@@ -11,12 +11,16 @@ autre theme que celui de la proposition (decision du 2026-12-17) ; « aucun » e
 
 Sans --max-cost, aucun appel. Cache par modele, effort, texte aveugle, liste et consigne dans
 donnees/cache_sous_themes_2027.json : relancer ne repaie rien, changer la liste ou la consigne relit tout. Rien n'est ecrit
-dans la base : appliquer le classement est une etape a part, apres relecture d'un echantillon.
+dans la base. Deux usages :
+  - la chaine (boussole_2027.py mise-a-jour --complet, ou « sujets ») classe et applique d'elle-meme les seules mesures
+    nouvelles ou dont le texte a change (completer_classement) ;
+  - ce script reclasse tout apres un changement de liste ou de consigne, avec relecture d'un echantillon avant --appliquer.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import sys
 import urllib.request
@@ -221,6 +225,62 @@ def classement(mesures: list[dict[str, Any]], noms: set[str], modele: str, effor
     return out
 
 
+def fichier_classement(racine: Path) -> Path:
+    return racine / "donnees" / "classement_sous_themes_2027.json"
+
+
+def a_completer(base: dict[str, Any], lus: dict[str, list[Any]], export: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Mesures publiables sans classement a jour : nouvelles, ou dont le texte a change. Un doublon possible
+    (rapprochement incertain) que l'export precedent ne publie pas attend sa validation."""
+    publiees = {p["id"] for p in (export or {}).get("proposals") or []}
+    return [m for m in mesures_publiees(base, None)
+            if (m["uid"] in publiees or not any(f["motif"] == "rapprochement_incertain" for f in m.get("file") or []))
+            and (lus.get(m["uid"]) or [None, None])[1] != empreinte_texte(m)]
+
+
+def completer_classement(racine: Path, base: dict[str, Any], max_cost: float = 0.0, appel=None) -> dict[str, Any] | None:
+    """Etape de la chaine : classe les seules mesures nouvelles ou modifiees et les ajoute au classement applique. Le cache
+    sert d'abord ; sans plafond, aucun appel, seulement le compte. None sans liste de sous-themes."""
+    if not fichier_liste(racine).exists():
+        return None
+    lus = B.lire_json(fichier_classement(racine), {}) or {}
+    manquantes = a_completer(base, lus, B.lire_json(racine / "donnees" / "donnees_interface_2027.json"))
+    stats: dict[str, Any] = {"a_classer": 0, "appliquees": 0, "estimation": 0.0}
+    if not manquantes:
+        return stats
+    M.charger_env(racine)
+    modele, effort = M.modele("notation"), M.modele("effort_notation")
+    liste = charger_liste(racine)
+    cache_path = racine / "donnees" / "cache_sous_themes_2027.json"
+    cache = B.lire_json(cache_path, {}) or {}
+    noms = blind_names(base.get("candidates") or [])
+    todo = a_classer(manquantes, noms, modele, effort, liste, cache)
+    paquets = lots([it for _, it in todo])
+    stats["a_classer"] = len(todo)
+    if paquets:
+        stats["estimation"] = estimation(modele, effort, liste, paquets)["direct"]
+    if todo and max_cost > 0:
+        cle_api = os.getenv("OPENROUTER_API_KEY", "").strip()
+        if not cle_api:
+            raise ValueError("OPENROUTER_API_KEY manque ; aucun appel lance.")
+        from llm_logging_2027 import LLMJournal
+        from update_corpus_2027 import journal_cost
+        journal = LLMJournal(secrets=(cle_api,))
+        try:
+            stats.update(classer_direct(paquets, modele, effort, liste, cle_api, journal, cache, max_cost,
+                                        stats["estimation"] / len(paquets), appel))
+            stats["cout"] = round(journal_cost(journal.path), 4)
+        finally:
+            B.ecrire_json(cache_path, cache)
+            journal.close()
+    nouveaux = classement(manquantes, noms, modele, effort, liste, cache)
+    if nouveaux:
+        lus.update(nouveaux)
+        B.ecrire_json(fichier_classement(racine), lus, compact=True)
+        stats["appliquees"] = len(nouveaux)
+    return stats
+
+
 def completer_export(export: dict[str, Any], base: dict[str, Any], donnees: Path) -> int:
     """Pose `st` sur les lignes de l'export et la liste `sous_themes` (nom affiche, page publiable). Sans appel ; sans
     classement applique, l'export ne change pas. Une mesure dont le texte a change depuis son classement n'a pas de `st`."""
@@ -318,7 +378,7 @@ def main(argv: list[str] | None = None) -> int:
         mesures = echantillon(mesures, args.echantillon, args.graine)
     if args.appliquer:
         lus = classement(mesures, noms, modele, effort, liste, cache)
-        B.ecrire_json(racine / "donnees" / "classement_sous_themes_2027.json", lus, compact=True)
+        B.ecrire_json(fichier_classement(racine), lus, compact=True)
         print(f"Classement ecrit pour {len(lus)} mesures sur {len(mesures)} ; « mise-a-jour » le reporte dans l'export.")
         return 0
     if args.rapport:
@@ -342,7 +402,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.max_cost <= 0 or not todo:
         print("Plan seulement : aucun appel (ajouter --max-cost X pour classer)." if todo else "Rien a classer.")
         return 0
-    import os
     cle_api = os.getenv("OPENROUTER_API_KEY", "").strip()
     if not cle_api:
         raise ValueError("OPENROUTER_API_KEY manque ; aucun appel lance.")
