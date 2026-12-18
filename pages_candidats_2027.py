@@ -5,6 +5,7 @@
     /candidats/<id>/<theme>      toutes ses propositions sur un theme
     /themes/                     liste des themes
     /themes/<theme>              un theme chez tous les candidats (citations, ordre alphabetique)
+    /themes/<theme>/<sous-theme> un sujet precis chez tous les candidats (seulement avec assez de candidats et de propositions)
 
 Le serveur les fabrique en memoire a chaque nouvel export ; le paquet les inscrit dans le plan du site. Bibliotheque standard
 seulement (le module part sur le VPS). Aucune position sur les axes n'est recalculee ici : la carte reste la seule a le faire.
@@ -178,6 +179,15 @@ class Corpus:
         self.props = par
         self.par_id = {p.get("id"): p for themes in par.values() for liste in themes.values() for p in liste}
         self.candidats = {c["id"]: c for c in sorted(export.get("candidates") or [], key=cle_nom) if c.get("id") in par}
+        # sous-themes publiables (seuils appliques a l'export) ; leurs propositions peuvent venir d'un autre theme
+        self.sous = {s["id"]: s for s in export.get("sous_themes") or [] if s.get("page") and s.get("t") in self.themes}
+        self.par_sous: dict[str, dict[str, list[dict]]] = {}
+        for p in self.par_id.values():
+            if p.get("st") in self.sous:
+                self.par_sous.setdefault(p["st"], {}).setdefault(p["c"], []).append(p)
+        for groupes in self.par_sous.values():
+            for liste in groupes.values():
+                liste.sort(key=lambda p: (-importance(p), str(p.get("id"))))
         # declares dont aucune proposition n'est publiee : listes sur la page Candidats, sans page propre ni place sur la carte
         self.sans = sorted((d for d in export.get("declares") or [] if d.get("id") not in self.candidats and d.get("name")),
                            key=lambda d: cle_nom({**d, "id": d["name"]}))
@@ -192,10 +202,17 @@ class Corpus:
         """Themes sur lesquels au moins un candidat a une proposition."""
         return [t for t in self.themes if any(t in self.props[c] for c in self.candidats)]
 
+    def sous_de(self, t: str) -> list[str]:
+        return [s for s, x in self.sous.items() if x["t"] == t and s in self.par_sous]
+
+    def adresse_sous(self, s: str) -> str:
+        return f"{THEMES}{self.sous[s]['t']}/{s}"
+
     def chemins(self) -> list[str]:
         return ([RACINE] + [x for cid in self.candidats
                             for x in (RACINE + cid, *(f"{RACINE}{cid}/{t}" for t in self.themes_de(cid)))]
-                + [THEMES] + [THEMES + t for t in self.themes_traites()])
+                + [THEMES] + [THEMES + t for t in self.themes_traites()]
+                + [self.adresse_sous(s) for t in self.themes_traites() for s in self.sous_de(t)])
 
 
 def est_page(chemin: str) -> bool:
@@ -263,13 +280,16 @@ def voisins(corpus: Corpus, p: dict) -> str:
             'le même avis.</p></details>')
 
 
-def fiche(corpus: Corpus, p: dict) -> str:
+def fiche(corpus: Corpus, p: dict, sujet: bool = True) -> str:
     badge = BADGES.get(p.get("badge"))
     source = lien(p.get("url"), e(p.get("src") or "Source"))
     page = f", p. {e(p['page'])}" if p.get("page") else ""
     jour = date_fr(p.get("date"))
     marque = f'<span class="badge">{e(badge)}</span>' if badge else ""
     details = f"{source}{page}{f', {e(jour)}' if jour else ''}{marque}"
+    s = p.get("st")
+    if sujet and s in corpus.par_sous:
+        details += f' · Sujet : <a href="{e(corpus.adresse_sous(s))}">{e(corpus.sous[s]["label"])}</a>'
     citation = f"<blockquote>{e(p['quote'])}</blockquote>" if p.get("quote") else ""
     return (f"<article id=\"{e(p.get('id'))}\"><h3>{e(p.get('title'))}</h3>{citation}<p class=\"pied\">"
             f'<span class="source">{details}</span><a class="bouton" href="/?proposition={e(p.get("id"))}">Voir sur la carte</a>'
@@ -454,6 +474,9 @@ def page_theme_commun(corpus: Corpus, t: str, adresse: str | None) -> str:
              f'<p class="muted">Candidats par ordre alphabétique. Pour chacun, seules les {PAR_CANDIDAT} propositions les mieux '
              'placées sont montrées ici (le total est indiqué, un lien mène à la liste complète). Rangées d’après leur place dans le programme : titre de mise en avant (« priorités », « mesure phare »…), répétitions, précision. Poids à valider, <a href="/#methode">voir la méthode</a>. Une absence ne veut pas '
              'dire que le candidat n’a rien proposé : seuls les documents lus sont pris en compte.</p></div>')
+    sujets = corpus.sous_de(t)
+    if sujets:
+        corps += f'<h2>Sujets précis</h2><ul class="themes">{liens_sujets(corpus, sujets)}</ul>'
     corps += "".join(map(bloc, en_lice))
     if retires:
         corps += '<h2>Candidatures retirées</h2>' + "".join(map(bloc, retires))
@@ -465,6 +488,50 @@ def page_theme_commun(corpus: Corpus, t: str, adresse: str | None) -> str:
                    f"{pluriel(total)} sur le thème « {theme} » de {pluriel(len(qui), 'candidat')} à la présidentielle 2027, "
                    "citées mot pour mot avec le lien vers la source.",
                    THEMES + t, adresse, barre_theme(corpus, t), corps, corpus.genere)
+
+
+def liens_sujets(corpus: Corpus, sujets: list[str]) -> str:
+    return "".join(f'<li><a href="{e(corpus.adresse_sous(s))}">{e(corpus.sous[s]["label"])} '
+                   f'<span class="muted">{nb(sum(map(len, corpus.par_sous[s].values())))}</span></a></li>' for s in sujets)
+
+
+def page_sous_theme(corpus: Corpus, s: str, adresse: str | None) -> str:
+    """Un sujet chez tous les candidats : memes regles que la page d'un theme ; le reste des propositions est replie."""
+    t, nom, groupes = corpus.sous[s]["t"], corpus.sous[s]["label"], corpus.par_sous[s]
+    qui = [c for c in corpus.candidats if c in groupes]
+    en_lice = [c for c in qui if corpus.candidats[c].get("status") != "retire"]
+    retires = [c for c in qui if c not in en_lice]
+
+    def bloc(cid: str) -> str:
+        c, liste = corpus.candidats[cid], groupes[cid]
+        reste = liste[PAR_CANDIDAT:]
+        plus = (f'<details><summary>{"L’autre proposition" if len(reste) == 1 else f"Les {nb(len(reste))} autres propositions"} '
+                f'de {e(c["name"])}</summary>{"".join(fiche(corpus, p, False) for p in reste)}</details>' if reste else "")
+        return (f'<section {teinte(c)}><h2>{etoile()}<a href="{RACINE}{e(cid)}">{e(c["name"])}</a>'
+                f'<span class="muted">{pluriel(len(liste))}</span></h2>'
+                + "".join(fiche(corpus, p, False) for p in liste[:PAR_CANDIDAT]) + plus + "</section>")
+    total = sum(map(len, groupes.values()))
+    theme = corpus.themes[t]
+    corps = (f'<div class="tete">{picto(corpus, t)}<h1>{e(nom)}</h1>'
+             f'<p>{pluriel(total)} de {pluriel(len(qui), "candidat")}, citées mot pour mot · thème '
+             f'<a href="{THEMES}{e(t)}">{e(theme)}</a></p>'
+             '<p class="muted">Candidats par ordre alphabétique ; les propositions de chacun sont rangées d’après leur place dans '
+             'le programme (<a href="/#methode">voir la méthode</a>). Le classement par sujet est automatique et peut se tromper. '
+             'Un même sujet ne veut pas dire un même avis. Une absence ne veut pas dire que le candidat n’a rien proposé : '
+             'seuls les documents lus sont pris en compte.</p></div>')
+    corps += "".join(map(bloc, en_lice))
+    if retires:
+        corps += '<h2>Candidatures retirées</h2>' + "".join(map(bloc, retires))
+    autres = [x for x in corpus.sous_de(t) if x != s]
+    if autres:
+        corps += f'<h2>Autres sujets du thème</h2><ul class="themes">{liens_sujets(corpus, autres)}</ul>'
+    barre_haut = (f'<a href="{THEMES}{e(t)}">‹ <span class="acc">{e(theme)}</span></a>'
+                  f'<span class="qui"><span class="noms"><span>{e(nom)}</span></span></span>'
+                  f'<a class="bouton" href="/?themes={e(t)}">Sur la carte</a>')
+    return gabarit(f"{nom} : que proposent les candidats à la présidentielle 2027 ?",
+                   f"{pluriel(total)} sur « {nom} » de {pluriel(len(qui), 'candidat')} à la présidentielle 2027, "
+                   "citées mot pour mot avec le lien vers la source.",
+                   corpus.adresse_sous(s), adresse, barre_haut, corps, corpus.genere)
 
 
 def pages(export: dict, adresse: str | None = None, dessins: dict[str, str] | None = None) -> dict[str, str]:
@@ -481,6 +548,8 @@ def pages(export: dict, adresse: str | None = None, dessins: dict[str, str] | No
     out[THEMES] = page_themes(corpus, adresse)
     for t in corpus.themes_traites():
         out[THEMES + t] = page_theme_commun(corpus, t, adresse)
+        for s in corpus.sous_de(t):
+            out[corpus.adresse_sous(s)] = page_sous_theme(corpus, s, adresse)
     return out
 
 

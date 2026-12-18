@@ -202,6 +202,54 @@ def classer_direct(paquets: list[list[dict[str, Any]]], modele: str, effort: str
     return stats
 
 
+def empreinte_texte(m: dict[str, Any]) -> str:
+    v = m["versions"][-1]
+    return digest([v.get("title"), v.get("description")])[:16]
+
+
+def classement(mesures: list[dict[str, Any]], noms: set[str], modele: str, effort: str, liste: dict[str, Any],
+               cache: dict[str, Any]) -> dict[str, list[Any]]:
+    """uid -> [sous-theme ou None, empreinte du texte classe], puis les corrections de relecture de la liste."""
+    out = {}
+    for m in mesures:
+        r = cache.get(cle(modele, item(m, noms), effort, liste))
+        if r is not None:
+            out[m["uid"]] = [r["sous_theme"], empreinte_texte(m)]
+    for uid, sid in (liste.get("corrections") or {}).items():
+        if uid in out:
+            out[uid][0] = sid
+    return out
+
+
+def completer_export(export: dict[str, Any], base: dict[str, Any], donnees: Path) -> int:
+    """Pose `st` sur les lignes de l'export et la liste `sous_themes` (nom affiche, page publiable). Sans appel ; sans
+    classement applique, l'export ne change pas. Une mesure dont le texte a change depuis son classement n'a pas de `st`."""
+    fichier, liste_f = donnees / "classement_sous_themes_2027.json", donnees / "sous_themes_2027.json"
+    rows = export.get("proposals") or []
+    for r in rows:
+        r.pop("st", None)
+    export.pop("sous_themes", None)
+    if not fichier.exists() or not liste_f.exists():
+        return 0
+    lus = json.loads(fichier.read_text(encoding="utf-8"))
+    liste = json.loads(liste_f.read_text(encoding="utf-8"))
+    etiquettes = {s["id"]: s for s in liste["sous_themes"]}
+    mesures = {m["uid"]: m for m in base["mesures"]}
+    effectifs, candidats = Counter(), defaultdict(set)
+    for r in rows:
+        sid, marque = lus.get(r.get("id")) or (None, None)
+        if sid in etiquettes and r.get("id") in mesures and empreinte_texte(mesures[r["id"]]) == marque:
+            r["st"] = sid
+            effectifs[sid] += 1
+            candidats[sid].add(r.get("c"))
+    regles = liste["regles"]
+    export["sous_themes"] = [
+        {"id": i, "t": s["theme"], "label": s.get("titre") or s["label"],
+         "page": len(candidats[i]) >= regles["page_candidats_min"] and effectifs[i] >= regles["page_propositions_min"]}
+        for i, s in etiquettes.items() if effectifs[i]]
+    return sum(effectifs.values())
+
+
 def rapport(base: dict[str, Any], mesures: list[dict[str, Any]], noms: set[str], modele: str, effort: str,
             liste: dict[str, Any], cache: dict[str, Any], n_feuille: int, graine: int) -> tuple[dict[str, Any], str]:
     """Effectifs et feuille de relecture a partir du cache seulement (gratuit)."""
@@ -253,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rapport", action="store_true", help="effectifs et feuille de relecture depuis le cache (gratuit)")
     ap.add_argument("--feuille", type=int, default=60, help="taille de la feuille de relecture")
     ap.add_argument("--modele"), ap.add_argument("--effort")
+    ap.add_argument("--appliquer", action="store_true", help="ecrit le classement lu par l'export (gratuit)")
     args = ap.parse_args(argv)
     racine = Path(args.racine)
     M.charger_env(racine)
@@ -267,6 +316,11 @@ def main(argv: list[str] | None = None) -> int:
     mesures = mesures_publiees(base, B.lire_json(racine / "donnees" / "donnees_interface_2027.json"))
     if args.echantillon:
         mesures = echantillon(mesures, args.echantillon, args.graine)
+    if args.appliquer:
+        lus = classement(mesures, noms, modele, effort, liste, cache)
+        B.ecrire_json(racine / "donnees" / "classement_sous_themes_2027.json", lus, compact=True)
+        print(f"Classement ecrit pour {len(lus)} mesures sur {len(mesures)} ; « mise-a-jour » le reporte dans l'export.")
+        return 0
     if args.rapport:
         stats, feuille = rapport(base, mesures, noms, modele, effort, liste, cache, args.feuille, args.graine)
         sortie = racine / "runs" / f"sous_themes_{date.today().isoformat()}.md"

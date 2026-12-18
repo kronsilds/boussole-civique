@@ -119,6 +119,8 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
             export["meta"]["relecture_aleatoire"] = alea
         import recherche_semantique_2027 as RS  # « meme sujet chez d'autres candidats » : sans appel, facultatif
         rapproches = RS.completer_export(export, base, c["donnees"])
+        import sous_themes_2027 as ST   # sous-theme de chaque proposition : lu du classement applique, sans appel
+        ST.completer_export(export, base, c["donnees"])
         nouv = B.nouveautes(precedent, export)
         B.ecrire_json(c["export"], export, compact=True)
         B.ecrire_json(c["nouveautes"], nouv)
