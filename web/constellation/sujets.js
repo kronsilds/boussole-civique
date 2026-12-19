@@ -75,7 +75,7 @@ function parCandidat(props) {
 // Une proposition proche de `p` par le sens (p.px), sinon la plus importante de la liste.
 const laPlusProche = (p, liste) => liste.find(q => (p.px || []).includes(q.id)) || liste[0];
 function surbriller(b, p) {
-  const sur = on => flashProp(p.id, on, p.c + "|" + p.t, false, true);
+  const sur = on => flashProp(p.id, on, p.c + "|" + p.t, true);
   b.addEventListener("pointerenter", () => sur(true));
   b.addEventListener("pointerleave", () => sur(false));
   b.addEventListener("focus", () => { if (LAST_TYPE !== "touch") sur(true); });

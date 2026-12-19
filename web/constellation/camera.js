@@ -55,10 +55,35 @@ function clampCam(c) {
   const [x0, x1] = fix(c.x0, c.x1, AXES[state.x].range), [y0, y1] = fix(c.y0, c.y1, AXES[state.y].range);
   return { x0, x1, y0, y1 };
 }
+// Déplacer le moins possible la cible. Dézoomer sur les deux axes uniquement si le lien ne tient pas.
+function cadrerLien(xs, ys) {
+  const { PW, PH } = SCENE.G;
+  const axe = (valeurs, a, b, taille) => {
+    const min = Math.min(...valeurs), max = Math.max(...valeurs), largeur = b - a;
+    const bord = Math.min(.15, 32 / taille);
+    const facteur = (max - min) / (largeur * (1 - 2 * bord));
+    const placer = f => {
+      const span = largeur * f;
+      const origine = a - ((valeurs[0] ?? (a + b) / 2) - a) * (f - 1);
+      const debut = clamp(origine, max - span * (1 - bord), min - span * bord);
+      return [debut, debut + span];
+    };
+    return { facteur, placer };
+  };
+  const x = axe(xs, CAM.x0, CAM.x1, PW), y = axe(ys, CAM.y0, CAM.y1, PH);
+  const f = Math.max(1, x.facteur, y.facteur);
+  const [x0, x1] = x.placer(f), [y0, y1] = y.placer(f);
+  const cible = clampCam({ x0, x1, y0, y1 });
+  if (Object.keys(cible).every(k => Math.abs(cible[k] - CAM[k]) < 1e-6)) return;
+  USER_CAM = true;
+  animate(CAM, cible, 1, 1, null, 420, true);
+}
 // Transition : largeur interpolée en échelle logarithmique, centre suivant la même progression (le point visé ne dérive pas).
-function animate(from, to, p0, p1, done, dur = 650) {
-  cancelAnimationFrame(ANIM); hideTip(); WZ = null;
-  if (reducedMotion() || !from) { layout(to, p1); if (done) done(); return; }
+function animate(from, to, p0, p1, done, dur = 650, cadrage = false) {
+  if (SCENE) SCENE.cadrage = cadrage;
+  cancelAnimationFrame(ANIM); ANIM = 0; hideTip(); WZ = null;
+  const fin = () => { ANIM = 0; if (SCENE) SCENE.cadrage = false; if (done) done(); };
+  if (reducedMotion() || !from) { layout(to, p1); fin(); return; }
   const t0 = performance.now();
   const sx0 = from.x1 - from.x0, sx1 = to.x1 - to.x0, sy0 = from.y1 - from.y0, sy1 = to.y1 - to.y0;
   const fcx = (from.x0 + from.x1) / 2, tcx = (to.x0 + to.x1) / 2, fcy = (from.y0 + from.y1) / 2, tcy = (to.y0 + to.y1) / 2;
@@ -68,7 +93,7 @@ function animate(from, to, p0, p1, done, dur = 650) {
     const w = Math.abs(1 / sx1 - 1 / sx0) > 1e-9 ? (1 / sx - 1 / sx0) / (1 / sx1 - 1 / sx0) : e;
     const cx = lerp(fcx, tcx, w), cy = lerp(fcy, tcy, w);
     layout({ x0: cx - sx / 2, x1: cx + sx / 2, y0: cy - sy / 2, y1: cy + sy / 2 }, lerp(p0, p1, e));
-    if (t < 1) ANIM = requestAnimationFrame(step); else if (done) done();
+    if (t < 1) ANIM = requestAnimationFrame(step); else fin();
   };
   ANIM = requestAnimationFrame(step);
 }
@@ -122,16 +147,23 @@ function setupPanZoom() {
   // Marge du bas : seul l'axe horizontal y a un sens ; marge de gauche : seul l'axe vertical. Zoom et déplacement s'y limitent.
   const axeDeMarge = t => !SCENE ? null : SCENE.railX && SCENE.railX.contains(t) ? "x" : SCENE.railY && SCENE.railY.contains(t) ? "y" : null;
   let dernierTap = null, PAN0_AXE = null;  // marge où le geste a commencé (premier doigt)
+  const interrompreCadrage = () => {
+    voirDansLaVue(null);
+    if (!SCENE?.cadrage) return;
+    cancelAnimationFrame(ANIM); ANIM = 0; SCENE.cadrage = false;
+  };
   svg.addEventListener("pointerdown", e => {
+    interrompreCadrage();
     if ((e.pointerType === "mouse" && e.button !== 0) || !CAM) return;
     if (e.pointerType === "touch" && svg.classList.contains("scrollmode")) { DRAGGED = false; return; }
+    if (WZ) { cancelAnimationFrame(ANIM); ANIM = 0; }
     WZ = null;  // un zoom molette en cours s'arrête dès qu'on saisit le graphique
     if (e.pointerType === "mouse") PTS.clear();  // un pointeur « fantôme » (bouton relâché hors de la page) ne doit pas déclencher un pincement
     if (e.pointerType !== "mouse" && SCENE.railOpen && !dansMarge(e.target)) openRail(null);  // au doigt, la marge ouverte se referme en touchant ailleurs
     PTS.set(e.pointerId, toLocal(e));
     if (PTS.size === 1) { DRAGGED = false; PAN0_AXE = axeDeMarge(e.target); PAN = { start: toLocal(e), cam: { ...CAM }, id: e.pointerId, axe: PAN0_AXE }; }
     else if (PTS.size === 2) {  // deuxième doigt : on passe en pincement ; plus aucun clic ne doit partir de ce geste
-      cancelAnimationFrame(ANIM); hideTip();
+      cancelAnimationFrame(ANIM); ANIM = 0; hideTip();
       DRAGGED = true; PAN = null; svg.classList.add("panning");
       for (const id of PTS.keys()) { try { svg.setPointerCapture(id); } catch (_) {} }
       PINCH = { cam: { ...CAM }, ...deuxDoigts(), axe: PAN0_AXE };
@@ -200,6 +232,7 @@ function setupPanZoom() {
   // largeur en échelle logarithmique, centre calé pour que le point sous le curseur reste fixe) : le zoom glisse au lieu de sauter.
   svg.addEventListener("wheel", e => {
     if (!e.ctrlKey || !CAM) return;
+    interrompreCadrage();
     e.preventDefault();
     const [x, y] = toLocal(e);
     const dy = clamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), -240, 240);
@@ -225,7 +258,7 @@ function pasMolette(now) {
   const X = approche(c.x0, c.x1, T.x0, T.x1), Y = approche(c.y0, c.y1, T.y0, T.y1);
   const fini = X.ecart < .002 && Y.ecart < .002;
   layout(fini ? T : { x0: X.lo, x1: X.hi, y0: Y.lo, y1: Y.hi });
-  if (fini) WZ = null; else ANIM = requestAnimationFrame(pasMolette);
+  if (fini) { WZ = null; ANIM = 0; } else ANIM = requestAnimationFrame(pasMolette);
 }
 
 const visibleCandCount = () => CANDS.size - state.hiddenCands.size;

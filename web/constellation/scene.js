@@ -34,7 +34,7 @@ function mapper(cam, G) {
 }
 
 function renderChart(stars) {
-  cancelAnimationFrame(ANIM); cancelAnimationFrame(RAIL_ANIM); clearTimeout(RAIL_CLOSE); WZ = null;
+  voirDansLaVue(null); cancelAnimationFrame(ANIM); ANIM = 0; cancelAnimationFrame(RAIL_ANIM); clearTimeout(RAIL_CLOSE); WZ = null;
   clearTimeout(REPLI);
   if (HL.star) { HL.c = null; HL.t = null; HL.star = false; }  // les éléments survolés viennent d'être remplacés : pas de mise en avant orpheline
   // La liste des étoiles suffit aux deux autres affichages : pas de mise en page d'un SVG invisible à chaque frappe.
@@ -150,9 +150,9 @@ function renderChart(stars) {
       rows: [{ k: R.k, v: R.st.c, range: [R.st.lo, R.st.hi], note: lecture(R.k, R.st) }, { k: R.other, v: null }],
       foot: `${s.n > 1 ? `Aucune de ses ${s.n} propositions ne touche` : "Sa seule proposition ne touche pas"} à « ${uiOf(R.other).title} » : la pastille est rangée dans la marge, à sa place sur « ${uiOf(R.k).title} ». Cliquer pour voir ${s.n > 1 ? "les propositions" : "la proposition"}.` };
     // option « graphique et marges à part » : les zones de l'étoile apparaissent dans sa marge pendant le survol (layoutFocus)
-    const railOn = (x, y) => { showTip(x, y, tip); if (zoomStar || themeCommun()) hoverStar(s); else hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
+    const railOn = (x, y) => { showTip(x, y, tip); hoverTheme(s); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
     survolSelonElan(hit, railOn, e => {
-      leaveTip(e); if (e.pointerType !== "touch") unhoverCand();
+      leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e);
       if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); }
     }, () => patienceSurvol(s.c, zoomStar && s.t !== zoomStar.t));
     const open = () => zoomIn(s);  // comme une étoile du graphique : ouverture sur ses propositions, reliées à elle
@@ -187,7 +187,7 @@ function renderChart(stars) {
     g.setAttribute("tabindex", 0); g.setAttribute("role", "button");
     g.setAttribute("aria-label", `${candName(ctr.c)} : centre du candidat, ouvrir sa fiche`);
     survolSelonElan(hit, (x, y) => { showTip(x, y, tipCentre()); hoverCand(ctr.c); },
-      e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); }, () => patienceSurvol(ctr.c));
+      e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e); }, () => patienceSurvol(ctr.c));
     g.addEventListener("focus", () => { if (LAST_TYPE !== "key") return; const r = g.getBoundingClientRect(); showTip(r.right, r.top, tipCentre()); hoverCand(ctr.c); });
     g.addEventListener("blur", () => { if (LAST_TYPE === "key") { hideTip(); unhoverCand(); } });  // au doigt, toucher la bulle ferait perdre le focus avant le clic
     // Clic : fiche du candidat dans la colonne de droite.
@@ -322,12 +322,12 @@ function buildStar(layer, s, color, hMax, radialFor, zoomStar) {
   if ((state.labels || peu || zoomStar === s || memeTheme) && !(autre && !nommes(zoomStar).has(s.c))) tl.classList.add("show");
   if (themeCommun()) { tl.textContent = candShort(s.c); tl.classList.add("show"); }
   g._tl = tl; g._lg = lg; tl._def = tl.textContent;  // nom par défaut, remplacé le temps d'un survol (applyHighlight)
-  const tipOn = (x, y) => { showTip(x, y, { ...starTip(s), ancre: hit, eviter: lg }); if (zoomStar || themeCommun()) hoverStar(s); else hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
-  const tipOff = () => { hideTip(); unhoverCand(); if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); } };
+  const tipOn = (x, y) => { showTip(x, y, { ...starTip(s), ancre: hit, eviter: lg }); hoverTheme(s); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
+  const tipOff = e => { hideTip(); unhoverCand(e); if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); } };
   g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); zoomIn(s); });
   g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoomIn(s); } });
   // thème ouvert : l'étoile d'un autre thème (souvent sur le chemin d'un autre candidat) demande aussi un court arrêt
-  survolSelonElan(hit, tipOn, e => { if (e.pointerType !== "touch") tipOff(); }, () => patienceSurvol(s.c, zoomStar && s.t !== zoomStar.t));
+  survolSelonElan(hit, tipOn, e => { if (e.pointerType !== "touch") tipOff(e); }, () => patienceSurvol(s.c, zoomStar && s.t !== zoomStar.t));
   // Focus au clavier seulement : à la souris, le focus pris au bouton enfoncé sélectionnait l'étoile, la fiche ouverte
   // redessinait ou déplaçait l'étoile avant le bouton relâché, et le clic se perdait (il fallait cliquer deux fois).
   g.addEventListener("focus", () => { if (LAST_TYPE !== "key") return; const r = g.getBoundingClientRect(); tipOn(r.right, r.top); });
@@ -361,7 +361,7 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s, q.p.id); } });
-    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });
+    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e); });
     g._pid = q.p.id; line.dataset.prop = q.p.id;
     SCENE.props.push({ g, line, q, s });
   }
@@ -384,7 +384,7 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s, q.p.id); } });
-    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });
+    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e); });
     g._pid = q.p.id; line.dataset.prop = q.p.id;
     const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, onX ? SCENE.railAnchorG.x : SCENE.railAnchorG.y);
     SCENE.railProps.push({ g, q, s, onX, v, i, j: ((i % 3) - 1) * 4, anchor, line });

@@ -248,8 +248,16 @@ function hoverable(node, sel) {
 }
 // Survol d'une étoile (ou du centre) d'un candidat : même effet que le survol de son nom dans la liste « Candidats ».
 function hoverCand(c) { clearTimeout(REPLI); if (HL.star && HL.c === c && HL.t == null) return; HL.c = c; HL.t = null; HL.star = true; applyHighlight(); }
+function hoverTheme(s) {
+  if (state.zoom || themeCommun()) hoverStar(s);
+  else {
+    hoverCand(s.c);
+    voirDansLaVue({ star: s.key });
+  }
+}
 // Relier seulement la proposition visée à son thème, puis au centre du candidat.
 function hoverStar(s, prop = null) {
+  voirDansLaVue({ star: s.c + "|" + s.t, prop });
   clearTimeout(REPLI);
   if (HL.star && HL.c === s.c && HL.t === s.t && HL.prop === prop) return;
   Object.assign(HL, { c: s.c, t: s.t, prop, star: true });
@@ -310,7 +318,17 @@ function survolSelonElan(hit, on, off, patience = () => 0) {
 // tant que la souris file ou passe sur l'une d'elles (au plus REPLI_MAX ms en route).
 const REPLI_DELAI = 450, REPLI_MAX = 1600;
 let REPLI = 0;
-function unhoverCand() {
+function unhoverCand(e) {
+  // Le déplacement de la marque sous un pointeur immobile déclenche aussi pointerleave.
+  // Garder le trajet lisible jusqu’au prochain geste intentionnel.
+  if (e && (SCENE?.cadrage || SCENE?.railOpen) && CIBLE_VUE && $("chart").contains(e.relatedTarget)) {
+    const cible = CIBLE_VUE;
+    document.addEventListener("pointermove", () => {
+      if (cible && CIBLE_VUE === cible) unhoverCand();
+    }, { once: true, capture: true });
+    return;
+  }
+  voirDansLaVue(null);
   if (!HL.star) return;
   clearTimeout(REPLI);
   const fin = () => { if (!HL.star) return; HL.c = null; HL.t = null; HL.star = false; applyHighlight(); };

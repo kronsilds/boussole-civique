@@ -415,35 +415,31 @@ function enteteFiche(box, { c, t, titre }) {
   x.addEventListener("click", () => { if (UNE_COLONNE.matches) retourVue(); if (themeCommun()) remonter(); else versEnsemble(); });
   box.head.append(x);
 }
-// Survol, dans la fiche, d'un élément du graphique (proposition, thème, candidat) : s'il est hors de la vue (zoom,
-// déplacement), la caméra glisse juste assez pour le montrer, après un court arrêt du pointeur (parcourir une liste ne fait
-// pas danser la carte). La vue reste ensuite où elle est ; « Recadrer » revient au cadrage initial.
-let VOIR_T = 0;
+// La carte et la fiche partagent la même temporisation. Un passage rapide ne déplace rien.
+let VOIR_T = 0, CIBLE_VUE = null;
 function voirDansLaVue(cible) {
+  const S = SCENE;
+  if (cible && CIBLE_VUE?.scene === S && CIBLE_VUE.star === cible.star
+      && CIBLE_VUE.prop === cible.prop && CIBLE_VUE.cand === cible.cand) return;
   clearTimeout(VOIR_T);
-  if (!cible || !SCENE || state.list || VISITE) return;
-  VOIR_T = setTimeout(() => {
-    const S = SCENE; if (!S || !CAM || state.list) return;
-    let x = null, y = null;
-    if (cible.cand) { const C = S.centres.find(k => k.ctr.c === cible.cand); if (C && C.x != null) { x = C.x; y = C.y; } }
-    else {
-      const e = cible.prop && [...S.props, ...S.railProps].find(k => k.g._pid === cible.prop);
-      const st = !e && cible.star && [...S.stars, ...S.rails].find(k => k.s.key === cible.star);
-      // vraie place (un glyphe écarté peut être dessiné jusqu'à une cinquantaine de pixels plus loin) ; en marge : son seul axe
-      if (e) { if (e.x != null) { x = e.x; y = e.y; } else if (e.onX) x = e.ox; else y = e.oy; }
-      else if (st && st.ox != null) { if (!st.R || st.onX) x = st.ox; if (!st.R || !st.onX) y = st.oy; }
-    }
-    amenerDansLaVue(x, y);
-  }, 250);
-}
-function amenerDansLaVue(px, py) {
-  const S = SCENE, G = S.G, m = mapper(CAM, G), marge = Math.min(60, G.PW / 5, G.PH / 5);
-  const ecart = (v, a, b) => v == null ? 0 : v < a ? v - a : v > b ? v - b : 0;
-  const ex = ecart(px, G.M.l + marge, G.M.l + G.PW - marge), ey = ecart(py, G.M.t + marge, G.M.t + G.PH - marge);
-  if (!ex && !ey) return;
-  const c = CAM, dx = ex / m.kx, dy = -ey / m.ky, pe = S.pe == null ? 1 : S.pe;
-  USER_CAM = true;
-  animate(CAM, clampCam({ x0: c.x0 + dx, x1: c.x1 + dx, y0: c.y0 + dy, y1: c.y1 + dy }), pe, pe, null, 450);
+  CIBLE_VUE = null;
+  if (!cible || !S || !CAM || state.list || VISITE || LAST_TYPE === "touch") return;
+  CIBLE_VUE = { ...cible, scene: S };
+  const cadrer = () => {
+    if (SCENE !== S || state.list || VISITE || PTS.size || WZ) return;
+    if (ANIM) { VOIR_T = setTimeout(cadrer, 80); return; }
+    const c = cible.cand || cible.star.split("|")[0];
+    const centre = S.centres.find(k => k.ctr.c === c)?.ctr;
+    const theme = cible.star && (S.stars.find(k => k.s.key === cible.star) || S.rails.find(k => k.s.key === cible.star))?.s;
+    const point = cible.prop && (S.props.find(k => k.g._pid === cible.prop) || S.railProps.find(k => k.g._pid === cible.prop));
+    const p = point?.q.p || (cible.prop && $("chart").querySelector('.sj-point[data-id="' + CSS.escape(cible.prop) + '"]')
+      && D.proposals.find(q => q.id === cible.prop));
+    // En marge, seule la coordonnée notée intervient. La première valeur sert d’ancre sous la souris.
+    const xs = [p ? AXES[state.x].get(p) : null, theme?.sx?.c, centre?.x].filter(Number.isFinite);
+    const ys = [p ? AXES[state.y].get(p) : null, theme?.sy?.c, centre?.y].filter(Number.isFinite);
+    cadrerLien(xs, ys);
+  };
+  VOIR_T = setTimeout(cadrer, 250);
 }
 let CHIFFRES_OUVERT = false;  // fiche d'un candidat : « Détails chiffrés » replié tant que le lecteur ne l'ouvre pas
 function lienProgramme(c, t) {
@@ -826,7 +822,7 @@ function signalerMarque(m, on) {
   if (groupe) m.prepend(...m._ondes); else m.before(...m._ondes);
 }
 // Le signal reste local à la proposition ou à la pastille qui la contient.
-function flashProp(id, on, starKey, voir = false, survol = voir) {
+function flashProp(id, on, starKey, survol = false) {
   if (state.list || forme() === "sujet") return;
   // La vue masquée peut encore contenir un point de la même proposition.
   const points = id ? [...vueActive().querySelectorAll(`.sj-point[data-id="${CSS.escape(id)}"]`)] : [];
@@ -856,7 +852,7 @@ function flashProp(id, on, starKey, voir = false, survol = voir) {
     if (on && !g.querySelector(".flash-ring")) { const c = el("circle", { r: 15, class: "flash-ring" }); g.insertBefore(c, g.firstChild); }
     if (on) g.parentNode.append(g);  // au premier plan, au-dessus des points voisins
   }
-  if (voir) voirDansLaVue(on ? { prop: id, star: starKey } : null);
+
 }
 const fmt = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v));
 function fmtAxis(k, v) { return AXES[k] && AXES[k].signed ? fmt(v) : String(Math.round(v)); }

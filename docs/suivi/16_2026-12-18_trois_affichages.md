@@ -114,6 +114,17 @@ Poussé et **publié le 2026-12-19**. Export en ligne identique au local avant p
 scripts et feuilles servis sont identiques aux fichiers locaux, et un thème ouvert en « Rangées » s'affiche en ligne sans
 erreur.
 
+## 2026-12-19 : survol qui recadre la carte, libellé « Constitution ou accord international »
+
+- **Survol** : survoler sur la « Carte », ou dans la fiche, un thème, une proposition ou un candidat recadre juste assez
+  pour montrer le lien avec sa pastille et son centre (`camera.js` : `cadrerLien`, `fiche.js` : `voirDansLaVue`). Un geste
+  sur le graphique interrompt le recadrage. 515 tests passent et les scripts sont syntaxiquement corrects ; **pas vérifié
+  dans le navigateur** au moment du commit.
+- **Libellé** : « Constitution ou traité » devient « Constitution ou accord international » (fiche et page Méthode), parce
+  que la réponse couvre aussi une règle ou un budget de l'Union européenne. Fiche vérifiée en local.
+- **Spec v8** : section A11 ([spec](../spec_q2_v8_2027.md)), libellés des repères et indicateur en deux parts.
+- Commité, ni poussé ni publié.
+
 ## Ouvert
 
 - Les « même réponse » et « réponse opposée » viennent de codes d'un modèle, **non vérifiés** ; le site le dit

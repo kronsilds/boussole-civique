@@ -81,7 +81,7 @@ function creerPointVoisin(calque, q) {
     bulle(e.clientX, e.clientY);
   });
   g.addEventListener("pointerleave", e => {
-    leaveTip(e); unhoverCand();
+    leaveTip(e); unhoverCand(e);
     if (marge) { clearTimeout(RAIL_CLOSE); RAIL_CLOSE = setTimeout(() => openRail(null), 250); marge = null; }
   });
   g.addEventListener("click", ouvrir);
