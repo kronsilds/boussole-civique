@@ -98,6 +98,18 @@ fichiers servis identiques aux fichiers locaux, nouveau bandeau sur `/candidats/
 - Pas vérifié : une vraie recherche « Sens » (payante), la relecture avec un lien personnel, le survol à la souris,
   Safari, Firefox et un vrai téléphone.
 
+## Comparer un thème chez tous les candidats (2026-12-19)
+
+- « Rangées » et « Carte » : ouvrir une pastille de thème ouvre désormais ce thème chez **tous les candidats**, et non plus
+  les seules propositions d'un candidat. Un bouton « thème × » et le fil d'Ariane ramènent aux thèmes ; le décompte et le
+  menu des axes comptent le thème ouvert. Adresse de la vue : `themeOuvert=<thème>`.
+- « Rangées » : survoler une pastille montre la même chez les autres candidats, sans déplier leurs rangées.
+- « Carte » : « Tout le thème » ouvre ses propositions ; les positions d'ensemble des candidats restent affichées ; le
+  survol d'une proposition la relie à sa pastille puis au centre du candidat ; le survol d'un nom ne déplie plus d'étoile
+  quand une sélection, un filtre ou une recherche est en cours.
+- 515 tests passent ; vérifié dans le navigateur intégré (ouverture du thème en Rangées puis sur la Carte, proposition,
+  deux retours), sans erreur. Pas vérifié : le survol à la souris et le téléphone.
+
 ## Ouvert
 
 - Les « même réponse » et « réponse opposée » viennent de codes d'un modèle, **non vérifiés** ; le site le dit
