@@ -36,6 +36,44 @@ recherche « Sens » n'a pas été essayée.
   plus tant qu'on la survole (`tip.ancre`, `infobulle.js`).
 - Libellés des quatre boutons de la barre à partir de 1 470 px de large seulement (la barre passait sur deux lignes).
 
+## Polissage de l'interface (2026-12-19)
+
+Première passe de l'utilisateur, puis passe d'unification demandée : petits défauts (tailles, alignements, textes inutiles,
+informations en double ou cachées), entêtes collés de même style, plus de double défilement, groupes des listes mis en
+valeur, style « constellation » partout, thème clair ou sombre gardé d'une page à l'autre. Commité (`ff0ecc5`, branche
+`pipeline-unifie`, avec la première passe), poussé et **publié le 2026-12-19 vers 1 h 20**. L'export en ligne était
+identique au local (14 840 propositions, aucune ajoutée, retirée ou modifiée) : seule l'interface a changé. Vérifié en ligne :
+fichiers servis identiques aux fichiers locaux, nouveau bandeau sur `/candidats/attal`, carte et fiche sans erreur.
+
+- Barre collée : affichage « Sujet · Rangées · Carte », recherche « Mots / Sens », trois menus Candidats, Thèmes et Sujets
+  (libellé et choix), icônes (Aide, Noms masqués, Liste, Vues et partage, Réglages) ; ligne fixe du fil d'Ariane et du
+  décompte. Réglages en quatre groupes (Axes, Calcul des positions, Sur la carte, Dans les fiches), poids dessous.
+- Un seul défilement, celui de la page : aucune vue ni liste n'a de défilement propre ; question et colonnes de « Sujet »,
+  échelle de « Rangées », titres du tableau et en-tête de fiche collés sous la barre ; colonne de droite collée dans les
+  deux sens (`collerColonne`). Choix de l'axe des rangées par un bouton et le même menu que la carte.
+- Libellés de groupe d'un seul style (petites capitales) dans les menus, les listes, les réglages et les fiches ; étoiles
+  des candidats dans la légende et les bandeaux de comparaison.
+- Réglage « Montrer les axes sans rapport » (adresse `vides=1`) : piste hachurée à leur place dans les fiches ; sinon
+  nommés et repliés en bas.
+- Carte : plus de traits droits « même sujet » (ils brouillaient la carte) ; une proposition ouverte n'est reliée que par
+  les arcs « même réponse » et « réponse opposée », sinon les points du même sujet ressortent seuls. Légende des arcs avec
+  un échantillon de trait. Infobulle sans axe en double quand l'importance est aussi un axe affiché.
+- Fiche d'une proposition dans l'ordre de lecture : texte, citation (plus en gras), une ligne pour la source et le passage
+  entier, contexte, une rangée de pastilles (statut, lecture, place dans le programme, précision, hors sélection), axes
+  affichés, sujet, puis autres axes, cadre juridique et signalement. Trois tailles de texte. Les listes « Même réponse »,
+  « Réponse opposée », « Autre réponse » partagent les mêmes colonnes.
+- Fiche d'un candidat : une ligne d'identité, ses positions, ses propositions phares, ses thèmes en tableau (une ligne
+  par thème, une colonne par axe, noms et pôles une seule fois ; environ 3 600 px ramenés à 2 460 px), détails chiffrés
+  repliés en lignes nom / valeur. Fiche d'une pastille : une ligne d'indications, ses positions, ses cinq propositions les
+  plus importantes puis toutes à la demande (elles étaient toutes repliées), les sujets à comparer, les autres axes.
+- Pages /candidats/ et /themes/ sous le même bandeau que la carte (logo, titre, menu des pages) ; bouton clair ou sombre en
+  icône au bout du menu, à côté de « Mentions légales », sur toutes les pages ; choix gardé (localStorage `atlas-theme`).
+- Défauts corrigés en route : menu Réglages qui s'ouvrait en bande de quelques pixels (ancré sur son bouton) ; icônes de
+  « Sujet · Rangées · Carte » décalées (sélecteur mort) ; carte réduite à 520 px après un passage par Rangées ou Sujet
+  avec un sujet choisi (la carte porte la classe `recherche`, comme le champ de la barre, dont la règle de largeur
+  s'appliquait aussi à elle).
+- Vérifié à 1 912 px en clair et en sombre, et au téléphone (390 px) ; 512 tests passent.
+
 ## Ouvert
 
 - Les « même réponse » et « réponse opposée » viennent de codes d'un modèle, **non vérifiés** ; le site le dit
@@ -43,3 +81,6 @@ recherche « Sens » n'a pas été essayée.
 - Écart avec le site avant publication (14 840 propositions contre 14 943) : ce sont les 103 propositions rejetées le
   2026-12-17 (vie interne ou stratégie de parti : 102 de Roussel, 1 d'Arthaud) ; aucune autre ne manque.
 - La recherche « Sens » n'a pas été essayée avec une vraie requête (appel payant).
+- Après le polissage du 2026-12-19 : la visite guidée et l'aide « ? » n'ont pas été rejouées (les identifiants des boutons
+  de la barre ont changé, cibles mises à jour mais non éprouvées) ; la fiche d'une proposition réordonnée n'a pas été
+  revue au téléphone.
