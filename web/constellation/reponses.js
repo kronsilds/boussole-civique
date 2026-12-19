@@ -84,6 +84,7 @@ function replie(cle, titre, contenu) {
 }
 function blocQuestion(st, Q, i, vus) {
   const bloc = creer("section", "sj-question"), grille = creer("div", "sj-colonnes");
+  bloc.dataset.q = Q.cle || String(i + 1);  // « question= » de l'adresse (allerQuestion)
   const titre = creer("h3", "", Q.question);
   if (state.sujets.length > 1) titre.prepend(creer("span", "sj-rappel", sujets().get(st).label));
   bloc.append(titre);
@@ -227,6 +228,14 @@ function dessinerReponses() {
   }
   ancrerQuestions();
   marquerReponses();
+}
+// Lien d'une page fixe vers l'une des questions d'un sujet (« question=<clé> », lu au chargement seulement, jamais réécrit
+// dans l'adresse) : la vue « Sujet » défile jusqu'à elle, sous la barre collée.
+function allerQuestion(cle) {
+  if (!cle || forme() !== "sujet") return;
+  const bloc = [...$("reponsesView").querySelectorAll(".sj-question")].find(b => b.dataset.q === cle);
+  if (!bloc) return;
+  requestAnimationFrame(() => window.scrollTo(0, bloc.getBoundingClientRect().top + window.scrollY - document.querySelector(".filters").offsetHeight - 8));
 }
 // La proposition ouverte est cerclée ; les autres disent leur rapport à elle.
 function marquerReponses() {

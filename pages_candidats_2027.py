@@ -114,16 +114,21 @@ article{padding:15px 16px}blockquote{font-size:16px}.grille{grid-template-column
 .grille:not(.candidats) a{padding:9px 10px;font-size:13px;gap:5px 7px}section>h2{font-size:18px}section>h2 .pi{display:none}}
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 .rep{margin-top:12px;border-top:1px solid var(--trait);padding-top:10px}
-.rep-r{margin:0 0 8px}.rep-r span{display:block;font-size:13px;color:var(--gris);line-height:1.4}.rep-r b{font-family:var(--titre);font-size:17px}
+.rep-r{margin:0 0 8px}.rep-r a{display:block;width:fit-content;font-size:13px;color:var(--gris);line-height:1.4}
+.rep-r a:hover{color:var(--encre)}.rep-r b{font-family:var(--titre);font-size:17px}
 .rep details{margin-top:4px;border-top:0;padding-top:0}
-.rep summary{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;list-style:none}.rep summary::-webkit-details-marker{display:none}
-.rep summary::before{content:"▸";color:var(--gris)}.rep details[open]>summary::before{content:"▾"}
-.rep summary b{font-weight:600}.rep summary .oppose b{border-bottom:2px solid var(--encre)}
+.repli>summary{display:flex;gap:9px;list-style:none}.repli>summary::-webkit-details-marker{display:none}
+.repli>summary::before{content:"";flex:none;width:7px;height:9px;margin-top:calc(.8em - 4.5px);background:currentColor;
+clip-path:polygon(0 0,100% 50%,0 100%);transition:transform .15s}.repli[open]>summary::before{transform:rotate(90deg)}
+.repli-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px}
+.comptes{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--gris)}.comptes b{font-weight:600;color:var(--encre)}
 .rep h4{margin:14px 0 6px;font:600 14px/1.4 system-ui,sans-serif}
 .rep details li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px}.rep details li.eteint{opacity:.5}
 .rep details li a.titre{display:block}.rep .plus{font-size:12px;color:var(--gris)}
 .rep-non,.rep-regle{margin:8px 0 0;font-size:13px;color:var(--gris)}
 .rep-alerte{font-size:13px;border:1px dashed var(--trait);border-radius:10px;padding:8px 12px}
+/* tout le repli s'aligne sur le texte de son titre : le triangle reste seul dans la marge */
+.repli>:not(summary),.rep-r,.rep-r~.rep-non{margin-left:16px}
 .ciel{margin:14px 0 6px}.ciel svg.cadran{width:100%;max-width:700px;height:auto;display:block;margin:0 auto}
 .cadran text{font:14.5px system-ui,sans-serif;fill:var(--encre)}.cadran .n{fill:var(--gris);font-size:12.5px}
 .cadran .centre{font:600 19px var(--titre)}.cadran .brin{stroke:var(--trait);stroke-width:1}
@@ -357,6 +362,13 @@ def barre(corpus: Corpus, cid: str, t: str | None = None) -> str:
     return f'{fil(*etapes)}<a class="bouton" href="/?fiche={e(cid)}">Sur la carte</a>'
 
 
+def repli(comptes: str, corps: str) -> str:
+    """Repli « Le meme sujet chez d'autres candidats », le meme sous une fiche avec ou sans question : triangle, titre,
+    puis les nombres, qui passent sous le titre (et non sous le triangle) quand la ligne est trop courte."""
+    return (f'<details class="repli"><summary><span class="repli-t"><span>Le même sujet chez d’autres candidats</span>'
+            f'<span class="comptes">{comptes}</span></span></summary>{corps}</details>')
+
+
 def voisins(corpus: Corpus, p: dict) -> str:
     """Le meme sujet chez d'autres candidats (`px` de l'export), replie : liens vers leur page de theme."""
     lignes = []
@@ -367,9 +379,9 @@ def voisins(corpus: Corpus, p: dict) -> str:
                           f'<a href="{RACINE}{e(q["c"])}/{e(q["t"])}#{e(q["id"])}">{e(q.get("title"))}</a></div></li>')
     if not lignes:
         return ""
-    return ('<details><summary>Le même sujet chez d’autres candidats</summary>'
-            f'<ul>{"".join(lignes)}</ul><p class="muted">Rapprochement automatique par le sens : le même sujet, pas forcément '
-            'le même avis.</p></details>')
+    return repli(f'<span><b>{len(lignes)}</b> candidat{"s" if len(lignes) > 1 else ""}</span>',
+                 f'<ul>{"".join(lignes)}</ul><p class="muted">Rapprochement automatique par le sens : le même sujet, pas forcément '
+                 'le même avis.</p>')
 
 
 def relation(qs: list[dict], a, b) -> str:
@@ -408,7 +420,13 @@ def reponses(corpus: Corpus, p: dict) -> str | None:
             r = relation(qs, p["rp"], q.get("rp"))
             if r in groupes:
                 groupes[r].setdefault(cid, []).append(q)
-    haut = "".join(f'<p class="rep-r"><span>{e(q["question"])}</span><b>{e(rep)}</b></p>' for q, rep in donnees)
+    # la question mene a l'affichage « Sujet » de la carte, cette proposition ouverte parmi les reponses de tous ; quand le
+    # sujet a plusieurs questions, la carte defile jusqu'a celle-ci (`question=`, cle de la question)
+    def vue(q: dict) -> str:
+        cle = f'&amp;question={e(q["cle"])}' if len(qs) > 1 and q.get("cle") else ""
+        return f'/?sujet={e(s)}&amp;affichage=sujet&amp;proposition={e(p.get("id"))}{cle}'
+    haut = "".join(f'<p class="rep-r"><a href="{vue(q)}" title="Qui répond quoi, sur la carte">{e(q["question"])}</a>'
+                   f'<b>{e(rep)}</b></p>' for q, rep in donnees)
     if not any(groupes.values()):
         return f'<div class="rep">{haut}<p class="rep-non">Aucun autre candidat n’a répondu à cette question.</p></div>'
     page, proches, sommaire, corps = corpus.adresse_sous(s), set(p.get("px") or []), "", ""
@@ -427,10 +445,9 @@ def reponses(corpus: Corpus, p: dict) -> str | None:
                        f'<a class="titre" href="{e(page)}#{e(q.get("id"))}">{e(q.get("title"))}</a>{plus}</div></li>')
         corps += f'<h4>{signe} {titre} · {pluriel(len(g), "candidat")}</h4><ul>{lignes}</ul>'
     regles = "".join(f'<p class="rep-regle">Comptées comme opposées : {e(camps_en_mots(q))}.</p>' for q, _ in donnees)
-    return (f'<div class="rep">{haut}<details><summary>{sommaire}</summary>{corps}{regles}'
+    return (f'<div class="rep">{haut}' + repli(sommaire, f'{corps}{regles}'
             '<p class="rep-regle">Codage par un modèle, non vérifié : la citation et le document font foi.</p>'
-            f'<p class="rep-regle"><a href="/?sujet={e(s)}&amp;affichage=sujet">Voir qui répond quoi, colonne par colonne →</a></p>'
-            '</details></div>')
+            f'<p class="rep-regle"><a href="{vue(donnees[0][0])}">Voir qui répond quoi, colonne par colonne →</a></p>') + '</div>')
 
 
 def fiche(corpus: Corpus, p: dict, sujet: bool = True, sur: str | None = None) -> str:

@@ -871,15 +871,16 @@ function propDetail(box, p) {
       montrer(false);
     }
     box.append(q);
+    // le passage entier se déplie depuis le bas de la citation, avant la source
+    if (boutonContexte) { const l = creer("div", "fiche-passage"); l.append(boutonContexte); box.append(l); }
   }
-  // Une ligne sous la citation : le document, sa page, et le passage entier.
+  // Une ligne sous la citation : le document et sa page.
   const src = creer("div", "fiche-source");
   if (state.masked) src.append("Source masquée pour préserver l’anonymat.");
   else if (p.url) {
     const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener";
     a.textContent = (p.src || "Document source") + (p.page ? ", p. " + p.page : ""); src.append(a);
   } else src.append(`${p.src || "Document source"}${p.page ? ", p. " + p.page : ""} · sans lien public`);
-  if (boutonContexte) src.append(" · ", boutonContexte);
   box.append(src);
   if (p.cx && texte(p.cx) !== texte(p.quote)) box.append(creer("p", "fiche-cx", `Contexte : « ${maskText(p.cx)} »`));
   // Comment elle a été lue, en une rangée de pastilles : statut de publication, lecture par les modèles, place dans le

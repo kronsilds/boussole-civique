@@ -26,6 +26,7 @@ function init(data) {
   $("app").classList.remove("hidden");
   render();
   markSelectedCand();
+  allerQuestion(demande.get("question"));  // lien d'une page fixe vers l'une des questions du sujet
   signalerJournal();
   if (pageCourante()) { remplirPage(pageCourante()); montrerRubrique(); }  // page ouverte avant la fin du chargement
   // Première visite, sans vue dans l'adresse ni page ouverte : les points de départ (un lien partagé ouvre directement sa vue).

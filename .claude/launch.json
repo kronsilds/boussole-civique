@@ -57,6 +57,18 @@
       ],
       "port": 8010,
       "autoPort": false
+    },
+    {
+      "name": "boussole-verif-2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "serveur_constellation_2027.py",
+        "--port",
+        "8012",
+        "--sans-contributions"
+      ],
+      "port": 8012,
+      "autoPort": false
     }
   ]
 }

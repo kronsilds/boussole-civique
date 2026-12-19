@@ -95,6 +95,32 @@ class Reponses(unittest.TestCase):
         self.assertIn('class="cadran"', page)
         self.assertIn(PC.SCRIPT_SUJET, page)
 
+    def test_meme_titre_avec_ou_sans_question(self):
+        """Sous une fiche, avec question (reponses) ou sans (voisins) : le meme repli, le meme titre, suivi des nombres."""
+        export = jeu_repondu(["C", "C", "A"])
+        export["proposals"][0]["px"] = ["m-c1-0", "m-c2-0"]
+        avec = PC.pages(export)["/themes/sante/hopital"].split('<article id="m-c0-0"')[1].split("</article>")[0]
+        del export["sous_themes"][0]["q"]
+        sans = PC.pages(export)["/themes/sante/hopital"].split('<article id="m-c0-0"')[1].split("</article>")[0]
+        for bloc in (avec, sans):
+            self.assertIn('<details class="repli"><summary><span class="repli-t"><span>Le même sujet chez d’autres candidats'
+                          '</span><span class="comptes">', bloc)
+        self.assertIn("<b>2</b> candidats", sans)
+
+    def test_la_question_mene_a_la_vue_sujet_de_la_carte(self):
+        page = PC.pages(jeu_repondu(["C", "C", "A"]))["/themes/sante/hopital"]
+        premier = page.split('<article id="m-c0-0"')[1].split("</article>")[0]
+        self.assertIn('<p class="rep-r"><a href="/?sujet=hopital&amp;affichage=sujet&amp;proposition=m-c0-0" '
+                      'title="Qui répond quoi, sur la carte">Ouvrir ou fermer des lits ?</a>', premier)
+        # deux questions : chaque lien dit laquelle, pour que la carte defile jusqu'a elle
+        export = jeu_repondu([None, None, None])
+        export["sous_themes"][0]["q"] = [QUESTION, {**QUESTION, "cle": "g", "question": "Qui paie ?"}]
+        for row, code in zip(export["proposals"], (["X", "B"], ["A", "B"], ["C", "A"])):
+            row["rp"] = code
+        premier = PC.pages(export)["/themes/sante/hopital"].split('<article id="m-c0-0"')[1].split("</article>")[0]
+        self.assertIn('proposition=m-c0-0&amp;question=g" title="Qui répond quoi, sur la carte">Qui paie ?</a>', premier)
+        self.assertNotIn("question=f", premier)
+
     def test_pas_encore_lue_n_est_pas_sans_reponse(self):
         page = PC.pages(jeu_repondu(["X", None, "A"]))["/themes/sante/hopital"]
         article = lambda uid: page.split(f'<article id="{uid}"')[1].split("</article>")[0]

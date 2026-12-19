@@ -74,6 +74,14 @@ fichiers servis identiques aux fichiers locaux, nouveau bandeau sur `/candidats/
   s'appliquait aussi à elle).
 - Vérifié à 1 912 px en clair et en sombre, et au téléphone (390 px) ; 512 tests passent.
 
+## Retouches des fiches (2026-12-19, commitées, pas encore publiées)
+
+- Pages fixes : la question d'une proposition mène à l'affichage « Sujet » de la carte ; quand le sujet a plusieurs questions,
+  `question=<clé>` fait défiler jusqu'à la bonne (`allerQuestion`).
+- Pages fixes : « Le même sujet chez d'autres candidats » est le même repli avec ou sans question, suivi des nombres.
+- Fiche d'une proposition : le passage entier se déplie sous la citation, avant la ligne de la source.
+- 514 tests passent.
+
 ## Ouvert
 
 - Les « même réponse » et « réponse opposée » viennent de codes d'un modèle, **non vérifiés** ; le site le dit

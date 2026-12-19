@@ -547,6 +547,8 @@ optgroup option { font-weight: 400; color: var(--text-primary); }
 .detail .fiche-source, .detail .fiche-cx { margin: 4px 0; font-size: 12px; line-height: 1.45; color: var(--text-muted); }
 .detail .fiche-source a { color: var(--text-secondary); }
 .detail .fiche-source .linkbtn { font-size: inherit; }
+.detail .fiche-passage { margin: 2px 0 6px; font-size: 12px; line-height: 1.45; }
+.detail .fiche-passage .linkbtn { font-size: inherit; }
 .detail .sigs { margin: 10px 0 2px; }
 .detail .voisins-props { border-top: 0; padding-top: 0; }
 .detail .sj-reponse b { font-size: 13.5px; font-weight: 650; }
