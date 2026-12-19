@@ -163,6 +163,9 @@ let DETAIL_CLE;
 function renderDetail(stars = LAST_STARS, vueRedessinee = false) {
   const box = $("detail"), corps = $("detailCorps"), hors = $("unrated");
   const avant = DETAIL_CLE, position = corps.scrollTop;
+  // La pastille d’origine sert uniquement à l’animation, jamais au partage de la comparaison.
+  const source = state.selected?.star && !state.selected.prop && themeRangees() ? state.selected.star : null;
+  if (source) { state.selected = { theme: themeRangees() }; state.zoom = null; }
   renderDetailCorps(stars);
   // L’en-tête et le corps sont frères. On réutilise le même conteneur pour garder
   // la lecture en place lors d’un tri, d’un dépliage ou d’un changement de taille.
@@ -171,7 +174,7 @@ function renderDetail(stars = LAST_STARS, vueRedessinee = false) {
   syncTiroir();
   corps.scrollTop = avant === DETAIL_CLE ? position : 0;
   if (avant !== undefined && avant !== DETAIL_CLE && state.selected) entree(corps);
-  margeSelection(); suivreSelection(vueRedessinee);
+  margeSelection(); suivreSelection(vueRedessinee, source);
 }
 // Marge ouverte d'elle-même : thème ouvert rangé dans une marge, ou proposition affichée dans la fiche et rangée dans une
 // marge. La marge se referme quand plus rien ne la retient.
@@ -229,7 +232,7 @@ function renderDetailCorps(stars = LAST_STARS) {
   planUrl();  // la fiche ouverte fait partie de l'adresse de la vue
   const box = $("detail"); box.replaceChildren(); box.classList.remove("guide", "guide-ferme", "a-cand"); box.style.removeProperty("--cand");
   box.head = null;  // en-tête de la fiche précédente (nom du candidat…) : ne pas le reprendre dans le guide
-  const sel = state.selected;
+  const sel = state.selected?.theme && !state.selected.prop ? null : state.selected;
   box.setAttribute("aria-live", sel ? "polite" : "off");  // le guide ne se relit pas à chaque rendu
   const cle = JSON.stringify(sel ? { c: sel.cand, p: sel.prop, s: sel.star } : [forme(), state.list, state.sujets]);
   if (cle !== DETAIL_CLE) {
@@ -353,7 +356,9 @@ function slider(k, { value, range, jev, meta, tip }) {
 // Fiche d'un candidat : son centre sur les deux axes réglés, puis chaque thème avec son curseur sur ces axes.
 // Le graphique suit : un thème ouvert se referme et la constellation se cadre sur le candidat.
 function selectCand(id) {
+  const quitterTheme = SCENE && themeCommun();
   state.selected = { cand: id }; state.listAxis = null;
+  if (quitterTheme) { USER_CAM = false; render(); revealDetail(); return; }
   if (!SCENE || state.list) state.zoom = null;
   renderDetail(); markSelectedCand(); revealDetail();
   if (state.list || !SCENE) return;
@@ -395,6 +400,7 @@ function enteteFiche(box, { c, t, titre }) {
   if (t) {
     const key = c + "|" + t;
     const ouvrirTheme = () => {
+      if (themeCommun()) return montrerFiche({ theme: t });
       const s = LAST_STARS.find(q => q.key === key);
       if (s && !state.list && (s.sx || s.sy) && state.zoom !== s.key) return zoomIn(s);  // le graphique ouvre le thème
       state.selected = { star: key }; renderDetail();
@@ -406,7 +412,7 @@ function enteteFiche(box, { c, t, titre }) {
   if (titre) { const h = document.createElement("h3"); h.className = "fiche-titre"; h.textContent = titre; box.head.append(h); }
   const x = document.createElement("button"); x.type = "button"; x.className = "guide-fermer fiche-fermer"; x.textContent = "×";
   x.setAttribute("aria-label", "Fermer la fiche"); x.title = "Fermer la fiche (Échap)";
-  x.addEventListener("click", () => { if (UNE_COLONNE.matches) retourVue(); versEnsemble(); });
+  x.addEventListener("click", () => { if (UNE_COLONNE.matches) retourVue(); if (themeCommun()) remonter(); else versEnsemble(); });
   box.head.append(x);
 }
 // Survol, dans la fiche, d'un élément du graphique (proposition, thème, candidat) : s'il est hors de la vue (zoom,
@@ -797,10 +803,13 @@ function goToProp(s, p) {
   const star = carte && LAST_STARS.find(x => x.key === s.key);
   // Les points d’un sujet ou d’une recherche sont déjà sur la carte. Ouvrir
   // la fiche ne doit ni les remplacer par le seul thème ni recadrer la scène.
-  const ensemble = carte && SCENE?.search;
+  const commun = carte && themeCommun();
+  const ensemble = carte && SCENE?.search && (!commun || commun === p.t);
   if (!ensemble && star && (star.sx || star.sy) && state.zoom !== star.key) zoomIn(star);
   state.selected = { prop: p.id, star: s.key };
-  if (ensemble) { state.selected.ensemble = true; unhoverCand(); }
+  if (ensemble && commun) state.selected.theme = commun;
+  else if (ensemble) state.selected.ensemble = true;
+  if (carte) unhoverCand();
   renderDetail(); revealDetail();
   if (carte && SCENE) flashProp(p.id, false, s.key);
 }
@@ -817,13 +826,21 @@ function signalerMarque(m, on) {
   if (groupe) m.prepend(...m._ondes); else m.before(...m._ondes);
 }
 // Le signal reste local à la proposition ou à la pastille qui la contient.
-function flashProp(id, on, starKey, voir = false) {
+function flashProp(id, on, starKey, voir = false, survol = voir) {
   if (state.list || forme() === "sujet") return;
   // La vue masquée peut encore contenir un point de la même proposition.
   const points = id ? [...vueActive().querySelectorAll(`.sj-point[data-id="${CSS.escape(id)}"]`)] : [];
-  if (forme() === "rangees") return flashRang(points, on, starKey);
+  if (forme() === "rangees") {
+    if (!id && starKey && !THEME_DEPLIE && rangeesParThemes()) return comparerPastilles(on ? starKey.split("|")[1] : null);
+    return flashRang(points, on, starKey);
+  }
   for (const g of points) signalerMarque(g, on);
   if (!SCENE) return;
+  if (survol && starKey) {
+    const [c, t] = starKey.split("|");
+    if (on) hoverStar({ c, t }, id);
+    else if (HL.c === c && HL.t === t) unhoverCand();
+  }
   const enMarge = SCENE.railProps.find(({ g }) => g._pid === id);
   const cibles = [...SCENE.props, ...SCENE.railProps].filter(({ g }) => g._pid === id).map(({ g }) => g);
   // un point « sur le même sujet » déjà signalé suffit : ne pas allumer en plus l'étoile de son thème
@@ -1108,10 +1125,11 @@ function renderUnrated(stars = LAST_STARS) {
   const sum = document.createElement("summary"), h = document.createElement("h2");
   sum.append(h); box.append(sum); cadre.append(box);
   box.addEventListener("toggle", () => { if (!zoomStar) UNRATED_OUVERT = box.open; });
-  if (zoomStar) {
+  if (zoomStar || themeCommun()) {
+    const props = zoomStar ? zoomStar.props : stars.flatMap(s => s.props);
     const vx = p => AXES[state.x].get(p), vy = p => AXES[state.y].get(p);
-    const marge = zoomStar.props.filter(p => (vx(p) == null) !== (vy(p) == null)).length;
-    const miss = zoomStar.props.filter(p => vx(p) == null && vy(p) == null);
+    const marge = props.filter(p => (vx(p) == null) !== (vy(p) == null)).length;
+    const miss = props.filter(p => vx(p) == null && vy(p) == null);
     h.textContent = `Propositions hors carte (${miss.length})`;
     const p = document.createElement("div");
     p.textContent = (marge ? `En marge : ${nbProps(marge)} avec une seule note. ` : "")
@@ -1121,7 +1139,9 @@ function renderUnrated(stars = LAST_STARS) {
       const ul = document.createElement("ul");
       for (const q of miss) {
         const li = document.createElement("li"); const b = document.createElement("button"); b.className = "linkbtn";
-        b.textContent = maskText(q.title) || q.id; b.addEventListener("click", () => goToProp(zoomStar, q));
+        const titre = maskText(q.title) || q.id;
+        b.textContent = zoomStar ? titre : candShort(q.c) + " · " + titre;
+        b.addEventListener("click", () => goToProp(zoomStar || { key: q.c + "|" + q.t }, q));
         li.append(b); ul.append(li);
       }
       box.append(ul);

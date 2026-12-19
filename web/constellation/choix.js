@@ -34,7 +34,7 @@ function normaliserChoix() {
   if (seCompare(ids) ? !compare || state.compare.length !== ids.length : compare) poserCands(ids, false);
   // un sujet dont le thème vient d'être masqué sort de la sélection
   const restes = state.sujets.filter(id => !state.hiddenThemes.has(sujets().get(id).t));
-  if (restes.length !== state.sujets.length) { state.sujets = restes; if (!restes.length) reprendreAxes(); }
+  if (restes.length !== state.sujets.length) { if (forme() === "rangees") state.affichage = "rangees"; state.sujets = restes; if (!restes.length) reprendreAxes(); }
 }
 
 // ---------- les puces des listes ----------

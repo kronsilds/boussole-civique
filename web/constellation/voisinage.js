@@ -77,10 +77,11 @@ function creerPointVoisin(calque, q) {
     if (e.pointerType === "touch") return;
     marge = dansMarge();
     if (marge) { clearTimeout(RAIL_CLOSE); openRail(marge); }
+    hoverStar(q, q.id);
     bulle(e.clientX, e.clientY);
   });
   g.addEventListener("pointerleave", e => {
-    leaveTip(e);
+    leaveTip(e); unhoverCand();
     if (marge) { clearTimeout(RAIL_CLOSE); RAIL_CLOSE = setTimeout(() => openRail(null), 250); marge = null; }
   });
   g.addEventListener("click", ouvrir);
@@ -131,4 +132,18 @@ function dessinerVoisinage() {
     if (calque.lastElementChild !== g) calque.append(g);  // la proposition ouverte reste au-dessus
   }
   for (const g of deja.values()) g.remove();
+  relierVoisin();
+}
+// Les propositions ajoutées par comparaison n’ont pas de branche dans la scène de base.
+function relierVoisin() {
+  const calque = $("chart").querySelector(".sj-calque");
+  if (!calque) return;
+  calque.querySelector(".sj-trajet")?.remove();
+  if (!HL.prop || !SCENE) return;
+  const point = calque.querySelector('.sj-point[data-id="' + CSS.escape(HL.prop) + '"]')?.lastElementChild;
+  if (!point) return;
+  const theme = [...SCENE.stars, ...SCENE.rails].find(e => e.s.c === HL.c && e.s.t === HL.t);
+  if (theme?.px == null) return;
+  el("line", { class: "sj-trajet", stroke: candColor(HL.c), x1: point.getAttribute("cx"), y1: point.getAttribute("cy"),
+    x2: theme.px, y2: theme.py }, calque.firstChild);
 }

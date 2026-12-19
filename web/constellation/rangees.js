@@ -92,12 +92,36 @@ function dessinerRang(zone, hors, c, props, k) {
 const candSel = () => { const s = state.selected || {}; return s.cand || (s.prop && D.proposals.find(p => p.id === s.prop)?.c) || (s.star && s.star.split("|")[0]) || ""; };
 let RANG_DEPLIE = "", THEME_DEPLIE = "";
 
-function pastilleRang(s, x, y, k) {
+// Montrer la même pastille dans les rangées repliées sans modifier leur hauteur.
+function comparerPastilles(t) {
+  const box = $("rangeesView");
+  box.querySelectorAll(".sj-apercu").forEach(g => g.remove());
+  box.classList.toggle("sj-compare", !!t);
+  for (const g of box.querySelectorAll(".sj-pastille")) g.classList.toggle("correspond", g.dataset.theme === t);
+  if (!t || THEME_DEPLIE || !rangeesParThemes()) return;
+  const [lo, hi] = AXES[state.x].range;
+  for (const s of LAST_STARS) {
+    if (s.t !== t) continue;
+    const r = box.querySelector('.sj-rang[data-c="' + CSS.escape(s.c) + '"]');
+    if (!r || r.querySelector(".sj-pastille")) continue;
+    const zone = r.querySelector(s.sx ? ".sj-zone" : ".sj-hors");
+    const x = s.sx ? 12 + (s.sx.c - lo) / (hi - lo) * (zone.clientWidth - 24) : zone.clientWidth / 2;
+    const svg = el("svg", { class: "sj-apercu", width: "100%", height: "100%", "aria-hidden": "true" });
+    svg.append(pastilleRang(s, x, zone.clientHeight / 2, state.x, true));
+    zone.append(svg);
+  }
+}
+function pastilleRang(s, x, y, k, apercu = false) {
   const couleur = candColor(s.c), nom = `${candName(s.c)} · ${themeName(s.t)}`;
   const g = el("g", { class: "sj-pastille", tabindex: "0", role: "button", transform: `translate(${x} ${y})`, "aria-label": nom });
-  g.dataset.key = s.key;
+  g.dataset.key = s.key; g.dataset.theme = s.t;
   if (state.pictos) { el("circle", { r: 9, fill: "var(--surface-1)", stroke: couleur, "stroke-width": 2 }, g); pictoSvg(g, s.t, couleur); }
   else el("circle", { r: 5, fill: couleur, stroke: "var(--surface-1)", "stroke-width": 1.5 }, g);
+  if (apercu) { g.removeAttribute("tabindex"); g.classList.add("correspond"); return g; }
+  g.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") comparerPastilles(s.t); });
+  g.addEventListener("pointerleave", () => comparerPastilles(null));
+  g.addEventListener("focus", () => { if (LAST_TYPE === "key") comparerPastilles(s.t); });
+  g.addEventListener("blur", () => comparerPastilles(null));
   return marque(g, (cx, cy) => showTip(cx, cy, { title: nom, c: s.c, ancre: g, rows: s.sx ? [{ k, v: s.sx.c }] : [], foot: `${nbProps(s.n)} sur ce thème. Cliquer pour les voir.` }),
     () => { hideTip(); montrerFiche({ star: s.key }); });
 }
@@ -140,16 +164,27 @@ function dessinerRangThemes(zone, hors, c, ss, k, ouvert) {
 let LARGEUR_RANGEES = 0;
 // sans sujet ni recherche assez étroite : une étoile par candidat et par thème ; sinon un point par proposition
 const rangeesParThemes = () => !state.sujets.length && !(searchWords().length && LAST_STARS.reduce((n, s) => n + s.n, 0) <= SEARCH_MAX_POINTS);
+// Le thème appartient à toutes les rangées. Seule une proposition désigne son auteur.
+function themeRangees() {
+  if (state.list || forme() !== "rangees" || !rangeesParThemes()) return "";
+  return state.selected?.theme || state.selected?.star?.split("|")[1] || "";
+}
+function themeCommun() {
+  return !state.list && forme() === "carte" ? state.selected?.theme || "" : themeRangees();
+}
+function propositionsAffichees(props) {
+  const t = themeCommun();
+  return t ? props.filter(p => p.t === t) : props;
+}
 function dessinerRangees() {
   const box = $("rangeesView");
   const surAxe = document.activeElement?.classList?.contains("axe-bouton");  // garder le focus sur le bouton recréé
-  box.replaceChildren();
+  box.classList.remove("sj-compare"); box.replaceChildren();
   const k = state.x, u = uiOf(k), [lo, hi] = AXES[k].range;
-  const vus = visibleProps();  // les nombres par axe suivent les candidats affichés
+  const vus = propositionsAffichees(visibleProps());  // les nombres par axe suivent les candidats affichés
   const parThemes = rangeesParThemes();
   RANG_DEPLIE = candSel();
-  THEME_DEPLIE = parThemes ? state.selected?.star || "" : "";
-  const ouvert = THEME_DEPLIE && LAST_STARS.find(s => s.key === THEME_DEPLIE);
+  const ouvert = THEME_DEPLIE = themeRangees();
 
   bandeauChoix(box);  // qui est choisi, comme au-dessus de la carte
   // L'axe se choisit dans le même menu que les titres d'axe de la carte (groupes, nombres, aide de chaque axe).
@@ -163,7 +198,12 @@ function dessinerRangees() {
     creer("span", "axe-bouton-n", `${nbFr(notees)} notées`));
   select.addEventListener("click", () => ouvrirChoixAxe("x", select));
   tete.append(select);
-  if (parThemes) {
+  if (ouvert) {
+    const retour = bouton("", versEnsemble, "sj-btn");
+    retour.append(pictoEl(ouvert), themeName(ouvert) + " ×");
+    retour.title = "Revenir aux thèmes";
+    tete.append(retour);
+  } else if (parThemes) {
     const seg = creer("span", "seg sj-marques"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Marques affichées");
     for (const [val, texte] of [[false, "Candidats"], [true, "+ thèmes"]]) {
       const b = bouton(texte, () => { state.etoilesThemes = val; $("etoilesThemes").checked = val; render(); }, "");
@@ -196,15 +236,7 @@ function dessinerRangees() {
     nom.append(etoileEl(c), creer("span", "", nomCourtListe(c)), creer("span", "sj-nombre", nbFr(props.length)));
     nom.setAttribute("aria-label", `${candName(c)} · ${nbProps(props.length)}`);
     nom.title += ` · ${nbProps(props.length)}`;
-    if (ouvert && ouvert.c === c) {
-      // La rangée ne représente plus que les propositions du thème ouvert.
-      r.classList.add("sj-detail");
-      nom.querySelector(".sj-nombre").textContent = nbFr(ouvert.n);
-      nom.setAttribute("aria-label", nom.title = `${candName(c)} · ${themeName(ouvert.t)} · ${nbProps(ouvert.n)}. Revenir aux thèmes`);
-      const theme = creer("span", "sj-rang-theme");
-      theme.append(pictoEl(ouvert.t), themeName(ouvert.t));
-      nom.append(theme);
-    }
+    if (ouvert) nom.title = "Revenir aux thèmes de " + candName(c);
     const zone = creer("div", "sj-zone"), hors = creer("div", "sj-hors");
     zone.style.setProperty("--fond", gradientCss(k));
     if (parThemes && RANG_DEPLIE === c && UNE_COLONNE.matches) {
@@ -217,8 +249,7 @@ function dessinerRangees() {
   }
   box.style.setProperty("--nb-rangs", Math.max(1, dessins.length));
   for (const [zone, hors, c, props] of dessins) {
-    if (ouvert && ouvert.c === c) dessinerRang(zone, hors, c, ouvert.props, k);
-    else if (parThemes) dessinerRangThemes(zone, hors, c, LAST_STARS.filter(s => s.c === c), k, state.etoilesThemes || c === RANG_DEPLIE);
+    if (parThemes && !ouvert) dessinerRangThemes(zone, hors, c, LAST_STARS.filter(s => s.c === c), k, state.etoilesThemes || c === RANG_DEPLIE);
     else dessinerRang(zone, hors, c, props, k);
   }
   if (!dessins.length) box.append(creer("p", "muted", "Aucune proposition dans cette sélection. Élargissez les filtres ou modifiez la recherche."));
@@ -281,17 +312,20 @@ function transitionRang(box, c, theme) {
   });
   for (const trait of cible.querySelectorAll(".brin")) entree(trait);
 }
-function suivreRangees() {
+function suivreRangees(source) {
   if (forme() !== "rangees") return;
-  const box = $("rangeesView"), c = candSel(), theme = state.selected?.star || "";
-  if (box.clientWidth && !state.sujets.length && (c !== RANG_DEPLIE || theme !== THEME_DEPLIE)
-      && rangeesParThemes()) transitionRang(box, c, theme);
+  const box = $("rangeesView"), c = candSel(), theme = themeRangees();
+  if (box.clientWidth && !state.sujets.length && ((!theme && c !== RANG_DEPLIE) || theme !== THEME_DEPLIE)
+      && rangeesParThemes()) {
+    transitionRang(box, source?.split("|")[0] || c, source || state.selected?.star);
+    actualiserNombre(propositionsAffichees(visibleProps()));
+  }
   marquerRangees();
 }
 // Sans sujet ni fiche ouverte, le guide parle des rangées, pas de la carte.
 const PAS_RANGEES = [
   ["Une étoile par candidat.", "Ouvrez son nom pour voir sa fiche et déplier ses thèmes."],
-  ["Une pastille par thème.", "« + thèmes » les montre pour tous. Cliquez sur une pastille pour déplier ses propositions, puis sur un point pour le lire."],
+  ["Une pastille par thème.", "« + thèmes » les montre pour tous. Survolez une pastille pour comparer les positions. Cliquez pour voir les propositions de tous les candidats sur ce thème."],
   ["Le nombre à côté du nom", "compte les propositions dans la sélection, même sans note sur cet axe."],
   ["Une étoile en pointillés", "repose sur peu de propositions. Sa position est fragile."],
 ];
@@ -299,7 +333,12 @@ function guideRangees(box) {
   const pas = box.querySelector(".guide-pas");
   if (!pas) return;
   box.querySelector(".guide-titre").textContent = "Lire les rangées";
-  pas.replaceChildren(...PAS_RANGEES.map(([fort, suite]) => { const li = creer("li"); li.append(creer("b", "", fort), " " + suite); return li; }));
+  const conseils = themeRangees() ? [
+    ["Une rangée par candidat.", "Comparez les propositions sur le même axe."],
+    ["Un point par proposition.", "Sélectionnez-le pour lire la citation et sa source."],
+    ["Sans note sur cet axe", "les propositions restent visibles en marge."]
+  ] : PAS_RANGEES;
+  pas.replaceChildren(...conseils.map(([fort, suite]) => { const li = creer("li"); li.append(creer("b", "", fort), " " + suite); return li; }));
   box.querySelector("details.guide-plus")?.remove();  // « Ce que montrent les formes » décrit la carte
 }
 function initRangees() {

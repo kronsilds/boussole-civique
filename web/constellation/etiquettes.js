@@ -453,7 +453,7 @@ function textesMarges() {
     const ouvert = z && (z === item.s || (state.themeCompare && item.s.t === z.t));  // thème ouvert : comme sur le graphique
     const autre = oui && ouvert && item.s !== z;
     const txt = item.px == null ? null : hlLabel(item.s)
-      ?? (!ouvert ? null : !autre ? candShort(item.s.c) + " · " + themeName(item.s.t) : oui.has(item.s.c) ? candShort(item.s.c) : null);
+      ?? (themeCommun() ? candShort(item.s.c) : !ouvert ? null : !autre ? candShort(item.s.c) + " · " + themeName(item.s.t) : oui.has(item.s.c) ? candShort(item.s.c) : null);
     item.tl.classList.toggle("hlshow", txt != null);
     item.tl.classList.toggle("rail-tl", open);
     if (txt == null) { item.labelLead.setAttribute("visibility", "hidden"); continue; }
@@ -639,7 +639,7 @@ function pastilleAxe(cote, parent) {
 const axesDuMenu = () => AXE_GROUPES.flatMap(([, ks]) => ks).filter(k => AXES[k]);
 // Combien de propositions affichées sont notées sur chacun : les mêmes nombres que dans la liste des rangées.
 function nombresParAxe() {
-  const vus = visibleProps();
+  const vus = propositionsAffichees(visibleProps());
   return { n: new Map(axesDuMenu().map(k => [k, vus.filter(p => AXES[k].get(p) != null).length])), total: vus.length };
 }
 const rendreFocusAxe = cote => {

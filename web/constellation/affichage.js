@@ -9,6 +9,8 @@ function allerAffichage(v) {
   if (v === state.affichage && !state.list) return;
   state.zoom = null; USER_CAM = false;
   if (state.list) { state.list = false; syncView(); }
+  if (v === "carte" && themeRangees()) state.selected.theme = themeRangees();
+  if (v === "sujet" && state.selected?.prop) delete state.selected.theme;
   state.affichage = v;
   if (v === "sujet" && !state.search && !state.sujets.length) {
     const p = state.selected?.prop && D.proposals.find(q => q.id === state.selected.prop);
@@ -57,7 +59,7 @@ function afficherVues() {
   AFFICHE = vue;
 }
 // Après chaque fiche : ce que la sélection change dans les vues.
-function suivreSelection(vueRedessinee) {
+function suivreSelection(vueRedessinee, source) {
   if (state.list) marquerListe();
   else if (forme() === "carte" && SCENE) {
     highlightSelectedProp();
@@ -66,7 +68,7 @@ function suivreSelection(vueRedessinee) {
   } else if (!vueRedessinee) {
     // Lors d’un rendu complet, afficherVues construit déjà les rangées et les réponses.
     if (forme() === "sujet") marquerReponses();
-    else suivreRangees();
+    else suivreRangees(source);
   }
   majFil();
 }
@@ -87,8 +89,11 @@ function niveauxFil() {
   else if (choisis.length) n.push({ texte: `${choisis.length} thèmes`, aller: () => { effacerRecherche(); choisirSujets([]); } });
   if (ids.length) n.push({ texte: nomSujets(ids), aller: () => { effacerRecherche(); choisirSujets(ids); } });
   if (state.search) n.push({ texte: `${state.sens ? "Sens" : "Mots"} · « ${state.search} »`, aller: versEnsemble });
+  const ouvert = themeCommun();
+  if (ouvert) n.push({ texte: ouvert === theme ? "Propositions du thème" : themeName(ouvert), t: ouvert,
+    aller: () => montrerFiche({ theme: ouvert }) });
   if (c && CANDS.has(c)) n.push({ texte: candName(c), c, aller: () => selectCand(c) });
-  if (t && (t !== theme || !propDansSujet(sel))) n.push({ texte: t === theme ? "Propositions du thème" : themeName(t), t, aller: () => allerEtoile(sel.star) });
+  if (!ouvert && t && (t !== theme || !propDansSujet(sel))) n.push({ texte: t === theme ? "Propositions du thème" : themeName(t), t, aller: () => allerEtoile(sel.star) });
   const prop = sel.prop && D.proposals.find(q => q.id === sel.prop);
   if (prop) n.push({ texte: maskText(prop.title) || prop.id, point: true });
   return n;
@@ -116,6 +121,9 @@ function allerEtoile(key) {
   state.selected = { star: key }; renderDetail();
 }
 function remonter() {
+  // L’auteur identifie la proposition, il ne constitue pas un niveau de comparaison.
+  if (state.selected?.prop && themeCommun()) return montrerFiche({ theme: themeCommun() });
+  if (state.selected?.theme) return versEnsemble();
   const n = niveauxFil();
   if (n.length) (n.at(-2)?.aller || toutVoir)();
   else if (forme() === "sujet" && FILTRE_SUJET) { FILTRE_SUJET = ""; render(); }

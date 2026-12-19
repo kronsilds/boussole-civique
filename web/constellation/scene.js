@@ -64,7 +64,8 @@ function renderChart(stars) {
   // Départ simple : seules les étoiles à branches (les candidats) ; les étoiles des thèmes d'un candidat se déplient
   // au survol de son étoile, et restent affichées quand sa fiche est ouverte (markSelectedCand). Une recherche, un thème
   // ouvert, une comparaison ou trois candidats au plus les montrent d'office.
-  S.simple = !state.etoilesThemes && !filtreActif();
+  const commun = themeCommun();
+  S.simple = !commun && !state.etoilesThemes && !filtreActif();
   svg.classList.toggle("simple", S.simple);
   const montre = s => visibleCandCount() <= 3 || (state.colorMode === "compare" && state.compare.includes(s.c))
     || (zoomStar && (zoomStar === s || (state.themeCompare && s.t === zoomStar.t)));
@@ -118,11 +119,13 @@ function renderChart(stars) {
   S.zoomStar = zoomStar || null;
   const placed = stars.filter(s => s.sx && s.sy).sort((a, b) => b.n - a.n);
   const hMax = state.halo === "n" ? Math.max(...stars.map(s => s.n), 1) : null;
-  const ctrs = state.centres ? centres(stars) : [];
+  // Garder la position d’ensemble de chaque candidat, même si un seul thème est déplié.
+  const presents = commun && new Set(stars.map(s => s.c));
+  const ctrs = state.centres ? centres(LAST_STARS).filter(c => !presents || presents.has(c.c)) : [];
   const ctrMap = new Map(ctrs.map(c => [c.c, c]));
   for (const s of placed) {
     const color = candColor(s.c);
-    if (ctrMap.has(s.c)) S.links.push({ el: el("line", { class: "link", "data-c": s.c, stroke: color }, linksG), s, ctr: ctrMap.get(s.c) });
+    if (ctrMap.has(s.c)) S.links.push({ el: el("line", { class: "link", "data-c": s.c, "data-t": s.t, stroke: color }, linksG), s, ctr: ctrMap.get(s.c) });
     const g = buildStar(starsG, s, color, hMax, radialFor, zoomStar);
     g.classList.add("th"); if (montre(s)) g.classList.add("montre");
     const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, anchorsG);
@@ -147,7 +150,7 @@ function renderChart(stars) {
       rows: [{ k: R.k, v: R.st.c, range: [R.st.lo, R.st.hi], note: lecture(R.k, R.st) }, { k: R.other, v: null }],
       foot: `${s.n > 1 ? `Aucune de ses ${s.n} propositions ne touche` : "Sa seule proposition ne touche pas"} à « ${uiOf(R.other).title} » : la pastille est rangée dans la marge, à sa place sur « ${uiOf(R.k).title} ». Cliquer pour voir ${s.n > 1 ? "les propositions" : "la proposition"}.` };
     // option « graphique et marges à part » : les zones de l'étoile apparaissent dans sa marge pendant le survol (layoutFocus)
-    const railOn = (x, y) => { showTip(x, y, tip); hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
+    const railOn = (x, y) => { showTip(x, y, tip); if (zoomStar || themeCommun()) hoverStar(s); else hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
     survolSelonElan(hit, railOn, e => {
       leaveTip(e); if (e.pointerType !== "touch") unhoverCand();
       if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); }
@@ -158,12 +161,12 @@ function renderChart(stars) {
     const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, R.onX ? S.railAnchorG.x : S.railAnchorG.y);
     const entry = { g, s, R, i, j: ((i % 3) - 1) * 4, anchor, lg, tl, labelLead, labelW: 0, onX: R.onX, v: R.st.c };
     S.rails.push(entry);
-    if (ctrMap.has(s.c)) S.links.push({ el: el("line", { class: "link via-marge", "data-c": s.c, stroke: color }, S.railLinkG), s, ctr: ctrMap.get(s.c), rail: entry });
+    if (ctrMap.has(s.c)) S.links.push({ el: el("line", { class: "link via-marge", "data-c": s.c, "data-t": s.t, stroke: color }, S.railLinkG), s, ctr: ctrMap.get(s.c), rail: entry });
   });
   for (const ctr of ctrs) {
     const g = el("g", { class: "centre", "data-c": ctr.c }, centresG);
     const lg = el("g", { class: "centre-etiq", "data-c": ctr.c }, S.etiqG);  // son nom, au-dessus des traits
-    if (zoomStar) { g.classList.add("dimz"); lg.classList.add("dimz"); }
+    if (zoomStar || commun) { g.classList.add("dimz"); lg.classList.add("dimz"); }
     const color = candColor(ctr.c);
     const lead = el("line", { class: "lead", stroke: "var(--text-muted)", "stroke-width": 1 }, lg);
     // Étoile à cinq branches : distincte des étoiles rondes des thèmes. Position fragile : pâle, contour en pointillés.
@@ -203,13 +206,14 @@ function renderChart(stars) {
   }
   // Recherche en cours, sans étoile ouverte : les propositions trouvées apparaissent sur la carte (si elles restent lisibles).
   const nTrouvees = stars.reduce((a, s) => a + s.n, 0);
-  S.search = !zoomStar && filtreActif() && nTrouvees <= SEARCH_MAX_POINTS;
+  S.search = !zoomStar && (!!commun || (filtreActif() && nTrouvees <= SEARCH_MAX_POINTS));
   svg.classList.toggle("recherche", S.search);
   let extra = null;
   if (S.search) {
     const count = new Map();
     for (const s of stars) buildProps(s, plinksG, propsG, count);
     extra = { xs: [], ys: [] };
+    if (commun) for (const c of ctrs) { extra.xs.push(c.x); extra.ys.push(c.y); }
     for (const { q } of S.props) { extra.xs.push(q.vx); extra.ys.push(q.vy); }
     for (const { q, onX, v } of S.railProps) (onX ? extra.xs : extra.ys).push(v);
   }
@@ -262,8 +266,13 @@ function zoneGradient(defs, id, [x1, y1, x2, y2], [a, b]) {
 function lierEtiquette(lg, g, hit) {
   const xy = e => ({ pointerType: e.pointerType, clientX: e.clientX, clientY: e.clientY });
   lg.addEventListener("click", e => { e.stopPropagation(); if (VISITE) return; g.dispatchEvent(new MouseEvent("click", { clientX: e.clientX, clientY: e.clientY, detail: e.detail })); });
-  lg.addEventListener("pointermove", e => { if (!VISITE) hit.dispatchEvent(new PointerEvent("pointermove", xy(e))); });
-  lg.addEventListener("pointerleave", e => hit.dispatchEvent(new PointerEvent("pointerleave", xy(e))));
+  // Le nom reste cliquable, sans déplier une autre étoile pendant l’exploration.
+  const survolActif = () => !(VISITE || state.selected || state.sujets.length || state.hiddenThemes.size || state.search);
+  lg.addEventListener("pointermove", e => {
+    if (!survolActif()) return;
+    hit.dispatchEvent(new PointerEvent("pointermove", xy(e)));
+  });
+  lg.addEventListener("pointerleave", e => survolActif() && hit.dispatchEvent(new PointerEvent("pointerleave", xy(e))));
 }
 // Thème ouvert chez beaucoup de candidats : seuls les plus proches sur les axes affichés sont nommés, les autres au survol.
 const NOMS_MAX = 6, NOMS_PROCHES = 3;
@@ -311,8 +320,9 @@ function buildStar(layer, s, color, hMax, radialFor, zoomStar) {
   const autre = memeTheme && !state.labels;  // les autres candidats du thème ouvert : leur nom seul, et pas tous (nommes)
   tl.textContent = autre ? candShort(s.c) : state.labels || zoomStar === s || memeTheme ? candShort(s.c) + " · " + themeName(s.t) : peu ? themeName(s.t) : candShort(s.c);
   if ((state.labels || peu || zoomStar === s || memeTheme) && !(autre && !nommes(zoomStar).has(s.c))) tl.classList.add("show");
+  if (themeCommun()) { tl.textContent = candShort(s.c); tl.classList.add("show"); }
   g._tl = tl; g._lg = lg; tl._def = tl.textContent;  // nom par défaut, remplacé le temps d'un survol (applyHighlight)
-  const tipOn = (x, y) => { showTip(x, y, { ...starTip(s), ancre: hit, eviter: lg }); hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
+  const tipOn = (x, y) => { showTip(x, y, { ...starTip(s), ancre: hit, eviter: lg }); if (zoomStar || themeCommun()) hoverStar(s); else hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
   const tipOff = () => { hideTip(); unhoverCand(); if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); } };
   g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); zoomIn(s); });
   g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoomIn(s); } });
@@ -350,9 +360,9 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, ancre: hit, rows: [{ k: state.x, v: q.vx }, { k: state.y, v: q.vy }, { k: "importance", v: q.imp }], foot: "Cliquer pour lire la citation et la source." };
     g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s); } });
+    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s, q.p.id); } });
     hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });
-    g._pid = q.p.id;
+    g._pid = q.p.id; line.dataset.prop = q.p.id;
     SCENE.props.push({ g, line, q, s });
   }
   // Propositions notées sur un seul des deux axes : en marge, à leur valeur sur cet axe.
@@ -373,9 +383,9 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
       foot: `Cette proposition ne touche pas à « ${uiOf(onX ? state.y : state.x).title} » : elle est rangée dans la marge, à sa place sur « ${uiOf(k).title} ». Le trait en tirets la relie à sa pastille. Cliquer pour lire la citation et la source.` };
     g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s); } });
+    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s, q.p.id); } });
     hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });
-    g._pid = q.p.id;
+    g._pid = q.p.id; line.dataset.prop = q.p.id;
     const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, onX ? SCENE.railAnchorG.x : SCENE.railAnchorG.y);
     SCENE.railProps.push({ g, q, s, onX, v, i, j: ((i % 3) - 1) * 4, anchor, line });
   });

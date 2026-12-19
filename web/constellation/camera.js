@@ -92,9 +92,10 @@ function recentre() {
 }
 // Retour à la vue d'ensemble, depuis le graphique ou la fiche : thème refermé, fiche vidée, cadrage d'ensemble.
 function versEnsemble() {
+  const commun = themeCommun();
   if (state.zoom && SCENE && !state.list) return zoomOut();
   state.zoom = null; state.selected = null; USER_CAM = false;
-  if (state.list || forme() !== "carte") return render();
+  if (commun || state.list || forme() !== "carte") return render();
   renderDetail(); markSelectedCand();
   if (!state.list && SCENE) animate(CAM, OVERVIEW, 1, 1, null, 450);
 }
@@ -279,7 +280,13 @@ function renderCrumbs(zoomStar) {
   // Pas de consigne générique ici (le guide et « Expliquer » s'en chargent) : la place sert à la légende des rapprochements
   // (legendeCarte), seule à s'afficher quand une proposition est ouverte.
   const msg = document.createElement("span"); msg.className = "msg";
-  if (!zoomStar) {
+  if (themeCommun()) {
+    bandeauChoix(c);
+    const retour = bouton("", versEnsemble, "sj-btn");
+    retour.append(pictoEl(themeCommun()), themeName(themeCommun()) + " ×");
+    retour.title = "Revenir aux thèmes";
+    c.append(retour, msg);
+  } else if (!zoomStar) {
     const sansEffet = filtreActif() || visibleCandCount() <= 3;  // les étoiles des thèmes sont alors montrées d'office
     // Étoiles affichées : les candidats seuls (départ simple) ou aussi les thèmes de tous
     const vue = document.createElement("span"); vue.className = "vue-etoiles";
@@ -297,15 +304,19 @@ function renderCrumbs(zoomStar) {
   } else {  // où l'on est, et le retour : le fil d'Ariane de la barre
     // Un seul choix : ce candidat seul, avec les autres candidats sur ce thème (cadré sur lui), ou tout le thème.
     const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Sur ce thème");
-    const actuel = !state.themeCompare ? "seul" : state.themeCam === "theme" ? "theme" : "autres";
+    const actuel = !state.themeCompare ? "seul" : "autres";
     for (const [val, txt, tt] of [["seul", "Ce candidat", "Seulement la pastille ouverte et ses propositions"],
       ["autres", "+ autres", "Aussi les autres candidats sur ce thème, cadré sur la pastille ouverte"],
-      ["theme", "Tout le thème", "Cadrer sur toutes les pastilles de ce thème"]]) {
+      ["theme", "Tout le thème", "Ouvrir les propositions de tous les candidats sur ce thème"]]) {
       const bt = document.createElement("button"); bt.type = "button"; bt.textContent = txt; bt.title = tt;
       bt.setAttribute("aria-pressed", String(actuel === val));
       bt.addEventListener("click", () => {
+        if (val === "theme") {
+          state.zoom = null; state.selected = { theme: zoomStar.t }; USER_CAM = false;
+          render(); return;
+        }
         if (val === actuel) return;
-        state.themeCompare = val !== "seul"; state.themeCam = val === "theme" ? "theme" : "cadree";
+        state.themeCompare = val !== "seul"; state.themeCam = "cadree";
         USER_CAM = false; PENDING = { from: CAM, p0: 1, p1: 1 }; render();
       });
       seg.append(bt);

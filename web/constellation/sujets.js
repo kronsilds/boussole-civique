@@ -40,6 +40,7 @@ function reglerAxes() { for (const [id, k] of [["axisX", "x"], ["axisY", "y"]]) 
 // garder : la fiche ouverte reste ouverte.
 function choisirSujets(ids, garder) {
   const avant = state.sujets;
+  if (avant.length && ids.length < avant.length && forme() === "rangees") state.affichage = "rangees";
   if (state.affichage === "sujet" && ids.length) effacerRecherche();  // ses réponses, pas la recherche
   state.sujets = ids; state.zoom = null; USER_CAM = false;
   if (!garder) state.selected = null;
@@ -74,7 +75,7 @@ function parCandidat(props) {
 // Une proposition proche de `p` par le sens (p.px), sinon la plus importante de la liste.
 const laPlusProche = (p, liste) => liste.find(q => (p.px || []).includes(q.id)) || liste[0];
 function surbriller(b, p) {
-  const sur = on => flashProp(p.id, on, p.c + "|" + p.t);
+  const sur = on => flashProp(p.id, on, p.c + "|" + p.t, false, true);
   b.addEventListener("pointerenter", () => sur(true));
   b.addEventListener("pointerleave", () => sur(false));
   b.addEventListener("focus", () => { if (LAST_TYPE !== "touch") sur(true); });
@@ -211,8 +212,8 @@ function sujetsDuTheme(box, s) {
 // Depuis un thème ouvert, on reste dans sa vue ; les autres affichages restent à un clic.
 function sujetDansTheme(ids) {
   const zoom = state.zoom, sel = state.selected, avant = state.sujets;
+  if (!state.affichage) state.affichage = forme();
   state.sujets = ids;
-  if (!state.affichage && ids.length) state.affichage = "carte";
   if (!ids.length || !avant.length || !ids.some(id => avant.includes(id))) axesDuSujet(ids);
   state.zoom = zoom; state.selected = sel; USER_CAM = false;
   render();

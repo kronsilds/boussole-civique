@@ -31,7 +31,7 @@ const AIDE_INTERFACE = [
   [".sj-colonne", "Une colonne par réponse", "Les propositions ont la même réponse à cette question, d’après un modèle, sans vérification humaine. Ouvrez un titre pour lire la citation et la source."],
   [".sj-rep", "Les propositions du candidat", "Ouvrez le nom pour sa fiche ou le titre pour sa source. Le bouton + indique combien d’autres propositions sont disponibles."],
   ["#reponsesView", "Sujet", "Un sujet, sa question, et la réponse de chaque candidat, sans axes."],
-  [".sj-pastille", "Un thème", "Ouvrez cette pastille pour voir les propositions du candidat dans sa rangée."],
+  [".sj-pastille", "Un thème", "Survolez une pastille pour comparer les positions. Cliquez pour ouvrir ce thème chez tous les candidats."],
   [".sj-point", "Une proposition", "Un point par proposition. Un clic ouvre sa fiche."],
   [".sj-reperes", "Un seul axe", "Le nombre entre parenthèses compte les propositions notées sur cet axe parmi la sélection. Celles sans note se rangent à droite, hors axe."],
   ["#rangeesView", "Rangées", "Une rangée par candidat. L’étoile marque sa position sur l’axe. Le nombre près du nom compte ses propositions dans la sélection."],

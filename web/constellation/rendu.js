@@ -127,22 +127,22 @@ function render() {
   // Une fiche ne doit pas survivre à la disparition de son contenu après filtrage.
   if (!VISITE) {
     const sel = state.selected, star = sel?.star && stars.find(s => s.key === sel.star);
-    if ((sel?.prop && !star?.props.some(p => p.id === sel.prop)) || (sel?.star && !star)
+    if (sel?.theme && sel.prop && !themeCommun()) delete sel.theme;
+    if ((sel?.theme && (!themeCommun() || !stars.some(s => s.t === sel.theme)))
+        || (sel?.prop && !star?.props.some(p => p.id === sel.prop)) || (sel?.star && !star)
         || (sel?.cand && !stars.some(s => s.c === sel.cand))) state.selected = null;
-    const ensemble = sel?.ensemble && filtreActif() && props.length <= SEARCH_MAX_POINTS;
+    const ensemble = themeCommun() || (sel?.ensemble && filtreActif() && props.length <= SEARCH_MAX_POINTS);
     state.zoom = !ensemble && !state.list && forme() === "carte" && state.selected && (star?.sx || star?.sy) ? star.key : null;
   }
-  const n = `${props.length.toLocaleString("fr-FR")} proposition${props.length > 1 ? "s" : ""}`;
-  // Toujours affiché, à droite du fil d'Ariane : combien de propositions la vue montre (ou ce que la recherche a trouvé).
-  $("searchCount").textContent = state.sens && SENS_ATTENTE ? "Recherche…" : !searchWords().length ? (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n
-    : (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n + (state.sens ? ` proche${props.length > 1 ? "s" : ""} du sujet` + (SENS.faible ? " · correspondance faible : le sujet est peut-être absent des programmes" : "") : ` trouvée${props.length > 1 ? "s" : ""}`)
-    + (props.length > SEARCH_MAX_POINTS && !state.list && forme() !== "sujet" ? " · Précisez la recherche pour afficher les points." : "");
+  actualiserNombre(propositionsAffichees(props));
+  const commun = themeCommun();
+  const carte = commun && forme() === "carte" ? stars.filter(s => s.t === commun) : stars;
   if (VISITE && state.zoom && !stars.some(s => s.key === state.zoom)) state.zoom = null;
   $("chartView").classList.toggle("hidden", state.list);
   $("listView").classList.toggle("hidden", !state.list);
-  if (state.list) renderList(stars, props); else renderChart(stars);
+  if (state.list) renderList(stars, props); else renderChart(carte);
   renderDetail(stars, true);
-  if (!state.list && forme() === "carte") renderUnrated(stars);
+  if (!state.list && forme() === "carte") renderUnrated(carte);
   afficherVues();
   listeSujets();
   espaceDefilement();
@@ -239,7 +239,7 @@ function finApercu() {
   animate(CAM, cible, pe, pe, null, 500);
 }
 // Mise en avant d'un candidat (liens vers son centre) ou d'un thème (noms des candidats sur ses étoiles).
-const HL = { c: null, t: null, star: false };  // star : mise en avant venue d'une étoile ou d'un centre du graphique (et non d'une liste)
+const HL = { c: null, t: null, prop: null, star: false };  // star : mise en avant venue d'une étoile ou d'un centre du graphique (et non d'une liste)
 function hoverable(node, sel) {
   const on = () => { HL.c = sel.c || null; HL.t = sel.t || null; HL.star = false; applyHighlight(); };
   const off = () => { HL.c = null; HL.t = null; HL.star = false; applyHighlight(); };
@@ -248,8 +248,13 @@ function hoverable(node, sel) {
 }
 // Survol d'une étoile (ou du centre) d'un candidat : même effet que le survol de son nom dans la liste « Candidats ».
 function hoverCand(c) { clearTimeout(REPLI); if (HL.star && HL.c === c && HL.t == null) return; HL.c = c; HL.t = null; HL.star = true; applyHighlight(); }
-// Survol d'une proposition : seule son étoile ressort, sans les autres thèmes du candidat ni ses traits vers le centre.
-function hoverStar(s) { clearTimeout(REPLI); if (HL.star && HL.c === s.c && HL.t === s.t) return; HL.c = s.c; HL.t = s.t; HL.star = true; applyHighlight(); }
+// Relier seulement la proposition visée à son thème, puis au centre du candidat.
+function hoverStar(s, prop = null) {
+  clearTimeout(REPLI);
+  if (HL.star && HL.c === s.c && HL.t === s.t && HL.prop === prop) return;
+  Object.assign(HL, { c: s.c, t: s.t, prop, star: true });
+  applyHighlight();
+}
 // ---------- le survol selon l'élan de la souris ----------
 // Une souris qui file (elle accélère ou garde son allure) va ailleurs : ce qu'elle traverse ne se déplie pas. Une souris qui
 // ralentit, ou qui s'attarde, vise ce qu'elle survole.
@@ -322,16 +327,23 @@ function unhoverCand() {
 function hlLabel(s) {
   const { c, t } = HL;
   if ((c == null && t == null) || (c != null && s.c !== c) || (t != null && s.t !== t)) return null;
+  if (c && t && themeCommun()) return candShort(s.c);
+  if (c && t && state.zoom) return candShort(s.c) + " · " + themeName(s.t);
   return c != null ? themeName(s.t) : candShort(s.c);
 }
 function applyHighlight() {
   ecrireReplis();
+  if (!HL.star || !HL.t) HL.prop = null;
   const { c, t } = HL, active = c != null || t != null;
   $("chart").querySelectorAll("[data-c]").forEach(e => {
-    const match = active && (c == null || e.dataset.c === c) && (t == null || e.dataset.t === t);
-    if (e.classList.contains("link")) { e.classList.toggle("hl", match); return; }  // traits vers le centre : survol d'un candidat seulement
+    const centre = e.classList.contains("centre") || e.classList.contains("centre-etiq");
+    const prop = e._pid || e.dataset.prop;
+    const match = active && (!c || e.dataset.c === c) && (!t || e.dataset.t === t || (c && centre))
+      && (!prop || !c || !t || prop === HL.prop);
+    if (e.classList.contains("link")) { e.classList.toggle("hl", match && !!c); return; }  // traits vers le centre : survol d'un candidat seulement
+    if (e.dataset.prop) e.classList.toggle("trajet", match && !!HL.prop);
     const point = e.classList.contains("pt") || e.classList.contains("plink");
-    e.classList.toggle("dim", active && !match && !(point && state.selected?.prop));
+    e.classList.toggle("dim", active && !match && !(point && (state.selected?.prop || (c && t && e.classList.contains("pt")))));
     e.classList.toggle("hl", match);
   });
   if (!SCENE) return;
@@ -342,6 +354,7 @@ function applyHighlight() {
     tl.classList.toggle("hlshow", txt != null);
   }
   placerEtiquettes();
+  relierVoisin();
 }
 
 function el(tag, attrs, parent) {
@@ -353,3 +366,11 @@ function el(tag, attrs, parent) {
 const lerp = (a, b, e) => a + (b - a) * e;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function actualiserNombre(props) {
+  const n = `${props.length.toLocaleString("fr-FR")} proposition${props.length > 1 ? "s" : ""}`;
+  // Toujours affiché, à droite du fil d'Ariane : combien de propositions la vue montre (ou ce que la recherche a trouvé).
+  $("searchCount").textContent = state.sens && SENS_ATTENTE ? "Recherche…" : !searchWords().length ? (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n
+    : (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n + (state.sens ? ` proche${props.length > 1 ? "s" : ""} du sujet` + (SENS.faible ? " · correspondance faible : le sujet est peut-être absent des programmes" : "") : ` trouvée${props.length > 1 ? "s" : ""}`)
+    + (props.length > SEARCH_MAX_POINTS && !state.list && forme() !== "sujet" ? " · Précisez la recherche pour afficher les points." : "");
+}

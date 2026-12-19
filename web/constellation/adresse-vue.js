@@ -70,6 +70,7 @@ function paramsVue(s = state) {
   if (s.list && s.tab === "props") p.push(["onglet", "propositions"]);
   if (s.list && (s.sort.key !== (s.tab === "props" ? "imp" : "n") || s.sort.dir !== -1))
     p.push(["tri", (s.sort.dir === -1 ? "-" : "") + s.sort.key]);
+  if (s.selected?.theme) p.push(["themeOuvert", s.selected.theme]);
   if (s.masked) p.push(["noms", "masques"]);
   else if (sel.prop) {
     p.push(["proposition", sel.prop]);
@@ -120,6 +121,8 @@ function lireVue(qs) {
   const tri = /^(-?)(cand|theme|n|mx|my|halo|title|vx|vy|imp|prec|prox)$/.exec(q.get("tri"));
   if (s.list && tri) s.sort = { key: tri[2], dir: tri[1] ? -1 : 1 };
   s.masked = q.get("noms") === "masques";
+  const ouvert = q.get("themeOuvert");
+  if (s.affichage !== "sujet" && !s.list && !s.sujets.length && THEMES.has(ouvert)) s.selected = { theme: ouvert };
   if (!s.masked) {
     const prop = q.get("proposition") ? D.proposals.find(p => p.id === q.get("proposition")) : null;
     const [c, t] = String(q.get("etoile") || "").split(":");
@@ -128,7 +131,8 @@ function lireVue(qs) {
       const key = prop.c + "|" + prop.t;
       s.selected = { prop: prop.id, star: key };
       if (q.get("cadre") === "ensemble") s.selected.ensemble = true;
-      s.zoom = carte && !s.selected.ensemble ? key : null;
+      if (ouvert === prop.t && !s.sujets.length && !s.list && s.affichage !== "sujet") s.selected.theme = ouvert;
+      s.zoom = carte && !s.selected.ensemble && !s.selected.theme ? key : null;
       s.hiddenCands.delete(prop.c); s.hiddenThemes.delete(prop.t);
     } else if (CANDS.has(c) && THEMES.has(t)) {
       const key = c + "|" + t;

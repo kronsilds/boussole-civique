@@ -355,6 +355,9 @@ main.tiroir-ferme .side { display: none; }
 .plink.hl, #chart.recherche .plink.hl { stroke-opacity: .45; stroke-width: .9; }
 .plink.via-marge.hl, #chart.recherche .plink.via-marge.hl { stroke-opacity: .28; }
 .plink.dim { visibility: hidden; }
+#chart .plink.hl[data-prop].trajet, #chart .sj-trajet { stroke-opacity: .95; stroke-width: 2; pointer-events: none; }
+#chart .link.hl { stroke-opacity: .85; }
+#chart .star.dimz.hl, #chart .centre.dimz.hl, #chart .centre-etiq.dimz.hl { --attenue: 1; }
 /* Traits qui partent d'une marge : en tirets, pour les distinguer des traits directs du graphique. */
 .via-marge { stroke-dasharray: 7 4; }
 .plink.via-marge { stroke-dasharray: 3 3; }
