@@ -17,7 +17,7 @@ function init(data) {
   if (state.masked) buildMask();
   // lien vers un sujet sans axes (page du sujet) : ceux où il est le plus noté
   const demande = new URLSearchParams(location.search);
-  if (state.sujets.length && !demande.has("x") && !demande.has("y")) axesDuSujet(state.sujets);
+  if (state.sujets.length) AXES_AVANT = { x: DEPART.x, y: DEPART.y };
   buildControls();
   syncControles();
   initVues();
@@ -39,7 +39,7 @@ function sousTitre() {
   const nc = CANDIDATS_PUBLIES.filter(c => !estRetire(c)).length, nr = CANDIDATS_PUBLIES.length - nc;
   const docs = D.sources ? new Set(D.sources.filter(s => s.ext > 0).map(s => s.id)).size : 0;
   const nb = (n, un, plus) => `<b>${nbFr(n)}</b> ${n > 1 ? plus : un}`;
-  $("sousTitre").innerHTML = [nb(D.proposals.length, "proposition", "propositions"), nb(nc, "candidat", "candidats"),
+  $("sousTitre").innerHTML = [nb(D.proposals.length, "proposition au total", "propositions au total"), nb(nc, "candidat", "candidats"),
     nr && nb(nr, "retrait", "retraits"), docs && `<a href="#sources">${nb(docs, "document", "documents")}</a>`,
     D.meta?.genere_le && `<a href="#journal" title="Dernière mise à jour">${escHtml(dateFr(D.meta.genere_le))}</a>`]
     .filter(Boolean).map(s => `<span>${s}</span>`).join("");

@@ -3,7 +3,7 @@ const DATA_PARAM = new URLSearchParams(location.search).get("data");
 const DATA_URL = DATA_PARAM && /^[\w./-]+\.json$/.test(DATA_PARAM) && !DATA_PARAM.includes("..") ? DATA_PARAM : "../donnees/donnees_interface_2027.json";
 const NS = "http://www.w3.org/2000/svg";
 const $ = id => document.getElementById(id);
-let ARMED = null, LAST_TYPE = "mouse";  // dernier type de pointeur (mouse, pen, touch, key) ; élément tactile « armé » (premier toucher fait)
+let LAST_TYPE = "mouse";
 const TOUCH = matchMedia("(pointer: coarse)").matches;  // écran tactile : zones de toucher plus grandes, gestes du doigt
 const state = {
   x: "eco", y: "culturel", halo: "importance", scope: "all", colorMode: "party", weighted: true, centres: true,

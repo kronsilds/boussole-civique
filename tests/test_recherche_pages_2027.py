@@ -1,4 +1,4 @@
-"""Recherche par le sens des pages /candidats/ : script ajoute seulement si le serveur sait repondre, resultats mis en
+"""Recherche des pages /candidats/ et /themes/ : script ajoute seulement si le serveur sait repondre, resultats mis en
 forme et echappes, limites a un candidat ou groupes par candidat en lice. Moteur factice, aucun appel."""
 import json
 import tempfile
@@ -56,9 +56,22 @@ class RecherchePagesTests(unittest.TestCase):
         self.assertNotIn("pages_recherche", page)
         self.assertEqual(page.count("<script"), 1)  # seulement la reprise du theme clair ou sombre, en tete
 
+    def test_mots_et_lien_carte_conservent_le_perimetre(self):
+        self.servir(False)
+        page = self.page("/candidats/a/sante")
+        self.assertIn('action="/" method="get" role="search"', page)
+        self.assertIn('name="recherche"', page)
+        self.assertIn('name="candidats" value="a"', page)
+        self.assertIn('name="themes" value="sante"', page)
+        self.assertIn('href="/?etoile=a:sante"', page)
+        theme = self.page("/themes/sante")
+        self.assertIn('name="themes" value="sante"', theme)
+        self.assertNotIn('name="candidats"', theme)
+        self.assertNotIn("pages_recherche", theme)
+
     def test_script_et_resultats(self):
         self.servir(Faux())
-        for chemin in ("/candidats/", "/candidats/a", "/candidats/a/sante"):
+        for chemin in ("/candidats/", "/candidats/a", "/candidats/a/sante", "/themes/", "/themes/sante"):
             self.assertIn('src="/web/constellation/pages_recherche.js"', self.page(chemin))
 
         code, un = self.chercher(candidat="a")

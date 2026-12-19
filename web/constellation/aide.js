@@ -1,8 +1,7 @@
 "use strict";
 // ---------- Aide « Qu'est-ce que c'est ? » : expliquer ce qu'on pointe, à tout moment ----------
 // L'aide accompagne sans rien bloquer : ce qu'on survole s'encadre et s'explique dans un panneau posé dans un coin, un
-// clic agit comme d'habitude. Au doigt, un premier toucher explique et un second agit (comme les étoiles en temps normal,
-// deuxTemps) ; glisser et pincer restent ceux de la carte. L'infobulle ordinaire est masquée le temps de l'aide.
+// clic agit comme d'habitude. Au doigt, un premier toucher explique et un second agit. L'infobulle ordinaire est masquée le temps de l'aide.
 // Les définitions de DEFS servent aussi à la visite guidée (visite.js) : une explication ne se corrige qu'ici.
 
 const DEFS = {
@@ -32,6 +31,7 @@ const AIDE_INTERFACE = [
   [".sj-colonne", "Une colonne par réponse", "Les propositions ont la même réponse à cette question, d’après un modèle, sans vérification humaine. Ouvrez un titre pour lire la citation et la source."],
   [".sj-rep", "Les propositions du candidat", "Ouvrez le nom pour sa fiche ou le titre pour sa source. Le bouton + indique combien d’autres propositions sont disponibles."],
   ["#reponsesView", "Sujet", "Un sujet, sa question, et la réponse de chaque candidat, sans axes."],
+  [".sj-pastille", "Un thème", "Ouvrez cette pastille pour voir les propositions du candidat dans sa rangée."],
   [".sj-point", "Une proposition", "Un point par proposition. Un clic ouvre sa fiche."],
   [".sj-reperes", "Un seul axe", "Le nombre entre parenthèses compte les propositions notées sur cet axe parmi la sélection. Celles sans note se rangent à droite, hors axe."],
   ["#rangeesView", "Rangées", "Une rangée par candidat. L’étoile marque sa position sur l’axe. Le nombre près du nom compte ses propositions dans la sélection."],
@@ -284,8 +284,7 @@ function initAide() {
     clearTimeout(AIDE.attente);
     AIDE.attente = setTimeout(() => { if (!AIDE) return; AIDE.attente = 0; const v = reperer(...AIDE.point); if (v) montrerAide(v); }, 120);
   }, true);
-  // Lu avant que la page n'agisse. Au doigt, le premier toucher d'un élément l'explique seulement ; les marques du graphique
-  // font déjà ce premier temps elles-mêmes (data-arm), et une saisie ou un menu s'ouvrent tout de suite.
+  // Lu avant que la page n'agisse. Au doigt, le premier toucher d'un élément l'explique seulement ; une saisie ou un menu s'ouvrent tout de suite.
   document.addEventListener("click", e => {
     if (!e.isTrusted || !aPointer(e) || e.target.closest(".aide-btn")) return;
     const vue = reperer(e.clientX, e.clientY);
@@ -294,7 +293,7 @@ function initAide() {
     if (LAST_TYPE === "touch") {
       const premier = AIDE.arme !== vue.cle;
       AIDE.arme = premier ? vue.cle : null;
-      if (premier && !e.target.closest("[data-arm], select, input[type=search], input[type=text], textarea")) { e.preventDefault(); e.stopImmediatePropagation(); }
+      if (premier && !e.target.closest("select, input[type=search], input[type=text], textarea")) { e.preventDefault(); e.stopImmediatePropagation(); }
     }
     AIDE.dernier = vue;
     montrerAide(vue);

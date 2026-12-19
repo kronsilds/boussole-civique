@@ -1,40 +1,48 @@
 "use strict";
-// Recherche par le sens sur les pages /candidats/... : ajoutée par le serveur quand elle est possible. La page reste
-// entière sans ce script (et pour les moteurs) ; les résultats, mis en forme par le serveur, remplacent le contenu à
-// l'écran jusqu'à « Effacer ». La phrase part sur Entrée, jamais pendant la frappe.
+// Les mots ouvrent la constellation filtrée. La recherche par le sens est proposée
+// uniquement si le serveur dispose de l’index. Sur les pages candidats, elle peut
+// aussi rendre directement les citations classées par proximité.
 (() => {
-  const main = document.querySelector("main"), barre = document.querySelector(".haut .cadre");
-  if (!main || !barre) return;
-  const candidat = location.pathname.split("/")[2] || "";
-  const nom = candidat && document.querySelector(".qui .noms > *, .qui span:not(.noms)");
+  const form = document.querySelector("form.chercher");
+  if (!form) return;
+  const champ = form.querySelector("#chercher"), panneau = form.closest("details");
+  const candidat = form.elements.candidats?.value || "";
+  const dansPage = location.pathname.startsWith("/candidats/") && !form.elements.themes;
+  const main = document.querySelector("main");
   const creer = (balise, attributs = {}, texte = "") => {
     const e = document.createElement(balise);
     for (const [k, v] of Object.entries(attributs)) e.setAttribute(k, v);
     e.textContent = texte;
     return e;
   };
-  const form = creer("form", { class: "chercher", role: "search" });
-  const champ = creer("input", { type: "search", id: "chercher", maxlength: "200", autocomplete: "off",
-    placeholder: candidat ? "Un sujet : les loyers, l’école…" : "Que proposent-ils sur… les loyers, l’école ?" });
-  const libelle = creer("label", { for: "chercher", class: "sr" },
-    candidat ? `Chercher dans les propositions${nom ? " de " + nom.textContent : ""}` : "Chercher chez tous les candidats");
   const effacer = creer("button", { type: "button", class: "effacer" }, "Effacer");
-  const note = creer("p", { class: "muted" }, "Recherche par le sens : votre texte est envoyé à OpenRouter, n’écrivez rien de personnel. Elle retrouve un sujet, pas un avis.");
-  const etat = creer("p", { class: "muted etat", "aria-live": "polite" });
+  const note = creer("p"), etat = creer("p", { class: "etat", "aria-live": "polite" });
   const resultats = creer("div", { class: "resultats" });
+  const modes = creer("div", { class: "modes", role: "group", "aria-label": "Recherche" });
+  const mots = creer("button", { type: "button" }, "Mots"), sens = creer("button", { type: "button" }, "Sens");
+  const param = creer("input", { type: "hidden", name: "sens", value: "1" });
   effacer.hidden = true;
-  form.append(libelle, champ, creer("button", { type: "submit" }, "Chercher"), effacer, note, etat);
-  main.prepend(form, resultats);
-  const raccourci = creer("button", { type: "button", class: "bouton loupe" }, "Chercher");
-  barre.insertBefore(raccourci, barre.lastElementChild);
-  raccourci.addEventListener("click", () => { window.scrollTo(0, 0); champ.focus({ preventScroll: true }); });
-
+  modes.append(mots, sens);
+  form.prepend(modes, param); form.append(effacer, note, etat);
+  panneau.after(resultats);
+  function mode(actif) {
+    demande++; etat.textContent = ""; montrer(false);
+    mots.setAttribute("aria-pressed", String(!actif)); sens.setAttribute("aria-pressed", String(actif));
+    param.disabled = !actif;
+    champ.placeholder = actif ? "Une idée, une question…" : "Titre ou citation";
+    champ.setAttribute("aria-label", actif ? "Chercher par le sens" : "Mots à rechercher");
+    note.textContent = actif ? "OpenRouter recevra votre phrase. Évitez les informations personnelles." : "Les résultats s’ouvrent dans la constellation.";
+  }
+  mots.addEventListener("click", () => { mode(false); champ.focus(); });
+  sens.addEventListener("click", () => { mode(true); champ.focus(); });
   let demande = 0;
   const montrer = actif => { main.classList.toggle("en-recherche", actif); effacer.hidden = !actif; if (!actif) resultats.replaceChildren(); };
   const vider = () => { demande++; champ.value = ""; etat.textContent = ""; montrer(false); };
+  mode(false);
   effacer.addEventListener("click", () => { vider(); champ.focus(); });
-  champ.addEventListener("input", () => { if (!champ.value) vider(); });
+  champ.addEventListener("input", () => { demande++; etat.textContent = ""; montrer(false); });
   form.addEventListener("submit", async e => {
+    if (!dansPage || param.disabled) return;
     e.preventDefault();
     const q = champ.value.trim(), n = ++demande;
     if (!q) return vider();

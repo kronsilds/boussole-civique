@@ -74,11 +74,12 @@
 <header>
   <h1><svg class="logo" viewBox="0 0 40 28" width="40" height="28" aria-hidden="true" focusable="false"><path class="logo-trait" d="M7 19.5L20 8L33 17.5"/><path class="logo-bleu" d="M7.00 13.50L8.47 17.48L12.71 17.65L9.38 20.27L10.53 24.35L7.00 22.00L3.47 24.35L4.62 20.27L1.29 17.65L5.53 17.48Z"/><path class="logo-blanc" d="M20.00 1.00L21.70 5.65L26.66 5.84L22.76 8.90L24.11 13.66L20.00 10.90L15.89 13.66L17.24 8.90L13.34 5.84L18.30 5.65Z"/><path class="logo-rouge" d="M33.00 11.50L34.47 15.48L38.71 15.65L35.38 18.27L36.53 22.35L33.00 20.00L29.47 22.35L30.62 18.27L27.29 15.65L31.53 15.48Z"/></svg><span>Constellation des programmes 2027</span></h1>
   <p class="sub" id="sousTitre">Les propositions des candidats à la présidentielle, avec leurs sources.</p>
-  <span class="notice" id="notice">Résumés et notes automatiques, en grande partie non relus. <a href="#avertissement" data-page="avertissement">Avertissement</a></span>
+  <span class="notice" id="notice">Analyse automatique, partiellement relue. <a href="#avertissement" data-page="avertissement">Avertissement</a></span>
   <nav class="pagenav" aria-label="Pages du site">
     <a href="#" data-page="">Constellation</a>
     <a href="/candidats/" data-page="candidats">Candidats</a>
     <a href="/themes/" data-page="themes">Thèmes</a>
+    <button class="nav-plus" type="button" aria-expanded="false">Plus ▾</button>
     <a href="#methode" data-page="methode">Méthode</a>
     <a href="#coulisses" data-page="coulisses">Coulisses</a>
     <a href="#journal" data-page="journal">Journal</a>
@@ -155,16 +156,19 @@
   </div>
   </details>
   </span>
-  <p class="muted hidden" id="sensNote">Votre recherche sera envoyée à OpenRouter. N’indiquez rien de personnel. Des avis opposés sur un même sujet peuvent apparaître ensemble.</p>
+  <p class="muted hidden" id="sensNote">Entrée envoie la phrase à OpenRouter. Évitez les informations personnelles. Les résultats peuvent exprimer des avis opposés.</p>
   </div>
   <div class="etat-vue" id="etatVue"><span class="muted" id="searchCount" aria-live="polite"></span></div>
 </div>
 
+<div id="panneaux"></div>
 <div id="loading">Chargement des données…</div>
 <!-- Accueil : première visite sans vue dans l'adresse et bouton « Aide ». -->
 <dialog id="accueil" class="accueil" aria-labelledby="accueilTitre">
-  <button type="button" class="accueil-fermer" id="accueilFermer" aria-label="Fermer l’accueil" title="Fermer (Échap)">×</button>
-  <div id="accueilCorps"></div>
+  <div class="accueil-cadre">
+    <button type="button" class="accueil-fermer" id="accueilFermer" aria-label="Fermer l’accueil" title="Fermer (Échap)">×</button>
+    <div id="accueilCorps"></div>
+  </div>
 </dialog>
 <main id="app" class="hidden">
   <section class="card sj-rangees hidden" id="rangeesView" aria-label="Une rangée par candidat"></section>
@@ -182,8 +186,7 @@
     <button class="more hidden" id="more">Afficher plus</button>
   </section>
   <aside class="side">
-    <!-- Candidats et thèmes affichés : à côté du graphique (sans le couvrir), ouvert par les boutons de la barre, il reste
-         ouvert pour enchaîner les choix (ouvrirChoix). -->
+    <!-- Menu partagé par les trois filtres, placé dans #panneaux à l’initialisation. -->
     <div class="card choix-panneau hidden" id="choixPanneau" role="region" aria-label="Choisir des candidats, des thèmes, des sujets" tabindex="-1">
       <div class="choix-tete">
         <span class="seg" role="group" aria-label="Liste">
@@ -210,8 +213,11 @@
         <div class="legend-actions"><button class="linkbtn" id="sujetsOn" type="button" hidden>Tout afficher</button></div>
       </div>
     </div>
-    <div class="card detail" id="detail" aria-live="polite" tabindex="-1"></div>
-    <div class="card unrated" id="unrated"></div>
+    <div class="card detail" id="detail" aria-live="polite" tabindex="-1">
+      <div id="detailCorps" role="region" aria-label="Contenu de la fiche" tabindex="0">
+        <div class="unrated" id="unrated"></div>
+      </div>
+    </div>
   </aside>
 </main>
 <!-- Guide de lecture : dans la colonne de droite tant que rien n'est ouvert et qu'il n'a pas été fermé (renderDetail) ; rouvert par « Comment lire la carte » (accueil, bouton « Aide »). -->

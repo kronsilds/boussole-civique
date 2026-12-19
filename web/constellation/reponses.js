@@ -24,7 +24,7 @@ function relation(p, q) {
 const RELATIONS = [["meme", "Même réponse", "="], ["oppose", "Réponse opposée", "≠"], ["autre", "Autre réponse", "·"]];
 const repondA = p => (questionsDe(p.st) || []).map((Q, i) => [Q, Q.options[p.rp?.[i]]]).filter(x => x[1]);
 const texteCamps = Q => Q.camps.map(c => c.filter(k => Q.options[k]).map(k => "« " + Q.options[k].toLowerCase() + " »").join(" ou ")).join(" contre ");
-const NOTE_CODAGE = "Réponses classées par un modèle, non vérifiées par une personne. ";
+const NOTE_CODAGE = "Classement automatique non vérifié. ";
 function noteCodage() {
   const p = creer("p", "muted sj-codage", NOTE_CODAGE), a = creer("a", "", "Comment les lire ?");
   a.href = "#methode-reponses"; p.append(a); return p;
@@ -40,6 +40,7 @@ function ligneReponse(p) {
 function candidatDans(c, liste, cle) {
   const g = creer("div", "sj-rep"), h = creer("div", "sj-qui");
   const nom = bouton("", () => selectCand(c), "sj-candidat");
+  nom.dataset.c = c;
   nom.append(etoileEl(c), nomCourtListe(c)); nom.title = `Fiche de ${candName(c)}`; h.append(nom);
   const ul = creer("ul"); ul.append(ligneReponse(liste[0]));
   g.append(h, ul);
@@ -121,7 +122,10 @@ function blocQuestion(st, Q, i, vus) {
 // Aucun sujet choisi : la liste des sujets, ceux qui ont une question d'abord.
 function ecranSujets(box) {
   const entete = creer("div", "sj-tete nv-tete");
-  entete.append(creer("h2", "nv-titre", "Explorer par sujet"));
+  const themesChoisis = choisisThemes(), theme = themesChoisis.length === 1 && themesChoisis[0];
+  const titre = creer("h2", "nv-titre", theme ? themeFull(theme) : "Explorer par sujet");
+  if (theme) titre.prepend(pictoEl(theme));
+  entete.append(titre);
   const champ = creer("input", "sj-cherche nv-cherche"); champ.type = "search"; champ.value = FILTRE_SUJET;
   champ.placeholder = "Filtrer les sujets : loyers, école, retraite…"; champ.setAttribute("aria-label", "Filtrer les sujets");
   entete.append(champ);
@@ -132,13 +136,12 @@ function ecranSujets(box) {
   }
   const zone = creer("div");
   const dessiner = () => {
-    const cherche = foldText(FILTRE_SUJET.trim()), liste = [...sujets().values()].filter(s => s.page && !state.hiddenThemes.has(s.t)
+    const cherche = foldText(FILTRE_SUJET.trim()), liste = [...sujets().values()].filter(s => s.page && compte.has(s.id) && !state.hiddenThemes.has(s.t)
       && foldText(`${s.label} ${themeName(s.t)}`).includes(cherche));
-    const puce = s => bouton(s.label, () => choisirSujets([s.id]), "chip");
     zone.replaceChildren();
-    const prets = cherche ? liste : sujetsAvecQuestion().filter(s => liste.includes(s));
+    const prets = (cherche || theme) ? liste : sujetsAvecQuestion().filter(s => liste.includes(s));
     if (prets.length) {
-      zone.append(creer("h3", "nv-sous", cherche ? `Résultats (${prets.length})` : `Réponses par candidat (${prets.length} sujets)`));
+      zone.append(creer("h3", "nv-sous", cherche ? `Résultats (${prets.length})` : theme ? `Sujets (${prets.length})` : `Réponses par candidat (${prets.length} sujets)`));
       const grille = creer("div", "nv-sujets");
       for (const s of prets) {
         const n = compte.get(s.id)?.n || 0, nc = compte.get(s.id)?.c.size || 0;
@@ -149,17 +152,15 @@ function ecranSujets(box) {
       zone.append(grille);
     }
     if (!liste.length) zone.append(creer("p", "muted", "Aucun sujet trouvé. Essayez un autre terme ou élargissez les filtres."));
-    if (cherche || !liste.length) return;
+    if (cherche || theme || !liste.length) return;
     zone.append(creer("h3", "nv-sous", `Tous les sujets par thème (${liste.length})`));
     const themes = creer("div", "nv-themes");
     for (const t of D.themes) {
       const ici = liste.filter(s => s.t === t.id);
       if (!ici.length) continue;
-      const d = creer("details", "nv-theme"); d.open = DEPLIES.has("nv|" + t.id);
-      d.addEventListener("toggle", () => { d.open ? DEPLIES.add("nv|" + t.id) : DEPLIES.delete("nv|" + t.id); });
-      const c = creer("div", "nv-puces"); c.append(...ici.map(puce));
-      const resume = creer("summary"); resume.append(pictoEl(t.id), t.label, creer("span", "muted", ` · ${ici.length}`));
-      d.append(resume, c); themes.append(d);
+      const b = bouton("", () => allerTheme(t.id), "nv-theme");
+      b.append(pictoEl(t.id), creer("b", "", t.label), creer("span", "muted", String(ici.length)));
+      themes.append(b);
     }
     zone.append(themes);
   };
@@ -180,7 +181,7 @@ function resultatsRecherche(box) {
   const vus = visibleProps(), ou = state.sujets.length ? ` dans « ${nomSujets(state.sujets)} »` : "";
   const tete = creer("div", "sj-tete nv-tete"), actions = creer("div", "sj-actions");
   tete.append(creer("h2", "nv-titre", (vus.length ? "Résultats" : "Aucun résultat") + ` pour « ${state.search} »` + ou));
-  actions.append(bouton("Effacer la recherche", () => { state.search = ""; $("search").value = ""; render(); }));
+  actions.append(bouton("Effacer la recherche", () => { effacerRecherche(); render(); }));
   if (state.sujets.length) actions.append(bouton("Chercher dans tous les sujets", () => choisirSujets([])));
   box.append(tete, creer("p", "muted sj-emploi", state.sens
     ? "D’abord les textes les plus proches. Ils peuvent défendre des avis opposés."
@@ -240,6 +241,10 @@ function allerQuestion(cle) {
 // La proposition ouverte est cerclée ; les autres disent leur rapport à elle.
 function marquerReponses() {
   const id = state.selected?.prop, p = id && D.proposals.find(q => q.id === id);
+  const candidat = state.selected?.cand || state.selected?.star?.split("|")[0];
+  for (const b of $("reponsesView").querySelectorAll(".sj-candidat")) {
+    b.setAttribute("aria-pressed", String(b.dataset.c === candidat));
+  }
   for (const b of $("reponsesView").querySelectorAll("button[data-id]")) {
     const rel = p && p.id !== b.dataset.id ? relation(p, D.proposals.find(x => x.id === b.dataset.id)) : null;
     b.classList.toggle("sel", id === b.dataset.id);
@@ -272,9 +277,9 @@ function voisinsSujet(box, p, s) {
   for (const [Q, r] of repond) { const d = creer("div", "sj-reponse"); d.append(creer("span", "muted", Q.question), creer("b", "", r)); wrap.append(d); }
   if (lue && !repond.length) wrap.append(creer("p", "muted", "Cette proposition traite d’un autre aspect ou ne tranche pas la question."));
   if (qs && !p.rp) wrap.append(creer("p", "muted", "Cette proposition est en attente de lecture pour ce sujet."));
-  if (lue) wrap.append(noteCodage());
+  if (lue && (forme() !== "sujet" || state.search || !state.sujets.includes(p.st))) wrap.append(noteCodage());
   wrap.append(passages(s, p));
-  const tous = propsDuSujet(p.st).filter(q => q.id !== p.id && q.c !== p.c && CANDS.has(q.c) && !state.hiddenCands.has(q.c));
+  const tous = visibleProps({ sujets: false }).filter(q => q.st === p.st && q.c !== p.c && CANDS.has(q.c));
   if (repond.length) {
     for (const [rel, titre, signe] of RELATIONS) {
       const par = parCandidat(tous.filter(q => relation(p, q) === rel));

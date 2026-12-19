@@ -18,7 +18,7 @@ function hauteurGraphique(W) {
     const haut = Math.max(carte.getBoundingClientRect().top, colle);
     fenetre = innerHeight - haut - cadre - 14;
   }
-  return Math.round(Math.min(Math.max(W * .9, 400), 900, Math.max(fenetre, 400)));
+  return Math.round(Math.max(fenetre, 320));
 }
 function geom() {
   const svg = $("chart");
@@ -153,8 +153,7 @@ function renderChart(stars) {
       if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); }
     }, () => patienceSurvol(s.c, zoomStar && s.t !== zoomStar.t));
     const open = () => zoomIn(s);  // comme une étoile du graphique : ouverture sur ses propositions, reliées à elle
-    g.dataset.arm = "r:" + s.key;
-    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "r:" + s.key, (x, y) => { showTip(x, y, tip); hoverCand(s.c); }, () => { hideTip(); unhoverCand(); }, open)) open(); });
+    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, R.onX ? S.railAnchorG.x : S.railAnchorG.y);
     const entry = { g, s, R, i, j: ((i % 3) - 1) * 4, anchor, lg, tl, labelLead, labelW: 0, onX: R.onX, v: R.st.c };
@@ -188,11 +187,10 @@ function renderChart(stars) {
       e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); }, () => patienceSurvol(ctr.c));
     g.addEventListener("focus", () => { if (LAST_TYPE !== "key") return; const r = g.getBoundingClientRect(); showTip(r.right, r.top, tipCentre()); hoverCand(ctr.c); });
     g.addEventListener("blur", () => { if (LAST_TYPE === "key") { hideTip(); unhoverCand(); } });  // au doigt, toucher la bulle ferait perdre le focus avant le clic
-    g.dataset.arm = "c:" + ctr.c;
-    // Clic : fiche du candidat dans la colonne de droite (au doigt, un premier toucher montre l'aperçu).
+    // Clic : fiche du candidat dans la colonne de droite.
     g.addEventListener("click", e => {
       if (DRAGGED) return; e.stopPropagation();
-      if (deuxTemps(e, "c:" + ctr.c, (x, y) => { showTip(x, y, tipCentre()); hoverCand(ctr.c); }, () => { hideTip(); unhoverCand(); }, () => selectCand(ctr.c))) selectCand(ctr.c);
+      hideTip(); selectCand(ctr.c);
     });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCand(ctr.c); } });
     lierEtiquette(lg, g, hit);
@@ -260,9 +258,8 @@ function zoneGradient(defs, id, [x1, y1, x2, y2], [a, b]) {
 
 
 // Un nom (celui d'un candidat ou d'une étoile) se survole, se touche et se clique comme son étoile : mêmes infobulles,
-// même clic, même premier toucher en aperçu (la clé data-arm est celle de l'étoile).
+// même clic, même ouverture au toucher.
 function lierEtiquette(lg, g, hit) {
-  lg.dataset.arm = g.dataset.arm;
   const xy = e => ({ pointerType: e.pointerType, clientX: e.clientX, clientY: e.clientY });
   lg.addEventListener("click", e => { e.stopPropagation(); if (VISITE) return; g.dispatchEvent(new MouseEvent("click", { clientX: e.clientX, clientY: e.clientY, detail: e.detail })); });
   lg.addEventListener("pointermove", e => { if (!VISITE) hit.dispatchEvent(new PointerEvent("pointermove", xy(e))); });
@@ -317,14 +314,13 @@ function buildStar(layer, s, color, hMax, radialFor, zoomStar) {
   g._tl = tl; g._lg = lg; tl._def = tl.textContent;  // nom par défaut, remplacé le temps d'un survol (applyHighlight)
   const tipOn = (x, y) => { showTip(x, y, { ...starTip(s), ancre: hit, eviter: lg }); hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
   const tipOff = () => { hideTip(); unhoverCand(); if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); } };
-  g.dataset.arm = "s:" + s.key;
-  g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "s:" + s.key, tipOn, tipOff, () => zoomIn(s))) zoomIn(s); });
+  g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); zoomIn(s); });
   g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoomIn(s); } });
   // thème ouvert : l'étoile d'un autre thème (souvent sur le chemin d'un autre candidat) demande aussi un court arrêt
   survolSelonElan(hit, tipOn, e => { if (e.pointerType !== "touch") tipOff(); }, () => patienceSurvol(s.c, zoomStar && s.t !== zoomStar.t));
   // Focus au clavier seulement : à la souris, le focus pris au bouton enfoncé sélectionnait l'étoile, la fiche ouverte
   // redessinait ou déplaçait l'étoile avant le bouton relâché, et le clic se perdait (il fallait cliquer deux fois).
-  g.addEventListener("focus", () => { if (LAST_TYPE !== "key") return; const r = g.getBoundingClientRect(); tipOn(r.right, r.top); if (!state.zoom) { state.selected = { star: s.key }; renderDetail(); } });
+  g.addEventListener("focus", () => { if (LAST_TYPE !== "key") return; const r = g.getBoundingClientRect(); tipOn(r.right, r.top); });
   g.addEventListener("blur", () => { if (LAST_TYPE === "key") tipOff(); });  // au doigt, toucher la bulle ferait perdre le focus avant le clic
   lierEtiquette(lg, g, hit);
   return g;
@@ -350,10 +346,9 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     el("circle", { r: q.r, fill: color, "fill-opacity": .9,
       stroke: isSel ? "var(--text-primary)" : "var(--surface-1)", "stroke-width": isSel ? 2 : 1.2, class: "core" }, g);
     const hit = el("circle", { r: TOUCH ? 14 : 10, class: "hit" }, g);
-    const open = () => { state.selected = { prop: q.p.id, star: s.key }; renderDetail(); highlightSelectedProp(); revealDetail(); };
+    const open = () => goToProp(s, q.p);
     const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, ancre: hit, rows: [{ k: state.x, v: q.vx }, { k: state.y, v: q.vy }, { k: "importance", v: q.imp }], foot: "Cliquer pour lire la citation et la source." };
-    g.dataset.arm = "p:" + q.p.id;
-    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "p:" + q.p.id, (x, y) => { showTip(x, y, tip); hoverStar(s); }, () => { hideTip(); unhoverCand(); }, open)) open(); });
+    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s); } });
     hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });
@@ -372,12 +367,11 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     el("circle", { r: 3 + 3 * clamp((q.imp || 0) / 80, 0, 1), fill: color, "fill-opacity": .85,
       stroke: isSel ? "var(--text-primary)" : "var(--surface-1)", "stroke-width": isSel ? 2 : 1, class: "core" }, g);
     const hit = el("circle", { r: TOUCH ? 11 : 7, class: "hit" }, g);
-    const open = () => { state.selected = { prop: q.p.id, star: s.key }; renderDetail(); highlightSelectedProp(); revealDetail(); };
+    const open = () => goToProp(s, q.p);
     const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, outsideRail: onX ? "x" : "y", ancre: hit,
       rows: [{ k, v }, { k: onX ? state.y : state.x, v: null }, ...(q.imp != null ? [{ k: "importance", v: q.imp }] : [])],
       foot: `Cette proposition ne touche pas à « ${uiOf(onX ? state.y : state.x).title} » : elle est rangée dans la marge, à sa place sur « ${uiOf(k).title} ». Le trait en tirets la relie à sa pastille. Cliquer pour lire la citation et la source.` };
-    g.dataset.arm = "p:" + q.p.id;
-    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "p:" + q.p.id, (x, y) => { showTip(x, y, tip); hoverStar(s); }, () => { hideTip(); unhoverCand(); }, open)) open(); });
+    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s); } });
     hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });

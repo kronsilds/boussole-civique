@@ -28,7 +28,7 @@ BADGES = {"non_relue": "non relue", "en_revision": "en révision", "non_reprise"
 MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
 
 # Habillage « encre et papier » de la constellation : l'interface n'a pas de couleur a elle, seules les donnees (les
-# candidats : etoile, filet des citations, barres) en ont. Aucun script : l'ancrage en haut est fait en CSS (sticky).
+# candidats : etoile, filet des citations, barres) en ont. L'ancrage en haut est fait en CSS (sticky).
 STYLE = """
 :root{color-scheme:light;--fond:#f2eee4;--carte:#fbf9f3;--creux:#ebe6d9;--encre:#1d1b17;--texte:#4f4b43;--gris:#6f6a5f;--trait:#d6cebd;
 --ombre:0 6px 20px rgb(40 30 10/.08);--titre:"Spectral",Georgia,serif;--haut:54px;--logo-bleu:#2a4fc4;--logo-rouge:#dc3540;--logo-contour:#55544f}
@@ -57,7 +57,7 @@ h1,h2,h3{font-family:var(--titre);font-weight:600;line-height:1.25;text-wrap:bal
 .bouton{border:1px solid var(--trait);border-radius:999px;padding:3px 13px}.bouton:hover{background:var(--creux)}
 /* Bandeau du site, le même que sur la carte : logo et titre, menu des pages, bouton clair ou sombre au bout. */
 .site{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:12px clamp(12px,1.8vw,28px)}
-.site-titre{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;font:600 clamp(19px,1.6vw,24px)/1.2 var(--titre);letter-spacing:-.01em}
+.site-titre{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;font:600 clamp(22px,1.85vw,27px)/1.2 var(--titre);letter-spacing:-.01em}
 .logo{flex:none;overflow:visible}.logo-trait{fill:none;stroke:var(--gris);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .logo-bleu{fill:var(--logo-bleu)}.logo-rouge{fill:var(--logo-rouge)}.logo-blanc{fill:#fff;stroke:var(--logo-contour);stroke-width:1.3;stroke-linejoin:round}
 .site-nav{display:flex;align-items:center;gap:2px;font-size:13px}
@@ -67,10 +67,15 @@ button.theme-btn{display:inline-flex;align-items:center;justify-content:center;f
 color:var(--texte);background:transparent;border:0;border-radius:9px;cursor:pointer}button.theme-btn:hover{background:var(--creux);color:var(--encre)}
 button.theme-btn:focus-visible{outline:2px solid var(--encre);outline-offset:2px}
 @media (max-width:1000px){.site{flex-direction:column;align-items:flex-start;padding-bottom:6px}
-.site-nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:thin}@media (pointer:coarse){.site-nav{scrollbar-width:none}}
-.site-nav button.theme-btn{position:sticky;right:0;background:var(--fond);box-shadow:-10px 0 8px var(--fond)}}
-@media (max-width:760px){.site-titre{font-size:clamp(17px,4.9vw,21px)}.logo{width:30px}}
-.tete{padding:30px 0 6px;text-align:center}.tete h1{font-size:clamp(30px,6vw,44px);margin:6px 0 0}
+.site-nav{flex-wrap:wrap;width:100%}.site-nav button.theme-btn{margin-left:auto}}
+.nav-plus{display:none}
+@media (max-width:760px){
+.site-nav{font-size:12.5px}.site-nav a{padding-inline:clamp(4px,1.5vw,9px)}
+.nav-plus{display:inline-flex;align-items:center;font:inherit;color:inherit;padding:5px 7px;background:transparent;border:0;min-height:34px}
+.nav-plus[aria-expanded=false]~a{display:none}.nav-plus~a{order:2}}
+@media(max-width:370px){.site-nav>a:first-child{font-size:0}.site-nav>a:first-child::before{content:"Atlas";font-size:12px}}
+@media (max-width:760px){.site-titre{font-size:clamp(18px,4.9vw,22px)}.logo{width:30px}}
+.tete{padding:20px 0 4px;text-align:center}.tete h1{font-size:clamp(26px,4vw,36px);margin:6px 0 0}
 .tete>.etoile,.tete>.pi{font-size:52px}.tete>.pi{width:44px;height:44px}.tete p{margin:4px 0;color:var(--texte)}
 .chiffres{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 34px;margin:18px 0 4px;padding:0;list-style:none}
 .chiffres b{display:block;font:600 28px/1.1 var(--titre)}.chiffres span{font-size:13px;color:var(--gris)}
@@ -147,13 +152,38 @@ border-radius:999px;padding:3px 11px;cursor:pointer}.croiser button[aria-pressed
 .croiser .titre{width:100%;text-align:center;font-size:13px;color:var(--gris)}
 .retour-carte{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin:14px 0 0;font-size:14px}
 .retour-carte a.bouton{text-decoration:none}
+button.theme-btn{border:1px solid var(--trait)}
+.bouton,.chercher button,.chercher input{display:inline-flex;align-items:center;justify-content:center;min-height:34px;border-radius:10px;
+font:500 13px/1.35 "Segoe UI",system-ui,sans-serif;background:var(--carte);color:var(--encre);border:1px solid var(--trait);padding:6px 11px;text-decoration:none}
+.chercher button{cursor:pointer}.chercher button:hover,.chercher button[aria-pressed=true]{background:var(--encre);color:var(--carte)}
+.recherche-site{border:0;padding:0;scroll-margin-top:var(--haut)}
+.recherche-site summary{font-weight:600;font-size:13px;width:fit-content;margin-left:auto}
+.chercher{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chercher input[type=search]{flex:1;min-width:115px;font-size:15px}
+.chercher p{width:100%;margin:0;color:var(--texte);font-size:13px}
+.chercher .modes{display:flex;gap:4px}
+.haut{background:var(--fond);border-top:1px solid var(--trait)}.haut .fil,.haut .fil a,.haut .bouton{font-size:13px}
+section>h2{border-top:1px solid var(--trait);background:var(--carte);border-radius:12px 12px 0 0;padding:10px 12px;font-size:19px}
+section>h2 .muted{margin-left:auto;font:500 13px/1.4 "Segoe UI",system-ui,sans-serif;text-align:right}
+.grille a,main{overflow-wrap:anywhere}.grille li,.grille a,.grille a span{min-width:0}
+article h3{display:flex;gap:10px;align-items:baseline}article h3::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--cc)}
+article:target{scroll-margin-top:calc(var(--haut) + 82px)}
+.tete .muted{max-width:62ch;margin:6px auto}.rep-alerte{border:0;background:var(--creux);text-align:center;margin:8px 0}
+main>h2,.croiser .titre,.resultats .theme{background:var(--creux);border-radius:7px;padding:7px 10px;
+font:700 12px/1.35 "Segoe UI",system-ui,sans-serif;letter-spacing:.045em;text-transform:uppercase;color:var(--encre)}
+@media(max-width:560px){.grille{grid-template-columns:repeat(2,minmax(0,1fr))}.grille.candidats{grid-template-columns:1fr}
+.grille:not(.candidats) a{grid-template-columns:20px minmax(0,1fr)}.grille:not(.candidats) .n{grid-column:2}
+.pied .source{min-width:min(100%,180px)}.haut .cadre{gap:6px}.haut .bouton{padding-inline:8px}
+.chercher .modes{width:100%}.tete{padding-top:10px}.tete>.pi{width:32px;height:32px}.tete h1{margin-top:0}}
+@media(prefers-reduced-motion:no-preference){.bouton,button,.site-nav a,.themes a{transition:background-color .15s,border-color .15s}
+.cadran g,.rangees li{transition:opacity .2s}}
+@media(prefers-reduced-motion:reduce){.grille a,.grille a:hover{transition:none;transform:none}}
 """
 
 
 # Theme clair ou sombre choisi sur la carte (localStorage « atlas-theme ») : repris avant l'affichage, et un bouton pour en
 # changer ici aussi. Sans script, la page suit le reglage du systeme.
-THEME_TETE = ('<script>try{var t=localStorage.getItem("atlas-theme");'
-              'if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>')
+THEME_TETE = ('<script>function appliquerTheme(){try{var t=localStorage.getItem("atlas-theme");'
+              'if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}};appliquerTheme();addEventListener("pageshow",appliquerTheme);addEventListener("storage",appliquerTheme)</script>')
 THEME_BOUTON = ('<button type="button" class="theme-btn" aria-label="Clair / sombre" title="Basculer clair / sombre" '
                 'onclick="var r=document.documentElement,d=r.dataset.theme?r.dataset.theme===\'dark\''
                 ':matchMedia(\'(prefers-color-scheme: dark)\').matches,t=d?\'light\':\'dark\';r.dataset.theme=t;'
@@ -304,6 +334,9 @@ def bandeau(chemin: str) -> str:
     ici = THEMES if chemin.startswith(THEMES) else RACINE
     courant = ' aria-current="page"'
     liens = "".join(f'<a href="{url}"{courant if url == ici else ""}>{texte}</a>' for url, texte in PAGES_SITE)
+    plus = ('<button type="button" class="nav-plus" aria-expanded="false" '
+            'onclick="this.setAttribute(&quot;aria-expanded&quot;,this.getAttribute(&quot;aria-expanded&quot;)!==&quot;true&quot;)">Plus ▾</button>')
+    liens = liens.replace('<a href="/#methode"', plus + '<a href="/#methode"', 1)
     return (f'<header class="site"><a class="site-titre" href="/">{LOGO}<span>Constellation des programmes 2027</span></a>'
             f'<nav class="site-nav" aria-label="Pages du site">{liens}{THEME_BOUTON}</nav></header>')
 
@@ -316,11 +349,21 @@ def gabarit(titre: str, description: str, chemin: str, adresse: str | None, barr
         canonique = f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n' \
                     f'<meta property="og:image" content="{e(adresse)}web/partage_2027.png">\n' \
                     '<meta name="twitter:card" content="summary_large_image">\n'
+    famille, *suite = chemin.strip("/").split("/")
+    filtres = [("affichage", "sujet")]
+    if suite:
+        filtres.append(("candidats" if famille == "candidats" else "themes", suite[0]))
+    if len(suite) > 1:
+        if famille == "themes":
+            filtres = [("affichage", "sujet"), ("sujet", suite[1])]
+        else:
+            filtres.append(("themes", suite[1]))
+    champs = "".join(f'<input type="hidden" name="{k}" value="{e(v)}">' for k, v in filtres)
     maj = f" Données du {e(genere)}." if genere else ""
     if 'class="rep"' in corps:
-        corps = ('<p class="rep-alerte">Sous certaines propositions, « même réponse », « réponse opposée » et « autre réponse » '
-                 'viennent de codes produits par un modèle à partir du titre et de la citation, non vérifiés par une personne : '
-                 'la citation et le document font foi. <a href="/#methode">Méthode</a></p>\n' + corps)
+        avertissement = ('<p class="rep-alerte">Rapprochements automatiques non vérifiés. '
+                         'Consultez les citations et les <a href="/#methode-reponses">règles de comparaison</a>.</p>')
+        corps = corps.replace("</div>", "</div>" + avertissement, 1)
     return f"""<!doctype html>
 <html lang="fr">
 <head>
@@ -340,6 +383,10 @@ def gabarit(titre: str, description: str, chemin: str, adresse: str | None, barr
 {bandeau(chemin)}
 <div class="haut"><nav class="cadre" aria-label="Fil d’Ariane">{barre}</nav></div>
 <main>
+<details class="recherche-site"><summary>Chercher une proposition</summary>
+<form class="chercher" action="/" method="get" role="search">{champs}
+<input type="search" id="chercher" name="recherche" required maxlength="200" placeholder="Titre ou citation" aria-label="Mots à rechercher">
+<button type="submit">Chercher</button></form></details>
 {corps}
 <p class="note">Propositions tirées automatiquement des documents publiés, résumées par des modèles, en grande partie sans relecture humaine : la citation et le document font foi. <a href="/#avertissement">Avertissement</a> · <a href="/#methode">Méthode</a> · <a href="/#mentions">Mentions légales</a>.{maj} Ce site n’est pas une consigne de vote.</p>
 </main>
@@ -359,7 +406,8 @@ def barre(corpus: Corpus, cid: str, t: str | None = None) -> str:
     nom = etoile() + e(corpus.candidats[cid]["name"])
     etapes = [("/", "Constellation"), (RACINE, "Candidats")]
     etapes += [(None, nom)] if t is None else [(f"{RACINE}{e(cid)}", nom), (None, e(corpus.themes[t]))]
-    return f'{fil(*etapes)}<a class="bouton" href="/?fiche={e(cid)}">Sur la carte</a>'
+    vue = f"etoile={e(cid)}:{e(t)}" if t else f"fiche={e(cid)}"
+    return f'{fil(*etapes)}<a class="bouton" href="/?{vue}">Sur la carte</a>'
 
 
 def repli(comptes: str, corps: str) -> str:
@@ -641,9 +689,9 @@ def page_theme_commun(corpus: Corpus, t: str, adresse: str | None) -> str:
     total = sum(len(corpus.props[c][t]) for c in qui)
     corps = (f'<div class="tete">{picto(corpus, t)}<h1>{e(theme)}</h1>'
              f'<p>{pluriel(total)} de {pluriel(len(qui), "candidat")}, citées mot pour mot</p>'
-             f'<p class="muted">Candidats par ordre alphabétique. Pour chacun, seules les {PAR_CANDIDAT} propositions les mieux '
-             'placées sont montrées ici (le total est indiqué, un lien mène à la liste complète). Rangées d’après leur place dans le programme : titre de mise en avant (« priorités », « mesure phare »…), répétitions, précision. Poids à valider, <a href="/#methode">voir la méthode</a>. Une absence ne veut pas '
-             'dire que le candidat n’a rien proposé : seuls les documents lus sont pris en compte.</p></div>')
+             f'<p class="muted">Jusqu’à {PAR_CANDIDAT} propositions par candidat, selon leur place dans les documents lus. '
+             '<a href="/#methode">Comment sont-elles classées ?</a>'
+             ' Une absence ne veut pas dire que le candidat n’a rien proposé : seuls les documents lus sont pris en compte.</p></div>')
     sujets = corpus.sous_de(t)
     if sujets:
         corps += f'<h2>Sujets précis</h2><ul class="themes">{liens_sujets(corpus, sujets)}</ul>'
@@ -737,10 +785,9 @@ def page_sous_theme(corpus: Corpus, s: str, adresse: str | None) -> str:
     corps = (f'<div class="tete">{picto(corpus, t)}<h1>{e(nom)}</h1>'
              f'<p>{pluriel(total)} de {pluriel(len(qui), "candidat")}, citées mot pour mot · thème '
              f'<a href="{THEMES}{e(t)}">{e(theme)}</a></p>'
-             '<p class="muted">Candidats par ordre alphabétique ; les propositions de chacun sont rangées d’après leur place dans '
-             'le programme (<a href="/#methode">voir la méthode</a>). Le classement par sujet est automatique et peut se tromper. '
-             'Un même sujet ne veut pas dire un même avis. Une absence ne veut pas dire que le candidat n’a rien proposé : '
-             'seuls les documents lus sont pris en compte.</p></div>')
+             '<p class="muted">Le classement par sujet est automatique. Les chiffres indiquent le nombre de propositions '
+             'dans les documents lus, quel que soit l’avis exprimé.'
+             ' Une absence ne veut pas dire que le candidat n’a rien proposé : seuls les documents lus sont pris en compte.</p></div>')
     corps += cadran(corpus, s)
     corps += "".join(map(bloc, en_lice))
     if retires:

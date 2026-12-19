@@ -8,15 +8,16 @@
   let retour = null;  // adresse de la carte quittée par « Page du sujet »
   try { retour = sessionStorage.getItem("atlas-retour"); } catch {}
   if (!retour || !/^\/(\?|$)/.test(retour)) retour = null;
-  const carte = new URLSearchParams(retour ? retour.split("?")[1] || "" : "");
+  let carte = new URLSearchParams(retour ? retour.split("?")[1] || "" : "");
+  if (!(carte.get("sujet") || "").split(",").includes(sujet)) { retour = null; carte = new URLSearchParams(); }
   const rangees = [...ciel.querySelectorAll(".rangees li")];
   const ids = rangees.map(li => li.dataset.c);
-  const venus = (carte.get("candidats") || "").split(",").filter(c => ids.includes(c));
-  const choisis = new Set(venus.length < ids.length ? venus : []);
+  const venus = (new URLSearchParams(location.search).get("candidats") ?? carte.get("comparer") ?? carte.get("candidats") ?? "").split(",").filter(c => ids.includes(c));
+  const choisis = new Set(venus);
 
   const barre = document.createElement("div"); barre.className = "retour-carte";
   if (retour) {
-    const a = document.createElement("a"); a.className = "bouton"; a.href = retour; a.textContent = "← Revenir à ma carte";
+    const a = document.createElement("a"); a.className = "bouton"; a.href = retour; a.textContent = "← Revenir à ma sélection";
     barre.append(a);
   }
   const note = document.createElement("span"); note.className = "muted"; note.setAttribute("aria-live", "polite"); barre.append(note);
@@ -39,12 +40,17 @@
     // les axes ne suivent que si la carte quittée montrait ce même sujet : ils sont choisis sujet par sujet
     for (const k of carte.get("sujet") === sujet ? ["x", "y", "halo", "noms"] : ["halo", "noms"]) if (carte.get(k)) q.set(k, carte.get(k));
     q.set("sujet", sujet);
-    if (["rangees", "carte"].includes(carte.get("affichage"))) q.set("affichage", carte.get("affichage"));
+    q.set("affichage", "carte");
     if (choisis.size) q.set("candidats", [...choisis].join(","));
     if (prop) q.set("proposition", prop);
     return "/?" + q.toString();
   }
   function appliquer() {
+    const url = new URL(location.href);
+    if (choisis.size) url.searchParams.set("candidats", [...choisis].join(","));
+    else if (carte.has("candidats") || carte.has("comparer")) url.searchParams.set("candidats", "tous");
+    else url.searchParams.delete("candidats");
+    history.replaceState(history.state, "", url);
     const tous = !choisis.size;
     for (const [c, b] of boutons) b.setAttribute("aria-pressed", String(choisis.has(c)));
     for (const s of document.querySelectorAll("section[data-c]")) s.hidden = !tous && !choisis.has(s.dataset.c);

@@ -1,13 +1,14 @@
 "use strict";
 // ---------- Sur la carte : une proposition ouverte reliée aux autres du même sujet ----------
-// Le reste de la carte s'estompe ; les positions sont celles des axes affichés.
+// Réutiliser les points déjà visibles, y compris ceux écartés pour éviter les superpositions.
 function voisinage() {
   const sel = state.selected;
   if (!D || !SCENE || !CAM || !sel?.prop || state.list) return null;
   const p = D.proposals.find(q => q.id === sel.prop);
   if (!p?.st) return null;
   const autres = propsDuSujet(p.st).filter(q => q.id !== p.id && CANDS.has(q.c) && !state.hiddenCands.has(q.c)
-    && (state.scope === "all" || q.sel === "n8"));
+    && !state.hiddenThemes.has(q.t) && (state.scope === "all" || q.sel === "n8")
+    && (!searchWords().length || matchesSearch(q, searchWords())));
   return { p, autres };
 }
 // Place sur la carte ; une seule note : dans la marge de l'axe manquant ; hors du cadre : ramenée au bord et signalée.
@@ -102,24 +103,30 @@ function pointVoisin(calque, deja, q, pt, classes) {
 function dessinerVoisinage() {
   const svg = $("chart"), v = voisinage();
   let calque = svg.querySelector(".sj-calque");
-  svg.classList.toggle("sj-focus", !!v);
   if (!v) { calque?.remove(); return; }
   if (!calque) { calque = el("g", { class: "sj-calque" }, svg); el("g", {}, calque); }
   else if (svg.lastElementChild !== calque) svg.append(calque);  // au-dessus des marges
   const m = mapper(CAM, SCENE.G), traits = calque.firstChild;
   traits.replaceChildren();
   const deja = new Map([...calque.querySelectorAll(".sj-point")].map(g => [g.dataset.id, g]));
-  const ancre = placeDe(v.p, m), poses = [];
+  const places = new Map(), poses = [];
+  const { M, PW, PH } = SCENE.G;
+  for (const { q, x, y } of SCENE.props) {
+    if (x >= M.l && x <= M.l + PW && y >= M.t && y <= M.t + PH) places.set(q.p.id, { x, y, r: q.r });
+  }
+  for (const { q, px, py } of SCENE.railProps) if (px != null) places.set(q.p.id, { x: px, y: py, r: 6 });
+  const ancre = places.get(v.p.id) || placeDe(v.p, m);
   if (ancre) { ancre.r = 9; poses.push(ancre); }
-  const pts = v.autres.map(q => ({ q, ...placeDe(q, m), r: rayonPoint(q) })).filter(pt => pt.x != null);
-  for (const pt of [...pts].sort((a, b) => b.r - a.r)) ecarterVoisin(pt, poses);
+  const pts = v.autres.map(q => ({ q, r: rayonPoint(q), ...(places.get(q.id) || placeDe(q, m)) })).filter(pt => pt.x != null);
+  for (const [id, pt] of places) if (id !== v.p.id) poses.push(pt);
+  for (const pt of [...pts].sort((a, b) => b.r - a.r)) if (!places.has(pt.q.id)) ecarterVoisin(pt, poses);
   const lies = traitsUtiles(v.p, pts);
   for (const pt of pts) {
     const rel = relation(v.p, pt.q);
     if (ancre && lies.has(pt)) lierVoisin(traits, ancre, pt, rel);
-    pointVoisin(calque, deja, pt.q, pt, [pt.bord && "bord", rel === "sans" && "sans"]);
+    if (!places.has(pt.q.id)) pointVoisin(calque, deja, pt.q, pt, [pt.bord && "bord", rel === "sans" && "sans"]);
   }
-  if (ancre) {
+  if (ancre && !places.has(v.p.id)) {
     const g = pointVoisin(calque, deja, v.p, ancre, ["ouverte"]);
     if (calque.lastElementChild !== g) calque.append(g);  // la proposition ouverte reste au-dessus
   }

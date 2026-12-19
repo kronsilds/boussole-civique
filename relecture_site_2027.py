@@ -170,9 +170,10 @@ STYLE = """
   --ok: #2c6a3c; --ok-soft: #e0ead9; --warn: #5a4510; --warn-soft: #ece3cf;
   --f-text: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", system-ui, Roboto, sans-serif;
   --f-quote: "Spectral", "Iowan Old Style", Charter, Georgia, serif; --f-data: var(--f-text); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+:root[data-theme="dark"] {
   --bg: #161412; --paper: #1e1b18; --ink: #efe9dd; --muted: #a89f90; --rule: #3b3630; --pen: #efe9dd; --pen-soft: #332e27;
-  --ok: #8fcf9d; --ok-soft: #22301f; --warn: #e8d7b0; --warn-soft: #3a3226; color-scheme: dark } }
+  --ok: #8fcf9d; --ok-soft: #22301f; --warn: #e8d7b0; --warn-soft: #3a3226; color-scheme: dark }
+.bar .theme-btn { color:var(--ink); background:var(--paper); border:1px solid var(--rule); border-radius:9px; width:34px; min-height:34px; cursor:pointer }
 .bar h1, .sheet-head h2, .accueil h2 { font-family: var(--f-quote); font-weight: 600; }
 .bar h1 { font-size: 20px; } .bar h1 a { color: inherit; text-decoration: none; }
 blockquote { font-weight: 500; font-size: 16px; }
@@ -198,6 +199,20 @@ def page_site(gabarit: str, constellation: str, feuille_polices: str) -> str:
     html = _remplacer(html, r'<link rel="stylesheet"[^>]*>\n', "")
     html = _remplacer(html, r"</style>", "\n".join(polices) + STYLE + "</style>")
     html = _remplacer(html, r"<h1>.*?</h1>", '<h1><a href="/">Atlas des programmes</a> : relecture</h1>')
+    html = _remplacer(html, "</head>", """<script>
+const paletteSite = matchMedia("(prefers-color-scheme: dark)");
+function themeSite(){
+  let t;
+  try { t = localStorage.getItem("atlas-theme"); } catch {}
+  document.documentElement.dataset.theme = t === "light" || t === "dark" ? t : paletteSite.matches ? "dark" : "light";
+}
+paletteSite.addEventListener("change", themeSite);
+themeSite();addEventListener("pageshow",themeSite);addEventListener("storage",themeSite);
+</script></head>""")
+    html = _remplacer(html, "</h1>", """</h1>
+    <button class="theme-btn" type="button" aria-label="Clair / sombre" onclick="
+    const d=document.documentElement.dataset,t=(d.theme?d.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches)?'light':'dark';
+    d.theme=t;try{localStorage.setItem('atlas-theme',t)}catch{}">◐</button>""")
     if re.search(r'(?:src|href)="https?://', html):
         raise ValueError("La page du site appelle une ressource exterieure.")
     return html

@@ -16,7 +16,9 @@ function syncSens() {
   $("modeSens").setAttribute("aria-pressed", String(state.sens));
   $("sensBtn").classList.toggle("hidden", !state.sens);
   $("sensNote").classList.toggle("hidden", !state.sens || sensActif());  // avant l'envoi ; ensuite le bandeau reste bas
-  $("search").placeholder = state.sens ? "Un sujet…" : "Titre ou citation";
+  $("search").placeholder = state.sens ? "Une idée, une question…" : "Titre ou citation";
+  $("search").setAttribute("aria-label", state.sens ? "Recherche par le sens, validez avec Entrée" : "Chercher des mots dans les titres ou les citations");
+  if (!state.sens || !state.search || sensActif()) SENS_ATTENTE = null;
   if (state.sens && state.search && !sensActif() && SENS_ATTENTE !== state.search) chercherSens(state.search);
 }
 async function chercherSens(q) {
@@ -30,8 +32,8 @@ async function chercherSens(q) {
   if (SENS_ATTENTE !== q) return;  // une autre phrase a été envoyée depuis
   SENS_ATTENTE = null;
   if (!state.sens || state.search !== q) return;
-  if (!reponse) {  // repli : la même phrase, cherchée par les mots
-    state.sens = false; SENS = null; SENS_MESSAGE = erreur + " Recherche par les mots.";
+  if (!Array.isArray(reponse?.resultats)) {  // repli : la même phrase, cherchée par les mots
+    state.sens = false; SENS = null; SENS_MESSAGE = (erreur || "Réponse indisponible.") + " Recherche par les mots.";
   } else {
     // petit avantage aux propositions qui contiennent aussi les mots tapés (comme au tableau de bord)
     const mots = foldText(q).split(/\s+/).filter(Boolean), par = new Map(D.proposals.map(p => [p.id, p]));
@@ -39,13 +41,15 @@ async function chercherSens(q) {
       .map(([id, s]) => [id, s + (matchesWords(par.get(id), mots) ? 0.05 : 0)]).sort((a, b) => b[1] - a[1]);
     SENS = { q, scores: new Map(liste), rang: new Map(liste.map(([id], i) => [id, i + 1])), faible: reponse.faible };
     state.rows = 200;
-    if (state.list) { state.tab = "props"; state.sort = { key: "prox", dir: 1 }; }
+    // Le choix de l’onglet et du tri se fait à l’envoi. Une réponse tardive respecte les changements intervenus depuis.
   }
   render();
 }
 function lancerRecherche() {
   state.search = $("search").value.trim().slice(0, 200); state.rows = 200;
-  if (state.sens && SENS_MESSAGE) SENS_MESSAGE = "";
+  SENS_MESSAGE = "";
+  if (state.list) { state.tab = "props"; state.sort = { key: "prox", dir: 1 }; }
+  if (UNE_COLONNE.matches && state.search) feuilleReglages(false);
   render();
 }
 function choisirModeRecherche(sens) {

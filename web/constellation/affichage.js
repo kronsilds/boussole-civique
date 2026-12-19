@@ -19,7 +19,7 @@ function allerAffichage(v) {
 }
 // Avant que la carte ne mesure sa place : la barre, et la note d'un sujet qui se lit mal sur deux axes.
 function preparerVues() {
-  const f = forme(), ici = state.affichage === "sujet" ? "sujet" : state.list ? state.affichage || (state.sujets.length ? formeAxes() : "carte") : f;
+  const f = forme(), ici = state.list ? "" : f;
   for (const b of $("niveauChoix").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.vue === ici));
   document.body.classList.toggle("affichage-sujet", state.affichage === "sujet");
   document.body.classList.toggle("affichage-rangees", f === "rangees");
@@ -47,23 +47,27 @@ function afficherVues() {
   reponses.classList.toggle("hidden", f !== "sujet");
   if (f === "rangees") { dessinerRangees(); marquerRangees(); }
   if (f === "sujet") dessinerReponses();
-  const vue = [f, state.sujets.join(), state.list].join("|");
+  const vue = [f, state.sujets.join(), state.list, state.tab, !!state.search, f === "sujet" && choisisThemes().join()].join("|");
   if (AFFICHE && vue !== AFFICHE && !VISITE) {
     const cible = vueActive();
-    cible.scrollTop = 0;
     entree(cible);
     const haut = $("app").getBoundingClientRect().top + parseFloat(getComputedStyle($("app")).paddingTop);
-    if (haut < 0) window.scrollBy(0, haut - document.querySelector(".filters").offsetHeight - 8);
+    if (haut < 0 && !CHOIX) window.scrollBy(0, haut - document.querySelector(".filters").offsetHeight - 8);
   }
   AFFICHE = vue;
 }
 // Après chaque fiche : ce que la sélection change dans les vues.
-function suivreSelection() {
+function suivreSelection(vueRedessinee) {
   if (state.list) marquerListe();
-  if (forme() === "sujet") marquerReponses();
-  suivreRangees();
-  dessinerVoisinage();
-  if (forme() === "carte" && !state.list) legendeCarte();
+  else if (forme() === "carte" && SCENE) {
+    highlightSelectedProp();
+    dessinerVoisinage();
+    legendeCarte();
+  } else if (!vueRedessinee) {
+    // Lors d’un rendu complet, afficherVues construit déjà les rangées et les réponses.
+    if (forme() === "sujet") marquerReponses();
+    else suivreRangees();
+  }
   majFil();
 }
 
@@ -71,50 +75,70 @@ function suivreSelection() {
 // Un seul pour les quatre vues, dans la barre collée : thème, sujet, candidat, proposition, selon ce qui est ouvert. Chaque
 // niveau sauf le dernier y ramène. Sur une colonne, il reste sous les trois affichages.
 let FIL = null;
+// Le fil et le clic sur le fond remontent exactement la même hiérarchie.
+const propDansSujet = sel => sel.prop && (state.sujets.length || state.search);
 function niveauxFil() {
-  const sel = state.selected || {}, prop = sel.prop && D.proposals.find(q => q.id === sel.prop);
-  const etoile = sel.cand ? "" : state.zoom || sel.star || (prop ? prop.c + "|" + prop.t : "");
-  const [ec, et] = etoile.split("|"), c = sel.cand || ec;
-  const ids = state.sujets, ts = [...new Set(ids.map(id => sujets().get(id).t))], choisi = choisisThemes();
-  const theme = ids.length ? (ts.length === 1 ? ts[0] : "") : choisi.length === 1 ? choisi[0] : "";
+  const sel = state.selected || {}, [candidat, t] = (sel.star || "").split("|");
+  const c = sel.cand || candidat, ids = state.sujets, choisis = choisisThemes();
+  const parents = new Set(ids.map(id => sujets().get(id).t));
+  const theme = parents.size === 1 ? [...parents][0] : choisis.length === 1 ? choisis[0] : "";
   const n = [];
-  if (theme) n.push({ texte: themeName(theme), aller: () => allerTheme(theme) });
-  if (ids.length) n.push({ texte: nomSujets(ids), aller: () => { state.selected = null; state.zoom = null; USER_CAM = false; render(); } });
+  if (theme) n.push({ texte: themeName(theme), t: theme, aller: () => allerTheme(theme) });
+  else if (choisis.length) n.push({ texte: `${choisis.length} thèmes`, aller: () => { effacerRecherche(); choisirSujets([]); } });
+  if (ids.length) n.push({ texte: nomSujets(ids), aller: () => { effacerRecherche(); choisirSujets(ids); } });
+  if (state.search) n.push({ texte: `${state.sens ? "Sens" : "Mots"} · « ${state.search} »`, aller: versEnsemble });
   if (c && CANDS.has(c)) n.push({ texte: candName(c), c, aller: () => selectCand(c) });
-  if (et && et !== theme) n.push({ texte: themeName(et), aller: () => allerEtoile(etoile) });
-  if (prop) n.push({ texte: maskText(prop.title) || prop.id });
+  if (t && (t !== theme || !propDansSujet(sel))) n.push({ texte: t === theme ? "Propositions du thème" : themeName(t), t, aller: () => allerEtoile(sel.star) });
+  const prop = sel.prop && D.proposals.find(q => q.id === sel.prop);
+  if (prop) n.push({ texte: maskText(prop.title) || prop.id, point: true });
   return n;
+}
+function effacerRecherche() {
+  state.search = $("search").value = "";
+  SENS_MESSAGE = "";
 }
 function toutVoir() {
   FILTRE_SUJET = "";
-  const seul = choisisThemes().length === 1;
-  if (!seul && !state.sujets.length && forme() === "carte") return versEnsemble();  // la carte y glisse
-  if (seul) poserThemes([]);
+  if (!state.search && !state.hiddenThemes.size && !state.sujets.length) return versEnsemble();
+  effacerRecherche();
+  poserThemes([]);
   choisirSujets([]);
 }
 function allerTheme(t) {
   FILTRE_SUJET = "";
-  if (state.affichage === "sujet") DEPLIES.add("nv|" + t);
+  effacerRecherche();
   poserThemes([t]);
   choisirSujets([]);
 }
 function allerEtoile(key) {
   const s = LAST_STARS.find(q => q.key === key);
   if (s && !state.list && (s.sx || s.sy) && state.zoom !== s.key) return zoomIn(s);
-  state.selected = { star: key }; renderDetail(); if (SCENE && SCENE.props.length) highlightSelectedProp();
+  state.selected = { star: key }; renderDetail();
+}
+function remonter() {
+  const n = niveauxFil();
+  if (n.length) (n.at(-2)?.aller || toutVoir)();
+  else if (forme() === "sujet" && FILTRE_SUJET) { FILTRE_SUJET = ""; render(); }
+}
+function clicFond(e) {
+  if (clicsFermeture.has(e) || e.defaultPrevented || VISITE || e.detail > 1 || !getSelection().isCollapsed) return;
+  if (e.target.closest("button, a, input, select, summary, label, [role=button], .clickable, #chart, #axePop, .side")) return;
+  // Les gouttières, espaces entre colonnes et fonds des rangées, jamais le texte.
+  if (e.target.matches("#app, .sj-reponses > div, .sj-question > h3, .sj-col-tete, .sj-reperes, .sj-tete, .sj-echelle, .crumbs, #chartView, #rangeesView, #reponsesView, .sj-rang, .sj-zone, .sj-hors, .sj-zone svg, .sj-hors svg, .sj-colonnes, .sj-colonne, .sj-colonne > div:not(.sj-col-tete), .sj-rep, .sj-qui, .nv-sujets, .nv-themes, .nv-puces, .nv-tete, .sj-question")) remonter();
 }
 function majFil() {
   if (!FIL) return;
   const n = niveauxFil(), avait = FIL.contains(document.activeElement), ol = creer("ol");
-  const tous = [{ texte: state.affichage === "sujet" ? "Tous les sujets" : "Vue d’ensemble", aller: toutVoir }, ...n];
+  const tous = [{ texte: state.list ? "Liste" : state.affichage === "sujet" ? "Tous les sujets" : "Vue d’ensemble", aller: toutVoir }, ...n];
   tous.forEach((x, i) => {
     const li = creer("li"), ici = i === tous.length - 1, e = ici ? creer("span") : bouton("", x.aller);
     if (ici) e.setAttribute("aria-current", "page");
     if (x.c) e.append(etoileEl(x.c));
-    e.append(x.texte); e.title = x.texte; li.append(e); ol.append(li);
+    if (x.t) e.append(pictoEl(x.t));
+    if (x.point) e.append(creer("i", "fil-point"));
+    e.append(creer("span", "fil-libelle", x.texte)); e.title = x.texte; li.append(e); ol.append(li);
   });
   FIL.replaceChildren(ol);
-  if (!avait) FIL.scrollLeft = FIL.scrollWidth;
   if (avait) FIL.querySelector("li:nth-last-child(2) button")?.focus({ preventScroll: true });
 }
 function initFil() {
@@ -145,6 +169,7 @@ function initAffichage() {
     b.insertAdjacentHTML("afterbegin", dessinIcone(b.dataset.vue === "carte" ? "constellation" : b.dataset.vue));
     b.addEventListener("click", () => allerAffichage(b.dataset.vue));
   }
+  $("app").addEventListener("click", clicFond);
   initFil();
   initSujets();
   initRangees();

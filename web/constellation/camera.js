@@ -73,7 +73,7 @@ function animate(from, to, p0, p1, done, dur = 650) {
   ANIM = requestAnimationFrame(step);
 }
 function zoomIn(s) {
-  if (forme() !== "carte") { state.selected = { star: s.key }; renderDetail(); return; }  // hors carte : sa fiche seule
+  if (forme() !== "carte" || state.list) return montrerFiche({ star: s.key });  // hors carte : sa fiche seule
   if (state.zoom === s.key) return;
   const from = CAM;
   state.zoom = s.key; state.selected = { star: s.key }; USER_CAM = false;
@@ -92,24 +92,11 @@ function recentre() {
 }
 // Retour à la vue d'ensemble, depuis le graphique ou la fiche : thème refermé, fiche vidée, cadrage d'ensemble.
 function versEnsemble() {
-  if (state.zoom) return zoomOut();
-  state.selected = null; USER_CAM = false;
+  if (state.zoom && SCENE && !state.list) return zoomOut();
+  state.zoom = null; state.selected = null; USER_CAM = false;
+  if (state.list || forme() !== "carte") return render();
   renderDetail(); markSelectedCand();
   if (!state.list && SCENE) animate(CAM, OVERVIEW, 1, 1, null, 450);
-}
-// Remonter d'un cran, comme le fil d'Ariane de la fiche : proposition → thème → candidat → vue d'ensemble (clic sur le
-// fond du graphique, sans glisser).
-function remonter() {
-  const sel = state.selected;
-  if (sel && sel.prop) {
-    const p = D.proposals.find(q => q.id === sel.prop), key = sel.star || (p && p.c + "|" + p.t);
-    state.selected = key ? { star: key } : null;
-    renderDetail(); if (SCENE && !state.list) highlightSelectedProp();
-    return;
-  }
-  const key = state.zoom || (sel && sel.star);
-  if (key) { const s = LAST_STARS.find(q => q.key === key); if (s) return selectCand(s.c); }
-  if (state.zoom || (sel && sel.cand)) return versEnsemble();
 }
 // axe : "x" ou "y" pour ne zoomer que sur cet axe (geste fait dans une marge) ; sinon les deux, au même facteur.
 function zoomBy(f, px, py, cam = CAM, axe = null) {
@@ -136,6 +123,7 @@ function setupPanZoom() {
   let dernierTap = null, PAN0_AXE = null;  // marge où le geste a commencé (premier doigt)
   svg.addEventListener("pointerdown", e => {
     if ((e.pointerType === "mouse" && e.button !== 0) || !CAM) return;
+    if (e.pointerType === "touch" && svg.classList.contains("scrollmode")) { DRAGGED = false; return; }
     WZ = null;  // un zoom molette en cours s'arrête dès qu'on saisit le graphique
     if (e.pointerType === "mouse") PTS.clear();  // un pointeur « fantôme » (bouton relâché hors de la page) ne doit pas déclencher un pincement
     if (e.pointerType !== "mouse" && SCENE.railOpen && !dansMarge(e.target)) openRail(null);  // au doigt, la marge ouverte se referme en touchant ailleurs
@@ -198,8 +186,9 @@ function setupPanZoom() {
   let remonte = 0;
   svg.addEventListener("click", e => {
     clearTimeout(remonte);
-    if (DRAGGED || !SCENE || VISITE || e.detail > 1 || GESTE_FERME || e.target.closest(".star, .centre, .rail, .rail-titre, .axe-choix, .etiq, .centre-etiq")) return;
-    remonte = setTimeout(remonter, 280);
+    if (clicsFermeture.has(e) || DRAGGED || !SCENE || VISITE || e.detail > 1 || GESTE_FERME || e.target.closest(".star, .centre, .rail, .rail-titre, .axe-choix, .etiq, .centre-etiq")) return;
+    const scene = SCENE, sel = state.selected;
+    remonte = setTimeout(() => { if (scene === SCENE && sel === state.selected) remonter(); }, 280);
   });
   svg.addEventListener("dblclick", e => {  // souris : double-clic sur le fond (ou une marge : son axe seul) ; Maj + double-clic dézoome
     if (!CAM || e.target.closest(".star, .centre, .etiq, .centre-etiq")) return;
@@ -324,10 +313,10 @@ function renderCrumbs(zoomStar) {
     c.append(seg, msg);
   }
   const ctl = document.createElement("span"); ctl.className = "zoomctl";
-  if (TOUCH) {  // une colonne : le graphique occupe l'écran ; ce bouton rend le défilement de la page au doigt (sinon le doigt déplace la carte)
+  if (TOUCH) {  // Le doigt défile dans la page par défaut, y compris sur tablette.
     const sb = document.createElement("button"); sb.type = "button"; sb.className = "scrollmode-btn";
-    const sync = () => { const on = $("chart").classList.contains("scrollmode"); sb.setAttribute("aria-pressed", String(on)); sb.textContent = on ? "Carte figée" : "Page : défiler"; };
-    sb.title = "Activer pour faire défiler la page en glissant sur le graphique (le zoom et le déplacement de la carte sont alors désactivés)";
+    const sync = () => { const on = $("chart").classList.contains("scrollmode"); sb.setAttribute("aria-pressed", String(!on)); sb.textContent = on ? "Déplacer la carte" : "Défiler"; };
+    sb.title = "Alterner entre le défilement de la page et le déplacement de la carte";
     sb.addEventListener("click", () => { $("chart").classList.toggle("scrollmode"); sync(); });
     sync(); ctl.append(sb);
   }

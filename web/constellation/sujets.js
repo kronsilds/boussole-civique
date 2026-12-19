@@ -40,7 +40,7 @@ function reglerAxes() { for (const [id, k] of [["axisX", "x"], ["axisY", "y"]]) 
 // garder : la fiche ouverte reste ouverte.
 function choisirSujets(ids, garder) {
   const avant = state.sujets;
-  if (state.affichage === "sujet" && ids.length) { state.search = ""; $("search").value = ""; }  // ses réponses, pas la recherche
+  if (state.affichage === "sujet" && ids.length) effacerRecherche();  // ses réponses, pas la recherche
   state.sujets = ids; state.zoom = null; USER_CAM = false;
   if (!garder) state.selected = null;
   for (const id of ids) state.hiddenThemes.delete(sujets().get(id).t);  // un sujet demandé affiche son thème
@@ -228,9 +228,11 @@ function listeSujets() {
   for (const t of D.themes) {
     if (state.hiddenThemes.has(t.id)) continue;
     const ici = [...sujets().values()].filter(s => s.t === t.id && s.page && (compte.get(s.id) || state.sujets.includes(s.id))
-      && foldText(s.label).includes(cherche));
+      && foldText(s.label + " " + t.label).includes(cherche));
     if (!ici.length) continue;
-    liste.append(creer("div", "legend-sous", t.label));
+    const titre = creer("div", "legend-sous");
+    titre.append(pictoEl(t.id), t.label);
+    liste.append(titre);
     for (const s of ici) {
       const b = creer("button", "chip"); b.type = "button"; b.dataset.sujet = s.id;
       b.setAttribute("aria-pressed", String(state.sujets.includes(s.id)));

@@ -55,6 +55,8 @@ class Appliquer(unittest.TestCase):
         self.assertIn("/themes/sante/hopital", PC.chemins(export))
         self.assertIn("Hôpital public", pages["/themes/sante"])
         self.assertIn("Les 2 autres propositions", pages["/themes/sante/hopital"])
+        self.assertIn('name="sujet" value="hopital"', pages["/themes/sante/hopital"])
+        self.assertIn('name="affichage" value="sujet"', pages["/themes/sante/hopital"])
         export, base = jeu(candidats=2, chacun=10)
         self.appliquer(export, base)
         self.assertNotIn("/themes/sante/hopital", PC.pages(export))

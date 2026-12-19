@@ -357,32 +357,16 @@ function railExtent(axis) {
   const dense = axis === "x" ? G0.PW < 560 && n > 20 : n > Math.floor((G0.PH - 6) / 15);
   return dense ? Math.max(RAIL_OPEN[axis], Math.round((axis === "x" ? G0.PH : G0.PW) / 2)) : RAIL_OPEN[axis];
 }
-// Défilement (ou panneau « Plus de réglages » ouvert, fermé) : la hauteur suit la place sous la carte, sans redessiner la
-// scène ; la caméra garde le même domaine, seules les positions à l'écran changent.
-// Deux colonnes : la zone de la carte doit être assez haute pour que la carte reste collée pendant que le bandeau défile, et la
-// page assez longue pour défiler jusque-là d'un seul geste (sinon chaque cran n'ajoute que quelques pixels : la page ne
-// s'allonge qu'à mesure que le graphique grandit). Hauteur minimale de main, recalculée à chaque rendu.
+// Le défilement de la page dégage la hauteur du bandeau. Les deux colonnes
+// utilisent le même bord inférieur, même lorsque la fiche est beaucoup plus longue.
 function espaceDefilement() {
   const app = $("app");
-  if (innerWidth <= 1000 || state.list) { app.style.minHeight = ""; return; }
-  const cs = getComputedStyle(app), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
-  const colle = (document.querySelector(".filters")?.offsetHeight || 0) + 8;
-  // la carte, une fois collée sous la barre, va jusqu'à 14 px du bas de l'écran (hauteurGraphique) : la page défile alors
-  // exactement de la hauteur du bandeau, et la marge du bas de main (14 px en deux colonnes) termine l'écran
-  app.style.minHeight = Math.round(pt + innerHeight - 14 - colle + pb) + "px";
-}
-// Deux colonnes, une seule barre de défilement (la page) : la colonne de droite est collée dans les deux sens. Plus courte
-// que l'écran, elle reste sous la barre ; plus longue, elle défile avec la page jusqu'à montrer son bas (ou son haut, en
-// remontant), puis reste en place. raz : la remettre à son haut (nouvelle fiche), sans faire défiler la vue de gauche.
-let COL_HAUT = null, COL_Y = 0;
-function collerColonne(raz) {
-  const side = document.querySelector(".side");
-  if (!side) return;
-  const y = scrollY, dy = y - COL_Y; COL_Y = y;
-  if (UNE_COLONNE.matches) { if (COL_HAUT != null) { side.style.top = ""; COL_HAUT = null; } return; }
-  const ancre = (document.querySelector(".filters")?.offsetHeight || 0) + 8, bas = innerHeight - side.offsetHeight - 14;
-  const haut = raz || COL_HAUT == null || bas >= ancre ? ancre : Math.min(ancre, Math.max(bas, COL_HAUT - dy));
-  if (haut !== COL_HAUT) { COL_HAUT = haut; side.style.top = haut + "px"; }
+  if (UNE_COLONNE.matches) { app.style.minHeight = ""; app.style.removeProperty("--lecture"); return; }
+  const cs = getComputedStyle(app), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+  const ancre = document.querySelector(".filters").offsetHeight + 8;
+  app.style.minHeight = (pt + innerHeight - ancre) + "px";
+  const haut = Math.max(ancre, app.getBoundingClientRect().top + pt);
+  app.style.setProperty("--lecture", Math.max(180, innerHeight - haut - pb) + "px");
 }
 function ajusterHauteur() {
   const S = SCENE;
@@ -660,7 +644,7 @@ function nombresParAxe() {
 }
 const rendreFocusAxe = cote => {
   const q = forme() === "rangees" && !state.list ? $("rangeesView").querySelector(".axe-bouton") : document.querySelector(`.axe-choix[data-axe="${cote}"]`);
-  if (q) q.focus();
+  if (q) q.focus({ preventScroll: true });
 };
 // Flèche haut ou bas sur le titre d'un axe : l'axe précédent ou suivant de la liste, sans l'ouvrir. On saute l'axe de
 // l'autre côté (la flèche ne doit pas échanger les deux) et ceux qu'aucune proposition affichée ne touche.
@@ -675,7 +659,7 @@ function axeVoisin(cote, pas) {
 function fermerChoixAxe(rendreFocus) {
   const pop = $("axePop"); if (!pop) return;
   const cote = pop.dataset.axe; pop.remove();
-  document.removeEventListener("pointerdown", fermerSiDehors, true);
+  document.removeEventListener("click", fermerSiDehors, true);
   const pill = pop.pill?.isConnected ? pop.pill : document.querySelector(`.axe-choix[data-axe="${cote}"]`);
   if (pill) { pill.classList.remove("ouvert"); pill.setAttribute("aria-expanded", "false"); if (rendreFocus) pill.focus(); }
 }
@@ -700,12 +684,13 @@ function ouvrirChoixAxe(cote, pill) {
   const { n: notees, total } = nombresParAxe();
   for (const [nom, keys] of AXE_GROUPES) {
     const ks = keys.filter(k => AXES[k] && (!rangees || AXES_RANGEES.includes(k) || k === state[cote])); if (!ks.length) continue;
-    const h = document.createElement("h3"); h.textContent = nom; liste.append(h);
+    const groupe = creer("section");
+    const h = creer("h3", "", nom); groupe.append(h); liste.append(groupe);
     for (const k of ks) {
       const u = uiOf(k), b = document.createElement("button"); b.type = "button"; b.dataset.k = k;
       const n = document.createElement("span"); n.className = "axe-nom"; n.textContent = (u.menu || u.title) + (u.exp ? " (expérimental)" : "");
       if (!rangees && state[autre] === k) { const a = document.createElement("span"); a.className = "axe-autre"; a.textContent = `déjà ${autre === "x" ? "à l’horizontale" : "à la verticale"} : les deux axes s’échangent`; n.append(a); }
-      const nb = document.createElement("span"); nb.className = "axe-n"; nb.textContent = `${notees.get(k)} sur ${total}`;
+      const nb = document.createElement("span"); nb.className = "axe-n"; nb.textContent = `${nbFr(notees.get(k) || 0)} / ${nbFr(total)}`;
       nb.title = "Propositions affichées qui sont notées sur cet axe";
       b.append(n, nb);
       if (u.poles[0]) { const pl = document.createElement("span"); pl.className = "axe-poles"; pl.textContent = `${u.poles[0]} ↔ ${u.poles[1]}`; b.append(pl); }
@@ -715,7 +700,7 @@ function ouvrirChoixAxe(cote, pill) {
         fermerChoixAxe(false); choisirAxe(cote, k);
         requestAnimationFrame(() => rendreFocusAxe(cote));
       });
-      liste.append(b);
+      groupe.append(b);
     }
   }
   montrerAide(state[cote]);
@@ -727,26 +712,12 @@ function ouvrirChoixAxe(cote, pill) {
       e.preventDefault(); bs[(i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus();
     }
   });
-  const carte = rangees ? $("rangeesView") : $("chartView"); carte.append(pop);
-  // Zone d'aide à la hauteur du plus long texte : rien n'est coupé, et la fenêtre ne change pas de taille d'un axe à l'autre.
-  let hAide = 0;
-  for (const b of liste.querySelectorAll("button")) { aide.textContent = aideAxe(b.dataset.k) || ""; hAide = Math.max(hAide, aide.offsetHeight); }
-  aide.style.minHeight = hAide + "px"; montrerAide(state[cote]);
-  // Position : au-dessus du titre de l'axe horizontal, à droite du titre de l'axe vertical, dans la partie visible de la
-  // carte (sous la barre de réglages collée, au-dessus du bas de l'écran) ; trop peu de place : la liste raccourcit.
-  const rc = carte.getBoundingClientRect(), rp = pill.getBoundingClientRect();
-  const hautVue = Math.max(rc.top, document.querySelector(".filters").getBoundingClientRect().bottom, 0) + 8;
-  const basVue = Math.min(rc.bottom, innerHeight) - 8;
-  pop.style.maxHeight = Math.max(hAide + 140, Math.min(560, innerHeight * .7, basVue - hautVue)) + "px";
-  const W = pop.offsetWidth, H = pop.offsetHeight;
-  let left, top;
-  if (rangees) { left = rp.left; top = rp.bottom + 6; }
-  else if (cote === "x") { left = rp.left + rp.width / 2 - W / 2; top = rp.top - H - 8; }
-  else { left = rp.right + 8; top = rp.top + rp.height / 2 - H / 2; }
-  pop.style.left = clamp(left - rc.left, 8, Math.max(8, rc.width - W - 8)) + "px";
-  pop.style.top = (clamp(top, hautVue, Math.max(hautVue, basVue - H)) - rc.top) + "px";
+  const fermer = bouton("Fermer", () => fermerChoixAxe(true), "linkbtn");
+  tete.append(fermer);
+  $("panneaux").append(pop);
+  placerMenu(pop, pill);
   pill.classList.add("ouvert"); pill.setAttribute("aria-expanded", "true");
   (courant || liste.querySelector("button")).focus({ preventScroll: true });
-  if (courant) courant.scrollIntoView({ block: "nearest" });
-  document.addEventListener("pointerdown", fermerSiDehors, true);
+  if (courant) liste.scrollTop = Math.max(0, courant.getBoundingClientRect().top - liste.getBoundingClientRect().top - liste.clientHeight / 2);
+  document.addEventListener("click", fermerSiDehors, true);
 }

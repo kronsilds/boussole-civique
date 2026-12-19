@@ -74,13 +74,29 @@ fichiers servis identiques aux fichiers locaux, nouveau bandeau sur `/candidats/
   s'appliquait aussi à elle).
 - Vérifié à 1 912 px en clair et en sombre, et au téléphone (390 px) ; 512 tests passent.
 
-## Retouches des fiches (2026-12-19, commitées, pas encore publiées)
+## Retouches des fiches (2026-12-19, commitées puis publiées)
 
 - Pages fixes : la question d'une proposition mène à l'affichage « Sujet » de la carte ; quand le sujet a plusieurs questions,
   `question=<clé>` fait défiler jusqu'à la bonne (`allerQuestion`).
 - Pages fixes : « Le même sujet chez d'autres candidats » est le même repli avec ou sans question, suivi des nombres.
 - Fiche d'une proposition : le passage entier se déplie sous la citation, avant la ligne de la source.
 - 514 tests passent.
+
+## Seconde série de retouches (2026-12-19, commitée et publiée)
+
+- Pages fixes : recherche par les mots (et par le sens quand le serveur sait répondre) repliée en haut des pages
+  /candidats/ et /themes/, menu « Plus » sur petit écran, textes d'avertissement raccourcis. La mention « une absence ne
+  veut pas dire que le candidat n'a rien proposé », retirée au passage des pages de thème et de sous-thème, y a été
+  remise à la demande de l'utilisateur.
+- Constellation : menus de filtres, historique du navigateur, rangées, visite guidée et habillage retouchés ; thème clair
+  ou sombre relu à chaque retour sur une page, y compris sur /relecture.
+- Entrée `boussole-verif-2` retirée de `.claude/launch.json`.
+- Vérifié dans le navigateur intégré (1 440 px et 375 px) : trois affichages, filtres, réglages, fiches, visite guidée
+  jusqu'au bout sur les deux formats, mode « Expliquer », pages fixes. 515 tests passent.
+- Mineur, non corrigé : la dernière étape de la visite parle du « ? » au-dessus de la carte et montre le bouton « Aide »
+  de la barre.
+- Pas vérifié : une vraie recherche « Sens » (payante), la relecture avec un lien personnel, le survol à la souris,
+  Safari, Firefox et un vrai téléphone.
 
 ## Ouvert
 
@@ -89,6 +105,5 @@ fichiers servis identiques aux fichiers locaux, nouveau bandeau sur `/candidats/
 - Écart avec le site avant publication (14 840 propositions contre 14 943) : ce sont les 103 propositions rejetées le
   2026-12-17 (vie interne ou stratégie de parti : 102 de Roussel, 1 d'Arthaud) ; aucune autre ne manque.
 - La recherche « Sens » n'a pas été essayée avec une vraie requête (appel payant).
-- Après le polissage du 2026-12-19 : la visite guidée et l'aide « ? » n'ont pas été rejouées (les identifiants des boutons
-  de la barre ont changé, cibles mises à jour mais non éprouvées) ; la fiche d'une proposition réordonnée n'a pas été
-  revue au téléphone.
+- La visite guidée et la fiche d'une proposition au téléphone ont été rejouées le 2026-12-19 ; la visite et l'aide « ? »
+  restent à éprouver à la main.

@@ -13,7 +13,17 @@ const VUES_PRETES = [
   ["Économie", "affichage=rangees&x=eco"],
   ["Libertés et ordre", "affichage=rangees&x=soc"],
   ["Environnement", "affichage=rangees&x=ecolo"],
+  ["Société", "affichage=rangees&x=culturel"],
+  ["Immigration", "affichage=rangees&x=ouverture"],
+  ["Europe ou nation", "affichage=rangees&x=sov"],
+  ["Contre-pouvoirs", "affichage=rangees&x=inst"],
+  ["Alliances", "affichage=rangees&x=inter"],
+  ["Défense", "affichage=rangees&x=defense"],
   ["Vue d’ensemble", ""],
+  ["Étoiles et thèmes", "etoiles=1"],
+  ["Comparer à noms masqués", "noms=masques"],
+  ["Travail et retraites", "x=eco&y=inst&themes=emploi,retraites&etoiles=1"],
+  ["Logement et environnement", "x=eco&y=ecolo&themes=logement&etoiles=1"],
   ["Gauche – droite et Europe", "x=ideologie&y=sov"],
   ["Économie et environnement", "x=eco&y=ecolo"],
   ["Libertés et immigration", "x=soc&y=ouverture"],
@@ -35,10 +45,10 @@ function copieVue(s) {
 function paramsVue(s = state) {
   const d = DEPART, p = [], ids = [...CANDS.keys()];
   const sel = s.masked ? {} : (s.selected || {});
-  const etoile = sel.star || (s.list || s.masked ? null : s.zoom);
+  const etoile = sel.star || "";
   // Candidat de la proposition ou de l'étoile ouverte : la lecture de l'adresse l'affiche d'office (retiré compris),
   // inutile donc d'écrire toute la liste des candidats pour lui.
-  const implicite = (sel.prop ? sel.star : etoile || "").split("|")[0];
+  const implicite = (sel.star || "").split("|")[0];
   const cacheDepart = id => d.hiddenCands.has(id) && id !== implicite;
   for (const k of ["x", "y", "halo"]) if (s[k] !== d[k]) p.push([k, s[k]]);
   if (!s.masked && ids.some(id => s.hiddenCands.has(id) !== cacheDepart(id))) {
@@ -53,11 +63,18 @@ function paramsVue(s = state) {
   const w = Object.keys(d.w).filter(k => Math.abs(s.w[k] - d.w[k]) > 1e-9);
   if (w.length) p.push(["poids", w.map(k => k + ":" + Math.round(s.w[k] * 1000) / 1000).join(",")]);
   if (s.search) p.push(["recherche", s.search]);
-  if (s.search && s.sens) p.push(["sens", "1"]);
+  if (s.sens) p.push(["sens", "1"]);
   if (s.list) p.push(["vue", "liste"]);
+  if (!s.themeCompare) p.push(["contexte", "seul"]);
+  else if (s.themeCam === "theme") p.push(["contexte", "theme"]);
   if (s.list && s.tab === "props") p.push(["onglet", "propositions"]);
+  if (s.list && (s.sort.key !== (s.tab === "props" ? "imp" : "n") || s.sort.dir !== -1))
+    p.push(["tri", (s.sort.dir === -1 ? "-" : "") + s.sort.key]);
   if (s.masked) p.push(["noms", "masques"]);
-  else if (sel.prop) p.push(["proposition", sel.prop]);
+  else if (sel.prop) {
+    p.push(["proposition", sel.prop]);
+    if (sel.ensemble) p.push(["cadre", "ensemble"]);
+  }
   else if (etoile) p.push(["etoile", etoile.replace("|", ":")]);
   else if (sel.cand) p.push(["fiche", sel.cand]);
   if (s.sujets.length) {  // avec les axes : sinon ceux du sujet les remplaceraient à la relecture du lien
@@ -91,11 +108,17 @@ function lireVue(qs) {
     if (Object.prototype.hasOwnProperty.call(s.w, k) && v !== "" && isFinite(n) && n >= 0 && n <= 3) s.w[k] = n;
   }
   if (q.get("recherche")) s.search = q.get("recherche").trim().slice(0, 200);
-  s.sens = !!s.search && q.get("sens") === "1";
-  s.sujets = String(q.get("sujet") || "").split(",").filter(id => sujets().has(id));
+  s.sens = q.get("sens") === "1";
+  s.sujets = [...new Set(liste(q.get("sujet"), sujets()))];
+  if (s.sujets.length && !q.has("x") && !q.has("y")) [s.x, s.y] = meilleursAxes(s.sujets);
+  if (s.x === s.y) s.y = s.x === DEPART.y ? DEPART.x : DEPART.y;
   s.affichage = ["sujet", "rangees", "carte"].includes(q.get("affichage")) ? q.get("affichage") : "";
   s.list = q.get("vue") === "liste" && s.affichage !== "sujet";
+  s.themeCompare = q.get("contexte") !== "seul";
+  s.themeCam = q.get("contexte") === "theme" ? "theme" : "cadree";
   if (s.list && q.get("onglet") === "propositions") { s.tab = "props"; s.sort = { key: "imp", dir: -1 }; }
+  const tri = /^(-?)(cand|theme|n|mx|my|halo|title|vx|vy|imp|prec|prox)$/.exec(q.get("tri"));
+  if (s.list && tri) s.sort = { key: tri[2], dir: tri[1] ? -1 : 1 };
   s.masked = q.get("noms") === "masques";
   if (!s.masked) {
     const prop = q.get("proposition") ? D.proposals.find(p => p.id === q.get("proposition")) : null;
@@ -103,7 +126,9 @@ function lireVue(qs) {
     const carte = !s.list && (s.affichage ? s.affichage === "carte" : !s.sujets.length || deuxAxes(s.sujets));
     if (prop) {  // une proposition partagée s'affiche, même si son candidat ou son thème était masqué
       const key = prop.c + "|" + prop.t;
-      s.selected = { prop: prop.id, star: key }; s.zoom = carte ? key : null;
+      s.selected = { prop: prop.id, star: key };
+      if (q.get("cadre") === "ensemble") s.selected.ensemble = true;
+      s.zoom = carte && !s.selected.ensemble ? key : null;
       s.hiddenCands.delete(prop.c); s.hiddenThemes.delete(prop.t);
     } else if (CANDS.has(c) && THEMES.has(t)) {
       const key = c + "|" + t;
@@ -130,7 +155,7 @@ function appliquerVue(qs) {
   if (!masque && !suivante.masked && !suivante.list && !suivante.sujets.length && (!suivante.affichage || suivante.affichage === "carte")
     && (state.x !== suivante.x || state.y !== suivante.y)) GLISSEMENT = positionsEtoiles();
   Object.assign(state, suivante);
-  FILTRE_SUJET = "";
+  FILTRE_SUJET = ""; SENS_MESSAGE = ""; ORDRE = [...state.compare];
   if (state.masked && !masque) buildMask();
   AXES_AVANT = state.sujets.length ? { x: DEPART.x, y: DEPART.y } : null;
   if (CHOIX) fermerChoix(false);
@@ -139,8 +164,19 @@ function appliquerVue(qs) {
   render(); markSelectedCand();
   ecrireUrl();
 }
-// L'adresse suit la vue (sans nouvelle entrée d'historique), un instant après le dernier changement.
-function planUrl() { if (DEPART) { clearTimeout(URL_T); URL_T = setTimeout(ecrireUrl, 250); } }
+// Une entrée par niveau ou vue, sans encombrer l’historique à chaque frappe.
+let DERNIER_NIVEAU = null, DERNIERE_RECHERCHE = null;
+function planUrl() {
+  if (!DEPART) return;
+  clearTimeout(URL_T);
+  URL_T = setTimeout(ecrireUrl, document.activeElement === $("search") ? 140 : 0);
+}
+function revenirAdresse() {
+  if (!DEPART || location.search === DERNIERE_RECHERCHE) return;
+  clearTimeout(URL_T);
+  DERNIER_NIVEAU = null;
+  appliquerVue(location.search);
+}
 function adresseVue() {
   const qs = serialiser([...(DATA_PARAM ? [["data", DATA_PARAM]] : []), ...paramsVue()]);
   return location.pathname + (qs ? "?" + qs : "") + location.hash;
@@ -149,9 +185,19 @@ function ecrireUrl() {
   if (!DEPART) return;
   clearTimeout(URL_T);
   const url = adresseVue();
-  if (url !== location.pathname + location.search + location.hash) { try { history.replaceState(history.state, "", url); } catch {} }
-  $("vuesNom").textContent = nomVue();
-  $("vuesBtn").title = `Vues et partage · vue affichée : ${nomVue()}`;
+  const niveau = JSON.stringify([state.affichage, state.list, state.sujets, choisisThemes(), state.masked ? null : state.selected]);
+  if (url !== location.pathname + location.search + location.hash) {
+    const pas = DERNIER_NIVEAU !== null && DERNIER_NIVEAU !== niveau && !VISITE && !pageCourante()
+      && !state.masked && document.activeElement !== $("search");
+    try {
+      if (pas) history.pushState(null, "", url);
+      else history.replaceState(history.state, "", url);
+    } catch {}
+  }
+  DERNIER_NIVEAU = niveau; DERNIERE_RECHERCHE = location.search;
+  const nom = nomVue();
+  $("vuesNom").textContent = nom;
+  $("vuesBtn").title = `Vues et partage · vue affichée : ${nom}`;
   const lien = $("vuesLien"); if (lien) lien.value = location.href;
 }
 function lireMesVues() {
@@ -185,46 +231,37 @@ function decrireVue(qs) {
   if (s.list) parts.push("liste");
   return parts.join(" · ");
 }
-// Candidats et thèmes affichés : un panneau en haut de la colonne de droite, à côté du graphique (un menu déroulant le
-// couvrait et se refermait à chaque clic). Il reste ouvert tant qu'on ne le ferme pas ; le bouton de la barre le referme.
+// Un seul menu de sélection, ancré au filtre qui l’a ouvert.
 let CHOIX = null;  // null (fermé), "cands", "themes" ou "sujets"
 // liste choisie : [onglet, contenu, bouton de la barre]
 const ONGLETS = { cands: ["ongletCands", "choixCands", "candsBtn"], themes: ["ongletThemes", "choixThemes", "themesBtn"], sujets: ["ongletSujets", "choixSujets", "sujetsBtn"] };
 function ouvrirChoix(liste) {
-  feuilleReglages(false);
+  $("vues").open = false; $("settingsPanel").open = false;
   CHOIX = CHOIX === liste ? null : liste;
-  syncChoix(); syncTiroir();
-  if (!CHOIX) return;
-  requestAnimationFrame(() => {
-    if (!CHOIX) return;
-    $(ONGLETS[CHOIX][0]).focus({ preventScroll: true });
-    // Deux colonnes, colonne plus haute que la vue (la page a défilé avec elle) : remonter jusqu'au panneau.
-    const dy = $("choixPanneau").getBoundingClientRect().top - document.querySelector(".filters").offsetHeight - 8;
-    if (!UNE_COLONNE.matches && dy < 0) window.scrollBy({ top: dy, behavior: reducedMotion() ? "auto" : "smooth" });
-  });
+  syncChoix();
+  if (CHOIX && LAST_TYPE === "key") $(ONGLETS[CHOIX][0]).focus({ preventScroll: true });
 }
 function fermerChoix(focus) {
-  const b = $(ONGLETS[CHOIX || "cands"][2]);
-  CHOIX = null; syncChoix(); syncTiroir();
-  if (focus) (UNE_COLONNE.matches ? $("reglagesBtn") : b).focus({ preventScroll: true });
+  const b = $("choixPanneau").ancre;
+  CHOIX = null; syncChoix();
+  if (focus) b?.focus({ preventScroll: true });
 }
-// Le panneau se referme dès qu'on va regarder ailleurs : clic ou Entrée dans une vue, dans la fiche, sur le choix de
-// l'affichage ou le menu des pages. Le bandeau « Candidats choisis » règle le même choix : il le laisse ouvert.
-const AILLEURS = "#app, #niveauChoix, #viewToggle, #guideBtn, #settingsPanel, #vues, .pagenav, .fil-ariane";
 function partirDuChoix(e) {
   if (!CHOIX || VISITE || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
-  if (e.target.closest?.(AILLEURS) && !e.target.closest(".cmp-bandeau, #choixPanneau")) fermerChoix(false);
+  if (!e.target.closest?.(".menu-btn, .cmp-bandeau, #choixPanneau")) fermerChoix(false);
 }
 function syncChoix() {
   $("choixPanneau").classList.toggle("hidden", !CHOIX);
   for (const [liste, [onglet, contenu, barre]] of Object.entries(ONGLETS)) {
     $(contenu).hidden = CHOIX !== liste;
-    if (CHOIX === liste) $("choixPanneau").scrollTop = 0;
     $(onglet).setAttribute("aria-pressed", String((CHOIX || "cands") === liste));
     $(barre).setAttribute("aria-expanded", String(CHOIX === liste));
   }
   if (!CHOIX) finApercu();
-  else collerColonne(true);  // deux colonnes : le panneau, en haut de la colonne, se montre sans faire défiler la vue
+  else {
+    const bouton = $(ONGLETS[CHOIX][2]);
+    placerMenu($("choixPanneau"), bouton.offsetWidth ? bouton : $("reglagesBtn"));
+  }
 }
 function initMenus() {
   for (const [liste, [onglet, , barre]] of Object.entries(ONGLETS)) {
@@ -241,25 +278,23 @@ function initMenus() {
     // clavier : la liste est reconstruite à chaque choix (le focus revient sur la puce) ; on regarde où il est après coup
     $(id).addEventListener("focusout", () => { if (LAST_TYPE === "key") setTimeout(() => { if (!$(id).contains(document.activeElement)) finApercu(); }, 0); });
   }
-  $("tooltip").addEventListener("click", toucherBulle);
 }
 // Comparaison : les autres candidats sont masqués, ou montrés en gris (bouton du bandeau).
 const autresEnGris = () => [...CANDS.keys()].some(id => !state.compare.includes(id) && !state.hiddenCands.has(id));
 function initVues() {
   initMenus();
-  for (const id of ["loyers", "nucleaire", "temps-de-travail"]) {
-    const s = sujets().get(id);
-    if (!s?.page || !s.q) continue;
+  window.addEventListener("popstate", revenirAdresse);
+  for (const { id, label } of sujetsAvecQuestion()) {
     const [x, y] = meilleursAxes([id]);
-    VUES_PRETES.push([s.label, `affichage=sujet&sujet=${id}&x=${x}&y=${y}`]);
+    VUES_PRETES.push([label, `affichage=sujet&sujet=${id}&x=${x}&y=${y}`]);
   }
   const vues = $("vues");
   vues.addEventListener("toggle", () => {
     if (!vues.open) return;
-    remplirVues(); $("vuesPanneau").scrollTop = 0;
+    remplirVues();
   });
-  document.addEventListener("click", e => { if (vues.open && !vues.contains(e.target)) vues.open = false; });
-  vues.addEventListener("keydown", e => { if (e.key === "Escape" && vues.open) { e.stopPropagation(); vues.open = false; $("vuesBtn").focus(); } });
+
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && vues.open) { e.preventDefault(); vues.open = false; $("vuesBtn").focus(); } });
   $("vuesNom").textContent = nomVue();
 }
 function remplirVues() {
@@ -275,11 +310,14 @@ function remplirVues() {
     const b = document.createElement("button"); b.type = "button"; b.className = "vue-choix";
     b.setAttribute("aria-pressed", String(normaliserVue(qs) === ici));
     const n = document.createElement("span"); n.className = "vue-nom"; n.textContent = nom;
+    const st = sujets().get(new URLSearchParams(qs).get("sujet"));
+    if (st) n.prepend(pictoEl(st.t));
     b.append(n);
     if (supprimer || !qs || qs.includes("themes=")) b.append(creer("span", "vue-desc", decrireVue(qs)));
     b.addEventListener("click", () => {
       appliquerVue(!supprimer && state.masked ? qs + "&noms=masques" : qs);
       feuilleReglages(false);
+      requestAnimationFrame(() => vueActive().scrollIntoView({ block: "start" }));
       (UNE_COLONNE.matches ? $("reglagesBtn") : $("vuesBtn")).focus({ preventScroll: true });
     });
     li.append(b);
@@ -296,10 +334,20 @@ function remplirVues() {
     const ul = section("Mes vues (gardées dans ce navigateur)");
     mes.forEach((v, i) => ligne(ul, v.nom, v.qs, () => { mes.splice(i, 1); ecrireMesVues(mes); remplirVues(); $("vuesNom").textContent = nomVue(); }));
   }
-  for (const [id, titre] of [["sujet", "Sujet · les propositions"], ["rangees", "Rangées · un axe"], ["carte", "Carte · deux axes"]]) {
-    const pretes = section(titre);
-    for (const [nom, qs] of VUES_PRETES) if (vueValide(qs) && (new URLSearchParams(qs).get("affichage") || "carte") === id) ligne(pretes, nom, qs);
+  const groupes = creer("div", "vues-groupes");
+  for (const [id, titre] of [["sujet", "Sujet"], ["rangees", "Rangées"], ["carte", "Carte"]]) {
+    const groupe = creer("details"), resume = creer("summary");
+    resume.innerHTML = dessinIcone(id === "carte" ? "constellation" : id);
+    resume.append(titre);
+    groupe.open = id === forme();
+    const ul = creer("ul");
+    for (const [nom, qs] of VUES_PRETES) {
+      if (vueValide(qs) && (new URLSearchParams(qs).get("affichage") || "carte") === id) ligne(ul, nom, qs);
+    }
+    resume.append(creer("span", "muted", String(ul.childElementCount)));
+    groupe.append(resume, ul); groupes.append(groupe);
   }
+  box.append(groupes);
   const act = document.createElement("div"); act.className = "vues-actions";
   const msg = document.createElement("div"); msg.className = "vues-msg"; msg.setAttribute("aria-live", "polite");
   // Lien de la vue affichée, à copier.

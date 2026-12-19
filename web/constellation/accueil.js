@@ -41,7 +41,7 @@ function ouvrirAccueil(ecran = "portes", arg) {
 const candidatsEnLice = () => CANDIDATS_PUBLIES.filter(id => !estRetire(id)).sort((a, b) => candName(a).localeCompare(candName(b), "fr"));
 function puceCandidat(id) {
   const b = document.createElement("button"); b.type = "button"; b.className = "chip";
-  const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = candColor(id);
+  const sw = etoileEl(id);
   const t = document.createElement("span"); t.textContent = candName(id);
   b.append(sw, t); return b;
 }
@@ -58,7 +58,7 @@ function accueilEcran(ecran, arg) {
   const fermer = () => $("accueil").close();
   if (ecran === "portes") {
     titre("Par où commencer ?");
-    para(`${nbFr(D.proposals.length)} propositions avec leurs citations. Trois façons de les explorer :`);
+    para(`${nbFr(D.proposals.length)} propositions sourcées à explorer sous trois angles.`);
     const grille = document.createElement("div"); grille.className = "portes";
     const portes = [
       ["chercher", "Sujet", "Qui propose quoi sur les loyers, l’école, la retraite…"],
@@ -81,6 +81,10 @@ function accueilEcran(ecran, arg) {
       grille.append(b);
     }
     corps.append(grille);
+    const gestes = creer("p", "accueil-gestes");
+    gestes.append(creer("b", "", "★ Candidat"), " ─ ", pictoEl("logement"), " Thème ─ ● Proposition",
+      creer("span", "", "Ouvrez un élément pour le détailler. Cliquez dans le vide pour remonter."));
+    corps.append(gestes);
     const pied = document.createElement("p"); pied.className = "accueil-pied";
     const guide = document.createElement("button"); guide.type = "button"; guide.className = "linkbtn"; guide.textContent = "Comment lire la carte";
     guide.addEventListener("click", () => { fermer(); ouvrirGuide(); });
@@ -116,23 +120,42 @@ function accueilEcran(ecran, arg) {
     if (prets.length) {
       para(`${prets.length} sujets à comparer, question par question.`);
       const chips = document.createElement("div"); chips.className = "accueil-chips sj-accueil";
-      for (const s of prets) chips.append(bouton(s.label, () => { fermer(); porteSujet(s.id); }, "chip"));
-      corps.append(chips, bouton("Parcourir tous les sujets par thème", () => { fermer(); porteSujet(); }),
-        creer("div", "accueil-sous", "Ou cherchez dans les titres et les citations"));
+      const exemples = new Set(["loyers", "nucleaire", "temps-de-travail", "age-depart", "remboursement", "ecole-privee-mixite"]);
+      for (const s of [...prets].sort((a,b) => exemples.has(b.id) - exemples.has(a.id)).slice(0, 6)) {
+        const b = bouton(s.label, () => { fermer(); porteSujet(s.id); }, "chip");
+        b.prepend(pictoEl(s.t)); chips.append(b);
+      }
+      corps.append(chips, bouton("Voir tous les sujets par thème", () => { fermer(); porteSujet(); }),
+        creer("div", "accueil-sous", "Chercher une proposition"));
     } else para("Un ou plusieurs mots, cherchés dans le titre et la citation de chaque proposition.");
     const f = document.createElement("form"); f.className = "accueil-recherche";
     const inp = document.createElement("input"); inp.type = "search"; inp.placeholder = "retraites"; inp.setAttribute("aria-label", "Mots à chercher"); inp.autocomplete = "off";
     const ok = document.createElement("button"); ok.type = "submit"; ok.className = "btn-principal"; ok.textContent = "Chercher";
     const err = document.createElement("div"); err.className = "accueil-erreur"; err.setAttribute("aria-live", "polite");
+    let sens = false;
+    inp.maxLength = 200;
+    const mode = creer("span", "seg"), note = creer("p", "muted");
+    const mots = bouton("Mots", () => basculerMode(false), ""), sensBtn = bouton("Sens", () => basculerMode(true), "");
+    function basculerMode(actif) {
+      sens = actif;
+      mots.setAttribute("aria-pressed", String(!sens));
+      sensBtn.setAttribute("aria-pressed", String(sens));
+      inp.placeholder = sens ? "Comment réduire le coût du logement ?" : "Titre ou citation";
+      note.textContent = sens ? "OpenRouter recevra votre phrase pour trouver des idées proches. Évitez les informations personnelles." : "Tous les mots doivent figurer dans le titre ou la citation.";
+      inp.setAttribute("aria-label", sens ? "Idée à rechercher" : "Mots à rechercher");
+    }
+    basculerMode(false);
+    mode.append(mots, sensBtn);
+    if (SENS_OUVERTE) f.append(mode);
     f.append(inp, ok);
     inp.addEventListener("input", () => { err.textContent = ""; });
     f.addEventListener("submit", e => {
       e.preventDefault();
       const q = inp.value.trim();
       if (!q) { err.textContent = "Saisissez un mot à rechercher."; inp.focus(); return; }
-      fermer(); porteRecherche(q);
+      fermer(); porteRecherche(q, sens);
     });
-    corps.append(f, err);
+    corps.append(f, note, err);
     if (!prets.length) {
       const box = creer("div", "accueil-chips");
       for (const q of EXEMPLES_RECHERCHE) box.append(bouton(q, () => { fermer(); porteRecherche(q); }, "chip"));
@@ -170,6 +193,7 @@ function accueilEcran(ecran, arg) {
 }
 // Les portes : chacune remet la carte en vue d'ensemble (sans recherche), puis ouvre ce qui est demandé.
 function porteDepart() {
+  FILTRE_SUJET = ""; SENS_MESSAGE = "";
   VISITE = null;  // toute porte, la visite comprise, repart sans visite en cours
   state.search = ""; state.sens = false; $("search").value = ""; state.zoom = null; state.selected = null; USER_CAM = false;
   state.hiddenCands = new Set(DEPART.hiddenCands); state.hiddenThemes = new Set();  // tous les candidats en lice, tous les thèmes
@@ -194,9 +218,9 @@ function porteEtoile(c, t) {
   else { state.selected = { star: s.key }; renderDetail(); markSelectedCand(); revealDetail(); }  // aucune proposition sur ces axes : sa fiche seule
 }
 function porteFiche(c) { porteDepart(); state.hiddenCands.delete(c); render(); selectCand(c); }
-function porteRecherche(q) {
-  porteDepart(); state.search = q.slice(0, 200); $("search").value = state.search;
-  state.list = true; state.tab = "props"; state.sort = { key: "imp", dir: -1 }; state.rows = 200; syncView(); render(); porteMontrer("listView");
+function porteRecherche(q, sens = false) {
+  porteDepart(); state.sens = sens; state.search = q.slice(0, 200); $("search").value = state.search;
+  state.affichage = "sujet"; state.rows = 200; syncView(); render(); porteMontrer("reponsesView");
 }
 // garder : lancée depuis le panneau des candidats ou le bandeau de la comparaison, elle garde le reste de la vue (axes,
 // thèmes, recherche, et les autres candidats en gris s'ils l'étaient).

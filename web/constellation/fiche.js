@@ -159,8 +159,20 @@ function ouvrirGuide() {
   porteDepart(); render();
   requestAnimationFrame(() => $("detail").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" }));
 }
-let DETAIL_CLE;  // fiche affichée : quand elle change, la page remonte en haut de la carte si celle-ci a défilé au-dessus
-function renderDetail(stars = LAST_STARS) { renderDetailCorps(stars); syncTiroir(); margeSelection(); suivreSelection(); }
+let DETAIL_CLE;
+function renderDetail(stars = LAST_STARS, vueRedessinee = false) {
+  const box = $("detail"), corps = $("detailCorps"), hors = $("unrated");
+  const avant = DETAIL_CLE, position = corps.scrollTop;
+  renderDetailCorps(stars);
+  // L’en-tête et le corps sont frères. On réutilise le même conteneur pour garder
+  // la lecture en place lors d’un tri, d’un dépliage ou d’un changement de taille.
+  corps.replaceChildren(...[...box.childNodes].filter(n => n !== box.head), hors);
+  box.append(corps);
+  syncTiroir();
+  corps.scrollTop = avant === DETAIL_CLE ? position : 0;
+  if (avant !== undefined && avant !== DETAIL_CLE && state.selected) entree(corps);
+  margeSelection(); suivreSelection(vueRedessinee);
+}
 // Marge ouverte d'elle-même : thème ouvert rangé dans une marge, ou proposition affichée dans la fiche et rangée dans une
 // marge. La marge se referme quand plus rien ne la retient.
 function margeSelection() {
@@ -182,19 +194,25 @@ let PING_CLE = null, PING_T = 0, PING_FIN = 0, PING_SIGNAL = null;
 function pingSelection() {
   const sel = state.selected;
   const cle = !SCENE || state.list || !sel || VISITE ? null : sel.prop ? "p:" + sel.prop : sel.star ? "s:" + sel.star : sel.cand ? "c:" + sel.cand : null;
-  if (!cle) { PING_CLE = null; return; }
+  if (cle !== PING_CLE) {
+    clearTimeout(PING_T);
+    // Fermer le signal précédent même lors de deux clics rapprochés.
+    for (const g of $("chart").querySelectorAll(".flash")) signalerMarque(g, false);
+    PING_CLE = null; PING_SIGNAL = null;
+  }
+  if (!cle) return;
   if (PING_CLE === cle) {  // graphique redessiné pendant le signal (tiroir ouvert, largeur changée) : on le remet sur la nouvelle scène
     if (PING_SIGNAL && performance.now() < PING_FIN) requestAnimationFrame(() => { if (PING_CLE === cle && performance.now() < PING_FIN) PING_SIGNAL(true); });
     return;
   }
-  PING_CLE = cle; clearTimeout(PING_T);
+  PING_CLE = cle;
   const signaler = PING_SIGNAL = on => sel.cand ? pingCentre(sel.cand, on) : flashProp(sel.prop || null, on, sel.star);
   PING_FIN = performance.now() + 2400;
   // une image plus tard : l'ouverture depuis une liste de la fiche (goToProp) efface d'abord la mise en avant du survol
   requestAnimationFrame(() => {
-    if (PING_CLE !== cle) return;
+    if (PING_SIGNAL !== signaler || !SCENE || state.list) return;
     signaler(true);
-    PING_T = setTimeout(() => signaler(false), 2400);
+    PING_T = setTimeout(() => { if (SCENE && !state.list) signaler(false); }, 2400);
   });
 }
 function pingCentre(c, on) {
@@ -204,7 +222,7 @@ function pingCentre(c, on) {
 }
 // Deux colonnes : la colonne de droite (fiche, guide) n'est là que si elle a quelque chose à montrer.
 function syncTiroir() {
-  const ferme = $("detail").classList.contains("guide-ferme") && !CHOIX && matchMedia("(min-width: 1001px)").matches;
+  const ferme = $("detail").classList.contains("guide-ferme") && !UNE_COLONNE.matches;
   $("app").classList.toggle("tiroir-ferme", ferme);
 }
 function renderDetailCorps(stars = LAST_STARS) {
@@ -213,18 +231,9 @@ function renderDetailCorps(stars = LAST_STARS) {
   box.head = null;  // en-tête de la fiche précédente (nom du candidat…) : ne pas le reprendre dans le guide
   const sel = state.selected;
   box.setAttribute("aria-live", sel ? "polite" : "off");  // le guide ne se relit pas à chaque rendu
-  const cle = JSON.stringify(sel ? { c: sel.cand, p: sel.prop, s: sel.star } : null);
+  const cle = JSON.stringify(sel ? { c: sel.cand, p: sel.prop, s: sel.star } : [forme(), state.list, state.sujets]);
   if (cle !== DETAIL_CLE) {
     state.listAxis = null;
-    if (DETAIL_CLE !== undefined) queueMicrotask(() => {  // après la construction : une fiche plus courte recale d'abord la page
-      if (sel) entree(box);
-      if (!sel || VISITE || !box.offsetHeight) return;
-      collerColonne(true);  // deux colonnes : la colonne revient à son haut, la vue de gauche ne bouge pas
-      const f = document.querySelector(".filters");
-      const haut = f && getComputedStyle(f).position === "sticky" ? f.offsetHeight : 0;
-      const dy = box.getBoundingClientRect().top - haut - 8;
-      if (dy < 0) window.scrollBy({ top: dy, behavior: reducedMotion() ? "auto" : "smooth" });
-    });
     DETAIL_CLE = cle;
   }
   if (sel) {
@@ -272,7 +281,7 @@ function renderDetailCorps(stars = LAST_STARS) {
 }
 // Glisser-déposer d'un curseur de la fiche sur le graphique : deux zones de dépôt apparaissent, en bas (axe horizontal)
 // et à gauche (axe vertical). L'axe déjà de l'autre côté est échangé. La fiche ouverte reste ouverte.
-let GLISSE = null, GARDER_SELECTION = false;
+let GLISSE = null;
 function zonesDepot() {
   let zx = $("depotX");
   if (zx) return [zx, $("depotY")];
@@ -298,15 +307,10 @@ function finGlisse() {
   for (const d of document.querySelectorAll(".depot")) d.classList.remove("survol");
 }
 function choisirAxe(cote, k) {
-  const autre = cote === "x" ? "y" : "x";
   if (state[cote] === k) return;
-  if (state[autre] === k) { state[autre] = state[cote]; $(autre === "x" ? "axisX" : "axisY").value = state[cote]; }
-  const sel = $(cote === "x" ? "axisX" : "axisY"); sel.value = k;
-  // Même chemin que le menu (caméra, aide des menus, rendu), sauf que l'étoile ou la proposition ouverte reste
-  // ouverte et cadrée avec les nouveaux axes (le menu, lui, revient à la vue d'ensemble). Les filtres de
-  // candidats et de thèmes ne sont jamais touchés par un changement d'axe.
-  GARDER_SELECTION = true;
-  try { sel.dispatchEvent(new Event("change")); } finally { GARDER_SELECTION = false; }
+  const sel = $(cote === "x" ? "axisX" : "axisY");
+  sel.value = k;
+  sel.dispatchEvent(new Event("change"));
 }
 // Curseur : piste colorée du pôle bas au pôle haut ; point = valeur ; zone claire = écart (moitié centrale) ; anneau = 1re lecture.
 function slider(k, { value, range, jev, meta, tip }) {
@@ -350,6 +354,7 @@ function slider(k, { value, range, jev, meta, tip }) {
 // Le graphique suit : un thème ouvert se referme et la constellation se cadre sur le candidat.
 function selectCand(id) {
   state.selected = { cand: id }; state.listAxis = null;
+  if (!SCENE || state.list) state.zoom = null;
   renderDetail(); markSelectedCand(); revealDetail();
   if (state.list || !SCENE) return;
   USER_CAM = false;
@@ -392,7 +397,7 @@ function enteteFiche(box, { c, t, titre }) {
     const ouvrirTheme = () => {
       const s = LAST_STARS.find(q => q.key === key);
       if (s && !state.list && (s.sx || s.sy) && state.zoom !== s.key) return zoomIn(s);  // le graphique ouvre le thème
-      state.selected = { star: key }; renderDetail(); if (SCENE && SCENE.props.length) highlightSelectedProp();
+      state.selected = { star: key }; renderDetail();
     };
     const sep = document.createElement("span"); sep.className = "sep"; sep.textContent = "·"; sep.setAttribute("aria-hidden", "true");
     fil.append(sep, niveau([pictoEl(t, candColor(c)), themeName(t)], titre ? ouvrirTheme : null, on => flashProp(null, on, key, true), "Fiche du thème, ouvert sur le graphique"));
@@ -485,7 +490,7 @@ function candDetail(box, id, stars) {
   if (!mine.length) return;
   // Un seul axe renseigné suffit pour la fiche, même quand il en faut deux pour placer l'étoile sur la carte.
   const actifs = axesAffiches(), vides = [], ici = document.createDocumentFragment();
-  const points = forme() === "rangees" && !rangeesParThemes(visibleProps());
+  const points = forme() === "rangees" && !rangeesParThemes();
   for (const k of actifs) {
     const value = points ? stats(axisVals(mine.flatMap(s => s.props), k))?.c : centreOf(mine, k);
     if (value == null) { sansNote(ici, k, vides); continue; }
@@ -763,13 +768,7 @@ function axisList(s, k) {
       val.textContent = v == null ? "" : qual(k, v);
       if (v != null) val.title = `Note ${fmtAxis(k, v)}`;
       b.append(t, val);
-      // Souris : le survol met la proposition en évidence sur le graphique, le clic l'ouvre. Doigt : un premier toucher la met en évidence
-      // (jusqu'au toucher suivant ailleurs), un second toucher l'ouvre.
-      const clef = "l:" + p.id;
-      b.dataset.arm = clef;
-      b.addEventListener("click", e => {
-        if (deuxTemps(e, clef, () => { flashProp(p.id, true, s.key, true); b.classList.add("armed"); }, () => { flashProp(p.id, false, s.key, true); b.classList.remove("armed"); })) goToProp(s, p);
-      });
+      b.addEventListener("click", () => goToProp(s, p));
       b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") flashProp(p.id, true, s.key, true); });
       b.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") flashProp(p.id, false, s.key, true); });
       b.addEventListener("focus", () => { if (LAST_TYPE !== "touch") flashProp(p.id, true, s.key, true); });
@@ -784,12 +783,26 @@ function axisList(s, k) {
 }
 // Ouvre une proposition depuis la fiche : zoome d'abord sur son étoile si elle est placée (le graphique la montre), puis la sélectionne.
 function goToProp(s, p) {
+  // Une proposition liée peut venir d’un autre thème ou candidat hors sélection.
+  if (!LAST_STARS.some(x => x.key === s.key && x.props.includes(p))) {
+    state.hiddenCands.delete(p.c);
+    state.hiddenThemes.delete(p.t);
+    if (state.sujets.length && !state.sujets.includes(p.st)) { state.sujets = []; reprendreAxes(); }
+    if (state.scope !== "all" && p.sel !== "n8") state.scope = $("scope").value = "all";
+    if (state.search && (!searchWords().length || !matchesSearch(p, searchWords()))) effacerRecherche();
+    state.selected = { prop: p.id, star: s.key }; USER_CAM = false;
+    render(); revealDetail(); return;
+  }
   const carte = !state.list && forme() === "carte";
   const star = carte && LAST_STARS.find(x => x.key === s.key);
-  if (star && (star.sx || star.sy) && state.zoom !== star.key) zoomIn(star);
+  // Les points d’un sujet ou d’une recherche sont déjà sur la carte. Ouvrir
+  // la fiche ne doit ni les remplacer par le seul thème ni recadrer la scène.
+  const ensemble = carte && SCENE?.search;
+  if (!ensemble && star && (star.sx || star.sy) && state.zoom !== star.key) zoomIn(star);
   state.selected = { prop: p.id, star: s.key };
+  if (ensemble) { state.selected.ensemble = true; unhoverCand(); }
   renderDetail(); revealDetail();
-  if (carte && SCENE) { highlightSelectedProp(); flashProp(p.id, false, s.key); }
+  if (carte && SCENE) flashProp(p.id, false, s.key);
 }
 // La marque visée grossit et des ondes en partent (voir .onde), sur la carte comme dans les rangées.
 function signalerMarque(m, on) {
@@ -803,8 +816,7 @@ function signalerMarque(m, on) {
   m._ondes = [0, 1].map(() => el("circle", { cx: rond ? rond.getAttribute("cx") : x, cy: rond ? rond.getAttribute("cy") : y, r: 34, class: "onde" }));
   if (groupe) m.prepend(...m._ondes); else m.before(...m._ondes);
 }
-// Met en évidence, sur la carte ou dans les rangées, la proposition d'une liste de la fiche ; sur la carte, les autres
-// s'estompent. Si l'étoile n'est pas ouverte (les propositions ne sont pas dessinées), c'est l'étoile qui est mise en évidence.
+// Le signal reste local à la proposition ou à la pastille qui la contient.
 function flashProp(id, on, starKey, voir = false) {
   if (state.list || forme() === "sujet") return;
   // La vue masquée peut encore contenir un point de la même proposition.
@@ -827,7 +839,6 @@ function flashProp(id, on, starKey, voir = false) {
     if (on && !g.querySelector(".flash-ring")) { const c = el("circle", { r: 15, class: "flash-ring" }); g.insertBefore(c, g.firstChild); }
     if (on) g.parentNode.append(g);  // au premier plan, au-dessus des points voisins
   }
-  $("chart").classList.toggle("flashing", on && !etoile && cibles.length + points.length > 0);
   if (voir) voirDansLaVue(on ? { prop: id, star: starKey } : null);
 }
 const fmt = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v));

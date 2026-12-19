@@ -118,25 +118,35 @@ function render() {
   normaliserChoix();
   preparerVues();  // avant que la carte ne mesure sa place
   document.documentElement.dataset.dark = currentDark() ? "1" : "0";
+  $("themeToggle").title = currentDark() ? "Passer au thème clair" : "Passer au thème sombre";
   syncSens();
   renderLegend();
   const props = visibleProps();
   const stars = buildStars(props);
   LAST_STARS = stars;
+  // Une fiche ne doit pas survivre à la disparition de son contenu après filtrage.
+  if (!VISITE) {
+    const sel = state.selected, star = sel?.star && stars.find(s => s.key === sel.star);
+    if ((sel?.prop && !star?.props.some(p => p.id === sel.prop)) || (sel?.star && !star)
+        || (sel?.cand && !stars.some(s => s.c === sel.cand))) state.selected = null;
+    const ensemble = sel?.ensemble && filtreActif() && props.length <= SEARCH_MAX_POINTS;
+    state.zoom = !ensemble && !state.list && forme() === "carte" && state.selected && (star?.sx || star?.sy) ? star.key : null;
+  }
   const n = `${props.length.toLocaleString("fr-FR")} proposition${props.length > 1 ? "s" : ""}`;
   // Toujours affiché, à droite du fil d'Ariane : combien de propositions la vue montre (ou ce que la recherche a trouvé).
   $("searchCount").textContent = state.sens && SENS_ATTENTE ? "Recherche…" : !searchWords().length ? (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n
     : (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n + (state.sens ? ` proche${props.length > 1 ? "s" : ""} du sujet` + (SENS.faible ? " · correspondance faible : le sujet est peut-être absent des programmes" : "") : ` trouvée${props.length > 1 ? "s" : ""}`)
     + (props.length > SEARCH_MAX_POINTS && !state.list && forme() !== "sujet" ? " · Précisez la recherche pour afficher les points." : "");
-  if (state.zoom && !stars.find(s => s.key === state.zoom && (s.sx || s.sy))) state.zoom = null;  // une étoile en marge s'ouvre aussi
+  if (VISITE && state.zoom && !stars.some(s => s.key === state.zoom)) state.zoom = null;
   $("chartView").classList.toggle("hidden", state.list);
   $("listView").classList.toggle("hidden", !state.list);
   if (state.list) renderList(stars, props); else renderChart(stars);
-  renderDetail(stars);
+  renderDetail(stars, true);
   if (!state.list && forme() === "carte") renderUnrated(stars);
   afficherVues();
   listeSujets();
   espaceDefilement();
+  placerMenus();
   planUrl();
 }
 
@@ -149,6 +159,7 @@ function renderLegend() {
   const nCands = compterSans("hiddenCands", "c"), nThemes = compterSans("hiddenThemes", "t", { sujets: false });
   leg.replaceChildren(); leg.classList.toggle("a-choix", cands.length > 0);
   const ordre = [...CANDIDATS_PUBLIES].sort((a, b) => (estRetire(a) - estRetire(b)) || candName(a).localeCompare(candName(b), "fr"));
+  leg.append(creer("div", "legend-sous", "Candidats en lice"));
   let sous = false;
   for (const id of ordre) {
     if (estRetire(id) && !sous) {
@@ -169,6 +180,7 @@ function renderLegend() {
   }
   if (focC) { const f = leg.querySelector(`[data-cand="${focC}"]`); if (f) f.focus({ preventScroll: true }); }
   const tl = $("themeLegend"); tl.replaceChildren(); tl.classList.toggle("a-choix", themes.length > 0);
+  tl.append(creer("div", "legend-sous", "Thèmes du programme"));
   for (const [id, t] of THEMES) {
     const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.dataset.theme = id;
     b.setAttribute("aria-pressed", String(themes.includes(id)));
@@ -318,7 +330,8 @@ function applyHighlight() {
   $("chart").querySelectorAll("[data-c]").forEach(e => {
     const match = active && (c == null || e.dataset.c === c) && (t == null || e.dataset.t === t);
     if (e.classList.contains("link")) { e.classList.toggle("hl", match); return; }  // traits vers le centre : survol d'un candidat seulement
-    e.classList.toggle("dim", active && !match);
+    const point = e.classList.contains("pt") || e.classList.contains("plink");
+    e.classList.toggle("dim", active && !match && !(point && state.selected?.prop));
     e.classList.toggle("hl", match);
   });
   if (!SCENE) return;

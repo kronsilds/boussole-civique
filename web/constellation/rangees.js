@@ -38,7 +38,12 @@ function marque(g, bulle, ouvrir) {
   g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(); } });
   return g;
 }
-const montrerFiche = sel => { state.selected = sel; renderDetail(); revealDetail(); };
+function montrerFiche(sel) {
+  state.selected = sel;
+  renderDetail();
+  // Au doigt, garder les marques qui viennent de se déployer sous les yeux.
+  if (forme() !== "rangees" || !rangeesParThemes()) revealDetail();
+}
 function pointRang(p, x, y, r, k) {
   const g = el("g", { class: "sj-point", tabindex: "0", role: "button", "aria-label": `${candName(p.c)} : ${maskText(p.title) || p.id}` });
   g.dataset.id = p.id;
@@ -66,7 +71,7 @@ function dessinerRang(zone, hors, c, props, k) {
   const pts = notes.map(p => ({ p, x0: xDe(AXES[k].get(p)), r: rayonPoint(p) })).sort((a, b) => b.r - a.r);
   for (const pt of pts) placerPoint(pt, poses, W);
   const wh = hors.clientWidth, pas = 13, colonnes = Math.max(1, Math.floor(wh / pas)), hHors = Math.ceil(sans.length / colonnes) * pas + 6;
-  const H = Math.ceil(Math.max(32, hHors, ...pts.map(pt => 2 * (Math.abs(pt.y) + pt.r) + 8)));
+  const H = Math.ceil(Math.max(28, hHors, ...pts.map(pt => 2 * (Math.abs(pt.y) + pt.r) + 8)));
   const svg = el("svg", { width: W, height: H }), cy = H / 2;
   for (const b of bandMarks(k).bounds) el("line", { class: "repere", x1: xDe(b), x2: xDe(b), y1: 0, y2: H }, svg);
   if (centre) {
@@ -85,7 +90,7 @@ function dessinerRang(zone, hors, c, props, k) {
 // Une rangée par candidat, son étoile (même calcul que sur la carte) ; ses pastilles de thème avec « + thèmes », ou quand
 // il est choisi.
 const candSel = () => { const s = state.selected || {}; return s.cand || (s.prop && D.proposals.find(p => p.id === s.prop)?.c) || (s.star && s.star.split("|")[0]) || ""; };
-let RANG_DEPLIE = "";
+let RANG_DEPLIE = "", THEME_DEPLIE = "";
 
 function pastilleRang(s, x, y, k) {
   const couleur = candColor(s.c), nom = `${candName(s.c)} · ${themeName(s.t)}`;
@@ -115,7 +120,7 @@ function dessinerRangThemes(zone, hors, c, ss, k, ouvert) {
   const pts = ouvert ? notes.map(s => ({ s, x0: xDe(s.sx.c), r: 9, poids: themeWeight(s, s.sx.n) })).sort((a, b) => b.poids - a.poids) : [];
   for (const pt of pts) placerPoint(pt, poses, W);
   const wh = hors.clientWidth, pas = 20, colonnes = Math.max(1, Math.floor(wh / pas)), hHors = Math.ceil(sans.length / colonnes) * pas + 6;
-  const H = Math.ceil(Math.max(30, hHors, ...pts.map(pt => 2 * (Math.abs(pt.y) + pt.r) + 6)));
+  const H = Math.ceil(Math.max(27, hHors, ...pts.map(pt => 2 * (Math.abs(pt.y) + pt.r) + 6)));
   const svg = el("svg", { width: W, height: H }), cy = H / 2;
   for (const b of bandMarks(k).bounds) el("line", { class: "repere", x1: xDe(b), x2: xDe(b), y1: 0, y2: H }, svg);
   if (centre != null) {
@@ -134,15 +139,17 @@ function dessinerRangThemes(zone, hors, c, ss, k, ouvert) {
 // ---------- la vue ----------
 let LARGEUR_RANGEES = 0;
 // sans sujet ni recherche assez étroite : une étoile par candidat et par thème ; sinon un point par proposition
-const rangeesParThemes = vus => !state.sujets.length && !(searchWords().length && vus.length <= SEARCH_MAX_POINTS);
+const rangeesParThemes = () => !state.sujets.length && !(searchWords().length && LAST_STARS.reduce((n, s) => n + s.n, 0) <= SEARCH_MAX_POINTS);
 function dessinerRangees() {
-  const box = $("rangeesView"), defile = box.scrollTop;
+  const box = $("rangeesView");
   const surAxe = document.activeElement?.classList?.contains("axe-bouton");  // garder le focus sur le bouton recréé
   box.replaceChildren();
   const k = state.x, u = uiOf(k), [lo, hi] = AXES[k].range;
   const vus = visibleProps();  // les nombres par axe suivent les candidats affichés
-  const parThemes = rangeesParThemes(vus);
+  const parThemes = rangeesParThemes();
   RANG_DEPLIE = candSel();
+  THEME_DEPLIE = parThemes ? state.selected?.star || "" : "";
+  const ouvert = THEME_DEPLIE && LAST_STARS.find(s => s.key === THEME_DEPLIE);
 
   bandeauChoix(box);  // qui est choisi, comme au-dessus de la carte
   // L'axe se choisit dans le même menu que les titres d'axe de la carte (groupes, nombres, aide de chaque axe).
@@ -153,7 +160,7 @@ function dessinerRangees() {
   select.setAttribute("aria-label", `Axe des rangées : ${u.title}, ${nbFr(notees)} propositions notées sur ${nbFr(vus.length)}. Changer d’axe`);
   select.title = aideAxe(k) || "Changer d’axe";
   select.append(creer("span", "axe-bouton-lib", "Axe"), creer("span", "axe-bouton-nom", u.title),
-    creer("span", "axe-bouton-n", `${nbFr(notees)} sur ${nbFr(vus.length)}`));
+    creer("span", "axe-bouton-n", `${nbFr(notees)} notées`));
   select.addEventListener("click", () => ouvrirChoixAxe("x", select));
   tete.append(select);
   if (parThemes) {
@@ -189,17 +196,33 @@ function dessinerRangees() {
     nom.append(etoileEl(c), creer("span", "", nomCourtListe(c)), creer("span", "sj-nombre", nbFr(props.length)));
     nom.setAttribute("aria-label", `${candName(c)} · ${nbProps(props.length)}`);
     nom.title += ` · ${nbProps(props.length)}`;
+    if (ouvert && ouvert.c === c) {
+      // La rangée ne représente plus que les propositions du thème ouvert.
+      r.classList.add("sj-detail");
+      nom.querySelector(".sj-nombre").textContent = nbFr(ouvert.n);
+      nom.setAttribute("aria-label", nom.title = `${candName(c)} · ${themeName(ouvert.t)} · ${nbProps(ouvert.n)}. Revenir aux thèmes`);
+      const theme = creer("span", "sj-rang-theme");
+      theme.append(pictoEl(ouvert.t), themeName(ouvert.t));
+      nom.append(theme);
+    }
     const zone = creer("div", "sj-zone"), hors = creer("div", "sj-hors");
     zone.style.setProperty("--fond", gradientCss(k));
-    r.append(nom, zone, hors); box.append(r);
+    if (parThemes && RANG_DEPLIE === c && UNE_COLONNE.matches) {
+      const libelle = creer("div", "sj-rang-liens");
+      libelle.append(nom, bouton("Fiche ↓", revealDetail, "linkbtn"));
+      r.append(libelle);
+    } else r.append(nom);
+    r.append(zone, hors); box.append(r);
     dessins.push([zone, hors, c, props]);
   }
+  box.style.setProperty("--nb-rangs", Math.max(1, dessins.length));
   for (const [zone, hors, c, props] of dessins) {
-    if (parThemes) dessinerRangThemes(zone, hors, c, LAST_STARS.filter(s => s.c === c), k, state.etoilesThemes || c === RANG_DEPLIE);
+    if (ouvert && ouvert.c === c) dessinerRang(zone, hors, c, ouvert.props, k);
+    else if (parThemes) dessinerRangThemes(zone, hors, c, LAST_STARS.filter(s => s.c === c), k, state.etoilesThemes || c === RANG_DEPLIE);
     else dessinerRang(zone, hors, c, props, k);
   }
   if (!dessins.length) box.append(creer("p", "muted", "Aucune proposition dans cette sélection. Élargissez les filtres ou modifiez la recherche."));
-  LARGEUR_RANGEES = box.clientWidth; box.scrollTop = defile;
+  LARGEUR_RANGEES = box.clientWidth;
   if (surAxe) select.focus({ preventScroll: true });
 }
 function marquerRangees() {
@@ -208,12 +231,9 @@ function marquerRangees() {
   for (const g of box.querySelectorAll(".sj-pastille")) g.classList.toggle("sel", g.dataset.key === sel.star);
   for (const r of box.querySelectorAll(".sj-rang[data-c]")) r.classList.toggle("sel", r.dataset.c === c);
 }
-// Survol dans la fiche : le point, sinon la pastille de son thème, sinon l'étoile du candidat ; sa rangée se teinte, et la
-// liste défile jusqu'à elle si elle est hors de la vue (la page, elle, ne bouge pas).
-let VOIR_RANG_T = 0;
+// Au survol, signaler la marque en place. Seul un choix explicite peut déplacer la page.
 function flashRang(points, on, starKey) {
   const box = $("rangeesView");
-  clearTimeout(VOIR_RANG_T);
   if (on) for (const m of box.querySelectorAll(".flash")) signalerMarque(m, false);  // une seule marque signalée à la fois
   let cibles = points.filter(g => box.contains(g));
   if (!cibles.length && starKey) {
@@ -226,25 +246,52 @@ function flashRang(points, on, starKey) {
   for (const r of box.querySelectorAll(".sj-rang.vise")) r.classList.toggle("vise", !!r.querySelector(".flash"));
   if (!on || !rang) return;
   rang.classList.add("vise");
-  VOIR_RANG_T = setTimeout(() => voirRang(rang), 200);  // après un court arrêt : parcourir une liste ne fait pas défiler
 }
-// Deux colonnes : la page défile jusqu'à la rangée si elle est cachée (sous l'échelle collée ou sous le bas de l'écran).
-function voirRang(rang) {
-  if (UNE_COLONNE.matches || !rang.isConnected) return;
-  const r = rang.getBoundingClientRect(), haut = $("rangeesView").querySelector(".sj-reperes")?.getBoundingClientRect().bottom || 0;
-  if (r.top >= haut && r.bottom <= innerHeight) return;
-  window.scrollBy({ top: r.top - haut - Math.max(0, (innerHeight - haut - r.height) / 2), behavior: reducedMotion() ? "auto" : "smooth" });
+// Transition entre l’étoile, les pastilles et les propositions. Les marques partent
+// de la position de leur parent, les rangées voisines accompagnent le changement de hauteur.
+function transitionRang(box, c, theme) {
+  const avant = [...box.querySelectorAll(".sj-rang[data-c]")];
+  const rang = avant.find(r => r.dataset.c === c);
+  const source = rang?.querySelector(theme ? `.sj-pastille[data-key="${CSS.escape(theme)}"]` : ".sj-astre");
+  const depart = source?.getBoundingClientRect();
+  const hauts = new Map(avant.map(r => [r.dataset.c, r.getBoundingClientRect().top + scrollY]));
+  const clavier = LAST_TYPE === "key" && box.contains(document.activeElement);
+  dessinerRangees();
+  const lignes = [...box.querySelectorAll(".sj-rang[data-c]")], cible = lignes.find(r => r.dataset.c === c);
+  if (cible) {
+    // Révéler uniquement la partie coupée lors de l’ouverture, sans recentrage.
+    const r = cible.getBoundingClientRect(), haut = box.querySelector(".sj-reperes").getBoundingClientRect().bottom;
+    const dy = r.top < haut ? r.top - haut : Math.min(r.top - haut, Math.max(0, r.bottom + 14 - innerHeight));
+    if (Math.abs(dy) > 1) window.scrollBy(0, dy);
+  }
+  if (clavier) (cible?.querySelector(".sj-point, .sj-pastille") || cible?.querySelector(".sj-rang-nom"))?.focus({ preventScroll: true });
+  if (reducedMotion()) return;
+  const duree = { duration: 300, easing: "cubic-bezier(.2,.7,.25,1)" };
+  for (const r of lignes) {
+    const dy = hauts.get(r.dataset.c) - (r.getBoundingClientRect().top + scrollY);
+    if (dy && r !== cible) r.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], duree);
+  }
+  if (!cible || !depart) return;
+  const marques = [...cible.querySelectorAll(theme ? ".sj-point" : ".sj-pastille")];
+  const positions = marques.map(g => g.getBoundingClientRect());
+  marques.forEach((g, i) => {
+    const b = positions[i], x = depart.left + depart.width / 2 - b.left - b.width / 2;
+    const y = depart.top + depart.height / 2 - b.top - b.height / 2;
+    g.animate([{ translate: `${x}px ${y}px`, opacity: .15 }, { translate: "0 0", opacity: 1 }], duree);
+  });
+  for (const trait of cible.querySelectorAll(".brin")) entree(trait);
 }
-// Après la fiche : la rangée du candidat choisi se déplie, la sélection se marque.
 function suivreRangees() {
   if (forme() !== "rangees") return;
-  if (!state.sujets.length && $("rangeesView").clientWidth && candSel() !== RANG_DEPLIE) dessinerRangees();
+  const box = $("rangeesView"), c = candSel(), theme = state.selected?.star || "";
+  if (box.clientWidth && !state.sujets.length && (c !== RANG_DEPLIE || theme !== THEME_DEPLIE)
+      && rangeesParThemes()) transitionRang(box, c, theme);
   marquerRangees();
 }
 // Sans sujet ni fiche ouverte, le guide parle des rangées, pas de la carte.
 const PAS_RANGEES = [
   ["Une étoile par candidat.", "Ouvrez son nom pour voir sa fiche et déplier ses thèmes."],
-  ["Une pastille par thème.", "« + thèmes » les montre pour tous. Ouvrez une pastille pour lire les propositions."],
+  ["Une pastille par thème.", "« + thèmes » les montre pour tous. Cliquez sur une pastille pour déplier ses propositions, puis sur un point pour le lire."],
   ["Le nombre à côté du nom", "compte les propositions dans la sélection, même sans note sur cet axe."],
   ["Une étoile en pointillés", "repose sur peu de propositions. Sa position est fragile."],
 ];
