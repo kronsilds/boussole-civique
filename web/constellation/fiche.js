@@ -16,7 +16,7 @@ const SANS_PUBLIC = "aucun public direct";
 // factuels, sans pictogramme ni jugement : ils disent ce que demande la mesure, pas ce qu'elle vaut.
 const SIG_LIBELLES = {
   "📢": ["orientation générale", "Le texte donne un objectif ou une intention, sans dire par quel moyen l’atteindre (loi, budget, organisme…)."],
-  "🦄": ["Constitution ou traité", "Pour aboutir, la mesure suppose de réviser la Constitution ou de passer par un traité : la procédure demande une majorité renforcée, un référendum ou l’accord d’autres pays."],
+  "🦄": ["Constitution ou accord international", "Pour aboutir, la mesure suppose de réviser la Constitution ou d’obtenir l’accord d’autres pays : un traité, une règle ou un budget de l’Union européenne, un accord international."],
   "💸": ["plus de 10 Md€ par an", "Coût estimé à plus de 10 milliards d’euros par an. C’est un ordre de grandeur estimé par le modèle, pas un montant publié par le candidat."],
   "🎯": ["public très restreint", "La mesure ne concerne qu’un cas précis ou un très petit nombre de personnes."],
   "⚖️": ["question constitutionnelle", "La mesure pourrait être jugée contraire à la Constitution."],
