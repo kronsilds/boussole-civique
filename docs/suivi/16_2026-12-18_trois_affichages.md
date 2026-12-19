@@ -118,12 +118,13 @@ erreur.
 
 - **Survol** : survoler sur la « Carte », ou dans la fiche, un thème, une proposition ou un candidat recadre juste assez
   pour montrer le lien avec sa pastille et son centre (`camera.js` : `cadrerLien`, `fiche.js` : `voirDansLaVue`). Un geste
-  sur le graphique interrompt le recadrage. 515 tests passent et les scripts sont syntaxiquement corrects ; **pas vérifié
-  dans le navigateur** au moment du commit.
+  sur le graphique interrompt le recadrage. 515 tests passent ; vérifié dans le navigateur avant publication (une pastille hors de la vue est ramenée avec son
+  centre, sans erreur). Pas vérifié : le téléphone, le survol depuis la fiche.
 - **Libellé** : « Constitution ou traité » devient « Constitution ou accord international » (fiche et page Méthode), parce
   que la réponse couvre aussi une règle ou un budget de l'Union européenne. Fiche vérifiée en local.
 - **Spec v8** : section A11 ([spec](../spec_q2_v8_2027.md)), libellés des repères et indicateur en deux parts.
-- Commité, ni poussé ni publié.
+- Poussé et **publié le 2026-12-19**. Export en ligne identique au local avant publication (14 840 propositions) ; les
+  29 scripts et feuilles servis sont identiques aux fichiers locaux, et le nouveau libellé s'affiche en ligne.
 
 ## Ouvert
 
