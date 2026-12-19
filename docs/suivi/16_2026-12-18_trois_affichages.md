@@ -110,6 +110,10 @@ fichiers servis identiques aux fichiers locaux, nouveau bandeau sur `/candidats/
 - 515 tests passent ; vérifié dans le navigateur intégré (ouverture du thème en Rangées puis sur la Carte, proposition,
   deux retours), sans erreur. Pas vérifié : le survol à la souris et le téléphone.
 
+Poussé et **publié le 2026-12-19**. Export en ligne identique au local avant publication (14 840 propositions) ; les 29
+scripts et feuilles servis sont identiques aux fichiers locaux, et un thème ouvert en « Rangées » s'affiche en ligne sans
+erreur.
+
 ## Ouvert
 
 - Les « même réponse » et « réponse opposée » viennent de codes d'un modèle, **non vérifiés** ; le site le dit
