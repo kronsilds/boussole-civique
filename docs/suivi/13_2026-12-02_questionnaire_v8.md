@@ -249,3 +249,17 @@ Environ 0,80 $ chez CheaperInference, plafond proposé 1 $. Référence : `pplx-
 **2026-12-14.** cheaperinference ne propose plus `drex-max-v1.1` (HTTP 404) ; il reste `drex-max-v1.2`, dont l'essai du
 26 novembre ([suivi 11](11_2026-11-22_audits_externes.md)) a montré qu'il rend les mêmes réponses que la v1.1, à un tarif
 un peu plus haut. `BOUSSOLE_MODELE_LECTEUR1` est donc à passer à `ci/drex-max-v1.2`.
+
+## 2026-12-19 : nouveaux venus (Muse Ember 1.1, modèles de décision), sans appel payant
+
+**Arbitre : Muse Ember 1.1 en plus dans l'essai, non prioritaire** (décision de l'utilisateur). Indice [Artificial Analysis](https://artificialanalysis.ai/models/muse-ember-1-1) 37 contre 47 pour `gpt-6.1-terra` (51 le 14 : l'indice a changé, les valeurs du tableau du 14 ne se comparent plus). OpenRouter 0,07 / 0,35 $ par million, sans batch ; CheaperInference 0,07 / 0,34 (`muse-ember-1.1`, distinct de `muse-ember`). Part de l'arbitre dans la renotation, au nombre de jetons de Terra : environ 1,70 $ au lieu de 12 $. Qualité sur nos litiges inconnue ; pas un remplaçant direct.
+
+**Décideurs apparus ou à mettre à jour depuis le 14** (prix d'entrée CheaperInference ; essai estimé sur les 287 mesures) :
+
+| Modèle | prix | essai | remarque |
+|---|---|---|---|
+| `drex-max-v2` | 0,04 $ | 0,14 $ | successeur du lecteur 1 : à essayer en premier |
+| `gemini-decision-2` | 0,10 $ | 0,36 $ | remplace `gemini-decision-1` dans la liste du 14 |
+| `jev-1.16.0` | 0,02 $ | 0,07 $ | facultatif |
+
+Restent de la liste du 14 : `gpt-6-luna-decisions`, `d1.3-ultra`, `microsoft-decision-1.1`. Avec les trois ci-dessus, environ 1 $ ; plafond proposé 1,50 $. Aussi vu sur OpenRouter, non retenu pour l'instant : `nvidia/nemotron-3.5-decision-8b`, `liquid/d1.3`, `cloudflare/clef-2` (0,24 $). Qualité et nombre de questions par appel non vérifiés. Rien n'est lancé.
