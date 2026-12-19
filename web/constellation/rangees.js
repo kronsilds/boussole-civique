@@ -44,7 +44,7 @@ function pointRang(p, x, y, r, k) {
   g.dataset.id = p.id;
   el("circle", { cx: x, cy: y, r }, g);
   return marque(g, (cx, cy) => showTip(cx, cy, { title: maskText(p.title), ancre: g, rows: [{ k, v: AXES[k].get(p) }], foot: "Cliquer pour la fiche" }),
-    () => { hideTip(); goToProp({ key: p.c + "|" + p.t }, p); revealDetail(); });
+    () => { hideTip(); goToProp({ key: p.c + "|" + p.t }, p); });
 }
 // Écarte un point trop proche des précédents, surtout en hauteur.
 function placerPoint(pt, poses, W) {
@@ -71,9 +71,7 @@ function dessinerRang(zone, hors, c, props, k) {
   for (const b of bandMarks(k).bounds) el("line", { class: "repere", x1: xDe(b), x2: xDe(b), y1: 0, y2: H }, svg);
   if (centre) {
     for (const pt of pts) el("line", { class: "brin", x1: xDe(centre.c), y1: cy, x2: pt.x, y2: cy + pt.y }, svg);
-    const a = el("path", { class: "sj-astre", d: etoileBranches(10, 4.4), transform: `translate(${xDe(centre.c)} ${cy})` }, svg);
-    el("title", {}, a).textContent = `${candName(c)} : ${qual(k, centre.c)}, au centre de ${nbProps(notes.length)}`;
-    a.addEventListener("click", () => montrerFiche({ cand: c }));
+    svg.append(astreRang(c, centre.c, false, xDe(centre.c), cy, k, notes.length));
   }
   for (const pt of pts) svg.append(pointRang(pt.p, pt.x, cy + pt.y, pt.r, k));
   zone.append(svg);
@@ -98,10 +96,10 @@ function pastilleRang(s, x, y, k) {
   return marque(g, (cx, cy) => showTip(cx, cy, { title: nom, c: s.c, ancre: g, rows: s.sx ? [{ k, v: s.sx.c }] : [], foot: `${nbProps(s.n)} sur ce thème. Cliquer pour les voir.` }),
     () => { hideTip(); montrerFiche({ star: s.key }); });
 }
-function astreRang(c, centre, fragile, x, y, k) {
+function astreRang(c, centre, fragile, x, y, k, n) {
   const a = el("path", { class: "sj-astre" + (fragile ? " fragile" : ""), d: etoileBranches(10, 4.4), transform: `translate(${x} ${y})`, tabindex: "0", role: "button" });
   const nom = centre == null ? `${candName(c)} : pas de position sur cet axe`
-    : `${candName(c)} : ${qual(k, centre)}, tous thèmes réunis${fragile ? " (peu de propositions : position fragile)" : ""}`;
+    : `${candName(c)} : ${qual(k, centre)}, ${n ? "au centre de " + nbProps(n) : "tous thèmes réunis"}${fragile ? " (peu de propositions : position fragile)" : ""}`;
   a.setAttribute("aria-label", nom); el("title", {}, a).textContent = nom;
   const ouvrir = () => montrerFiche({ cand: c });
   a.addEventListener("click", ouvrir);
@@ -139,7 +137,7 @@ let LARGEUR_RANGEES = 0;
 const rangeesParThemes = vus => !state.sujets.length && !(searchWords().length && vus.length <= SEARCH_MAX_POINTS);
 function dessinerRangees() {
   const box = $("rangeesView"), defile = box.scrollTop;
-  const surAxe = document.activeElement === box.querySelector(".sj-axe select");  // flèches sur la liste fermée : garder le focus
+  const surAxe = document.activeElement?.classList?.contains("axe-bouton");  // garder le focus sur le bouton recréé
   box.replaceChildren();
   const k = state.x, u = uiOf(k), [lo, hi] = AXES[k].range;
   const vus = visibleProps();  // les nombres par axe suivent les candidats affichés
@@ -147,13 +145,17 @@ function dessinerRangees() {
   RANG_DEPLIE = candSel();
 
   bandeauChoix(box);  // qui est choisi, comme au-dessus de la carte
-  const tete = creer("div", "sj-tete"), lab = creer("label", "sj-axe", "Axe"), select = creer("select");
-  for (const [a, n] of AXES_RANGEES.filter(a => AXES[a]).map(a => [a, vus.filter(p => AXES[a].get(p) != null).length])
-    .filter(([a, n]) => n || a === k).sort((a, b) => b[1] - a[1])) select.append(new Option(`${uiOf(a).title} (${n} sur ${vus.length})`, a));
-  if (!AXES_RANGEES.includes(k)) select.prepend(new Option(uiOf(k).title, k));  // un axe de la carte absent de cette liste
-  select.value = k;
-  select.addEventListener("change", () => { if (select.value === state.y) state.y = state.x; state.x = select.value; reglerAxes(); render(); });
-  lab.append(select); tete.append(lab);
+  // L'axe se choisit dans le même menu que les titres d'axe de la carte (groupes, nombres, aide de chaque axe).
+  const reperes = creer("div", "sj-reperes"), tete = creer("div", "sj-tete"), select = creer("button", "axe-bouton");
+  const notees = vus.filter(p => AXES[k].get(p) != null).length;
+  select.type = "button"; select.dataset.axe = "x";
+  select.setAttribute("aria-haspopup", "dialog"); select.setAttribute("aria-expanded", "false");
+  select.setAttribute("aria-label", `Axe des rangées : ${u.title}, ${nbFr(notees)} propositions notées sur ${nbFr(vus.length)}. Changer d’axe`);
+  select.title = aideAxe(k) || "Changer d’axe";
+  select.append(creer("span", "axe-bouton-lib", "Axe"), creer("span", "axe-bouton-nom", u.title),
+    creer("span", "axe-bouton-n", `${nbFr(notees)} sur ${nbFr(vus.length)}`));
+  select.addEventListener("click", () => ouvrirChoixAxe("x", select));
+  tete.append(select);
   if (parThemes) {
     const seg = creer("span", "seg sj-marques"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Marques affichées");
     for (const [val, texte] of [[false, "Candidats"], [true, "+ thèmes"]]) {
@@ -161,29 +163,32 @@ function dessinerRangees() {
       b.setAttribute("aria-pressed", String(state.etoilesThemes === val)); seg.append(b);
     }
     tete.append(seg);
-  }
-  box.append(tete);
-  box.append(creer("p", "muted sj-emploi", parThemes
-    ? "Une rangée par candidat, dans l’ordre alphabétique. L’étoile : sa position sur cet axe, tous thèmes réunis. Cliquer un nom déplie ses thèmes, une pastille chacun."
-    : "Une rangée par candidat, dans l’ordre alphabétique. Un point par proposition, plus gros selon sa place dans le programme ; l’étoile marque leur centre. Les points trop proches sont écartés."));
-  if (!parThemes) box.append(creer("p", "sj-alerte", "Deux points voisins peuvent défendre des avis opposés : l’axe est général, il ne dit pas qui est pour ou contre."));
+  } else tete.append(creer("span", "sj-emploi", "Un point par proposition. Deux points proches ne signifient pas un accord."));
+  tete.append(boutonAide());
+  reperes.append(tete);
 
   const rang = (classe = "sj-rang") => creer("div", classe);
   const echelle = rang("sj-rang sj-echelle"), axe = creer("div", "sj-axe-zone");
   axe.append(creer("span", "sj-pole g", "← " + u.poles[0]), creer("span", "sj-pole d", u.poles[1] + " →"));
+  const poles = u.poles.map(t => (t || "").toLowerCase());
   for (const [v, texte] of bandMarks(k).labels) {
+    if (poles.includes(texte.toLowerCase())) continue;  // déjà écrit au-dessus, au bout de l'échelle
     const b = creer("span", "sj-bande", texte), f = (v - lo) / (hi - lo);
     b.style.left = `calc(12px + (100% - 24px) * ${f})`; axe.append(b);
   }
-  echelle.append(creer("span"), axe, creer("span", "sj-hors-titre", "sans rapport avec cet axe"));
-  box.append(echelle);
+  const hors = creer("span", "sj-hors-titre", "Hors axe");
+  hors.title = "Sans note sur cet axe, pas nécessairement neutre";
+  echelle.append(creer("span", "sj-libelle", "Candidat"), axe, hors);
+  reperes.append(echelle); box.append(reperes);
 
   const dessins = [];
   for (const [c, props] of parCandidat(vus)) {
     const r = rang(); r.dataset.c = c; r.style.setProperty("--cand", candColor(c));
     const nom = bouton("", () => montrerFiche({ cand: c }), "sj-rang-nom");
     nom.title = parThemes ? "Ouvrir sa fiche et déplier ses thèmes" : "Ouvrir sa fiche";
-    nom.append(etoileEl(c), creer("span", "", nomCourtListe(c)));
+    nom.append(etoileEl(c), creer("span", "", nomCourtListe(c)), creer("span", "sj-nombre", nbFr(props.length)));
+    nom.setAttribute("aria-label", `${candName(c)} · ${nbProps(props.length)}`);
+    nom.title += ` · ${nbProps(props.length)}`;
     const zone = creer("div", "sj-zone"), hors = creer("div", "sj-hors");
     zone.style.setProperty("--fond", gradientCss(k));
     r.append(nom, zone, hors); box.append(r);
@@ -193,7 +198,7 @@ function dessinerRangees() {
     if (parThemes) dessinerRangThemes(zone, hors, c, LAST_STARS.filter(s => s.c === c), k, state.etoilesThemes || c === RANG_DEPLIE);
     else dessinerRang(zone, hors, c, props, k);
   }
-  if (!dessins.length) box.append(creer("p", "muted", state.sujets.length ? "Aucun candidat affiché n’a de proposition sur ce sujet." : "Aucune proposition à montrer."));
+  if (!dessins.length) box.append(creer("p", "muted", "Aucune proposition dans cette sélection. Élargissez les filtres ou modifiez la recherche."));
   LARGEUR_RANGEES = box.clientWidth; box.scrollTop = defile;
   if (surAxe) select.focus({ preventScroll: true });
 }
@@ -223,12 +228,12 @@ function flashRang(points, on, starKey) {
   rang.classList.add("vise");
   VOIR_RANG_T = setTimeout(() => voirRang(rang), 200);  // après un court arrêt : parcourir une liste ne fait pas défiler
 }
+// Deux colonnes : la page défile jusqu'à la rangée si elle est cachée (sous l'échelle collée ou sous le bas de l'écran).
 function voirRang(rang) {
-  const box = $("rangeesView");
-  if (box.scrollHeight <= box.clientHeight || !rang.isConnected) return;
-  const b = box.getBoundingClientRect(), r = rang.getBoundingClientRect(), haut = b.top + box.querySelector(".sj-echelle").offsetHeight;
-  if (r.top >= haut && r.bottom <= b.bottom) return;
-  box.scrollBy({ top: r.top - haut - (b.bottom - haut - r.height) / 2, behavior: reducedMotion() ? "auto" : "smooth" });
+  if (UNE_COLONNE.matches || !rang.isConnected) return;
+  const r = rang.getBoundingClientRect(), haut = $("rangeesView").querySelector(".sj-reperes")?.getBoundingClientRect().bottom || 0;
+  if (r.top >= haut && r.bottom <= innerHeight) return;
+  window.scrollBy({ top: r.top - haut - Math.max(0, (innerHeight - haut - r.height) / 2), behavior: reducedMotion() ? "auto" : "smooth" });
 }
 // Après la fiche : la rangée du candidat choisi se déplie, la sélection se marque.
 function suivreRangees() {
@@ -238,15 +243,15 @@ function suivreRangees() {
 }
 // Sans sujet ni fiche ouverte, le guide parle des rangées, pas de la carte.
 const PAS_RANGEES = [
-  ["Une rangée par candidat, un seul axe.", "Les deux pôles sont à gauche et à droite ; la liste « Axe » en choisit un autre."],
-  ["L’étoile, c’est le candidat, tous thèmes réunis.", "Même calcul que sur la carte. Cliquez son nom : sa fiche s’ouvre et ses thèmes se déplient."],
-  ["Une pastille ronde, c’est un candidat sur un thème.", "« + thèmes » les montre pour tous. Cliquez-en une pour voir ses propositions."],
-  ["Une étoile pâle, en pointillés,", "repose sur peu de propositions : sa place peut encore beaucoup bouger."],
+  ["Une étoile par candidat.", "Ouvrez son nom pour voir sa fiche et déplier ses thèmes."],
+  ["Une pastille par thème.", "« + thèmes » les montre pour tous. Ouvrez une pastille pour lire les propositions."],
+  ["Le nombre à côté du nom", "compte les propositions dans la sélection, même sans note sur cet axe."],
+  ["Une étoile en pointillés", "repose sur peu de propositions. Sa position est fragile."],
 ];
 function guideRangees(box) {
   const pas = box.querySelector(".guide-pas");
   if (!pas) return;
-  box.querySelector(".guide-titre").textContent = "Comment lire les rangées";
+  box.querySelector(".guide-titre").textContent = "Lire les rangées";
   pas.replaceChildren(...PAS_RANGEES.map(([fort, suite]) => { const li = creer("li"); li.append(creer("b", "", fort), " " + suite); return li; }));
   box.querySelector("details.guide-plus")?.remove();  // « Ce que montrent les formes » décrit la carte
 }

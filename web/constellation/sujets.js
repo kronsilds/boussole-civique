@@ -50,7 +50,7 @@ function choisirSujets(ids, garder) {
 }
 
 // ---------- lien vers la page du sujet, et retour ----------
-function lienPage(s, ancre, texte = "Page du sujet →") {
+function lienPage(s, ancre, texte = "Lire les citations →") {
   if (!s.page || state.masked) return null;
   const a = creer("a", "sj-btn", texte);
   a.href = `/themes/${s.t}/${s.id}` + (ancre ? "#" + ancre : "");
@@ -111,6 +111,7 @@ function ligneCandidat(c, liste, proche, cle) {
     const plus = bouton(ouvert ? "−" : "+" + (liste.length - 1), () => { ouvert ? DEPLIES.delete(cle) : DEPLIES.add(cle); renderDetail(); }, "sj-plus");
     plus.setAttribute("aria-expanded", String(ouvert));
     plus.title = ouvert ? "Replier" : "Voir ses autres propositions sur ce sujet";
+    plus.setAttribute("aria-label", `${plus.title} · ${candName(c)}`);
     li.append(plus);
   }
   if (ouvert) { const ul = creer("ul"); for (const q of liste) if (q !== proche) ul.append(ligneProp(q)); li.append(ul); }
@@ -121,10 +122,15 @@ function ligneCandidat(c, liste, proche, cle) {
 // Sans sélection, la colonne montre les sujets choisis : qui en parle, et de quoi croiser des candidats.
 function panneauSujet(box) {
   const choisis = state.sujets.map(id => sujets().get(id));
-  box.replaceChildren(); box.head = null;
+  box.replaceChildren();
   const tous = state.sujets.flatMap(propsDuSujet), qui = parCandidat(tous);
-  const vus = visibleProps(), f = forme();
-  box.append(creer("h3", "", nomSujets(state.sujets)));
+  const vus = visibleProps(), f = forme(), par = parCandidat(vus);
+  const tete = creer("div", "detail-head");
+  const titre = creer("h3", "fil-titre", f === "sujet" ? "Filtrer par candidat" : nomSujets(state.sujets));
+  const quitter = bouton("×", () => choisirSujets([]), "guide-fermer fiche-fermer");
+  quitter.title = choisis.length > 1 ? "Retirer les sujets" : "Retirer le sujet";
+  quitter.setAttribute("aria-label", quitter.title);
+  tete.append(titre, quitter); box.head = tete; box.append(tete);
   if (choisis.length > 1) {
     const liste = creer("div", "sj-chips");
     for (const s of choisis) {
@@ -134,23 +140,26 @@ function panneauSujet(box) {
     box.append(liste);
   }
   const retirees = tous.filter(p => estRetire(p.c) && state.hiddenCands.has(p.c)).length;
-  box.append(creer("div", "muted", `${nbProps(vus.length)} affichée${vus.length > 1 ? "s" : ""} sur ${tous.length}, de ${qui.size} candidat${qui.size > 1 ? "s" : ""}.`
-    + (retirees ? ` ${retirees} viennent de candidatures retirées, masquées.` : "")));
+  box.append(creer("p", "muted sj-bilan", `${nbProps(vus.length)} sur ${tous.length} · ${par.size} candidat${par.size > 1 ? "s" : ""}`
+    + (retirees ? ` · ${retirees} proposition${retirees > 1 ? "s" : ""} de candidatures retirées non affichée${retirees > 1 ? "s" : ""}` : "")));
   if (f === "carte" && !state.list && AXES_AVANT && (AXES_AVANT.x !== state.x || AXES_AVANT.y !== state.y)) {
-    const p = creer("p", "muted", `Axes choisis pour ce sujet, ceux où il est le plus noté : ${uiOf(state.x).title} et ${uiOf(state.y).title}. `);
+    const p = creer("p", "muted", `Axes du sujet : ${uiOf(state.x).title} et ${uiOf(state.y).title}. `);
     p.append(bouton("Reprendre mes axes", () => { reprendreAxes(); USER_CAM = false; render(); }));
     box.append(p);
   }
-  if (f !== "sujet") {
+  if (f !== "sujet" && !state.list) {
     const hors = vus.filter(p => AXES[state.x].get(p) == null && (f === "rangees" || AXES[state.y].get(p) == null)).length;
-    const ou = !hors ? "" : f === "rangees"
-      ? (hors > 1 ? `${hors} sont sans rapport avec l’axe affiché : ce sont les points creux, à droite. ` : "1 est sans rapport avec l’axe affiché : c’est le point creux, à droite. ")
-      : hors > 1 ? `${hors} ne sont notées sur aucun des deux axes affichés : elles sont dans la liste, pas sur la carte. ` : "1 n’est notée sur aucun des deux axes affichés : elle est dans la liste, pas sur la carte. ";
-    box.append(creer("p", "muted sj-garde", ou + "La position dit où ces mesures se rangent sur un axe général, pas qui est pour ou contre."));
+    if (hors) box.append(creer("p", "muted sj-garde", `${nbProps(hors)} sans note sur ${f === "rangees"
+      ? "cet axe : points creux à droite." : "les deux axes : à lire dans la liste ci-dessous."}`));
+    if (f === "carte") box.append(creer("p", "muted sj-garde", "Deux points proches ne signifient pas que les candidats sont d’accord."));
   }
+  const actions = creer("div", "sj-actions");
+  if (f !== "sujet") actions.append(bouton("Comparer par sujet", () => allerAffichage("sujet"), "sj-btn"));
+  for (const s of choisis) { const lien = lienPage(s, "", choisis.length > 1 ? `${s.label} →` : undefined); if (lien) actions.append(lien); }
+  if (actions.childElementCount) box.append(actions);
   // croiser des candidats : la même sélection que le panneau (un clic choisit, un second retire)
   const chips = creer("div", "sj-chips"), pris = choisisCands();
-  chips.append(creer("div", "muted", pris.length ? "Candidats choisis :" : "Croiser des candidats :"));
+  if (f !== "sujet") chips.append(creer("div", "muted", "Filtrer par candidat"));
   for (const c of qui.keys()) {
     const b = bouton("", () => { poserCands(basculer(choisisCands(), c)); state.zoom = null; USER_CAM = false; render(); }, "sj-chip");
     b.setAttribute("aria-pressed", String(pris.includes(c)));
@@ -160,13 +169,10 @@ function panneauSujet(box) {
   }
   if (pris.length) chips.append(bouton("Tout afficher", () => { poserCands([]); USER_CAM = false; render(); }));
   box.append(chips);
-
+  if (f === "sujet") return;
   const wrap = creer("div", "axlist voisins-props sj-bloc");
-  if (f !== "sujet") for (const [c, liste] of parCandidat(vus)) wrap.append(groupeCandidat(c, liste, liste.slice(0, pris.length ? 3 : 1), "s|" + c));
-  const actions = creer("div", "sj-actions");
-  for (const s of choisis) { const lien = lienPage(s, "", choisis.length > 1 ? `Page « ${s.label} » →` : undefined); if (lien) actions.append(lien); }
-  actions.append(bouton("Quitter " + (choisis.length > 1 ? "ces sujets" : "le sujet"), () => choisirSujets([])));
-  wrap.append(actions); box.append(wrap);
+  for (const [c, liste] of par) wrap.append(groupeCandidat(c, liste, liste.slice(0, pris.length ? 3 : 1), "s|" + c));
+  box.append(wrap);
 }
 // Dans la fiche d'une pastille (candidat × thème) : ses sujets sur ce thème, un cran avant les propositions.
 function sujetsDuTheme(box, s) {
@@ -174,26 +180,43 @@ function sujetsDuTheme(box, s) {
   for (const p of D.proposals) if (p.c === s.c && p.t === s.t && p.st && sujets().has(p.st)) compte.set(p.st, (compte.get(p.st) || 0) + 1);
   if (!compte.size) return;
   const bloc = creer("div", "sj-chips sj-du-theme");
-  bloc.append(creer("div", "muted", "Ses sujets sur ce thème. Un clic choisit un sujet, pour tous les candidats :"));
-  for (const [id, n] of [...compte].sort((a, b) => b[1] - a[1])) {
+  bloc.append(creer("h4", "fiche-groupe", "Comparer sur un sujet"));
+  const liste = [...compte].sort((a, b) => b[1] - a[1]);
+  const plus = [];
+  for (const [id, n] of liste) {
     const b = bouton("", () => sujetDansTheme(basculer(state.sujets, id)), "sj-chip");
     b.append(creer("span", "", sujets().get(id).label), creer("span", "muted", String(n)));
     b.setAttribute("aria-pressed", String(state.sujets.includes(id)));
+    if (bloc.childElementCount > 4 && !state.sujets.includes(id)) plus.push(b);
     bloc.append(b);
+  }
+  if (plus.length) {
+    const cle = "themes|" + s.key;
+    const bascule = bouton("", () => {
+      if (DEPLIES.has(cle)) DEPLIES.delete(cle); else DEPLIES.add(cle);
+      afficher();
+    });
+    const afficher = () => {
+      const ouvert = DEPLIES.has(cle);
+      for (const b of plus) b.hidden = !ouvert;
+      bascule.setAttribute("aria-expanded", String(ouvert));
+      bascule.textContent = ouvert ? "Moins de sujets" : `+ ${plus.length} autre${plus.length > 1 ? "s" : ""}`;
+    };
+    afficher(); bloc.append(bascule);
   }
   if (state.sujets.length && AXES_AVANT && (AXES_AVANT.x !== state.x || AXES_AVANT.y !== state.y))
     bloc.append(creer("div", "muted", `Axes choisis pour ce sujet : ${uiOf(state.x).title} et ${uiOf(state.y).title}.`));
-  box.head.after(bloc);
+  box.append(bloc);
 }
 // Depuis un thème ouvert, on reste dans sa vue ; les autres affichages restent à un clic.
 function sujetDansTheme(ids) {
   const zoom = state.zoom, sel = state.selected, avant = state.sujets;
   state.sujets = ids;
-  state.affichage = ids.length ? "carte" : "";
+  if (!state.affichage && ids.length) state.affichage = "carte";
   if (!ids.length || !avant.length || !ids.some(id => avant.includes(id))) axesDuSujet(ids);
   state.zoom = zoom; state.selected = sel; USER_CAM = false;
   render();
-  if (!state.zoom && state.selected?.star) { state.selected = null; render(); }  // plus de position sur ces axes
+  if (zoom && !state.zoom && state.selected?.star) { state.selected = null; render(); }  // plus de position sur ces axes
 }
 
 // ---------- le choix des sujets : même panneau que les candidats et les thèmes ----------
@@ -222,7 +245,8 @@ function listeSujets() {
   $("sujetsHint").textContent = consigne(state.sujets.length, "tous les sujets", " La liste suit les thèmes et les candidats choisis.");
   $("sujetsOn").hidden = !state.sujets.length;
   $("sujetsNom").textContent = state.sujets.length ? nomSujets(state.sujets) : "Tous";
-  $("sujetsNom").closest(".field").classList.toggle("hidden", !sujets().size);
+  $("sujetsBtn").classList.toggle("choisi", state.sujets.length > 0);
+  $("sujetsBtn").classList.toggle("hidden", !sujets().size);
 }
 function initSujets() {
   $("sujetCherche").addEventListener("input", listeSujets);

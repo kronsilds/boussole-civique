@@ -78,7 +78,7 @@ function zoomIn(s) {
   const from = CAM;
   state.zoom = s.key; state.selected = { star: s.key }; USER_CAM = false;
   PENDING = { from, p0: 0, p1: 1 };
-  render();
+  render(); revealDetail();
 }
 function zoomOut() {
   USER_CAM = false;
@@ -95,7 +95,7 @@ function versEnsemble() {
   if (state.zoom) return zoomOut();
   state.selected = null; USER_CAM = false;
   renderDetail(); markSelectedCand();
-  if (!state.list) animate(CAM, OVERVIEW, 1, 1, null, 450);
+  if (!state.list && SCENE) animate(CAM, OVERVIEW, 1, 1, null, 450);
 }
 // Remonter d'un cran, comme le fil d'Ariane de la fiche : proposition → thème → candidat → vue d'ensemble (clic sur le
 // fond du graphique, sans glisser).
@@ -287,15 +287,11 @@ function renderCrumbs(zoomStar) {
   const c = $("crumbs"); c.replaceChildren();
   c.classList.toggle("crumbs-visite", !!VISITE);
   if (VISITE) return;
+  // Pas de consigne générique ici (le guide et « Expliquer » s'en chargent) : la place sert à la légende des rapprochements
+  // (legendeCarte), seule à s'afficher quand une proposition est ouverte.
   const msg = document.createElement("span"); msg.className = "msg";
   if (!zoomStar) {
     const sansEffet = filtreActif() || visibleCandCount() <= 3;  // les étoiles des thèmes sont alors montrées d'office
-    const simple = !state.etoilesThemes && !sansEffet;
-    msg.textContent = simple
-      ? (TOUCH ? "Chaque étoile est un candidat. Touchez-la pour déplier ses thèmes et ouvrir sa fiche."
-        : "Chaque étoile est un candidat. Survolez-la : elle se déplie en pastilles, une par thème. Cliquez pour sa fiche.")
-      : TOUCH ? "Touchez une pastille pour la voir, touchez-la encore pour ouvrir ses propositions. Un doigt déplace, deux doigts pincent pour zoomer, double tap sur le fond pour zoomer."
-      : "Cliquez une pastille pour ouvrir ses propositions, l’étoile d’un candidat pour sa fiche. Glissez pour vous déplacer, Ctrl + molette ou double-clic pour zoomer.";
     // Étoiles affichées : les candidats seuls (départ simple) ou aussi les thèmes de tous
     const vue = document.createElement("span"); vue.className = "vue-etoiles";
     const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Marques affichées");
@@ -310,20 +306,22 @@ function renderCrumbs(zoomStar) {
     bandeauChoix(c);
     if (state.colorMode !== "compare") { if (sansEffet) c.append(msg); else c.append(vue, msg); }
   } else {  // où l'on est, et le retour : le fil d'Ariane de la barre
-    msg.textContent = `Chaque point est une proposition (taille = importance) ; la pastille est leur centre de gravité. Les points trop proches d’elle sont écartés autour (zoomez pour les voir à leur vraie place).` + (TOUCH ? " Touchez le fond pour remonter." : " Clic sur le fond pour remonter.");
-    // Autres candidats sur ce thème (actif par défaut) et cadrage : sur l'étoile ou sur tout le thème.
-    const lbl = document.createElement("label"); lbl.className = "toggle";
-    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = state.themeCompare;
-    cb.addEventListener("change", () => { state.themeCompare = cb.checked; USER_CAM = false; PENDING = { from: CAM, p0: 1, p1: 1 }; render(); });
-    lbl.append(cb, document.createTextNode(" Autres candidats sur ce thème"));
-    const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Cadrage");
-    for (const [val, txt, tt] of [["cadree", "Vue cadrée", "Cadrer sur la pastille ouverte et ses propositions"], ["theme", "Vue du thème", "Cadrer sur toutes les pastilles de ce thème"]]) {
-      const bt = document.createElement("button"); bt.textContent = txt; bt.title = tt;
-      bt.setAttribute("aria-pressed", String(state.themeCam === val)); bt.disabled = !state.themeCompare && val === "theme";
-      bt.addEventListener("click", () => { state.themeCam = val; USER_CAM = false; animate(CAM, zoomCam(zoomStar), 1, 1, null, 450); renderCrumbs(zoomStar); });
+    // Un seul choix : ce candidat seul, avec les autres candidats sur ce thème (cadré sur lui), ou tout le thème.
+    const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Sur ce thème");
+    const actuel = !state.themeCompare ? "seul" : state.themeCam === "theme" ? "theme" : "autres";
+    for (const [val, txt, tt] of [["seul", "Ce candidat", "Seulement la pastille ouverte et ses propositions"],
+      ["autres", "+ autres", "Aussi les autres candidats sur ce thème, cadré sur la pastille ouverte"],
+      ["theme", "Tout le thème", "Cadrer sur toutes les pastilles de ce thème"]]) {
+      const bt = document.createElement("button"); bt.type = "button"; bt.textContent = txt; bt.title = tt;
+      bt.setAttribute("aria-pressed", String(actuel === val));
+      bt.addEventListener("click", () => {
+        if (val === actuel) return;
+        state.themeCompare = val !== "seul"; state.themeCam = val === "theme" ? "theme" : "cadree";
+        USER_CAM = false; PENDING = { from: CAM, p0: 1, p1: 1 }; render();
+      });
       seg.append(bt);
     }
-    c.append(lbl, seg, msg);
+    c.append(seg, msg);
   }
   const ctl = document.createElement("span"); ctl.className = "zoomctl";
   if (TOUCH) {  // une colonne : le graphique occupe l'écran ; ce bouton rend le défilement de la page au doigt (sinon le doigt déplace la carte)
@@ -341,5 +339,24 @@ function renderCrumbs(zoomStar) {
   ctl.prepend(boutonAide());
   c.append(ctl);
   if (zoomStar) ligneNoms(c, zoomStar);
+}
+
+// La légende suit aussi les changements de fiche sans redessin de la carte.
+function legendeCarte() {
+  const message = $("crumbs").querySelector(".msg");
+  if (!message) return;
+  if (!message.dataset.consigne) message.dataset.consigne = message.textContent;
+  const v = voisinage();
+  message.classList.toggle("legende-traits", !!v && repondA(v.p).length > 0 && (AXES[state.x].get(v.p) != null || AXES[state.y].get(v.p) != null));
+  if (!v) { message.textContent = message.dataset.consigne; return; }
+  const p = v.p;
+  if (AXES[state.x].get(p) == null && AXES[state.y].get(p) == null) {
+    message.textContent = "Proposition hors carte : aucune note sur les deux axes affichés.";
+  } else if (repondA(p).length) {
+    message.replaceChildren(creer("span", "trait-reponse", "Même réponse"), creer("span", "trait-reponse oppose", "Réponse opposée"),
+      creer("span", "muted", "Classement automatique, non vérifié par une personne."));
+  } else {
+    message.textContent = "Les points signalent le même sujet, pas nécessairement le même avis.";
+  }
 }
 

@@ -30,14 +30,17 @@ MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août
 # Habillage « encre et papier » de la constellation : l'interface n'a pas de couleur a elle, seules les donnees (les
 # candidats : etoile, filet des citations, barres) en ont. Aucun script : l'ancrage en haut est fait en CSS (sticky).
 STYLE = """
-:root{--fond:#f2eee4;--carte:#fbf9f3;--creux:#ebe6d9;--encre:#1d1b17;--texte:#4f4b43;--gris:#6f6a5f;--trait:#d6cebd;
---ombre:0 6px 20px rgb(40 30 10/.08);--titre:"Spectral",Georgia,serif;--haut:54px}
-@media (prefers-color-scheme:dark){:root{--fond:#161412;--carte:#1e1b18;--creux:#29251f;--encre:#efe9dd;--texte:#c5bdae;
---gris:#978f81;--trait:#3a352d;--ombre:0 8px 24px rgb(0 0 0/.3)}}
+:root{color-scheme:light;--fond:#f2eee4;--carte:#fbf9f3;--creux:#ebe6d9;--encre:#1d1b17;--texte:#4f4b43;--gris:#6f6a5f;--trait:#d6cebd;
+--ombre:0 6px 20px rgb(40 30 10/.08);--titre:"Spectral",Georgia,serif;--haut:54px;--logo-bleu:#2a4fc4;--logo-rouge:#dc3540;--logo-contour:#55544f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--fond:#161412;--carte:#1e1b18;--creux:#29251f;--encre:#efe9dd;--texte:#c5bdae;
+--gris:#978f81;--trait:#3a352d;--ombre:0 8px 24px rgb(0 0 0/.3);--logo-bleu:#6f8ff0;--logo-rouge:#f06470;--logo-contour:#978f81}}
+:root[data-theme=dark]{color-scheme:dark;--fond:#161412;--carte:#1e1b18;--creux:#29251f;--encre:#efe9dd;--texte:#c5bdae;
+--gris:#978f81;--trait:#3a352d;--ombre:0 8px 24px rgb(0 0 0/.3);--logo-bleu:#6f8ff0;--logo-rouge:#f06470;--logo-contour:#978f81}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
-.coul{--cc:var(--c,#8a8376)}@media (prefers-color-scheme:dark){.coul{--cc:var(--cs,var(--c,#8a8376))}}
+.coul{--cc:var(--c,#8a8376)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .coul{--cc:var(--cs,var(--c,#8a8376))}}
+:root[data-theme=dark] .coul{--cc:var(--cs,var(--c,#8a8376))}
 main,.cadre{max-width:820px;margin:0 auto;padding:0 18px}main{padding-bottom:48px}
 a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--trait)}a:hover{text-decoration-color:currentColor}
 a:focus-visible,summary:focus-visible{outline:2px solid var(--encre);outline-offset:2px;border-radius:4px}
@@ -52,6 +55,21 @@ h1,h2,h3{font-family:var(--titre);font-weight:600;line-height:1.25;text-wrap:bal
 .fil li{display:flex;align-items:center;gap:8px;min-width:0}.fil li>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .fil li+li::before{content:"›"}.haut .fil a{text-decoration:underline}.fil [aria-current]{color:var(--encre);font-weight:600}.fil .etoile{margin-right:4px}
 .bouton{border:1px solid var(--trait);border-radius:999px;padding:3px 13px}.bouton:hover{background:var(--creux)}
+/* Bandeau du site, le même que sur la carte : logo et titre, menu des pages, bouton clair ou sombre au bout. */
+.site{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:12px clamp(12px,1.8vw,28px)}
+.site-titre{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;font:600 clamp(19px,1.6vw,24px)/1.2 var(--titre);letter-spacing:-.01em}
+.logo{flex:none;overflow:visible}.logo-trait{fill:none;stroke:var(--gris);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.logo-bleu{fill:var(--logo-bleu)}.logo-rouge{fill:var(--logo-rouge)}.logo-blanc{fill:#fff;stroke:var(--logo-contour);stroke-width:1.3;stroke-linejoin:round}
+.site-nav{display:flex;align-items:center;gap:2px;font-size:13px}
+.site-nav a{padding:6px clamp(5px,.6vw,11px);border-radius:9px;color:var(--texte);text-decoration:none;white-space:nowrap}
+.site-nav a:hover{background:var(--creux);color:var(--encre)}.site-nav a[aria-current]{background:var(--creux);color:var(--encre)}
+button.theme-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:30px;margin-left:4px;padding:0;font:inherit;
+color:var(--texte);background:transparent;border:0;border-radius:9px;cursor:pointer}button.theme-btn:hover{background:var(--creux);color:var(--encre)}
+button.theme-btn:focus-visible{outline:2px solid var(--encre);outline-offset:2px}
+@media (max-width:1000px){.site{flex-direction:column;align-items:flex-start;padding-bottom:6px}
+.site-nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:thin}@media (pointer:coarse){.site-nav{scrollbar-width:none}}
+.site-nav button.theme-btn{position:sticky;right:0;background:var(--fond);box-shadow:-10px 0 8px var(--fond)}}
+@media (max-width:760px){.site-titre{font-size:clamp(17px,4.9vw,21px)}.logo{width:30px}}
 .tete{padding:30px 0 6px;text-align:center}.tete h1{font-size:clamp(30px,6vw,44px);margin:6px 0 0}
 .tete>.etoile,.tete>.pi{font-size:52px}.tete>.pi{width:44px;height:44px}.tete p{margin:4px 0;color:var(--texte)}
 .chiffres{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 34px;margin:18px 0 4px;padding:0;list-style:none}
@@ -125,6 +143,19 @@ border-radius:999px;padding:3px 11px;cursor:pointer}.croiser button[aria-pressed
 .retour-carte{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin:14px 0 0;font-size:14px}
 .retour-carte a.bouton{text-decoration:none}
 """
+
+
+# Theme clair ou sombre choisi sur la carte (localStorage « atlas-theme ») : repris avant l'affichage, et un bouton pour en
+# changer ici aussi. Sans script, la page suit le reglage du systeme.
+THEME_TETE = ('<script>try{var t=localStorage.getItem("atlas-theme");'
+              'if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>')
+THEME_BOUTON = ('<button type="button" class="theme-btn" aria-label="Clair / sombre" title="Basculer clair / sombre" '
+                'onclick="var r=document.documentElement,d=r.dataset.theme?r.dataset.theme===\'dark\''
+                ':matchMedia(\'(prefers-color-scheme: dark)\').matches,t=d?\'light\':\'dark\';r.dataset.theme=t;'
+                'try{localStorage.setItem(\'atlas-theme\',t)}catch(e){}">'
+                '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" '
+                'aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'
+                '</svg></button>')
 
 
 def e(x) -> str:
@@ -254,6 +285,24 @@ def est_page(chemin: str) -> bool:
     return chemin.startswith((RACINE, THEMES))
 
 
+LOGO = ('<svg class="logo" viewBox="0 0 40 28" width="40" height="28" aria-hidden="true" focusable="false">'
+        '<path class="logo-trait" d="M7 19.5L20 8L33 17.5"/>'
+        '<path class="logo-bleu" d="M7.00 13.50L8.47 17.48L12.71 17.65L9.38 20.27L10.53 24.35L7.00 22.00L3.47 24.35L4.62 20.27L1.29 17.65L5.53 17.48Z"/>'
+        '<path class="logo-blanc" d="M20.00 1.00L21.70 5.65L26.66 5.84L22.76 8.90L24.11 13.66L20.00 10.90L15.89 13.66L17.24 8.90L13.34 5.84L18.30 5.65Z"/>'
+        '<path class="logo-rouge" d="M33.00 11.50L34.47 15.48L38.71 15.65L35.38 18.27L36.53 22.35L33.00 20.00L29.47 22.35L30.62 18.27L27.29 15.65L31.53 15.48Z"/></svg>')
+PAGES_SITE = [("/", "Constellation"), (RACINE, "Candidats"), (THEMES, "Thèmes"), ("/#methode", "Méthode"), ("/#coulisses", "Coulisses"),
+              ("/#journal", "Journal"), ("/#sources", "Sources"), ("/#contribuer", "Contribuer"), ("/#mentions", "Mentions légales")]
+
+
+def bandeau(chemin: str) -> str:
+    """Le bandeau de la carte (logo, titre, pages du site, clair ou sombre) : ces pages font partie du même site."""
+    ici = THEMES if chemin.startswith(THEMES) else RACINE
+    courant = ' aria-current="page"'
+    liens = "".join(f'<a href="{url}"{courant if url == ici else ""}>{texte}</a>' for url, texte in PAGES_SITE)
+    return (f'<header class="site"><a class="site-titre" href="/">{LOGO}<span>Constellation des programmes 2027</span></a>'
+            f'<nav class="site-nav" aria-label="Pages du site">{liens}{THEME_BOUTON}</nav></header>')
+
+
 def gabarit(titre: str, description: str, chemin: str, adresse: str | None, barre: str, corps: str, genere: str,
             couleur: str = 'class="coul"') -> str:
     canonique = ""
@@ -278,11 +327,13 @@ def gabarit(titre: str, description: str, chemin: str, adresse: str | None, barr
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="{e(titre)}">
 <meta property="og:description" content="{e(description)}">
-{canonique}<link rel="stylesheet" href="/web/constellation/polices.css">
+{canonique}{THEME_TETE}
+<link rel="stylesheet" href="/web/constellation/polices.css">
 <style>{STYLE}</style>
 </head>
 <body {couleur}>
-<header class="haut"><nav class="cadre" aria-label="Fil d’Ariane">{barre}</nav></header>
+{bandeau(chemin)}
+<div class="haut"><nav class="cadre" aria-label="Fil d’Ariane">{barre}</nav></div>
 <main>
 {corps}
 <p class="note">Propositions tirées automatiquement des documents publiés, résumées par des modèles, en grande partie sans relecture humaine : la citation et le document font foi. <a href="/#avertissement">Avertissement</a> · <a href="/#methode">Méthode</a> · <a href="/#mentions">Mentions légales</a>.{maj} Ce site n’est pas une consigne de vote.</p>
@@ -483,7 +534,7 @@ def page_liste(corpus: Corpus, adresse: str | None) -> str:
             corps += f'<ul class="grille candidats">{"".join(map(ligne, retires))}</ul>'
         if partis:
             corps += f'<ul class="declares">{"".join(map(carte_declare, partis))}</ul>'
-    haut = fil(("/", "Constellation"), (None, "Candidats")) + '<a class="bouton" href="/#methode">Méthode</a>'
+    haut = fil(("/", "Constellation"), (None, "Candidats")) + '<a class="bouton" href="/">Sur la carte</a>'
     return gabarit("Programmes des candidats à la présidentielle 2027, candidat par candidat",
                    f"Les propositions de {len(corpus.candidats)} candidats à la présidentielle 2027, citées depuis leurs programmes "
                    "avec le lien vers la source.", RACINE, adresse, haut, corps, corpus.genere)

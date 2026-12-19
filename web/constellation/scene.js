@@ -9,6 +9,7 @@ const FOCUS = new Set();
 // bandeau et les réglages, elle est entière à l'écran dès l'arrivée ; au défilement, son haut monte jusqu'à la barre
 // collée et le graphique grandit d'autant (bas de la carte « collé » au bas de l'écran, ajusterHauteur).
 function hauteurGraphique(W) {
+  if (UNE_COLONNE.matches) return Math.round(clamp(innerHeight * .56, 400, Math.max(500, W * .9)));
   let fenetre = Infinity;
   if (innerWidth > 1000) {
     const svg = $("chart"), carte = $("chartView"), hs = svg.getBoundingClientRect().height;
@@ -36,6 +37,8 @@ function renderChart(stars) {
   cancelAnimationFrame(ANIM); cancelAnimationFrame(RAIL_ANIM); clearTimeout(RAIL_CLOSE); WZ = null;
   clearTimeout(REPLI);
   if (HL.star) { HL.c = null; HL.t = null; HL.star = false; }  // les éléments survolés viennent d'être remplacés : pas de mise en avant orpheline
+  // La liste des étoiles suffit aux deux autres affichages : pas de mise en page d'un SVG invisible à chaque frappe.
+  if (forme() !== "carte") { SCENE = null; PENDING = null; return; }
   const zoomStar = state.zoom && stars.find(s => s.key === state.zoom);
   renderCrumbs(zoomStar);  // avant geom : la hauteur du fil d'Ariane entre dans celle du graphique (carte collante)
   const svg = $("chart"), G = geom();
@@ -283,9 +286,9 @@ function nommes(z) {
 function ligneNoms(c, z) {
   const n = autresDuTheme(z).length;
   if (!state.themeCompare || state.labels || n <= NOMS_MAX) return;
-  const ligne = creer("span", "sj-nommer", NOMMER_TOUS ? `Les ${n} autres candidats sont nommés. `
-    : `${n} autres candidats : les ${NOMS_PROCHES} plus proches sur ces axes sont nommés, les autres au survol. `);
-  ligne.append(bouton(NOMMER_TOUS ? `N’en nommer que ${NOMS_PROCHES}` : "Les nommer tous", () => { NOMMER_TOUS = !NOMMER_TOUS; render(); }));
+  const ligne = creer("span", "sj-nommer", NOMMER_TOUS ? `${n} autres nommés · ` : `${NOMS_PROCHES} plus proches nommés sur ${n} · `);
+  ligne.title = "Les autres candidats sur ce thème : les plus proches sur ces axes sont nommés, les autres au survol.";
+  ligne.append(bouton(NOMMER_TOUS ? `N’en nommer que ${NOMS_PROCHES}` : "Tous", () => { NOMMER_TOUS = !NOMMER_TOUS; render(); }, "linkbtn"));
   c.append(ligne);
 }
 
@@ -383,11 +386,22 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     SCENE.railProps.push({ g, q, s, onX, v, i, j: ((i % 3) - 1) * 4, anchor, line });
   });
 }
-// Une colonne (tablette en portrait) : la fiche est sous le graphique ; après un choix sur le graphique, on la fait apparaître si elle est hors d'écran.
+// Sur une colonne, la fiche peut être plusieurs écrans sous la proposition choisie.
 function revealDetail() {
-  if (!matchMedia("(max-width: 1000px)").matches) return;
-  const d = $("detail"), r = d.getBoundingClientRect();
-  if (r.top > innerHeight * .8 || r.bottom < 40) d.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  if (!UNE_COLONNE.matches) return;
+  requestAnimationFrame(() => {
+    const d = $("detail");
+    if (!state.selected || !d.offsetHeight) return;
+    const dy = d.getBoundingClientRect().top - document.querySelector(".filters").offsetHeight - 8;
+    if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: reducedMotion() ? "auto" : "smooth" });
+    if (LAST_TYPE === "key" && !VISITE) d.focus({ preventScroll: true });
+  });
+}
+function retourVue() {
+  const vue = vueActive(), ligne = vue.querySelector(".sj-rep button.sel, .sj-rang.sel, tr.sel");
+  const cible = ligne || vue;
+  cible.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: ligne ? "center" : "start" });
+  if (LAST_TYPE === "key") (ligne?.querySelector(".sj-rang-nom") || ligne || $("niveauChoix").querySelector('[aria-pressed="true"]')).focus({ preventScroll: true });
 }
 function highlightSelectedProp() {
   for (const { g } of [...SCENE.props, ...SCENE.railProps]) {

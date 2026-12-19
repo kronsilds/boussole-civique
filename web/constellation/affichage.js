@@ -5,11 +5,16 @@
 
 // v : "sujet", "rangees", "carte", ou "" (rangées ou carte, d'après le sujet)
 function allerAffichage(v) {
-  if (v === "sujet" && state.affichage === "sujet") return;
+  feuilleReglages(false);
+  if (v === state.affichage && !state.list) return;
   state.zoom = null; USER_CAM = false;
   if (state.list) { state.list = false; syncView(); }
   state.affichage = v;
-  if (v === "sujet") state.selected = null;
+  if (v === "sujet" && !state.search && !state.sujets.length) {
+    const p = state.selected?.prop && D.proposals.find(q => q.id === state.selected.prop);
+    if (p?.st && sujets().has(p.st)) return choisirSujets([p.st], true);
+    state.selected = null;
+  }
   render();
 }
 // Avant que la carte ne mesure sa place : la barre, et la note d'un sujet qui se lit mal sur deux axes.
@@ -17,43 +22,54 @@ function preparerVues() {
   const f = forme(), ici = state.affichage === "sujet" ? "sujet" : state.list ? state.affichage || (state.sujets.length ? formeAxes() : "carte") : f;
   for (const b of $("niveauChoix").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.vue === ici));
   document.body.classList.toggle("affichage-sujet", state.affichage === "sujet");
-  $("chartView").classList.remove("sj-cache");
+  document.body.classList.toggle("affichage-rangees", f === "rangees");
+  $("chartView").classList.toggle("sj-cache", f !== "carte");
   $("nvAxe")?.remove();
   if (f === "carte" && !state.list && state.sujets.length && formeAxes() === "rangees") {
     const note = creer("p", "sj-alerte"); note.id = "nvAxe";
-    note.append("Sur ce sujet, peu de propositions sont notées sur deux axes à la fois : les rangées le montrent mieux. ",
+    note.append("Peu de propositions sont notées sur deux axes. ",
       bouton("Voir en rangées", () => allerAffichage("rangees")));
     $("chartView").prepend(note);
   }
 }
-// Après le rendu : seule la vue choisie reste à l'écran. La carte est dessinée d'abord, à sa place, puis cachée.
+// Après le rendu : seule la vue choisie reste à l'écran.
 let AFFICHE = "";
+function entree(element) {
+  if (!reducedMotion() && element.animate) element.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 190, easing: "ease-out" });
+}
+function vueActive() {
+  return state.list ? $("listView") : forme() === "sujet" ? $("reponsesView") : forme() === "rangees" ? $("rangeesView") : $("chartView");
+}
 function afficherVues() {
   const f = forme(), rangees = $("rangeesView"), reponses = $("reponsesView");
-  $("chartView").classList.toggle("sj-cache", f !== "carte");
-  $("unrated").classList.toggle("sj-cache", f !== "carte");  // « non placé sur ces axes » parle de la carte
+  $("unrated").classList.toggle("sj-cache", f !== "carte" || state.list);
   rangees.classList.toggle("hidden", f !== "rangees");
   reponses.classList.toggle("hidden", f !== "sujet");
   if (f === "rangees") { dessinerRangees(); marquerRangees(); }
   if (f === "sujet") dessinerReponses();
-  // changer d'affichage fait entrer la nouvelle vue en fondu (rien si le lecteur a demandé moins d'animations)
-  const vue = [f, state.affichage === "sujet" ? state.sujets.join() : "", state.list].join("|");
-  if (AFFICHE && vue !== AFFICHE && !reducedMotion()) {
-    const m = $("app"); m.classList.remove("nv-entre"); void m.offsetWidth; m.classList.add("nv-entre");
+  const vue = [f, state.sujets.join(), state.list].join("|");
+  if (AFFICHE && vue !== AFFICHE && !VISITE) {
+    const cible = vueActive();
+    cible.scrollTop = 0;
+    entree(cible);
+    const haut = $("app").getBoundingClientRect().top + parseFloat(getComputedStyle($("app")).paddingTop);
+    if (haut < 0) window.scrollBy(0, haut - document.querySelector(".filters").offsetHeight - 8);
   }
   AFFICHE = vue;
 }
 // Après chaque fiche : ce que la sélection change dans les vues.
 function suivreSelection() {
-  marquerReponses();
+  if (state.list) marquerListe();
+  if (forme() === "sujet") marquerReponses();
   suivreRangees();
   dessinerVoisinage();
+  if (forme() === "carte" && !state.list) legendeCarte();
   majFil();
 }
 
 // ---------- le fil d'Ariane ----------
 // Un seul pour les quatre vues, dans la barre collée : thème, sujet, candidat, proposition, selon ce qui est ouvert. Chaque
-// niveau sauf le dernier y ramène. Sur téléphone et tablette tactile, la barre ne reste pas à l'écran : il se colle seul.
+// niveau sauf le dernier y ramène. Sur une colonne, il reste sous les trois affichages.
 let FIL = null;
 function niveauxFil() {
   const sel = state.selected || {}, prop = sel.prop && D.proposals.find(q => q.id === sel.prop);
@@ -70,14 +86,16 @@ function niveauxFil() {
   return n;
 }
 function toutVoir() {
+  FILTRE_SUJET = "";
   const seul = choisisThemes().length === 1;
   if (!seul && !state.sujets.length && forme() === "carte") return versEnsemble();  // la carte y glisse
   if (seul) poserThemes([]);
   choisirSujets([]);
 }
 function allerTheme(t) {
-  if (state.affichage === "sujet") DEPLIES.add("nv|" + t);  // « Sujet » n'a pas de filtre de thèmes : ses sujets, dépliés
-  else poserThemes([t]);
+  FILTRE_SUJET = "";
+  if (state.affichage === "sujet") DEPLIES.add("nv|" + t);
+  poserThemes([t]);
   choisirSujets([]);
 }
 function allerEtoile(key) {
@@ -93,25 +111,22 @@ function majFil() {
     const li = creer("li"), ici = i === tous.length - 1, e = ici ? creer("span") : bouton("", x.aller);
     if (ici) e.setAttribute("aria-current", "page");
     if (x.c) e.append(etoileEl(x.c));
-    e.append(x.texte); li.append(e); ol.append(li);
+    e.append(x.texte); e.title = x.texte; li.append(e); ol.append(li);
   });
-  // rien d'ouvert : sur grand écran la ligne reste (la carte ne change pas de hauteur), sur petit écran elle s'efface
-  FIL.replaceChildren(ol); FIL.hidden = !n.length && FIL.parentElement === document.body;
+  FIL.replaceChildren(ol);
+  if (!avait) FIL.scrollLeft = FIL.scrollWidth;
   if (avait) FIL.querySelector("li:nth-last-child(2) button")?.focus({ preventScroll: true });
 }
 function initFil() {
-  FIL = creer("nav", "fil-ariane"); FIL.setAttribute("aria-label", "Fil d’Ariane"); FIL.hidden = true;
-  const seul = matchMedia("(max-width: 760px), (pointer: coarse) and (max-width: 1000px)"), filtres = document.querySelector(".filters");
-  // --filtres-h : hauteur de ce qui reste collé en haut de l'écran (la barre, ou le fil seul)
+  FIL = creer("nav", "fil-ariane"); FIL.setAttribute("aria-label", "Fil d’Ariane");
+  $("etatVue").prepend(FIL);
+  const filtres = document.querySelector(".filters");
   const mesurer = () => {
-    document.documentElement.style.setProperty("--filtres-h", (seul.matches ? FIL : filtres).offsetHeight + "px");
+    document.documentElement.style.setProperty("--filtres-h", filtres.offsetHeight + "px");
     requestAnimationFrame(() => { espaceDefilement(); ajusterHauteur(); });
   };
-  const placer = () => { if (seul.matches) $("app").before(FIL); else filtres.append(FIL); majFil(); mesurer(); };
-  seul.addEventListener("change", placer); placer();
-  if (!window.ResizeObserver) return;
-  const barre = new ResizeObserver(mesurer);
-  barre.observe(filtres); barre.observe(FIL);
+  mesurer();
+  if (window.ResizeObserver) new ResizeObserver(mesurer).observe(filtres);
 }
 
 // « Sujet » : la question et les titres des colonnes restent collés pendant qu'on défile ; les titres se placent sous la
@@ -126,11 +141,10 @@ function ancrerQuestions() {
   for (const h of $("reponsesView").querySelectorAll(".sj-question > h3")) QUESTIONS_VUES.observe(h);
 }
 function initAffichage() {
-  const bascule = $("niveauChoix");
-  for (const b of bascule.querySelectorAll("button")) b.addEventListener("click", () => allerAffichage(b.dataset.vue));
-  const tel = matchMedia("(max-width: 760px)");  // téléphone : la barre est dans la feuille des réglages, ce choix reste visible
-  const placer = () => tel.matches ? $("app").before(bascule) : document.querySelector(".filters").prepend(bascule);
-  tel.addEventListener("change", placer); placer();
+  for (const b of $("niveauChoix").querySelectorAll("button")) {
+    b.insertAdjacentHTML("afterbegin", dessinIcone(b.dataset.vue === "carte" ? "constellation" : b.dataset.vue));
+    b.addEventListener("click", () => allerAffichage(b.dataset.vue));
+  }
   initFil();
   initSujets();
   initRangees();

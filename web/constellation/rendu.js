@@ -124,15 +124,16 @@ function render() {
   const stars = buildStars(props);
   LAST_STARS = stars;
   const n = `${props.length.toLocaleString("fr-FR")} proposition${props.length > 1 ? "s" : ""}`;
-  $("searchCount").textContent = state.sens && SENS_ATTENTE ? "Recherche…" : !searchWords().length ? SENS_MESSAGE
+  // Toujours affiché, à droite du fil d'Ariane : combien de propositions la vue montre (ou ce que la recherche a trouvé).
+  $("searchCount").textContent = state.sens && SENS_ATTENTE ? "Recherche…" : !searchWords().length ? (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n
     : (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n + (state.sens ? ` proche${props.length > 1 ? "s" : ""} du sujet` + (SENS.faible ? " · correspondance faible : le sujet est peut-être absent des programmes" : "") : ` trouvée${props.length > 1 ? "s" : ""}`)
-    + (props.length > SEARCH_MAX_POINTS && !state.list ? ` · plus de ${SEARCH_MAX_POINTS} : précisez la recherche pour les voir une à une` : "");
+    + (props.length > SEARCH_MAX_POINTS && !state.list && forme() !== "sujet" ? " · Précisez la recherche pour afficher les points." : "");
   if (state.zoom && !stars.find(s => s.key === state.zoom && (s.sx || s.sy))) state.zoom = null;  // une étoile en marge s'ouvre aussi
   $("chartView").classList.toggle("hidden", state.list);
   $("listView").classList.toggle("hidden", !state.list);
   if (state.list) renderList(stars, props); else renderChart(stars);
   renderDetail(stars);
-  renderUnrated(stars);
+  if (!state.list && forme() === "carte") renderUnrated(stars);
   afficherVues();
   listeSujets();
   espaceDefilement();
@@ -147,17 +148,17 @@ function renderLegend() {
   const cands = choisisCands(), themes = choisisThemes();
   const nCands = compterSans("hiddenCands", "c"), nThemes = compterSans("hiddenThemes", "t", { sujets: false });
   leg.replaceChildren(); leg.classList.toggle("a-choix", cands.length > 0);
-  const ordre = [...CANDS.keys()].sort((a, b) => (estRetire(a) - estRetire(b)) || candName(a).localeCompare(candName(b), "fr"));
+  const ordre = [...CANDIDATS_PUBLIES].sort((a, b) => (estRetire(a) - estRetire(b)) || candName(a).localeCompare(candName(b), "fr"));
   let sous = false;
   for (const id of ordre) {
     if (estRetire(id) && !sous) {
       sous = true;
-      const l = document.createElement("div"); l.className = "legend-sous"; l.textContent = "Candidatures retirées : comptées seulement si on les choisit";
+      const l = document.createElement("div"); l.className = "legend-sous"; l.textContent = "Candidatures retirées · masquées par défaut";
       leg.append(l);
     }
     const b = document.createElement("button"); b.className = "chip" + (estRetire(id) ? " retire" : ""); b.type = "button"; b.dataset.cand = id;
     b.setAttribute("aria-pressed", String(cands.includes(id)));
-    const sw = document.createElement("span"); sw.className = "sw";
+    const sw = etoileEl(id); sw.querySelector("path").setAttribute("fill", "var(--c)");  // l'étoile du candidat, comme sur la carte
     b.style.setProperty("--c", state.compare.includes(id) ? candColor(id) : couleurPropre(id));  // sa couleur, sauf comparé
     const t = document.createElement("span"); t.textContent = candName(id);
     b.append(sw, t); compte(b, nCands.get(id));
@@ -179,11 +180,14 @@ function renderLegend() {
     tl.append(b);
   }
   if (focT) { const f = tl.querySelector(`[data-theme="${focT}"]`); if (f) f.focus({ preventScroll: true }); }
-  const enLice = [...CANDS.keys()].filter(id => !estRetire(id));
+  const enLice = ordre.filter(id => !estRetire(id));
+  // « choisi » : la valeur nomme le choix ; « plusieurs » : elle ne dit qu'un nombre, le libellé reste utile
+  $("candsBtn").classList.toggle("choisi", cands.length > 0); $("candsBtn").classList.toggle("plusieurs", cands.length > 3);
+  $("themesBtn").classList.toggle("choisi", themes.length > 0); $("themesBtn").classList.toggle("plusieurs", themes.length > 2);
   $("candsNom").textContent = !cands.length ? `Tous (${enLice.length})` : cands.length <= 3 ? cands.map(candShort).join(", ") : `${cands.length} choisis`;
   $("themesNom").textContent = !themes.length ? `Tous (${THEMES.size})` : themes.length <= 2 ? themes.map(themeName).join(", ") : `${themes.length} choisis`;
-  $("compareHint").textContent = state.colorMode === "compare" ? `${cands.length} choisis, comparés en couleurs distinctes. Un second clic retire.`
-    : consigne(cands.length, "tous les candidats", " Deux ou trois se comparent en couleurs distinctes.");
+  $("compareHint").textContent = state.colorMode === "compare" ? `${cands.length} candidats comparés. Sélectionnez à nouveau un nom pour le retirer.`
+    : consigne(cands.length, "tous les candidats en lice", " Choisissez-en deux ou trois pour comparer.");
   $("themesHint").textContent = consigne(themes.length, "tous les thèmes");
   $("allOn").hidden = !cands.length; $("themesOn").hidden = !themes.length;
 }

@@ -33,10 +33,9 @@ function ecarterVoisin(pt, poses) {
   }
   poses.push(pt);
 }
-// rel null : sujet sans question, le trait droit ne dit que « même sujet ». Sinon un arc, bombé vers le haut pour que les
-// traits ne se confondent pas quand les points sont alignés dans une marge ; barré au bout : réponse opposée.
-function lierVoisin(couche, a, b, rel, couleur) {
-  if (!rel) return el("line", { class: "sj-lien", x1: a.x, y1: a.y, x2: b.x, y2: b.y, style: `stroke:${couleur}` }, couche);
+// Seules les réponses se relient : un arc, bombé vers le haut pour que les traits ne se confondent pas quand les points sont
+// alignés dans une marge ; barré au bout : réponse opposée. Sans question (même sujet seulement), les points suffisent.
+function lierVoisin(couche, a, b, rel) {
   if (rel !== "meme" && rel !== "oppose") return;
   const long = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   let nx = -(b.y - a.y) / long, ny = (b.x - a.x) / long;
@@ -48,9 +47,9 @@ function lierVoisin(couche, a, b, rel, couleur) {
   if (rel === "oppose") el("line", { class: "sj-lien oppose barre", x1: x - uy * 6, y1: y + ux * 6, x2: x + uy * 6, y2: y - ux * 6 }, couche);
 }
 // Sujet à question : un trait au plus par candidat pour « même réponse » et un pour « opposée », vers la mesure la plus
-// proche par le sens, sinon la plus importante. Les autres points restent, sans trait. Sans question : tous reliés.
+// proche par le sens, sinon la plus importante. Les autres points restent, sans trait. Sans question : aucun trait.
 function traitsUtiles(p, pts) {
-  if (!questionsDe(p.st)) return new Set(pts);
+  if (!questionsDe(p.st)) return new Set();
   const rang = pt => [(p.px || []).includes(pt.q.id) ? 1 : 0, importance(pt.q) || 0], choisis = new Map();
   for (const pt of pts) {
     const rel = relation(p, pt.q);
@@ -117,7 +116,7 @@ function dessinerVoisinage() {
   const lies = traitsUtiles(v.p, pts);
   for (const pt of pts) {
     const rel = relation(v.p, pt.q);
-    if (ancre && lies.has(pt)) lierVoisin(traits, ancre, pt, rel, candColor(pt.q.c));
+    if (ancre && lies.has(pt)) lierVoisin(traits, ancre, pt, rel);
     pointVoisin(calque, deja, pt.q, pt, [pt.bord && "bord", rel === "sans" && "sans"]);
   }
   if (ancre) {

@@ -48,7 +48,7 @@ function compterSans(filtre, cle, options) {
 function compte(chip, n) {
   const s = document.createElement("span"); s.className = "n"; s.textContent = (n || 0).toLocaleString("fr-FR"); chip.append(s);
 }
-const consigne = (n, tous, suite = "") => n ? `${n} choisi${n > 1 ? "s" : ""}. Un second clic retire.` : `Rien de choisi : ${tous}. Un clic choisit.${suite}`;
+const consigne = (n, tous, suite = "") => n ? `${n} en sélection. Un second clic retire le choix.` : `Par défaut : ${tous}.${suite}`;
 
 // Au-dessus de la carte et des rangées : qui est choisi, d'où qu'on l'ait choisi.
 function bandeauChoix(c) {
@@ -57,9 +57,8 @@ function bandeauChoix(c) {
   const box = creer("span", "cmp-bandeau");
   box.append(creer("b", "", seCompare(ids) ? "Comparaison" : "Candidats choisis"));
   for (const id of ids) {
-    const puce = creer("span", "chip"), sw = creer("span", "sw");
+    const puce = creer("span", "chip"), sw = etoileEl(id);
     const x = bouton("×", () => { poserCands(choisisCands().filter(k => k !== id)); render(); }, "cmp-retirer");
-    sw.style.background = candColor(id);
     x.title = `Retirer ${candName(id)}`; x.setAttribute("aria-label", x.title);
     puce.append(sw, creer("span", "", candShort(id)), x); hoverable(puce, { c: id }); box.append(puce);
   }

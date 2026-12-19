@@ -40,6 +40,8 @@
 <meta name="twitter:image" content="https://atlasdesprogrammes.fr/web/partage_2027.png">
 <meta name="twitter:image:alt" content="Constellation des programmes 2027 : un champ d’étoiles colorées, titre et adresse atlasdesprogrammes.fr.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='translate%280 6%29'%3E%3Cpath d='M7 19.5L20 8L33 17.5' fill='none' stroke='%238a8984' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M7.00 13.50L8.47 17.48L12.71 17.65L9.38 20.27L10.53 24.35L7.00 22.00L3.47 24.35L4.62 20.27L1.29 17.65L5.53 17.48Z' fill='%232a4fc4'/%3E%3Cpath d='M20.00 1.00L21.70 5.65L26.66 5.84L22.76 8.90L24.11 13.66L20.00 10.90L15.89 13.66L17.24 8.90L13.34 5.84L18.30 5.65Z' fill='%23ffffff' stroke='%2355544f' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M33.00 11.50L34.47 15.48L38.71 15.65L35.38 18.27L36.53 22.35L33.00 20.00L29.47 22.35L30.62 18.27L27.29 15.65L31.53 15.48Z' fill='%23dc3540'/%3E%3C/g%3E%3C/svg%3E">
+<!-- Thème clair ou sombre choisi par le lecteur : le même sur toutes les pages du site (pages /candidats/ et /themes/ comprises). -->
+<script>try{var t=localStorage.getItem("atlas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/web/constellation/polices.css">
 <link rel="stylesheet" href="/web/constellation/style.css">
 <link rel="stylesheet" href="/web/constellation/visite.css">
@@ -71,98 +73,97 @@
 </svg>
 <header>
   <h1><svg class="logo" viewBox="0 0 40 28" width="40" height="28" aria-hidden="true" focusable="false"><path class="logo-trait" d="M7 19.5L20 8L33 17.5"/><path class="logo-bleu" d="M7.00 13.50L8.47 17.48L12.71 17.65L9.38 20.27L10.53 24.35L7.00 22.00L3.47 24.35L4.62 20.27L1.29 17.65L5.53 17.48Z"/><path class="logo-blanc" d="M20.00 1.00L21.70 5.65L26.66 5.84L22.76 8.90L24.11 13.66L20.00 10.90L15.89 13.66L17.24 8.90L13.34 5.84L18.30 5.65Z"/><path class="logo-rouge" d="M33.00 11.50L34.47 15.48L38.71 15.65L35.38 18.27L36.53 22.35L33.00 20.00L29.47 22.35L30.62 18.27L27.29 15.65L31.53 15.48Z"/></svg><span>Constellation des programmes 2027</span></h1>
-  <p class="sub" id="sousTitre">Les propositions des candidats à l’élection présidentielle, tirées de leurs programmes et placées sur des axes.</p>
-  <span class="notice" id="notice">Notes produites par des modèles, à l’aveugle, non encore validées humainement. <a href="#avertissement">Lire l’avertissement</a></span>
+  <p class="sub" id="sousTitre">Les propositions des candidats à la présidentielle, avec leurs sources.</p>
+  <span class="notice" id="notice">Résumés et notes automatiques, en grande partie non relus. <a href="#avertissement" data-page="avertissement">Avertissement</a></span>
   <nav class="pagenav" aria-label="Pages du site">
     <a href="#" data-page="">Constellation</a>
     <a href="/candidats/" data-page="candidats">Candidats</a>
-    <a href="#avertissement" data-page="avertissement">Avertissement</a>
+    <a href="/themes/" data-page="themes">Thèmes</a>
     <a href="#methode" data-page="methode">Méthode</a>
     <a href="#coulisses" data-page="coulisses">Coulisses</a>
     <a href="#journal" data-page="journal">Journal</a>
     <a href="#sources" data-page="sources">Sources</a>
     <a href="#contribuer" data-page="contribuer">Contribuer</a>
     <a href="#mentions" data-page="mentions">Mentions légales</a>
+    <!-- Clair ou sombre : réglage du site, le même bouton sur toutes les pages (/candidats/ et /themes/ comprises). -->
+    <button id="themeToggle" class="theme-btn" type="button" aria-label="Clair / sombre" title="Basculer clair / sombre"></button>
   </nav>
 </header>
 
 <div class="filters" role="group" aria-label="Réglages de la vue">
-  <!-- Trois affichages (affichage.js) ; sur téléphone, ce choix est placé au-dessus de la vue. -->
-  <div class="field nv-niveau" id="niveauChoix">
-    <span id="niveauLib">Affichage</span>
-    <span class="seg" role="group" aria-labelledby="niveauLib">
-      <button type="button" data-vue="sujet" title="Un sujet et la réponse de chacun, sans axes">Sujet</button>
-      <button type="button" data-vue="rangees" title="Un axe, une rangée par candidat">Rangées</button>
-      <button type="button" data-vue="carte" title="Les candidats placés sur deux axes">Carte</button>
-    </span>
-  </div>
-  <div class="field vues-champ">
-    <span id="vuesLib">Vue</span>
-    <details class="vues" id="vues">
-      <summary id="vuesNom" aria-describedby="vuesLib" title="Vues prêtes, vues enregistrées et lien de la vue affichée">Vue d’ensemble</summary>
-      <div class="vues-panneau" id="vuesPanneau" role="group" aria-label="Vues de la constellation"></div>
-    </details>
-  </div>
+  <!-- Une ligne de commandes ; dessous, une ligne fixe : où l'on est (fil d'Ariane) et combien de propositions. -->
+  <span class="seg nv-niveau" id="niveauChoix" role="group" aria-label="Affichage">
+    <button type="button" data-vue="sujet" aria-controls="reponsesView" title="Sujet : qui propose quoi, sans axes">Sujet</button>
+    <button type="button" data-vue="rangees" aria-controls="rangeesView" title="Rangées : les candidats sur un axe">Rangées</button>
+    <button type="button" data-vue="carte" aria-controls="chartView" title="Carte : les candidats sur deux axes">Carte</button>
+  </span>
+  <button type="button" id="reglagesBtn" class="reglages-btn" aria-controls="outils" aria-expanded="false" title="Recherche, filtres et réglages">Filtres</button>
+  <div id="outils">
   <div class="field recherche">
-    <label for="search">Rechercher une proposition</label>
+    <label for="search" class="sr">Rechercher une proposition</label>
     <div class="recherche-ligne">
       <span class="recherche-mode hidden" id="modeRecherche" role="group" aria-label="Façon de chercher"><button type="button" id="modeMots" aria-pressed="true" title="Les propositions qui contiennent ces mots, pendant la frappe">Mots</button><button type="button" id="modeSens" aria-pressed="false" title="Les propositions qui parlent de ce sujet, même avec d’autres mots">Sens</button></span>
-      <input type="search" id="search" placeholder="mots du titre ou de la citation" autocomplete="off">
+      <input type="search" id="search" placeholder="Rechercher : titre ou citation" maxlength="200" autocomplete="off">
       <button type="button" class="hidden" id="sensBtn">Chercher</button>
-      <span class="muted" id="searchCount" aria-live="polite"></span>
     </div>
-    <p class="muted hidden" id="sensNote">Votre texte est envoyé à OpenRouter pour être comparé aux propositions : n’écrivez rien de personnel. Le sujet est retrouvé, pas l’avis : des positions opposées sortent ensemble.</p>
   </div>
-  <div class="field menu-champ">
-    <span id="candsLib">Candidats</span>
-    <button type="button" class="menu-btn" id="candsNom" aria-describedby="candsLib" aria-controls="choixPanneau" aria-expanded="false" title="Choisir les candidats affichés, à côté du graphique">Tous</button>
-  </div>
-  <div class="field menu-champ">
-    <span id="themesLib">Thèmes</span>
-    <button type="button" class="menu-btn" id="themesNom" aria-describedby="themesLib" aria-controls="choixPanneau" aria-expanded="false" title="Choisir les thèmes affichés, à côté du graphique">Tous</button>
-  </div>
-  <div class="field menu-champ">
-    <span id="sujetsLib">Sujets</span>
-    <button type="button" class="menu-btn" id="sujetsNom" aria-describedby="sujetsLib" aria-controls="choixPanneau" aria-expanded="false" title="Choisir des sujets précis : nucléaire, loyers, retraite…">Tous</button>
-  </div>
-  <span class="spacer"></span>
-  <button id="guideBtn" class="icone-btn" data-libelle="Aide" type="button" aria-label="Aide et points de départ" title="Aide : par où commencer, comment lire la carte"></button>
+  <button type="button" class="menu-btn" id="candsBtn" aria-controls="choixPanneau" aria-expanded="false" title="Choisir les candidats à afficher"><span class="menu-lib" id="candsLib">Candidats</span><span class="menu-val" id="candsNom">Tous</span></button>
+  <button type="button" class="menu-btn" id="themesBtn" aria-controls="choixPanneau" aria-expanded="false" title="Choisir les thèmes à afficher"><span class="menu-lib" id="themesLib">Thèmes</span><span class="menu-val" id="themesNom">Tous</span></button>
+  <button type="button" class="menu-btn" id="sujetsBtn" aria-controls="choixPanneau" aria-expanded="false" title="Choisir un ou plusieurs sujets"><span class="menu-lib" id="sujetsLib">Sujets</span><span class="menu-val" id="sujetsNom">Tous</span></button>
+  <span class="icones">
+  <button id="guideBtn" class="icone-btn" data-libelle="Aide" type="button" aria-label="Aide et points de départ" title="Aide, visite guidée et points de départ"></button>
   <button id="masked" class="icone-btn" data-libelle="Noms masqués" type="button" aria-pressed="false" aria-label="Noms masqués" title="Noms masqués : comparer les positions sans révéler les candidats"></button>
   <button id="viewToggle" class="icone-btn" data-libelle="Liste" type="button" aria-pressed="false" aria-label="Vue en liste" title="Vue en liste"></button>
-  <button id="themeToggle" class="icone-btn" data-libelle="Clair / sombre" type="button" aria-label="Clair / sombre" title="Basculer clair / sombre"></button>
-</div>
-
-<details class="settings" id="settingsPanel">
-  <summary>Plus de réglages</summary>
+  <details class="vues" id="vues">
+    <summary class="icone-btn" id="vuesBtn" data-libelle="Vues et partage" title="Vues prêtes, vues enregistrées et lien de la vue affichée"><span class="sr">Vues et partage : </span><span class="sr" id="vuesNom">Vue d’ensemble</span></summary>
+    <div class="vues-panneau" id="vuesPanneau" role="group" aria-label="Vues de la constellation"></div>
+  </details>
+  <details class="settings" id="settingsPanel">
+  <summary class="icone-btn" data-libelle="Réglages" aria-label="Plus de réglages" title="Plus de réglages"></summary>
+  <div class="settings-contenu">
   <div class="adv">
-    <label class="field">Axe horizontal<select id="axisX"></select></label>
-    <label class="field">Axe vertical<select id="axisY"></select></label>
-    <label class="field">Halo autour des pastilles<select id="axisHalo"></select></label>
-    <label class="field">Propositions<select id="scope">
-      <option value="all">Toutes les propositions notées</option>
-      <option value="n8">8 par thème et candidat</option>
-    </select></label>
-    <label class="field">Position d’une pastille<select id="stat">
-      <option value="robust">Moyenne robuste (extrêmes écartés)</option>
-      <option value="median">Médiane</option>
-      <option value="mean">Moyenne simple</option>
-    </select></label>
-    <label class="toggle" title="Chaque proposition pèse selon son importance dans son thème ; chaque thème selon l’importance moyenne de ses propositions et, dans une moindre mesure, leur nombre sur l’axe. Décoché : tout compte autant."><input type="checkbox" id="weighted" checked> Pondérer par l’importance</label>
-    <label class="toggle"><input type="checkbox" id="centres" checked> Centre de chaque candidat</label>
-    <label class="toggle" title="Décoché : seules les étoiles (les candidats) sont affichées ; celles des thèmes se déplient au survol d’un candidat."><input type="checkbox" id="etoilesThemes"> Pastilles de thème de tous les candidats</label>
-    <label class="toggle"><input type="checkbox" id="labels"> Nommer toutes les pastilles</label>
-    <label class="toggle"><input type="checkbox" id="fit" checked> Cadrer sur les positions</label>
-    <label class="toggle"><input type="checkbox" id="pictos" checked> Pictos des thèmes</label>
-    <label class="toggle" title="Au survol d’une pastille : la zone du graphique ne compte que les propositions placées dans le graphique ; celles des marges ont leurs propres zones, dessinées dans la marge."><input type="checkbox" id="zonesMarges"> Zones : graphique et marges à part</label>
+    <fieldset class="reg-groupe reg-axes"><legend>Axes</legend>
+      <label class="field">Axe horizontal<select id="axisX"></select></label>
+      <label class="field">Axe vertical<select id="axisY"></select></label>
+      <label class="field">Halo autour des pastilles<select id="axisHalo"></select></label>
+    </fieldset>
+    <fieldset class="reg-groupe reg-calcul"><legend>Calcul des positions</legend>
+      <label class="field portee">Propositions<select id="scope">
+        <option value="all">Toutes les propositions notées</option>
+        <option value="n8">8 par thème et candidat</option>
+      </select></label>
+      <label class="field">Position d’une pastille<select id="stat">
+        <option value="robust">Moyenne robuste (extrêmes écartés)</option>
+        <option value="median">Médiane</option>
+        <option value="mean">Moyenne simple</option>
+      </select></label>
+      <label class="toggle" title="Chaque proposition pèse selon son importance dans son thème ; chaque thème selon l’importance moyenne de ses propositions et, dans une moindre mesure, leur nombre sur l’axe. Décoché : tout compte autant."><input type="checkbox" id="weighted" checked> Pondérer par l’importance</label>
+    </fieldset>
+    <fieldset class="reg-groupe reg-carte"><legend>Sur la carte</legend>
+      <label class="toggle"><input type="checkbox" id="centres" checked> Centre de chaque candidat</label>
+      <label class="toggle" title="Sinon, les pastilles se déplient au survol d’une étoile."><input type="checkbox" id="etoilesThemes"> Pastilles de tous les candidats</label>
+      <label class="toggle"><input type="checkbox" id="labels"> Nommer toutes les pastilles</label>
+      <label class="toggle"><input type="checkbox" id="fit" checked> Cadrer sur les positions</label>
+      <label class="toggle"><input type="checkbox" id="pictos" checked> Pictos des thèmes</label>
+      <label class="toggle" title="Au survol d’une pastille : la zone du graphique ne compte que les propositions placées dans le graphique ; celles des marges ont leurs propres zones, dessinées dans la marge."><input type="checkbox" id="zonesMarges"> Zones : graphique et marges à part</label>
+    </fieldset>
+    <fieldset class="reg-groupe reg-fiches"><legend>Dans les fiches</legend>
+      <label class="toggle" title="Un axe sans note n’est pas une position neutre : le texte ne s’applique pas à cet axe. Décoché, ces axes sont seulement nommés, repliés en bas de la fiche."><input type="checkbox" id="axesVides"> Montrer les axes « sans rapport »</label>
+    </fieldset>
   </div>
   <div class="wgrid" id="weights"></div>
-</details>
+  </div>
+  </details>
+  </span>
+  <p class="muted hidden" id="sensNote">Votre recherche sera envoyée à OpenRouter. N’indiquez rien de personnel. Des avis opposés sur un même sujet peuvent apparaître ensemble.</p>
+  </div>
+  <div class="etat-vue" id="etatVue"><span class="muted" id="searchCount" aria-live="polite"></span></div>
+</div>
 
 <div id="loading">Chargement des données…</div>
-<button type="button" id="reglagesBtn" class="reglages-btn" aria-expanded="false">Réglages</button>
-<!-- Accueil : points de départ, à la première visite sans vue dans l'adresse, et par le bouton « ? » (accueilEcran). -->
+<!-- Accueil : première visite sans vue dans l'adresse et bouton « Aide ». -->
 <dialog id="accueil" class="accueil" aria-labelledby="accueilTitre">
-  <button type="button" class="accueil-fermer" id="accueilFermer" aria-label="Fermer et explorer la carte" title="Fermer (Échap)">×</button>
+  <button type="button" class="accueil-fermer" id="accueilFermer" aria-label="Fermer l’accueil" title="Fermer (Échap)">×</button>
   <div id="accueilCorps"></div>
 </dialog>
 <main id="app" class="hidden">
@@ -174,7 +175,7 @@
   </section>
   <section class="card listview hidden" id="listView" aria-label="Vue en liste">
     <div class="tabs">
-      <button id="tabStars" aria-pressed="true">Pastilles (candidat × thème)</button>
+      <button id="tabStars" aria-pressed="true">Par thème</button>
       <button id="tabProps" aria-pressed="false">Propositions</button>
     </div>
     <div class="tablewrap"><table class="data" id="table"></table></div>
@@ -209,21 +210,21 @@
         <div class="legend-actions"><button class="linkbtn" id="sujetsOn" type="button" hidden>Tout afficher</button></div>
       </div>
     </div>
-    <div class="card detail" id="detail" aria-live="polite"></div>
+    <div class="card detail" id="detail" aria-live="polite" tabindex="-1"></div>
     <div class="card unrated" id="unrated"></div>
   </aside>
 </main>
 <!-- Guide de lecture : dans la colonne de droite tant que rien n'est ouvert et qu'il n'a pas été fermé (renderDetail) ; rouvert par « Comment lire la carte » (accueil, bouton « Aide »). -->
 <template id="guideTpl">
-  <h2 class="guide-titre">Comment lire la carte</h2>
+  <h2 class="guide-titre">Lire la carte</h2>
   <ol class="guide-pas">
-    <li><b>L’étoile à cinq branches, avec un nom, c’est un candidat, tous thèmes réunis.</b> Survolez-la : elle se déplie en pastilles rondes, une par thème. Cliquez-la pour voir sa fiche.</li>
-    <li><b>Une pastille ronde, c’est un candidat sur un thème.</b> Elle est placée au milieu de ses propositions sur ce thème. Le pictogramme donne le thème (une feuille pour l’écologie, un globe pour l’immigration…), la couleur le candidat. « + thèmes », au-dessus du graphique, les montre pour tous les candidats.</li>
-    <li><b>Les deux axes se choisissent sur le graphique</b> : cliquez le titre d’un axe, en bas ou à gauche. <span data-guide="axes"></span></li>
-    <li><b>Survolez une pastille</b> : une phrase dit où vont ses propositions et si elles sont proches ou variées. <b>Cliquez</b> pour les voir une à une, avec la citation et le lien vers le programme.</li>
+    <li><b>Un candidat, une étoile.</b> Ouvrez sa fiche pour voir ses priorités et ses thèmes.</li>
+    <li><b>Un thème, une pastille.</b> Le dessin indique le thème, la couleur rappelle le candidat.</li>
+    <li><b>Une proposition, un point.</b> Ouvrez une pastille, puis un point pour lire la citation et sa source.</li>
+    <li><b>Deux axes au choix.</b> Sélectionnez leur titre, en bas ou à gauche. <span data-guide="axes"></span></li>
   </ol>
   <details class="guide-plus">
-    <summary>Ce que montrent les formes</summary>
+    <summary>Halos, pointillés et marges</summary>
     <svg class="howto-fig" width="250" height="78" viewBox="0 0 250 78" aria-hidden="true">
       <defs><radialGradient id="hw"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
       <rect x="12" y="6" width="104" height="66" rx="10" fill="currentColor" fill-opacity=".03" stroke="currentColor" stroke-dasharray="1.5 3" stroke-opacity=".35"/>
@@ -268,18 +269,18 @@
     <p class="howto">Elle réunit tous ses thèmes, axe par axe, marges comprises. Avec « Pondérer par l’importance » (dans « Plus de réglages »), chaque proposition compte selon sa place dans le programme, et chaque thème selon l’importance de ses propositions, un peu plus s’il en compte beaucoup : le contenu d’abord, le nombre ensuite.</p>
     <p class="howto">Les axes <b>Société</b> et <b>Gauche – droite</b> réunissent plusieurs axes, selon des poids réglables. Un axe qui compte moins de 10 propositions pour un candidat y pèse moins ; la position devient alors incertaine (étoile pâle, en pointillés). Détails dans la page <a href="#methode">Méthode</a>.</p>
   </details>
-  <p class="muted guide-pied"><span data-guide="compte"></span> Les positions sont produites par des modèles et en grande partie non relues : <a href="#avertissement">lire l’avertissement</a>.</p>
+  <p class="muted guide-pied"><a href="#methode">Méthode de calcul</a></p>
 </template>
 <div class="pagewrap" id="pages">
 <article class="page card hidden" id="page-avertissement" tabindex="-1" aria-labelledby="h-avertissement">
   <h2 id="h-avertissement">Avertissement</h2>
-  <p class="lead">À lire avant d’interpréter la constellation.</p>
+  <p class="lead">La carte résume les programmes. Pour vérifier une proposition, ouvrez sa citation et le document d’origine.</p>
   <h3>Un outil indépendant, pas une consigne de vote</h3>
   <p>Cette constellation est un projet indépendant, sans lien avec un candidat, un parti, un média ou une institution. Elle aide à explorer et à comparer les programmes de l’élection présidentielle de 2027. Elle ne dit pas pour qui voter et ne juge pas la valeur des propositions.</p>
   <h3>Des données produites par des modèles, en grande partie non relues</h3>
   <p>Les propositions sont tirées automatiquement des documents publiés par les candidats, puis décrites par un modèle de langage. Chaque étape peut se tromper : une proposition mal résumée, rangée dans le mauvais thème, ou dont le sens est mal lu. <span data-stat="relecture"></span> Le badge « non relue » le signale dans chaque fiche.</p>
   <h3>Même réponse, réponse opposée</h3>
-  <p>Sur certains sujets, le site dit qui propose la même chose et qui propose l’inverse. Ce rapprochement vient de réponses choisies par un modèle à une question précise, non vérifiées par une personne : ouvrez la citation avant d’en tirer une conclusion. Voir la <a href="#methode">Méthode</a>.</p>
+  <p>Sur certains sujets, un modèle classe les propositions selon leur réponse à une question précise. Ces réponses ne sont pas vérifiées par une personne. Deux propositions dans la même colonne peuvent différer sur d’autres points. <a href="#methode-reponses">Comment les réponses sont rapprochées</a>.</p>
   <h3>Des positions qui simplifient</h3>
   <p>Placer une proposition sur un axe « gauche – droite » ou « Europe – Nation » est une convention. Les axes et leurs formules sont des choix de conception, expliqués dans la page <a href="#methode">Méthode</a> ; d’autres choix donneraient d’autres positions. Un programme ne se résume pas à un point : lisez les propositions et leurs citations.</p>
   <h3>Un corpus incomplet et daté</h3>
@@ -292,7 +293,7 @@
 
 <article class="page card hidden" id="page-methode" tabindex="-1" aria-labelledby="h-methode">
   <h2 id="h-methode">Méthode</h2>
-  <p class="lead">Comment les propositions sont extraites des programmes, comment elles sont placées sur les axes, ce que cette méthode évite et ce qu’elle ne règle pas.</p>
+  <p class="lead">Du document à la carte : les étapes du calcul, les choix de méthode et leurs limites.</p>
   <div class="figs" id="methodFigs"></div>
   <ol class="flow" aria-label="Étapes du traitement">
     <li><b>1. Collecte</b><span>documents publics des candidats</span></li>
@@ -398,7 +399,7 @@
   <p>Les propositions sont d’abord rangées par un modèle dans des sujets précis (nucléaire, loyers, âge de départ à la retraite), à partir de leur titre et de leur description, sans le nom du candidat. Pour une partie de ces sujets, une ou deux questions à réponses fermées ont été écrites, par exemple « Que prévoit la mesure pour la fixation des loyers ? ». Un modèle de langage a ensuite choisi la réponse de chaque proposition du sujet à partir de son titre et de sa citation, noms et partis masqués ; les propositions nouvelles ou modifiées sont lues de la même façon à chaque mise à jour.</p>
   <ul>
     <li><b>Même réponse</b> : les deux propositions ont la même réponse à la question.</li>
-    <li><b>Réponse opposée</b> : leurs réponses sont dans des camps opposés. Les camps sont fixés question par question et écrits sous la fiche de la proposition.</li>
+    <li><b>Réponse opposée</b> : leurs réponses sont dans des camps opposés. Ces camps, fixés pour chaque question, sont détaillés dans la fiche sous « Comment lire les rapprochements ? ».</li>
     <li><b>Autre réponse</b> : différentes, sans être opposées.</li>
   </ul>
   <p>Ces réponses ne sont <b>pas encore vérifiées par une personne</b> et peuvent être fausses : la citation et le document font foi. Une proposition qui porte sur un autre aspect du sujet, ou qui ne tranche pas, n’est rapprochée ni opposée à aucune autre. Les réponses ne changent rien aux positions sur les axes. Une absence dans une colonne ne veut pas dire que le candidat n’a pas d’avis : seuls les documents lus comptent.</p>
@@ -428,7 +429,7 @@
     <li><b>Intention et mesure concrète</b> : la précision entre dans l’importance, mais une déclaration d’intention forte peut rester très marquée sur un axe.</li>
     <li><b>Le corpus dépend des documents disponibles</b> : <span data-stat="volumes">le nombre de propositions varie beaucoup d’un candidat à l’autre.</span> Un candidat qui publie peu est décrit par peu de propositions, et ses positions sont plus fragiles.</li>
     <li><b>Obstacle juridique et coût</b> : ce sont des ordres de grandeur lus dans le texte, pas une évaluation d’experts ni un chiffrage. L’obstacle juridique dit quel texte il faut faire adopter, pas si la mesure a des chances d’aboutir.</li>
-    <li><b>Relecture humaine partielle</b> : <span data-stat="relecture2">une partie des propositions n’est pas encore relue.</span> Il n’y a qu’un seul relecteur.</li>
+    <li><b>Relecture humaine partielle</b> : <span data-stat="relecture2">une partie des propositions n’est pas encore relue.</span> La page <a href="#coulisses">Coulisses</a> détaille les vérifications.</li>
     <li><b>Votes à l’Assemblée</b> : affichés dans certaines fiches, ils n’entrent pas dans les positions. Ils sont reliés à la main et ne concernent que les candidats qui ont été députés.</li>
     <li><b>Un instantané</b> : les positions reflètent les documents à la date de mise à jour.</li>
   </ul>
@@ -436,7 +437,7 @@
 
 <article class="page card hidden" id="page-coulisses" tabindex="-1" aria-labelledby="h-coulisses">
   <h2 id="h-coulisses">Dans les coulisses</h2>
-  <p class="lead">L’envers du décor, écrit comme une note de recherche : d’où viennent les données, comment des modèles d’intelligence artificielle les lisent, comment on en tire des positions, ce qui a été vérifié et ce qui reste fragile. La page <a href="#methode">Méthode</a> en donne l’essentiel ; celle-ci entre dans le détail.</p>
+  <p class="lead">Les données, le <a href="#cl-annexe-a">questionnaire complet</a>, les formules et les vérifications. Pour une présentation plus courte, voir la <a href="#methode">Méthode</a>.</p>
   <p class="muted">Les chiffres qui décrivent le corpus sont recalculés à partir des données affichées (<span data-cl="maj">date de mise à jour inconnue</span>). Ceux des essais sont datés : ils décrivent le moment où l’essai a été fait.</p>
   <div class="figs" id="clFigs"></div>
 
@@ -614,7 +615,7 @@
 
 <article class="page card hidden" id="page-journal" tabindex="-1" aria-labelledby="h-journal">
   <h2 id="h-journal">Journal des changements</h2>
-  <p class="lead">Les documents et les candidats entrés dans la constellation, jour par jour, du plus récent au plus ancien.</p>
+  <p class="lead">Nouveaux documents, candidatures et retraits, du plus récent au plus ancien.</p>
   <p class="muted hidden" id="jnlMasked">Le mode « noms masqués » ne s’applique pas à cette page : le journal nomme les candidats.</p>
   <div class="srcbar">
     <label class="field">Candidat<select id="jnlCand"><option value="">Tous les candidats</option></select></label>
@@ -626,7 +627,7 @@
 
 <article class="page wide card hidden" id="page-sources" tabindex="-1" aria-labelledby="h-sources">
   <h2 id="h-sources">Sources</h2>
-  <p class="lead">Les documents lus pour construire la constellation, et le nombre de propositions tirées de chacun.</p>
+  <p class="lead">Retrouvez les documents d’origine et le nombre de propositions tirées de chacun. <a href="#contribuer">Proposer une source</a>.</p>
   <p class="muted hidden" id="srcMasked">Le mode « noms masqués » ne s’applique pas à cette page : les sources nomment les candidats.</p>
   <div class="figs" id="srcFigs"></div>
   <div class="srcbar">
@@ -640,7 +641,7 @@
 </article>
 
 <article class="page card hidden" id="page-contribuer" tabindex="-1" aria-labelledby="h-contribuer">
-  <h2 id="h-contribuer">Contribuer : proposer une source</h2>
+  <h2 id="h-contribuer">Proposer une source</h2>
   <p class="note">Pour signaler une erreur sur une proposition (mal extraite, mal notée…), ouvrez-la dans la constellation : le lien « Signaler une erreur » est en bas de sa fiche.</p>
   <p class="lead">Un programme, un livret, un entretien ou un débat manque ? Déposez son lien : il sera vérifié à la main avant d’être ajouté.</p>
   <h3>Ce qui est retenu</h3>

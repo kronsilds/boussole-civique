@@ -60,7 +60,10 @@ function showTip(x, y, tip) {
   const h = document.createElement("div"); h.className = "tt-title"; h.textContent = tip.title || ""; t.append(h);
   if (tip.rows && tip.rows.length) {
     const grid = document.createElement("div"); grid.className = "tt-grid";
+    const vus = new Set();  // l'importance peut être aussi l'un des axes affichés : une ligne par axe
     for (const r of tip.rows) {
+      if (vus.has(r.k)) continue;
+      vus.add(r.k);
       const name = document.createElement("span"); name.className = "tt-k"; name.textContent = uiOf(r.k).title;
       const q = document.createElement("strong"); q.textContent = r.v == null ? (r.vide || "sans rapport") : qual(r.k, r.v);
       if (r.v == null) q.className = "tt-na";

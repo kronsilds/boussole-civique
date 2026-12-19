@@ -105,9 +105,11 @@ class ServeurConstellationTests(unittest.TestCase):
             self.assertEqual(code, 200)
             self.assertIn(b"&lt;script&gt;x&lt;/script&gt;", corps)
             self.assertIn(b"Ada &lt;Test&gt;", corps)
-            self.assertNotIn(b"<script", corps)
+            self.assertNotIn(b"<script>x", corps)
+            self.assertEqual(corps.count(b"<script"), 1)  # seulement la reprise du theme clair ou sombre, en tete
             self.assertNotIn(b"javascript:", corps)
-            self.assertIn(b'<header class="haut">', corps)  # le nom du candidat reste en haut
+            self.assertIn(b'<div class="haut">', corps)  # le nom du candidat reste en haut
+            self.assertIn(b'aria-label="Pages du site"', corps)  # le bandeau du site, comme sur la carte
         for chemin in ("/candidats/b", "/candidats/a/logement", "/candidats/../.env", "/candidats/a/"):
             with self.subTest(chemin):
                 self.assertEqual(self.get(chemin)[0], 404)

@@ -29,27 +29,29 @@ const DEFS = {
 const AIDE_INTERFACE = [
   ["#niveauChoix", "Affichage", "« Sujet » : une question et la réponse de chacun, sans axes. « Rangées » : un seul axe, une rangée par candidat. « Carte » : deux axes."],
   [".sj-bloc", "Sur le même sujet", "Ce que proposent les autres candidats sur ce sujet précis. Quand le sujet a une question : même réponse, réponse opposée ou autre réponse, d’après des codes produits par un modèle, non vérifiés."],
-  [".sj-rep, .sj-colonne", "Une colonne par réponse", "Les candidats d’une même colonne proposent la même chose sur cette question. Un clic sur une proposition ouvre la citation et la source."],
+  [".sj-colonne", "Une colonne par réponse", "Les propositions ont la même réponse à cette question, d’après un modèle, sans vérification humaine. Ouvrez un titre pour lire la citation et la source."],
+  [".sj-rep", "Les propositions du candidat", "Ouvrez le nom pour sa fiche ou le titre pour sa source. Le bouton + indique combien d’autres propositions sont disponibles."],
   ["#reponsesView", "Sujet", "Un sujet, sa question, et la réponse de chaque candidat, sans axes."],
   [".sj-point", "Une proposition", "Un point par proposition. Un clic ouvre sa fiche."],
-  ["#rangeesView", "Rangées", "Une rangée par candidat le long d’un seul axe, qu’on choisit en haut. L’étoile marque sa position sur cet axe."],
-  ["#sujetsNom, #sujetsLib", "Sujets", "Ouvre la liste des sujets précis (nucléaire, loyers…) : en choisir un ne garde que les propositions qui en parlent."],
+  [".sj-reperes", "Un seul axe", "Le nombre entre parenthèses compte les propositions notées sur cet axe parmi la sélection. Celles sans note se rangent à droite, hors axe."],
+  ["#rangeesView", "Rangées", "Une rangée par candidat. L’étoile marque sa position sur l’axe. Le nombre près du nom compte ses propositions dans la sélection."],
+  ["#sujetsBtn", "Sujets", "Ouvre la liste des sujets précis (nucléaire, loyers…) : en choisir un ne garde que les propositions qui en parlent."],
   [".voisins-props", "Le même sujet ailleurs", "Les propositions les plus proches par le sens chez d’autres candidats : le même sujet, pas forcément le même avis."],
   [".vue-etoiles", "Candidats ou + thèmes", "« Candidats » ne montre qu’une étoile par candidat ; « + thèmes » ajoute les pastilles de thème de tous."],
   [".zoomctl", "Zoom", "Rapprocher, éloigner, ou revenir au cadrage de départ. On déplace aussi la carte en la faisant glisser."],
   [".cmp-bandeau", "Candidats choisis", "Les candidats choisis ; à deux ou trois, chacun prend une couleur distincte. On en retire, on en ajoute ou on affiche tout ici."],
   [".fil-ariane", "Où l’on est", "Thème, sujet, candidat, proposition : ce qui est ouvert. Un clic sur un niveau y revient ; la première entrée referme tout."],
   ["#crumbs", "La carte", "Cette ligne dit ce que montre la carte, et porte les boutons pour changer les marques ou le cadrage."],
-  ["#vues, .vues-champ", "Vues", "Des vues prêtes à l’emploi, celles que vous enregistrez dans ce navigateur, et le lien à copier pour partager la vue affichée."],
+  ["#vues", "Vues et partage", "Des exemples pour les trois affichages, vos vues enregistrées dans ce navigateur et le lien à partager."],
   [".recherche", "Recherche", "« Mots » garde les propositions qui contiennent les mots tapés. « Sens », après Entrée, garde celles qui parlent du même sujet, même autrement dites. La carte et la liste suivent."],
-  ["#candsNom, #candsLib", "Candidats", "Ouvre la liste des candidats, à côté de la carte : un clic en choisit un, deux ou trois choisis se comparent."],
-  ["#themesNom, #themesLib", "Thèmes", "Ouvre la liste des thèmes : seuls les thèmes choisis comptent dans la carte et dans la position des candidats."],
+  ["#candsBtn", "Candidats", "Ouvre la liste des candidats, à côté de la carte : un clic en choisit un, deux ou trois choisis se comparent."],
+  ["#themesBtn", "Thèmes", "Ouvre la liste des thèmes : seuls les thèmes choisis comptent dans la carte et dans la position des candidats."],
   ["#choixPanneau", "Choisir", "Un clic choisit, un second retire ; rien de choisi veut dire tous. Au survol, ce que désigne la ligne ressort sur la carte."],
   ["#guideBtn", "Aide", "Les points de départ, la visite guidée et le guide de lecture."],
   ["#masked", "Noms masqués", "Cache les noms et les couleurs pour comparer les positions sans savoir qui est qui."],
   ["#viewToggle", "Carte ou liste", "La liste donne les mêmes données dans un tableau à trier."],
   ["#themeToggle", "Clair ou sombre", "Change l’habillage de la page, pas les données."],
-  ["#reglagesBtn", "Réglages", "Ouvre la recherche, les filtres et les autres réglages de la vue."],
+  ["#reglagesBtn", "Filtres", "Ouvre la recherche, le partage et les réglages de la vue."],
   [".field:has(#axisX), .field:has(#axisY)", "Choisir les axes", "Ce que la carte montre de gauche à droite et de bas en haut. On les change aussi en cliquant leur titre sur la carte, ou avec les flèches haut et bas quand ce titre a le focus."],
   [".field:has(#axisHalo)", "Halo", "Le halo autour d’une pastille : plus il est grand, plus la valeur choisie ici est forte."],
   [".field:has(#scope)", "Quelles propositions", "Toutes les propositions notées, ou les huit plus importantes par thème et candidat, pour comparer à volume égal."],
@@ -61,14 +63,15 @@ const AIDE_INTERFACE = [
   [".pagenav", "Les pages du site", "Avertissement, Méthode, Coulisses, Journal, Sources : d’où viennent les données, et ce qu’elles ne disent pas."],
   ["#detail blockquote", "La citation", "Les mots exacts du document du candidat. La proposition en est le résumé."],
   ["#detail a[href^='http']", "La source", "Le document d’où vient la citation, sur le site où il a été publié."],
-  [".sl-meta", "Combien de propositions", "Le nombre de propositions qui disent quelque chose sur cet axe. Un clic les affiche."],
-  [".slider", e => e.querySelector(".sl-head span").textContent, e => e.classList.contains("sl-na")
-    ? "Aucune de ces propositions ne dit rien sur cet axe : pas de position, plutôt qu’une position inventée."
-    : "La position sur cet axe, entre ses deux pôles : le rond la situe, la bande montre où se trouve une proposition sur deux. On peut faire glisser cette ligne sur un axe de la carte."],
-  [".fil-titre", "Le chemin", "Le candidat, puis le thème, puis la proposition : un clic sur un niveau y remonte."],
-  [".fiche-fermer, .backchart", "Refermer", "Ferme cette fiche et revient à la carte."],
-  ["#detail", "La fiche", "Elle détaille ce qui est sélectionné sur la carte : un candidat, un thème ou une proposition, jusqu’à la citation et la source."],
-  ["#unrated", "Non placé sur ces axes", "Des propositions qui ne disent rien sur les deux axes affichés : elles ne sont nulle part sur la carte."],
+  [".sl-count", "Combien de propositions", "Le nombre de propositions notées sur cet axe. Un clic les affiche."],
+  [".axes-vides", "Sans note", "Ces axes ne permettent pas de situer le texte. Une absence de note ne signifie pas que la position est neutre."],
+  [".slider", e => e.querySelector(".sl-head span").textContent, e =>
+    "Le rond situe la position entre les deux pôles." + (e.querySelector(".sl-range") ? " La bande indique la dispersion des propositions." : "")
+      + (e.draggable ? " Glissez cette ligne sur un axe de la carte pour le remplacer." : "")],
+  [".a-cand .fil-titre", "Le chemin", "Le candidat, puis le thème, puis la proposition : un clic sur un niveau y remonte."],
+  [".fiche-fermer, .backchart", "Retour", e => e.title || e.textContent],
+  ["#detail", "La fiche", "Le détail de la sélection : un candidat, un thème ou une proposition, jusqu’à la citation et la source."],
+  ["#unrated", "Hors carte", "Les thèmes ou propositions sans note sur les deux axes. On peut ouvrir leurs fiches ici."],
   ["#tabStars, #tabProps", "Deux tableaux", "Les pastilles (un candidat sur un thème) ou les propositions une à une."],
   ["#table th", "Trier", "Un clic sur un titre de colonne range le tableau selon cette colonne."],
   ["#listView", "La liste", "Les mêmes données que la carte, en tableau. Une ligne ouvre le détail."],
@@ -265,7 +268,7 @@ function aideTrait(l, titre, texte) { return { cle: titre + l.getAttribute("x1")
 
 // Bouton « ? » (au-dessus du graphique et dans la liste), touche « ? » et Échap ; au clavier, l'élément atteint s'explique.
 function boutonAide() {
-  const b = document.createElement("button"); b.type = "button"; b.className = "aide-btn"; b.innerHTML = "?<span> Qu’est-ce que c’est</span>";
+  const b = document.createElement("button"); b.type = "button"; b.className = "aide-btn"; b.innerHTML = "?<span> Expliquer</span>";
   b.setAttribute("aria-label", "Qu’est-ce que c’est ?");
   b.title = "Expliquer ce qu’on pointe (touche ?)";
   b.addEventListener("click", basculerAide);

@@ -16,7 +16,7 @@ function syncSens() {
   $("modeSens").setAttribute("aria-pressed", String(state.sens));
   $("sensBtn").classList.toggle("hidden", !state.sens);
   $("sensNote").classList.toggle("hidden", !state.sens || sensActif());  // avant l'envoi ; ensuite le bandeau reste bas
-  $("search").placeholder = state.sens ? "décrivez un sujet, puis Entrée" : "mots du titre ou de la citation";
+  $("search").placeholder = state.sens ? "Un sujet…" : "Titre ou citation";
   if (state.sens && state.search && !sensActif() && SENS_ATTENTE !== state.search) chercherSens(state.search);
 }
 async function chercherSens(q) {
@@ -57,6 +57,9 @@ function choisirModeRecherche(sens) {
   $("search").focus();
 }
 function initSens() {
+  icone($("sensBtn"), "chercher");
+  $("sensBtn").setAttribute("aria-label", "Chercher");
+  $("sensBtn").title = "Chercher par le sens (Entrée)";
   $("modeMots").addEventListener("click", () => choisirModeRecherche(false));
   $("modeSens").addEventListener("click", () => choisirModeRecherche(true));
   $("sensBtn").addEventListener("click", lancerRecherche);

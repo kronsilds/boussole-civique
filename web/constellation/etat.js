@@ -7,7 +7,7 @@ let ARMED = null, LAST_TYPE = "mouse";  // dernier type de pointeur (mouse, pen,
 const TOUCH = matchMedia("(pointer: coarse)").matches;  // écran tactile : zones de toucher plus grandes, gestes du doigt
 const state = {
   x: "eco", y: "culturel", halo: "importance", scope: "all", colorMode: "party", weighted: true, centres: true,
-  labels: false, fit: true, pictos: true, zonesMarges: false, etoilesThemes: false, themeCompare: true, themeCam: "cadree", candSort: "n", stat: "robust", masked: false, list: false, tab: "stars", search: "", sens: false, zoom: null, selected: null,
+  labels: false, fit: true, pictos: true, zonesMarges: false, etoilesThemes: false, axesVides: false, themeCompare: true, themeCam: "cadree", candSort: "n", stat: "robust", masked: false, list: false, tab: "stars", search: "", sens: false, zoom: null, selected: null,
   listAxis: null, hiddenCands: new Set(), hiddenThemes: new Set(), compare: [], rows: 200, sort: { key: "n", dir: -1 },
   sujets: [],     // sujets précis choisis (vide : tous) ; tableau remplacé à chaque choix, jamais modifié sur place
   affichage: "",  // "sujet" (sans axe), "rangees" (un axe), "carte" (deux) ; "" : rangées ou carte d'après le sujet (forme)

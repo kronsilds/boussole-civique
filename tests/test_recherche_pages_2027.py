@@ -52,7 +52,9 @@ class RecherchePagesTests(unittest.TestCase):
 
     def test_sans_recherche_la_page_reste_sans_script(self):
         self.servir(False)
-        self.assertNotIn("<script", self.page("/candidats/a"))
+        page = self.page("/candidats/a")
+        self.assertNotIn("pages_recherche", page)
+        self.assertEqual(page.count("<script"), 1)  # seulement la reprise du theme clair ou sombre, en tete
 
     def test_script_et_resultats(self):
         self.servir(Faux())

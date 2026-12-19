@@ -6,9 +6,13 @@
 // proposition ouverte, candidats comparés) n'est pas écrit, pour que l'adresse ne lève pas l'anonymat.
 const HALOS = ["importance", "n", "rupture", "feasibility", "rights_income", "precision_llm"];
 const VUE_STAT = { robust: "robuste", median: "mediane", mean: "moyenne" };
-const VUE_OPTIONS = [["ponderer", "weighted"], ["centres", "centres"], ["etiquettes", "labels"], ["cadrer", "fit"], ["pictos", "pictos"], ["zones", "zonesMarges"], ["etoiles", "etoilesThemes"]];
+const VUE_OPTIONS = [["ponderer", "weighted"], ["centres", "centres"], ["etiquettes", "labels"], ["cadrer", "fit"], ["pictos", "pictos"], ["zones", "zonesMarges"], ["etoiles", "etoilesThemes"], ["vides", "axesVides"]];
 // Vues prêtes : un nom et des paramètres d'adresse. Une vue dont un axe manque dans l'export n'est pas proposée.
 const VUES_PRETES = [
+  ["Tous les sujets", "affichage=sujet"],
+  ["Économie", "affichage=rangees&x=eco"],
+  ["Libertés et ordre", "affichage=rangees&x=soc"],
+  ["Environnement", "affichage=rangees&x=ecolo"],
   ["Vue d’ensemble", ""],
   ["Gauche – droite et Europe", "x=ideologie&y=sov"],
   ["Économie et environnement", "x=eco&y=ecolo"],
@@ -31,18 +35,18 @@ function copieVue(s) {
 function paramsVue(s = state) {
   const d = DEPART, p = [], ids = [...CANDS.keys()];
   const sel = s.masked ? {} : (s.selected || {});
-  const etoile = s.list ? null : s.zoom;  // en liste, aucune étoile n'est ouverte
+  const etoile = sel.star || (s.list || s.masked ? null : s.zoom);
   // Candidat de la proposition ou de l'étoile ouverte : la lecture de l'adresse l'affiche d'office (retiré compris),
   // inutile donc d'écrire toute la liste des candidats pour lui.
   const implicite = (sel.prop ? sel.star : etoile || "").split("|")[0];
   const cacheDepart = id => d.hiddenCands.has(id) && id !== implicite;
   for (const k of ["x", "y", "halo"]) if (s[k] !== d[k]) p.push([k, s[k]]);
-  if (ids.some(id => s.hiddenCands.has(id) !== cacheDepart(id))) {
+  if (!s.masked && ids.some(id => s.hiddenCands.has(id) !== cacheDepart(id))) {
     const on = ids.filter(id => !s.hiddenCands.has(id));
     p.push(["candidats", on.length === ids.length ? "tous" : on.length ? on.join(",") : "aucun"]);
   }
   if (s.hiddenThemes.size) p.push(["themes", [...THEMES.keys()].filter(id => !s.hiddenThemes.has(id)).join(",") || "aucun"]);
-  if (s.colorMode === "compare") p.push(["comparer", s.masked ? "" : s.compare.join(",")]);
+  if (!s.masked && s.colorMode === "compare") p.push(["comparer", s.compare.join(",")]);
   if (s.scope === "n8") p.push(["propositions", "8"]);
   if (s.stat !== d.stat) p.push(["stat", VUE_STAT[s.stat]]);
   for (const [nom, k] of VUE_OPTIONS) if (s[k] !== d[k]) p.push([nom, s[k] ? "1" : "0"]);
@@ -96,19 +100,21 @@ function lireVue(qs) {
   if (!s.masked) {
     const prop = q.get("proposition") ? D.proposals.find(p => p.id === q.get("proposition")) : null;
     const [c, t] = String(q.get("etoile") || "").split(":");
+    const carte = !s.list && (s.affichage ? s.affichage === "carte" : !s.sujets.length || deuxAxes(s.sujets));
     if (prop) {  // une proposition partagée s'affiche, même si son candidat ou son thème était masqué
       const key = prop.c + "|" + prop.t;
-      s.selected = { prop: prop.id, star: key }; s.zoom = s.list ? null : key;
+      s.selected = { prop: prop.id, star: key }; s.zoom = carte ? key : null;
       s.hiddenCands.delete(prop.c); s.hiddenThemes.delete(prop.t);
     } else if (CANDS.has(c) && THEMES.has(t)) {
       const key = c + "|" + t;
-      s.selected = { star: key }; s.zoom = s.list ? null : key;
+      s.selected = { star: key }; s.zoom = carte ? key : null;
       s.hiddenCands.delete(c); s.hiddenThemes.delete(t);
     } else if (CANDS.has(q.get("fiche"))) s.selected = { cand: q.get("fiche") };
   }
   return s;
 }
-const normaliserVue = qs => serialiser(paramsVue(lireVue(qs)));
+const signatureVue = s => serialiser(paramsVue(s.affichage === "carte" && !s.sujets.length ? { ...s, affichage: "" } : s));
+const normaliserVue = qs => signatureVue(lireVue(qs));
 // Les commandes reprennent le réglage (au chargement et quand une vue est choisie).
 function syncControles() {
   $("axisX").value = state.x; $("axisY").value = state.y; $("axisHalo").value = state.halo;
@@ -120,8 +126,14 @@ function syncControles() {
   syncMasque(); syncView();
 }
 function appliquerVue(qs) {
-  Object.assign(state, lireVue(qs));
-  if (state.masked) buildMask();
+  const masque = state.masked, suivante = lireVue(qs);
+  if (!masque && !suivante.masked && !suivante.list && !suivante.sujets.length && (!suivante.affichage || suivante.affichage === "carte")
+    && (state.x !== suivante.x || state.y !== suivante.y)) GLISSEMENT = positionsEtoiles();
+  Object.assign(state, suivante);
+  FILTRE_SUJET = "";
+  if (state.masked && !masque) buildMask();
+  AXES_AVANT = state.sujets.length ? { x: DEPART.x, y: DEPART.y } : null;
+  if (CHOIX) fermerChoix(false);
   syncControles();
   USER_CAM = false; PENDING = null;
   render(); markSelectedCand();
@@ -139,6 +151,7 @@ function ecrireUrl() {
   const url = adresseVue();
   if (url !== location.pathname + location.search + location.hash) { try { history.replaceState(history.state, "", url); } catch {} }
   $("vuesNom").textContent = nomVue();
+  $("vuesBtn").title = `Vues et partage · vue affichée : ${nomVue()}`;
   const lien = $("vuesLien"); if (lien) lien.value = location.href;
 }
 function lireMesVues() {
@@ -149,14 +162,17 @@ function ecrireMesVues(v) { try { localStorage.setItem(MES_VUES, JSON.stringify(
 const vueValide = qs => { const q = new URLSearchParams(qs); return ["x", "y"].every(k => !q.has(k) || (AXES[q.get(k)] && !AXES[q.get(k)].haloOnly)); };
 // Nom de la vue affichée : une vue prête ou enregistrée qui donne exactement ce réglage, sinon « Vue libre ».
 function nomVue() {
-  const ici = serialiser(paramsVue({ ...state, affichage: "" }));  // en rangées ou sur la carte, la vue garde son nom
-  const trouvee = [...VUES_PRETES.filter(([, qs]) => vueValide(qs)).map(([nom, qs]) => ({ nom, qs })), ...lireMesVues()]
-    .find(v => normaliserVue(v.qs) === ici);
-  return trouvee ? trouvee.nom : "Vue libre";
+  const ici = signatureVue(state);
+  const perso = lireMesVues().find(v => normaliserVue(v.qs) === ici);
+  if (perso) return perso.nom;
+  return VUES_PRETES.find(([, qs]) => vueValide(qs) && normaliserVue(qs) === ici)?.[0] || "Personnalisée";
 }
 // Une ligne qui dit ce que montre une vue : axes, thèmes, candidats, réglages notables.
 function decrireVue(qs) {
-  const s = lireVue(qs), parts = [`${uiOf(s.x).title} × ${uiOf(s.y).title}`];
+  const s = lireVue(qs);
+  const parts = [s.affichage === "sujet" ? "Sujet" : s.affichage === "rangees" ? `Rangées · ${uiOf(s.x).title}`
+    : `Carte · ${uiOf(s.x).title} × ${uiOf(s.y).title}`];
+  if (s.sujets.length) parts.push(nomSujets(s.sujets));
   const themes = [...THEMES.keys()].filter(id => !s.hiddenThemes.has(id));
   if (themes.length < THEMES.size) parts.push(themes.length <= 3 ? themes.map(themeName).join(", ") : `${themes.length} thèmes`);
   const cands = [...CANDS.keys()].filter(id => !s.hiddenCands.has(id));
@@ -173,44 +189,42 @@ function decrireVue(qs) {
 // couvrait et se refermait à chaque clic). Il reste ouvert tant qu'on ne le ferme pas ; le bouton de la barre le referme.
 let CHOIX = null;  // null (fermé), "cands", "themes" ou "sujets"
 // liste choisie : [onglet, contenu, bouton de la barre]
-const ONGLETS = { cands: ["ongletCands", "choixCands", "candsNom"], themes: ["ongletThemes", "choixThemes", "themesNom"], sujets: ["ongletSujets", "choixSujets", "sujetsNom"] };
+const ONGLETS = { cands: ["ongletCands", "choixCands", "candsBtn"], themes: ["ongletThemes", "choixThemes", "themesBtn"], sujets: ["ongletSujets", "choixSujets", "sujetsBtn"] };
 function ouvrirChoix(liste) {
+  feuilleReglages(false);
   CHOIX = CHOIX === liste ? null : liste;
   syncChoix(); syncTiroir();
   if (!CHOIX) return;
-  if (document.body.classList.contains("reglages-ouverts")) $("reglagesBtn").click();  // téléphone : la feuille des réglages se ferme
   requestAnimationFrame(() => {
-    const p = $("choixPanneau");
-    if (matchMedia("(max-width: 1000px)").matches) p.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
+    if (!CHOIX) return;
     $(ONGLETS[CHOIX][0]).focus({ preventScroll: true });
+    // Deux colonnes, colonne plus haute que la vue (la page a défilé avec elle) : remonter jusqu'au panneau.
+    const dy = $("choixPanneau").getBoundingClientRect().top - document.querySelector(".filters").offsetHeight - 8;
+    if (!UNE_COLONNE.matches && dy < 0) window.scrollBy({ top: dy, behavior: reducedMotion() ? "auto" : "smooth" });
   });
 }
 function fermerChoix(focus) {
   const b = $(ONGLETS[CHOIX || "cands"][2]);
   CHOIX = null; syncChoix(); syncTiroir();
-  if (focus) b.focus();
+  if (focus) (UNE_COLONNE.matches ? $("reglagesBtn") : b).focus({ preventScroll: true });
 }
 // Le panneau se referme dès qu'on va regarder ailleurs : clic ou Entrée dans une vue, dans la fiche, sur le choix de
 // l'affichage ou le menu des pages. Le bandeau « Candidats choisis » règle le même choix : il le laisse ouvert.
-const AILLEURS = "#chartView, #rangeesView, #reponsesView, #listView, #detail, #unrated, #niveauChoix, #viewToggle, #guideBtn, .pagenav";
+const AILLEURS = "#app, #niveauChoix, #viewToggle, #guideBtn, #settingsPanel, #vues, .pagenav, .fil-ariane";
 function partirDuChoix(e) {
   if (!CHOIX || VISITE || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) return;
-  if (e.target.closest && e.target.closest(AILLEURS) && !e.target.closest(".cmp-bandeau")) fermerChoix(false);
-}
-// Deux colonnes : hauteur du panneau ouvert et de l'écart qui le suit (--choix-h), pour coller l'en-tête de la fiche dessous.
-function choixHauteur() {
-  const p = $("choixPanneau"), colle = !!CHOIX && getComputedStyle(p).position === "sticky";
-  document.documentElement.style.setProperty("--choix-h", colle ? p.offsetHeight + 12 + "px" : "0px");
+  if (e.target.closest?.(AILLEURS) && !e.target.closest(".cmp-bandeau, #choixPanneau")) fermerChoix(false);
 }
 function syncChoix() {
   $("choixPanneau").classList.toggle("hidden", !CHOIX);
   for (const [liste, [onglet, contenu, barre]] of Object.entries(ONGLETS)) {
     $(contenu).hidden = CHOIX !== liste;
+    if (CHOIX === liste) $("choixPanneau").scrollTop = 0;
     $(onglet).setAttribute("aria-pressed", String((CHOIX || "cands") === liste));
     $(barre).setAttribute("aria-expanded", String(CHOIX === liste));
   }
   if (!CHOIX) finApercu();
-  choixHauteur();
+  else collerColonne(true);  // deux colonnes : le panneau, en haut de la colonne, se montre sans faire défiler la vue
 }
 function initMenus() {
   for (const [liste, [onglet, , barre]] of Object.entries(ONGLETS)) {
@@ -221,8 +235,6 @@ function initMenus() {
   $("choixPanneau").addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); fermerChoix(true); } });
   document.addEventListener("click", partirDuChoix, true);  // en capture : des marques du graphique arrêtent la propagation
   document.addEventListener("keydown", partirDuChoix, true);
-  if (window.ResizeObserver) new ResizeObserver(choixHauteur).observe($("choixPanneau"));
-  window.addEventListener("resize", choixHauteur);
   // Aperçu des listes (apercuChoix) : en quittant la liste, la vue revient à son cadrage d'avant.
   for (const id of ["legend", "themeLegend"]) {
     $(id).addEventListener("pointerleave", e => { if (e.pointerType !== "touch") finApercu(); });
@@ -235,15 +247,24 @@ function initMenus() {
 const autresEnGris = () => [...CANDS.keys()].some(id => !state.compare.includes(id) && !state.hiddenCands.has(id));
 function initVues() {
   initMenus();
+  for (const id of ["loyers", "nucleaire", "temps-de-travail"]) {
+    const s = sujets().get(id);
+    if (!s?.page || !s.q) continue;
+    const [x, y] = meilleursAxes([id]);
+    VUES_PRETES.push([s.label, `affichage=sujet&sujet=${id}&x=${x}&y=${y}`]);
+  }
   const vues = $("vues");
-  vues.addEventListener("toggle", () => { if (vues.open) remplirVues(); });
+  vues.addEventListener("toggle", () => {
+    if (!vues.open) return;
+    remplirVues(); $("vuesPanneau").scrollTop = 0;
+  });
   document.addEventListener("click", e => { if (vues.open && !vues.contains(e.target)) vues.open = false; });
-  vues.addEventListener("keydown", e => { if (e.key === "Escape" && vues.open) { vues.open = false; $("vuesNom").focus(); } });
+  vues.addEventListener("keydown", e => { if (e.key === "Escape" && vues.open) { e.stopPropagation(); vues.open = false; $("vuesBtn").focus(); } });
   $("vuesNom").textContent = nomVue();
 }
 function remplirVues() {
   ecrireUrl();
-  const box = $("vuesPanneau"), ici = serialiser(paramsVue());
+  const box = $("vuesPanneau"), ici = signatureVue(state);
   box.replaceChildren();
   const section = titre => {
     const h = document.createElement("h3"); h.textContent = titre;
@@ -254,9 +275,13 @@ function remplirVues() {
     const b = document.createElement("button"); b.type = "button"; b.className = "vue-choix";
     b.setAttribute("aria-pressed", String(normaliserVue(qs) === ici));
     const n = document.createElement("span"); n.className = "vue-nom"; n.textContent = nom;
-    const d = document.createElement("span"); d.className = "vue-desc"; d.textContent = decrireVue(qs);
-    b.append(n, d);
-    b.addEventListener("click", () => { appliquerVue(qs); $("vues").open = false; $("vuesNom").focus(); });
+    b.append(n);
+    if (supprimer || !qs || qs.includes("themes=")) b.append(creer("span", "vue-desc", decrireVue(qs)));
+    b.addEventListener("click", () => {
+      appliquerVue(!supprimer && state.masked ? qs + "&noms=masques" : qs);
+      feuilleReglages(false);
+      (UNE_COLONNE.matches ? $("reglagesBtn") : $("vuesBtn")).focus({ preventScroll: true });
+    });
     li.append(b);
     if (supprimer) {
       const x = document.createElement("button"); x.type = "button"; x.className = "vue-suppr"; x.textContent = "×";
@@ -266,17 +291,19 @@ function remplirVues() {
     }
     ul.append(li);
   };
-  const pretes = section("Vues prêtes");
-  for (const [nom, qs] of VUES_PRETES) if (vueValide(qs)) ligne(pretes, nom, qs);
   const mes = lireMesVues();
   if (mes.length) {
     const ul = section("Mes vues (gardées dans ce navigateur)");
     mes.forEach((v, i) => ligne(ul, v.nom, v.qs, () => { mes.splice(i, 1); ecrireMesVues(mes); remplirVues(); $("vuesNom").textContent = nomVue(); }));
   }
+  for (const [id, titre] of [["sujet", "Sujet · les propositions"], ["rangees", "Rangées · un axe"], ["carte", "Carte · deux axes"]]) {
+    const pretes = section(titre);
+    for (const [nom, qs] of VUES_PRETES) if (vueValide(qs) && (new URLSearchParams(qs).get("affichage") || "carte") === id) ligne(pretes, nom, qs);
+  }
   const act = document.createElement("div"); act.className = "vues-actions";
   const msg = document.createElement("div"); msg.className = "vues-msg"; msg.setAttribute("aria-live", "polite");
   // Lien de la vue affichée, à copier.
-  const lib = document.createElement("label"); lib.htmlFor = "vuesLien"; lib.textContent = "Lien de cette vue";
+  const lib = document.createElement("label"); lib.htmlFor = "vuesLien"; lib.textContent = "Partager cette vue";
   const l1 = document.createElement("div"); l1.className = "vues-ligne";
   const lien = document.createElement("input"); lien.type = "text"; lien.id = "vuesLien"; lien.readOnly = true; lien.value = location.href;
   lien.addEventListener("focus", () => lien.select());
@@ -293,7 +320,7 @@ function remplirVues() {
   const form = document.createElement("form"); form.className = "vues-ligne";
   const nom = document.createElement("input"); nom.type = "text"; nom.maxLength = 60; nom.required = true;
   nom.placeholder = "Nom de la vue"; nom.setAttribute("aria-label", "Nom de la vue à enregistrer");
-  const enr = document.createElement("button"); enr.type = "submit"; enr.textContent = "Enregistrer cette vue";
+  const enr = document.createElement("button"); enr.type = "submit"; enr.textContent = "Enregistrer";
   form.append(nom, enr);
   form.addEventListener("submit", e => {
     e.preventDefault();
@@ -305,5 +332,6 @@ function remplirVues() {
     $("vuesPanneau").querySelector(".vues-msg").textContent = `Vue « ${n} » enregistrée.`;
   });
   act.append(lib, l1, form, msg);
-  box.append(act);
+  if (state.masked) act.append(creer("small", "", "Noms masqués : ni la fiche ni le choix de candidats ne sont enregistrés dans le lien."));
+  box.prepend(act);
 }

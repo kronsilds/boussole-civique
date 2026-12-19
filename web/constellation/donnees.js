@@ -1,9 +1,11 @@
 "use strict";
 // ---------- Données ----------
 
+let CANDIDATS_PUBLIES;
 function init(data) {
   D = data;
   CANDS = new Map(data.candidates.map(c => [c.id, { ...c, code: codeOf(c) }]));
+  CANDIDATS_PUBLIES = [...new Set(D.proposals.map(p => p.c))].filter(c => CANDS.has(c));
   ensureUniqueCodes();
   for (const c of CANDS.values()) if (estRetire(c.id)) state.hiddenCands.add(c.id);  // retirés : masqués par défaut, consultables
   THEMES = new Map(data.themes.map(t => [t.id, t]));
@@ -25,7 +27,7 @@ function init(data) {
   render();
   markSelectedCand();
   signalerJournal();
-  if (pageCourante()) remplirPage(pageCourante());  // page ouverte avant la fin du chargement
+  if (pageCourante()) { remplirPage(pageCourante()); montrerRubrique(); }  // page ouverte avant la fin du chargement
   // Première visite, sans vue dans l'adresse ni page ouverte : les points de départ (un lien partagé ouvre directement sa vue).
   const vueDemandee = [...new URLSearchParams(location.search).keys()].some(k => k !== "data");
   if (!vueDemandee && !pageCourante() && !accueilVu()) ouvrirAccueil();
@@ -33,13 +35,13 @@ function init(data) {
 
 // Sous-titre : ce que montre la page, chiffré depuis l'export (texte statique de repli tant que les données ne sont pas là).
 function sousTitre() {
-  const props = D.proposals, cs = [...new Set(props.map(p => p.c))];
-  const nc = cs.filter(c => !estRetire(c)).length, nr = cs.length - nc;  // candidats en lice, retirés
+  const nc = CANDIDATS_PUBLIES.filter(c => !estRetire(c)).length, nr = CANDIDATS_PUBLIES.length - nc;
   const docs = D.sources ? new Set(D.sources.filter(s => s.ext > 0).map(s => s.id)).size : 0;
   const nb = (n, un, plus) => `<b>${nbFr(n)}</b> ${n > 1 ? plus : un}`;
-  const maj = D.meta && D.meta.genere_le ? ` · mise à jour le ${dateFr(D.meta.genere_le)}` : "";
-  $("sousTitre").innerHTML = `${nb(props.length, "proposition", "propositions")} de ${nb(nc, "candidat", "candidats")}${nr ? ` (et ${nb(nr, "candidature retirée", "candidatures retirées")})` : ""} à l’élection présidentielle`
-    + (docs ? `, tirées de ${nb(docs, "document", "documents")}` : "") + escHtml(maj) + ".";
+  $("sousTitre").innerHTML = [nb(D.proposals.length, "proposition", "propositions"), nb(nc, "candidat", "candidats"),
+    nr && nb(nr, "retrait", "retraits"), docs && `<a href="#sources">${nb(docs, "document", "documents")}</a>`,
+    D.meta?.genere_le && `<a href="#journal" title="Dernière mise à jour">${escHtml(dateFr(D.meta.genere_le))}</a>`]
+    .filter(Boolean).map(s => `<span>${s}</span>`).join("");
 }
 function codeOf(c) {
   const last = (c.last_name || c.name || c.id).replace(/^(de|d’|d')\s*/i, "");
@@ -164,16 +166,20 @@ function importance(p) {
 
 // Icônes des boutons du bandeau (traits en currentColor : suivent le thème et l'état pressé).
 const ICONES = {
+  sujet: '<path d="M4 4.5h16v12H10l-5 4v-4H4zM8 9h8M8 12h5"/>',
+  chercher: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+  rangees: '<path d="M3 5h18M3 12h18M3 19h18M8 3v4m8 3v4m-6 3v4"/>',
+  reglages: '<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/>',
   aide: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="16.9" r=".6" fill="currentColor"/>',
   oeil: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
   oeilBarre: '<path d="M2.5 12s3.5-6.5 9.5-6.5c1.6 0 3 .4 4.2 1M21.5 12s-3.5 6.5-9.5 6.5c-1.6 0-3-.4-4.2-1M4 20 20 4"/><path d="M9.6 13.4a2.8 2.8 0 0 1 3.8-3.8"/>',
   liste: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1" fill="currentColor"/><circle cx="4.6" cy="12" r="1" fill="currentColor"/><circle cx="4.6" cy="17.5" r="1" fill="currentColor"/>',
   constellation: '<path d="M5 18 10 9l5 5 4-9"/><circle cx="5" cy="18" r="1.6" fill="currentColor"/><circle cx="10" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="14" r="1.6" fill="currentColor"/><circle cx="19" cy="5" r="1.6" fill="currentColor"/>',
   contraste: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
+  partage: '<path d="M12 3.5v11M7.8 7.7 12 3.5l4.2 4.2"/><path d="M5.5 11.5v8h13v-8"/>',
 };
-function icone(btn, nom) {
-  btn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONES[nom]}</svg>`;
-}
+const dessinIcone = nom => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONES[nom]}</svg>`;
+function icone(btn, nom) { btn.innerHTML = dessinIcone(nom); }
 function syncMasque() {
   const b = $("masked"); b.setAttribute("aria-pressed", String(state.masked)); icone(b, state.masked ? "oeilBarre" : "oeil");
   b.title = state.masked ? "Noms masqués (actif) : cliquer pour révéler les noms" : "Noms masqués : comparer les positions sans révéler les candidats";

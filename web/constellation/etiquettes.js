@@ -371,6 +371,19 @@ function espaceDefilement() {
   // exactement de la hauteur du bandeau, et la marge du bas de main (14 px en deux colonnes) termine l'écran
   app.style.minHeight = Math.round(pt + innerHeight - 14 - colle + pb) + "px";
 }
+// Deux colonnes, une seule barre de défilement (la page) : la colonne de droite est collée dans les deux sens. Plus courte
+// que l'écran, elle reste sous la barre ; plus longue, elle défile avec la page jusqu'à montrer son bas (ou son haut, en
+// remontant), puis reste en place. raz : la remettre à son haut (nouvelle fiche), sans faire défiler la vue de gauche.
+let COL_HAUT = null, COL_Y = 0;
+function collerColonne(raz) {
+  const side = document.querySelector(".side");
+  if (!side) return;
+  const y = scrollY, dy = y - COL_Y; COL_Y = y;
+  if (UNE_COLONNE.matches) { if (COL_HAUT != null) { side.style.top = ""; COL_HAUT = null; } return; }
+  const ancre = (document.querySelector(".filters")?.offsetHeight || 0) + 8, bas = innerHeight - side.offsetHeight - 14;
+  const haut = raz || COL_HAUT == null || bas >= ancre ? ancre : Math.min(ancre, Math.max(bas, COL_HAUT - dy));
+  if (haut !== COL_HAUT) { COL_HAUT = haut; side.style.top = haut + "px"; }
+}
 function ajusterHauteur() {
   const S = SCENE;
   if (!S || state.list || $("chartView").classList.contains("hidden")) return;
@@ -645,7 +658,10 @@ function nombresParAxe() {
   const vus = visibleProps();
   return { n: new Map(axesDuMenu().map(k => [k, vus.filter(p => AXES[k].get(p) != null).length])), total: vus.length };
 }
-const rendreFocusAxe = cote => { const q = document.querySelector(`.axe-choix[data-axe="${cote}"]`); if (q) q.focus(); };
+const rendreFocusAxe = cote => {
+  const q = forme() === "rangees" && !state.list ? $("rangeesView").querySelector(".axe-bouton") : document.querySelector(`.axe-choix[data-axe="${cote}"]`);
+  if (q) q.focus();
+};
 // Flèche haut ou bas sur le titre d'un axe : l'axe précédent ou suivant de la liste, sans l'ouvrir. On saute l'axe de
 // l'autre côté (la flèche ne doit pas échanger les deux) et ceux qu'aucune proposition affichée ne touche.
 function axeVoisin(cote, pas) {
@@ -660,31 +676,35 @@ function fermerChoixAxe(rendreFocus) {
   const pop = $("axePop"); if (!pop) return;
   const cote = pop.dataset.axe; pop.remove();
   document.removeEventListener("pointerdown", fermerSiDehors, true);
-  const pill = document.querySelector(`.axe-choix[data-axe="${cote}"]`);
+  const pill = pop.pill?.isConnected ? pop.pill : document.querySelector(`.axe-choix[data-axe="${cote}"]`);
   if (pill) { pill.classList.remove("ouvert"); pill.setAttribute("aria-expanded", "false"); if (rendreFocus) pill.focus(); }
 }
-function fermerSiDehors(e) { const pop = $("axePop"); if (pop && !pop.contains(e.target) && !e.target.closest(".axe-choix")) fermerChoixAxe(false); }
+function fermerSiDehors(e) { const pop = $("axePop"); if (pop && !pop.contains(e.target) && !e.target.closest(".axe-choix, .axe-bouton")) fermerChoixAxe(false); }
+// Le même menu sert aux titres d'axe de la carte et au bouton d'axe des rangées (pill.axe-bouton : un seul axe, ceux
+// des orientations, AXES_RANGEES, ouvert sous le bouton).
 function ouvrirChoixAxe(cote, pill) {
   const deja = $("axePop") && $("axePop").dataset.axe === cote;
   fermerChoixAxe(false);
   if (deja) { pill.focus(); return; }  // second clic sur le même titre : referme
-  const autre = cote === "x" ? "y" : "x";
-  const pop = document.createElement("div"); pop.className = "axe-pop"; pop.id = "axePop"; pop.dataset.axe = cote;
-  pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", cote === "x" ? "Choisir l’axe horizontal" : "Choisir l’axe vertical");
+  const autre = cote === "x" ? "y" : "x", rangees = pill.classList.contains("axe-bouton");
+  const pop = document.createElement("div"); pop.className = "axe-pop"; pop.id = "axePop"; pop.dataset.axe = cote; pop.pill = pill;
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-label", rangees ? "Choisir l’axe des rangées" : cote === "x" ? "Choisir l’axe horizontal" : "Choisir l’axe vertical");
   const tete = document.createElement("div"); tete.className = "axe-pop-tete";
-  tete.innerHTML = cote === "x" ? "<b>Axe horizontal</b> : ce qui se lit de gauche à droite" : "<b>Axe vertical</b> : ce qui se lit de bas en haut";
+  tete.innerHTML = rangees ? "<b>Axe des rangées</b> : ce qui se lit de gauche à droite"
+    : cote === "x" ? "<b>Axe horizontal</b> : ce qui se lit de gauche à droite" : "<b>Axe vertical</b> : ce qui se lit de bas en haut";
   const liste = document.createElement("div"); liste.className = "axe-pop-liste";
   const aide = document.createElement("div"); aide.className = "axe-aide"; aide.setAttribute("aria-live", "polite");
   const montrerAide = k => { aide.textContent = aideAxe(k) || ""; };
   let courant = null;
   const { n: notees, total } = nombresParAxe();
   for (const [nom, keys] of AXE_GROUPES) {
-    const ks = keys.filter(k => AXES[k]); if (!ks.length) continue;
+    const ks = keys.filter(k => AXES[k] && (!rangees || AXES_RANGEES.includes(k) || k === state[cote])); if (!ks.length) continue;
     const h = document.createElement("h3"); h.textContent = nom; liste.append(h);
     for (const k of ks) {
       const u = uiOf(k), b = document.createElement("button"); b.type = "button"; b.dataset.k = k;
       const n = document.createElement("span"); n.className = "axe-nom"; n.textContent = (u.menu || u.title) + (u.exp ? " (expérimental)" : "");
-      if (state[autre] === k) { const a = document.createElement("span"); a.className = "axe-autre"; a.textContent = `déjà ${autre === "x" ? "à l’horizontale" : "à la verticale"} : les deux axes s’échangent`; n.append(a); }
+      if (!rangees && state[autre] === k) { const a = document.createElement("span"); a.className = "axe-autre"; a.textContent = `déjà ${autre === "x" ? "à l’horizontale" : "à la verticale"} : les deux axes s’échangent`; n.append(a); }
       const nb = document.createElement("span"); nb.className = "axe-n"; nb.textContent = `${notees.get(k)} sur ${total}`;
       nb.title = "Propositions affichées qui sont notées sur cet axe";
       b.append(n, nb);
@@ -707,7 +727,7 @@ function ouvrirChoixAxe(cote, pill) {
       e.preventDefault(); bs[(i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus();
     }
   });
-  const carte = $("chartView"); carte.append(pop);
+  const carte = rangees ? $("rangeesView") : $("chartView"); carte.append(pop);
   // Zone d'aide à la hauteur du plus long texte : rien n'est coupé, et la fenêtre ne change pas de taille d'un axe à l'autre.
   let hAide = 0;
   for (const b of liste.querySelectorAll("button")) { aide.textContent = aideAxe(b.dataset.k) || ""; hAide = Math.max(hAide, aide.offsetHeight); }
@@ -720,7 +740,8 @@ function ouvrirChoixAxe(cote, pill) {
   pop.style.maxHeight = Math.max(hAide + 140, Math.min(560, innerHeight * .7, basVue - hautVue)) + "px";
   const W = pop.offsetWidth, H = pop.offsetHeight;
   let left, top;
-  if (cote === "x") { left = rp.left + rp.width / 2 - W / 2; top = rp.top - H - 8; }
+  if (rangees) { left = rp.left; top = rp.bottom + 6; }
+  else if (cote === "x") { left = rp.left + rp.width / 2 - W / 2; top = rp.top - H - 8; }
   else { left = rp.right + 8; top = rp.top + rp.height / 2 - H / 2; }
   pop.style.left = clamp(left - rc.left, 8, Math.max(8, rc.width - W - 8)) + "px";
   pop.style.top = (clamp(top, hautVue, Math.max(hautVue, basVue - H)) - rc.top) + "px";

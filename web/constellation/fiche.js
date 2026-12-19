@@ -98,6 +98,53 @@ const COST_LABELS = { sans_impact_notable: "sans impact notable", cout_faible: "
   gain_important: "gain 1–10 Md€/an", gain_massif: "gain > 10 Md€/an", indeterminable: "indéterminable" };
 // Accès aux droits (compris dans Immigration) et effet sur les revenus (copie de Gain ou perte) ne sont plus listés à part.
 const DIM_ROWS = ["eco", "soc", "ouverture", "sov", "ecolo", "inst", "inter", "defense", "rights_income", "revenu_position", "revenu_effet", "revenu_redistrib", "rupture", "feasibility"];
+function axesAffiches() {
+  if (forme() === "sujet") return [];
+  return forme() === "rangees" || state.x === state.y ? [state.x] : [state.x, state.y];
+}
+function axesFiche() {
+  const actifs = axesAffiches();
+  return actifs.length ? [...new Set([...actifs, ...DIM_ROWS])].filter(k => AXES[k] && !AXES[k].haloOnly) : [];
+}
+// Les curseurs des axes affichés viennent en tête de fiche ; les autres suivent, sous un libellé de groupe.
+function autresAxes(box, autres) {
+  if (!autres.childNodes.length) return;
+  box.append(creer("h4", "fiche-groupe", "Autres axes"), autres);
+}
+// Axe sans note (« sans rapport ») : par défaut seulement nommé, replié en bas de la fiche ; avec le réglage
+// « Montrer les axes sans rapport », à sa place parmi les curseurs, piste hachurée et sans repère.
+function sansNote(zone, k, vides, p) {
+  if (state.axesVides) zone.append(sliderVide(k, p)); else vides.push(k);
+}
+function sliderVide(k, p) {
+  const u = uiOf(k), wrap = creer("div", "slider sl-vide"), head = creer("div", "sl-head"), poles = creer("div", "sl-poles");
+  const avant = p?.rev?.jev?.[k];
+  head.append(creer("span", "", u.title), creer("span", "sl-meta", avant == null ? "" : `1re lecture : ${qual(k, avant)}`));
+  poles.append(creer("span", "", u.poles[0] || ""), creer("span", "sl-val", "sans rapport"), creer("span", "", u.poles[1] || ""));
+  wrap.append(head, creer("div", "sl-track"), poles);
+  wrap.setAttribute("role", "img");
+  wrap.setAttribute("aria-label", `${u.title} : sans note, le texte ne s’applique pas à cet axe ou ne permet pas de trancher`);
+  wrap.title = "Pas de note : ce n’est pas une position neutre.";
+  return wrap;
+}
+function axesSansNote(box, axes, p) {
+  if (!axes.length) return;
+  const noms = axes.map(k => {
+    const nom = uiOf(k).title, avant = p?.rev?.jev?.[k];
+    return avant == null ? nom : `${nom} (1re lecture : ${qual(k, avant)})`;
+  });
+  const d = replie("axes-sans-note", axes.length === 1 ? "Un axe sans rapport" : `${axes.length} axes sans rapport`,
+    creer("p", "", noms.join(" · ")));
+  d.classList.add("axes-vides");
+  const note = creer("p", "muted", "Une note absente n’est pas une position neutre : le texte ne s’applique pas à l’axe ou ne permet pas de trancher. ");
+  const montrer = creer("button", "linkbtn", "Les montrer à leur place");
+  montrer.type = "button";
+  montrer.title = "Réglage gardé dans l’adresse de la vue (Réglages › Dans les fiches)";
+  montrer.addEventListener("click", () => { state.axesVides = true; $("axesVides").checked = true; render(); });
+  note.append(montrer);
+  d.append(note);
+  box.append(d);
+}
 const GUIDE_OUVERT = new Set();  // rubriques du guide dépliées par le lecteur
 // Guide fermé par le lecteur : retenu dans ce navigateur (commodité seulement ; sans stockage, il reste ouvert).
 let GUIDE_FERME = false;
@@ -108,10 +155,8 @@ function guideFerme(v) {
 }
 // « Comment lire la carte » (accueil) : vue d'ensemble, guide affiché (rouvert s'il était fermé) et mis en vue.
 function ouvrirGuide() {
-  if (GUIDE_FERME) { guideFerme(false); if (!state.selected) renderDetail(); }
-  if (state.list) { state.list = false; syncView(); render(); }
-  versEnsemble();
-  if (state.selected) { state.selected = null; renderDetail(); }
+  guideFerme(false);
+  porteDepart(); render();
   requestAnimationFrame(() => $("detail").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" }));
 }
 let DETAIL_CLE;  // fiche affichée : quand elle change, la page remonte en haut de la carte si celle-ci a défilé au-dessus
@@ -170,10 +215,13 @@ function renderDetailCorps(stars = LAST_STARS) {
   box.setAttribute("aria-live", sel ? "polite" : "off");  // le guide ne se relit pas à chaque rendu
   const cle = JSON.stringify(sel ? { c: sel.cand, p: sel.prop, s: sel.star } : null);
   if (cle !== DETAIL_CLE) {
+    state.listAxis = null;
     if (DETAIL_CLE !== undefined) queueMicrotask(() => {  // après la construction : une fiche plus courte recale d'abord la page
-      const f = document.querySelector(".filters"), ch = $("choixPanneau");
-      const haut = (f && getComputedStyle(f).position === "sticky" ? f.offsetHeight : 0)
-        + (CHOIX && getComputedStyle(ch).position === "sticky" ? ch.offsetHeight + 12 : 0);  // panneau des choix collé au-dessus
+      if (sel) entree(box);
+      if (!sel || VISITE || !box.offsetHeight) return;
+      collerColonne(true);  // deux colonnes : la colonne revient à son haut, la vue de gauche ne bouge pas
+      const f = document.querySelector(".filters");
+      const haut = f && getComputedStyle(f).position === "sticky" ? f.offsetHeight : 0;
       const dy = box.getBoundingClientRect().top - haut - 8;
       if (dy < 0) window.scrollBy({ top: dy, behavior: reducedMotion() ? "auto" : "smooth" });
     });
@@ -182,9 +230,8 @@ function renderDetailCorps(stars = LAST_STARS) {
   if (sel) {
     box.head = document.createElement("div"); box.head.className = "detail-head"; box.append(box.head);
     // visible seulement en une colonne (tablette en portrait, téléphone) : la fiche est alors sous le graphique
-    const [retour, vue] = { rangees: ["↑ Revenir aux rangées", "rangeesView"], sujet: ["↑ Revenir aux réponses", "reponsesView"] }[forme()] || ["↑ Revenir au graphique", "chartView"];
-    const up = document.createElement("button"); up.type = "button"; up.className = "linkbtn backchart"; up.textContent = retour;
-    up.addEventListener("click", () => $(vue).scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }));
+    const retour = state.list ? "la liste" : { rangees: "la rangée", sujet: "la réponse", carte: "la carte" }[forme()];
+    const up = bouton("↑ Revenir à " + retour, () => retourVue(), "linkbtn backchart");
     box.head.append(up);
   }
   const prop = sel && sel.prop && D.proposals.find(q => q.id === sel.prop), etoile = sel && sel.star && stars && stars.find(q => q.key === sel.star);
@@ -205,12 +252,18 @@ function renderDetailCorps(stars = LAST_STARS) {
   box.prepend(fermer);
   if (box.head) box.prepend(box.head);  // sélection disparue : l'en-tête reste en tête
   const ux = uiOf(state.x), uy = uiOf(state.y);
-  if (forme() === "rangees") guideRangees(box);
+  if (state.list) {
+    box.querySelector(".guide-titre").textContent = "Lire la liste";
+    box.querySelector(".guide-pas").replaceChildren(...[
+      "Sélectionnez un titre de colonne pour trier. Une deuxième fois inverse l’ordre.",
+      "Ouvrez une ligne pour lire la fiche. Un tiret indique une note absente, pas une valeur nulle.",
+    ].map(txt => creer("li", "", txt)));
+    box.querySelector("details.guide-plus").remove();
+  } else if (forme() === "rangees") guideRangees(box);
+  else box.classList.add("guide-carte");
   const axes = box.querySelector('[data-guide="axes"]');
-  if (axes) axes.textContent = `En ce moment : « ${ux.title} » de gauche à droite (de « ${ux.poles[0]} » à « ${ux.poles[1]} ») et « ${uy.title} » de bas en haut (de « ${uy.poles[0]} » à « ${uy.poles[1]} »). La liste des axes dit ce que mesure chacun.`;
-  const n = visibleProps().length;
-  const compte = box.querySelector('[data-guide="compte"]');
-  if (compte) compte.textContent = `${n.toLocaleString("fr-FR")} propositions affichées.`;
+  if (axes) axes.textContent = `↔ ${ux.title} · ↕ ${uy.title}`;
+  if (!VISITE) box.querySelector(".guide-pied").before(bouton("Visite guidée · 1 min", lancerVisite, "sj-btn visite-lien"));
   for (const d of box.querySelectorAll("details")) {  // garder ouvert ce que le lecteur a déplié
     const cle = d.querySelector("summary").textContent;
     d.open = GUIDE_OUVERT.has(cle);
@@ -256,9 +309,9 @@ function choisirAxe(cote, k) {
   try { sel.dispatchEvent(new Event("change")); } finally { GARDER_SELECTION = false; }
 }
 // Curseur : piste colorée du pôle bas au pôle haut ; point = valeur ; zone claire = écart (moitié centrale) ; anneau = 1re lecture.
-function slider(k, { value, range, jev, meta, tip, vide }) {
+function slider(k, { value, range, jev, meta, tip }) {
   const ax = AXES[k], u = uiOf(k), [lo, hi] = ax.range, pct = v => clamp((v - lo) / (hi - lo) * 100, 0, 100);
-  const wrap = document.createElement("div"); wrap.className = "slider" + (value == null ? " sl-na" : "");
+  const wrap = document.createElement("div"); wrap.className = "slider";
   const head = document.createElement("div"); head.className = "sl-head";
   const name = document.createElement("span"); name.textContent = u.title;
   if (u.exp) { const x = document.createElement("span"); x.className = "badge exp"; x.textContent = "expérimental"; x.title = u.exp; name.append(x); }
@@ -267,19 +320,19 @@ function slider(k, { value, range, jev, meta, tip, vide }) {
   const track = document.createElement("div"); track.className = "sl-track"; track.style.background = gradientCss(k);
   if (range) { const r = document.createElement("span"); r.className = "sl-range"; r.style.left = pct(range[0]) + "%"; r.style.width = Math.max(pct(range[1]) - pct(range[0]), 1.5) + "%"; track.append(r); }
   if (jev != null) { const j = document.createElement("span"); j.className = "sl-jev"; j.style.left = pct(jev) + "%"; j.title = "1re lecture : " + qual(k, jev) + " (" + fmtAxis(k, jev) + ")"; track.append(j); }
-  if (value != null) { const mk = document.createElement("span"); mk.className = "sl-mark"; mk.style.left = pct(value) + "%"; track.append(mk); }
+  const mk = creer("span", "sl-mark"); mk.style.left = pct(value) + "%"; track.append(mk);
   const poles = document.createElement("div"); poles.className = "sl-poles";
   const a = document.createElement("span"); a.textContent = u.poles[0] || "";
   const v = document.createElement("span"); v.className = "sl-val";
-  v.textContent = value == null && vide ? vide : qual(k, value);
-  if (value != null) v.title = `Note ${fmtAxis(k, value)}, sur une échelle de ${fmtAxis(k, lo)} à ${fmtAxis(k, hi)}`;  // le chiffre reste accessible, sans s'afficher
+  v.textContent = qual(k, value);
+  v.title = `Note ${fmtAxis(k, value)}, sur une échelle de ${fmtAxis(k, lo)} à ${fmtAxis(k, hi)}`;
   const b = document.createElement("span"); b.textContent = u.poles[1] || "";
   poles.append(a, v, b);
   const interactif = (meta || []).some(x => x && x.tagName === "BUTTON");  // un bouton dans un role="img" serait inaccessible
-  const desc = `${u.title} : ${value == null && vide ? vide : qual(k, value)}${value != null ? " (" + fmtAxis(k, value) + ")" : ""}, de « ${u.poles[0]} » à « ${u.poles[1]} »`;
+  const desc = `${u.title} : ${v.textContent} (${fmtAxis(k, value)}), de « ${u.poles[0]} » à « ${u.poles[1]} »`;
   if (interactif) { track.setAttribute("role", "img"); track.setAttribute("aria-label", desc); } else { wrap.setAttribute("role", "img"); wrap.setAttribute("aria-label", desc); }
   wrap.append(head, track, poles);
-  const glissable = !TOUCH && [...$("axisX").options].some(o => o.value === k);
+  const glissable = !TOUCH && !state.list && forme() === "carte" && [...$("axisX").options].some(o => o.value === k);
   if (glissable) {
     wrap.draggable = true; wrap.classList.add("sl-drag");
     if (tip) tip = { ...tip, foot: (tip.foot ? tip.foot + " " : "") + "Glisser ce curseur vers le bas du graphique ou son bord gauche pour en faire un axe." };
@@ -347,8 +400,8 @@ function enteteFiche(box, { c, t, titre }) {
   box.head.append(fil);
   if (titre) { const h = document.createElement("h3"); h.className = "fiche-titre"; h.textContent = titre; box.head.append(h); }
   const x = document.createElement("button"); x.type = "button"; x.className = "guide-fermer fiche-fermer"; x.textContent = "×";
-  x.setAttribute("aria-label", "Fermer la fiche"); x.title = "Fermer la fiche et revenir à la vue d’ensemble";
-  x.addEventListener("click", versEnsemble);
+  x.setAttribute("aria-label", "Fermer la fiche"); x.title = "Fermer la fiche (Échap)";
+  x.addEventListener("click", () => { if (UNE_COLONNE.matches) retourVue(); versEnsemble(); });
   box.head.append(x);
 }
 // Survol, dans la fiche, d'un élément du graphique (proposition, thème, candidat) : s'il est hors de la vue (zoom,
@@ -382,95 +435,147 @@ function amenerDansLaVue(px, py) {
   animate(CAM, clampCam({ x0: c.x0 + dx, x1: c.x1 + dx, y0: c.y0 + dy, y1: c.y1 + dy }), pe, pe, null, 450);
 }
 let CHIFFRES_OUVERT = false;  // fiche d'un candidat : « Détails chiffrés » replié tant que le lecteur ne l'ouvre pas
+function lienProgramme(c, t) {
+  if (state.masked) return null;
+  const a = creer("a", "", t ? "Toutes ses citations sur ce thème →" : "Programme et sources →");
+  a.href = `/candidats/${c}` + (t ? `/${t}` : "");
+  return a;
+}
+// Sous l'en-tête des fiches candidat et pastille : une seule ligne d'indications (identité, décompte, lien vers les pages),
+// du même style que la source sous la citation d'une proposition.
+function ligneFiche(box, parts, lien) {
+  const d = creer("div", "fiche-source fiche-ligne"), texte = parts.filter(Boolean).join(" · ");
+  d.append(texte);
+  if (lien) d.append(texte ? " · " : "", lien);
+  box.append(d);
+}
+// Une proposition dans une liste de fiche : son titre, et à côté (ou dessous) ce qui la situe. Survol : repérée sur la vue.
+function ligneFicheProp(p, s, meta, dessous) {
+  const li = creer("li"), b = creer("button", "fiche-prop" + (dessous ? " dessous" : ""));
+  b.type = "button"; b.title = "Lire la citation et la source";
+  const m = creer("span", "fp-meta"); m.append(...meta);
+  b.append(creer("span", "fp-titre", maskText(p.title) || p.id), m);
+  b.addEventListener("click", () => goToProp(s, p));
+  surbriller(b, p);
+  li.append(b);
+  return li;
+}
+// Piste réduite (tableau des thèmes d'un candidat) : le dégradé de l'axe, la plage centrale et le repère, sans libellés.
+function pisteMini(k, value, range) {
+  const [lo, hi] = AXES[k].range, pct = v => clamp((v - lo) / (hi - lo) * 100, 0, 100);
+  const track = creer("span", "sl-track sl-mini");
+  if (value == null) { track.classList.add("vide"); return track; }
+  track.style.background = gradientCss(k);
+  if (range) { const r = creer("span", "sl-range"); r.style.left = pct(range[0]) + "%"; r.style.width = Math.max(pct(range[1]) - pct(range[0]), 2) + "%"; track.append(r); }
+  const mk = creer("span", "sl-mark"); mk.style.left = pct(value) + "%"; track.append(mk);
+  return track;
+}
+// Fiche d'un candidat, dans l'ordre de lecture : qui il est (une ligne) ; sa position sur les axes affichés ; ses propositions
+// les plus importantes ; ses thèmes, en tableau (une ligne par thème, une colonne par axe) ; les détails chiffrés, repliés.
+// Le graphique suit : un thème ouvert se referme et la constellation se cadre sur le candidat.
 function candDetail(box, id, stars) {
   const c = CANDS.get(id);
   enteteFiche(box, { c: id }); couleurFiche(box, id);
   const mine = stars.filter(s => s.c === id).sort((a, b) => b.n - a.n);
   const nProps = mine.reduce((a, s) => a + s.n, 0);
-  const sub = document.createElement("div"); sub.className = "muted cand-sub";
   const ident = state.masked ? "" : [c.party_short, c.movement].filter((v, i, a) => v && a.indexOf(v) === i).join(" · ");
-  sub.textContent = (ident ? ident + " · " : "") + (estRetire(id) ? retraitTexte(id) + " " : "") + (mine.length
-    ? `${nProps.toLocaleString("fr-FR")} proposition${nProps > 1 ? "s" : ""} sur ${mine.length} thème${mine.length > 1 ? "s" : ""}.`
-    : "Aucune proposition affichée : candidat ou thèmes masqués, ou recherche sans résultat.");
-  box.head.append(sub);
+  ligneFiche(box, [ident, estRetire(id) ? retraitTexte(id).replace(/\.$/, "") : "", mine.length
+    ? `${nProps.toLocaleString("fr-FR")} proposition${nProps > 1 ? "s" : ""} sur ${mine.length} thème${mine.length > 1 ? "s" : ""}`
+    : "Aucune proposition affichée : candidat ou thèmes masqués, ou recherche sans résultat"], mine.length ? lienProgramme(id) : null);
   if (!mine.length) return;
-  // Centre du candidat, tous thèmes confondus, sur les axes du graphique.
-  const ctr = centres(mine).find(x => x.c === id);
-  for (const k of [state.x, state.y]) {
-    const tip = { title: `${uiOf(k).title} · ${candName(id)}`, rows: [{ k, v: ctr ? (k === state.x ? ctr.x : ctr.y) : null }],
-      foot: `Position d’ensemble du candidat sur cet axe, tous thèmes réunis.${ctr && ctr.fragile ? " Elle repose sur peu de propositions : elle peut encore bouger." : ""}` };
-    box.append(slider(k, { value: ctr ? (k === state.x ? ctr.x : ctr.y) : null, meta: [ctr && ctr.fragile ? "position fragile" : ""], tip }));
+  // Un seul axe renseigné suffit pour la fiche, même quand il en faut deux pour placer l'étoile sur la carte.
+  const actifs = axesAffiches(), vides = [], ici = document.createDocumentFragment();
+  const points = forme() === "rangees" && !rangeesParThemes(visibleProps());
+  for (const k of actifs) {
+    const value = points ? stats(axisVals(mine.flatMap(s => s.props), k))?.c : centreOf(mine, k);
+    if (value == null) { sansNote(ici, k, vides); continue; }
+    const fragile = fiabilite(mine, k) < SEUIL_FRAGILE;
+    const tip = { title: `${uiOf(k).title} · ${candName(id)}`, rows: [{ k, v: value }],
+      foot: `Position du candidat pour la sélection affichée.${fragile ? " Peu de propositions : cette position peut encore bouger." : ""}` };
+    ici.append(slider(k, { value, meta: [fragile ? "position fragile" : ""], tip }));
   }
-  // Ce qui se lit d'abord : ses propositions les plus importantes (titre, thème), un clic ouvre la citation et la source.
+  if (ici.childNodes.length) box.append(creer("h4", "fiche-groupe", actifs.length > 1 ? "Sur les axes affichés" : "Sur l’axe affiché"), ici);
+  axesSansNote(box, vides);
+  // Ses propositions les plus importantes (titre, thème), un clic ouvre la citation et la source.
   const top = mine.flatMap(s => s.props.map(p => ({ p, s, i: importance(p) }))).filter(x => x.i != null).sort((a, b) => b.i - a.i).slice(0, 4);
   if (top.length) {
-    const bloc = document.createElement("div"); bloc.className = "cand-top";
-    const ht = document.createElement("h4"); ht.className = "muted"; ht.textContent = "Ses propositions les plus importantes";
-    const ul = document.createElement("ul");
-    for (const { p, s, i } of top) {
-      const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.className = "cand-top-item";
-      const t = document.createElement("span"); t.className = "ct-titre"; t.textContent = maskText(p.title);
-      const m = document.createElement("span"); m.className = "muted"; m.append(pictoEl(s.t, candColor(s.c)), `${themeName(s.t)} · importance ${qual("importance", i).toLowerCase()}`);
-      b.append(t, m); b.title = "Lire la citation et la source";
-      b.addEventListener("click", () => goToProp(s, p));
-      b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") flashProp(p.id, true, s.key, true); });
-      b.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") flashProp(p.id, false, s.key, true); });
-      b.addEventListener("focus", () => { if (LAST_TYPE !== "touch") flashProp(p.id, true, s.key, true); });
-      b.addEventListener("blur", () => { if (LAST_TYPE !== "touch") flashProp(p.id, false, s.key, true); });
-      li.append(b); ul.append(li);
-    }
-    bloc.append(ht, ul); box.append(bloc);
+    const ul = creer("ul", "fiche-props");
+    for (const { p, s, i } of top) ul.append(ligneFicheProp(p, s, [pictoEl(s.t, candColor(s.c)), `${themeName(s.t)} · ${qual("importance", i).toLowerCase()}`], true));
+    box.append(creer("h4", "fiche-groupe", "Ses propositions les plus importantes"), ul);
   }
-  const chiffres = document.createElement("details"); chiffres.className = "cand-chiffres"; chiffres.open = CHIFFRES_OUVERT;
-  chiffres.addEventListener("toggle", () => { CHIFFRES_OUVERT = chiffres.open; });
-  const sm = document.createElement("summary"); sm.textContent = "Détails chiffrés : fréquences et couverture";
-  chiffres.append(sm, frequenceCand(id), couvertureCand(id, mine, stars));
-  box.append(chiffres);
   // Tri des thèmes : par nombre de propositions ou par importance (valeur centrale de l'importance de ses propositions, comme le halo).
   const imp = new Map(mine.map(s => { const st = stats(axisVals(s.props, "importance")); return [s.key, st ? st.c : null]; }));
   const parImp = state.candSort === "imp";
   if (parImp) mine.sort((a, b) => (imp.get(b.key) ?? -1) - (imp.get(a.key) ?? -1) || b.n - a.n);
-  const tri = document.createElement("div"); tri.className = "tri";
-  const ht = document.createElement("h4"); ht.className = "muted"; ht.textContent = `Thèmes (${mine.length})`;
-  const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Trier les thèmes");
+  const tri = creer("div", "tri");
+  const seg = creer("span", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Trier les thèmes");
   for (const [val, txt, tt] of [["n", "Plus fournis", "Du thème qui compte le plus de propositions au moins fourni"],
     ["imp", "Plus importants", "Du thème le plus important dans le programme au moins important (importance de ses propositions)"]]) {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.title = tt;
+    const b = bouton(txt, () => { state.candSort = val; renderDetail(); }); b.title = tt;
     b.setAttribute("aria-pressed", String((state.candSort || "n") === val));
-    b.addEventListener("click", () => { state.candSort = val; renderDetail(); });
     seg.append(b);
   }
-  tri.append(ht, seg);
+  tri.append(creer("h4", "", `Ses thèmes · ${mine.length}`), seg);
   box.append(tri);
+  // Tableau des thèmes : les axes affichés en colonnes, leur nom et leurs pôles une seule fois, en tête.
+  const table = creer("div", "cand-themes");
+  table.style.gridTemplateColumns = actifs.length ? `minmax(0, 1.15fr) repeat(${actifs.length}, minmax(0, 1fr))` : "minmax(0, 1fr)";
+  if (actifs.length) {
+    const tete = creer("div", "ct-tete"); tete.setAttribute("aria-hidden", "true"); tete.append(creer("span"));
+    for (const k of actifs) {
+      const u = uiOf(k), h = creer("span", "ct-axe"), poles = creer("span", "ct-poles");
+      poles.append(creer("span", "", "← " + (u.poles[0] || "")), creer("span", "", (u.poles[1] || "") + " →"));
+      h.append(creer("span", "ct-axe-nom", u.title), poles);
+      tete.append(h);
+    }
+    table.append(tete);
+  }
   for (const s of mine) {
-    const sec = document.createElement("div"); sec.className = "cand-theme";
-    const head = document.createElement("button"); head.type = "button"; head.className = "cand-theme-head";
-    const t = document.createElement("span"); t.className = "ct-nom"; t.append(pictoEl(s.t, candColor(s.c)), themeName(s.t));
-    const n = document.createElement("span"); n.className = "muted";
+    const b = creer("button", "cand-theme"); b.type = "button"; b.title = "Ouvrir ce thème";
     const nTxt = `${s.n} proposition${s.n > 1 ? "s" : ""}${s.n < 10 ? " · fragile" : ""}`, iv = imp.get(s.key);
-    n.textContent = parImp ? `${iv == null ? "importance inconnue" : `${qual("importance", iv)} (${Math.round(iv)})`} · ${s.n} prop.` : nTxt;
-    if (parImp) n.title = nTxt;
-    head.append(t, n);
-    head.title = s.sx || s.sy ? "Ouvrir les propositions de ce thème sur le graphique" : "Voir le détail de ce thème";
-    head.addEventListener("click", () => {
+    const nom = creer("span", "ct-nom-cell"), t = creer("span", "ct-nom");
+    t.append(pictoEl(s.t, candColor(s.c)), themeName(s.t));
+    nom.append(t, creer("span", "ct-meta", parImp ? `${iv == null ? "importance inconnue" : qual("importance", iv).toLowerCase()} · ${s.n} prop.` : nTxt));
+    b.append(nom);
+    const desc = [`${themeName(s.t)} : ${nTxt}`];
+    for (const k of actifs) {
+      const st = k === state.x ? s.sx : s.sy, cell = creer("span", "ct-piste");
+      const q = creer("span", "ct-qual", st ? qual(k, st.c) : "sans note"); q.title = q.textContent;  // texte entier s'il est coupé
+      cell.append(pisteMini(k, st ? st.c : null, st ? [st.lo, st.hi] : null), q);
+      desc.push(`${uiOf(k).title} : ${st ? qual(k, st.c) : "sans note"}`);
+      if (st) {
+        const tip = { title: `${uiOf(k).title} · ${themeName(s.t)}`, rows: [{ k, v: st.c, range: [st.lo, st.hi], note: lecture(k, st) }], foot: partAxe(st.n, s.n), gauche: true };
+        cell.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, tip));
+        cell.addEventListener("pointerleave", leaveTip);
+      }
+      b.append(cell);
+    }
+    b.setAttribute("aria-label", desc.join(" ; "));
+    b.addEventListener("click", () => {
       if (!state.list && (s.sx || s.sy) && state.zoom !== s.key) { zoomIn(s); revealDetail(); }
       else { state.selected = { star: s.key }; renderDetail(); }
     });
     // Mise en évidence de l'étoile sur le graphique (même geste que dans les listes de la fiche d'une étoile).
-    head.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") flashProp(null, true, s.key, true); });
-    head.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") flashProp(null, false, s.key, true); });
-    head.addEventListener("focus", () => { if (LAST_TYPE !== "touch") flashProp(null, true, s.key, true); });
-    head.addEventListener("blur", () => { if (LAST_TYPE !== "touch") flashProp(null, false, s.key, true); });
-    sec.append(head);
-    for (const k of [state.x, state.y]) {
-      const st = k === state.x ? s.sx : s.sy;
-      const tip = { title: `${uiOf(k).title} · ${themeName(s.t)}`, rows: [{ k, v: st ? st.c : null, range: st ? [st.lo, st.hi] : null, note: lecture(k, st) }],
-        foot: st ? partAxe(st.n, s.n)
-          : "Aucune proposition de ce thème ne touche à cet axe." };
-      sec.append(slider(k, { value: st ? st.c : null, range: st ? [st.lo, st.hi] : null, tip }));
-    }
-    box.append(sec);
+    b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") flashProp(null, true, s.key, true); });
+    b.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") flashProp(null, false, s.key, true); });
+    b.addEventListener("focus", () => { if (LAST_TYPE !== "touch") flashProp(null, true, s.key, true); });
+    b.addEventListener("blur", () => { if (LAST_TYPE !== "touch") flashProp(null, false, s.key, true); });
+    table.append(b);
   }
+  box.append(table);
+  const chiffres = creer("details", "cand-chiffres"); chiffres.open = CHIFFRES_OUVERT;
+  chiffres.addEventListener("toggle", () => { CHIFFRES_OUVERT = chiffres.open; });
+  chiffres.append(creer("summary", "", "Détails chiffrés : fréquences et couverture"), ...[frequenceCand(id), couvertureCand(id, mine, stars)].filter(Boolean));
+  box.append(chiffres);
+}
+// Une ligne des détails chiffrés : le nom et la valeur sur une ligne, l'explication dessous.
+function chiffre(box, nom, val, note, aide) {
+  const d = creer("div", "chiffre");
+  d.append(creer("span", "ch-nom", nom), creer("span", "ch-val", val || ""));
+  if (note) d.append(creer("span", "ch-note", note));
+  if (aide) d.title = aide;
+  box.append(d);
+  return d;
 }
 // Indicateurs de fréquence : propositions comptées pour 1 000 propositions du programme (toutes celles de l'export, quels
 // que soient les filtres), et non une position sur un axe.
@@ -510,32 +615,28 @@ function frequencesNettes() {
   return (D._net = par);
 }
 function frequenceCand(id) {
-  const box = document.createElement("div"); box.className = "cand-freq";
+  const box = creer("div", "cand-freq");
+  box.append(creer("h5", "ch-groupe", "Fréquences, dans tout le programme"));
   const net = frequencesNettes(), g = net.get(id) || { n: 0 };
   const signe = x => (x > 0 ? "+" : "") + Math.round(x).toLocaleString("fr-FR").replace("-", "−");
   for (const [k, s] of Object.entries(SENS_UNIQUE)) {
     const t = g[k]; if (!AXES[k] || !t || !(t.dom + t.opp)) continue;
     const taux = [...net.values()].filter(x => x.n).map(x => (x[k] ? 1000 * (x[k].dom - x[k].opp) : 0) / x.n);
     const moy = taux.reduce((a, b) => a + b, 0) / taux.length, pole = uiOf(k).poles[s > 0 ? 1 : 0].toLowerCase();
-    const row = document.createElement("div"); row.className = "muted";
-    row.textContent = `${uiOf(k).title}, fréquence nette : ${signe(1000 * (t.dom - t.opp) / g.n)} pour 1 000 propositions dans le sens « ${pole} »`
-      + ` (${t.dom} dans ce sens, ${t.opp} dans l’autre, sur ${nbFr(g.n)} ; moyenne des candidats : ${signe(moy)}).`;
-    row.title = "Sur cet axe, presque toutes les propositions vont dans le même sens : beaucoup de candidats ont presque le même centre. La fréquence nette compte les propositions qui vont dans ce sens, moins celles qui vont dans l’autre, pour 1 000 propositions du programme. Elle mesure la place du sujet dans le programme, pas une position ; elle dépend aussi du découpage des propositions.";
-    box.append(row);
+    chiffre(box, `${uiOf(k).title}, fréquence nette`, `${signe(1000 * (t.dom - t.opp) / g.n)} pour 1 000`,
+      `${t.dom} dans le sens « ${pole} », ${t.opp} dans l’autre, sur ${nbFr(g.n)} · moyenne des candidats : ${signe(moy)}`,
+      "Sur cet axe, presque toutes les propositions vont dans le même sens : beaucoup de candidats ont presque le même centre. La fréquence nette compte les propositions qui vont dans ce sens, moins celles qui vont dans l’autre, pour 1 000 propositions du programme. Elle mesure la place du sujet dans le programme, pas une position ; elle dépend aussi du découpage des propositions.");
   }
-  const par = frequences(), f = par.get(id) || { n: 0 };
+  const par = frequences(), f = par.get(id) || { n: 0 }, dec = x => x.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
   for (const [k, [label, aide]] of Object.entries(INDICATEURS)) {
     if (!par.vus.has(k)) continue;
     const taux = f.n ? 1000 * (f[k] || 0) / f.n : null;
     const tous = [...par.values()].filter(x => x.n).map(x => 1000 * (x[k] || 0) / x.n);
     const moy = tous.length ? tous.reduce((a, b) => a + b, 0) / tous.length : null;
-    const row = document.createElement("div"); row.className = "muted";
-    row.textContent = `${label} : ${taux == null ? "—" : taux.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} pour 1 000 propositions`
-      + ` (${f[k] || 0} sur ${f.n.toLocaleString("fr-FR")})${moy == null ? "" : ` ; moyenne des candidats : ${moy.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}`}.`;
-    row.title = aide;
-    box.append(row);
+    chiffre(box, label, taux == null ? "—" : `${dec(taux)} pour 1 000`,
+      `${f[k] || 0} sur ${nbFr(f.n)}${moy == null ? "" : ` · moyenne des candidats : ${dec(moy)}`}`, aide);
   }
-  return box;
+  return box.childElementCount > 1 ? box : null;
 }
 // Couverture d'un candidat, sur tout l'export (quels que soient les filtres) : propositions sans aucun axe, lues avec
 // l'ancienne rédaction du questionnaire (lec.v5), propositions écologiques dont l'effet sur les revenus est lu.
@@ -556,28 +657,30 @@ function couvertures() {
   return (D._cov = par);
 }
 function couvertureCand(id, mine, stars) {
-  const box = document.createElement("div"); box.className = "cand-freq cand-couv";
-  const ligne = (txt, aide) => { const d = document.createElement("div"); d.className = "muted"; d.textContent = txt; if (aide) d.title = aide; box.append(d); return d; };
+  const box = creer("div", "cand-freq cand-couv");
+  box.append(creer("h5", "ch-groupe", "Couverture et dispersion"));
   const cov = couvertures(), f = cov.get(id);
   if (f && f.n) {
     const taux = [...cov.values()].filter(x => x.n).map(x => x.sans / x.n), moy = taux.reduce((a, b) => a + b, 0) / taux.length;
-    ligne(`Sans position : ${pctFr(f.sans, f.n)} de ses propositions ne touchent aucun axe (${nbFr(f.sans)} sur ${nbFr(f.n)} ; moyenne des candidats : ${Math.round(100 * moy)} %).`,
+    chiffre(box, "Sans position", pctFr(f.sans, f.n), `${nbFr(f.sans)} sur ${nbFr(f.n)} ne touchent aucun axe · moyenne des candidats : ${Math.round(100 * moy)} %`,
       "Propositions sans position sur aucun axe : déclarations sans dispositif, organisation de l’administration, procédure, ou sujet qu’aucun axe ne mesure (territoire, moyens de la police…). Elles restent dans les listes, mais pas sur la carte.");
     if ([...cov.values()].some(x => x.v5))
-      ligne(`Ancienne rédaction du questionnaire : ${pctFr(f.v5, f.n)} de ses propositions ont été lues avant la réécriture de quatre groupes de questions.`,
+      chiffre(box, "Ancienne rédaction du questionnaire", pctFr(f.v5, f.n), "Propositions lues avant la réécriture de quatre groupes de questions.",
         "Deux rédactions du questionnaire coexistent (voir « Dans les coulisses », § 7). Un candidat ajouté récemment est surtout lu avec la nouvelle.");
     if (f.eco >= ECO_REV_MIN)
-      ligne(`Écologie et revenus (peu de cas, à lire avec prudence) : sur ${f.eco} propositions qui protègent l’environnement et dont l’effet sur les revenus est lu, ${f.prog} vont plutôt vers les ménages modestes, ${f.charge} sont à la charge des ménages sans les épargner.`,
+      chiffre(box, "Écologie et revenus", `${f.prog} sur ${f.eco} vers les modestes`,
+        `Sur ${f.eco} propositions qui protègent l’environnement et dont l’effet sur les revenus est lu : ${f.prog} vont plutôt vers les ménages modestes, ${f.charge} sont à la charge des ménages sans les épargner. Peu de cas : à lire avec prudence.`,
         "Qui paie la transition : propositions notées du côté « plus de protection » de l’écologie et dont l’effet sur les cinq classes de revenu est lu. « Vers les modestes » : les gains vont aux modestes ou les pertes aux plus aisés. « À la charge des ménages » : les ménages touchés perdent en moyenne, sans que les modestes soient épargnés.");
   }
   // Dispersion sur les axes affichés : un même centre peut venir de propositions qui vont toutes dans le même sens, ou
   // de propositions opposées.
   const props = mine.flatMap(s => s.props);
-  for (const k of [state.x, state.y]) {
+  for (const k of axesAffiches()) {
     if (!AXES[k] || !AXES[k].signed) continue;
     const st = stats(axisVals(props, k)); if (!st || st.n < 3) continue;
     const [bas, haut] = uiOf(k).poles;
-    ligne(`Dispersion (${uiOf(k).title}) : ${Math.round(100 * st.fNeg)} % de ses propositions notées sont côté « ${bas} », ${Math.round(100 * st.fPos)} % côté « ${haut} » ; la moitié centrale va de ${fmt(st.q1)} à ${fmt(st.q3)}.`,
+    chiffre(box, `Dispersion · ${uiOf(k).title}`, `${Math.round(100 * st.fNeg)} % / ${Math.round(100 * st.fPos)} %`,
+      `${Math.round(100 * st.fNeg)} % de ses propositions notées côté « ${bas} », ${Math.round(100 * st.fPos)} % côté « ${haut} » · la moitié centrale va de ${fmt(st.q1)} à ${fmt(st.q3)}`,
       "Parts pondérées par l’importance des propositions, hors zone neutre (−10 à +10). Deux candidats au même centre peuvent avoir des programmes très homogènes ou très partagés.");
   }
   // Sensibilité du gauche – droite aux poids
@@ -588,39 +691,58 @@ function couvertureCand(id, mine, stars) {
       const solides = vals.filter(v => !v.fragile), base = solides.length > 1 ? solides : vals;
       const xs = base.map(v => v.x), rs = base.map(v => v.rang);
       const lo = base[xs.indexOf(Math.min(...xs))], hi = base[xs.indexOf(Math.max(...xs))];
-      const d = document.createElement("details"); d.className = "muted cand-sens";
-      const sm = document.createElement("summary");
-      sm.textContent = `Gauche – droite selon les poids : de ${fmt(lo.x)} (${lo.nom.toLowerCase()}) à ${fmt(hi.x)} (${hi.nom.toLowerCase()}) ; rang ${Math.min(...rs)} à ${Math.max(...rs)} sur ${vals[0].n} candidats affichés (du plus à gauche au plus à droite)${base !== vals && solides.length < vals.length ? ", hors lectures qui reposent sur peu de propositions" : ""}.`;
-      const ul = document.createElement("ul");
-      for (const v of vals) { const li = document.createElement("li"); li.textContent = `${v.nom} : ${fmt(v.x)}, rang ${v.rang}${v.fragile ? " (peu de propositions : fragile)" : ""}`; ul.append(li); }
-      d.append(sm, ul); box.append(d);
+      const ligne = chiffre(box, "Gauche – droite selon les poids", `${fmt(lo.x)} à ${fmt(hi.x)}`,
+        `De ${fmt(lo.x)} (${lo.nom.toLowerCase()}) à ${fmt(hi.x)} (${hi.nom.toLowerCase()}) ; rang ${Math.min(...rs)} à ${Math.max(...rs)} sur ${vals[0].n} candidats affichés, du plus à gauche au plus à droite${base !== vals && solides.length < vals.length ? ", hors lectures qui reposent sur peu de propositions" : ""}.`);
+      const d = creer("details", "cand-sens"), ul = creer("ul");
+      for (const v of vals) ul.append(creer("li", "", `${v.nom} : ${fmt(v.x)}, rang ${v.rang}${v.fragile ? " (peu de propositions : fragile)" : ""}`));
+      d.append(creer("summary", "", "Par jeu de poids"), ul);
+      ligne.append(d);
     }
   }
-  return box;
+  return box.childElementCount > 1 ? box : null;
 }
+// Fiche d'une pastille (un candidat sur un thème), dans le même ordre que celle d'un candidat : une ligne d'indications ;
+// sa position sur les axes affichés ; ses propositions, les plus importantes d'abord (cinq, puis toutes à la demande) ; les
+// sujets à comparer ; les autres axes.
+const PROPS_MONTREES = 5;
 function starDetail(box, s) {
   couleurFiche(box, s.c);
   enteteFiche(box, { c: s.c, t: s.t });
-  const m = document.createElement("div"); m.className = "muted";
-  m.textContent = `${nbProps(s.n)}${s.n < 10 ? " : c’est peu, la place de la pastille peut encore bouger" : ""}.`;
-  box.head.append(m);
-  for (const k of [state.x, state.y, ...DIM_ROWS.filter(k => k !== state.x && k !== state.y)]) {
-    if (!AXES[k] || AXES[k].haloOnly) continue;
+  const vides = [], actifs = axesAffiches(), ici = document.createDocumentFragment(), autres = document.createDocumentFragment();
+  const imp = stats(axisVals(s.props, "importance"));
+  ligneFiche(box, [nbProps(s.n), imp && !actifs.includes("importance") ? `place moyenne : ${qual("importance", imp.c).toLowerCase()}` : "",
+    s.n < 10 && forme() !== "sujet" ? "position fragile (peu de propositions)" : ""], lienProgramme(s.c, s.t));
+  for (const k of axesFiche()) {
     const st = stats(axisVals(s.props, k));
+    if (!st) { sansNote(actifs.includes(k) ? ici : autres, k, vides); continue; }
     const open = state.listAxis === k;
     // Le décompte est un bouton : il déplie la liste des propositions concernées (et de celles qui ne le sont pas).
     const n = document.createElement("button"); n.type = "button"; n.className = "sl-count";
-    n.textContent = (st ? `${st.n} notée${st.n > 1 ? "s" : ""}` : "aucune notée") + (s.n ? (open ? " ▴" : " ▾") : "");
+    n.textContent = `${st.n} sur ${s.n} ${open ? "▴" : "▾"}`;
+    n.setAttribute("aria-label", `${nbProps(st.n)} sur ${s.n} avec une note sur « ${uiOf(k).title} »`);
     n.setAttribute("aria-expanded", String(open));
     n.title = open ? "Masquer la liste des propositions" : "Voir quelles propositions sont notées sur cet axe";
     n.addEventListener("click", e => { e.stopPropagation(); state.listAxis = open ? null : k; renderDetail(); });
-    const tip = { title: `${uiOf(k).title} · ${themeName(s.t)}`, rows: [{ k, v: st ? st.c : null, range: st ? [st.lo, st.hi] : null, note: lecture(k, st) }],
-      foot: (uiOf(k).aide ? uiOf(k).aide + " " : "") + (st ? partAxe(st.n, s.n)
-        : "Aucune proposition de ce thème ne touche à cet axe.") };
-    box.append(slider(k, { value: st ? st.c : null, range: st ? [st.lo, st.hi] : null, meta: [n], tip }));
-    if (open) box.append(axisList(s, k));
+    const range = [st.lo, st.hi];
+    const tip = { title: `${uiOf(k).title} · ${themeName(s.t)}`, rows: [{ k, v: st.c, range, note: lecture(k, st) }],
+      foot: (uiOf(k).aide ? uiOf(k).aide + " " : "") + partAxe(st.n, s.n) };
+    const zone = actifs.includes(k) ? ici : autres;
+    zone.append(slider(k, { value: st.c, range, meta: [n], tip }));
+    if (open) zone.append(axisList(s, k));
   }
+  if (ici.childNodes.length) box.append(creer("h4", "fiche-groupe", actifs.length > 1 ? "Sur les axes affichés" : "Sur l’axe affiché"), ici);
+  const tri = [...s.props].sort((a, b) => (importance(b) || 0) - (importance(a) || 0)), cle = "propositions|" + s.key, ouvert = DEPLIES.has(cle);
+  const ul = creer("ul", "fiche-props");
+  for (const p of tri.slice(0, ouvert ? tri.length : PROPS_MONTREES)) {
+    const i = importance(p);
+    ul.append(ligneFicheProp(p, s, [i == null ? "" : qual("importance", i).toLowerCase()]));
+  }
+  box.append(creer("h4", "fiche-groupe", s.n === 1 ? "Sa proposition" : `Ses propositions · ${s.n}`), ul);
+  if (tri.length > PROPS_MONTREES) box.append(bouton(ouvert ? "Replier" : `Voir les ${tri.length - PROPS_MONTREES} autres`,
+    () => { ouvert ? DEPLIES.delete(cle) : DEPLIES.add(cle); renderDetail(); }, "linkbtn fiche-suite"));
   sujetsDuTheme(box, s);
+  autresAxes(box, autres);
+  axesSansNote(box, vides);
 }
 // Liste des propositions d'une étoile pour un axe : notées (de la plus basse à la plus haute valeur), puis non concernées.
 // Cliquer ouvre la proposition et, si l'étoile est placée, la fait apparaître sur le graphique ; le survol la repère.
@@ -662,13 +784,12 @@ function axisList(s, k) {
 }
 // Ouvre une proposition depuis la fiche : zoome d'abord sur son étoile si elle est placée (le graphique la montre), puis la sélectionne.
 function goToProp(s, p) {
-  if (forme() !== "carte") { state.selected = { prop: p.id, star: s.key }; renderDetail(); return; }
-  const star = LAST_STARS.find(x => x.key === s.key);
-  if (!state.list && star && (star.sx || star.sy) && state.zoom !== star.key) zoomIn(star);
+  const carte = !state.list && forme() === "carte";
+  const star = carte && LAST_STARS.find(x => x.key === s.key);
+  if (star && (star.sx || star.sy) && state.zoom !== star.key) zoomIn(star);
   state.selected = { prop: p.id, star: s.key };
-  renderDetail();
-  if (SCENE && !state.list) highlightSelectedProp();
-  flashProp(p.id, false, s.key);
+  renderDetail(); revealDetail();
+  if (carte && SCENE) { highlightSelectedProp(); flashProp(p.id, false, s.key); }
 }
 // La marque visée grossit et des ondes en partent (voir .onde), sur la carte comme dans les rangées.
 function signalerMarque(m, on) {
@@ -685,11 +806,12 @@ function signalerMarque(m, on) {
 // Met en évidence, sur la carte ou dans les rangées, la proposition d'une liste de la fiche ; sur la carte, les autres
 // s'estompent. Si l'étoile n'est pas ouverte (les propositions ne sont pas dessinées), c'est l'étoile qui est mise en évidence.
 function flashProp(id, on, starKey, voir = false) {
-  // le même geste sur les points des rangées et sur ceux des voisins d'une proposition
-  const points = id ? [...document.querySelectorAll(`#rangeesView .sj-point[data-id="${CSS.escape(id)}"], #chart .sj-calque .sj-point[data-id="${CSS.escape(id)}"]`)] : [];
+  if (state.list || forme() === "sujet") return;
+  // La vue masquée peut encore contenir un point de la même proposition.
+  const points = id ? [...vueActive().querySelectorAll(`.sj-point[data-id="${CSS.escape(id)}"]`)] : [];
   if (forme() === "rangees") return flashRang(points, on, starKey);
   for (const g of points) signalerMarque(g, on);
-  if (!SCENE || state.list || forme() !== "carte") return;
+  if (!SCENE) return;
   const enMarge = SCENE.railProps.find(({ g }) => g._pid === id);
   const cibles = [...SCENE.props, ...SCENE.railProps].filter(({ g }) => g._pid === id).map(({ g }) => g);
   // un point « sur le même sujet » déjà signalé suffit : ne pas allumer en plus l'étoile de son thème
@@ -725,16 +847,50 @@ function maskText(text) {
 }
 function propDetail(box, p) {
   enteteFiche(box, { c: p.c, t: p.t, titre: maskText(p.title) || p.id });
-  const meta = document.createElement("div"); meta.className = "muted";
   couleurFiche(box, p.c);
-  meta.textContent = `Proposition ${lab(p.prec)} · importance ${qual("importance", importance(p)).toLowerCase()}${p.sel === "theme_complet" ? " · hors sélection d’affichage" : ""}`;
-  box.head.append(meta);
-  // Statut de publication, lecture par les modèles, puis repères calculés, en haut avec la précision et l'importance.
-  // Chaque pastille a une infobulle détaillée : ce qu'elle veut dire, et ce que les modèles ont répondu à la question qui la produit.
-  const pastilles = [], lec = lectureDe(p);
+  // Ordre de lecture : ce que propose la mesure, la citation qui l'atteste et sa source ; comment elle a été lue (pastilles) ;
+  // ses positions sur les axes affichés ; son sujet ; puis le détail (autres axes, cadre juridique, signalement).
+  // Si le résumé reprend la citation à la ponctuation finale près, garder la citation, jamais l'inverse.
+  const texte = t => (t || "").trim().replace(/,?\s+/g, " ").replace(/[.;:]$/, "");
+  if (p.desc && ![p.title, p.quote].some(t => texte(t) === texte(p.desc))) box.append(creer("p", "fiche-texte", maskText(p.desc)));
+  let boutonContexte = null;
+  if (p.quote) {   // la citation dans son point du programme (ctx : [avant, après]), le contexte en retrait
+    const q = document.createElement("blockquote"), [av, ap] = p.ctx || [];
+    const ctx = t => { const e = document.createElement("span"); e.className = "ctx"; e.textContent = maskText(t); return e; };
+    const cit = document.createElement("span"); cit.className = "cit"; cit.textContent = "« " + maskText(p.quote) + " »";
+    if (av) q.append(ctx(av), " ");
+    q.append(cit);
+    if (ap) q.append(" ", ctx(ap));
+    if (av || ap) {
+      boutonContexte = bouton("", () => montrer(!q.classList.contains("avec-contexte")), "linkbtn contexte");
+      const montrer = ouvert => {
+        q.classList.toggle("avec-contexte", ouvert);
+        boutonContexte.setAttribute("aria-expanded", String(ouvert));
+        boutonContexte.textContent = ouvert ? "Réduire le passage" : "Lire le passage entier";
+      };
+      montrer(false);
+    }
+    box.append(q);
+  }
+  // Une ligne sous la citation : le document, sa page, et le passage entier.
+  const src = creer("div", "fiche-source");
+  if (state.masked) src.append("Source masquée pour préserver l’anonymat.");
+  else if (p.url) {
+    const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = (p.src || "Document source") + (p.page ? ", p. " + p.page : ""); src.append(a);
+  } else src.append(`${p.src || "Document source"}${p.page ? ", p. " + p.page : ""} · sans lien public`);
+  if (boutonContexte) src.append(" · ", boutonContexte);
+  box.append(src);
+  if (p.cx && texte(p.cx) !== texte(p.quote)) box.append(creer("p", "fiche-cx", `Contexte : « ${maskText(p.cx)} »`));
+  // Comment elle a été lue, en une rangée de pastilles : statut de publication, lecture par les modèles, place dans le
+  // programme (si ce n'est pas déjà un axe affiché), précision et repères calculés, sélection d'affichage. Chaque pastille
+  // a une infobulle détaillée : ce qu'elle veut dire, et ce que les modèles ont répondu à la question qui la produit.
+  const pastilles = [], lec = lectureDe(p), actifs = axesAffiches(), place = importance(p);
   if (lec.val) pastilles.push(["sig statut relue", "relue", [`Relue et validée par une personne le ${dateFr(lec.val)}.`, ...parasLecture(p)]]);
   else if (STATUTS[p.badge]) pastilles.push(["sig statut " + p.badge, STATUTS[p.badge][0], parasStatut(p)]);
   if (lec.m) pastilles.push(["sig", lec.arb ? "arbitrée par un 3e modèle" : lec.m.length > 1 ? "2 modèles d’accord" : "lue par un modèle", parasLecture(p)]);
+  if (place != null && !actifs.includes("importance")) pastilles.push(["sig", "place " + qual("importance", place).toLowerCase(),
+    [`Place dans le programme : ${qual("importance", place).toLowerCase()} (${Math.round(place)} sur 100).`, uiOf("importance").aide].filter(Boolean)]);
   const avecQuestion = (aide, ...qs) => [aide, ...parasQuestion(p, qs)];
   if (p.prec === "chiffre") pastilles.push(["sig", CHIFFREE[0], avecQuestion(CHIFFREE[1], "chiffree")]);
   if (FINANCEMENT[p.cat.financement]) pastilles.push(["sig", FINANCEMENT[p.cat.financement][0], avecQuestion(FINANCEMENT[p.cat.financement][1], "financement", "cout")]);
@@ -742,6 +898,11 @@ function propDetail(box, p) {
     const cle = t.split(" ")[0], [mot, aide] = SIG_LIBELLES[cle] || [t.replace(/^\S+\s/, ""), ""];
     pastilles.push(["sig", mot, aide ? avecQuestion(aide, ...(SIG_QUESTIONS[cle] || [])) : []]);
   }
+  if (p.prec && !pastilles.some(([, mot]) => mot === lab(p.prec))) pastilles.push(["sig", lab(p.prec), []]);
+  if (p.v.rights_income == null && p.meth.rights_income === "questionnaire-q2") pastilles.push(["sig", SANS_PUBLIC,
+    ["La mesure ne s’adresse directement ni aux ménages, ni aux entreprises, ni à l’environnement. Sa portée n’est pas évaluée."]]);
+  if (p.sel === "theme_complet") pastilles.push(["sig", "hors sélection",
+    ["Elle n’est pas parmi les 8 propositions les plus importantes de son thème chez ce candidat, les seules comptées dans les positions avec le réglage « 8 par thème et candidat »."]]);
   if (pastilles.length) {
     const sg = document.createElement("div"); sg.className = "sigs";
     for (const [cls, mot, paras] of pastilles) {
@@ -759,47 +920,30 @@ function propDetail(box, p) {
     }
     box.append(sg);
   }
-  if (p.desc) { const d = document.createElement("p"); d.textContent = maskText(p.desc); box.append(d); }
-  if (p.cx) { const c = document.createElement("p"); c.className = "muted"; c.textContent = "Cadre dans le programme : « " + maskText(p.cx) + " »"; box.append(c); }
-  if (p.quote) {   // la citation dans son point du programme (ctx : [avant, après]), le contexte en retrait
-    const q = document.createElement("blockquote"), [av, ap] = p.ctx || [];
-    const ctx = t => { const e = document.createElement("span"); e.className = "ctx"; e.textContent = maskText(t); return e; };
-    const cit = document.createElement("span"); cit.className = "cit"; cit.textContent = "« " + maskText(p.quote) + " »";
-    if (av) q.append(ctx(av), " ");
-    q.append(cit);
-    if (ap) q.append(" ", ctx(ap));
-    if (av || ap) q.title = "Le point du programme où se trouve la proposition ; la citation est en texte plein.";
-    box.append(q);
-  }
-  const src = document.createElement("div"); src.className = "muted";
-  if (state.masked) src.textContent = "Source masquée (mode noms masqués).";
-  else if (p.url) {
-    const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener";
-    a.textContent = (p.src || "Source") + (p.page ? ", p. " + p.page : ""); src.append(a);
-  }
-  box.append(src);
-  voisinsDetail(box, p);
-  const dis = new Set((p.rev && p.rev.dis) || []);
-  for (const k of DIM_ROWS) {
-    if (!AXES[k]) continue;
+  const dis = new Set((p.rev && p.rev.dis) || []), ici = document.createDocumentFragment(), autres = document.createDocumentFragment(), vides = [];
+  for (const k of axesFiche()) {
+    const val = AXES[k].get(p);
+    if (val == null) { sansNote(actifs.includes(k) ? ici : autres, k, vides, p); continue; }
     const meth = p.meth[k];
     const badge = document.createElement("span");
     badge.className = "badge" + (dis.has(k) ? " dis" : meth === "revision" || meth === "relecture" ? " rev" : "");
     badge.textContent = dis.has(k) ? "lectures divergentes" : meth in METH ? METH[meth] : meth || "";
     const conf = document.createElement("span");
-    conf.textContent = p.conf[k] != null && AXES[k].get(p) != null ? confWord(p.conf[k]) : "";
+    conf.textContent = confWord(p.conf[k]);
     if (p.conf[k] != null) conf.title = "Confiance déclarée : " + p.conf[k].toFixed(2).replace(".", ",");
     const jev = p.rev && p.rev.jev && k in p.rev.jev ? p.rev.jev[k] : null;
-    const val = AXES[k].get(p), expl = (p.expl || {})[k];
-    const sansPublic = k === "rights_income" && val == null && p.meth.rights_income === "questionnaire-q2";
+    const expl = (p.expl || {})[k];
     const tip = { title: AXES[k].label, rows: [{ k, v: val }],
-      foot: sansPublic ? "Vide : la mesure ne s’adresse directement ni à des ménages, ni à des entreprises, ni à l’environnement (organisation de l’État, diplomatie, institutions…). Sa portée n’est pas évaluée."
-        : (val == null ? "Non applicable : la mesure ne concerne pas cet axe, ou son orientation n’est pas déterminée par le texte."
-        : (expl ? `Lecture : ${expl}. ` : "") + (p.conf[k] != null ? `Confiance déclarée : ${confWord(p.conf[k])} (${p.conf[k].toFixed(2).replace(".", ",")}).` : "")) };
+      foot: (expl ? `Lecture : ${expl}. ` : "") + (p.conf[k] != null ? `Confiance déclarée : ${confWord(p.conf[k])} (${p.conf[k].toFixed(2).replace(".", ",")}).` : aideAxe(k)) };
     // Méthode courante (questionnaire) : pas de pastille du tout (une pastille vide laissait un petit trait à côté de la confiance).
-    box.append(slider(k, { value: val, jev, meta: badge.textContent ? [conf, badge] : [conf], tip, vide: sansPublic ? SANS_PUBLIC : null }));
+    (actifs.includes(k) ? ici : autres).append(slider(k, { value: val, jev, meta: badge.textContent ? [conf, badge] : [conf], tip }));
   }
+  if (ici.childNodes.length) box.append(creer("h4", "fiche-groupe", actifs.length > 1 ? "Sur les axes affichés" : "Sur l’axe affiché"), ici);
+  voisinsDetail(box, p);
+  autresAxes(box, autres);
+  axesSansNote(box, vides, p);
   const t = document.createElement("table"); t.className = "vals";
+  t.append(creer("caption", "", "Cadre juridique et budget"));
   // Horizon : retiré du questionnaire (décision du 2026-11-06), toujours vide en q2 ; la ligne n'apparaît que s'il est renseigné.
   for (const k of ["legal_instrument", "horizon"]) if (k !== "horizon" || p.cat.horizon != null) addRow(t, [k === "legal_instrument" ? "Instrument juridique" : "Horizon (indicatif)", lab(p.cat[k]), p.cat[k] != null ? confWord(p.conf[k]) : ""]);
   // Ordre de grandeur estimé : jamais un montant publié, jamais additionné (inconnu ≠ zéro).
@@ -810,7 +954,7 @@ function propDetail(box, p) {
   box.append(t);
   if (p.rev && p.rev.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = "Note d’audit (seconde lecture) : " + maskText(p.rev.note) + (p.rev.note.length >= 219 ? "…" : ""); box.append(n); }
   if (p.rel && p.rel.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = "Note d’audit (relecture ciblée) : " + maskText(p.rel.note) + (p.rel.note.length >= 219 ? "…" : ""); box.append(n); }
-  if (p.rev && Object.keys(p.rev.jev || {}).length) { const n = document.createElement("div"); n.className = "muted"; n.textContent = "Anneau gris sur un curseur : note de 1re lecture, avant la seconde lecture."; box.append(n); }
+  if (box.querySelector(".sl-jev")) box.append(creer("div", "muted", "Anneau gris : note de première lecture."));
   if (!state.masked && p.votes && p.votes.length) votesDetail(box, p);  // le groupe et le lien officiel révéleraient le candidat
   signalerDetail(box, p);
 }
@@ -824,7 +968,7 @@ function voisinsDetail(box, p) {
   const proches = (p.px || []).map(id => PAR_ID.get(id)).filter(Boolean);
   if (!proches.length) return;
   const wrap = document.createElement("div"); wrap.className = "axlist voisins-props";
-  const h = document.createElement("h4"); h.textContent = "Le même sujet chez d’autres candidats";
+  const h = creer("h4", "fiche-groupe", "Le même sujet chez d’autres candidats");
   const ul = document.createElement("ul");
   for (const q of proches) {
     const li = document.createElement("li"), b = document.createElement("button"); b.type = "button";
@@ -923,7 +1067,7 @@ const VOTE_PORTEE = { mesure: "vote sur la mesure", article: "article", amendeme
 // Votes de l'Assemblée reliés à la main à cette proposition (tableau de bord, onglet Votes). Affichés, jamais déduits.
 function votesDetail(box, p) {
   const wrap = document.createElement("div"); wrap.className = "votes";
-  const h = document.createElement("h4"); h.textContent = p.votes.length > 1 ? `Votes à l’Assemblée (${p.votes.length})` : "Vote à l’Assemblée"; wrap.append(h);
+  const h = creer("h4", "fiche-groupe"); h.textContent = p.votes.length > 1 ? `Votes à l’Assemblée (${p.votes.length})` : "Vote à l’Assemblée"; wrap.append(h);
   for (const v of p.votes) {
     const row = document.createElement("div"); row.className = "vote";
     const l1 = document.createElement("div");
@@ -949,22 +1093,23 @@ function renderUnrated(stars = LAST_STARS) {
   const cadre = $("unrated"); cadre.replaceChildren();
   const zoomStar = state.zoom && stars.find(s => s.key === state.zoom);
   const box = document.createElement("details"); box.open = UNRATED_OUVERT || !!zoomStar;
-  const sum = document.createElement("summary"), h = document.createElement("h2"); h.textContent = "Non placé sur ces axes";
+  const sum = document.createElement("summary"), h = document.createElement("h2");
   sum.append(h); box.append(sum); cadre.append(box);
   box.addEventListener("toggle", () => { if (!zoomStar) UNRATED_OUVERT = box.open; });
   if (zoomStar) {
     const vx = p => AXES[state.x].get(p), vy = p => AXES[state.y].get(p);
     const marge = zoomStar.props.filter(p => (vx(p) == null) !== (vy(p) == null)).length;
     const miss = zoomStar.props.filter(p => vx(p) == null && vy(p) == null);
+    h.textContent = `Propositions hors carte (${miss.length})`;
     const p = document.createElement("div");
-    p.textContent = (marge ? `${marge} proposition(s) notée(s) sur un seul axe, en marge. ` : "")
-      + (miss.length ? `${miss.length} proposition(s) ne relèvent d’aucun des deux axes :` : "Aucune proposition hors des deux axes.");
+    p.textContent = (marge ? `En marge : ${nbProps(marge)} avec une seule note. ` : "")
+      + (miss.length ? "Sans note sur les deux axes :" : "Toutes les propositions sont placées.");
     box.append(p);
     if (miss.length) {
       const ul = document.createElement("ul");
-      for (const q of miss.slice(0, 60)) {
+      for (const q of miss) {
         const li = document.createElement("li"); const b = document.createElement("button"); b.className = "linkbtn";
-        b.textContent = maskText(q.title) || q.id; b.addEventListener("click", () => { state.selected = { prop: q.id, star: zoomStar.key }; renderDetail(); });
+        b.textContent = maskText(q.title) || q.id; b.addEventListener("click", () => goToProp(zoomStar, q));
         li.append(b); ul.append(li);
       }
       box.append(ul);
@@ -973,9 +1118,10 @@ function renderUnrated(stars = LAST_STARS) {
   }
   const enMarge = stars.filter(railOf).length;
   const missing = stars.filter(s => !s.sx && !s.sy);
+  h.textContent = `Pastilles hors carte (${missing.length})`;
   const p = document.createElement("div");
-  p.textContent = (enMarge ? `${enMarge} pastille(s) notée(s) sur un seul axe, placée(s) en marge. ` : "")
-    + (missing.length ? `${missing.length} pastille(s) sans aucune proposition concernée par ces deux axes :` : "Toutes les autres pastilles sont placées.");
+  p.textContent = (enMarge ? `En marge : ${enMarge} pastille${enMarge > 1 ? "s" : ""} avec une seule note. ` : "")
+    + (missing.length ? "Sans note sur les deux axes :" : "Toutes les pastilles sont placées.");
   box.append(p);
   if (missing.length) {
     const ul = document.createElement("ul");

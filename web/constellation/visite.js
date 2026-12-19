@@ -274,7 +274,7 @@ const CHAPITRES = [null,
       texte: "Cliquez le titre d’un axe, en bas ou à gauche, pour en choisir un autre." },
   ] },
   { titre: "À vous", pas: () => [
-    { titre: "Qui et quoi afficher", cible: () => commandes(["candsNom", "themesNom", "sujetsNom"]),
+    { titre: "Qui et quoi afficher", cible: () => commandes(["candsBtn", "themesBtn", "sujetsBtn"]),
       texte: "«\u00a0Candidats\u00a0», «\u00a0Thèmes\u00a0» et «\u00a0Sujets\u00a0» filtrent la carte : un clic choisit, un second retire, rien de choisi veut dire tous. Deux ou trois candidats choisis se comparent en couleurs distinctes." },
     { titre: "Chercher un mot", mot: MOT_EXEMPLE, cible: () => commandes(["search"]),
       texte: `La recherche garde les propositions dont le titre ou la citation contient les mots tapés. Essai avec «\u00a0${MOT_EXEMPLE}\u00a0».` },
@@ -432,7 +432,7 @@ function montrerCible() {
   if (!TOUR || !VISITE || !VISITE.etape) return;
   const rs = TOUR.pas.cible(); if (!rs.length) return;
   const feuille = matchMedia("(max-width: 640px)").matches ? TOUR.bulle.offsetHeight + 16 : 0;
-  const barre = matchMedia("(max-width: 1000px)").matches ? 0 : (document.querySelector(".filters")?.offsetHeight || 0);
+  const barre = document.querySelector(".filters").offsetHeight;
   const haut = barre + 8, bas = innerHeight - feuille - 8;
   let y0 = Math.min(...rs.map(r => r.y)), y1 = Math.max(...rs.map(r => r.y + r.h));
   const g = $("chart").getBoundingClientRect();
