@@ -1,0 +1,255 @@
+{
+ "valide_le": "2026-12-20",
+ "statut": "Relus à l'aveugle par l'utilisateur le 20 décembre : 27 réponses attendues confirmées sur 30. Les 3 écarts sont des erreurs de l'attendu initial, corrigées d'après sa lecture (« évoqué »). Bourses : il a choisi « évoqué ».",
+ "questions": {
+  "financement": {
+   "libelle": "Financement",
+   "question": "La mesure ou son `passage` disent-ils comment elle serait payée ? Un financement nommé plus loin dans le passage, pour d'autres mesures, ne compte pas.",
+   "condition": false,
+   "options": [
+    [
+     "non_finance",
+     "Rien n'est dit sur son financement"
+    ],
+    [
+     "evoque",
+     "Un financement est évoqué sans mécanisme vérifiable : croissance attendue, lutte contre la fraude, « économies » non désignées ; ou des recettes nommées dans la même phrase ou le même paragraphe que la mesure, présentées avec elle comme un seul plan, sans qu'il soit dit que cette recette la paie"
+    ],
+    [
+     "designe",
+     "Une recette, une économie ou un redéploiement précis est désigné pour la payer"
+    ]
+   ],
+   "sans_objet": false
+  }
+ },
+ "etalons": {
+  "m-ruffin-0808": {
+   "titre": "Acquisition de 16 Canadair",
+   "origine": "cas net : même phrase que les recettes du plan (vérification des coûts)",
+   "attendu": [
+    "evoque"
+   ]
+  },
+  "m-tondelier-0663": {
+   "titre": "Former tous les sapeurs-pompiers aux feux de forêt",
+   "origine": "cas net : réforme de la TSCA dans la même phrase (vérification des coûts)",
+   "attendu": [
+    "evoque"
+   ]
+  },
+  "m-melenchon-0005": {
+   "titre": "Indexation des retraites sur les salaires",
+   "origine": "cas limite : cotisations dans des puces voisines (vérification des coûts)",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-villepin-0933": {
+   "titre": "Bourses d’autonomie-jeunesse de 400 euros",
+   "origine": "cas limite : remboursement sur l'imposition ultérieure (vérification des coûts)",
+   "attendu": [
+    "evoque"
+   ],
+   "attendu_initial": [
+    "non_finance",
+    "evoque"
+   ],
+   "correction": "choix de l'utilisateur entre les deux réponses acceptées"
+  },
+  "m-ruffin-0758": {
+   "titre": "Leasing social pour 3 millions de gros rouleurs",
+   "origine": "cas net : même plan que les Canadair (leasing social)",
+   "attendu": [
+    "evoque"
+   ]
+  },
+  "m-melenchon-1645": {
+   "titre": "Remboursement intégral des soins",
+   "origine": "cas limite : cotisation élargie citée dans le même paragraphe pour la Sécurité sociale",
+   "attendu": [
+    "evoque"
+   ]
+  },
+  "m-glucksmann-0231": {
+   "titre": "Accélérateur d'innovations de rupture en IA",
+   "origine": "limite de la règle : financement d'une autre mesure du même paragraphe",
+   "attendu": [
+    "evoque"
+   ],
+   "attendu_initial": [
+    "non_finance"
+   ],
+   "correction": "le budget de l'Agence, financé par France 2030, la BPI et la taxe GAFAM, est dans l'élément juste avant, et l'accélérateur en fait partie"
+  },
+  "m-tondelier-2034": {
+   "titre": "Emprunt commun pour investissements écologiques",
+   "origine": "limite de la règle : ressources de l'Union dans une puce voisine",
+   "attendu": [
+    "evoque"
+   ],
+   "attendu_initial": [
+    "non_finance"
+   ],
+   "correction": "la mesure est elle-même le moyen : l'emprunt commun paie les investissements qu'elle cite"
+  },
+  "m-tondelier-2722": {
+   "titre": "Montagne vivante à l'année",
+   "origine": "limite de la règle : taxe d'une autre mesure juste avant",
+   "attendu": [
+    "evoque"
+   ],
+   "attendu_initial": [
+    "non_finance"
+   ],
+   "correction": "le fonds de péréquation financé par la taxe sur les remontées mécaniques est dans l'élément juste avant et sert à la même transition"
+  },
+  "m-tondelier-1785": {
+   "titre": "Ouverture des écoles le soir et le week-end",
+   "origine": "limite de la règle : taxe d'une autre mesure juste avant",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-tondelier-3126": {
+   "titre": "Défiscaliser les pensions alimentaires reçues",
+   "origine": "limite de la règle : liste de mesures fiscales voisines",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-dupont-aignan-0947": {
+   "titre": "Dépendance grande cause nationale",
+   "origine": "désigné publié : « financée par le redéploiement de la CRDS »",
+   "attendu": [
+    "designe"
+   ]
+  },
+  "m-ruffin-0173": {
+   "titre": "Doubler les soutiens publics aux bailleurs sociaux",
+   "origine": "désigné publié : « financé par la fin… »",
+   "attendu": [
+    "designe"
+   ]
+  },
+  "m-roussel-0208": {
+   "titre": "Allocation familiale dès le premier enfant",
+   "origine": "désigné publié : cotisation sociale des employeurs",
+   "attendu": [
+    "designe"
+   ]
+  },
+  "m-roussel-0013": {
+   "titre": "Fonds d'avenir de 500 milliards d'euros",
+   "origine": "évoqué publié : « pour financer ce programme » sans détail",
+   "attendu": [
+    "evoque"
+   ]
+  },
+  "m-villepin-0411": {
+   "titre": "Loi d'accompagnement de l'IA et revenu de transition",
+   "origine": "évoqué publié : « financé par l'adoption de l'IA »",
+   "attendu": [
+    "evoque"
+   ]
+  },
+  "m-dupont-aignan-0795": {
+   "titre": "Doublement des lits de réanimation",
+   "origine": "évoqué publié : fraude à la carte vitale",
+   "attendu": [
+    "evoque"
+   ]
+  },
+  "m-villepin-1066": {
+   "titre": "Mutualisation des grands équipements navals",
+   "origine": "évoqué publié : mutualisation du financement",
+   "attendu": [
+    "evoque"
+   ]
+  },
+  "m-tondelier-1014": {
+   "titre": "Électrification du transport maritime de passagers",
+   "origine": "désigné publié, douteux : rien de visible",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-retailleau-1002": {
+   "titre": "Plateforme EuroDatas",
+   "origine": "désigné publié, douteux : un coût, pas une recette",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-tondelier-0183": {
+   "titre": "Renforcement du Pass Sport et réintégration des 6-13 ans",
+   "origine": "désigné publié, douteux : rien de visible",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-villepin-0166": {
+   "titre": "Convention citoyenne sur les retraites",
+   "origine": "négatif net : aucun mot de financement autour de la mesure",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-tondelier-0229": {
+   "titre": "Droits spécifiques aux modes de garde",
+   "origine": "négatif net : aucun mot de financement autour de la mesure",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-ruffin-0598": {
+   "titre": "Régime d'aides d'État ciblé pour les secteurs en difficulté",
+   "origine": "négatif net : aucun mot de financement autour de la mesure",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-melenchon-0981": {
+   "titre": "Congé d'accueil de l'enfant égal pour les deux parents",
+   "origine": "négatif net : aucun mot de financement autour de la mesure",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-branco-0289": {
+   "titre": "Hélicoptères de combat TIGRE III",
+   "origine": "négatif net : aucun mot de financement autour de la mesure",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-tondelier-1561": {
+   "titre": "Tutorat des jeunes professeur·es",
+   "origine": "négatif net : aucun mot de financement autour de la mesure",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-tondelier-0048": {
+   "titre": "Cantines à 1 euro",
+   "origine": "négatif net : aucun mot de financement autour de la mesure",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-le-pen-0265": {
+   "titre": "Endométriose en ALD",
+   "origine": "négatif net : aucun mot de financement autour de la mesure",
+   "attendu": [
+    "non_finance"
+   ]
+  },
+  "m-villepin-0086": {
+   "titre": "Autorité de Sûreté de l'IA",
+   "origine": "négatif net : aucun mot de financement autour de la mesure",
+   "attendu": [
+    "non_finance"
+   ]
+  }
+ }
+}

@@ -1,0 +1,349 @@
+{
+ "version": 1,
+ "valide_le": "2026-12-20",
+ "statut": "valides par l utilisateur le 2026-12-20 a l aveugle (36 reponses attendues confirmees sur 36, aucun commentaire) ; apres la validation, deux options precisees (recherche publique dans les services, recherche menee pour une filiere avec les entreprises) ; A12 de la spec v8 (docs/spec_q2_v8_2027.md), proposee, pas codee",
+ "lecture": "`attendu` : reponses acceptees, proposees par Claude avant toute lecture ; `origine` : cas net ou cas limite.",
+ "questions": {
+  "eco_destination": {
+   "type": "choix",
+   "libelle": "Destination de l'argent",
+   "condition": "a_eco",
+   "question": "Quand la mesure fait dépenser plus ou moins, ou rentrer plus ou moins d'impôts : sur quoi porte d'abord cet argent ? Si plusieurs réponses conviennent, choisir qui reçoit en premier l'argent ou le service.",
+   "options": {
+    "services_personnes": "Services publics, recherche publique, équipements collectifs, prestations ou aides aux personnes : santé, école, logement, transports, retraites, pouvoir d'achat",
+    "entreprises_filieres": "Entreprises et filières : aide, subvention, commande ou investissement pour une activité économique (industrie, énergie, agriculture, recherche menée pour développer une filière)",
+    "regalien": "Sécurité, justice, défense ou contrôle des frontières",
+    "prelevement": "Un impôt ou une cotisation (hausse, baisse, exonération), et non une dépense",
+    "autre": "Autre, ou le texte ne permet pas de le dire"
+   }
+  }
+ },
+ "etalons": {
+  "m-melenchon-0015": {
+   "titre": "Hausse du budget des hôpitaux et création de postes soignants",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-roussel-0297": {
+   "titre": "Recrutement de 90 000 enseignants",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-melenchon-0023": {
+   "titre": "Pension minimum au niveau du SMIC",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-philippe-0243": {
+   "titre": "Allocation familiale de 350 €",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-roussel-0254": {
+   "titre": "Plan d'investissements ferroviaires de 10 milliards par an",
+   "origine": "cas limite : rail",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-glucksmann-0333": {
+   "titre": "Plan de rénovation des écoles",
+   "origine": "cas limite : rénovation de bâtiments publics",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-melenchon-0042": {
+   "titre": "Plan de rénovation des bâtiments publics",
+   "origine": "cas limite : rénovation de bâtiments publics",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-roussel-0543": {
+   "titre": "200 000 logements sociaux par an",
+   "origine": "cas limite : logement social, construit par des organismes et des entreprises",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-ruffin-0728": {
+   "titre": "Subvention d'équilibre du leasing social",
+   "origine": "cas limite : aide à l'achat d'un véhicule : ménages ou filière",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-melenchon-0724": {
+   "titre": "Droit à une retraite digne pour les agriculteurs",
+   "origine": "cas limite : retraite des agriculteurs : une prestation",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-melenchon-1187": {
+   "titre": "Recherche publique sur les antibiotiques",
+   "origine": "cas limite : recherche publique",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-tondelier-1604": {
+   "titre": "Recrutements de chercheurs",
+   "origine": "cas limite : recherche publique",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes"
+    ]
+   }
+  },
+  "m-philippe-0342": {
+   "titre": "Réduire de 250 000 les postes de fonctionnaires",
+   "origine": "cas limite : réduction d'agents sans service désigné",
+   "attendu": {
+    "eco_destination": [
+     "services_personnes",
+     "autre"
+    ]
+   }
+  },
+  "m-dupont-aignan-0552": {
+   "titre": "Fonds Souverain IA",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "entreprises_filieres"
+    ]
+   }
+  },
+  "m-cazeneuve-0053": {
+   "titre": "Plan de réindustrialisation sur dix ans",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "entreprises_filieres"
+    ]
+   }
+  },
+  "m-melenchon-0649": {
+   "titre": "Filières de robotique dans la santé, la mer et l’espace",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "entreprises_filieres"
+    ]
+   }
+  },
+  "m-philippot-0109": {
+   "titre": "Créer une Caisse nationale pour l'équipement et la réindustrialisation",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "entreprises_filieres"
+    ]
+   }
+  },
+  "m-retailleau-0258": {
+   "titre": "Arrêt du subventionnement éolien et photovoltaïque",
+   "origine": "cas limite : baisse : arrêt d'aides à une filière",
+   "attendu": {
+    "eco_destination": [
+     "entreprises_filieres"
+    ]
+   }
+  },
+  "m-tondelier-2180": {
+   "titre": "Conditionner les aides aux entreprises",
+   "origine": "cas limite : baisse : aides aux entreprises conditionnées",
+   "attendu": {
+    "eco_destination": [
+     "entreprises_filieres"
+    ]
+   }
+  },
+  "m-dupont-aignan-0981": {
+   "titre": "Programme de réacteurs à neutrons rapides",
+   "origine": "cas limite : recherche appliquée",
+   "attendu": {
+    "eco_destination": [
+     "entreprises_filieres"
+    ]
+   }
+  },
+  "m-le-pen-0453": {
+   "titre": "Soutenir les agriculteurs et pêcheurs",
+   "origine": "cas limite : revenu des agriculteurs",
+   "attendu": {
+    "eco_destination": [
+     "entreprises_filieres"
+    ]
+   }
+  },
+  "m-villepin-0989": {
+   "titre": "Revenu minimum annuel pour les agriculteurs",
+   "origine": "cas limite : revenu des agriculteurs",
+   "attendu": {
+    "eco_destination": [
+     "entreprises_filieres"
+    ]
+   }
+  },
+  "m-villepin-0421": {
+   "titre": "Industries culturelles érigées en industrie stratégique",
+   "origine": "cas limite : culture traitée comme une industrie",
+   "attendu": {
+    "eco_destination": [
+     "entreprises_filieres"
+    ]
+   }
+  },
+  "m-dupont-aignan-0060": {
+   "titre": "10 000 policiers et gendarmes",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "regalien"
+    ]
+   }
+  },
+  "m-tondelier-0435": {
+   "titre": "Créer des postes de magistrats, greffiers et attachés de justice",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "regalien"
+    ]
+   }
+  },
+  "m-branco-0262": {
+   "titre": "Doublement des agents douaniers",
+   "origine": "cas limite : douanes",
+   "attendu": {
+    "eco_destination": [
+     "regalien"
+    ]
+   }
+  },
+  "m-dupont-aignan-0616": {
+   "titre": "Logements pour militaires",
+   "origine": "cas limite : logement des militaires",
+   "attendu": {
+    "eco_destination": [
+     "regalien"
+    ]
+   }
+  },
+  "m-attal-0013": {
+   "titre": "Fonds d'investissement pour les PME de la défense",
+   "origine": "cas limite : industrie de défense : les deux réponses ont le même effet",
+   "attendu": {
+    "eco_destination": [
+     "regalien",
+     "entreprises_filieres"
+    ]
+   }
+  },
+  "m-melenchon-0026": {
+   "titre": "Taxe Zucman sur les très gros patrimoines",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "prelevement"
+    ]
+   }
+  },
+  "m-le-pen-0349": {
+   "titre": "Suppression de la TVA sur les produits de première nécessité",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "prelevement"
+    ]
+   }
+  },
+  "m-tondelier-1364": {
+   "titre": "Recentrage des exonérations de cotisations sociales",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "prelevement"
+    ]
+   }
+  },
+  "m-dupont-aignan-0706": {
+   "titre": "Allègement des cotisations sociales agricoles",
+   "origine": "cas limite : cotisations d'une filière : un prélèvement, pas une dépense",
+   "attendu": {
+    "eco_destination": [
+     "prelevement"
+    ]
+   }
+  },
+  "m-attal-0304": {
+   "titre": "TVA réduite sur les véhicules électriques",
+   "origine": "cas limite : taux réduit à la place d'une prime",
+   "attendu": {
+    "eco_destination": [
+     "prelevement"
+    ]
+   }
+  },
+  "m-zemmour-0040": {
+   "titre": "Baisse de la dépense publique",
+   "origine": "cas net",
+   "attendu": {
+    "eco_destination": [
+     "autre"
+    ]
+   }
+  },
+  "m-dupont-aignan-0902": {
+   "titre": "Supprimer les agences inutiles",
+   "origine": "cas limite : suppression d'agences",
+   "attendu": {
+    "eco_destination": [
+     "autre"
+    ]
+   }
+  },
+  "m-tondelier-2838": {
+   "titre": "Augmenter les budgets d'aide au développement",
+   "origine": "cas limite : aide au développement",
+   "attendu": {
+    "eco_destination": [
+     "autre"
+    ]
+   }
+  }
+ }
+}
