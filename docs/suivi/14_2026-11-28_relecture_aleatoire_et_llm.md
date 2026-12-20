@@ -144,3 +144,24 @@ Parmi les 120 fiches, les petits axes n'ont que 0 à 17 fiches chacun, trop peu 
   - les chiffres ne sont pas pondérés ;
   - le tirage ne voit pas les blocs oubliés ;
   - les modèles ne sont pas la vérité : la relecture humaine des 105 fiches tranchera.
+
+## 2026-12-20 : relecture au hasard terminée (120 fiches), bilan (sans appel payant)
+
+Les 120 fiches sont relues et complètes au sens de la page v8 (vérifié dans la base de la page) : relecteur 1 99, relecteur 2 19, non identifié 2. Réponses recopiées dans `runs/`, puis `relecture_q2_2027.py bilan-aleatoire` : [bilan détaillé](../relecture_aleatoire_q2_2027.md), [résumé public](../../donnees/relecture_aleatoire_q2_2027.json).
+
+| Ce qui est mesuré (réponses publiées) | Accord avec la relecture |
+|---|---|
+| Réponses de contenu (degré, portée, sens, revenus) | 258/466 (55 %, 51 à 60 %) |
+| Résumés fidèles à la citation | 116/120 (97 %) |
+| Blocs non touchés, laissés fermés | 1028/1083 (95 %) |
+| Blocs touchés, ouverts aussi | 79/116 (68 %) |
+| Dispositif nommé | 87/120 (72 %) |
+| Effet sur les classes de revenu | 50/74 (68 %) |
+| Degré de changement | 73/119 (61 %) |
+| Sens (questions des axes) | 131/264 (50 %) |
+
+- Quand les deux lecteurs sont d'accord, le sens publié n'est juste qu'une fois sur deux (118/234).
+- **Le taux baisse au fil de la saisie** (découpage fait à part, pas dans le bilan) : contenu 66 % sur les 36 fiches saisies jusqu'au 9 décembre, 50 % ensuite ; sens 65 % puis 42 % ; les deux relecteurs principaux sont à 57 et 49 % sur l'ensemble de leurs fiches. Cause inconnue : fiches plus difficiles ou façon de juger qui évolue.
+- **Limites** : les réponses jugées sont celles publiées au tirage, pas la v8 ; les humains ne s'accordent pas non plus (voir le suivi 13 au 20 décembre).
+- Le résumé est désormais publiable : le prochain export mis en ligne l'affichera sur la page Coulisses (`meta.relecture_aleatoire`).
+- La page artifact de la seconde lecture n'est plus utilisée : la seconde lecture se fait sur le site, à `/relecture`.
