@@ -27,6 +27,10 @@ const SVG_PORTES = {
 const EXEMPLES_RECHERCHE = ["retraites", "nucléaire", "logement", "école", "police", "impôts", "hôpital"];
 function initAccueil() {
   const d = $("accueil");
+  $("retourVue").addEventListener("click", () => {
+    document.querySelector("header a[data-page='']").focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  });
   $("accueilFermer").addEventListener("click", () => d.close());
   d.addEventListener("click", e => { if (e.target === d) d.close(); });  // clic sur le fond
   d.addEventListener("close", () => { try { localStorage.setItem(ACCUEIL_VU, "1"); } catch {} });
@@ -57,13 +61,13 @@ function accueilEcran(ecran, arg) {
   };
   const fermer = () => $("accueil").close();
   if (ecran === "portes") {
-    titre("Par où commencer ?");
-    para(`${nbFr(D.proposals.length)} propositions sourcées à explorer sous trois angles.`);
+    titre("Comparez les programmes de la présidentielle 2027");
+    para(`Explorez ${nbFr(D.proposals.length)} propositions avec leurs citations et leurs sources.`);
     const grille = document.createElement("div"); grille.className = "portes";
     const portes = [
-      ["chercher", "Sujet", "Qui propose quoi sur les loyers, l’école, la retraite…"],
-      ["rangees", "Rangées", "Comparez les candidats sur un seul axe, ligne par ligne."],
-      ["carte", "Carte", "Explorez les étoiles des candidats sur deux axes au choix."],
+      ["chercher", "Sujet", "Qui propose quoi sur les retraites, les loyers ou l’école ?"],
+      ["rangees", "Rangées", "Comparez les candidats sur un axe de votre choix."],
+      ["carte", "Carte", "Explorez la constellation sur deux axes au choix."],
       ["lire", "Lire un programme", "Par candidat et par thème"],
       ["comparer", "Comparer", "Deux ou trois candidats"],
       ["visite", "Visite guidée", "La carte en une minute"],

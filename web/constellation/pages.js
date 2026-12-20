@@ -88,8 +88,9 @@ const dateFr = s => { const d = s ? new Date(s.length === 10 ? s + "T12:00:00" :
 const cleNom = c => foldText((c.last_name || c.name || c.id).replace(/^(de|d’|d')\s+/i, ""));  // tri par nom de famille
 const TITRE_SITE = document.title;
 let DEFILEMENT_VUE = 0;
+const ancrePage = () => location.hash.slice(1).split("?")[0];
 function pageCourante() {
-  const h = location.hash.slice(1);
+  const h = ancrePage();
   if (PAGES.includes(h)) return h;
   return $(h)?.closest("article.page")?.id.slice(5) || null;
 }
@@ -129,14 +130,14 @@ function initPages() {
     choix.addEventListener("change", () => {
       if (!choix.value) { location.hash = page; window.scrollTo(0, 0); return; }
       const id = choix.value;
-      if (location.hash === "#" + id) montrerRubrique();
+      if (ancrePage() === id) montrerRubrique();
       else location.hash = id;
     });
     tete.append(choix);
   }
 }
 function montrerRubrique() {
-  const cible = $(location.hash.slice(1));
+  const cible = $(ancrePage());
   if (!cible?.matches("article.page > h3")) return;
   cible.scrollIntoView({ block: "start" }); cible.focus({ preventScroll: true });
 }
@@ -156,7 +157,7 @@ function route() {
     if (D) { feuilleReglages(false); fermerChoixAxe(false); if (CHOIX) fermerChoix(false); }
     if (changement) remplirPage(page);
     $("page-" + page).focus({ preventScroll: true });
-    if (location.hash === "#" + page) window.scrollTo(0, 0);
+    if (ancrePage() === page) window.scrollTo(0, 0);
     else montrerRubrique();
   } else if (avant && D) requestAnimationFrame(() => {
     render();  // le graphique était masqué : le redessiner à sa taille

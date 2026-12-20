@@ -63,7 +63,7 @@ class RecherchePagesTests(unittest.TestCase):
         self.assertIn('name="recherche"', page)
         self.assertIn('name="candidats" value="a"', page)
         self.assertIn('name="themes" value="sante"', page)
-        self.assertIn('href="/?etoile=a:sante"', page)
+        self.assertIn('href="/#carte?etoile=a:sante"', page)
         theme = self.page("/themes/sante")
         self.assertIn('name="themes" value="sante"', theme)
         self.assertNotIn('name="candidats"', theme)

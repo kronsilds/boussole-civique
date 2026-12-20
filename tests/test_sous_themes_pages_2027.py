@@ -79,6 +79,17 @@ def jeu_repondu(codes):
 
 
 class Reponses(unittest.TestCase):
+    def test_les_vues_de_carte_restent_des_fragments_sur_toutes_les_pages(self):
+        pages = PC.pages(jeu_repondu(["C", "C", "A"]))
+        for chemin, page in pages.items():
+            with self.subTest(chemin=chemin):
+                self.assertNotIn('href="/?', page)
+        self.assertIn('href="/#carte?fiche=c0"', pages["/candidats/c0"])
+        self.assertIn('href="/#carte?etoile=c0:sante"', pages["/candidats/c0/sante"])
+        self.assertIn('href="/#carte?proposition=m-c0-0"', pages["/candidats/c0"])
+        self.assertIn('href="/#carte?themes=sante"', pages["/themes/sante"])
+        self.assertIn('href="/themes/sante/hopital"', pages["/themes/sante"])
+
     def test_meme_opposee_autre(self):
         for a, b, attendu in (("A", "A", "meme"), ("A", "C", "oppose"), ("B", "C", "autre"), ("A", "X", "sans"), ("N", "N", "sans")):
             self.assertEqual(PC.relation([QUESTION], a, b), attendu, a + b)
@@ -91,8 +102,8 @@ class Reponses(unittest.TestCase):
         self.assertIn("≠ réponse opposée : <b>1</b>", premier)
         self.assertIn("· autre réponse : <b>1</b>", premier)
         self.assertIn("non vérifié", page)
-        self.assertIn('href="/?sujet=hopital"', page)
-        self.assertIn('href="/?sujet=hopital&amp;proposition=m-c0-0"', page)
+        self.assertIn('href="/#carte?sujet=hopital"', page)
+        self.assertIn('href="/#carte?sujet=hopital&amp;proposition=m-c0-0"', page)
         self.assertIn('<section id="c-c1" data-c="c1"', page)
         self.assertIn('class="cadran"', page)
         self.assertIn(PC.SCRIPT_SUJET, page)
@@ -112,7 +123,7 @@ class Reponses(unittest.TestCase):
     def test_la_question_mene_a_la_vue_sujet_de_la_carte(self):
         page = PC.pages(jeu_repondu(["C", "C", "A"]))["/themes/sante/hopital"]
         premier = page.split('<article id="m-c0-0"')[1].split("</article>")[0]
-        self.assertIn('<p class="rep-r"><a href="/?sujet=hopital&amp;affichage=sujet&amp;proposition=m-c0-0" '
+        self.assertIn('<p class="rep-r"><a href="/#carte?sujet=hopital&amp;affichage=sujet&amp;proposition=m-c0-0" '
                       'title="Qui répond quoi, sur la carte">Ouvrir ou fermer des lits ?</a>', premier)
         # deux questions : chaque lien dit laquelle, pour que la carte defile jusqu'a elle
         export = jeu_repondu([None, None, None])

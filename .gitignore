@@ -15,6 +15,8 @@ __pycache__/
 /upstream_repo/
 # Paquet de mise en ligne, reconstruit par paquet_constellation_2027.py
 /deploiement/paquet/
+# Dossier de diffusion local et instantanés datés
+/diffusion-atlas/
 # Dossiers de travail : corpus telecharge, journaux des appels, rapports de run, sauvegardes, script planifie
 /corpus_programmes/
 /logs/

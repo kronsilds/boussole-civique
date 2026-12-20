@@ -13,10 +13,11 @@ function init(data) {
   $("methodeQ2").hidden = !((data.meta || {}).questionnaires || {}).q2;  // page Méthode : nouveautés de q2 s'il y a des mesures q2
   buildMask();
   DEPART = copieVue(state);  // réglage de départ : référence des écarts écrits dans l'adresse
-  Object.assign(state, lireVue(location.search));  // vue demandée par l'adresse (lien partagé, vue enregistrée)
+  const qs = requeteVue();
+  Object.assign(state, lireVue(qs));  // vue demandée par l'adresse (lien partagé, vue enregistrée)
   if (state.masked) buildMask();
   // lien vers un sujet sans axes (page du sujet) : ceux où il est le plus noté
-  const demande = new URLSearchParams(location.search);
+  const demande = new URLSearchParams(qs);
   if (state.sujets.length) AXES_AVANT = { x: DEPART.x, y: DEPART.y };
   buildControls();
   syncControles();
@@ -30,7 +31,7 @@ function init(data) {
   signalerJournal();
   if (pageCourante()) { remplirPage(pageCourante()); montrerRubrique(); }  // page ouverte avant la fin du chargement
   // Première visite, sans vue dans l'adresse ni page ouverte : les points de départ (un lien partagé ouvre directement sa vue).
-  const vueDemandee = [...new URLSearchParams(location.search).keys()].some(k => k !== "data");
+  const vueDemandee = [...demande.keys()].some(k => k !== "data");
   if (!vueDemandee && !pageCourante() && !accueilVu()) ouvrirAccueil();
 }
 
@@ -182,6 +183,7 @@ const ICONES = {
 const dessinIcone = nom => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONES[nom]}</svg>`;
 function icone(btn, nom) { btn.innerHTML = dessinIcone(nom); }
 function syncMasque() {
+  document.querySelector(".sommaire").hidden = state.masked;
   const b = $("masked"); b.setAttribute("aria-pressed", String(state.masked)); icone(b, state.masked ? "oeilBarre" : "oeil");
   b.title = state.masked ? "Noms masqués (actif) : cliquer pour révéler les noms" : "Noms masqués : comparer les positions sans révéler les candidats";
 }

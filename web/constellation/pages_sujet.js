@@ -7,8 +7,9 @@
   const sujet = ciel.dataset.sujet;
   let retour = null;  // adresse de la carte quittée par « Page du sujet »
   try { retour = sessionStorage.getItem("atlas-retour"); } catch {}
-  if (!retour || !/^\/(\?|$)/.test(retour)) retour = null;
-  let carte = new URLSearchParams(retour ? retour.split("?")[1] || "" : "");
+  if (retour?.startsWith("/?") && !retour.includes("#")) retour = "/#carte?" + retour.slice(2);
+  if (!retour || !/^\/(?:\?data=[^#]*)?#carte\?/.test(retour)) retour = null;
+  let carte = new URLSearchParams(retour ? retour.split("#carte?")[1] : "");
   if (!(carte.get("sujet") || "").split(",").includes(sujet)) { retour = null; carte = new URLSearchParams(); }
   const rangees = [...ciel.querySelectorAll(".rangees li")];
   const ids = rangees.map(li => li.dataset.c);
@@ -43,7 +44,7 @@
     q.set("affichage", "carte");
     if (choisis.size) q.set("candidats", [...choisis].join(","));
     if (prop) q.set("proposition", prop);
-    return "/?" + q.toString();
+    return "/#carte?" + q.toString();
   }
   function appliquer() {
     const url = new URL(location.href);

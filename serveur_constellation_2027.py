@@ -51,7 +51,16 @@ ANNEXES = tuple(f"web/constellation/{n}" for n in (
 ANNEXES_PAGES = ("web/constellation/pages_recherche.css", "web/constellation/pages_recherche.js",  # pages /candidats/
                  "web/constellation/pages_sujet.js")  # pages des sujets precis
 TYPES_ANNEXES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
+RESSOURCES_PRESSE = {
+    "atlas-2027.csv": "text/csv; charset=utf-8",
+    "atlas-2027.json": "application/json; charset=utf-8",
+    "LISEZ-MOI.txt": "text/plain; charset=utf-8",
+    "manifest.json": "application/json; charset=utf-8",
+    "constellation.png": "image/png", "sujet.png": "image/png", "atlas.mp4": "video/mp4",
+}
 FICHIERS = {  # adresse publiee -> (chemin relatif a la racine, type)
+    "/presse": ("diffusion-atlas/presse.html", "text/html; charset=utf-8"),
+    **{f"/presse/{nom}": (f"diffusion-atlas/presse/{nom}", mime) for nom, mime in RESSOURCES_PRESSE.items()},
     PAGE: ("web/constellation_2027.html", "text/html; charset=utf-8"),
     "/donnees/donnees_interface_2027.json": (EXPORT, "application/json; charset=utf-8"),
     "/web/partage_2027.png": ("web/partage_2027.png", "image/png"),  # apercu des partages (Open Graph)
@@ -150,6 +159,8 @@ class Publication:
         fichier = self.racine / FICHIERS[chemin][0]
         if not fichier.is_file():
             return None
+        if chemin == PAGE and (self.racine / EXPORT).is_file():
+            return self.page_candidat(PAGE)
         etat = fichier.stat()
         cle = (etat.st_mtime_ns, etat.st_size)
         with self.verrou:
@@ -157,7 +168,9 @@ class Publication:
             if not entree or entree["cle"] != cle:
                 brut = fichier.read_bytes()
                 etag = hashlib.sha256(brut).hexdigest()[:24]
-                entree = {"cle": cle, "brut": brut, "gzip": gzip.compress(brut, 6, mtime=0), "etag": etag}
+                entree = {"cle": cle, "brut": brut, "etag": etag}
+                if not FICHIERS[chemin][1].startswith(("image/", "video/")):
+                    entree["gzip"] = gzip.compress(brut, 6, mtime=0)
                 self.fichiers[chemin] = entree
             return entree
 
@@ -168,16 +181,20 @@ class Publication:
         if not export.is_file():
             return None
         cherche = self.moteur is not None and self.moteur.disponible()
-        cle = (export.stat().st_mtime_ns, export.stat().st_size, cherche)
+        modele = page.stat() if page.is_file() else None
+        cle = (export.stat().st_mtime_ns, export.stat().st_size, cherche,
+               (modele.st_mtime_ns, modele.st_size) if modele else None)
         with self.verrou:
             if self.pages_cle != cle:
                 source = page.read_text(encoding="utf-8") if page.is_file() else ""
-                lu = re.search(r'<link rel="canonical" href="(https://[\w.-]+/)"', source)
+                adresse = PC.adresse_canonique(source)
                 data = CT.lire_json(export, {}) or {}
                 dessins = PC.pictos(source)
                 self.corpus = PC.Corpus(data, dessins)
+                accueil = PC.accueil(source, self.corpus, data, adresse)
                 self.pages = {c: {"brut": (t.replace("</body>", AJOUT_RECHERCHE, 1) if cherche else t).encode("utf-8")}
-                              for c, t in PC.pages(data, lu and lu.group(1), dessins).items()}
+                              for c, t in PC.pages(data, adresse, dessins).items()}
+                self.pages[PAGE] = {"brut": accueil.encode("utf-8")}
                 self.pages_cle = cle
             entree = self.pages.get(chemin)
             if entree and "etag" not in entree:  # compresse a la premiere visite
@@ -305,9 +322,9 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                                    "recherche": moteur is not None and moteur.disponible()})
             if chemin == "/api/relecture" and corps:
                 return self._relecture(None)
-            if chemin in (PC.RACINE.rstrip("/"), PC.THEMES.rstrip("/")):
+            if chemin in (PC.RACINE.rstrip("/"), PC.THEMES.rstrip("/"), "/presse/"):
                 self.send_response(301)
-                self.send_header("Location", chemin + "/")
+                self.send_header("Location", "/presse" if chemin == "/presse/" else chemin + "/")
                 self.send_header("Content-Length", "0")
                 return self.end_headers()
             candidat = PC.est_page(chemin)
@@ -315,10 +332,13 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
             if entree is None:
                 return self._envoyer(404, "Introuvable.".encode("utf-8"), "text/plain; charset=utf-8", corps)
             type_ = "text/html; charset=utf-8" if candidat else FICHIERS[chemin][1]
-            compresse = not type_.startswith("image/") and accepte_gzip(self.headers.get("Accept-Encoding"))
+            compresse = "gzip" in entree and accepte_gzip(self.headers.get("Accept-Encoding"))
             etag = f'"{entree["etag"]}{"-gz" if compresse else ""}"'
             entetes = {"ETag": etag, "Vary": "Accept-Encoding"}
-            if candidat or chemin in (PAGE, RELECTURE):
+            if chemin.startswith("/presse/") and not type_.startswith("image/"):
+                entetes["Content-Disposition"] = f'attachment; filename="{chemin.rsplit("/", 1)[1]}"'
+                entetes["X-Robots-Tag"] = "noindex"
+            if candidat or chemin in (PAGE, RELECTURE, "/presse"):
                 entetes["Content-Security-Policy"] = CSP
             connus = [e.strip().removeprefix("W/") for e in (self.headers.get("If-None-Match") or "").split(",")]
             if etag in connus:  # export regenere a chaque run : le navigateur revalide, sans tout retelecharger

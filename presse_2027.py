@@ -1,0 +1,235 @@
+"""Construit l'espace presse et les données ouvertes à partir du seul export public.
+Exécution locale sans réseau : python presse_2027.py
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import shutil
+import zipfile
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+from string import Template
+
+import pages_candidats_2027 as PC
+from serveur_constellation_2027 import EXPORT, FICHIERS, PAGE, RESSOURCES_PRESSE
+
+DOSSIER = "diffusion-atlas"
+MEDIAS = ("constellation.png", "sujet.png", "atlas.mp4")
+MODELE = "web/presse_2027.html"
+ENTREES = (MODELE, *(f"visuels-presse/{nom}" for nom in MEDIAS))
+AXES = ("eco", "soc", "sov", "ouverture", "ecolo", "inst", "inter", "defense")
+LICENCE = "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
+CHAMPS = {
+    "version": "Identifiant de l’instantané, commun aux deux fichiers.",
+    "genere_le": "Horodatage ISO 8601 du corpus public.",
+    "id": "Identifiant de la proposition, à utiliser pour comparer les versions.",
+    "candidat_id": "Identifiant du candidat dans l’Atlas.",
+    "candidat": "Nom public du candidat.",
+    "mouvement": "Mouvement indiqué dans l’Atlas.",
+    "statut_candidature": "declare ou retire à la date du corpus. Pour exclure les retraits, filtrer sur declare.",
+    "date_retrait": "Date du retrait, si connue.",
+    "theme_id": "Identifiant du thème de la proposition.",
+    "theme": "Libellé du thème.",
+    "sujet_id": "Identifiant du sujet précis, quand il existe.",
+    "sujet": "Libellé du sujet. Un sujet peut regrouper plusieurs thèmes.",
+    "titre": "Titre synthétique de la proposition.",
+    "resume": "Résumé de l’Atlas, à vérifier dans le document cité.",
+    "source": "Titre du document ou de la prise de parole.",
+    "url_source": "Adresse publique de la source, quand elle est disponible.",
+    "page_source": "Numéro de page, si connu.",
+    "date_source": "Date associée à la source.",
+    "url_fiche": "Lien vers la proposition et sa citation dans l’Atlas à la date du corpus.",
+    "derniere_version_le": "Date de dernière version connue, y compris si une révision est en attente.",
+    "etat_publication": "Badge de la fiche ou sans_badge. Voir les définitions ci-dessous.",
+    "date_validation_humaine": "Date de validation humaine enregistrée pour la version publiée, si disponible.",
+}
+ETATS = {
+    "non_relue": "Proposition publiée avant relecture.",
+    "en_revision": "Version publique précédente conservée pendant la révision.",
+    "non_reprise": "Proposition absente de la dernière extraction et conservée dans l’historique public.",
+    "sans_badge": "Aucun badge de publication. Cela ne garantit aucune validation humaine.",
+}
+
+
+def empreinte(fichier: Path) -> str:
+    with fichier.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def ecrire_json(fichier: Path, objet: dict) -> None:
+    fichier.write_text(json.dumps(objet, ensure_ascii=False, allow_nan=False, indent=2) + "\n",
+                       encoding="utf-8", newline="\n")
+
+
+def cellule(x):
+    if isinstance(x, str) and x.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + x
+    return x
+
+
+def lignes(d: dict, adresse: str, version: str):
+    candidats = {c["id"]: c for c in d["candidates"]}
+    themes = {t["id"]: t["label"] for t in d["themes"]}
+    sujets = {s["id"]: s["label"] for s in d.get("sous_themes", [])}
+    vus = set()
+    for p in d["proposals"]:
+        if not p["id"] or p["id"] in vus:
+            raise ValueError(f"Identifiant absent ou dupliqué : {p['id']}")
+        vus.add(p["id"])
+        c = candidats[p["c"]]
+        etat = p.get("badge") or "sans_badge"
+        if etat not in ETATS or c["status"] not in ("declare", "retire"):
+            raise ValueError(f"Statut à documenter pour {p['id']}")
+        yield {
+            "version": version, "genere_le": d["meta"]["genere_le"], "id": p["id"],
+            "candidat_id": p["c"], "candidat": c["name"], "mouvement": c.get("movement"),
+            "statut_candidature": c["status"], "date_retrait": (c.get("retrait") or {}).get("date"),
+            "theme_id": p["t"], "theme": themes[p["t"]], "sujet_id": p.get("st"),
+            "sujet": sujets.get(p.get("st")), "titre": p["title"], "resume": p.get("desc"),
+            "source": p.get("src"), "url_source": p.get("url"), "page_source": p.get("page"),
+            "date_source": p.get("date"), "url_fiche": f"{adresse}candidats/{p['c']}/{p['t']}#{p['id']}",
+            "derniere_version_le": p.get("maj"), "etat_publication": etat,
+            "date_validation_humaine": (p.get("lec") or {}).get("val") or None,
+            **{f"axe_{a}": (p.get("v") or {}).get(a) for a in AXES},
+        }
+
+
+def dictionnaire(schema: dict) -> dict:
+    champs = CHAMPS.copy()
+    for axe in AXES:
+        s = schema[axe]
+        bas, haut = s["range"]
+        champs["axe_" + axe] = f"{s['label']} de {bas} ({s['low_label']}) à {haut} ({s['high_label']})."
+    return champs
+
+
+def guide(meta: dict, champs: dict) -> str:
+    def liste(obj):
+        return "\n".join(f"  {k} — {v}" for k, v in obj.items())
+
+    return f"""ATLAS DES PROGRAMMES  ·  PRÉSIDENTIELLE FRANÇAISE 2027
+Corpus du {meta['genere_le']}  ·  Version {meta['version']}  ·  Schéma {meta['schema']}
+{meta['propositions']} propositions, candidatures retirées incluses
+{meta['site']}presse
+
+Lecture
+Une ligne par proposition publiée. Le CSV est en UTF-8 avec BOM, séparateur point-virgule,
+guillemets doubles. Les textes pouvant être interprétés comme des formules sont préfixés
+par une apostrophe dans le CSV. Le JSON conserve le texte d’origine dans propositions,
+avec meta, champs et etats à la racine. Une cellule vide ou null indique une valeur
+inconnue ou sans objet. Zéro est une valeur. Les dates suivent le format ISO 8601.
+Le fichier manifest.json fournit les empreintes SHA-256 des fichiers de cette version.
+
+Précautions
+Les modèles d’IA résument et classent les textes. Les axes décrivent chaque mesure
+avant agrégation. La carte applique des filtres et des calculs supplémentaires.
+La quantité de texte disponible varie selon les candidatures. Compter les lignes
+ne suffit donc pas à établir les priorités d’un candidat. Vérifier la source avant citation.
+Certains textes sont antérieurs à la campagne ou sans date. Vérifier que la proposition
+est toujours défendue pour 2027 avant de l’attribuer au programme actuel.
+Les documents et extraits originaux restent soumis aux droits de leurs auteurs.
+
+Une nouvelle analyse peut modifier les textes, les notes et les statuts. Comparer les
+identifiants entre deux exports en conservant les deux fichiers. Une proposition peut
+aussi disparaître, par exemple après fusion. Une nouvelle lecture automatique ne vaut
+pas validation humaine. Seule date_validation_humaine indique une validation enregistrée.
+
+Champs
+{liste(champs)}
+
+États de publication
+{liste(ETATS)}
+
+Réutilisation des données de l’Atlas sous Licence Ouverte 2.0
+{LICENCE}
+Crédit suggéré — {meta['credit']}
+Méthode — {meta['site']}#methode
+Journal — {meta['site']}#journal
+Corrections — contact@atlasdesprogrammes.fr
+"""
+
+
+def generer(racine: Path, sortie: Path, export: dict, adresse: str) -> dict:
+    """Le paquet et le dossier de travail utilisent le même générateur et les mêmes URLs."""
+    dossier = sortie / DOSSIER
+    ressources = dossier / "presse"
+    ressources.mkdir(parents=True, exist_ok=True)
+    date = export["meta"]["genere_le"]
+    jour = datetime.fromisoformat(date).date().isoformat()
+    champs = dictionnaire(export["schema"])
+    # L'empreinte porte sur les valeurs diffusées et leur définition, indépendamment du format.
+    donnees = list(lignes(export, adresse, ""))
+    digest = hashlib.sha256()
+    for objet in (champs, ETATS, *donnees):
+        digest.update(json.dumps(objet, sort_keys=True, ensure_ascii=False).encode())
+    version = jour + "-" + digest.hexdigest()[:12]
+    for ligne in donnees:
+        ligne["version"] = version
+    corpus = PC.Corpus(export)
+    retraits = sum(c["status"] == "retire" for c in corpus.candidats.values())
+    compte = Counter(l["etat_publication"] for l in donnees)
+    dates = [l["date_source"] for l in donnees if l["date_source"]]
+    meta = {
+        "schema": 1, "version": version, "genere_le": date, "site": adresse,
+        "licence": "Licence Ouverte 2.0", "url_licence": LICENCE,
+        "credit": f"Atlas des programmes, {adresse.split('://')[1].strip('/')}, données du {PC.date_fr(date)}",
+        "propositions": len(donnees), "candidatures_en_lice": len(corpus.candidats) - retraits,
+        "candidatures_retirees": retraits, "themes": len(corpus.themes_traites()), "pages_sujet": len(corpus.par_sous),
+        "documents": len({s["id"] for s in corpus.sources if (s.get("ext") or 0) > 0}),
+        "etats_publication": {k: compte[k] for k in ETATS},
+        "validations_humaines_datees": sum(bool(l["date_validation_humaine"]) for l in donnees),
+        "sans_url_source": sum(not l["url_source"] for l in donnees),
+        "sans_date_source": len(donnees) - len(dates),
+        "premiere_date_source": min(dates, default=None), "derniere_date_source": max(dates, default=None),
+    }
+    with (ressources / "atlas-2027.csv").open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(champs), delimiter=";")
+        writer.writeheader()
+        writer.writerows({k: cellule(v) for k, v in ligne.items()} for ligne in donnees)
+    ecrire_json(ressources / "atlas-2027.json", {"meta": meta, "champs": champs, "etats": ETATS, "propositions": donnees})
+    (ressources / "LISEZ-MOI.txt").write_text(guide(meta, champs), encoding="utf-8", newline="\n")
+    for nom in MEDIAS:
+        shutil.copyfile(racine / "visuels-presse" / nom, ressources / nom)
+    fichiers = {nom: {"url": adresse + "presse/" + nom, "octets": (ressources / nom).stat().st_size,
+                      "sha256": empreinte(ressources / nom)}
+                for nom in RESSOURCES_PRESSE if nom != "manifest.json"}
+    ecrire_json(ressources / "manifest.json", {"meta": meta, "fichiers": fichiers})
+    taille = {nom.split(".")[-1]: f"{v['octets']/1e6:.1f}".replace(".", ",") for nom, v in fichiers.items()}
+    page = Template((racine / MODELE).read_text(encoding="utf-8")).substitute(
+        adresse=PC.e(adresse), tete=PC.THEME_TETE, bandeau=PC.bandeau("/presse"), style=PC.STYLE,
+        date=PC.date_fr(date), version=version, credit=PC.e(meta["credit"]), licence=LICENCE,
+        **{k: PC.nb(v).replace(" ", "\u202f") for k, v in meta.items() if isinstance(v, int)},
+        **{k: PC.nb(compte[k]).replace(" ", "\u202f") for k in ETATS}, csv=taille["csv"], json=taille["json"], mp4=taille["mp4"])
+    (dossier / "presse.html").write_text(page, encoding="utf-8", newline="\n")
+    return meta
+
+
+def publics() -> list[str]:
+    return [FICHIERS[url][0] for url in ("/presse", *("/presse/" + n for n in RESSOURCES_PRESSE))]
+
+
+def preparer(racine: Path) -> Path:
+    adresse = PC.adresse_canonique((racine / FICHIERS[PAGE][0]).read_text(encoding="utf-8"))
+    if not adresse:
+        raise ValueError("Adresse canonique absente")
+    meta = generer(racine, racine, json.loads((racine / EXPORT).read_bytes()), adresse)
+    dossier = racine / DOSSIER
+    page = (dossier / "presse.html").read_text(encoding="utf-8")
+    polices = (racine / "web/constellation/polices.css").read_text(encoding="utf-8")
+    page = page.replace('<link rel="stylesheet" href="/web/constellation/polices.css">', f"<style>{polices}</style>")
+    (dossier / "apercu.html").write_text(page.replace('href="/', f'href="{adresse}'), encoding="utf-8")
+    archive = dossier / f"atlas-{meta['version']}.zip"
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(dossier / "apercu.html", "apercu.html")
+        for nom in RESSOURCES_PRESSE:
+            z.write(dossier / "presse" / nom, "presse/" + nom)
+        for nom in ("jeu-de-donnees.md", "reutilisation.md", "publication.md"):
+            z.write(racine / "docs/data-gouv" / nom, "data-gouv/" + nom)
+    return archive
+
+
+if __name__ == "__main__":
+    print(preparer(Path(__file__).resolve().parent))

@@ -42,6 +42,22 @@ class ServeurConstellationTests(unittest.TestCase):
             codes = list(pool.map(lambda _: self.get(SC.PAGE)[0], range(120)))
         self.assertEqual(codes, [200] * 120)
 
+    def test_presse_et_telechargements_limites_aux_ressources_publiques(self):
+        dossier = self.dir / "diffusion-atlas"
+        (dossier / "presse").mkdir(parents=True)
+        (dossier / "presse.html").write_bytes(b"presse")
+        (dossier / "presse/atlas-2027.csv").write_bytes(b"candidat;theme")
+        (dossier / "presse/atlas.mp4").write_bytes(b"video")
+        (dossier / "presse/brouillon.md").write_bytes(b"prive")
+        self.assertEqual(self.get("/presse/")[:2], (301, "/presse"))
+        self.assertEqual(self.reponse("/presse", {})[1]["Content-Security-Policy"], SC.CSP)
+        self.assertEqual(self.get("/presse/brouillon.md")[0], 404)
+        status, h, corps = self.reponse("/presse/atlas-2027.csv", {"Accept-Encoding": "gzip"})
+        self.assertEqual((status, gzip.decompress(corps)), (200, b"candidat;theme"))
+        self.assertEqual(h["Content-Disposition"], 'attachment; filename="atlas-2027.csv"')
+        self.assertEqual(h["X-Robots-Tag"], "noindex")
+        self.assertEqual(self.reponse("/presse/atlas.mp4", {"Accept-Encoding": "gzip"})[2], b"video")
+
     def test_sharing_image_is_served_uncompressed(self):
         (self.dir / "web" / "partage_2027.png").write_bytes(b"\x89PNG-image")
         c = http.client.HTTPConnection("127.0.0.1", self.srv.server_address[1])
@@ -85,6 +101,46 @@ class ServeurConstellationTests(unittest.TestCase):
         self.assertIn("Candidature retirée le 3 décembre 2026", reste.split("Candidatures retirées")[1])
         self.assertNotIn("javascript:", corps)
         self.assertEqual(self.get("/candidats/Max")[0], 404)  # pas de page propre
+
+    def test_accueil_html_et_listes_structurees_suivent_les_pages_publiees(self):
+        modele = Path(SC.__file__).parent / SC.PAGE.lstrip("/")
+        fichier = self.dir / SC.PAGE.lstrip("/")
+        fichier.write_bytes(modele.read_bytes())
+        donnees = self.dir / SC.EXPORT
+        export = {"meta": {"genere_le": "2026-12-18T12:00:00Z"},
+                  "candidates": [{"id": "z", "name": "Zoé </script>"}, {"id": "b", "name": "B", "status": "retire"},
+                                 {"id": "a", "name": "Ada"}, {"id": "vide", "name": "Sans texte"}],
+                  "themes": [{"id": "energie", "label": "Énergie"}],
+                  "sous_themes": [{"id": "nucleaire", "t": "energie", "label": "Nucléaire", "page": True}],
+                  "proposals": [{"id": f"m-{c}", "c": c, "t": "energie", "st": "nucleaire", "title": "Titre"}
+                                for c in ("a", "z", "b")]}
+        donnees.write_text(json.dumps(export), encoding="utf-8")
+        status, entetes, brut = self.reponse("/", {})
+        self.assertEqual(status, 200)
+        texte = brut.decode()
+        self.assertIn("3 propositions", texte)
+        self.assertIn("Zoé &lt;/script&gt;", texte)
+        self.assertNotIn("/candidats/vide", texte)
+        self.assertNotIn("/themes/retraites/age-depart", texte)
+        schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', texte, re.S)[1])
+        collection = next(x for x in schema["@graph"] if x["@type"] == "CollectionPage")
+        self.assertEqual(collection["dateModified"], "2026-12-18")
+        listes = collection["mainEntity"]
+        self.assertEqual([[x["name"] for x in l["itemListElement"]] for l in listes],
+                         [["Quel avenir pour le nucléaire ?"], ["Ada", "Zoé </script>"], ["B"]])
+        for liste in listes:
+            for item in liste["itemListElement"]:
+                chemin = item["url"].removeprefix("https://atlasdesprogrammes.fr")
+                self.assertIn(f'href="{chemin}"', texte)
+                self.assertEqual(self.get(chemin)[0], 200)
+        # Le sujet passe sous le seuil lors de la relecture.
+        export["sous_themes"][0]["page"] = False
+        donnees.write_text(json.dumps(export), encoding="utf-8")
+        status, _, brut = self.reponse("/", {"If-None-Match": entetes["ETag"]})
+        self.assertEqual(status, 200)
+        self.assertNotIn(b"/themes/energie/nucleaire", brut)
+        fichier.write_text("<title>Autre version</title>", encoding="utf-8")
+        self.assertEqual(self.get("/")[2], b"<title>Autre version</title>")
 
     def test_candidate_pages_are_built_from_the_export(self):
         export = {"candidates": [{"id": "a", "name": "Ada <Test>", "last_name": "Test"}],

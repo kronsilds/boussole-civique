@@ -3,7 +3,7 @@
   python .\\paquet_constellation_2027.py           # refuse le paquet si un controle echoue (code 2)
   python .\\paquet_constellation_2027.py --essai   # meme paquet, sans exiger les mentions legales (ne pas publier)
 
-Rien d'autre que FICHIERS ne part : ni .env, ni la base, ni les caches, ni les journaux. Des sources ajoutees, seuls les
+Seuls les fichiers publics listés ou générés partent, sans .env, base, caches ou journaux. Des sources ajoutees, seuls les
 liens sont repris (le serveur s'en sert pour refuser un lien deja connu). robots.txt et sitemap.xml sont ecrits d'apres
 l'adresse canonique de la page et la date de l'export. Aucun appel reseau.
 """
@@ -16,7 +16,8 @@ import re
 import shutil
 from pathlib import Path
 
-from pages_candidats_2027 import chemins as pages_candidats
+from pages_candidats_2027 import adresse_canonique, chemins as pages_candidats
+import presse_2027 as presse
 from serveur_constellation_2027 import ANNEXES, ANNEXES_PAGES
 
 FICHIERS = ("serveur_constellation_2027.py", "contributions_2027.py", "web/constellation_2027.html",
@@ -36,7 +37,7 @@ INTERDITS = {"chemin local (file://)": rb"file://", "cle OpenRouter": rb"sk-or-[
 
 def controler(racine: Path, essai: bool = False) -> list[str]:
     """Liste des raisons de refuser la publication (vide si tout va bien)."""
-    erreurs = [f"Fichier manquant : {f}" for f in FICHIERS if not (racine / f).is_file()]
+    erreurs = [f"Fichier manquant : {f}" for f in (*FICHIERS, *presse.ENTREES) if not (racine / f).is_file()]
     if erreurs:
         return erreurs
     try:
@@ -48,7 +49,7 @@ def controler(racine: Path, essai: bool = False) -> list[str]:
     relecture = [f for f in RELECTURE if (racine / f).is_file()]
     if len(relecture) == 1:
         erreurs.append(f"Relecture incomplete : {relecture[0]} est seul, relancer « relecture_site_2027.py preparer ».")
-    for f in (*FICHIERS[2:], *relecture):
+    for f in (*FICHIERS[2:], presse.MODELE, *relecture):
         contenu = (racine / f).read_bytes()
         erreurs += [f"{nom} trouve dans {f}" for nom, motif in INTERDITS.items() if re.search(motif, contenu)]
     page = (racine / FICHIERS[2]).read_text(encoding="utf-8").casefold()
@@ -59,12 +60,6 @@ def controler(racine: Path, essai: bool = False) -> list[str]:
     if not essai and "à compléter" in page:
         erreurs.append(f"Mentions legales incompletes : {page.count('à compléter')} champ(s) « À COMPLÉTER » dans la page.")
     return erreurs
-
-
-def adresse_canonique(page: str) -> str | None:
-    """Adresse canonique https de la page (terminee par /), ou None."""
-    m = re.search(r'<link rel="canonical" href="(https://[\w.-]+/)"', page)
-    return m.group(1) if m else None
 
 
 def construire(racine: Path, sortie: Path, index_distant: str | None = None) -> list[str]:
@@ -82,14 +77,16 @@ def construire(racine: Path, sortie: Path, index_distant: str | None = None) -> 
     liens = [{"url": a["url"]} for a in lu.get("ajouts") or [] if str(a.get("url") or "").startswith(("http://", "https://"))]
     (sortie / SOURCES).write_text(json.dumps({"ajouts": liens}, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     publies = [*fichiers, SOURCES]
-    adresse = adresse_canonique((racine / FICHIERS[2]).read_text(encoding="utf-8"))
+    adresse = adresse_canonique((sortie / FICHIERS[2]).read_text(encoding="utf-8"))
     if adresse:
-        export = json.loads((racine / FICHIERS[3]).read_bytes())
+        export = json.loads((sortie / FICHIERS[3]).read_bytes())
+        presse.generer(racine, sortie, export, adresse)
+        publies += presse.publics()
         date = str(export.get("meta", {}).get("genere_le") or "")[:10]
         modifie = f"<lastmod>{date}</lastmod>" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) else ""
         robots = f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {adresse}sitemap.xml\n"
         plan = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                + "".join(f"<url><loc>{adresse}{c.lstrip('/')}</loc>{modifie}</url>\n" for c in ["", *pages_candidats(export)])
+                + "".join(f"<url><loc>{adresse}{c.lstrip('/')}</loc>{modifie}</url>\n" for c in ["", "presse", *pages_candidats(export)])
                 + "</urlset>\n")
         (sortie / ROBOTS).write_text(robots, encoding="utf-8", newline="\n")
         (sortie / PLAN_SITE).write_text(plan, encoding="utf-8", newline="\n")

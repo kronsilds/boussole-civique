@@ -1,8 +1,8 @@
 "use strict";
 // ---------- Adresse de la vue et menu « Vue » ----------
-// Les réglages de l'explorateur s'écrivent dans l'adresse (?x=eco&y=ecolo&candidats=melenchon,le-pen&themes=…) : une vue
-// se partage ou se retrouve par son lien. Seuls les écarts au réglage de départ sont écrits ; le fragment (#methode…) reste
-// celui des pages, et le paramètre data est gardé. Noms masqués : ce qui désigne un candidat précis (fiche, étoile ou
+// Les vues (#carte?x=eco&y=ecolo…) sont des états de la même page : seul « data » concerne le chargement.
+// Les rubriques gardent leur ancre (#methode?x=eco…) pour retrouver la vue au retour.
+// Noms masqués : ce qui désigne un candidat précis (fiche, étoile ou
 // proposition ouverte, candidats comparés) n'est pas écrit, pour que l'adresse ne lève pas l'anonymat.
 const HALOS = ["importance", "n", "rupture", "feasibility", "rights_income", "precision_llm"];
 const VUE_STAT = { robust: "robuste", median: "mediane", mean: "moyenne" };
@@ -168,6 +168,11 @@ function appliquerVue(qs) {
   render(); markSelectedCand();
   ecrireUrl();
 }
+// Anciens liens /?fiche=… et /?x=…#methode compris. Les valeurs sont encodées par serialiser.
+function requeteVue() {
+  const i = location.hash.indexOf("?");
+  return i < 0 ? location.search.slice(1) : location.hash.slice(i + 1);
+}
 // Une entrée par niveau ou vue, sans encombrer l’historique à chaque frappe.
 let DERNIER_NIVEAU = null, DERNIERE_RECHERCHE = null;
 function planUrl() {
@@ -176,14 +181,27 @@ function planUrl() {
   URL_T = setTimeout(ecrireUrl, document.activeElement === $("search") ? 140 : 0);
 }
 function revenirAdresse() {
-  if (!DEPART || location.search === DERNIERE_RECHERCHE) return;
+  if (!DEPART) return;
+  // Les liens internes vers une rubrique ne précisent que son ancre.
+  if (pageCourante() && !location.hash.includes("?")) { ecrireUrl(); return; }
+  const qs = requeteVue();
+  if (qs === DERNIERE_RECHERCHE) return;
   clearTimeout(URL_T);
   DERNIER_NIVEAU = null;
-  appliquerVue(location.search);
+  appliquerVue(qs);
+  allerQuestion(new URLSearchParams(qs).get("question"));
 }
 function adresseVue() {
-  const qs = serialiser([...(DATA_PARAM ? [["data", DATA_PARAM]] : []), ...paramsVue()]);
-  return location.pathname + (qs ? "?" + qs : "") + location.hash;
+  const data = DATA_PARAM ? "?" + serialiser([["data", DATA_PARAM]]) : "";
+  const params = paramsVue();
+  const demande = new URLSearchParams(requeteVue());
+  if (demande.has("question") && state.selected?.prop && demande.get("proposition") === state.selected.prop
+      && demande.get("sujet") === state.sujets.join(",") && state.affichage === "sujet") {
+    params.push(["question", demande.get("question")]);
+  }
+  const qs = serialiser(params);
+  const ancre = location.hash.startsWith("#carte?") ? "" : location.hash.split("?")[0];
+  return location.pathname + data + (qs ? (ancre || "#carte") + "?" + qs : ancre);
 }
 function ecrireUrl() {
   if (!DEPART) return;
@@ -198,7 +216,9 @@ function ecrireUrl() {
       else history.replaceState(history.state, "", url);
     } catch {}
   }
-  DERNIER_NIVEAU = niveau; DERNIERE_RECHERCHE = location.search;
+  DERNIER_NIVEAU = niveau; DERNIERE_RECHERCHE = requeteVue();
+  const retour = location.hash.includes("?") ? "#carte?" + DERNIERE_RECHERCHE : "#";
+  for (const a of document.querySelectorAll('a.page-retour, header a[data-page=""]')) a.href = retour;
   const nom = nomVue();
   $("vuesNom").textContent = nom;
   $("vuesBtn").title = `Vues et partage · vue affichée : ${nom}`;
@@ -288,6 +308,7 @@ const autresEnGris = () => [...CANDS.keys()].some(id => !state.compare.includes(
 function initVues() {
   initMenus();
   window.addEventListener("popstate", revenirAdresse);
+  window.addEventListener("hashchange", revenirAdresse);
   for (const { id, label } of sujetsAvecQuestion()) {
     const [x, y] = meilleursAxes([id]);
     VUES_PRETES.push([label, `affichage=sujet&sujet=${id}&x=${x}&y=${y}`]);

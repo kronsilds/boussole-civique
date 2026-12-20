@@ -13,6 +13,7 @@ seulement (le module part sur le VPS). Aucune position sur les axes n'est recalc
 from __future__ import annotations
 
 import html
+import json
 import math
 import re
 import unicodedata
@@ -193,6 +194,12 @@ THEME_BOUTON = ('<button type="button" class="theme-btn" aria-label="Clair / som
                 '</svg></button>')
 
 
+def adresse_canonique(page: str) -> str | None:
+    """Adresse canonique HTTPS, terminée par /, ou None."""
+    m = re.search(r'<link rel="canonical" href="(https://[\w.-]+/)"', page)
+    return m.group(1) if m else None
+
+
 def e(x) -> str:
     return html.escape(str(x if x is not None else ""), quote=True)
 
@@ -315,6 +322,84 @@ class Corpus:
                 + [self.adresse_sous(s) for t in self.themes_traites() for s in self.sous_de(t)])
 
 
+SUJETS_ACCUEIL = (
+    ("age-depart", "À quel âge partir à la retraite ?"),
+    ("nucleaire", "Quel avenir pour le nucléaire ?"),
+    ("salaires-smic", "Quelles mesures pour les salaires et le SMIC ?"),
+    ("loyers", "Faut-il encadrer les loyers ?"),
+    ("hopital-acces-soins", "Comment améliorer l’accès aux soins ?"),
+    ("dette-deficit", "Comment réduire la dette publique ?"),
+)
+
+
+def accueil(page: str, corpus: Corpus, export: dict, adresse: str | None) -> str:
+    """Sommaire HTML et listes JSON-LD issus des mêmes pages que le plan du site."""
+    if "<!-- liens-accueil -->" not in page:
+        return page
+    actifs, retraits = [], []
+    for cid, c in corpus.candidats.items():
+        groupe = retraits if c.get("status") == "retire" else actifs
+        groupe.append((RACINE + cid, c.get("name") or cid))
+    sujets, liens = [], []
+    themes = corpus.themes_traites()
+    for sid, question in SUJETS_ACCUEIL:
+        if sid not in corpus.par_sous or corpus.sous[sid]["t"] not in themes:
+            continue
+        url, t = corpus.adresse_sous(sid), corpus.sous[sid]["t"]
+        sujets.append((url, question))
+        liens.append(f'<li><a href="{e(url)}">{picto(corpus, t)}<span>{e(question)}</span></a></li>')
+
+    def noms(groupe: list) -> str:
+        return "".join(f'<li><a href="{e(url)}">{e(nom)}</a></li>' for url, nom in groupe)
+
+    blocs = ""
+    if themes:
+        liste = f'<ul>{"".join(liens)}</ul>' if liens else ""
+        tous = f"Voir les {len(themes)} thèmes" if len(themes) > 1 else "Voir le thème"
+        blocs += ('<div class="sommaire-sujets"><h3>Explorer les programmes par sujet</h3>'
+                  f'{liste}<a href="{THEMES}">{tous} →</a></div>')
+    if corpus.candidats:
+        blocs += ('<div class="sommaire-noms"><h3>Les programmes des candidats</h3>'
+                  f'<ul>{noms(actifs)}</ul>')
+        if retraits:
+            blocs += f'<h4>Candidatures retirées</h4><ul>{noms(retraits)}</ul>'
+        blocs += f'<a href="{RACINE}">Consulter la liste des candidats →</a></div>'
+
+    chiffres = [pluriel(len(export.get("proposals") or [])), pluriel(len(actifs), "candidat")]
+    if retraits:
+        chiffres.append(pluriel(len(retraits), "retrait"))
+    docs = len({s["id"] for s in corpus.sources if (s.get("ext") or 0) > 0 and s.get("id")})
+    if docs:
+        chiffres.append(pluriel(docs, "document"))
+    if corpus.genere:
+        chiffres.append(corpus.genere)
+    page = page.replace("<!-- chiffres-accueil -->", "".join(f"<span>{x}</span>" for x in chiffres))
+    page = page.replace("<!-- liens-accueil -->", blocs)
+
+    balise = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
+    if not adresse or not balise:
+        return page
+    schema = json.loads(balise[1])
+    graphe = schema["@graph"]
+    collection = {"@type": "CollectionPage", "@id": adresse + "#accueil", "url": adresse,
+                  "name": "Programmes des candidats à la présidentielle 2027", "inLanguage": "fr-FR",
+                  "isPartOf": {"@id": adresse + "#site"}, "mainEntity": []}
+    graphe.append(collection)
+    date = str((export.get("meta") or {}).get("genere_le") or "")[:10]
+    if corpus.genere and re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        for objet in graphe:
+            if objet["@type"] in ("Dataset", "CollectionPage"):
+                objet["dateModified"] = date
+    for titre, items in (("Sujets", sujets), ("Programmes des candidats", actifs), ("Candidatures retirées", retraits)):
+        if items:
+            collection["mainEntity"].append({
+                "@type": "ItemList", "name": titre, "numberOfItems": len(items),
+                "itemListElement": [{"@type": "ListItem", "position": i, "name": nom, "url": adresse + url.lstrip("/")}
+                                    for i, (url, nom) in enumerate(items, 1)]})
+    donnees = json.dumps(schema, ensure_ascii=False).replace("<", r"\u003c")
+    return page[:balise.start(1)] + donnees + page[balise.end(1):]
+
+
 def est_page(chemin: str) -> bool:
     """Chemin d'une page fixe construite ici (candidats ou themes)."""
     return chemin.startswith((RACINE, THEMES))
@@ -331,7 +416,7 @@ PAGES_SITE = [("/", "Constellation"), (RACINE, "Candidats"), (THEMES, "Thèmes")
 
 def bandeau(chemin: str) -> str:
     """Le bandeau de la carte (logo, titre, pages du site, clair ou sombre) : ces pages font partie du même site."""
-    ici = THEMES if chemin.startswith(THEMES) else RACINE
+    ici = THEMES if chemin.startswith(THEMES) else RACINE if chemin.startswith(RACINE) else chemin
     courant = ' aria-current="page"'
     liens = "".join(f'<a href="{url}"{courant if url == ici else ""}>{texte}</a>' for url, texte in PAGES_SITE)
     plus = ('<button type="button" class="nav-plus" aria-expanded="false" '
@@ -407,7 +492,7 @@ def barre(corpus: Corpus, cid: str, t: str | None = None) -> str:
     etapes = [("/", "Constellation"), (RACINE, "Candidats")]
     etapes += [(None, nom)] if t is None else [(f"{RACINE}{e(cid)}", nom), (None, e(corpus.themes[t]))]
     vue = f"etoile={e(cid)}:{e(t)}" if t else f"fiche={e(cid)}"
-    return f'{fil(*etapes)}<a class="bouton" href="/?{vue}">Sur la carte</a>'
+    return f'{fil(*etapes)}<a class="bouton" href="/#carte?{vue}">Sur la carte</a>'
 
 
 def repli(comptes: str, corps: str) -> str:
@@ -472,7 +557,7 @@ def reponses(corpus: Corpus, p: dict) -> str | None:
     # sujet a plusieurs questions, la carte defile jusqu'a celle-ci (`question=`, cle de la question)
     def vue(q: dict) -> str:
         cle = f'&amp;question={e(q["cle"])}' if len(qs) > 1 and q.get("cle") else ""
-        return f'/?sujet={e(s)}&amp;affichage=sujet&amp;proposition={e(p.get("id"))}{cle}'
+        return f'/#carte?sujet={e(s)}&amp;affichage=sujet&amp;proposition={e(p.get("id"))}{cle}'
     haut = "".join(f'<p class="rep-r"><a href="{vue(q)}" title="Qui répond quoi, sur la carte">{e(q["question"])}</a>'
                    f'<b>{e(rep)}</b></p>' for q, rep in donnees)
     if not any(groupes.values()):
@@ -510,7 +595,7 @@ def fiche(corpus: Corpus, p: dict, sujet: bool = True, sur: str | None = None) -
     if sujet and s in corpus.par_sous:
         details += f' · Sujet : <a href="{e(corpus.adresse_sous(s))}">{e(corpus.sous[s]["label"])}</a>'
     citation = f"<blockquote>{e(p['quote'])}</blockquote>" if p.get("quote") else ""
-    carte = f'data-prop="{e(p.get("id"))}" href="/?sujet={e(sur)}&amp;proposition={e(p.get("id"))}"' if sur else f'href="/?proposition={e(p.get("id"))}"'
+    carte = f'data-prop="{e(p.get("id"))}" href="/#carte?sujet={e(sur)}&amp;proposition={e(p.get("id"))}"' if sur else f'href="/#carte?proposition={e(p.get("id"))}"'
     suite = reponses(corpus, p)
     return (f"<article id=\"{e(p.get('id'))}\"><h3>{e(p.get('title'))}</h3>{citation}<p class=\"pied\">"
             f'<span class="source">{details}</span><a class="bouton" {carte}>Voir sur la carte</a>'
@@ -651,7 +736,7 @@ def page_theme(corpus: Corpus, cid: str, t: str, adresse: str | None) -> str:
 def barre_theme(corpus: Corpus, t: str | None = None) -> str:
     etapes = [("/", "Constellation")]
     etapes += [(None, "Thèmes")] if t is None else [(THEMES, "Thèmes"), (None, e(corpus.themes[t]))]
-    carte = "/" if t is None else f"/?themes={e(t)}"
+    carte = "/" if t is None else f"/#carte?themes={e(t)}"
     return f'{fil(*etapes)}<a class="bouton" href="{carte}">Sur la carte</a>'
 
 
@@ -796,7 +881,7 @@ def page_sous_theme(corpus: Corpus, s: str, adresse: str | None) -> str:
     if autres:
         corps += f'<h2>Autres sujets du thème</h2><ul class="themes">{liens_sujets(corpus, autres)}</ul>'
     barre_haut = (fil(("/", "Constellation"), (THEMES, "Thèmes"), (f"{THEMES}{e(t)}", e(theme)), (None, e(nom)))
-                  + f'<a class="bouton" href="/?sujet={e(s)}">Sur la carte</a>')
+                  + f'<a class="bouton" href="/#carte?sujet={e(s)}">Sur la carte</a>')
     corps += f'<script src="{SCRIPT_SUJET}" defer></script>'  # revenir a sa carte, croiser des candidats
     return gabarit(f"{nom} : que proposent les candidats à la présidentielle 2027 ?",
                    f"{pluriel(total)} sur « {nom} » de {pluriel(len(qui), 'candidat')} à la présidentielle 2027, "

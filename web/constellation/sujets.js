@@ -57,7 +57,7 @@ function lienPage(s, ancre, texte = "Lire les citations →") {
   a.href = `/themes/${s.t}/${s.id}` + (ancre ? "#" + ancre : "");
   a.addEventListener("click", () => {
     ecrireUrl();
-    try { sessionStorage.setItem("atlas-retour", location.pathname + location.search); } catch {}  // la page propose d'y revenir
+    try { sessionStorage.setItem("atlas-retour", location.pathname + location.search + location.hash); } catch {}  // la page propose d'y revenir
   });
   return a;
 }
