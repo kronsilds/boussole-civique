@@ -9,6 +9,7 @@ const FOCUS = new Set();
 // bandeau et les réglages, elle est entière à l'écran dès l'arrivée ; au défilement, son haut monte jusqu'à la barre
 // collée et le graphique grandit d'autant (bas de la carte « collé » au bas de l'écran, ajusterHauteur).
 function hauteurGraphique(W) {
+  if (UNE_COLONNE.matches) return Math.round(clamp(innerHeight * .56, 400, Math.max(500, W * .9)));
   let fenetre = Infinity;
   if (innerWidth > 1000) {
     const svg = $("chart"), carte = $("chartView"), hs = svg.getBoundingClientRect().height;
@@ -17,13 +18,13 @@ function hauteurGraphique(W) {
     const haut = Math.max(carte.getBoundingClientRect().top, colle);
     fenetre = innerHeight - haut - cadre - 14;
   }
-  return Math.round(Math.min(Math.max(W * .9, 400), 900, Math.max(fenetre, 400)));
+  return Math.round(Math.max(fenetre, 320));
 }
 function geom() {
   const svg = $("chart");
   const W = Math.max(svg.clientWidth || 800, 320);
   const H = hauteurGraphique(W);
-  const R = 26;  // bandes de marge : étoiles et propositions notées sur un seul axe
+  const R = 26 + TITRE_MARGE;  // bandes de marge : étoiles et propositions notées sur un seul axe, et le titre de la marge
   const M = { l: 30 + R, r: 10, t: 10, b: 54 + R };
   return { W, H, M, R, Ex: R, Ey: R, PW: W - M.l - M.r, PH: H - M.t - M.b };  // Ex, Ey : largeur actuelle des marges (bas, gauche)
 }
@@ -33,9 +34,11 @@ function mapper(cam, G) {
 }
 
 function renderChart(stars) {
-  cancelAnimationFrame(ANIM); cancelAnimationFrame(RAIL_ANIM); clearTimeout(RAIL_CLOSE); WZ = null;
+  voirDansLaVue(null); cancelAnimationFrame(ANIM); ANIM = 0; cancelAnimationFrame(RAIL_ANIM); clearTimeout(RAIL_CLOSE); WZ = null;
   clearTimeout(REPLI);
   if (HL.star) { HL.c = null; HL.t = null; HL.star = false; }  // les éléments survolés viennent d'être remplacés : pas de mise en avant orpheline
+  // La liste des étoiles suffit aux deux autres affichages : pas de mise en page d'un SVG invisible à chaque frappe.
+  if (forme() !== "carte") { SCENE = null; PENDING = null; return; }
   const zoomStar = state.zoom && stars.find(s => s.key === state.zoom);
   renderCrumbs(zoomStar);  // avant geom : la hauteur du fil d'Ariane entre dans celle du graphique (carte collante)
   const svg = $("chart"), G = geom();
@@ -61,7 +64,8 @@ function renderChart(stars) {
   // Départ simple : seules les étoiles à branches (les candidats) ; les étoiles des thèmes d'un candidat se déplient
   // au survol de son étoile, et restent affichées quand sa fiche est ouverte (markSelectedCand). Une recherche, un thème
   // ouvert, une comparaison ou trois candidats au plus les montrent d'office.
-  S.simple = !state.etoilesThemes && !searchWords().length;
+  const commun = themeCommun();
+  S.simple = !commun && !state.etoilesThemes && !filtreActif();
   svg.classList.toggle("simple", S.simple);
   const montre = s => visibleCandCount() <= 3 || (state.colorMode === "compare" && state.compare.includes(s.c))
     || (zoomStar && (zoomStar === s || (state.themeCompare && s.t === zoomStar.t)));
@@ -79,7 +83,7 @@ function renderChart(stars) {
   // Bandes de marge : sous le graphique pour l'axe horizontal seul, à gauche pour l'axe vertical seul.
   const RX = { x: G.M.l, y: G.M.t + G.PH + 3, width: G.PW, height: G.R - 6 }, RY = { x: G.M.l - G.R + 3, y: G.M.t, width: G.R - 6, height: G.PH };
   S.railClip = { x: el("rect", RX, el("clipPath", { id: "railxclip" }, defs)), y: el("rect", RY, el("clipPath", { id: "railyclip" }, defs)) };
-  S.railBg = {}; S.railHelp = {}; S.railOpen = null;
+  S.railBg = {}; S.railHelp = {}; S.railTitres = {}; S.railOpen = null;
   S.railX = el("g", { "clip-path": "url(#railxclip)" }, svg);
   S.railY = el("g", { "clip-path": "url(#railyclip)" }, svg);
   // Traits partant d'une marge (étoile vers le centre du candidat, étoile ouverte vers ses propositions) : découpés sur le graphique et ses marges.
@@ -96,14 +100,18 @@ function renderChart(stars) {
     S.braceG = S.braceG || {}; S.braceG[axis] = el("g", { "pointer-events": "none" }, g);  // zones de la marge (layoutFocus), sous les marques
     S.railHelp[axis] = { title: axis === "x" ? `Marge du bas : sans rapport avec « ${uiOf(other).title} »` : `Marge de gauche : sans rapport avec « ${uiOf(other).title} »`, rows: [], fixedRail: axis,
       foot: `Ces thèmes n’ont aucune proposition qui touche à « ${uiOf(other).title} » : on ne peut pas les placer ${axis === "x" ? "en hauteur" : "de gauche à droite"}. Ils sont rangés ici, ${axis === "x" ? "de gauche à droite" : "de bas en haut"}, selon leur seule position sur « ${uiOf(k).title} ». Ils comptent quand même dans la position d’ensemble du candidat. Les traits en tirets les relient à leur candidat.` };
+    const titre = S.railTitres[axis] = el("text", { class: "rail-titre", "text-anchor": "end" }, g);
+    titre.textContent = `ⓘ sans rapport avec « ${uiOf(other).title} »`;
+    S.railHelp[axis].ancre = titre;
     // Survol : la marge s'élargit et ses marques s'étalent, pour viser plus facilement une proposition.
     // Souris : la marge s'ouvre au survol. Doigt : elle s'ouvre et se ferme par un tap sur son fond (elle se ferme aussi en touchant ailleurs).
     g.addEventListener("pointerenter", e => { if (e.pointerType === "touch") return; clearTimeout(RAIL_CLOSE); openRail(axis); });
     g.addEventListener("pointerleave", e => { if (e.pointerType === "touch") return; RAIL_CLOSE = setTimeout(() => openRail(null), 250); });
-    let type = "mouse"; bg.addEventListener("pointerdown", e => { type = e.pointerType; });
+    let type = "mouse"; for (const n of [bg, titre]) n.addEventListener("pointerdown", e => { type = e.pointerType; });
     bg.addEventListener("click", () => { if (!DRAGGED && type !== "mouse") openRail(SCENE.railOpen === axis ? null : axis); });
-    bg.addEventListener("pointermove", () => showRailHelp(axis));
-    bg.addEventListener("pointerleave", hideTip);
+    titre.addEventListener("pointermove", e => { if (e.pointerType !== "touch") showRailHelp(axis); });
+    titre.addEventListener("pointerleave", leaveTip);
+    titre.addEventListener("click", () => { if (!DRAGGED && type !== "mouse") { openRail(axis); showRailHelp(axis); } });
   }
   S.railAnchorG = { x: el("g", {}, S.railX), y: el("g", {}, S.railY) };
   S.rails = []; S.railProps = [];
@@ -111,11 +119,13 @@ function renderChart(stars) {
   S.zoomStar = zoomStar || null;
   const placed = stars.filter(s => s.sx && s.sy).sort((a, b) => b.n - a.n);
   const hMax = state.halo === "n" ? Math.max(...stars.map(s => s.n), 1) : null;
-  const ctrs = state.centres ? centres(stars) : [];
+  // Garder la position d’ensemble de chaque candidat, même si un seul thème est déplié.
+  const presents = commun && new Set(stars.map(s => s.c));
+  const ctrs = state.centres ? centres(LAST_STARS).filter(c => !presents || presents.has(c.c)) : [];
   const ctrMap = new Map(ctrs.map(c => [c.c, c]));
   for (const s of placed) {
     const color = candColor(s.c);
-    if (ctrMap.has(s.c)) S.links.push({ el: el("line", { class: "link", "data-c": s.c, stroke: color }, linksG), s, ctr: ctrMap.get(s.c) });
+    if (ctrMap.has(s.c)) S.links.push({ el: el("line", { class: "link", "data-c": s.c, "data-t": s.t, stroke: color }, linksG), s, ctr: ctrMap.get(s.c) });
     const g = buildStar(starsG, s, color, hMax, radialFor, zoomStar);
     g.classList.add("th"); if (montre(s)) g.classList.add("montre");
     const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, anchorsG);
@@ -136,28 +146,27 @@ function renderChart(stars) {
     const lg = el("g", {}, S.railLabelG);
     const labelLead = el("line", { class: "rail-label-lead", stroke: color, visibility: "hidden" }, lg);
     const tl = el("text", { class: "tl" }, lg);
-    const tip = { title: `${candName(s.c)} · ${themeFull(s.t)}`, c: s.c, outsideRail: R.onX ? "x" : "y",
+    const tip = { title: `${candName(s.c)} · ${themeFull(s.t)}`, c: s.c, outsideRail: R.onX ? "x" : "y", ancre: hit, eviter: lg,
       rows: [{ k: R.k, v: R.st.c, range: [R.st.lo, R.st.hi], note: lecture(R.k, R.st) }, { k: R.other, v: null }],
       foot: `${s.n > 1 ? `Aucune de ses ${s.n} propositions ne touche` : "Sa seule proposition ne touche pas"} à « ${uiOf(R.other).title} » : la pastille est rangée dans la marge, à sa place sur « ${uiOf(R.k).title} ». Cliquer pour voir ${s.n > 1 ? "les propositions" : "la proposition"}.` };
     // option « graphique et marges à part » : les zones de l'étoile apparaissent dans sa marge pendant le survol (layoutFocus)
-    const railOn = (x, y) => { showTip(x, y, tip); hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
-    survolDiffere(hit, s, zoomStar, railOn, e => {
-      leaveTip(e); if (e.pointerType !== "touch") unhoverCand();
+    const railOn = (x, y) => { showTip(x, y, tip); hoverTheme(s); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
+    survolSelonElan(hit, railOn, e => {
+      leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e);
       if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); }
-    });
+    }, () => patienceSurvol(s.c, zoomStar && s.t !== zoomStar.t));
     const open = () => zoomIn(s);  // comme une étoile du graphique : ouverture sur ses propositions, reliées à elle
-    g.dataset.arm = "r:" + s.key;
-    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "r:" + s.key, (x, y) => { showTip(x, y, tip); hoverCand(s.c); }, () => { hideTip(); unhoverCand(); }, open)) open(); });
+    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, R.onX ? S.railAnchorG.x : S.railAnchorG.y);
     const entry = { g, s, R, i, j: ((i % 3) - 1) * 4, anchor, lg, tl, labelLead, labelW: 0, onX: R.onX, v: R.st.c };
     S.rails.push(entry);
-    if (ctrMap.has(s.c)) S.links.push({ el: el("line", { class: "link via-marge", "data-c": s.c, stroke: color }, S.railLinkG), s, ctr: ctrMap.get(s.c), rail: entry });
+    if (ctrMap.has(s.c)) S.links.push({ el: el("line", { class: "link via-marge", "data-c": s.c, "data-t": s.t, stroke: color }, S.railLinkG), s, ctr: ctrMap.get(s.c), rail: entry });
   });
   for (const ctr of ctrs) {
     const g = el("g", { class: "centre", "data-c": ctr.c }, centresG);
     const lg = el("g", { class: "centre-etiq", "data-c": ctr.c }, S.etiqG);  // son nom, au-dessus des traits
-    if (zoomStar) { g.classList.add("dimz"); lg.classList.add("dimz"); }
+    if (zoomStar || commun) { g.classList.add("dimz"); lg.classList.add("dimz"); }
     const color = candColor(ctr.c);
     const lead = el("line", { class: "lead", stroke: "var(--text-muted)", "stroke-width": 1 }, lg);
     // Étoile à cinq branches : distincte des étoiles rondes des thèmes. Position fragile : pâle, contour en pointillés.
@@ -170,22 +179,21 @@ function renderChart(stars) {
     const pill = el("rect", { class: "centre-pill", rx: 7.5, stroke: color }, lg);  // nom dans une pastille
     const txt = el("text", { class: "centre-label" }, lg); txt.textContent = candShort(ctr.c);
     const tipCentre = () => ({
-      title: candName(ctr.c), c: ctr.c, rows: [{ k: state.x, v: ctr.x }, { k: state.y, v: ctr.y }],
+      title: candName(ctr.c), c: ctr.c, rows: [{ k: state.x, v: ctr.x }, { k: state.y, v: ctr.y }], ancre: hit, eviter: lg,
       foot: `Position d’ensemble du candidat, tous thèmes réunis (${ctr.nx} thème${ctr.nx > 1 ? "s" : ""} pour « ${uiOf(state.x).title} », ${ctr.ny} pour « ${uiOf(state.y).title} »). `
         + (state.weighted ? "Les thèmes les plus importants dans son programme comptent davantage." : "Chaque thème compte autant.")
         + (ctr.fragile ? ` Position incertaine sur « ${uiOf(ctr.faible.k).title} » : ${ctr.faible.n ? `seulement ${nbProps(ctr.faible.n)}` : "aucune proposition"}. Quelques propositions de plus pourraient la déplacer nettement.` : "")
         + " Cliquer pour ouvrir sa fiche." });
     g.setAttribute("tabindex", 0); g.setAttribute("role", "button");
     g.setAttribute("aria-label", `${candName(ctr.c)} : centre du candidat, ouvrir sa fiche`);
-    hit.addEventListener("pointermove", e => { if (PTS.size) return; showTip(e.clientX, e.clientY, tipCentre()); hoverCand(ctr.c); });
-    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });
+    survolSelonElan(hit, (x, y) => { showTip(x, y, tipCentre()); hoverCand(ctr.c); },
+      e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e); }, () => patienceSurvol(ctr.c));
     g.addEventListener("focus", () => { if (LAST_TYPE !== "key") return; const r = g.getBoundingClientRect(); showTip(r.right, r.top, tipCentre()); hoverCand(ctr.c); });
     g.addEventListener("blur", () => { if (LAST_TYPE === "key") { hideTip(); unhoverCand(); } });  // au doigt, toucher la bulle ferait perdre le focus avant le clic
-    g.dataset.arm = "c:" + ctr.c;
-    // Clic : fiche du candidat dans la colonne de droite (au doigt, un premier toucher montre l'aperçu).
+    // Clic : fiche du candidat dans la colonne de droite.
     g.addEventListener("click", e => {
       if (DRAGGED) return; e.stopPropagation();
-      if (deuxTemps(e, "c:" + ctr.c, (x, y) => { showTip(x, y, tipCentre()); hoverCand(ctr.c); }, () => { hideTip(); unhoverCand(); }, () => selectCand(ctr.c))) selectCand(ctr.c);
+      hideTip(); selectCand(ctr.c);
     });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCand(ctr.c); } });
     lierEtiquette(lg, g, hit);
@@ -198,13 +206,14 @@ function renderChart(stars) {
   }
   // Recherche en cours, sans étoile ouverte : les propositions trouvées apparaissent sur la carte (si elles restent lisibles).
   const nTrouvees = stars.reduce((a, s) => a + s.n, 0);
-  S.search = !zoomStar && searchWords().length > 0 && nTrouvees <= SEARCH_MAX_POINTS;
+  S.search = !zoomStar && (!!commun || (filtreActif() && nTrouvees <= SEARCH_MAX_POINTS));
   svg.classList.toggle("recherche", S.search);
   let extra = null;
   if (S.search) {
     const count = new Map();
     for (const s of stars) buildProps(s, plinksG, propsG, count);
     extra = { xs: [], ys: [] };
+    if (commun) for (const c of ctrs) { extra.xs.push(c.x); extra.ys.push(c.y); }
     for (const { q } of S.props) { extra.xs.push(q.vx); extra.ys.push(q.vy); }
     for (const { q, onX, v } of S.railProps) (onX ? extra.xs : extra.ys).push(v);
   }
@@ -251,29 +260,44 @@ function zoneGradient(defs, id, [x1, y1, x2, y2], [a, b]) {
   el("stop", { offset: 1, style: `stop-color:${b};stop-opacity:var(--zone-op)` }, g);
 }
 
-// Thème ouvert : survoler à la souris l'étoile d'un autre thème (souvent en passant, vers celle d'un autre candidat)
-// n'affiche sa constellation qu'après SURVOL_DELAI ms sur l'étoile ; une étoile du thème ouvert répond tout de suite.
-const SURVOL_DELAI = 350;
-function survolDiffere(hit, s, zoomStar, on, off) {
-  let attente = null, pret = false, xy = null;
-  hit.addEventListener("pointermove", e => {
-    if (PTS.size) return;
-    const lent = e.pointerType === "mouse" && zoomStar && s.t !== zoomStar.t;
-    if (!lent || pret) { on(e.clientX, e.clientY, e); return; }
-    xy = [e.clientX, e.clientY, e];
-    if (!attente) attente = setTimeout(() => { attente = null; if (hit.isConnected) { pret = true; on(...xy); } }, SURVOL_DELAI);
-  });
-  hit.addEventListener("pointerleave", e => { clearTimeout(attente); attente = null; pret = false; off(e); });
-}
+
 // Un nom (celui d'un candidat ou d'une étoile) se survole, se touche et se clique comme son étoile : mêmes infobulles,
-// même clic, même premier toucher en aperçu (la clé data-arm est celle de l'étoile).
+// même clic, même ouverture au toucher.
 function lierEtiquette(lg, g, hit) {
-  lg.dataset.arm = g.dataset.arm;
   const xy = e => ({ pointerType: e.pointerType, clientX: e.clientX, clientY: e.clientY });
   lg.addEventListener("click", e => { e.stopPropagation(); if (VISITE) return; g.dispatchEvent(new MouseEvent("click", { clientX: e.clientX, clientY: e.clientY, detail: e.detail })); });
-  lg.addEventListener("pointermove", e => { if (!VISITE) hit.dispatchEvent(new PointerEvent("pointermove", xy(e))); });
-  lg.addEventListener("pointerleave", e => hit.dispatchEvent(new PointerEvent("pointerleave", xy(e))));
+  // Le nom reste cliquable, sans déplier une autre étoile pendant l’exploration.
+  const survolActif = () => !(VISITE || state.selected || state.sujets.length || state.hiddenThemes.size || state.search);
+  lg.addEventListener("pointermove", e => {
+    if (!survolActif()) return;
+    hit.dispatchEvent(new PointerEvent("pointermove", xy(e)));
+  });
+  lg.addEventListener("pointerleave", e => survolActif() && hit.dispatchEvent(new PointerEvent("pointerleave", xy(e))));
 }
+// Thème ouvert chez beaucoup de candidats : seuls les plus proches sur les axes affichés sont nommés, les autres au survol.
+const NOMS_MAX = 6, NOMS_PROCHES = 3;
+let NOMMER_TOUS = false;
+const autresDuTheme = z => (LAST_STARS || []).filter(s => s.t === z.t && s.c !== z.c && (s.sx || s.sy));
+function nommes(z) {
+  const autres = autresDuTheme(z);
+  if (NOMMER_TOUS || autres.length <= NOMS_MAX) return new Set(autres.map(s => s.c));
+  const ecart = s => {
+    const d = ["sx", "sy"].filter(k => s[k] && z[k]).map(k => Math.abs(s[k].c - z[k].c));
+    return d.length ? d.reduce((a, b) => a + b, 0) / d.length : Infinity;
+  };
+  return new Set([...autres].sort((a, b) => ecart(a) - ecart(b)).slice(0, NOMS_PROCHES).map(s => s.c)
+    .concat(state.colorMode === "compare" ? state.compare : []));
+}
+// Sous la barre du thème ouvert : combien sont nommés, et de quoi les nommer tous.
+function ligneNoms(c, z) {
+  const n = autresDuTheme(z).length;
+  if (!state.themeCompare || state.labels || n <= NOMS_MAX) return;
+  const ligne = creer("span", "sj-nommer", NOMMER_TOUS ? `${n} autres nommés · ` : `${NOMS_PROCHES} plus proches nommés sur ${n} · `);
+  ligne.title = "Les autres candidats sur ce thème : les plus proches sur ces axes sont nommés, les autres au survol.";
+  ligne.append(bouton(NOMMER_TOUS ? `N’en nommer que ${NOMS_PROCHES}` : "Tous", () => { NOMMER_TOUS = !NOMMER_TOUS; render(); }, "linkbtn"));
+  c.append(ligne);
+}
+
 function buildStar(layer, s, color, hMax, radialFor, zoomStar) {
   const reliability = Math.min(1, .3 + .7 * Math.min(s.n, 10) / 10);
   const g = el("g", { class: "star", tabindex: 0, role: "button", "data-c": s.c, "data-t": s.t, style: `--fiab:${reliability.toFixed(2)}`, "aria-label": starLabel(s) }, layer);
@@ -293,18 +317,20 @@ function buildStar(layer, s, color, hMax, radialFor, zoomStar) {
   const tl = el("text", { x: 12, y: 4, class: "tl" }, lg);
   const peu = visibleCandCount() <= 3;
   // thème ouvert : l'étoile ouverte et celles des autres candidats sur ce thème portent « Candidat · Thème »
-  tl.textContent = state.labels || zoomStar === s || memeTheme ? candShort(s.c) + " · " + themeName(s.t) : peu ? themeName(s.t) : candShort(s.c);
-  if (state.labels || peu || zoomStar === s || memeTheme) tl.classList.add("show");
+  const autre = memeTheme && !state.labels;  // les autres candidats du thème ouvert : leur nom seul, et pas tous (nommes)
+  tl.textContent = autre ? candShort(s.c) : state.labels || zoomStar === s || memeTheme ? candShort(s.c) + " · " + themeName(s.t) : peu ? themeName(s.t) : candShort(s.c);
+  if ((state.labels || peu || zoomStar === s || memeTheme) && !(autre && !nommes(zoomStar).has(s.c))) tl.classList.add("show");
+  if (themeCommun()) { tl.textContent = candShort(s.c); tl.classList.add("show"); }
   g._tl = tl; g._lg = lg; tl._def = tl.textContent;  // nom par défaut, remplacé le temps d'un survol (applyHighlight)
-  const tipOn = (x, y) => { showTip(x, y, starTip(s)); hoverCand(s.c); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
-  const tipOff = () => { hideTip(); unhoverCand(); if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); } };
-  g.dataset.arm = "s:" + s.key;
-  g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "s:" + s.key, tipOn, tipOff, () => zoomIn(s))) zoomIn(s); });
+  const tipOn = (x, y) => { showTip(x, y, { ...starTip(s), ancre: hit, eviter: lg }); hoverTheme(s); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
+  const tipOff = e => { hideTip(); unhoverCand(e); if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); } };
+  g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); zoomIn(s); });
   g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoomIn(s); } });
-  survolDiffere(hit, s, zoomStar, tipOn, e => { if (e.pointerType !== "touch") tipOff(); });
+  // thème ouvert : l'étoile d'un autre thème (souvent sur le chemin d'un autre candidat) demande aussi un court arrêt
+  survolSelonElan(hit, tipOn, e => { if (e.pointerType !== "touch") tipOff(e); }, () => patienceSurvol(s.c, zoomStar && s.t !== zoomStar.t));
   // Focus au clavier seulement : à la souris, le focus pris au bouton enfoncé sélectionnait l'étoile, la fiche ouverte
   // redessinait ou déplaçait l'étoile avant le bouton relâché, et le clic se perdait (il fallait cliquer deux fois).
-  g.addEventListener("focus", () => { if (LAST_TYPE !== "key") return; const r = g.getBoundingClientRect(); tipOn(r.right, r.top); if (!state.zoom) { state.selected = { star: s.key }; renderDetail(); } });
+  g.addEventListener("focus", () => { if (LAST_TYPE !== "key") return; const r = g.getBoundingClientRect(); tipOn(r.right, r.top); });
   g.addEventListener("blur", () => { if (LAST_TYPE === "key") tipOff(); });  // au doigt, toucher la bulle ferait perdre le focus avant le clic
   lierEtiquette(lg, g, hit);
   return g;
@@ -330,14 +356,13 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     el("circle", { r: q.r, fill: color, "fill-opacity": .9,
       stroke: isSel ? "var(--text-primary)" : "var(--surface-1)", "stroke-width": isSel ? 2 : 1.2, class: "core" }, g);
     const hit = el("circle", { r: TOUCH ? 14 : 10, class: "hit" }, g);
-    const open = () => { state.selected = { prop: q.p.id, star: s.key }; renderDetail(); highlightSelectedProp(); revealDetail(); };
-    const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, rows: [{ k: state.x, v: q.vx }, { k: state.y, v: q.vy }, { k: "importance", v: q.imp }], foot: "Cliquer pour lire la citation et la source." };
-    g.dataset.arm = "p:" + q.p.id;
-    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "p:" + q.p.id, (x, y) => { showTip(x, y, tip); hoverStar(s); }, () => { hideTip(); unhoverCand(); }, open)) open(); });
+    const open = () => goToProp(s, q.p);
+    const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, ancre: hit, rows: [{ k: state.x, v: q.vx }, { k: state.y, v: q.vy }, { k: "importance", v: q.imp }], foot: "Cliquer pour lire la citation et la source." };
+    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s); } });
-    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });
-    g._pid = q.p.id;
+    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s, q.p.id); } });
+    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e); });
+    g._pid = q.p.id; line.dataset.prop = q.p.id;
     SCENE.props.push({ g, line, q, s });
   }
   // Propositions notées sur un seul des deux axes : en marge, à leur valeur sur cet axe.
@@ -352,25 +377,35 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     el("circle", { r: 3 + 3 * clamp((q.imp || 0) / 80, 0, 1), fill: color, "fill-opacity": .85,
       stroke: isSel ? "var(--text-primary)" : "var(--surface-1)", "stroke-width": isSel ? 2 : 1, class: "core" }, g);
     const hit = el("circle", { r: TOUCH ? 11 : 7, class: "hit" }, g);
-    const open = () => { state.selected = { prop: q.p.id, star: s.key }; renderDetail(); highlightSelectedProp(); revealDetail(); };
-    const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, outsideRail: onX ? "x" : "y",
+    const open = () => goToProp(s, q.p);
+    const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, outsideRail: onX ? "x" : "y", ancre: hit,
       rows: [{ k, v }, { k: onX ? state.y : state.x, v: null }, ...(q.imp != null ? [{ k: "importance", v: q.imp }] : [])],
       foot: `Cette proposition ne touche pas à « ${uiOf(onX ? state.y : state.x).title} » : elle est rangée dans la marge, à sa place sur « ${uiOf(k).title} ». Le trait en tirets la relie à sa pastille. Cliquer pour lire la citation et la source.` };
-    g.dataset.arm = "p:" + q.p.id;
-    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); if (deuxTemps(e, "p:" + q.p.id, (x, y) => { showTip(x, y, tip); hoverStar(s); }, () => { hideTip(); unhoverCand(); }, open)) open(); });
+    g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s); } });
-    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(); });
-    g._pid = q.p.id;
+    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s, q.p.id); } });
+    hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e); });
+    g._pid = q.p.id; line.dataset.prop = q.p.id;
     const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, onX ? SCENE.railAnchorG.x : SCENE.railAnchorG.y);
     SCENE.railProps.push({ g, q, s, onX, v, i, j: ((i % 3) - 1) * 4, anchor, line });
   });
 }
-// Une colonne (tablette en portrait) : la fiche est sous le graphique ; après un choix sur le graphique, on la fait apparaître si elle est hors d'écran.
+// Sur une colonne, la fiche peut être plusieurs écrans sous la proposition choisie.
 function revealDetail() {
-  if (!matchMedia("(max-width: 1000px)").matches) return;
-  const d = $("detail"), r = d.getBoundingClientRect();
-  if (r.top > innerHeight * .8 || r.bottom < 40) d.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  if (!UNE_COLONNE.matches) return;
+  requestAnimationFrame(() => {
+    const d = $("detail");
+    if (!state.selected || !d.offsetHeight) return;
+    const dy = d.getBoundingClientRect().top - document.querySelector(".filters").offsetHeight - 8;
+    if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: reducedMotion() ? "auto" : "smooth" });
+    if (LAST_TYPE === "key" && !VISITE) d.focus({ preventScroll: true });
+  });
+}
+function retourVue() {
+  const vue = vueActive(), ligne = vue.querySelector(".sj-rep button.sel, .sj-rang.sel, tr.sel");
+  const cible = ligne || vue;
+  cible.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: ligne ? "center" : "start" });
+  if (LAST_TYPE === "key") (ligne?.querySelector(".sj-rang-nom") || ligne || $("niveauChoix").querySelector('[aria-pressed="true"]')).focus({ preventScroll: true });
 }
 function highlightSelectedProp() {
   for (const { g } of [...SCENE.props, ...SCENE.railProps]) {
@@ -431,6 +466,7 @@ function layout(cam, pe = 1) {
   drawQuads(S.quadG, cam, m, G);
   drawAxes(S.axesG, cam, m, G);
   placerEtiquettes();
+  dessinerVoisinage();
 }
 function setA(e, attrs) { for (const k in attrs) e.setAttribute(k, attrs[k]); }
 // Trait d'un glyphe écarté vers sa vraie place : tracé seulement si le glyphe a bougé de plus de 2 px.

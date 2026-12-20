@@ -108,7 +108,7 @@ function placerEtiquettes() {
   }
   for (const it of S.rails) {
     if (it.px == null || !cl(it.tl, "hlshow")) continue;
-    const axis = it.onX ? "x" : "y", open = S.railOpen === axis, b = railBox(axis);
+    const axis = it.onX ? "x" : "y", open = S.railOpen === axis, b = railMarques(axis);
     const zone = open ? [b.x + 2, b.y + 1, b.x + b.width - 2, b.y + b.height - 1]
       : it.onX ? [b.x + 2, G.M.t + 1, b.x + b.width - 2, b.y + b.height - 1] : [b.x + 2, b.y + 1, b.x + b.width + 168, b.y + b.height - 1];
     etiq.push({ cle: it.s.key, amb: "t", prio: 2, actif: !estompe(it.g), force: false, x: it.px, y: it.py, rg: 9,
@@ -328,13 +328,19 @@ function ecarterDeLEtoile(props, m, cx, cy) {
 // Marges : largeur normale (G.R) ou élargie au survol ; marques étalées sur plusieurs rangées quand la marge est ouverte.
 // En s'ouvrant, la marge prend sa place sur le graphique, qui se retire d'autant (même domaine affiché, rien n'est recouvert) ;
 // les repères de l'axe horizontal restent sous la marge.
-const RAIL_OPEN = { x: 132, y: 160 };  // place pour les noms de thèmes quand la marge est déployée
+const TITRE_MARGE = 13;  // au bord extérieur de chaque marge : la ligne de son titre, que les marques ne recouvrent pas
+const RAIL_OPEN = { x: 132 + TITRE_MARGE, y: 160 + TITRE_MARGE };  // place pour les noms de thèmes quand la marge est déployée
 let RAIL_CLOSE = 0;  // un seul minuteur : quitter l'autre marge ne doit pas fermer celle qui vient d'être ouverte
 let RAIL_ANIM = 0;
 function railBox(axis) {
   const G = SCENE.G;
   return axis === "x" ? { x: G.M.l, y: G.M.t + G.PH + 3, width: G.PW, height: G.Ex - 6 }
     : { x: G.M.l - G.Ey + 3, y: G.M.t, width: G.Ey - 6, height: G.PH };
+}
+// La part d'une marge réservée aux marques : tout sauf la ligne du titre (en bas pour l'une, à gauche pour l'autre).
+function railMarques(axis) {
+  const b = railBox(axis);
+  return axis === "x" ? { ...b, height: b.height - TITRE_MARGE } : { ...b, x: b.x + TITRE_MARGE, width: b.width - TITRE_MARGE };
 }
 // Boîte d'une marge une fois l'ouverture ou la fermeture en cours terminée (mêmes calculs que setGeom et railBox) :
 // l'infobulle de la marge se place hors de la marge ouverte, même pendant que celle-ci s'élargit.
@@ -351,19 +357,16 @@ function railExtent(axis) {
   const dense = axis === "x" ? G0.PW < 560 && n > 20 : n > Math.floor((G0.PH - 6) / 15);
   return dense ? Math.max(RAIL_OPEN[axis], Math.round((axis === "x" ? G0.PH : G0.PW) / 2)) : RAIL_OPEN[axis];
 }
-// Défilement (ou panneau « Plus de réglages » ouvert, fermé) : la hauteur suit la place sous la carte, sans redessiner la
-// scène ; la caméra garde le même domaine, seules les positions à l'écran changent.
-// Deux colonnes : la zone de la carte doit être assez haute pour que la carte reste collée pendant que le bandeau défile, et la
-// page assez longue pour défiler jusque-là d'un seul geste (sinon chaque cran n'ajoute que quelques pixels : la page ne
-// s'allonge qu'à mesure que le graphique grandit). Hauteur minimale de main, recalculée à chaque rendu.
+// Le défilement de la page dégage la hauteur du bandeau. Les deux colonnes
+// utilisent le même bord inférieur, même lorsque la fiche est beaucoup plus longue.
 function espaceDefilement() {
   const app = $("app");
-  if (innerWidth <= 1000 || state.list) { app.style.minHeight = ""; return; }
-  const cs = getComputedStyle(app), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
-  const colle = (document.querySelector(".filters")?.offsetHeight || 0) + 8;
-  // la carte, une fois collée sous la barre, va jusqu'à 14 px du bas de l'écran (hauteurGraphique) : la page défile alors
-  // exactement de la hauteur du bandeau, et la marge du bas de main (14 px en deux colonnes) termine l'écran
-  app.style.minHeight = Math.round(pt + innerHeight - 14 - colle + pb) + "px";
+  if (UNE_COLONNE.matches) { app.style.minHeight = ""; app.style.removeProperty("--lecture"); return; }
+  const cs = getComputedStyle(app), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+  const ancre = document.querySelector(".filters").offsetHeight + 8;
+  app.style.minHeight = (pt + innerHeight - ancre) + "px";
+  const haut = Math.max(ancre, app.getBoundingClientRect().top + pt);
+  app.style.setProperty("--lecture", Math.max(180, innerHeight - haut - pb) + "px");
 }
 function ajusterHauteur() {
   const S = SCENE;
@@ -404,12 +407,16 @@ function layoutRails(m) {
   const G = S.G, pe = S.pe == null ? 1 : S.pe;
   for (const axis of ["x", "y"]) { const b = railBox(axis); setA(S.railClip[axis], b); setA(S.railBg[axis], b); }
   for (const axis of ["x", "y"]) {
-    const onX = axis === "x", open = S.railOpen === axis, b = railBox(axis), E = (onX ? b.height : b.width) + 6;
+    const bande = railBox(axis), titre = S.railTitres[axis];  // le titre reste au bord extérieur, qui ne bouge pas à l'ouverture
+    if (axis === "x") setA(titre, { x: (bande.x + bande.width - 6).toFixed(1), y: (bande.y + bande.height - 3).toFixed(1) });
+    else setA(titre, { transform: `translate(${(bande.x + 10).toFixed(1)},${(bande.y + 6).toFixed(1)}) rotate(-90)` });
+    const onX = axis === "x", open = S.railOpen === axis, b = railMarques(axis), E = (onX ? b.height : b.width) + 6;
     const items = [...S.rails.filter(e => e.onX === onX), ...S.railProps.filter(e => e.onX === onX)];
     if (!items.length) continue;
     // centre de la bande ; origine des traits de décalage : le milieu de la bande fermée (bord extérieur)
     const cy = b.y + b.height / 2, cx = b.x + b.width / 2;
-    const originY = b.y + b.height + 3 - G.R / 2, originX = b.x - 3 + G.R / 2, marge = open ? 9 : 6;
+    const demi = (G.R - 6 - TITRE_MARGE) / 2;  // demi-épaisseur de la bande de marques fermée
+    const originY = b.y + b.height - demi, originX = b.x + demi, marge = open ? 9 : 6;
     const dec = item => open ? ((item.i % 7) - 3) * 10 : item.j;
     const places = ecarterEtoiles(items, m, G, {
       pas: open ? (TOUCH ? 26 : 20) : (TOUCH ? 14 : state.pictos ? 12 : 10),
@@ -440,11 +447,13 @@ function layoutRails(m) {
 // choisi ici ; la place, avec tous les autres noms (placerEtiquettes). Marge fermée : les noms débordent sur le graphique,
 // au-dessus de la marge du bas ou à droite de celle de gauche.
 function textesMarges() {
-  const S = SCENE;
+  const S = SCENE, z = S.zoomStar, oui = z && state.themeCompare && !state.labels ? nommes(z) : null;
   for (const item of S.rails) {
     const open = S.railOpen === (item.onX ? "x" : "y");
-    const z = S.zoomStar, ouvert = z && (z === item.s || (state.themeCompare && item.s.t === z.t));  // thème ouvert : comme sur le graphique
-    const txt = item.px == null ? null : hlLabel(item.s) ?? (ouvert ? candShort(item.s.c) + " · " + themeName(item.s.t) : null);
+    const ouvert = z && (z === item.s || (state.themeCompare && item.s.t === z.t));  // thème ouvert : comme sur le graphique
+    const autre = oui && ouvert && item.s !== z;
+    const txt = item.px == null ? null : hlLabel(item.s)
+      ?? (themeCommun() ? candShort(item.s.c) : !ouvert ? null : !autre ? candShort(item.s.c) + " · " + themeName(item.s.t) : oui.has(item.s.c) ? candShort(item.s.c) : null);
     item.tl.classList.toggle("hlshow", txt != null);
     item.tl.classList.toggle("rail-tl", open);
     if (txt == null) { item.labelLead.setAttribute("visibility", "hidden"); continue; }
@@ -462,8 +471,8 @@ function layoutCandidateLinks(m) {
     setA(ln, { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: m.sx(ctr.x).toFixed(1), y2: m.sy(ctr.y).toFixed(1) });
   }
 }
-// aide : false quand la marge s'ouvre d'elle-même (thème ouvert, survol dans la fiche) : pas d'infobulle au milieu du graphique.
-function openRail(axis, aide = true) {
+// L'explication d'une marge ne s'ouvre pas avec elle : seulement au survol de son titre (showRailHelp).
+function openRail(axis) {
   const S = SCENE; if (!S) return;
   clearTimeout(RAIL_CLOSE);
   if (axis == null && S.railForce) axis = S.railForce;  // thème ouvert dans une marge : elle reste ouverte
@@ -471,8 +480,7 @@ function openRail(axis, aide = true) {
   S.railOpen = axis;
   if (axis) $("chart").append(axis === "x" ? S.railX : S.railY, S.railLinkG, S.etiqG, S.railLabelG);  // au premier plan (noms au-dessus)
   animateRails();
-  if (axis && aide) showRailHelp(axis);
-  else if (!axis && TIP_RAIL) hideTip();  // ne pas effacer l'infobulle d'un autre élément survolé après avoir quitté la marge
+  if (!axis && TIP_RAIL) hideTip();  // ne pas effacer l'infobulle d'un autre élément survolé après avoir quitté la marge
 }
 function showRailHelp(axis) {
   const S = SCENE;
@@ -509,7 +517,7 @@ function boite(r, m, xa, xb, ya, yb) {
 // Zones dans une marge : sur toute l'épaisseur de la bande, mêmes formes que dans le graphique (pâle : écart total ;
 // pointillés : une proposition sur deux).
 function zonesMarge(axis, st, m, color) {
-  const b = railBox(axis), g = SCENE.braceG[axis], onX = axis === "x", pos = v => onX ? m.sx(v) : m.sy(v), MIN = 10;
+  const b = railMarques(axis), g = SCENE.braceG[axis], onX = axis === "x", pos = v => onX ? m.sx(v) : m.sy(v), MIN = 10;
   const bande = (va, vb, attrs) => {
     let a = pos(va), c = pos(vb); if (a > c) [a, c] = [c, a];
     if (c - a < MIN) { const k = (a + c) / 2; a = k - MIN / 2; c = k + MIN / 2; }
@@ -609,7 +617,7 @@ function pastilleAxe(cote, parent) {
   const k = state[cote], u = uiOf(k);
   const g = el("g", { class: "axe-choix", tabindex: 0, role: "button", "aria-haspopup": "dialog", "aria-expanded": "false", "data-axe": cote,
     "aria-label": `${cote === "x" ? "Axe horizontal" : "Axe vertical"} : ${u.title}. Choisir un autre axe` }, parent);
-  el("title", {}, g).textContent = `${aideAxe(k)} Cliquer pour choisir un autre axe.`;
+  el("title", {}, g).textContent = `${aideAxe(k)} Cliquer pour choisir un autre axe ; flèches haut et bas : le précédent, le suivant.`;
   const r = el("rect", { y: -11, height: 22, rx: 11 }, g);
   const t = el("text", { y: 4.3 }, g); t.textContent = u.title;
   let tw = 0; try { tw = t.getComputedTextLength(); } catch {}
@@ -621,46 +629,78 @@ function pastilleAxe(cote, parent) {
   g.addEventListener("pointerdown", e => e.stopPropagation());  // pas de déplacement de la carte depuis le bouton
   g.addEventListener("dblclick", e => e.stopPropagation());
   g.addEventListener("click", e => { e.stopPropagation(); ouvrir(); });
-  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") { e.preventDefault(); ouvrir(); } });
+  g.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); axeVoisin(cote, e.key === "ArrowDown" ? 1 : -1); }
+  });
   return g;
+}
+// Les axes des menus, dans l'ordre de la liste.
+const axesDuMenu = () => AXE_GROUPES.flatMap(([, ks]) => ks).filter(k => AXES[k]);
+// Combien de propositions affichées sont notées sur chacun : les mêmes nombres que dans la liste des rangées.
+function nombresParAxe() {
+  const vus = propositionsAffichees(visibleProps());
+  return { n: new Map(axesDuMenu().map(k => [k, vus.filter(p => AXES[k].get(p) != null).length])), total: vus.length };
+}
+const rendreFocusAxe = cote => {
+  const q = forme() === "rangees" && !state.list ? $("rangeesView").querySelector(".axe-bouton") : document.querySelector(`.axe-choix[data-axe="${cote}"]`);
+  if (q) q.focus({ preventScroll: true });
+};
+// Flèche haut ou bas sur le titre d'un axe : l'axe précédent ou suivant de la liste, sans l'ouvrir. On saute l'axe de
+// l'autre côté (la flèche ne doit pas échanger les deux) et ceux qu'aucune proposition affichée ne touche.
+function axeVoisin(cote, pas) {
+  fermerChoixAxe(false);
+  const autre = state[cote === "x" ? "y" : "x"], { n } = nombresParAxe();
+  const ordre = axesDuMenu().filter(k => k === state[cote] || (k !== autre && n.get(k)));
+  if (ordre.length < 2) return;
+  choisirAxe(cote, ordre[(ordre.indexOf(state[cote]) + pas + ordre.length) % ordre.length]);
+  rendreFocusAxe(cote);  // le rendu a recréé le titre de l'axe
 }
 function fermerChoixAxe(rendreFocus) {
   const pop = $("axePop"); if (!pop) return;
   const cote = pop.dataset.axe; pop.remove();
-  document.removeEventListener("pointerdown", fermerSiDehors, true);
-  const pill = document.querySelector(`.axe-choix[data-axe="${cote}"]`);
+  document.removeEventListener("click", fermerSiDehors, true);
+  const pill = pop.pill?.isConnected ? pop.pill : document.querySelector(`.axe-choix[data-axe="${cote}"]`);
   if (pill) { pill.classList.remove("ouvert"); pill.setAttribute("aria-expanded", "false"); if (rendreFocus) pill.focus(); }
 }
-function fermerSiDehors(e) { const pop = $("axePop"); if (pop && !pop.contains(e.target) && !e.target.closest(".axe-choix")) fermerChoixAxe(false); }
+function fermerSiDehors(e) { const pop = $("axePop"); if (pop && !pop.contains(e.target) && !e.target.closest(".axe-choix, .axe-bouton")) fermerChoixAxe(false); }
+// Le même menu sert aux titres d'axe de la carte et au bouton d'axe des rangées (pill.axe-bouton : un seul axe, ceux
+// des orientations, AXES_RANGEES, ouvert sous le bouton).
 function ouvrirChoixAxe(cote, pill) {
   const deja = $("axePop") && $("axePop").dataset.axe === cote;
   fermerChoixAxe(false);
   if (deja) { pill.focus(); return; }  // second clic sur le même titre : referme
-  const autre = cote === "x" ? "y" : "x";
-  const pop = document.createElement("div"); pop.className = "axe-pop"; pop.id = "axePop"; pop.dataset.axe = cote;
-  pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", cote === "x" ? "Choisir l’axe horizontal" : "Choisir l’axe vertical");
+  const autre = cote === "x" ? "y" : "x", rangees = pill.classList.contains("axe-bouton");
+  const pop = document.createElement("div"); pop.className = "axe-pop"; pop.id = "axePop"; pop.dataset.axe = cote; pop.pill = pill;
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-label", rangees ? "Choisir l’axe des rangées" : cote === "x" ? "Choisir l’axe horizontal" : "Choisir l’axe vertical");
   const tete = document.createElement("div"); tete.className = "axe-pop-tete";
-  tete.innerHTML = cote === "x" ? "<b>Axe horizontal</b> : ce qui se lit de gauche à droite" : "<b>Axe vertical</b> : ce qui se lit de bas en haut";
+  tete.innerHTML = rangees ? "<b>Axe des rangées</b> : ce qui se lit de gauche à droite"
+    : cote === "x" ? "<b>Axe horizontal</b> : ce qui se lit de gauche à droite" : "<b>Axe vertical</b> : ce qui se lit de bas en haut";
   const liste = document.createElement("div"); liste.className = "axe-pop-liste";
   const aide = document.createElement("div"); aide.className = "axe-aide"; aide.setAttribute("aria-live", "polite");
   const montrerAide = k => { aide.textContent = aideAxe(k) || ""; };
   let courant = null;
+  const { n: notees, total } = nombresParAxe();
   for (const [nom, keys] of AXE_GROUPES) {
-    const ks = keys.filter(k => AXES[k]); if (!ks.length) continue;
-    const h = document.createElement("h3"); h.textContent = nom; liste.append(h);
+    const ks = keys.filter(k => AXES[k] && (!rangees || AXES_RANGEES.includes(k) || k === state[cote])); if (!ks.length) continue;
+    const groupe = creer("section");
+    const h = creer("h3", "", nom); groupe.append(h); liste.append(groupe);
     for (const k of ks) {
       const u = uiOf(k), b = document.createElement("button"); b.type = "button"; b.dataset.k = k;
       const n = document.createElement("span"); n.className = "axe-nom"; n.textContent = (u.menu || u.title) + (u.exp ? " (expérimental)" : "");
-      if (state[autre] === k) { const a = document.createElement("span"); a.className = "axe-autre"; a.textContent = `déjà ${autre === "x" ? "à l’horizontale" : "à la verticale"} : les deux axes s’échangent`; n.append(a); }
-      b.append(n);
+      if (!rangees && state[autre] === k) { const a = document.createElement("span"); a.className = "axe-autre"; a.textContent = `déjà ${autre === "x" ? "à l’horizontale" : "à la verticale"} : les deux axes s’échangent`; n.append(a); }
+      const nb = document.createElement("span"); nb.className = "axe-n"; nb.textContent = `${nbFr(notees.get(k) || 0)} / ${nbFr(total)}`;
+      nb.title = "Propositions affichées qui sont notées sur cet axe";
+      b.append(n, nb);
       if (u.poles[0]) { const pl = document.createElement("span"); pl.className = "axe-poles"; pl.textContent = `${u.poles[0]} ↔ ${u.poles[1]}`; b.append(pl); }
       if (state[cote] === k) { b.setAttribute("aria-current", "true"); courant = b; }
       b.addEventListener("mouseenter", () => montrerAide(k)); b.addEventListener("focus", () => montrerAide(k));
       b.addEventListener("click", () => {
         fermerChoixAxe(false); choisirAxe(cote, k);
-        requestAnimationFrame(() => { const q = document.querySelector(`.axe-choix[data-axe="${cote}"]`); if (q) q.focus(); });
+        requestAnimationFrame(() => rendreFocusAxe(cote));
       });
-      liste.append(b);
+      groupe.append(b);
     }
   }
   montrerAide(state[cote]);
@@ -672,25 +712,12 @@ function ouvrirChoixAxe(cote, pill) {
       e.preventDefault(); bs[(i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus();
     }
   });
-  const carte = $("chartView"); carte.append(pop);
-  // Zone d'aide à la hauteur du plus long texte : rien n'est coupé, et la fenêtre ne change pas de taille d'un axe à l'autre.
-  let hAide = 0;
-  for (const b of liste.querySelectorAll("button")) { aide.textContent = aideAxe(b.dataset.k) || ""; hAide = Math.max(hAide, aide.offsetHeight); }
-  aide.style.minHeight = hAide + "px"; montrerAide(state[cote]);
-  // Position : au-dessus du titre de l'axe horizontal, à droite du titre de l'axe vertical, dans la partie visible de la
-  // carte (sous la barre de réglages collée, au-dessus du bas de l'écran) ; trop peu de place : la liste raccourcit.
-  const rc = carte.getBoundingClientRect(), rp = pill.getBoundingClientRect();
-  const hautVue = Math.max(rc.top, document.querySelector(".filters").getBoundingClientRect().bottom, 0) + 8;
-  const basVue = Math.min(rc.bottom, innerHeight) - 8;
-  pop.style.maxHeight = Math.max(hAide + 140, Math.min(560, innerHeight * .7, basVue - hautVue)) + "px";
-  const W = pop.offsetWidth, H = pop.offsetHeight;
-  let left, top;
-  if (cote === "x") { left = rp.left + rp.width / 2 - W / 2; top = rp.top - H - 8; }
-  else { left = rp.right + 8; top = rp.top + rp.height / 2 - H / 2; }
-  pop.style.left = clamp(left - rc.left, 8, Math.max(8, rc.width - W - 8)) + "px";
-  pop.style.top = (clamp(top, hautVue, Math.max(hautVue, basVue - H)) - rc.top) + "px";
+  const fermer = bouton("Fermer", () => fermerChoixAxe(true), "linkbtn");
+  tete.append(fermer);
+  $("panneaux").append(pop);
+  placerMenu(pop, pill);
   pill.classList.add("ouvert"); pill.setAttribute("aria-expanded", "true");
   (courant || liste.querySelector("button")).focus({ preventScroll: true });
-  if (courant) courant.scrollIntoView({ block: "nearest" });
-  document.addEventListener("pointerdown", fermerSiDehors, true);
+  if (courant) liste.scrollTop = Math.max(0, courant.getBoundingClientRect().top - liste.getBoundingClientRect().top - liste.clientHeight / 2);
+  document.addEventListener("click", fermerSiDehors, true);
 }

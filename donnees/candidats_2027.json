@@ -37,11 +37,12 @@
     "party": "Renaissance / Agir",
     "declaration_date": "2026-09-24",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
-     "resultat": "aucun",
-     "url": null,
-     "note": "Recherche du 2026-12-08 : rien de primaire, seulement des sites d'analyse generiques."
-    }
+     "verifie_le": "2026-12-14",
+     "resultat": "programme",
+     "url": "https://becht2027.fr/projet-france/le-livre/",
+     "note": "Livre « Le Projet France – Refonder ou périr » en 11 parties (web et PDF), édité par son association de campagne. Seule la partie 1 (principes) a été lue."
+    },
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Karim Bouamrane",
@@ -65,99 +66,109 @@
     "party": "Elvita",
     "declaration_date": "2026-08-23",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
+     "verifie_le": "2026-12-14",
      "resultat": "aucun",
      "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Candidat depuis fin aout 2026 (« Christ cosmique » ; monarchie de droit divin) ; presse et sites d'analyse le disent evasif et sans programme detaille."
-    }
+     "note": "Vidéos et prises de parole seulement ; aucun texte de programme trouvé."
+    },
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Selma Labib",
     "party": "NPA – Révolutionnaires",
     "declaration_date": "2026-06-17",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
+     "verifie_le": "2026-12-14",
      "resultat": "aucun",
-     "url": "https://npa-revolutionnaires.org/campagnes-presidentielles",
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Un agregateur (votons-2027.fr) lui prete 5 mesures sur 3 themes, sans document du parti ; page de campagne du NPA-R sans programme."
-    }
+     "url": null,
+     "note": "Communiqué de candidature et récits de campagne sur npa-revolutionnaires.org, aucun texte de programme 2027 trouvé. La liste européenne de 2024 n'est pas retenue (autre élection)."
+    },
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Francis Lalanne",
     "party": "France Libre",
     "declaration_date": "2026-08-19",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
-     "resultat": "aucun",
-     "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Candidat depuis le 2026-08-19 (soutien du collectif France Libre) ; themes generaux (souverainete, democratie directe, sortie de l'UE) relayes par la presse, sans document."
-    }
+     "verifie_le": "2026-12-14",
+     "resultat": "programme_partiel",
+     "url": "https://dieudolalanne2027.com/programme",
+     "note": "« Le Projet 2027 », 9 thèmes, 27 points ; le site se déclare site officiel, édité par le candidat."
+    },
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Benoît Mathieu",
     "party": "Sans étiquette",
     "declaration_date": "2026-03-30",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
+     "verifie_le": "2026-12-14",
      "resultat": "aucun",
      "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Tour de France a velo pour les 500 parrainages (Sud Radio) ; dit avoir ecrit un programme ouvert, modifiable par chacun, dont je n'ai pas trouve le texte."
-    }
+     "note": "Dit avoir rédigé un programme ouvert aux contributions (Sud Radio, mai 2026) ; aucune adresse trouvée."
+    },
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Antoine Mikolajczak",
     "party": "Équinoxe",
     "declaration_date": "2026-06-27",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
-     "resultat": "aucun",
-     "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Rien de primaire ; les sites d'analyse se contredisent. Un article de Reporterre decrit Equinoxe (ecologie pro-nucleaire) sans citer ce candidat."
-    }
+     "verifie_le": "2026-12-14",
+     "resultat": "programme_partiel",
+     "url": "https://parti-equinoxe.fr/programme-2027/",
+     "note": "Programme synthétique d'Équinoxe, 12 mesures ; programme complet annoncé."
+    },
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Manolo Mlekuz",
     "party": "Trajectoire",
     "declaration_date": null,
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
-     "resultat": "aucun",
-     "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Programme « en cours de finalisation » selon des sites d'analyse peu fiables ; aucun lien avec une assemblee constituante retrouve."
-    }
+     "verifie_le": "2026-12-14",
+     "resultat": "programme_partiel",
+     "url": "https://trajectoire2027.fr/programme",
+     "note": "Trajectoire : processus constituant (environ 6 à 8 mesures), PDF détaillé non lu."
+    },
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Gilles Platret",
     "party": "Divers droite",
     "declaration_date": "2026-10-08",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
-     "resultat": "aucun",
-     "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme officiel trouve, seulement des sites d'analyse generiques."
-    }
+     "verifie_le": "2026-12-14",
+     "resultat": "programme_partiel",
+     "url": "https://linformateurdebourgogne.com/presidentielles-2027-gilles-platret-une-candidature-de-combat-de-verite/",
+     "note": "Communiqué de candidature relayé par la presse, 14 points ; aucun site de campagne trouvé.",
+     "nature": "communique"
+    },
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Natacha Polony",
     "party": "Sans étiquette",
     "declaration_date": "2026-10-14",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
-     "resultat": "aucun",
-     "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme chiffre publie (education et souverainete en themes generaux)."
-    }
+     "verifie_le": "2026-12-14",
+     "resultat": "programme_partiel",
+     "url": "https://www.npolony.fr/projet/mesures",
+     "note": "15 mesures détaillées (web et PDF) ; programme chiffré annoncé pour janvier 2027."
+    },
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Teddy Riner",
     "party": "Sans étiquette",
     "declaration_date": "2026-11-09",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
-     "resultat": "aucun",
-     "url": null,
-     "note": "Recherche du 2026-12-08 : candidat depuis le 9 novembre ; pistes dans la presse (baisse des cotisations, retraites, finances publiques) ; son camp dit le programme pret et a detailler plus tard ; pas de site de campagne trouve."
-    }
+     "verifie_le": "2026-12-14",
+     "resultat": "programme_partiel",
+     "url": "https://riner2027.fr/",
+     "note": "10 « engagements prioritaires » (intentions, sans mesures chiffrées)."
+    },
+    "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Augustin Billetdoux",
@@ -165,10 +176,10 @@
     "declaration_date": null,
     "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
+     "verifie_le": "2026-12-14",
      "resultat": "aucun",
      "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Aucune trace de ce nom hors de la liste franceinfo du 2026-12-03."
+     "note": "Déclaration par vidéo (septembre 2025) ; un site de campagne est évoqué par des agrégateurs, adresse non trouvée."
     }
    },
    {
@@ -177,10 +188,10 @@
     "declaration_date": null,
     "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
-     "resultat": "aucun",
-     "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Aucune trace de ce nom ni de « La France adulte » hors de la liste franceinfo."
+     "verifie_le": "2026-12-14",
+     "resultat": "programme_partiel",
+     "url": "https://joelcheve.fr/programme/",
+     "note": "Site officiel : projet de « remontée citoyenne » et engagements (environ 15 à 25 propositions)."
     }
    },
    {
@@ -189,10 +200,10 @@
     "declaration_date": null,
     "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
-     "resultat": "aucun",
-     "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Aucune trace de ce nom hors de la liste franceinfo."
+     "verifie_le": "2026-12-14",
+     "resultat": "programme",
+     "url": "https://www.xn--lepeuplefranais2027-hyb.fr/",
+     "note": "Page unique « Le Peuple français », plus de 100 propositions ; aucune mention légale."
     }
    },
    {
@@ -201,11 +212,12 @@
     "declaration_date": null,
     "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
+     "verifie_le": "2026-12-14",
      "resultat": "aucun",
      "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Candidature non confirmee : financement participatif lance en juillet 2026 pour decider a l'automne, puis hesitation (Sommet de l'elevage) ; Wikipedia le range parmi les pressentis. Le seul texte de programme est le manifeste « Resistons ! » de 2017."
-    }
+     "note": "Déclaré selon franceinfo, pressenti selon Wikipédia ; pas de décision annoncée ni de programme 2027."
+    },
+    "statut": "pressenti"
    },
    {
     "name": "Jean-François Legendre",
@@ -213,10 +225,10 @@
     "declaration_date": null,
     "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
-     "resultat": "aucun",
-     "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Aucune trace de ce nom ni de « A nous maintenant » hors de la liste franceinfo."
+     "verifie_le": "2026-12-14",
+     "resultat": "programme_partiel",
+     "url": "https://www.anousmaintenant.fr/",
+     "note": "Mouvement « À nous maintenant » : orientations et environ 6 à 8 mesures ; manifeste (Google Doc) non lu."
     }
    },
    {
@@ -225,10 +237,10 @@
     "declaration_date": null,
     "source_url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html",
     "programme_recherche": {
-     "verifie_le": "2026-12-08",
-     "resultat": "aucun",
-     "url": null,
-     "note": "Recherche du 2026-12-08 : aucun programme ecrit pour 2027 trouve. Aucune trace de ce nom hors de la liste franceinfo."
+     "verifie_le": "2026-12-14",
+     "resultat": "programme",
+     "url": "https://www.sergetinland2027.fr/",
+     "note": "Accueil par thèmes et 23 sous-pages « détail programme » non lues ; aucune mention légale."
     }
    }
   ]
@@ -582,6 +594,29 @@
    "program": {
     "title": "Mes chantiers capitaux",
     "main_url": "https://attalpresident.fr/programme",
+    "parcours": {
+     "portee": "arborescence",
+     "profondeur": 1,
+     "max_pages": 300,
+     "exclure": [
+      "/programme/publics",
+      "/programme/thematiques",
+      "/programme/france-puissante/",
+      "/programme/urgences/",
+      "/programme/vies-meilleures/",
+      "/programme/autre-presidence/",
+      "?thematique=",
+      "/programme/education",
+      "/programme/travail-salaires",
+      "/programme/frontieres",
+      "/programme/intelligence-artificielle",
+      "/programme/dette-de-letat",
+      "/programme/dette-ecologique"
+     ],
+     "details": [
+      "/programme/mesures/"
+     ]
+    },
     "format": "page_web",
     "published_date": null,
     "status": "partiel",
@@ -4864,6 +4899,12 @@
    "date": "2026-12-13",
    "soutien": "melenchon",
    "source": "https://www.lemonde.fr/politique/video/2026/12/13/presidentielle-2027-marine-tondelier-annonce-le-retrait-de-sa-candidature_6821372_823448.html"
+  },
+  {
+   "le": "2026-12-14T13:43:25+00:00",
+   "action": "autres_declares_recherche",
+   "noms": 15,
+   "programmes": 11
   }
  ]
 }

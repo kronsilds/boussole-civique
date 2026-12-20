@@ -170,9 +170,10 @@ STYLE = """
   --ok: #2c6a3c; --ok-soft: #e0ead9; --warn: #5a4510; --warn-soft: #ece3cf;
   --f-text: "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", system-ui, Roboto, sans-serif;
   --f-quote: "Spectral", "Iowan Old Style", Charter, Georgia, serif; --f-data: var(--f-text); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+:root[data-theme="dark"] {
   --bg: #161412; --paper: #1e1b18; --ink: #efe9dd; --muted: #a89f90; --rule: #3b3630; --pen: #efe9dd; --pen-soft: #332e27;
-  --ok: #8fcf9d; --ok-soft: #22301f; --warn: #e8d7b0; --warn-soft: #3a3226; color-scheme: dark } }
+  --ok: #8fcf9d; --ok-soft: #22301f; --warn: #e8d7b0; --warn-soft: #3a3226; color-scheme: dark }
+.bar .theme-btn { color:var(--ink); background:var(--paper); border:1px solid var(--rule); border-radius:9px; width:34px; min-height:34px; cursor:pointer }
 .bar h1, .sheet-head h2, .accueil h2 { font-family: var(--f-quote); font-weight: 600; }
 .bar h1 { font-size: 20px; } .bar h1 a { color: inherit; text-decoration: none; }
 blockquote { font-weight: 500; font-size: 16px; }
@@ -198,14 +199,32 @@ def page_site(gabarit: str, constellation: str, feuille_polices: str) -> str:
     html = _remplacer(html, r'<link rel="stylesheet"[^>]*>\n', "")
     html = _remplacer(html, r"</style>", "\n".join(polices) + STYLE + "</style>")
     html = _remplacer(html, r"<h1>.*?</h1>", '<h1><a href="/">Atlas des programmes</a> : relecture</h1>')
+    html = _remplacer(html, "</head>", """<script>
+const paletteSite = matchMedia("(prefers-color-scheme: dark)");
+function themeSite(){
+  let t;
+  try { t = localStorage.getItem("atlas-theme"); } catch {}
+  document.documentElement.dataset.theme = t === "light" || t === "dark" ? t : paletteSite.matches ? "dark" : "light";
+}
+paletteSite.addEventListener("change", themeSite);
+themeSite();addEventListener("pageshow",themeSite);addEventListener("storage",themeSite);
+</script></head>""")
+    html = _remplacer(html, "</h1>", """</h1>
+    <button class="theme-btn" type="button" aria-label="Clair / sombre" onclick="
+    const d=document.documentElement.dataset,t=(d.theme?d.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches)?'light':'dark';
+    d.theme=t;try{localStorage.setItem('atlas-theme',t)}catch{}">◐</button>""")
     if re.search(r'(?:src|href)="https?://', html):
         raise ValueError("La page du site appelle une ressource exterieure.")
     return html
 
 
-def anonymiser(d: dict[str, Any], uids: list[str]) -> dict[str, Any]:
-    """Fiches du tirage sous les identifiants f01, f02... Le reste est repris a l'identique."""
-    ids = {u: f"f{i:02d}" for i, u in enumerate(uids, 1)}
+def anonymiser(d: dict[str, Any], uids: list[str], numerotation: list[str] | None = None) -> dict[str, Any]:
+    """Fiches du tirage sous les identifiants f01, f02... Le reste est repris a l'identique.
+
+    `numerotation` : liste des mesures dans l'ordre de leurs identifiants, retirees comprises (site.json) : une fiche
+    retiree garde son numero, que la remplacante ne reprend pas.
+    """
+    ids = {u: f"f{i:02d}" for i, u in enumerate(numerotation or uids, 1)}
     return {"version": 1, "sorte": "double", "nsp": d["nsp"], "sans_objet": d["sans_objet"], "questions": d["questions"],
             "mesures": {ids[u]: d["mesures"][u] for u in uids}, "fiches": [{"id": ids[u], "uid": ids[u]} for u in uids]}
 
@@ -228,16 +247,18 @@ def preparer(racine: Path, nombre: int = NOMBRE_LIENS) -> dict[str, Any]:
         raise ValueError("Tirage absent : lancer d'abord « relecture_q2_2027.py aleatoire --tirage double ».")
     uids = [f["uid"] for f in d["fiches"]]
     connue = CT.lire_json(dossier / "site.json", None)
-    if connue and connue["uids"] != uids:
+    retirees = list((connue or {}).get("retirees", []))
+    numerotation = list(connue["uids"]) if connue else uids
+    if connue and [u for u in numerotation if u not in retirees] != uids:
         raise ValueError("Les fiches du tirage ont change depuis la premiere preparation : les reponses deja recues (f01, f02...) "
                          "ne designeraient plus les memes mesures. Mettre de cote site.json et les lectures avant de recommencer.")
     page = page_site((racine / "web/relecture_aleatoire_q2_2027.html").read_text(encoding="utf-8"),
                      (racine / "web/constellation_2027.html").read_text(encoding="utf-8"),
                      (racine / "web/constellation/polices.css").read_text(encoding="utf-8"))
     liens = completer_liens(racine, nombre)
-    CT.ecrire_json(dossier / "site.json", {"uids": uids})
+    CT.ecrire_json(dossier / "site.json", {"uids": numerotation, **({"retirees": retirees} if retirees else {})})
     CT.ecrire_json(racine / FICHES, {"ouverte": True, "volontaires": [{"id": v["id"], "empreinte": empreinte(v["jeton"])} for v in liens],
-                                     "donnees": anonymiser(d, uids)})
+                                     "donnees": anonymiser(d, uids, numerotation)})
     (racine / PAGE_SITE).write_text(page, encoding="utf-8", newline="\n")
     return {"fiches": len(uids), "liens": len(liens)}
 

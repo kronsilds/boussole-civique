@@ -214,3 +214,81 @@ Demande de l'utilisateur, avant de tout commiter : poser les questions v8 dans l
 - **Bilan** : il ne compare que les questions que les lectures v7 connaissent ; sur les 12 fiches, il donne le même résultat avec les données v7 ou v8. Les réponses aux questions nouvelles attendent les lectures v8.
 - **Vérifications** : essai de la page dans Edge sans fenêtre (fiche v7 à compléter, puis fiche neuve, bloc société coché) ; 9 tests ajoutés (`tests/test_relecture_v8_2027.py`). Pages republiées : [Relecture au hasard](https://claude.ai/artifact/GyDMqCf7oiZbQdxDrH5ae3) (version 4) et [Relecture complémentaire](https://claude.ai/artifact/NKGjQQLkWP5bCqHWermGLb) (version 2) ; les données v7 d'avant sont gardées dans `runs/relecture_q2_2027/*/donnees_v7_avant_2026-12-02.json`.
 - **À faire** : prévenir le second relecteur (les fiches sont plus longues, environ 13 à 14 réponses au lieu de 8 à 9, et les fiches déjà faites demandent un complément).
+
+## 2026-12-14 : candidats pour l'essai de la v8, chiffrés sans appel payant
+
+Question de l'utilisateur : d'après [Artificial Analysis](https://artificialanalysis.ai/models), quels modèles amélioreraient la qualité en restant économiques, chez CheaperInference d'abord, puis OpenRouter. Rien n'est lancé ni changé. Prix relevés le 14 décembre ; ils bougent (Haiku 5.5 chez CheaperInference : 0,07 $ le 8, 0,09 $ le 14).
+
+**Ce que le classement ne dit pas** : il donne les indices à l'effort maximal (nos appels sont à l'effort bas), ni prix par million ni taux d'hallucination par modèle, et ne couvre pas les modèles de décision. Il mesure une capacité générale, pas la lecture de programmes en français.
+
+**Arbitre et notation** (dollars par million de jetons, entrée / sortie) :
+
+| Modèle | indice AA | CheaperInference, direct | OpenRouter, batch | par mesure arbitrée | renotation v8 |
+|---|---|---|---|---|---|
+| `gpt-6.1-terra` (actuel) | 51 | 0,65 / 3,25 | 0,50 / 2,50 | 0,0018 $ | environ 12 $ |
+| `gemini-4-hydrogen` | 54 | 0,98 / 4,88 | 0,75 / 3,75 | 0,0027 $ (0,0035 $ en direct chez CI) | environ 18 $ (23 $ chez CI) |
+| `gpt-6.2-sol` | 57 | 1,30 / 6,50 | 1,00 / 5,00 | 0,0035 $ | environ 24 $ |
+
+Les coûts par mesure supposent le nombre de jetons de Terra (renotation v5 : 10,29 $ pour 5 809 mesures) ; le raisonnement d'Hydrogen peut le changer. Pas de `-batch` chez CheaperInference pour Hydrogen, ni pour aucun Gemini 4, ni pour `gpt-6.1-terra` ou `gpt-6.2-sol`. Voie retenue pour l'essai : batch OpenRouter (seul le nom du modèle change ; un arbitre `ci/` demanderait du code).
+
+**Essai de l'arbitre** : Hydrogen contre Terra sur les mêmes litiges, jugés sur les réponses humaines, famille par famille (déjà prévu par la [spec v8](../spec_q2_v8_2027.md)). Environ 1 $ en batch pour environ 150 mesures en litige (hypothèse : les litiges ne seront connus qu'après la lecture v8). À faire après le code de la v8, avec le texte figé des fiches (la réextraction a changé les titres).
+
+**Extraction** : seul `muse-ember` paraît au-dessus de Haiku 5.5 pour un prix voisin (indice 41 pour la « 1.1 » contre 37 ; 0,07 / 0,37 chez CI, 0,10 / 0,50 chez OpenRouter). Non vérifié : que le `muse-ember` vendu soit la 1.1. Changer réextrairait les 244 documents : pas proposé.
+
+**Lecteurs de décision à essayer** (jamais lus par nous ; coût d'un essai sur les 287 mesures, environ) :
+
+| Modèle | CheaperInference | OpenRouter | essai |
+|---|---|---|---|
+| `microsoft-decision-1.1` | 0,03 $ | 0,042 $ | 0,11 $ |
+| `d1.3-ultra` (Liquid) | 0,03 $ | 0,042 $ | 0,11 $ |
+| `gpt-6-luna-decisions` | 0,07 $ | 0,10 $ | 0,25 $ |
+| `gemini-decision-1` | 0,09 $ | 0,10 $ | 0,32 $ |
+
+Environ 0,80 $ chez CheaperInference, plafond proposé 1 $. Référence : `pplx-decider-v1.2` à 0,02 $, `drex-max-v1.1` à 0,03 $. Qualité inconnue ; `d1.2-ultra`, prédécesseur de `d1.3-ultra`, avait été écarté. Non vérifié : le nombre de questions acceptées par appel.
+
+**2026-12-14.** cheaperinference ne propose plus `drex-max-v1.1` (HTTP 404) ; il reste `drex-max-v1.2`, dont l'essai du
+26 novembre ([suivi 11](11_2026-11-22_audits_externes.md)) a montré qu'il rend les mêmes réponses que la v1.1, à un tarif
+un peu plus haut. `BOUSSOLE_MODELE_LECTEUR1` est donc à passer à `ci/drex-max-v1.2`.
+
+## 2026-12-19 : nouveaux venus (Muse Ember 1.1, modèles de décision), sans appel payant
+
+**Arbitre : Muse Ember 1.1 en plus dans l'essai, non prioritaire** (décision de l'utilisateur). Indice [Artificial Analysis](https://artificialanalysis.ai/models/muse-ember-1-1) 37 contre 47 pour `gpt-6.1-terra` (51 le 14 : l'indice a changé, les valeurs du tableau du 14 ne se comparent plus). OpenRouter 0,07 / 0,35 $ par million, sans batch ; CheaperInference 0,07 / 0,34 (`muse-ember-1.1`, distinct de `muse-ember`). Part de l'arbitre dans la renotation, au nombre de jetons de Terra : environ 1,70 $ au lieu de 12 $. Qualité sur nos litiges inconnue ; pas un remplaçant direct.
+
+**Décideurs apparus ou à mettre à jour depuis le 14** (prix d'entrée CheaperInference ; essai estimé sur les 287 mesures) :
+
+| Modèle | prix | essai | remarque |
+|---|---|---|---|
+| `drex-max-v2` | 0,04 $ | 0,14 $ | successeur du lecteur 1 : à essayer en premier |
+| `gemini-decision-2` | 0,10 $ | 0,36 $ | remplace `gemini-decision-1` dans la liste du 14 |
+| `jev-1.16.0` | 0,02 $ | 0,07 $ | facultatif |
+
+Restent de la liste du 14 : `gpt-6-luna-decisions`, `d1.3-ultra`, `microsoft-decision-1.1`. Avec les trois ci-dessus, environ 1 $ ; plafond proposé 1,50 $. Aussi vu sur OpenRouter, non retenu pour l'instant : `nvidia/nemotron-3.5-decision-8b`, `liquid/d1.3`, `cloudflare/clef-2` (0,24 $). Qualité et nombre de questions par appel non vérifiés. Rien n'est lancé.
+
+## 2026-12-20 : état des relectures humaines, et « plus de deux modèles de décision ? » (sans appel payant)
+
+Question de l'utilisateur : a-t-on assez de matière pour lancer des essais, et, si la foule trouve la bonne réponse, faut-il interroger plus de deux modèles de décision ?
+
+**Relectures humaines au 20 décembre** (base des pages et fichiers du serveur, lus seulement) : au hasard 108 fiches sur 120 (106 complètes), presque toutes par le même relecteur ; par axe 2 sur 105 ; ciblée 10 sur 40 ; seconde lecture sur le site : un volontaire a tout lu, les autres 16, 7, 1 et 1 fiches ; étalons v8 validés. Assez pour écarter un mauvais modèle, sans doute pas pour départager deux modèles proches ; par axe et ciblée restent nécessaires pour les petits axes et les ménages.
+
+**Les deux modèles de décision se trompent ensemble** (l'humain pour référence, 1 571 réponses) : 16,5 % du temps, contre 3,4 % si leurs erreurs étaient indépendantes (une partie vient de questions difficiles pour tous). Sur le contenu (degré, sens, revenus, portée), quand ils sont d'accord, ils contredisent encore l'humain dans 37 % des cas.
+
+**Plus de voix**, essayé avec les lectures déjà payées d'Opus 5.5, GPT-6.2 Sol et Gemini 4 Argon (des modèles de texte forts, pas des modèles de décision) : quand les deux modèles de décision sont d'accord sur le contenu, les trois forts les contredisent ensemble dans 34 cas sur 369 ; l'humain donne raison aux forts 17 fois, aux deux 11 fois. Gain d'environ 1,6 point. Quand les cinq répondent pareil, l'humain répond autrement dans 36 % des cas.
+
+**Les humains ne s'accordent pas non plus** (premier relecteur contre volontaires, petits effectifs) : contenu 61 % (80 sur 132), sens 61 % (43 sur 70), degré 58 % (30 sur 52), dispositif nommé 56 % (31 sur 55) ; blocs touchés 92 % (515 sur 560).
+
+**Avis** (pas encore une décision) : ne pas ajouter un troisième modèle de décision pour voter. Plus utile : mieux définir degré, dispositif et sens ; essayer `drex-max-v2` en remplacement et non en plus ; juger d'abord sur les réponses où les humains s'accordent. **Limites** : troisième modèle de décision non essayé directement ; les étalons ne discriminent plus (142 sur 145) ; lectures v7, les questions nouvelles de la v8 ne sont pas mesurées.
+
+## 2026-12-20 : premier essai des modèles de décision en v8 (environ 0,29 $, plafond 0,75 $)
+
+`main` repris dans `q2-v8` (trois conflits réglés) et script [essai_q2_relecture_2027.py](../../essai_q2_relecture_2027.py) : chaque modèle reçoit les 108 fiches de la relecture au hasard telles que l'humain les a vues, avec les 48 questions v8 en un appel (cheaperinference). Réponses, lectures payées et bilan dans `runs/essai_q2_v8_relecture/` (ignoré).
+
+| Accord | pplx v1.2 | drex-max v2 | pplx v1.3 | gemini-decision-2 |
+|---|---|---|---|---|
+| premier relecteur, 2 049 réponses | 80 % | 80 % | 79 % | 80 % |
+| humains d'accord, 425 réponses | 94 % | 94 % | 92 % | 92 % |
+| revenus (premier relecteur, 64) | 73 % | 73 % | 56 % | 52 % |
+| coût | 0,030 $ | 0,060 $ | 0,029 $ | 0,166 $ |
+
+Sens environ 50 %, degré 50 à 57 % pour les quatre. Erreurs communes : 16 à 18 % par paire, contre environ 4 % si indépendantes. Les « je ne sais pas » (particuliers 13, professionnels 19) ne sont pas comptés ; petits axes trop peu nombreux ; arbitre non essayé.
+
+**`drex-max-v1.2` n'est plus proposé par cheaperinference** (HTTP 404), alors que c'est le `BOUSSOLE_MODELE_LECTEUR1` en production. **Avis** : `drex-max-v2` à sa place, `pplx-decider-v1.2` gardé, Gemini écarté. À décider ; le `.env` n'est pas modifié.

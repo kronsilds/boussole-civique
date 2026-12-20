@@ -15,6 +15,8 @@ __pycache__/
 /upstream_repo/
 # Paquet de mise en ligne, reconstruit par paquet_constellation_2027.py
 /deploiement/paquet/
+# Dossier de diffusion local et instantanés datés
+/diffusion-atlas/
 # Dossiers de travail : corpus telecharge, journaux des appels, rapports de run, sauvegardes, script planifie
 /corpus_programmes/
 /logs/
@@ -32,6 +34,9 @@ __pycache__/
 /donnees/budget_2027.json
 /donnees/donnees_interface_2027.json
 /donnees/nouveautes_2027.json
+/donnees/controle_base_2027.json
+# Classement en sous-themes applique (sous_themes_2027.py --appliquer), regenerable depuis son cache
+/donnees/classement_sous_themes_2027.json
 /donnees/propositions_programmes_2027.json
 /donnees/export_nouveautes_2027.json
 /donnees/scrutins_2027.json
@@ -57,3 +62,4 @@ __pycache__/
 !/archives/donnees/contexte_*.json
 !/archives/donnees/selection_*.json
 !/archives/donnees/schema_et_donnees_exemple.json
+donnees/recherche_sens_2027.*

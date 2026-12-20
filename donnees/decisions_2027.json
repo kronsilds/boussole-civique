@@ -357,5 +357,1627 @@
   "type": "fusion",
   "cible": "m-dupont-aignan-0429",
   "motif": "Doublon exact : même candidat, même titre, même citation"
+ },
+ {
+  "id": "d-000037",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-attal-0809",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-attal-0033",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-attal-0033"
+ },
+ {
+  "id": "d-000038",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-attal-0802",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-attal-0033",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-attal-0033"
+ },
+ {
+  "id": "d-000039",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-attal-0801",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-attal-0039",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-attal-0039"
+ },
+ {
+  "id": "d-000040",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-branco-0851",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-branco-0005",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-branco-0005"
+ },
+ {
+  "id": "d-000041",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-branco-0873",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-branco-0494",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-branco-0494"
+ },
+ {
+  "id": "d-000042",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-dupont-aignan-1014",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0004",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-dupont-aignan-0004"
+ },
+ {
+  "id": "d-000043",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-dupont-aignan-1036",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0004",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-dupont-aignan-0004"
+ },
+ {
+  "id": "d-000044",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-dupont-aignan-1000",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0411",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-dupont-aignan-0411"
+ },
+ {
+  "id": "d-000045",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-ruffin-0748",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-ruffin-0239",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-ruffin-0239"
+ },
+ {
+  "id": "d-000046",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0468",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0021",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0021"
+ },
+ {
+  "id": "d-000047",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0465",
+  "version": 3,
+  "type": "fusion",
+  "cible": "m-philippe-0022",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0022"
+ },
+ {
+  "id": "d-000048",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0541",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0101",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0101"
+ },
+ {
+  "id": "d-000049",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0389",
+  "version": 3,
+  "type": "fusion",
+  "cible": "m-philippe-0172",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0172"
+ },
+ {
+  "id": "d-000050",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0545",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0008",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0008"
+ },
+ {
+  "id": "d-000051",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0515",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0010",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0010"
+ },
+ {
+  "id": "d-000052",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0111",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0014",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0014"
+ },
+ {
+  "id": "d-000053",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0273",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0018",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0018"
+ },
+ {
+  "id": "d-000054",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0126",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0020",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0020"
+ },
+ {
+  "id": "d-000055",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0466",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0023",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0023"
+ },
+ {
+  "id": "d-000056",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0518",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0026",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0026"
+ },
+ {
+  "id": "d-000057",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0467",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0028",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0028"
+ },
+ {
+  "id": "d-000058",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0558",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0033",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0033"
+ },
+ {
+  "id": "d-000059",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0471",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0035",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0035"
+ },
+ {
+  "id": "d-000060",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0415",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0038",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0038"
+ },
+ {
+  "id": "d-000061",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0567",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0049",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0049"
+ },
+ {
+  "id": "d-000062",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0573",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0050",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0050"
+ },
+ {
+  "id": "d-000063",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0402",
+  "version": 3,
+  "type": "fusion",
+  "cible": "m-philippe-0050",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0050"
+ },
+ {
+  "id": "d-000064",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0244",
+  "version": 4,
+  "type": "fusion",
+  "cible": "m-philippe-0051",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0051"
+ },
+ {
+  "id": "d-000065",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0386",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0053",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0053"
+ },
+ {
+  "id": "d-000066",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0564",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0064",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0064"
+ },
+ {
+  "id": "d-000067",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0355",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0068",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0068"
+ },
+ {
+  "id": "d-000068",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0453",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0102",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0102"
+ },
+ {
+  "id": "d-000069",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0456",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0123",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0123"
+ },
+ {
+  "id": "d-000070",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0318",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0170",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0170"
+ },
+ {
+  "id": "d-000071",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0566",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0178",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0178"
+ },
+ {
+  "id": "d-000072",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0560",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0185",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0185"
+ },
+ {
+  "id": "d-000073",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0267",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0195",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0195"
+ },
+ {
+  "id": "d-000074",
+  "date": "2026-12-14T18:16:14+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0472",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0032",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0032"
+ },
+ {
+  "id": "d-000075",
+  "date": "2026-12-14T18:21:27+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0150",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0022",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0022"
+ },
+ {
+  "id": "d-000076",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-dupont-aignan-0996",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0012",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-dupont-aignan-0012, qui retrouve son texte"
+ },
+ {
+  "id": "d-000077",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-lisnard-0530",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-lisnard-0490",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-lisnard-0490, qui retrouve son texte"
+ },
+ {
+  "id": "d-000078",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-melenchon-1672",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-melenchon-0294",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-melenchon-0294, qui retrouve son texte"
+ },
+ {
+  "id": "d-000079",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-le-pen-0106",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-le-pen-0076",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-le-pen-0076 (description identique)"
+ },
+ {
+  "id": "d-000080",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-le-pen-0109",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-le-pen-0077",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-le-pen-0077 (description identique)"
+ },
+ {
+  "id": "d-000081",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-le-pen-0362",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-le-pen-0296",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-le-pen-0296 (description identique)"
+ },
+ {
+  "id": "d-000082",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-le-pen-0363",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-le-pen-0295",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-le-pen-0295 (description identique)"
+ },
+ {
+  "id": "d-000083",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-tondelier-0780",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-tondelier-0199",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-tondelier-0199 (description identique)"
+ },
+ {
+  "id": "d-000084",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-tondelier-0710",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-tondelier-0231",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-tondelier-0231 (description identique)"
+ },
+ {
+  "id": "d-000085",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-tondelier-0716",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-tondelier-0248",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-tondelier-0248 (description identique)"
+ },
+ {
+  "id": "d-000086",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-dupont-aignan-0989",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-dupont-aignan-0414",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-dupont-aignan-0414 (description identique)"
+ },
+ {
+  "id": "d-000087",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0271",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0179",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0179 (description identique)"
+ },
+ {
+  "id": "d-000088",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0265",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-philippe-0233",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0233 (description identique)"
+ },
+ {
+  "id": "d-000089",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0527",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0250",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0250 (description identique)"
+ },
+ {
+  "id": "d-000090",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-philippe-0528",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-philippe-0254",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-philippe-0254 (description identique)"
+ },
+ {
+  "id": "d-000091",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-villepin-1095",
+  "version": 1,
+  "type": "fusion",
+  "cible": "m-villepin-0756",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-villepin-0756 (description identique)"
+ },
+ {
+  "id": "d-000092",
+  "date": "2026-12-14T21:49:36+00:00",
+  "auteur": "reparation",
+  "uid": "m-villepin-0981",
+  "version": 2,
+  "type": "fusion",
+  "cible": "m-villepin-0759",
+  "motif": "Réparation du 2026-12-14 : même engagement que m-villepin-0759 (description identique)"
+ },
+ {
+  "id": "d-000093",
+  "date": "2026-12-15T15:27:11+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0022",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Slogan de meeting (profession de foi), pas une proposition : aucun acte ni dispositif. Relecture humaine : non-dispositif, deformation."
+ },
+ {
+  "id": "d-000094",
+  "date": "2026-12-15T15:33:55+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0002",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000095",
+  "date": "2026-12-15T15:33:58+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0009",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000096",
+  "date": "2026-12-15T15:34:02+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0010",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000097",
+  "date": "2026-12-15T15:34:06+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0012",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000098",
+  "date": "2026-12-15T15:34:09+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0013",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000099",
+  "date": "2026-12-15T15:34:14+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0014",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000100",
+  "date": "2026-12-15T15:34:18+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0052",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000101",
+  "date": "2026-12-15T15:34:22+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0054",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000102",
+  "date": "2026-12-15T15:34:25+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0055",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000103",
+  "date": "2026-12-15T15:34:29+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0058",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000104",
+  "date": "2026-12-15T15:34:33+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0059",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000105",
+  "date": "2026-12-15T15:34:37+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0060",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000106",
+  "date": "2026-12-15T15:34:40+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0943",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000107",
+  "date": "2026-12-15T15:34:44+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0646",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Appel a la mobilisation ou slogan militant, sans acte de gouvernement ni position programmatique (meme critere que m-arthaud-0022)."
+ },
+ {
+  "id": "d-000108",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0002",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000109",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0003",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000110",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0017",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000111",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0073",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000112",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0125",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000113",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0127",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000114",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0135",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000115",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0139",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000116",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0141",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000117",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0142",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000118",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0143",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000119",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0145",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000120",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0146",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000121",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0151",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000122",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0153",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000123",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0158",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000124",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0163",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000125",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0166",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000126",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0167",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000127",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0168",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000128",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0170",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000129",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0174",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000130",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0179",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000131",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0180",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000132",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0184",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000133",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0185",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000134",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0452",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000135",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0453",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000136",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0459",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000137",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0480",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000138",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0944",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000139",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0953",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000140",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0956",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000141",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0959",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000142",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0979",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000143",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0980",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000144",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0981",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000145",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0982",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000146",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0983",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000147",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0986",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000148",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0990",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000149",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0992",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000150",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0996",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000151",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0998",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000152",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-1001",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000153",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0001",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000154",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0016",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000155",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0018",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000156",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0019",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000157",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0020",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000158",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0021",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000159",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0022",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000160",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0023",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000161",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0024",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000162",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0026",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000163",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0029",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000164",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0030",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000165",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0126",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000166",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0129",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000167",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0132",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000168",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0133",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000169",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0134",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000170",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0137",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000171",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0138",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000172",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0144",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000173",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0147",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000174",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0154",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000175",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0155",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000176",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0156",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000177",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0157",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000178",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0159",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000179",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0160",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000180",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0161",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000181",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0162",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000182",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0164",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000183",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0165",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000184",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0169",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000185",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0171",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000186",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0172",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000187",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0173",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000188",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0175",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000189",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0176",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000190",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0177",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000191",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0178",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000192",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0181",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000193",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0947",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000194",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0952",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000195",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0954",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000196",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0957",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000197",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0958",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000198",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0984",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000199",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0985",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000200",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0987",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000201",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0988",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000202",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0989",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000203",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0991",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000204",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0993",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000205",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0994",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000206",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-0995",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000207",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-1002",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000208",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-1005",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000209",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-roussel-1006",
+  "version": 1,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000210",
+  "date": "2026-12-17T09:53:16+00:00",
+  "auteur": "local",
+  "uid": "m-arthaud-0011",
+  "version": 2,
+  "type": "rejet",
+  "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
  }
 ]

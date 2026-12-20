@@ -15,17 +15,20 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import statistics
+import time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import export_interface_2027 as ei
 import pipeline_scoring_2027 as ps
 import point_programme_2027 as PP
 import questionnaire_2027 as Q
 import questionnaire_q2_2027 as Q2
+from programme_corpus_2027 import sans_resumes
 from scoring_context_2027 import dimension_value, update_importance
 
 VERSION_BASE = 1
@@ -56,27 +59,45 @@ def empreinte(title: Any, description: Any) -> str:
 
 # --- Fichiers ---------------------------------------------------------------------------------------------------
 
+def _patienter(action: Callable[[], Any]) -> Any:
+    """Windows refuse de lire un fichier pendant qu'on le remplace, et de le remplacer pendant qu'on le lit (tableau de bord,
+    antivirus) : on reessaie un instant."""
+    for essai in range(40):
+        try:
+            return action()
+        except PermissionError:
+            if essai == 39:
+                raise
+            time.sleep(.05)
+
+
 def lire_json(path: Path, defaut: Any = None) -> Any:
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else defaut
+    return json.loads(_patienter(lambda: path.read_text(encoding="utf-8"))) if path.exists() else defaut
 
 
 def ecrire_json(path: Path, data: Any, sauvegardes: Path | None = None, garder: int = 5, compact: bool = False) -> None:
-    """Ecriture atomique (fichier temporaire puis renommage), avec rotation des sauvegardes si demandee."""
+    """Ecriture atomique (fichier temporaire puis renommage), avec rotation des sauvegardes si demandee. L'ancienne version
+    est copiee, pas deplacee : le fichier reste lisible pendant toute l'ecriture (le tableau de bord le relit)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if sauvegardes and path.exists():
         sauvegardes.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        os.replace(path, sauvegardes / f"{path.stem}_{stamp}{path.suffix}")
+        shutil.copy2(path, sauvegardes / f"{path.stem}_{stamp}{path.suffix}")
         anciennes = sorted(sauvegardes.glob(f"{path.stem}_*{path.suffix}"))
         for vieille in anciennes[:-garder]:
             vieille.unlink()
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":") if compact else None,
                               indent=None if compact else 1), encoding="utf-8")
-    os.replace(tmp, path)
+    _patienter(lambda: os.replace(tmp, path))
 
 
 # --- Migration ----------------------------------------------------------------------------------------------------
+
+def a_une_fiche(m: dict[str, Any]) -> bool:
+    """La source principale est une fiche detaillee (fiches_2027) : les autres pages ne remplacent plus son texte."""
+    return bool((m["versions"][-1].get("sources") or [{}])[0].get("fiche"))
+
 
 def migrer(data: dict[str, Any], marqueurs: dict[str, dict[str, Any]] | None = None,
            base: dict[str, Any] | None = None, date: str | None = None) -> tuple[dict[str, Any], dict[str, int]]:
@@ -107,7 +128,8 @@ def migrer(data: dict[str, Any], marqueurs: dict[str, dict[str, Any]] | None = N
         elif m["statut"] == "non_reprise":
             m["statut"] = "active"
             rapport["reprises"] += 1
-        if not m["versions"] or m["versions"][-1]["empreinte"] != texte:
+        fiche = bool(m["versions"] and a_une_fiche(m))   # le texte d'une fiche detaillee ne se remplace pas
+        if not fiche and (not m["versions"] or m["versions"][-1]["empreinte"] != texte):
             if m["versions"]:
                 rapport["nouvelles_versions"] += 1
                 m["a_annoter"] = True  # notes de l'ancienne version gardees jusqu'a la reannotation
@@ -115,13 +137,13 @@ def migrer(data: dict[str, Any], marqueurs: dict[str, dict[str, Any]] | None = N
                                   "description": p.get("description"), "empreinte": texte,
                                   "sources": p.get("source_evidence") or []})
         m["theme_id"] = p.get("theme_id")
-        m["proposition"] = proposition
+        m["proposition"] = m["proposition"] if fiche else proposition
         m.setdefault("annotation", None)  # l'annotation q1 n'est jamais ecrasee par une migration
         m["affichage"] = {"selection": marque.get("selection") or p.get("selection") or "n8",
                           "precision": marque.get("precision") or p.get("precision"),
                           "precision_llm": marque.get("precision_llm", p.get("precision_llm"))}
     for m in base["mesures"]:
-        if m["historique"]["corpus_id"] not in vus and m["statut"] == "active":
+        if m["historique"]["corpus_id"] not in vus and m["statut"] == "active" and not a_une_fiche(m):
             m["statut"] = "non_reprise"
             rapport["non_reprises"] += 1
     base["meta"].update(mis_a_jour_le=date, source=data.get("meta", {}).get("pipeline"))
@@ -206,16 +228,20 @@ def importance_structurelle(p: dict[str, Any], precision: str | None) -> int:
 
     15 + 30 propositions connexes + 20 redites + 20 precision + 15 debut de document, plus 15 si la mesure figure sous un
     titre de mise en avant (plafonne a 100). Une declaration de presse n'a pas de position dans un programme (neutre) ni de
-    titre de mise en avant ; sans document de programme qui l'appuie, son importance est plafonnee a 60."""
+    titre de mise en avant ; sans document de programme qui l'appuie, son importance est plafonnee a 60. Une fiche
+    detaillee et ses resumes comptent pour une fois ; la place dans le programme et le titre se lisent dans le resume (une
+    fiche a sa propre page, dont les intertitres ne disent rien de la priorite)."""
     rep = p.get("repetition") or {}
-    preuves = [e for e in p.get("source_evidence") or [] if isinstance(e, dict)]
+    toutes = [e for e in p.get("source_evidence") or [] if isinstance(e, dict)]
+    preuves = sans_resumes(toutes)
     programme = [e for e in preuves if not est_declaration(e)]
+    places = [e for e in toutes if not est_declaration(e) and not e.get("fiche")]
     proches = min(rep.get("related_proposals") or 0, 6) / 6
     redites = min(1, (rep.get("similar_proposals") or 0) + max(0, (rep.get("documents") or 1) - 1) + max(0, len(preuves) - 1))
     prec = {"chiffre": 1.0, "precis": .6}.get(precision or p.get("precision"), 0.0)
-    pos = ((programme or [{}])[0].get("position") or {})
+    pos = ((places or [{}])[0].get("position") or {})
     debut = 1 - pos["segment_index"] / max(pos["segment_total"], 1) if pos.get("segment_total") else .5
-    en_avant = any(TITRE_MIS_EN_AVANT.search(str(e.get("heading") or "")) for e in programme)
+    en_avant = any(TITRE_MIS_EN_AVANT.search(str(e.get("heading") or "")) for e in places)
     score = min(100, round(15 + 30 * proches + 20 * redites + 20 * prec + 15 * debut + (BONUS_MIS_EN_AVANT if en_avant else 0)))
     return min(score, PLAFOND_DECLARATION) if preuves and not programme else score
 
@@ -561,6 +587,36 @@ def statuts_du_registre(base: dict[str, Any], registre: dict[str, Any]) -> None:
             cand.pop("retrait", None)
 
 
+def declares_du_registre(registre: dict[str, Any]) -> list[dict[str, Any]]:
+    """Tous les candidats declares du registre, avec ou sans programme, pour la page « Candidats » : fiches (statut declare
+    ou retire) et autres declares (`meta.other_declared`, sauf les seuls pressentis). La page affiche a part ceux dont
+    aucune proposition n'est publiee ; la carte les ignore. `programme` : adresse du texte repere, ou None."""
+    out: list[dict[str, Any]] = []
+
+    def retrait(x: dict[str, Any]) -> dict[str, Any] | None:
+        r = x.get("retrait")
+        return {"date": r.get("date"), "source_url": lien_public(r.get("source_url"))} if r else None
+
+    for c in registre.get("candidates", []):
+        if c.get("status") not in ("declare", "retire"):
+            continue
+        p = c.get("program") or {}
+        out.append({"id": c.get("id"), "name": f"{c.get('first_name')} {c.get('last_name')}", "last_name": c.get("last_name"),
+                    "party": c.get("party"), "programme": lien_public(p.get("main_url")),
+                    "ancien": str(p.get("published_date") or "")[:4] if p.get("status") == "ancien" else None,
+                    "source": lien_public(c.get("status_source_url")), "retrait": retrait(c)})
+    for o in (registre.get("meta") or {}).get("other_declared") or []:
+        if o.get("statut") == "pressenti":
+            continue
+        recherche = o.get("programme_recherche") or {}
+        trouve = str(recherche.get("resultat") or "").startswith("programme")
+        out.append({"name": o.get("name"), "last_name": str(o.get("name") or "").split(" ")[-1], "party": o.get("party"),
+                    "programme": lien_public(recherche.get("url")) if trouve else None,
+                    "nature": recherche.get("nature"), "verifie_le": recherche.get("verifie_le"),
+                    "source": lien_public(o.get("source_url")), "retrait": retrait(o)})
+    return out
+
+
 def journal(base: dict[str, Any], publiees: set[str]) -> dict[str, Any]:
     """Page « Journal » de la constellation : ce qui est entre depuis l'ouverture (jour des premieres mesures), par jour.
 
@@ -746,7 +802,8 @@ def nouveautes(precedent: dict[str, dict[str, Any]], export: dict[str, Any], dat
 # --- Bilan ------------------------------------------------------------------------------------------------------------
 
 def bilan(base: dict[str, Any], file: Counter, nouv: dict[str, Any] | None, etapes: list[str], cout: float,
-          rapport_migration: dict[str, int] | None = None) -> tuple[dict[str, Any], str]:
+          rapport_migration: dict[str, int] | None = None,
+          controle: dict[str, Any] | None = None) -> tuple[dict[str, Any], str]:
     statuts = Counter(m["statut"] for m in base["mesures"])
     data = {"date": maintenant(), "etapes": etapes, "cout": cout, "mesures": dict(statuts), "file": dict(file),
             "migration": rapport_migration,
@@ -759,4 +816,14 @@ def bilan(base: dict[str, Any], file: Counter, nouv: dict[str, Any] | None, etap
         lignes.append("- Migration : " + ", ".join(f"{k} {v}" for k, v in rapport_migration.items()))
     if nouv:
         lignes.append("- Nouveautés : " + ", ".join(f"{k} {len(v)}" for k, v in nouv.items() if isinstance(v, list)))
+    if controle:   # controle_2027.passer : les nouveaux cas en tete, le detail dans son rapport
+        data["controle"] = {k: controle[k] for k in ("cas", "total", "nouveaux")}
+        lignes.append(f"- Contrôle de la base : {controle['total']} cas à relire ("
+                      + ", ".join(f"{k} {v}" for k, v in controle["cas"].items())
+                      + f"), dont {controle['nouveaux']} nouveaux"
+                      + (" (premier passage)" if controle["premier_passage"] else "")
+                      + f" ; rapport : {Path(controle['rapport']).name}")
+        lignes += [f"  - nouveau, {x}" for x in controle["a_voir"]]
+        if controle["nouveaux"] > len(controle["a_voir"]):
+            lignes.append(f"  - … et {controle['nouveaux'] - len(controle['a_voir'])} autres dans le rapport")
     return data, "\n".join(lignes) + "\n"

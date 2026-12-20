@@ -64,7 +64,7 @@ def pending_chunks(root: Path, manifest: dict[str, Any], doc_ids: list[str], the
     pending: Counter = Counter()
     for doc_id in doc_ids:
         doc = manifest["documents"][doc_id]
-        if doc.get("status") != "ready":
+        if doc.get("status") != "ready" or doc.get("fiche"):
             continue
         document = json.loads(pc.corpus_path(root, doc["text_path"]).read_text(encoding="utf-8"))
         for chunk in pc.document_chunks(document):
@@ -178,6 +178,8 @@ def run(args: argparse.Namespace, transformer=None, resume: dict[str, Any] | Non
               f"({parcours['nouvelles']} nouvelles){', PLAFOND ATTEINT sur ' + str(parcours['tronquees']) if parcours['tronquees'] else ''}")
         doc_ids = pc.inventory(data, manifest, args.candidate, replace_urls, exclude_urls)
         pc.save_json(root / "manifest.json", manifest)
+    for ligne in pc.lignes_sous_pages(pc.sous_pages_non_collectees(root, manifest, exclude_urls)):
+        print("   " + ligne)
     reparse = pc.reparse_local(root, manifest, doc_ids)
     new = [i for i in doc_ids if i not in known]
     changed = [i for i in doc_ids if i in known and known[i] != manifest["documents"][i].get("content_hash")]

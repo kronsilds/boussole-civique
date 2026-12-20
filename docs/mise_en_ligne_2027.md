@@ -31,12 +31,19 @@ Le paquet contient le serveur, `contributions_2027.py`, `relecture_site_2027.py`
 
 L'image d'aperçu (`web/partage_2027.png`, 1200 × 630, balises Open Graph et Twitter de la page) se redessine avec `.\deploiement\image_partage.ps1` : champ d'étoiles décoratif aux couleurs des candidats, sans position réelle ni nom. Les réseaux sociaux gardent l'ancien aperçu en cache ; après un changement, le rafraîchir avec leur outil de débogage (Facebook : Sharing Debugger ; LinkedIn : Post Inspector).
 
+## Presse et données ouvertes
+
+Lancer `python3.14 -X utf8 -B presse_2027.py` pour préparer l’aperçu local `diffusion-atlas/apercu.html` et le ZIP de travail daté. Le ZIP contient aussi les [brouillons data.gouv.fr et les contrôles de relecture](data-gouv/publication.md). Garder une copie de l’archive avant la relecture.
+
+Le paquet reconstruit automatiquement `/presse`, le CSV, le JSON, le dictionnaire et le manifeste depuis sa propre copie de l’export public. Il embarque uniquement les trois médias explicitement listés dans `visuels-presse/`. Les captures et la vidéo restent datées et nécessitent une actualisation manuelle si l’interface change. Le ZIP et les brouillons restent sur le PC.
+
 ## Référencement
 
 - La page est servie à la racine du site, son adresse canonique (`<link rel="canonical">`). Le paquet est refusé sans cette adresse ; il en tire `robots.txt` (tout est ouvert sauf `/api/`) et `sitemap.xml` (date de l'export).
-- Données structurées dans la page : `WebSite` et `Dataset` (l'export JSON est déclaré comme téléchargement, ce qui rend le jeu de données visible dans Google Dataset Search).
+- Le serveur produit le sommaire de l’accueil en HTML à chaque nouvel export. Les sujets choisis dans `SUJETS_ACCUEIL` figurent dans le sommaire uniquement si leur page existe. Les programmes sont classés par nom de famille et les candidatures retirées sont regroupées à part. Ces liens fonctionnent sans JavaScript.
+- Les données structurées `WebSite`, `Dataset`, `CollectionPage` et `ItemList` décrivent le site, le jeu de données téléchargeable et les listes visibles sur l’accueil. La date de mise à jour des données et de la collection reprend celle de l’export.
 - Une fois en ligne : déclarer le site dans Google Search Console et Bing Webmaster Tools (validation du domaine par un enregistrement DNS TXT chez le registraire), puis y soumettre `https://<domaine>/sitemap.xml`. Le Rich Results Test de Google vérifie les données structurées.
-- Limite : la constellation est une page unique, ses pages (`#methode`, `#sources`…) ne sont pas indexées séparément, et les propositions sont dessinées par JavaScript depuis l'export.
+- Les vues de la carte utilisent `/#carte?…`. Les anciens liens `/?…` restent lisibles. Les rubriques internes (`#methode`, `#sources`…) ne sont pas indexées séparément. Chaque programme et chaque sujet publié dispose de sa propre page HTML.
 
 ## Traiter les contributions du public
 
@@ -76,6 +83,22 @@ python .\relecture_site_2027.py liens                       # nombre de fiches r
 - Compression gzip en mémoire (l'export passe de 23,6 à 2,1 Mo) et revalidation par `ETag` : un visiteur qui revient ne retélécharge pas un export inchangé.
 - Connexions inactives coupées après 30 secondes ; en-têtes de sécurité (CSP, `nosniff`, pas de référent).
 - Aucun journal d'accès, ni dans le serveur ni dans Caddy, conformément à la page Avertissement. Vérifier aussi les journaux éventuels de l'hébergeur.
+
+## Recherche par le sens
+
+Elle ne s'ouvre que si le serveur a les trois : numpy, l'index (`donnees/recherche_sens_2027.npy` et `.json`, envoyés par `publier.ps1`) et la clé. Sans l'un d'eux, la page garde la seule recherche par mots.
+
+1. Sur un VPS préparé avant le 2026-12-14, installer numpy : `apt-get install -y python3-numpy` (AlmaLinux : `dnf install -y python3.12-numpy`).
+2. Créer chez OpenRouter une clé réservée à la recherche, avec une limite de crédit chez eux.
+3. L'écrire sur le VPS dans `/srv/boussole/.env.recherche` (jamais dans le paquet), puis `chown root:boussole` et `chmod 640` :
+
+   ```
+   OPENROUTER_RECHERCHE_KEY=...
+   RECHERCHE_PLAFOND_MENSUEL=1
+   ```
+4. `systemctl restart boussole-constellation`.
+
+La dépense du mois est dans `donnees/budget_recherche_2027.json` sur le VPS. Le service est limité à 700 Mo (`MemoryMax`) : vérifier la mémoire après la première mise en ligne. `--sans-recherche` ferme la route.
 
 ## Commandes utiles sur le VPS
 

@@ -181,6 +181,22 @@ class AjoutEtExportTests(unittest.TestCase):
         B.statuts_du_registre(base, B.lire_json(self.c["candidats"], {}))
         self.assertNotIn("retrait", base["candidates"][0])
 
+    def test_declares_avec_ou_sans_programme(self):
+        registre = {"candidates": [
+            {"id": "a", "first_name": "Ada", "last_name": "A", "status": "declare", "status_source_url": "https://a.test/s",
+             "program": {"main_url": "https://a.test/p", "status": "ancien", "published_date": "2022-02-15"}},
+            {"id": "p", "first_name": "Pia", "last_name": "P", "status": "probable"}],
+            "meta": {"other_declared": [
+                {"name": "Zoé Zed", "programme_recherche": {"resultat": "programme_partiel", "url": "https://z.test/"}},
+                {"name": "Max Rien", "programme_recherche": {"resultat": "aucun", "url": "https://m.test/"},
+                 "source_url": "file:///secret"},
+                {"name": "Jean Peut-Etre", "statut": "pressenti"}]}}
+        out = B.declares_du_registre(registre)
+        self.assertEqual([d["name"] for d in out], ["Ada A", "Zoé Zed", "Max Rien"])  # ni probable ni pressenti
+        self.assertEqual((out[0]["programme"], out[0]["ancien"]), ("https://a.test/p", "2022"))
+        self.assertEqual((out[1]["programme"], out[1]["last_name"]), ("https://z.test/", "Zed"))
+        self.assertEqual((out[2]["programme"], out[2]["source"]), (None, None))
+
 
 class DecouverteTests(unittest.TestCase):
     def test_flux_declares_et_sitemap(self):

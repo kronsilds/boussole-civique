@@ -1,4 +1,5 @@
 import hashlib
+import csv
 import json
 import tempfile
 import unittest
@@ -9,15 +10,26 @@ import paquet_constellation_2027 as P
 PAGE = '<link rel="canonical" href="https://exemple.fr/"><h2>Mentions légales</h2><p>Hébergeur : exemple</p>'
 
 
+def exemple():
+    return {"meta": {"genere_le": "2026-11-23T21:16:00+00:00"},
+            "schema": {k: {"label": k, "range": [-100, 100], "low_label": "bas", "high_label": "haut"}
+                       for k in P.presse.AXES},
+            "candidates": [{"id": "a", "name": "A", "status": "declare"}],
+            "themes": [{"id": "sante", "label": "Santé"}],
+            "proposals": [{"id": "m", "c": "a", "t": "sante", "title": "=test", "quote": "extrait privé",
+                           "v": {"eco": -13, "soc": 0}, "desc": "Santé ; soins", "lec": {"arb": 1}}]}
+
+
 class PaquetTests(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
-        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"), ("pages_candidats_2027.py", "# p"),
+        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"), ("pages_candidats_2027.py", "# p"), ("recherche_semantique_2027.py", "# q"),
                          ("web/constellation_2027.html", PAGE), ("web/partage_2027.png", "png"),
-                         ("donnees/donnees_interface_2027.json", json.dumps({"meta": {"genere_le": "2026-11-23T21:16:00+00:00"}, "proposals": [{"id": "m"}], "candidates": [{"id": "c"}]})),
+                         ("donnees/donnees_interface_2027.json", json.dumps(exemple())),
+                         *((f, "exemple") for f in P.presse.ENTREES),
                          ("donnees/sources_2027.json", json.dumps({"ajouts": [{"url": "https://exemple.fr/a", "note": "interne"},
                                                                               {"url": "file:///D:/depot.pdf"}]})),
-                         (".env", "SECRET=1"), *((f, "/* a */") for f in P.ANNEXES), ("donnees/base_2027.json", "{}"), ("donnees/cache_lecture_q2_2027.json", "{}")):
+                         (".env", "SECRET=1"), *((f, "/* a */") for f in P.ANNEXES + P.ANNEXES_PAGES), ("donnees/base_2027.json", "{}"), ("donnees/cache_lecture_q2_2027.json", "{}")):
             (self.dir / f).parent.mkdir(parents=True, exist_ok=True)
             (self.dir / f).write_text(texte, encoding="utf-8")
 
@@ -47,6 +59,14 @@ class PaquetTests(unittest.TestCase):
         self.assertLessEqual(set(P.RELECTURE), set(publies))
         self.assertFalse((self.dir / P.SORTIE / "donnees/relecture_liens_2027.json").exists())
 
+    def test_search_index_is_sent_only_when_the_server_has_another(self):
+        self.assertNotIn(P.INDEX_RECHERCHE[0], P.construire(self.dir, self.dir / P.SORTIE))
+        for f in P.INDEX_RECHERCHE:
+            (self.dir / f).write_text("index", encoding="utf-8")
+        self.assertLessEqual(set(P.INDEX_RECHERCHE), set(P.construire(self.dir, self.dir / P.SORTIE)))
+        meme = hashlib.sha256(b"index").hexdigest()
+        self.assertNotIn(P.INDEX_RECHERCHE[0], P.construire(self.dir, self.dir / P.SORTIE, meme))
+
     def test_robots_and_sitemap_follow_canonical_address(self):
         sortie = self.dir / P.SORTIE
         self.assertIn(P.PLAN_SITE, P.construire(self.dir, sortie))
@@ -55,13 +75,50 @@ class PaquetTests(unittest.TestCase):
                       (sortie / P.PLAN_SITE).read_text(encoding="utf-8"))
 
     def test_sitemap_lists_candidate_pages(self):
-        export = {"meta": {}, "candidates": [{"id": "a", "name": "A"}], "themes": [{"id": "sante"}],
-                  "proposals": [{"id": "m", "c": "a", "t": "sante"}]}
+        export = exemple()
         (self.dir / "donnees/donnees_interface_2027.json").write_text(json.dumps(export), encoding="utf-8")
         P.construire(self.dir, self.dir / P.SORTIE)
         plan = (self.dir / P.SORTIE / P.PLAN_SITE).read_text(encoding="utf-8")
-        for chemin in ("candidats/", "candidats/a", "candidats/a/sante"):
+        for chemin in ("presse", "candidats/", "candidats/a", "candidats/a/sante", "themes/", "themes/sante"):
             self.assertIn(f"<loc>https://exemple.fr/{chemin}</loc>", plan)
+
+    def test_presse_meme_instantane_et_relecture(self):
+        sortie = self.dir / P.SORTIE
+        pr = self.dir / "diffusion-atlas"
+        pr.mkdir()
+        (pr / "brouillon.md").write_text("interne")
+        (self.dir / P.presse.MODELE).write_text("$version $validations_humaines_datees $en_revision")
+        publies = P.construire(self.dir, sortie)
+        self.assertEqual(set(P.presse.publics()), {f for f in publies if f.startswith("diffusion-atlas/")})
+        fichiers = sortie / "diffusion-atlas/presse"
+        js = json.loads((fichiers / "atlas-2027.json").read_bytes())
+        manifeste = json.loads((fichiers / "manifest.json").read_bytes())
+        self.assertEqual(js["meta"], manifeste["meta"])
+        for nom, info in manifeste["fichiers"].items():
+            self.assertEqual(P.presse.empreinte(fichiers / nom), info["sha256"])
+        ligne = js["propositions"][0]
+        self.assertNotIn("extrait privé", str(js))
+        self.assertEqual(ligne["url_fiche"], "https://exemple.fr/candidats/a/sante#m")
+        self.assertEqual(ligne["etat_publication"], "sans_badge")
+        self.assertIsNone(ligne["date_validation_humaine"])
+        with (fichiers / "atlas-2027.csv").open(encoding="utf-8-sig", newline="") as f:
+            row, = csv.DictReader(f, delimiter=";")
+        self.assertEqual(list(row), list(ligne))
+        self.assertEqual([row[k] for k in ("titre", "resume", "axe_eco", "axe_soc", "axe_inst")],
+                         ["'=test", "Santé ; soins", "-13", "0", ""])
+        self.assertEqual(ligne["titre"], "=test")
+        self.assertEqual(row["version"], js["meta"]["version"])
+        d = exemple()
+        d["proposals"][0].update(badge="en_revision", lec={"val": "2026-11-21"})
+        (self.dir / P.FICHIERS[3]).write_text(json.dumps(d))
+        P.construire(self.dir, sortie)
+        maj = json.loads((fichiers / "atlas-2027.json").read_bytes())
+        self.assertNotEqual(maj["meta"]["version"], row["version"])
+        self.assertEqual(maj["propositions"][0]["date_validation_humaine"], "2026-11-21")
+        self.assertEqual((fichiers.parent / "presse.html").read_text(), maj["meta"]["version"] + " 1 1")
+        d["proposals"] *= 2
+        with self.assertRaises(ValueError):
+            list(P.presse.lignes(d, "https://exemple.fr/", "v"))
 
     def test_canonical_address_is_required_except_for_a_trial(self):
         (self.dir / "web/constellation_2027.html").write_text(PAGE.split(">", 1)[1], encoding="utf-8")

@@ -7,35 +7,50 @@ function renderList(stars, props) {
   let cols, rows;
   if (state.tab === "stars") {
     cols = [["cand", "Candidat"], ["theme", "Thème"], ["n", "Propositions", 1], ["mx", uiOf(state.x).title, 1], ["my", uiOf(state.y).title, 1], ["halo", uiOf(state.halo).title, 1]];
-    rows = stars.map(s => ({ key: s.key, cand: candName(s.c), theme: themeFull(s.t), n: s.n, mx: s.sx && s.sx.c,
-      my: s.sy && s.sy.c, halo: s.halo, open: () => { state.list = false; syncView(); state.zoom = s.key; state.selected = { star: s.key }; USER_CAM = false; render(); } }));
+    rows = stars.map(s => ({ c: s.c, t: s.t, key: s.key, cand: candName(s.c), theme: themeFull(s.t), n: s.n, mx: s.sx && s.sx.c,
+      my: s.sy && s.sy.c, halo: s.halo, open: () => montrerFiche({ star: s.key }) }));
   } else {
     cols = [["cand", "Candidat"], ["theme", "Thème"], ["title", "Proposition"], ["vx", uiOf(state.x).title, 1], ["vy", uiOf(state.y).title, 1], ["imp", "Importance", 1], ["prec", "Précision"]];
-    rows = props.map(p => ({ key: p.id, cand: candName(p.c), theme: themeFull(p.t), title: maskText(p.title), vx: AXES[state.x].get(p), vy: AXES[state.y].get(p),
-      imp: importance(p), prec: lab(p.prec), open: () => { state.selected = { prop: p.id, star: p.c + "|" + p.t }; renderDetail(); } }));
+    // rang de proximité parmi les propositions affichées (candidats ou thèmes masqués : pas de numéros sautés)
+    const rangs = new Map(sensActif() ? props.map(p => p.id).sort((a, b) => SENS.rang.get(a) - SENS.rang.get(b)).map((id, i) => [id, i + 1]) : []);
+    rows = props.map(p => ({ c: p.c, t: p.t, key: p.id, cand: candName(p.c), theme: themeFull(p.t), title: maskText(p.title), vx: AXES[state.x].get(p), vy: AXES[state.y].get(p),
+      imp: importance(p), prec: lab(p.prec), prox: rangs.get(p.id), open: () => goToProp({ key: p.c + "|" + p.t }, p) }));
   }
-  const { key, dir } = state.sort;
+  if (state.tab === "props" && sensActif()) cols.unshift(["prox", "Proximité", 1]);  // rang : 1 = le plus proche du sujet
+  const [key, dir] = cols.some(c => c[0] === state.sort.key) ? [state.sort.key, state.sort.dir] : [cols.some(c => c[0] === "imp") ? "imp" : "n", -1];
+  if (key !== state.sort.key && !(state.sens && SENS_ATTENTE)) state.sort = { key, dir };
   rows.sort((a, b) => { const va = a[key], vb = b[key]; if (va == null) return 1; if (vb == null) return -1; return (va > vb ? 1 : va < vb ? -1 : 0) * dir; });
   const thead = document.createElement("thead"), tr = document.createElement("tr");
   for (const [k, label] of cols) {
     const th = document.createElement("th"); th.scope = "col";
     if (k === key) th.setAttribute("aria-sort", dir > 0 ? "ascending" : "descending");
     const b = document.createElement("button"); b.textContent = label + (k === key ? (dir > 0 ? " ▲" : " ▼") : "");
-    b.addEventListener("click", () => { state.sort = { key: k, dir: k === key ? -dir : -1 }; render(); });
+    b.addEventListener("click", () => { state.sort = { key: k, dir: k === key ? -dir : k === "prox" ? 1 : -1 }; render(); });
     th.append(b); tr.append(th);
   }
   thead.append(tr); table.append(thead);
   const axisOfCol = { mx: state.x, vx: state.x, my: state.y, vy: state.y, halo: state.halo, imp: "importance" };
   const tbody = document.createElement("tbody");
-  for (const r of rows.slice(0, state.rows)) {
-    const row = document.createElement("tr"); row.className = "clickable"; row.tabIndex = 0;
-    for (const [k, , num] of cols) {
+  const cible = state.tab === "props" ? state.selected?.prop : state.selected?.star;
+  const index = cible ? rows.findIndex(r => r.key === cible) : -1;
+  const visibles = rows.slice(0, state.rows);
+  // Rappeler la sélection hors page avec son vrai rang, sans décaler la tranche triée.
+  if (index >= state.rows) visibles.unshift(rows[index]);
+  for (const r of visibles) {
+    const row = document.createElement("tr"); row.className = "clickable"; row.tabIndex = 0; row.dataset.key = r.key;
+    for (const [k, label, num] of cols) {
       const td = document.createElement("td"); const v = r[k];
       if (num) {
         td.className = "num";
         const ak = axisOfCol[k];
-        td.textContent = v == null ? "—" : k === "n" || (k === "halo" && state.halo === "n") ? String(v) : `${qual(ak, v)} · ${fmtAxis(ak, v)}`;
+        td.textContent = v == null ? "—" : k === "n" || k === "prox" || (k === "halo" && state.halo === "n") ? String(v) : `${qual(ak, v)} · ${fmtAxis(ak, v)}`;
       } else td.textContent = v == null ? "—" : v;
+      td.dataset.label = label; td.dataset.col = k;
+      if (k === "cand") {
+        td.prepend(etoileEl(r.c));
+        if (index >= state.rows && r.key === cible) td.prepend(creer("small", "rang-selection", `Sélection · rang ${nbFr(index + 1)}`));
+      }
+      if (k === "theme") td.prepend(pictoEl(r.t));
       row.append(td);
     }
     row.addEventListener("click", r.open);
@@ -45,7 +60,18 @@ function renderList(stars, props) {
   table.append(tbody);
   const cap = document.createElement("caption"); cap.className = "sr"; cap.textContent = state.tab === "stars" ? "Pastilles candidat × thème" : "Propositions"; table.prepend(cap);
   $("more").classList.toggle("hidden", rows.length <= state.rows);
-  $("more").textContent = `Afficher plus (${rows.length - state.rows} restantes)`;
+  $("more").textContent = rows.length > state.rows ? `Afficher la suite (${nbFr(rows.length - state.rows)} restantes)` : "Afficher la suite";
+}
+function marquerListe() {
+  const cle = state.tab === "stars" ? state.selected?.star : state.selected?.prop;
+  const table = $("table");
+  let lignes = [...table.querySelectorAll("tr[data-key]")];
+  const rappel = table.querySelector(".rang-selection")?.closest("tr");
+  if ((rappel && rappel.dataset.key !== cle) || (cle && !lignes.some(l => l.dataset.key === cle))) {
+    renderList(LAST_STARS, visibleProps());
+    lignes = table.querySelectorAll("tr[data-key]");
+  }
+  for (const ligne of lignes) ligne.classList.toggle("sel", ligne.dataset.key === cle);
 }
 function syncView() {
   const b = $("viewToggle"); b.setAttribute("aria-pressed", String(state.list));
@@ -60,21 +86,83 @@ const escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "
 const nbFr = n => Number(n).toLocaleString("fr-FR");
 const dateFr = s => { const d = s ? new Date(s.length === 10 ? s + "T12:00:00" : s) : null; return d && !isNaN(d) ? d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""; };
 const cleNom = c => foldText((c.last_name || c.name || c.id).replace(/^(de|d’|d')\s+/i, ""));  // tri par nom de famille
-const pageCourante = () => { const h = decodeURIComponent(location.hash.slice(1)); return PAGES.includes(h) ? h : null; };
+const TITRE_SITE = document.title;
+let DEFILEMENT_VUE = 0;
+const ancrePage = () => location.hash.slice(1).split("?")[0];
+function pageCourante() {
+  const h = ancrePage();
+  if (PAGES.includes(h)) return h;
+  return $(h)?.closest("article.page")?.id.slice(5) || null;
+}
+// Chaque chapitre garde son adresse, notamment les annexes et la méthode des rapprochements.
+function initPages() {
+  const plus = document.querySelector(".nav-plus");
+  plus.addEventListener("click", () => plus.setAttribute("aria-expanded", String(plus.getAttribute("aria-expanded") !== "true")));
+  document.querySelector(".pagenav").addEventListener("click", e => {
+    if (e.target.closest("a")) plus.setAttribute("aria-expanded", "false");
+  });
+  for (const page of PAGES) {
+    const article = $("page-" + page), titre = $("h-" + page);
+    const tete = creer("div", "page-tete"), retour = creer("a", "page-retour");
+    retour.href = "#"; retour.title = "Revenir à la constellation"; retour.setAttribute("aria-label", retour.title);
+    icone(retour, "constellation"); retour.append(creer("span", "", "Constellation"));
+    titre.before(tete); tete.append(retour, titre);
+    const rubriques = article.querySelectorAll(":scope > h3");
+    if (rubriques.length < 5) continue;
+    const choix = creer("select");
+    choix.setAttribute("aria-label", "Aller à une rubrique de la page"); choix.append(new Option("Sommaire", ""));
+    rubriques.forEach((h, i) => {
+      if (!h.id) h.id = `${page}-${i + 1}`;
+      h.tabIndex = -1;
+      choix.append(new Option(h.textContent, h.id));
+    });
+    // Le sommaire indique la rubrique en cours, y compris après un défilement manuel.
+    let attente = 0;
+    window.addEventListener("scroll", () => {
+      if (article.classList.contains("hidden") || attente) return;
+      attente = requestAnimationFrame(() => {
+        attente = 0;
+        const haut = tete.getBoundingClientRect().bottom + 16;
+        const ici = [...rubriques].filter(h => h.getBoundingClientRect().top <= haut).at(-1);
+        choix.value = ici?.id || ""; choix.title = ici?.textContent || "Sommaire";
+      });
+    }, { passive: true });
+    choix.addEventListener("change", () => {
+      if (!choix.value) { location.hash = page; window.scrollTo(0, 0); return; }
+      const id = choix.value;
+      if (ancrePage() === id) montrerRubrique();
+      else location.hash = id;
+    });
+    tete.append(choix);
+  }
+}
+function montrerRubrique() {
+  const cible = $(ancrePage());
+  if (!cible?.matches("article.page > h3")) return;
+  cible.scrollIntoView({ block: "start" }); cible.focus({ preventScroll: true });
+}
 
 function route() {
   const page = pageCourante(), avant = document.body.classList.contains("on-page");
+  const changement = page && $("page-" + page).classList.contains("hidden");
+  if (page && !avant) DEFILEMENT_VUE = window.scrollY;
   document.body.classList.toggle("on-page", !!page);
   for (const p of PAGES) $("page-" + p).classList.toggle("hidden", p !== page);
-  document.querySelectorAll(".pagenav a").forEach(a => {
+  document.title = page ? `${$("h-" + page).textContent} · ${TITRE_SITE}` : TITRE_SITE;
+  document.querySelectorAll("header a[data-page]").forEach(a => {
     if ((a.dataset.page || null) === page) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   hideTip();
   if (page) {
-    remplirPage(page);
-    window.scrollTo(0, 0);
+    if (D) { feuilleReglages(false); fermerChoixAxe(false); if (CHOIX) fermerChoix(false); }
+    if (changement) remplirPage(page);
     $("page-" + page).focus({ preventScroll: true });
-  } else if (avant && D) requestAnimationFrame(() => render());  // le graphique était masqué : le redessiner à sa taille
+    if (ancrePage() === page) window.scrollTo(0, 0);
+    else montrerRubrique();
+  } else if (avant && D) requestAnimationFrame(() => {
+    render();  // le graphique était masqué : le redessiner à sa taille
+    window.scrollTo(0, DEFILEMENT_VUE);
+  });
 }
 function remplirPage(page) {
   statsPages();
@@ -83,6 +171,14 @@ function remplirPage(page) {
   if (page === "journal") renderJournal();
   if (page === "sources") renderSources();
   if (page === "contribuer") initContrib();
+  for (const table of $("page-" + page).querySelectorAll(".tablewrap table:not(#srcTable)")) libellerCellules(table);
+}
+function libellerCellules(table) {
+  const titres = [...table.querySelectorAll("thead th")].map(th => th.textContent);
+  if (!titres.length) return;
+  table.classList.add("adaptable");
+  for (const ligne of table.querySelectorAll("tbody tr"))
+    [...ligne.cells].forEach((td, i) => { if (td.colSpan === 1) td.dataset.label = titres[i] || ""; });
 }
 
 function statsPages() {
@@ -107,8 +203,8 @@ function statsPages() {
     arbitre: (D.meta.lecture || {}).arb || "non renseigné",
   };
   document.querySelectorAll("[data-stat]").forEach(el => { if (textes[el.dataset.stat]) el.textContent = textes[el.dataset.stat]; });
-  $("methodFigs").innerHTML = [[nbFr(n), "propositions publiées"], [nbFr(parCand.size), "candidats"],
-    [nbFr(docs), "documents sources"], [pct(n - nonRelues), "relues ou validées"]]
+  $("methodFigs").innerHTML = [[nbFr(n), "propositions publiées"], [nbFr(parCand.size), "candidats, retraits inclus"],
+    [nbFr(docs), "documents sources"], [pct(nonRelues), "avec le badge « non relue »"]]
     .map(([v, l]) => `<div class="fig"><b>${escHtml(v)}</b><span>${escHtml(l)}</span></div>`).join("");
 }
 
@@ -280,10 +376,6 @@ function coulisses() {
   profilCorpus();
   if (COULISSES_ANNEXES) return;
   COULISSES_ANNEXES = true;
-  // Liens internes (annexes) : défilement, sans changer l'adresse de la page.
-  document.querySelectorAll("#page-coulisses [data-cl-lien]").forEach(a => a.addEventListener("click", e => {
-    e.preventDefault(); const t = $(a.getAttribute("href").slice(1)); t.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" }); t.focus({ preventScroll: true });
-  }));
   // Annexe A : questionnaire complet
   const cond = c => (Array.isArray(c) ? c : c ? [c] : []).join(" ou ");
   let a = `<details class="cl-q"><summary>Conditions (${nCond})</summary>`;
@@ -386,6 +478,7 @@ function renderSources() {
       <td class="num">${nbFr(d.n)}</td>${S.complet ? `<td class="num">${nbFr(d.ext)}</td>` : ""}</tr>`;
   }).join("");
   $("srcTable").innerHTML = tete + `<tbody>${lignes || `<tr><td colspan="6" class="muted">Aucun document ne correspond.</td></tr>`}</tbody>`;
+  libellerCellules($("srcTable"));
   $("srcNote").textContent = (S.complet
     ? "Publiées : propositions affichées dans la constellation. Extraites : toutes celles tirées du document, y compris celles en attente d’une décision. Une proposition reprise dans plusieurs documents compte pour chacun."
     : "Récapitulatif établi à partir des propositions publiées ; la liste complète des documents apparaîtra à la prochaine mise à jour des données.")
@@ -455,7 +548,7 @@ function renderJournal() {
     if (relus.length) lignes.push(`<li class="muted">Depuis des documents déjà suivis : ${relus.map(([c, n]) => `${escHtml(nomCand(c))} (${nbFr(n)})`).join(", ")}</li>`);
     if (!lignes.length) return "";
     const neuf = JOURNAL_AVANT && date > JOURNAL_AVANT ? ` <span class="jnl-neuf">nouveau</span>` : "";
-    return `<h3>${escHtml(dateFr(date))}${neuf}</h3><ul class="jnl">${lignes.join("")}</ul>`;
+    return `<section class="jnl-jour"><h3>${escHtml(dateFr(date))}${neuf}</h3><ul class="jnl">${lignes.join("")}</ul></section>`;
   }).join("");
   const o = J.ouverture;
   const ouverture = o && !choisi ? `<h3>${escHtml(dateFr(o.date))}</h3><p>Ouverture : ${plus(o.propositions)} de ${nbFr(o.candidats)} candidats.</p>` : "";

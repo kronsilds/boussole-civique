@@ -3,7 +3,7 @@
   python .\\paquet_constellation_2027.py           # refuse le paquet si un controle echoue (code 2)
   python .\\paquet_constellation_2027.py --essai   # meme paquet, sans exiger les mentions legales (ne pas publier)
 
-Rien d'autre que FICHIERS ne part : ni .env, ni la base, ni les caches, ni les journaux. Des sources ajoutees, seuls les
+Seuls les fichiers publics listés ou générés partent, sans .env, base, caches ou journaux. Des sources ajoutees, seuls les
 liens sont repris (le serveur s'en sert pour refuser un lien deja connu). robots.txt et sitemap.xml sont ecrits d'apres
 l'adresse canonique de la page et la date de l'export. Aucun appel reseau.
 """
@@ -16,12 +16,15 @@ import re
 import shutil
 from pathlib import Path
 
-from pages_candidats_2027 import chemins as pages_candidats
-from serveur_constellation_2027 import ANNEXES
+from pages_candidats_2027 import adresse_canonique, chemins as pages_candidats
+import presse_2027 as presse
+from serveur_constellation_2027 import ANNEXES, ANNEXES_PAGES
 
 FICHIERS = ("serveur_constellation_2027.py", "contributions_2027.py", "web/constellation_2027.html",
             "donnees/donnees_interface_2027.json", "web/partage_2027.png", "relecture_site_2027.py",
-            "pages_candidats_2027.py", *ANNEXES)
+            "pages_candidats_2027.py", "recherche_semantique_2027.py", *ANNEXES, *ANNEXES_PAGES)
+# Index 8 bits de la recherche par le sens (63 Mo) : les deux fichiers ou aucun ; omis quand le serveur a deja le meme.
+INDEX_RECHERCHE = ("donnees/recherche_sens_2027.npy", "donnees/recherche_sens_2027.json")
 # Seconde lecture humaine (relecture_site_2027.py preparer) : les deux fichiers ou aucun. Les liens des volontaires restent sur
 # le PC ; le fichier des fiches n'en contient que les empreintes.
 RELECTURE = ("web/relecture_2027.html", "donnees/relecture_2027.json")
@@ -34,7 +37,7 @@ INTERDITS = {"chemin local (file://)": rb"file://", "cle OpenRouter": rb"sk-or-[
 
 def controler(racine: Path, essai: bool = False) -> list[str]:
     """Liste des raisons de refuser la publication (vide si tout va bien)."""
-    erreurs = [f"Fichier manquant : {f}" for f in FICHIERS if not (racine / f).is_file()]
+    erreurs = [f"Fichier manquant : {f}" for f in (*FICHIERS, *presse.ENTREES) if not (racine / f).is_file()]
     if erreurs:
         return erreurs
     try:
@@ -46,7 +49,7 @@ def controler(racine: Path, essai: bool = False) -> list[str]:
     relecture = [f for f in RELECTURE if (racine / f).is_file()]
     if len(relecture) == 1:
         erreurs.append(f"Relecture incomplete : {relecture[0]} est seul, relancer « relecture_site_2027.py preparer ».")
-    for f in (*FICHIERS[2:], *relecture):
+    for f in (*FICHIERS[2:], presse.MODELE, *relecture):
         contenu = (racine / f).read_bytes()
         erreurs += [f"{nom} trouve dans {f}" for nom, motif in INTERDITS.items() if re.search(motif, contenu)]
     page = (racine / FICHIERS[2]).read_text(encoding="utf-8").casefold()
@@ -59,17 +62,14 @@ def controler(racine: Path, essai: bool = False) -> list[str]:
     return erreurs
 
 
-def adresse_canonique(page: str) -> str | None:
-    """Adresse canonique https de la page (terminee par /), ou None."""
-    m = re.search(r'<link rel="canonical" href="(https://[\w.-]+/)"', page)
-    return m.group(1) if m else None
-
-
-def construire(racine: Path, sortie: Path) -> list[str]:
+def construire(racine: Path, sortie: Path, index_distant: str | None = None) -> list[str]:
     """Copie la liste stricte dans `sortie` (videe d'abord) et ecrit les empreintes SHA256SUMS."""
     if sortie.exists():
         shutil.rmtree(sortie)
     fichiers = [*FICHIERS, *(f for f in RELECTURE if (racine / f).is_file())]
+    if all((racine / f).is_file() for f in INDEX_RECHERCHE):
+        if hashlib.sha256((racine / INDEX_RECHERCHE[1]).read_bytes()).hexdigest() != index_distant:
+            fichiers += INDEX_RECHERCHE
     for f in fichiers:
         (sortie / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(racine / f, sortie / f)
@@ -77,14 +77,16 @@ def construire(racine: Path, sortie: Path) -> list[str]:
     liens = [{"url": a["url"]} for a in lu.get("ajouts") or [] if str(a.get("url") or "").startswith(("http://", "https://"))]
     (sortie / SOURCES).write_text(json.dumps({"ajouts": liens}, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     publies = [*fichiers, SOURCES]
-    adresse = adresse_canonique((racine / FICHIERS[2]).read_text(encoding="utf-8"))
+    adresse = adresse_canonique((sortie / FICHIERS[2]).read_text(encoding="utf-8"))
     if adresse:
-        export = json.loads((racine / FICHIERS[3]).read_bytes())
+        export = json.loads((sortie / FICHIERS[3]).read_bytes())
+        presse.generer(racine, sortie, export, adresse)
+        publies += presse.publics()
         date = str(export.get("meta", {}).get("genere_le") or "")[:10]
         modifie = f"<lastmod>{date}</lastmod>" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) else ""
         robots = f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {adresse}sitemap.xml\n"
         plan = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                + "".join(f"<url><loc>{adresse}{c.lstrip('/')}</loc>{modifie}</url>\n" for c in ["", *pages_candidats(export)])
+                + "".join(f"<url><loc>{adresse}{c.lstrip('/')}</loc>{modifie}</url>\n" for c in ["", "presse", *pages_candidats(export)])
                 + "</urlset>\n")
         (sortie / ROBOTS).write_text(robots, encoding="utf-8", newline="\n")
         (sortie / PLAN_SITE).write_text(plan, encoding="utf-8", newline="\n")
@@ -98,6 +100,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--racine", type=Path, default=Path("."))
     parser.add_argument("--essai", action="store_true", help="N'exige pas les mentions legales (paquet a ne pas publier)")
+    parser.add_argument("--index-distant", help="SHA-256 du recherche_sens_2027.json du serveur : index omis s'il est identique")
     args = parser.parse_args()
     erreurs = controler(args.racine, args.essai)
     if erreurs:
@@ -106,7 +109,7 @@ def main() -> int:
             print(f"  - {e}")
         return 2
     sortie = args.racine / SORTIE
-    publies = construire(args.racine, sortie)
+    publies = construire(args.racine, sortie, args.index_distant)
     taille = sum((sortie / f).stat().st_size for f in publies) / 1e6
     print(f"Paquet pret dans {SORTIE} : {len(publies)} fichiers, {taille:.1f} Mo." + (" ESSAI : ne pas publier." if args.essai else ""))
     return 0

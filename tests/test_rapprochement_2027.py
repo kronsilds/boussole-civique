@@ -148,6 +148,43 @@ class IntegrationTests(unittest.TestCase):
             R.integrer(b, data(*ordre), R.plan(b, data(*ordre)), adopter_textes=True)   # relancer ne change rien
             self.assertEqual([x["versions"][-1]["title"] for x in b["mesures"]], avant)
 
+    def test_un_identifiant_rattache_a_tort_ne_donne_pas_son_texte(self):
+        base = base_initiale()
+        smic = base["mesures"][0]
+        intrus = mesure(20, *TEXTES["loin"], doc="doc-c", seg="s101")
+        smic["historique"]["alias"] = [intrus["id"]]
+        export = data(intrus, doc_b := mesure(3, "Hors document", "Interdire les licenciements boursiers.", doc="doc-b", seg="s009"))
+        rapport = R.integrer(base, export, R.plan(base, export))
+        self.assertEqual((len(smic["versions"]), len(smic["versions"][-1]["sources"])), (1, 1))
+        self.assertEqual(smic["versions"][-1]["title"], SMIC[0])
+        self.assertEqual([x["uid"] for x in rapport["alias_incoherents"]], [smic["uid"]])
+
+    def test_un_identifiant_rattache_a_tort_ne_donne_pas_ses_preuves(self):
+        # la proposition d'origine est la, l'intrus aussi : ses citations ne doivent pas rejoindre la mesure
+        base = base_initiale()
+        smic = base["mesures"][0]
+        intrus = mesure(20, *TEXTES["loin"], doc="doc-c", seg="s101", quote="les cantines scolaires seront gratuites")
+        reformulee = mesure(21, *TEXTES["precis"], doc="doc-c", seg="s102")           # texte proche : preuve reprise
+        tranchee = mesure(22, "Salaire plancher", "Aucun emploi payé en dessous du seuil de dignité.", doc="doc-c", seg="s103")
+        smic["historique"]["alias"] = [p["id"] for p in (intrus, reformulee, tranchee)]
+        smic["rapprochements"] = [{"corpus_id": tranchee["id"], "methode": "arbitre", "verdict": "meme"}]
+        export = data(mesure(1, *SMIC), intrus, reformulee, tranchee)
+        rapport = R.integrer(base, export, R.plan(base, export))
+        self.assertEqual({s["segment_id"] for s in smic["versions"][-1]["sources"]}, {"s001", "s102", "s103"})
+        self.assertEqual((len(smic["versions"]), [x["corpus_id"] for x in rapport["alias_incoherents"]]), (1, [intrus["id"]]))
+
+    def test_deux_propositions_identiques_ecartees_ne_font_qu_une_mesure(self):
+        base = base_initiale()
+        export = data(mesure(30, *TEXTES["precis"], doc="doc-c", seg="s100"),
+                      mesure(31, *TEXTES["precis"], doc="doc-d", seg="s200", quote="une autre citation " + "y" * 50))
+        smic = base["mesures"][0]["uid"]
+        pre = {p["id"]: {"verdict": "a_arbitrer", "cible": smic, "score": .6, "methode": "texte"} for p in export["proposals"]}
+        avis = {p["id"]: {"verdict": "differente", "confiance": .9, "note": ""} for p in export["proposals"]}
+        rapport = R.integrer(base, export, pre, avis)
+        self.assertEqual((rapport["nouvelles"], rapport["meme"]), (1, 1))
+        self.assertEqual(len(base["mesures"]), 4)
+        self.assertEqual(len(base["mesures"][-1]["versions"][-1]["sources"]), 2)
+
     def test_mesure_conservee_n_est_pas_repassee_en_non_reprise(self):
         base = base_initiale()
         autre = mesure(40, "Hausse de la prime d'activité", "Relever la prime d'activité de dix pour cent.", doc="doc-a", seg="s005")

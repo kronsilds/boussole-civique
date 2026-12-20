@@ -55,10 +55,35 @@ function clampCam(c) {
   const [x0, x1] = fix(c.x0, c.x1, AXES[state.x].range), [y0, y1] = fix(c.y0, c.y1, AXES[state.y].range);
   return { x0, x1, y0, y1 };
 }
+// Déplacer le moins possible la cible. Dézoomer sur les deux axes uniquement si le lien ne tient pas.
+function cadrerLien(xs, ys) {
+  const { PW, PH } = SCENE.G;
+  const axe = (valeurs, a, b, taille) => {
+    const min = Math.min(...valeurs), max = Math.max(...valeurs), largeur = b - a;
+    const bord = Math.min(.15, 32 / taille);
+    const facteur = (max - min) / (largeur * (1 - 2 * bord));
+    const placer = f => {
+      const span = largeur * f;
+      const origine = a - ((valeurs[0] ?? (a + b) / 2) - a) * (f - 1);
+      const debut = clamp(origine, max - span * (1 - bord), min - span * bord);
+      return [debut, debut + span];
+    };
+    return { facteur, placer };
+  };
+  const x = axe(xs, CAM.x0, CAM.x1, PW), y = axe(ys, CAM.y0, CAM.y1, PH);
+  const f = Math.max(1, x.facteur, y.facteur);
+  const [x0, x1] = x.placer(f), [y0, y1] = y.placer(f);
+  const cible = clampCam({ x0, x1, y0, y1 });
+  if (Object.keys(cible).every(k => Math.abs(cible[k] - CAM[k]) < 1e-6)) return;
+  USER_CAM = true;
+  animate(CAM, cible, 1, 1, null, 420, true);
+}
 // Transition : largeur interpolée en échelle logarithmique, centre suivant la même progression (le point visé ne dérive pas).
-function animate(from, to, p0, p1, done, dur = 650) {
-  cancelAnimationFrame(ANIM); hideTip(); WZ = null;
-  if (reducedMotion() || !from) { layout(to, p1); if (done) done(); return; }
+function animate(from, to, p0, p1, done, dur = 650, cadrage = false) {
+  if (SCENE) SCENE.cadrage = cadrage;
+  cancelAnimationFrame(ANIM); ANIM = 0; hideTip(); WZ = null;
+  const fin = () => { ANIM = 0; if (SCENE) SCENE.cadrage = false; if (done) done(); };
+  if (reducedMotion() || !from) { layout(to, p1); fin(); return; }
   const t0 = performance.now();
   const sx0 = from.x1 - from.x0, sx1 = to.x1 - to.x0, sy0 = from.y1 - from.y0, sy1 = to.y1 - to.y0;
   const fcx = (from.x0 + from.x1) / 2, tcx = (to.x0 + to.x1) / 2, fcy = (from.y0 + from.y1) / 2, tcy = (to.y0 + to.y1) / 2;
@@ -68,16 +93,17 @@ function animate(from, to, p0, p1, done, dur = 650) {
     const w = Math.abs(1 / sx1 - 1 / sx0) > 1e-9 ? (1 / sx - 1 / sx0) / (1 / sx1 - 1 / sx0) : e;
     const cx = lerp(fcx, tcx, w), cy = lerp(fcy, tcy, w);
     layout({ x0: cx - sx / 2, x1: cx + sx / 2, y0: cy - sy / 2, y1: cy + sy / 2 }, lerp(p0, p1, e));
-    if (t < 1) ANIM = requestAnimationFrame(step); else if (done) done();
+    if (t < 1) ANIM = requestAnimationFrame(step); else fin();
   };
   ANIM = requestAnimationFrame(step);
 }
 function zoomIn(s) {
+  if (forme() !== "carte" || state.list) return montrerFiche({ star: s.key });  // hors carte : sa fiche seule
   if (state.zoom === s.key) return;
   const from = CAM;
   state.zoom = s.key; state.selected = { star: s.key }; USER_CAM = false;
   PENDING = { from, p0: 0, p1: 1 };
-  render();
+  render(); revealDetail();
 }
 function zoomOut() {
   USER_CAM = false;
@@ -91,24 +117,12 @@ function recentre() {
 }
 // Retour à la vue d'ensemble, depuis le graphique ou la fiche : thème refermé, fiche vidée, cadrage d'ensemble.
 function versEnsemble() {
-  if (state.zoom) return zoomOut();
-  state.selected = null; USER_CAM = false;
+  const commun = themeCommun();
+  if (state.zoom && SCENE && !state.list) return zoomOut();
+  state.zoom = null; state.selected = null; USER_CAM = false;
+  if (commun || state.list || forme() !== "carte") return render();
   renderDetail(); markSelectedCand();
-  if (!state.list) animate(CAM, OVERVIEW, 1, 1, null, 450);
-}
-// Remonter d'un cran, comme le fil d'Ariane de la fiche : proposition → thème → candidat → vue d'ensemble (clic sur le
-// fond du graphique, sans glisser).
-function remonter() {
-  const sel = state.selected;
-  if (sel && sel.prop) {
-    const p = D.proposals.find(q => q.id === sel.prop), key = sel.star || (p && p.c + "|" + p.t);
-    state.selected = key ? { star: key } : null;
-    renderDetail(); if (SCENE && !state.list) highlightSelectedProp();
-    return;
-  }
-  const key = state.zoom || (sel && sel.star);
-  if (key) { const s = LAST_STARS.find(q => q.key === key); if (s) return selectCand(s.c); }
-  if (state.zoom || (sel && sel.cand)) return versEnsemble();
+  if (!state.list && SCENE) animate(CAM, OVERVIEW, 1, 1, null, 450);
 }
 // axe : "x" ou "y" pour ne zoomer que sur cet axe (geste fait dans une marge) ; sinon les deux, au même facteur.
 function zoomBy(f, px, py, cam = CAM, axe = null) {
@@ -133,15 +147,23 @@ function setupPanZoom() {
   // Marge du bas : seul l'axe horizontal y a un sens ; marge de gauche : seul l'axe vertical. Zoom et déplacement s'y limitent.
   const axeDeMarge = t => !SCENE ? null : SCENE.railX && SCENE.railX.contains(t) ? "x" : SCENE.railY && SCENE.railY.contains(t) ? "y" : null;
   let dernierTap = null, PAN0_AXE = null;  // marge où le geste a commencé (premier doigt)
+  const interrompreCadrage = () => {
+    voirDansLaVue(null);
+    if (!SCENE?.cadrage) return;
+    cancelAnimationFrame(ANIM); ANIM = 0; SCENE.cadrage = false;
+  };
   svg.addEventListener("pointerdown", e => {
+    interrompreCadrage();
     if ((e.pointerType === "mouse" && e.button !== 0) || !CAM) return;
+    if (e.pointerType === "touch" && svg.classList.contains("scrollmode")) { DRAGGED = false; return; }
+    if (WZ) { cancelAnimationFrame(ANIM); ANIM = 0; }
     WZ = null;  // un zoom molette en cours s'arrête dès qu'on saisit le graphique
     if (e.pointerType === "mouse") PTS.clear();  // un pointeur « fantôme » (bouton relâché hors de la page) ne doit pas déclencher un pincement
     if (e.pointerType !== "mouse" && SCENE.railOpen && !dansMarge(e.target)) openRail(null);  // au doigt, la marge ouverte se referme en touchant ailleurs
     PTS.set(e.pointerId, toLocal(e));
     if (PTS.size === 1) { DRAGGED = false; PAN0_AXE = axeDeMarge(e.target); PAN = { start: toLocal(e), cam: { ...CAM }, id: e.pointerId, axe: PAN0_AXE }; }
     else if (PTS.size === 2) {  // deuxième doigt : on passe en pincement ; plus aucun clic ne doit partir de ce geste
-      cancelAnimationFrame(ANIM); hideTip();
+      cancelAnimationFrame(ANIM); ANIM = 0; hideTip();
       DRAGGED = true; PAN = null; svg.classList.add("panning");
       for (const id of PTS.keys()) { try { svg.setPointerCapture(id); } catch (_) {} }
       PINCH = { cam: { ...CAM }, ...deuxDoigts(), axe: PAN0_AXE };
@@ -184,7 +206,7 @@ function setupPanZoom() {
       // (et, le doigt ayant été capturé par le graphique, il tombe sur le fond ou sur une étoile : il ne doit rien ouvrir ni remonter)
     }
     // Double tap (doigt ou stylet) sur le fond : zoom avant ; sur une étoile, le premier tap l'a déjà ouverte.
-    if (etaitTap && e.type === "pointerup" && e.pointerType !== "mouse" && !e.target.closest(".star, .centre, .rail, .etiq, .centre-etiq")) {
+    if (etaitTap && e.type === "pointerup" && e.pointerType !== "mouse" && !e.target.closest(".star, .centre, .rail, .rail-titre, .etiq, .centre-etiq")) {
       const now = performance.now();
       if (dernierTap && now - dernierTap.t < 320 && Math.hypot(px - dernierTap.x, py - dernierTap.y) < 30) {
         dernierTap = null; animate(CAM, zoomBy(2, px, py), 1, 1, null, 300);
@@ -197,8 +219,9 @@ function setupPanZoom() {
   let remonte = 0;
   svg.addEventListener("click", e => {
     clearTimeout(remonte);
-    if (DRAGGED || !SCENE || VISITE || e.detail > 1 || GESTE_FERME || e.target.closest(".star, .centre, .rail, .axe-choix, .etiq, .centre-etiq")) return;
-    remonte = setTimeout(remonter, 280);
+    if (clicsFermeture.has(e) || DRAGGED || !SCENE || VISITE || e.detail > 1 || GESTE_FERME || e.target.closest(".star, .centre, .rail, .rail-titre, .axe-choix, .etiq, .centre-etiq")) return;
+    const scene = SCENE, sel = state.selected;
+    remonte = setTimeout(() => { if (scene === SCENE && sel === state.selected) remonter(); }, 280);
   });
   svg.addEventListener("dblclick", e => {  // souris : double-clic sur le fond (ou une marge : son axe seul) ; Maj + double-clic dézoome
     if (!CAM || e.target.closest(".star, .centre, .etiq, .centre-etiq")) return;
@@ -209,6 +232,7 @@ function setupPanZoom() {
   // largeur en échelle logarithmique, centre calé pour que le point sous le curseur reste fixe) : le zoom glisse au lieu de sauter.
   svg.addEventListener("wheel", e => {
     if (!e.ctrlKey || !CAM) return;
+    interrompreCadrage();
     e.preventDefault();
     const [x, y] = toLocal(e);
     const dy = clamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), -240, 240);
@@ -234,7 +258,7 @@ function pasMolette(now) {
   const X = approche(c.x0, c.x1, T.x0, T.x1), Y = approche(c.y0, c.y1, T.y0, T.y1);
   const fini = X.ecart < .002 && Y.ecart < .002;
   layout(fini ? T : { x0: X.lo, x1: X.hi, y0: Y.lo, y1: Y.hi });
-  if (fini) WZ = null; else ANIM = requestAnimationFrame(pasMolette);
+  if (fini) { WZ = null; ANIM = 0; } else ANIM = requestAnimationFrame(pasMolette);
 }
 
 const visibleCandCount = () => CANDS.size - state.hiddenCands.size;
@@ -286,15 +310,17 @@ function renderCrumbs(zoomStar) {
   const c = $("crumbs"); c.replaceChildren();
   c.classList.toggle("crumbs-visite", !!VISITE);
   if (VISITE) return;
+  // Pas de consigne générique ici (le guide et « Expliquer » s'en chargent) : la place sert à la légende des rapprochements
+  // (legendeCarte), seule à s'afficher quand une proposition est ouverte.
   const msg = document.createElement("span"); msg.className = "msg";
-  if (!zoomStar) {
-    const sansEffet = searchWords().length > 0 || visibleCandCount() <= 3;  // les étoiles des thèmes sont alors montrées d'office
-    const simple = !state.etoilesThemes && !sansEffet;
-    msg.textContent = simple
-      ? (TOUCH ? "Chaque étoile est un candidat. Touchez-la pour déplier ses thèmes et ouvrir sa fiche."
-        : "Chaque étoile est un candidat. Survolez-la : elle se déplie en pastilles, une par thème. Cliquez pour sa fiche.")
-      : TOUCH ? "Touchez une pastille pour la voir, touchez-la encore pour ouvrir ses propositions. Un doigt déplace, deux doigts pincent pour zoomer, double tap sur le fond pour zoomer."
-      : "Cliquez une pastille pour ouvrir ses propositions, l’étoile d’un candidat pour sa fiche. Glissez pour vous déplacer, Ctrl + molette ou double-clic pour zoomer.";
+  if (themeCommun()) {
+    bandeauChoix(c);
+    const retour = bouton("", versEnsemble, "sj-btn");
+    retour.append(pictoEl(themeCommun()), themeName(themeCommun()) + " ×");
+    retour.title = "Revenir aux thèmes";
+    c.append(retour, msg);
+  } else if (!zoomStar) {
+    const sansEffet = filtreActif() || visibleCandCount() <= 3;  // les étoiles des thèmes sont alors montrées d'office
     // Étoiles affichées : les candidats seuls (départ simple) ou aussi les thèmes de tous
     const vue = document.createElement("span"); vue.className = "vue-etoiles";
     const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Marques affichées");
@@ -306,32 +332,35 @@ function renderCrumbs(zoomStar) {
       seg.append(bt);
     }
     vue.append(seg);
-    if (state.colorMode === "compare") bandeauComparaison(c);
-    else if (sansEffet) c.append(msg); else c.append(vue, msg);
-  } else {
-    const back = document.createElement("button"); back.textContent = "← Vue d’ensemble";
-    back.addEventListener("click", zoomOut);
-    const b = document.createElement("b"); b.append(etoileEl(zoomStar.c), candName(zoomStar.c) + " · ", pictoEl(zoomStar.t, candColor(zoomStar.c)), themeName(zoomStar.t));
-    msg.textContent = `Chaque point est une proposition (taille = importance) ; la pastille est leur centre de gravité. Les points trop proches d’elle sont écartés autour (zoomez pour les voir à leur vraie place).` + (TOUCH ? " Touchez le fond pour remonter." : " Clic sur le fond pour remonter.");
-    // Autres candidats sur ce thème (actif par défaut) et cadrage : sur l'étoile ou sur tout le thème.
-    const lbl = document.createElement("label"); lbl.className = "toggle";
-    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = state.themeCompare;
-    cb.addEventListener("change", () => { state.themeCompare = cb.checked; USER_CAM = false; PENDING = { from: CAM, p0: 1, p1: 1 }; render(); });
-    lbl.append(cb, document.createTextNode(" Autres candidats sur ce thème"));
-    const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Cadrage");
-    for (const [val, txt, tt] of [["cadree", "Vue cadrée", "Cadrer sur la pastille ouverte et ses propositions"], ["theme", "Vue du thème", "Cadrer sur toutes les pastilles de ce thème"]]) {
-      const bt = document.createElement("button"); bt.textContent = txt; bt.title = tt;
-      bt.setAttribute("aria-pressed", String(state.themeCam === val)); bt.disabled = !state.themeCompare && val === "theme";
-      bt.addEventListener("click", () => { state.themeCam = val; USER_CAM = false; animate(CAM, zoomCam(zoomStar), 1, 1, null, 450); renderCrumbs(zoomStar); });
+    bandeauChoix(c);
+    if (state.colorMode !== "compare") { if (sansEffet) c.append(msg); else c.append(vue, msg); }
+  } else {  // où l'on est, et le retour : le fil d'Ariane de la barre
+    // Un seul choix : ce candidat seul, avec les autres candidats sur ce thème (cadré sur lui), ou tout le thème.
+    const seg = document.createElement("span"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Sur ce thème");
+    const actuel = !state.themeCompare ? "seul" : "autres";
+    for (const [val, txt, tt] of [["seul", "Ce candidat", "Seulement la pastille ouverte et ses propositions"],
+      ["autres", "+ autres", "Aussi les autres candidats sur ce thème, cadré sur la pastille ouverte"],
+      ["theme", "Tout le thème", "Ouvrir les propositions de tous les candidats sur ce thème"]]) {
+      const bt = document.createElement("button"); bt.type = "button"; bt.textContent = txt; bt.title = tt;
+      bt.setAttribute("aria-pressed", String(actuel === val));
+      bt.addEventListener("click", () => {
+        if (val === "theme") {
+          state.zoom = null; state.selected = { theme: zoomStar.t }; USER_CAM = false;
+          render(); return;
+        }
+        if (val === actuel) return;
+        state.themeCompare = val !== "seul"; state.themeCam = "cadree";
+        USER_CAM = false; PENDING = { from: CAM, p0: 1, p1: 1 }; render();
+      });
       seg.append(bt);
     }
-    c.append(back, b, lbl, seg, msg);
+    c.append(seg, msg);
   }
   const ctl = document.createElement("span"); ctl.className = "zoomctl";
-  if (TOUCH) {  // une colonne : le graphique occupe l'écran ; ce bouton rend le défilement de la page au doigt (sinon le doigt déplace la carte)
+  if (TOUCH) {  // Le doigt défile dans la page par défaut, y compris sur tablette.
     const sb = document.createElement("button"); sb.type = "button"; sb.className = "scrollmode-btn";
-    const sync = () => { const on = $("chart").classList.contains("scrollmode"); sb.setAttribute("aria-pressed", String(on)); sb.textContent = on ? "Carte figée" : "Page : défiler"; };
-    sb.title = "Activer pour faire défiler la page en glissant sur le graphique (le zoom et le déplacement de la carte sont alors désactivés)";
+    const sync = () => { const on = $("chart").classList.contains("scrollmode"); sb.setAttribute("aria-pressed", String(!on)); sb.textContent = on ? "Déplacer la carte" : "Défiler"; };
+    sb.title = "Alterner entre le défilement de la page et le déplacement de la carte";
     sb.addEventListener("click", () => { $("chart").classList.toggle("scrollmode"); sync(); });
     sync(); ctl.append(sb);
   }
@@ -342,39 +371,25 @@ function renderCrumbs(zoomStar) {
   }
   ctl.prepend(boutonAide());
   c.append(ctl);
+  if (zoomStar) ligneNoms(c, zoomStar);
 }
 
-// Comparaison en cours : qui est comparé (retirer d'un clic), en ajouter ou changer (assistant), les autres en gris, terminer.
-function bandeauComparaison(c) {
-  const box = document.createElement("span"); box.className = "cmp-bandeau";
-  const t = document.createElement("b"); t.textContent = "Comparaison"; box.append(t);
-  for (const id of state.compare) {
-    const ch = document.createElement("span"); ch.className = "chip";
-    const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = candColor(id);
-    const n = document.createElement("span"); n.textContent = candShort(id);
-    const x = document.createElement("button"); x.type = "button"; x.className = "cmp-retirer"; x.textContent = "×";
-    x.title = `Retirer ${candName(id)} de la comparaison`; x.setAttribute("aria-label", x.title);
-    x.addEventListener("click", () => {
-      const gris = autresEnGris();
-      state.compare = state.compare.filter(k => k !== id); if (!gris) state.hiddenCands.add(id);
-      if (!state.compare.length) finComparaison();
-      if (state.selected && state.selected.cand === id) state.selected = null;
-      render();
-    });
-    ch.append(sw, n, x); hoverable(ch, { c: id }); box.append(ch);
+// La légende suit aussi les changements de fiche sans redessin de la carte.
+function legendeCarte() {
+  const message = $("crumbs").querySelector(".msg");
+  if (!message) return;
+  if (!message.dataset.consigne) message.dataset.consigne = message.textContent;
+  const v = voisinage();
+  message.classList.toggle("legende-traits", !!v && repondA(v.p).length > 0 && (AXES[state.x].get(v.p) != null || AXES[state.y].get(v.p) != null));
+  if (!v) { message.textContent = message.dataset.consigne; return; }
+  const p = v.p;
+  if (AXES[state.x].get(p) == null && AXES[state.y].get(p) == null) {
+    message.textContent = "Proposition hors carte : aucune note sur les deux axes affichés.";
+  } else if (repondA(p).length) {
+    message.replaceChildren(creer("span", "trait-reponse", "Même réponse"), creer("span", "trait-reponse oppose", "Réponse opposée"),
+      creer("span", "muted", "Classement automatique, non vérifié par une personne."));
+  } else {
+    message.textContent = "Les points signalent le même sujet, pas nécessairement le même avis.";
   }
-  const plus = document.createElement("button"); plus.type = "button"; plus.className = "linkbtn";
-  plus.textContent = state.compare.length < 2 ? "+ Ajouter un candidat" : state.compare.length < 3 ? "+ Ajouter" : "Changer";
-  plus.addEventListener("click", () => ouvrirAccueil("comparer", { choisis: state.compare.slice(), garder: true }));
-  const lbl = document.createElement("label"); lbl.className = "toggle";
-  const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = autresEnGris();
-  cb.addEventListener("change", () => {
-    state.hiddenCands = cb.checked ? new Set([...DEPART.hiddenCands].filter(id => !state.compare.includes(id))) : new Set([...CANDS.keys()].filter(id => !state.compare.includes(id)));
-    render();
-  });
-  lbl.append(cb, document.createTextNode(" Autres candidats en gris"));
-  const fin = document.createElement("button"); fin.type = "button"; fin.textContent = "Terminer la comparaison";
-  fin.addEventListener("click", () => { finComparaison(); render(); });
-  box.append(plus, lbl, fin);
-  c.append(box);
 }
+

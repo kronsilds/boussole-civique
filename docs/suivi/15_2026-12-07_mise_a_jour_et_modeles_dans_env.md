@@ -1,6 +1,6 @@
 # Suivi : mise à jour du 2026-12-07, incident d'extraction et modèles dans le .env
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [14](14_2026-11-28_relecture_aleatoire_et_llm.md). Écrit pendant que la relecture humaine (tirage au hasard et tirage par axe) se poursuit : rien n'a été intégré à la base ni noté.
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [14](14_2026-11-28_relecture_aleatoire_et_llm.md). Suivant : [16](16_2026-12-18_trois_affichages.md). Écrit pendant que la relecture humaine (tirage au hasard et tirage par axe) se poursuit : rien n'a été intégré à la base ni noté.
 
 ## Mise à jour demandée le 2026-12-07 (gratuite)
 
@@ -116,7 +116,7 @@ Décision de l'utilisateur de ne lancer aucune notation avant la fin de la relec
 - **Second défaut, dans l'export** : une mesure en attente de validation garde la ligne de l'export précédent ; celui-ci venait de la base abîmée, donc 269 lignes restaient fausses (dont 101 d'un tout autre sujet) malgré la base réparée, et se seraient recopiées à chaque recalcul. `base_2027._meme_mesure` n'accepte plus qu'une ligne dont le titre est celui d'une version de la mesure ; export refait à partir de celui du 2026-12-07 (`sauvegardes/avant_importance_2026-12-08/`).
 - **Résultat** : 15 001 propositions (13 048 en ligne), 20 candidats et 2 retraits. Idéologie, après la correction d'Arthaud et les fusions ci-dessous : 4 points d'écart au plus avec le site. Les plus grands écarts sont sur les petits axes.
 - **Reste** :
-  - fiches de relecture dont le numéro désigne maintenant une autre mesure : `m-le-pen-0135`, `m-branco-0430`, `m-philippe-0066` (ciblée), `m-philippe-0050`, `m-philippe-0019`, `m-le-pen-0300` (étalons v8), `m-philippe-0022`, `-0051`, `-0008` (première page) : à corriger avant tout calcul sur ces relectures ;
+  - fiches de relecture dont le numéro désigne maintenant une autre mesure : correspondance calculée le 2026-12-15, sans modèle, dans `runs/relecture_q2_2027/correspondance_uids_2026-12-15.json` (555 fiches des six relectures, chacune retrouvée par sa citation et son titre dans la base). 460 ont le même texte, 69 la même proposition au texte réextrait, 13 un texte actuel qui ne garde qu'une partie de ce qui a été lu, et 13 un numéro qui désigne une autre proposition (`uid_actuel` donne celle qui a été lue) : `m-dupont-aignan-0407`, `m-melenchon-0212` (première page) ; `m-cazeneuve-0099` (axes) ; `m-le-pen-0135`, `m-melenchon-0926`, `m-branco-0430`, `m-philippe-0066` (ciblée) ; `m-dupont-aignan-0004`, `m-philippe-0017`, `m-philippe-0019`, `m-retailleau-0233`, `m-le-pen-0300`, `m-ruffin-0193` (étalons v8). `m-philippe-0022`, `-0051`, `-0008` ne désignent pas une autre mesure : leur texte a seulement été réextrait. Les 30 fiches des volontaires (`double`) sont toutes justes. Pages et réponses inchangées : un calcul qui rapproche une réponse humaine d'une note doit passer par `uid_actuel`. Sept fiches renvoient à une mesure qui n'est plus active (non reprise ou remplacée) : elles n'ont pas de note dans l'export ;
   - `meta.relecture_aleatoire` (taux provisoires) n'entre plus dans l'export tant que le bilan n'est pas `publiable` (`boussole_2027.executer`).
 - **Doublons et Arthaud (2026-12-14, 0 $, à la demande de l'utilisateur)** :
   - des 50 doublons exacts (même titre, même citation ; 8 en ligne), seize environ n'étaient que d'affichage : une mesure en attente de validation montrait son ancien texte, porté maintenant par une autre. L'export la montre alors avec son texte courant ;
@@ -124,3 +124,57 @@ Décision de l'utilisateur de ne lancer aucune notation avant la fin de la relec
   - `m-arthaud-0057` (« À bas l'Europe-forteresse », citation coupée) : question du niveau de décision mise « sans objet » ; sa note Europe revient à -85, sur 2 propositions ;
   - export : 14 967 propositions, aucun doublon exact.
 - **Étalons v8 de A1 à A6 et A10** : l'utilisateur a relu les 62 fiches ; 88 réponses attendues sur 88 confirmées, aucun « je ne sais pas ». Avec les précédents : 246 sur 246.
+
+## Tous les déclarés sur la page Candidats (2026-12-14)
+
+- Recherche des programmes des 15 déclarés sans fiche (en direct et par leur parti) : texte repéré pour 11 (Becht, Chevé, Collovati, Lalanne, Legendre, Mikolajczak, Mlekuz, Platret, Polony, Riner, Tinland) ; rien pour Billetdoux, Durif, Labib et Mathieu. Résultats et adresses dans `meta.other_declared[].programme_recherche`. Aucune fiche créée, rien de collecté ni lu.
+- Lassalle marqué `statut: pressenti` (déclaré selon franceinfo, pressenti selon Wikipédia) : non affiché.
+- L'export porte `declares` (`base_2027.declares_du_registre`) ; `/candidats/` liste à part les programmes repérés pas encore lus, les candidats sans programme trouvé et les retraits. La constellation ne change pas. Publié le 2026-12-14.
+- Sous-pages (constat, rien modifié) : la page `attalpresident.fr/programme` enregistrée dans le corpus lie 205 pages non collectées (224 fiches de mesure sur le site) ; la fiche Attal n'a pas de `parcours` et le plafond `max_pages` est 200. Aucune détection ne signale ces liens.
+
+## Sous-pages et fiches détaillées (2026-12-14)
+
+Signalé par l'utilisateur sur m-attal-0343 : la mesure venait d'une page de résumé alors que chaque bloc renvoie à une fiche plus complète. Trois changements demandés et faits :
+
+- rapport gratuit des sous-pages liées non collectées (`plan` et collecte) ; au 2026-12-14, seul Attal dépasse le seuil de cinq (Philippe en a 3, Villepin quelques articles) ;
+- option `details` du parcours : la fiche détaillée devient la source principale (nouvelle version « fiche » à l'intégration), ses résumés ne comptent pas comme redites, un résumé ne remplace pas son texte ;
+- parcours activé pour Attal (profondeur 1, 300 pages au plus, listes par public et par thématique exclues : elles ne font que relister), plafond général porté à 400.
+
+Collecte gratuite faite : les 224 fiches, sans échec ; les six pages « chantiers » de la fiche redirigent désormais vers des pages de synthèse et ont changé, comme la page programme et l'actualité. À lire : 238 morceaux (environ 1,10 $ au coût réel du 2026-12-09, 0,0045 $ l'appel). Pages de synthèse (france-puissante, urgences, vies-meilleures, autre-presidence) exclues : elles relistent les fiches. Aucune extraction ni notation. Limite : le rapprochement d'une fiche avec la mesure tirée du résumé repose sur la comparaison des textes et l'arbitrage ; à contrôler en plan avant d'intégrer, sinon des doublons entreraient.
+
+Lecture payée ensuite, à la demande de l'utilisateur (0,53 $, plafond 1,50 $), puis **résultat non intégré** : 1003 des 1537 propositions tirées des fiches venaient des blocs « La mesure dans l'actualité » et « À lire aussi » répétés en bas de 220 fiches, et la comparaison des textes ne reconnaissait pas m-attal-0343 dans sa propre fiche. Remplacé (accord de l'utilisateur, 2026-12-14) par `fiches_2027.py` : lecture sans modèle, blocs d'actualité coupés, rattachement par le titre du lien (162 fiches), choix à la main pour les 62 autres (25 mesures existantes, 37 nouvelles ; jugés par Claude, à relire), une fiche = une mesure. Les fiches ne vont plus à l'extraction. `--appliquer` essayé sur une copie des données, puis appliqué à la base le même jour, avec l'accord de l'utilisateur : 187 mesures rattachées, 37 créées, Attal à 875 mesures actives (872 après la réparation ci-dessous).
+
+Constaté au passage, non corrigé : certaines mesures portent les preuves d'autres engagements (m-attal-0025, 0028, 0033, 0039) et il existe des doublons (m-attal-0802 et 0809).
+
+**Réparation des rattachements faux (2026-12-14).** Diagnostic : `runs/diagnostic_preuves_melangees.md` (défaut de position de
+l'intégration, corrigé par `a77d2be`, mais dont la base gardait les dégâts). Corrigé dans le code : un identifiant rattaché
+à tort ne donne plus son texte à une mesure (`alias_incoherents` dans le rapport d'intégration), deux propositions
+identiques écartées d'une même cible ne font qu'une mesure, les remplacements de texte très éloignés sont signalés
+(`remplacements_eloignes`). Réparé dans la base : 37 mesures rendues à leur engagement d'origine (fusion de leur jumelle,
+décisions d'auteur « reparation », réversibles), 5 mesures recréées pour les textes sans autre porteur, 852 identifiants
+faux retirés, citations étrangères retirées, fiches Plan Eau et quotas déplacées vers 0370 et 0038. Au moment de la réparation,
+aucune notation ni publication ; le même soir, 37 mesures neuves puis 202 textes changés notés (0,55 $, lecteur 1
+`nace-ai/drex-max` par OpenRouter le temps de ces passages) et le site publié. État d'avant : `sauvegardes/base_2027_avant_reparation_20261214.json`. Reste : un étalon v8
+(`m-dupont-aignan-0004`) porte le texte « crédit d'impôt production », désormais sous `m-dupont-aignan-0417` ; à la
+prochaine intégration, `m-philippe-0007`, `0027`, `0035` et `0195` passeraient en « non reprise » ; les 240 paires
+« deux engagements dans une phrase » ne sont pas traitées.
+
+Complément (2026-12-14) : un faux identifiant donnait encore ses **citations** à la mesure quand la proposition d'origine
+était aussi dans l'export. Les preuves d'un autre identifiant ne sont plus reprises que si `_alias_coherent` le confirme
+(texte ou citation principale proche de la première ou de la dernière version, ou rattachement tranché par l'arbitre) ;
+sinon il est listé dans `alias_incoherents`. Rejoué en mémoire sur la base réparée : 3 refus, tous des reformulations
+dont la citation y est déjà, aucune preuve retirée.
+
+**Contrôle de la base dans `mise-a-jour` (2026-12-14).** Étape gratuite `controle` (`controle_2027.py`) : dérive de texte,
+citations sans lien lexical, descriptions identiques ; signale sans modifier, nouveaux cas seuls mis en avant. Mesuré sur
+la base : avant réparation, 34 des 37 mesures détournées ; après, 31 cas (6 dérives, 11 citations, 14 groupes identiques),
+dont des restes réels, traités ensuite :
+
+**Restes du contrôle de la base (2026-12-14, 0 $, à la demande de l'utilisateur).** `m-dupont-aignan-0012`,
+`m-lisnard-0490` et `m-melenchon-0294` ont repris leur engagement d'origine (nouvelle mesure `m-lisnard-0592` pour le
+contenu pris à tort), 6 citations d'un autre engagement retirées de `m-philippe-0007`, `0032` et `0583`, 14 doublons
+fusionnés (17 décisions en tout). Le contrôle passe de 31 cas à 11, jugés légitimes sauf `m-tondelier-1285`, à juger.
+Publié avec l'accord de l'utilisateur : 14 958 propositions. Script, détail et export d'avant :
+`runs/reparation_restes_2026-12-14/`. À la prochaine intégration : trois titres de mesures fusionnées changeront et
+`m-dupont-aignan-0843` sera signalée « identifiant incohérent », sans effet sur son texte.
+`m-lisnard-0490`, restaurée mais encore lue sur l'ancien contenu, a été relue le 2026-12-15 (0,001 $, lecteur 1 `nace-ai/drex-max` par OpenRouter, lecteur 2 `ci/pplx-decider-v1.2`, aucun litige) : version 6, aucune position sur les grands axes (mesure sans effet idéologique), pas encore republiée.
