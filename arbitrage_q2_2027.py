@@ -19,6 +19,7 @@ lever.
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture
 import hashlib
 import json
 from typing import Any
@@ -159,7 +160,7 @@ def requete(modele: str, lot: list[dict[str, Any]], effort: str) -> dict[str, An
             "reasoning": {"effort": effort},
             "response_format": {"type": "json_schema", "json_schema": {"name": "arbitrage_q2", "strict": True, "schema": schema()}},
             "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps(
-                {"questions": questions(lot), "mesures": lot}, ensure_ascii=False)}]}
+                {"questions": questions(lot), "mesures": lecture(lot)}, ensure_ascii=False)}]}
 
 
 def lire(reponse: dict[str, Any], lot: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:

@@ -39,6 +39,7 @@ paire a la meme reponse chez les deux modeles). Rien n'est modifie dans la base 
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture, nettoyer
 import argparse
 import json
 import random
@@ -140,11 +141,11 @@ def preparer(racine: Path) -> dict[str, Any]:
     mesures = {}
     for f in fiches:
         it = CX.item(par_uid[f["uid"]], noms, c["corpus"] / "texts", lexique, masque)
-        propre = lambda t: t.replace("�", "·") if isinstance(t, str) else t  # noqa: E731  (puce illisible du PDF)
+        propre = lambda t: nettoyer(t).replace("�", "·") if isinstance(t, str) else t  # noqa: E731  (puce illisible du PDF)
         mesures[f["uid"]] = {"titre": propre(it.get("title")), "description": propre(it.get("description")),
                              "citation": propre(it.get("quote")), "passage": propre(it.get("passage")),
                              "point": RA._point(it.get("passage"), it.get("quote")), "theme": it.get("theme"),
-                             "lexique": it.get("lexique")}
+                             "lexique": lecture(it).get("lexique")}
     cles = sorted({q["k"] for f in fiches for q in f["questions"]}, key=lambda k: (k not in Q2.CONDITIONS, k))
     return {"version": 1, "graine": GRAINE, "sans_objet": SANS_OBJET,
             "modeles": {"terra": "GPT-6.1 Terra (effort bas)", "drex": "drex-max", "pplx": "pplx-decider-v1.2"},
@@ -196,13 +197,13 @@ def completer(racine: Path, donnees: dict[str, Any], plafonds: dict[str, int] | 
                               "questions": [{"k": k, "modeles": diff[k]} for k in FAMILLES[famille] if k in diff]})
     hasard.shuffle(nouvelles)
     par_uid = {m["uid"]: m for m in base["mesures"]}
-    propre = lambda t: t.replace("�", "·") if isinstance(t, str) else t  # noqa: E731  (puce illisible du PDF)
+    propre = lambda t: nettoyer(t).replace("�", "·") if isinstance(t, str) else t  # noqa: E731  (puce illisible du PDF)
     for f in nouvelles:
         it = CX.item(par_uid[f["uid"]], noms, c["corpus"] / "texts", lexique, masque)
         donnees["mesures"][f["uid"]] = {"titre": propre(it.get("title")), "description": propre(it.get("description")),
                                         "citation": propre(it.get("quote")), "passage": propre(it.get("passage")),
                                         "point": RA._point(it.get("passage"), it.get("quote")),
-                                        "theme": it.get("theme"), "lexique": it.get("lexique")}
+                                        "theme": it.get("theme"), "lexique": lecture(it).get("lexique")}
     donnees["fiches"] += nouvelles
     cles = sorted({q["k"] for f in donnees["fiches"] for q in f["questions"]}, key=lambda k: (k not in Q2.CONDITIONS, k))
     donnees["questions"] = {k: question_page(k) for k in cles}   # redaction actuelle (v7)

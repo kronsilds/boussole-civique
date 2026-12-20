@@ -10,6 +10,7 @@ pas) et B (variante : la depense vers les entreprises compte en sens inverse).
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture
 import argparse
 import json
 import os
@@ -83,7 +84,7 @@ def methode_arbitre(q: dict[str, Any]) -> types.SimpleNamespace:
         return {"model": modele, "max_tokens": 8000, "reasoning": {"effort": effort},
                 "response_format": {"type": "json_schema", "json_schema": {"name": "destination", "strict": True, "schema": schema}},
                 "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps(
-                    {"question": q["question"], "options": q["options"], "mesures": lot}, ensure_ascii=False)}]}
+                    {"question": q["question"], "options": q["options"], "mesures": lecture(lot)}, ensure_ascii=False)}]}
 
     def lire(reponse: dict[str, Any], lot: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         choix = (reponse.get("choices") or [{}])[0]

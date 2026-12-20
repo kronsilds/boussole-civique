@@ -16,6 +16,7 @@ donne le coût réel : 0,0035 (Sol) et 0,0055 (Argon) ont tenu.
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture
 import argparse
 import json
 import os
@@ -73,7 +74,7 @@ def requete_de(qs: dict[str, Any]):
                   "properties": {"reviews": {"type": "array", "items": entree}}}
         return {"model": modele, "max_tokens": 16000, "reasoning": {"effort": effort},
                 "response_format": {"type": "json_schema", "json_schema": {"name": "lecture_couts", "strict": True, "schema": schema}},
-                "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps({"questions": qs, "fiches": lot}, ensure_ascii=False)}]}
+                "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps({"questions": qs, "fiches": lecture(lot)}, ensure_ascii=False)}]}
     return requete
 
 

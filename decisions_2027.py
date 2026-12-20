@@ -16,6 +16,7 @@ Les reponses brutes (probabilites) sont gardees dans la lecture, pour changer de
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture
 import json
 import sys
 import urllib.request
@@ -167,7 +168,7 @@ def questions() -> dict[str, dict[str, Any]]:
 
 def etat(it: dict[str, Any]) -> dict[str, Any]:
     """Etat envoye : les regles de lecture, puis la mesure aveugle (sans identifiant)."""
-    return {"regles": REGLES, **{k: it[k] for k in CHAMPS_ETAT if it.get(k)}}
+    return {"regles": REGLES, **lecture({k: it[k] for k in CHAMPS_ETAT if it.get(k)})}
 
 
 def lots_questions() -> list[dict[str, dict[str, Any]]]:

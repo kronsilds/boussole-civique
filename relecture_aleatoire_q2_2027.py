@@ -58,6 +58,7 @@ deux lecteurs viennent des caches de production.
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import nettoyer
 import hashlib
 import json
 import math
@@ -330,7 +331,7 @@ def passer_v8(racine: Path, tirage: str = "aleatoire") -> dict[str, Any]:
 
 
 def _propre(t: Any) -> Any:
-    return masquer_alias(t.replace("\ufffd", "·")) if isinstance(t, str) else t   # puce illisible du PDF
+    return masquer_alias(nettoyer(t).replace("\ufffd", "·")) if isinstance(t, str) else t   # puce illisible du PDF
 
 
 def _point(passage: Any, citation: Any) -> dict[str, Any] | None:
