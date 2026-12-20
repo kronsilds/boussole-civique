@@ -263,3 +263,17 @@ un peu plus haut. `BOUSSOLE_MODELE_LECTEUR1` est donc à passer à `ci/drex-max-
 | `jev-1.16.0` | 0,02 $ | 0,07 $ | facultatif |
 
 Restent de la liste du 14 : `gpt-6-luna-decisions`, `d1.3-ultra`, `microsoft-decision-1.1`. Avec les trois ci-dessus, environ 1 $ ; plafond proposé 1,50 $. Aussi vu sur OpenRouter, non retenu pour l'instant : `nvidia/nemotron-3.5-decision-8b`, `liquid/d1.3`, `cloudflare/clef-2` (0,24 $). Qualité et nombre de questions par appel non vérifiés. Rien n'est lancé.
+
+## 2026-12-20 : état des relectures humaines, et « plus de deux modèles de décision ? » (sans appel payant)
+
+Question de l'utilisateur : a-t-on assez de matière pour lancer des essais, et, si la foule trouve la bonne réponse, faut-il interroger plus de deux modèles de décision ?
+
+**Relectures humaines au 20 décembre** (base des pages et fichiers du serveur, lus seulement) : au hasard 108 fiches sur 120 (106 complètes), presque toutes par le même relecteur ; par axe 2 sur 105 ; ciblée 10 sur 40 ; seconde lecture sur le site : un volontaire a tout lu, les autres 16, 7, 1 et 1 fiches ; étalons v8 validés. Assez pour écarter un mauvais modèle, sans doute pas pour départager deux modèles proches ; par axe et ciblée restent nécessaires pour les petits axes et les ménages.
+
+**Les deux modèles de décision se trompent ensemble** (l'humain pour référence, 1 571 réponses) : 16,5 % du temps, contre 3,4 % si leurs erreurs étaient indépendantes (une partie vient de questions difficiles pour tous). Sur le contenu (degré, sens, revenus, portée), quand ils sont d'accord, ils contredisent encore l'humain dans 37 % des cas.
+
+**Plus de voix**, essayé avec les lectures déjà payées d'Opus 5.5, GPT-6.2 Sol et Gemini 4 Argon (des modèles de texte forts, pas des modèles de décision) : quand les deux modèles de décision sont d'accord sur le contenu, les trois forts les contredisent ensemble dans 34 cas sur 369 ; l'humain donne raison aux forts 17 fois, aux deux 11 fois. Gain d'environ 1,6 point. Quand les cinq répondent pareil, l'humain répond autrement dans 36 % des cas.
+
+**Les humains ne s'accordent pas non plus** (premier relecteur contre volontaires, petits effectifs) : contenu 61 % (80 sur 132), sens 61 % (43 sur 70), degré 58 % (30 sur 52), dispositif nommé 56 % (31 sur 55) ; blocs touchés 92 % (515 sur 560).
+
+**Avis** (pas encore une décision) : ne pas ajouter un troisième modèle de décision pour voter. Plus utile : mieux définir degré, dispositif et sens ; essayer `drex-max-v2` en remplacement et non en plus ; juger d'abord sur les réponses où les humains s'accordent. **Limites** : troisième modèle de décision non essayé directement ; les étalons ne discriminent plus (142 sur 145) ; lectures v7, les questions nouvelles de la v8 ne sont pas mesurées.
