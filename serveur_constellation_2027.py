@@ -26,6 +26,7 @@ import gzip
 import hashlib
 import ipaddress
 import json
+import logging
 import re
 import threading
 import time
@@ -153,6 +154,7 @@ class Publication:
         self.pages: dict[str, dict] = {}
         self.pages_cle: tuple | None = None
         self.corpus: PC.Corpus | None = None
+        self.export_depots: dict | None = None
         self.moteur: RC.EnLigne | None = None
 
     def lire(self, chemin: str) -> dict | None:
@@ -195,6 +197,9 @@ class Publication:
                 self.pages = {c: {"brut": (t.replace("</body>", AJOUT_RECHERCHE, 1) if cherche else t).encode("utf-8")}
                               for c, t in PC.pages(data, adresse, dessins).items()}
                 self.pages[PAGE] = {"brut": accueil.encode("utf-8")}
+                # Partager les lignes déjà décodées avec les deux formulaires. Relire le gros JSON au
+                # premier POST crée un second corpus en mémoire en plus des pages et de la recherche.
+                self.export_depots = {k: data.get(k) for k in ("candidates", "sources", "proposals")}
                 self.pages_cle = cle
             entree = self.pages.get(chemin)
             if entree and "etag" not in entree:  # compresse a la premiere visite
@@ -208,21 +213,39 @@ class Publication:
         self.page_candidat(PC.RACINE)
 
 
+class DebitDepasse(Exception):
+    pass
+
+
 class Contributions:
     """Validation et enregistrement des liens proposes et des erreurs signalees ; candidats, liens connus et
     propositions publiees lus dans l'export et les ajouts (relus seulement quand ces fichiers changent)."""
 
-    def __init__(self, racine: Path):
+    def __init__(self, racine: Path, publication: Publication | None = None):
         self.racine = racine
+        self.publication = publication
         self.verrou = threading.Lock()
         self.depots: dict[tuple[str, str], deque[float]] = {}
-        self._cache: tuple[tuple[float, float], set[str], set[str], dict[str, dict]] | None = None
+        self._cache: tuple[tuple, set[str], set[str], dict[str, dict]] | None = None
 
     def _connus(self) -> tuple[set[str], set[str], dict[str, dict]]:
         export, sources = self.racine / EXPORT, self.racine / SOURCES
-        cle = tuple(f.stat().st_mtime if f.exists() else 0.0 for f in (export, sources))
+        def signature(f: Path):
+            try:
+                st = f.stat()
+            except FileNotFoundError:
+                return None
+            return st.st_mtime_ns, st.st_size
+
+        cle = signature(export), signature(sources)
         if not self._cache or self._cache[0] != cle:
-            data = CT.lire_json(export, {}) or {}
+            data = None
+            if self.publication:
+                with self.publication.verrou:
+                    if self.publication.pages_cle and self.publication.pages_cle[:2] == cle[0]:
+                        data = self.publication.export_depots
+            if data is None:  # serveur sans préchauffage ou export remplacé depuis la dernière visite
+                data = CT.lire_json(export, {}) or {}
             ajouts = (CT.lire_json(sources, {}) or {}).get("ajouts") or []
             liens = {CT.normaliser_url(u) for u in [*(s.get("url") for s in data.get("sources") or []),
                                                     *(a.get("url") for a in ajouts)] if u}
@@ -241,7 +264,7 @@ class Contributions:
             file.popleft()
         for fenetre, maxi in regles:
             if sum(maintenant - t <= fenetre for t in file) >= maxi:
-                raise PermissionError("Trop d'envois depuis cette connexion : réessayez plus tard.")
+                raise DebitDepasse("Trop d'envois depuis cette connexion : réessayez plus tard.")
         if len(self.depots) > 10000:  # memoire bornee : on oublie les adresses inactives
             for a in [a for a, f in self.depots.items() if not f or maintenant - f[-1] > 86400]:
                 del self.depots[a]
@@ -272,10 +295,10 @@ class Contributions:
 def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = False, recherche: RC.EnLigne | bool = True):
     moteur = RC.EnLigne(racine) if recherche is True else recherche or None
     debits = Contributions(racine)  # limite de debit de la recherche, meme quand les contributions sont fermees
-    depot = Contributions(racine) if contributions else None
-    relectures = RS.Relectures(racine) if contributions else None
     publication = Publication(racine)
     publication.moteur = moteur
+    depot = Contributions(racine, publication) if contributions else None
+    relectures = RS.Relectures(racine) if contributions else None
 
     class Handler(BaseHTTPRequestHandler):
         timeout = DELAI
@@ -375,6 +398,10 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                 return self._json({"erreur": str(exc), "lien": False}, 403)
             except RS.RelectureFermee as exc:
                 return self._json({"erreur": str(exc)}, 410)
+            except PermissionError as exc:
+                if exc.errno is not None:
+                    return self._json({"erreur": "Relecture momentanément indisponible."}, 503)
+                return self._json({"erreur": str(exc)}, 429)
 
         def do_GET(self):
             self._servir(True)
@@ -404,10 +431,16 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                     return self._json(self._recherche(corps))
                 envoi = depot.deposer if chemin == "/api/contribution" else depot.signaler
                 adresse = adresse_client(self.client_address[0], self.headers.get("X-Forwarded-For"), proxy)
-                return self._json(envoi(corps, adresse))
+                try:
+                    resultat = envoi(corps, adresse)
+                except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+                    # Pas de corps de requête, d'adresse ou de chemin local dans le diagnostic.
+                    logging.error("Dépôt impossible sur %s (%s, errno=%s)", chemin, type(exc).__name__, getattr(exc, "errno", None))
+                    return self._json({"erreur": "Enregistrement indisponible. Votre saisie est conservée, réessayez plus tard."}, 503)
+                return self._json(resultat)
             except (ConnectionError, TimeoutError):
                 self.close_connection = True
-            except PermissionError as exc:
+            except DebitDepasse as exc:
                 return self._json({"erreur": str(exc)}, 429)
             except RuntimeError as exc:
                 return self._json({"erreur": str(exc)}, 503)

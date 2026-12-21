@@ -543,6 +543,16 @@ function renderJournal() {
   try { localStorage.setItem(JOURNAL_VU, dernierJour()); } catch {}
 }
 
+// Seul un accusé de réception valide autorise à effacer le formulaire.
+async function envoyerContribution(route, corps) {
+  const r = await fetch(route, { method: "POST", headers: { "Content-Type": "application/json", "X-Boussole": "1" }, body: JSON.stringify(corps) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || j?.ok !== true) {
+    if (j?.erreur) throw new Error(j.erreur);
+    throw new Error("Envoi non confirmé (HTTP " + r.status + "). Votre saisie est conservée. Réessayez dans un instant.");
+  }
+  return j;
+}
 let CONTRIB_PRET = false;
 function initContrib() {
   const f = $("contribForm"), sel = f.elements.candidate_id;
@@ -565,9 +575,7 @@ function initContrib() {
     }
     $("contribBtn").disabled = true; msg("Envoi…");
     try {
-      const r = await fetch("/api/contribution", { method: "POST", headers: { "Content-Type": "application/json", "X-Boussole": "1" }, body: JSON.stringify(corps) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.erreur || `Erreur ${r.status}`);
+      const j = await envoyerContribution("/api/contribution", corps);
       f.reset();
       msg(`Merci ! Votre proposition est enregistrée${j.id ? ` (${j.id})` : ""}. Elle sera vérifiée avant d’être ajoutée.`, "ok");
     } catch (e) {

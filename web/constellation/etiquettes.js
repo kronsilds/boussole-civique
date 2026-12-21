@@ -233,7 +233,15 @@ function ecarterEtoiles(items, m, G, options = {}) {
     for (let i = 0; i < n; i++) voisins(i, (a, b) => { if (Math.hypot(OX[a] - OX[b], OY[a] - OY[b]) < max) { K[a]++; K[b]++; } }, r);
     for (let i = 0; i < n; i++) MAXI[i] = Math.min(2 * max, Math.max(max, .55 * pas * Math.sqrt(K[i])));
   }
+  // La marque survolée reste fixe, les autres absorbent le déplacement.
+  const ancre = SCENE?.ancreSurvol;
+  const fixe = ancre ? items.findIndex(item => item.g === ancre.g) : -1;
+  if (fixe >= 0) {
+    IM[fixe] = 0;
+    TX[fixe] = X[fixe] = ancre.x; TY[fixe] = Y[fixe] = ancre.y;
+  }
   const borner = i => {
+    if (i === fixe) return;
     let x = clamp(X[i], rect.l, rect.r), y = clamp(Y[i], rect.t, rect.b);
     const dx = x - OX[i], dy = y - OY[i], d = Math.hypot(dx, dy), lim = MAXI[i];
     if (d > lim) { x = OX[i] + dx * lim / d; y = OY[i] + dy * lim / d; }
@@ -286,6 +294,7 @@ function ecarterEtoiles(items, m, G, options = {}) {
   const rayon = clamp(Math.ceil(2 * max / pas), 1, 4), deplace = i => Math.abs(X[i] - OX[i]) + Math.abs(Y[i] - OY[i]) > 2;
   let echanges = 0;
   const echanger = (i, j) => {
+    if (i === fixe || j === fixe) return;
     if (!deplace(i) && !deplace(j)) return;
     if (!croisent(i, j)) return;
     const avant = dist(i, X[i], Y[i]) + dist(j, X[j], Y[j]), apres = dist(i, X[j], Y[j]) + dist(j, X[i], Y[i]);
@@ -298,7 +307,7 @@ function ecarterEtoiles(items, m, G, options = {}) {
     for (let i = 0; i < n; i++) if (deplace(i)) voisins(i, echanger, rayon);
     if (!echanges) break;
   }
-  if (mem && cle) { mem.clear(); for (let i = 0; i < n; i++) mem.set(cle(items[i]), [X[i] - TX[i], Y[i] - TY[i]]); }
+  if (mem && cle) { mem.clear(); for (let i = 0; i < n; i++) mem.set(cle(items[i]), [X[i] - OX[i], Y[i] - OY[i]]); }
   const pos = new Array(n);
   for (let i = 0; i < n; i++) pos[i] = { item: items[i], i, x0: OX[i], y0: OY[i], x: X[i], y: Y[i] };
   return pos;
@@ -475,6 +484,7 @@ function layoutCandidateLinks(m) {
 function openRail(axis) {
   const S = SCENE; if (!S) return;
   clearTimeout(RAIL_CLOSE);
+  if (PTS.size && (PAN?.axe || PINCH?.axe)) axis = PAN?.axe || PINCH?.axe;
   if (axis == null && S.railForce) axis = S.railForce;  // thème ouvert dans une marge : elle reste ouverte
   if (S.railOpen === axis) return;
   S.railOpen = axis;
@@ -552,9 +562,25 @@ function layoutFocus(m) {
 // Noms des zones, au milieu de chaque quart visible (assez grand pour les accueillir).
 function drawQuads(g, cam, m, G) {
   g.replaceChildren();
-  {  // graticule : lignes pointillées aux limites des bandes qualitatives, sous les étoiles
-    for (const b of bandMarks(state.x).bounds) { const px = m.sx(b); if (px > G.M.l + 2 && px < G.M.l + G.PW - 2) el("line", { x1: px, x2: px, y1: G.M.t, y2: G.M.t + G.PH, class: "graticule" }, g); }
-    for (const b of bandMarks(state.y).bounds) { const py = m.sy(b); if (py > G.M.t + 2 && py < G.M.t + G.PH - 2) el("line", { x1: G.M.l, x2: G.M.l + G.PW, y1: py, y2: py, class: "graticule" }, g); }
+  // Les mêmes limites traversent le graphique et la marge de l’axe concerné.
+  for (const axis of ["x", "y"]) {
+    const horizontal = axis === "x", grille = SCENE.railGrid[axis], bande = railMarques(axis);
+    grille.replaceChildren();
+    const [lo, hi] = AXES[state[axis]].range;
+    const projeter = horizontal ? m.sx : m.sy;
+    const debut = horizontal ? G.M.l : G.M.t, fin = debut + (horizontal ? G.PW : G.PH);
+    const ligne = (parent, v, a, b, classe) => {
+      const pos = horizontal ? { x1: v, x2: v, y1: a, y2: b } : { x1: a, x2: b, y1: v, y2: v };
+      el("line", { ...pos, class: classe }, parent);
+    };
+    const a = horizontal ? bande.y : bande.x, b = a + (horizontal ? bande.height : bande.width);
+    for (const borne of bandMarks(state[axis]).bounds) {
+      const v = projeter(borne);
+      if (v <= debut + 2 || v >= fin - 2) continue;
+      ligne(g, v, horizontal ? G.M.t : G.M.l, horizontal ? G.M.t + G.PH : G.M.l + G.PW, "graticule");
+      ligne(grille, v, a, b, "graticule");
+    }
+    ligne(grille, projeter((lo + hi) / 2), a, b, "midline");
   }
   const ax = AXES[state.x], ay = AXES[state.y], ux = uiOf(state.x), uy = uiOf(state.y);
   const mx = (ax.range[0] + ax.range[1]) / 2, my = (ay.range[0] + ay.range[1]) / 2;

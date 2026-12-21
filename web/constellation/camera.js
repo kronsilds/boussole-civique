@@ -55,33 +55,60 @@ function clampCam(c) {
   const [x0, x1] = fix(c.x0, c.x1, AXES[state.x].range), [y0, y1] = fix(c.y0, c.y1, AXES[state.y].range);
   return { x0, x1, y0, y1 };
 }
-// Déplacer le moins possible la cible. Dézoomer sur les deux axes uniquement si le lien ne tient pas.
-function cadrerLien(xs, ys) {
+// Sur la carte, dézoomer autour de la marque visée. Depuis la fiche ou sur
+// l’axe absent d’une marge, la caméra est libre de glisser pour montrer le lien.
+function cadrerLien(xs, ys, pivot) {
   const { PW, PH } = SCENE.G;
-  const axe = (valeurs, a, b, taille) => {
+  const axe = (valeurs, a, b, taille, fixe, [lo, hi]) => {
     const min = Math.min(...valeurs), max = Math.max(...valeurs), largeur = b - a;
     const bord = Math.min(.15, 32 / taille);
-    const facteur = (max - min) / (largeur * (1 - 2 * bord));
+    const limite = Math.max(1, (hi - lo) * 1.08 / largeur);
+    if (Number.isFinite(fixe)) {
+      // De chaque côté du pivot, la distance au bord grandit avec le dézoom.
+      const marge = largeur * bord;
+      // Près du bord, réduire la marge avant d’atteindre la limite de dézoom.
+      const besoin = (distance, place) => {
+        if (distance <= 0) return 1;
+        const disponible = Math.max(place - marge, place * .6, largeur / taille);
+        return distance / disponible;
+      };
+      const facteur = Math.min(limite, Math.max(1, besoin(fixe - min, fixe - a), besoin(max - fixe, b - fixe)));
+      return { facteur, placer(f) {
+        const k = Math.min(f, limite);
+        return [fixe + (a - fixe) * k, fixe + (b - fixe) * k];
+      } };
+    }
+    const facteur = Math.min(limite, (max - min) / (largeur * (1 - 2 * bord)));
     const placer = f => {
-      const span = largeur * f;
-      const origine = a - ((valeurs[0] ?? (a + b) / 2) - a) * (f - 1);
+      const span = largeur * Math.min(f, limite);
+      const origine = (a + b - span) / 2;
       const debut = clamp(origine, max - span * (1 - bord), min - span * bord);
-      return [debut, debut + span];
+      const pad = (hi - lo) * .04;
+      const d = clamp(debut, lo - pad, hi + pad - span);
+      return [d, d + span];
     };
     return { facteur, placer };
   };
-  const x = axe(xs, CAM.x0, CAM.x1, PW), y = axe(ys, CAM.y0, CAM.y1, PH);
+  // Ne pas faire dériver la vue d’un survol au suivant lorsque le lien est déjà visible.
+  const dedans = (valeurs, a, b, taille) => {
+    const marge = (b - a) * Math.min(.1, 12 / taille);
+    return valeurs.every(v => v >= a + marge && v <= b - marge);
+  };
+  if (dedans(xs, CAM.x0, CAM.x1, PW) && dedans(ys, CAM.y0, CAM.y1, PH)) return;
+  const x = axe(xs, CAM.x0, CAM.x1, PW, pivot?.x, AXES[state.x].range);
+  const y = axe(ys, CAM.y0, CAM.y1, PH, pivot?.y, AXES[state.y].range);
   const f = Math.max(1, x.facteur, y.facteur);
   const [x0, x1] = x.placer(f), [y0, y1] = y.placer(f);
-  const cible = clampCam({ x0, x1, y0, y1 });
+  const cible = { x0, x1, y0, y1 };
   if (Object.keys(cible).every(k => Math.abs(cible[k] - CAM[k]) < 1e-6)) return;
   USER_CAM = true;
   animate(CAM, cible, 1, 1, null, 420, true);
 }
 // Transition : largeur interpolée en échelle logarithmique, centre suivant la même progression (le point visé ne dérive pas).
 function animate(from, to, p0, p1, done, dur = 650, cadrage = false) {
-  if (SCENE) SCENE.cadrage = cadrage;
-  cancelAnimationFrame(ANIM); ANIM = 0; hideTip(); WZ = null;
+  if (SCENE) { SCENE.cadrage = cadrage; if (!cadrage) SCENE.ancreSurvol = null; }
+  cancelAnimationFrame(ANIM); ANIM = 0; WZ = null;
+  if (!cadrage || !SCENE?.ancreSurvol) hideTip();
   const fin = () => { ANIM = 0; if (SCENE) SCENE.cadrage = false; if (done) done(); };
   if (reducedMotion() || !from) { layout(to, p1); fin(); return; }
   const t0 = performance.now();
@@ -91,7 +118,9 @@ function animate(from, to, p0, p1, done, dur = 650, cadrage = false) {
     const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const sx = Math.exp(lerp(Math.log(sx0), Math.log(sx1), e)), sy = Math.exp(lerp(Math.log(sy0), Math.log(sy1), e));
     const w = Math.abs(1 / sx1 - 1 / sx0) > 1e-9 ? (1 / sx - 1 / sx0) / (1 / sx1 - 1 / sx0) : e;
-    const cx = lerp(fcx, tcx, w), cy = lerp(fcy, tcy, w);
+    // Pour un pivot fixe le centre doit évoluer comme la largeur, pas son inverse.
+    const avance = (s, a, b) => cadrage && Math.abs(b - a) > 1e-9 ? (s - a) / (b - a) : w;
+    const cx = lerp(fcx, tcx, avance(sx, sx0, sx1)), cy = lerp(fcy, tcy, avance(sy, sy0, sy1));
     layout({ x0: cx - sx / 2, x1: cx + sx / 2, y0: cy - sy / 2, y1: cy + sy / 2 }, lerp(p0, p1, e));
     if (t < 1) ANIM = requestAnimationFrame(step); else fin();
   };
@@ -161,7 +190,11 @@ function setupPanZoom() {
     if (e.pointerType === "mouse") PTS.clear();  // un pointeur « fantôme » (bouton relâché hors de la page) ne doit pas déclencher un pincement
     if (e.pointerType !== "mouse" && SCENE.railOpen && !dansMarge(e.target)) openRail(null);  // au doigt, la marge ouverte se referme en touchant ailleurs
     PTS.set(e.pointerId, toLocal(e));
-    if (PTS.size === 1) { DRAGGED = false; PAN0_AXE = axeDeMarge(e.target); PAN = { start: toLocal(e), cam: { ...CAM }, id: e.pointerId, axe: PAN0_AXE }; }
+    if (PTS.size === 1) {
+      DRAGGED = false; PAN0_AXE = axeDeMarge(e.target);
+      if (PAN0_AXE) clearTimeout(RAIL_CLOSE);
+      PAN = { start: toLocal(e), cam: { ...CAM }, id: e.pointerId, axe: PAN0_AXE };
+    }
     else if (PTS.size === 2) {  // deuxième doigt : on passe en pincement ; plus aucun clic ne doit partir de ce geste
       cancelAnimationFrame(ANIM); ANIM = 0; hideTip();
       DRAGGED = true; PAN = null; svg.classList.add("panning");
@@ -187,7 +220,7 @@ function setupPanZoom() {
     if (!PAN || PAN.id !== e.pointerId) return;
     const [x, y] = toLocal(e), dx = PAN.axe === "y" ? 0 : x - PAN.start[0], dy = PAN.axe === "x" ? 0 : y - PAN.start[1];
     if (!DRAGGED && Math.hypot(x - PAN.start[0], y - PAN.start[1]) < (e.pointerType === "mouse" ? 4 : 8)) return;
-    if (!DRAGGED) { DRAGGED = true; svg.classList.add("panning"); try { svg.setPointerCapture(PAN.id); } catch (_) {} hideTip(); }
+    if (!DRAGGED) { DRAGGED = true; if (PAN.axe) openRail(PAN.axe); svg.classList.add("panning"); try { svg.setPointerCapture(PAN.id); } catch (_) {} hideTip(); }
     const m = mapper(PAN.cam, SCENE.G);
     USER_CAM = true;
     layout(clampCam({ x0: PAN.cam.x0 - dx / m.kx, x1: PAN.cam.x1 - dx / m.kx, y0: PAN.cam.y0 + dy / m.ky, y1: PAN.cam.y1 + dy / m.ky }));
@@ -198,10 +231,17 @@ function setupPanZoom() {
     PTS.delete(e.pointerId);
     if (PINCH && PTS.size < 2) {
       PINCH = null;  // un doigt reste posé : il continue à déplacer, depuis sa position actuelle
-      if (PTS.size === 1) { const [id, pos] = [...PTS][0]; PAN = { start: pos, cam: { ...CAM }, id }; } else PAN = null;
+      if (PTS.size === 1) { const [id, pos] = [...PTS][0]; PAN = { start: pos, cam: { ...CAM }, id, axe: PAN0_AXE }; } else PAN = null;
     } else if (PAN && PAN.id === e.pointerId) PAN = null;
     if (!PTS.size) {
       svg.classList.remove("panning"); PINCH = null;
+      // La capture SVG déclenche pointerleave même si la souris reste dans la marge.
+      if (PAN0_AXE && SCENE && e.pointerType !== "touch") {
+        clearTimeout(RAIL_CLOSE);
+        const b = railBox(PAN0_AXE), [x, y] = toLocal(e);
+        if (e.type === "pointercancel" || x < b.x || x > b.x + b.width || y < b.y || y > b.y + b.height)
+          RAIL_CLOSE = setTimeout(() => openRail(null), 250);
+      }
       // DRAGGED reste vrai jusqu'au prochain toucher : au doigt, le clic qui suit un glisser peut arriver après un setTimeout 0
       // (et, le doigt ayant été capturé par le graphique, il tombe sur le fond ou sur une étoile : il ne doit rien ouvrir ni remonter)
     }
@@ -389,7 +429,9 @@ function legendeCarte() {
     message.replaceChildren(creer("span", "trait-reponse", "Même réponse"), creer("span", "trait-reponse oppose", "Réponse opposée"),
       creer("span", "muted", "Classement automatique, non vérifié par une personne."));
   } else {
-    message.textContent = "Les points signalent le même sujet, pas nécessairement le même avis.";
+    message.textContent = v.autres.some(q => q.t !== p.t)
+      ? "Sujet commun · " + nomSujets([p.st]) + " · Plusieurs thèmes et avis possibles"
+      : "Les points signalent le même sujet, pas nécessairement le même avis.";
   }
 }
 

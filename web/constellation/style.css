@@ -301,7 +301,7 @@ main.tiroir-ferme .side { display: none; }
 .rail-titre:hover { fill: var(--text-primary); }
 .midline { stroke: var(--text-muted); stroke-opacity: .35; stroke-width: 1; }
 .band { fill: var(--text-secondary); font-size: 11px; }
-.band-y { paint-order: stroke; stroke: var(--plot-bg); stroke-width: 3px; stroke-linejoin: round; fill: var(--text-muted); }
+.band-y { pointer-events: none; paint-order: stroke; stroke: var(--plot-bg); stroke-width: 3px; stroke-linejoin: round; fill: var(--text-muted); }
 .bandtick { stroke: var(--text-muted); stroke-opacity: .6; }
 .pole { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
 .axis-title { fill: var(--text-muted); font-size: 12px; }
