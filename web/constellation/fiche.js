@@ -419,12 +419,19 @@ function enteteFiche(box, { c, t, titre }) {
 let VOIR_T = 0, CIBLE_VUE = null;
 function voirDansLaVue(cible) {
   const S = SCENE;
-  if (cible && CIBLE_VUE?.scene === S && CIBLE_VUE.star === cible.star
+  if (cible && CIBLE_VUE?.scene === S && CIBLE_VUE.g === cible.g && CIBLE_VUE.star === cible.star
       && CIBLE_VUE.prop === cible.prop && CIBLE_VUE.cand === cible.cand) return;
   clearTimeout(VOIR_T);
   CIBLE_VUE = null;
+  if (S) S.ancreSurvol = null;
   if (!cible || !S || !CAM || state.list || VISITE || LAST_TYPE === "touch") return;
   CIBLE_VUE = { ...cible, scene: S };
+  // Mémoriser la place dessinée avant même que la marge commence à s’ouvrir.
+  if (cible.g) {
+    const g = cible.g, rond = g.lastElementChild;
+    const [x, y] = lireTranslate(g) || [+rond.getAttribute("cx"), +rond.getAttribute("cy")];
+    S.ancreSurvol = { g, x, y };
+  }
   const cadrer = () => {
     if (SCENE !== S || state.list || VISITE || PTS.size || WZ) return;
     if (ANIM) { VOIR_T = setTimeout(cadrer, 80); return; }
@@ -434,10 +441,11 @@ function voirDansLaVue(cible) {
     const point = cible.prop && (S.props.find(k => k.g._pid === cible.prop) || S.railProps.find(k => k.g._pid === cible.prop));
     const p = point?.q.p || (cible.prop && $("chart").querySelector('.sj-point[data-id="' + CSS.escape(cible.prop) + '"]')
       && D.proposals.find(q => q.id === cible.prop));
-    // En marge, seule la coordonnée notée intervient. La première valeur sert d’ancre sous la souris.
-    const xs = [p ? AXES[state.x].get(p) : null, theme?.sx?.c, centre?.x].filter(Number.isFinite);
-    const ys = [p ? AXES[state.y].get(p) : null, theme?.sy?.c, centre?.y].filter(Number.isFinite);
-    cadrerLien(xs, ys);
+    const x = p ? AXES[state.x].get(p) : theme?.sx?.c;
+    const y = p ? AXES[state.y].get(p) : theme?.sy?.c;
+    const xs = [x, theme?.sx?.c, centre?.x].filter(Number.isFinite);
+    const ys = [y, theme?.sy?.c, centre?.y].filter(Number.isFinite);
+    cadrerLien(xs, ys, S.ancreSurvol && { x, y });
   };
   VOIR_T = setTimeout(cadrer, 250);
 }
@@ -1075,9 +1083,7 @@ function signalerDetail(box, p) {
       ...(q("[name=site_web]").value ? { site_web: q("[name=site_web]").value } : {}) };
     const bouton = q("button[type=submit]"); bouton.disabled = true; msg("Envoi…");
     try {
-      const r = await fetch("/api/signalement", { method: "POST", headers: { "Content-Type": "application/json", "X-Boussole": "1" }, body: JSON.stringify(corps) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.erreur || `Erreur ${r.status}`);
+      const j = await envoyerContribution("/api/signalement", corps);
       SIG_ENVOYES.add(p.id); SIG_BROUILLON = null;
       f.replaceWith(Object.assign(document.createElement("p"), { className: "msg ok", textContent: `Merci ! Signalement enregistré${j.id ? ` (${j.id})` : ""}. Il sera relu à la main.` }));
     } catch (e) {

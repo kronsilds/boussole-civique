@@ -248,16 +248,16 @@ function hoverable(node, sel) {
 }
 // Survol d'une étoile (ou du centre) d'un candidat : même effet que le survol de son nom dans la liste « Candidats ».
 function hoverCand(c) { clearTimeout(REPLI); if (HL.star && HL.c === c && HL.t == null) return; HL.c = c; HL.t = null; HL.star = true; applyHighlight(); }
-function hoverTheme(s) {
-  if (state.zoom || themeCommun()) hoverStar(s);
+function hoverTheme(s, g) {
+  if (state.zoom || themeCommun()) hoverStar(s, null, g);
   else {
     hoverCand(s.c);
-    voirDansLaVue({ star: s.key });
+    voirDansLaVue({ star: s.key, g });
   }
 }
 // Relier seulement la proposition visée à son thème, puis au centre du candidat.
-function hoverStar(s, prop = null) {
-  voirDansLaVue({ star: s.c + "|" + s.t, prop });
+function hoverStar(s, prop = null, g = null) {
+  voirDansLaVue({ star: s.c + "|" + s.t, prop, g });
   clearTimeout(REPLI);
   if (HL.star && HL.c === s.c && HL.t === s.t && HL.prop === prop) return;
   Object.assign(HL, { c: s.c, t: s.t, prop, star: true });
