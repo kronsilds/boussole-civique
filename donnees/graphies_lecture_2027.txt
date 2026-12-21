@@ -1898,6 +1898,7 @@ transformer
 transférés
 transition
 transmission
+transport
 transports
 travail
 travaillant

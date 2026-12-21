@@ -2,6 +2,7 @@
 from functools import lru_cache
 from pathlib import Path
 import re
+from pagination_2027 import sans_pagination
 
 # Une seule fin de ligne, jamais un changement de paragraphe, un nombre ou un tiret de liste.
 _MOT = r"[a-zà-öø-ÿœæ]+"
@@ -31,6 +32,10 @@ def nettoyer(texte):
     """Ne pas deviner un raccord inconnu, ni supprimer les traits d'union déjà en place."""
     if not isinstance(texte, str) or not texte:
         return texte
+    return typographie(sans_pagination(texte))
+
+
+def typographie(texte):
     if not texte.isascii():
         texte = texte.translate(_LIGATURES).replace("-\xad", "-")
         texte = re.sub(r"·e-[ \t]+soignant·e\b", "·e-soignant·e", texte)
@@ -71,12 +76,12 @@ def presenter(row):
         avant = row.get(k)
         apres = nettoyer(avant)
         if avant != apres:
-            row.setdefault("original", {})[k] = avant
+            row.setdefault("original", {}).setdefault(k, avant)
             row[k] = apres
     if row.get("ctx"):
         ctx = [nettoyer(t) for t in row["ctx"]]
         if ctx != row["ctx"]:
-            row.setdefault("original", {})["ctx"] = row["ctx"]
+            row.setdefault("original", {}).setdefault("ctx", row["ctx"])
             row["ctx"] = ctx
     return row
 
