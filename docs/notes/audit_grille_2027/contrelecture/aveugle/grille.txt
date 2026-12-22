@@ -1,0 +1,195 @@
+1 | Agriculture | Élevage et bien-être animal
+2 | Agriculture | Foncier agricole et installation
+3 | Agriculture | PAC et aides agricoles
+4 | Agriculture | Pêche et produits de la mer
+5 | Agriculture | Revenus et prix des produits agricoles
+6 | Agriculture | Souveraineté alimentaire
+7 | Agriculture | Transition agricole
+8 | Culture et médias | Artistes et auteurs
+9 | Culture et médias | Audiovisuel public et financement des médias
+10 | Culture et médias | Concentration et indépendance des médias
+11 | Culture et médias | Lieux et accès à la culture
+12 | Culture et médias | Patrimoine et restitutions
+13 | Culture et médias | Politique culturelle et francophonie
+14 | Culture et médias | Presse, lecture et industries culturelles
+15 | Culture et médias | Publicité et audiovisuel privé
+16 | Écologie et climat | Adaptation au changement climatique
+17 | Écologie et climat | Biodiversité et espaces protégés
+18 | Écologie et climat | Carbone et neutralité climatique
+19 | Écologie et climat | Faune sauvage et chasse
+20 | Écologie et climat | Forêts
+21 | Écologie et climat | Fret, rail et mobilités
+22 | Écologie et climat | Planification écologique
+23 | Écologie et climat | Pollutions, plastiques et usages de l'eau
+24 | Écologie et climat | Réemploi, réparation et déchets
+25 | Écologie et climat | Responsabilité environnementale
+26 | Écologie et climat | Véhicules électriques
+27 | Économie et pouvoir d'achat | Aides publiques aux entreprises
+28 | Économie et pouvoir d'achat | Assurance
+29 | Économie et pouvoir d'achat | Commerce, importations et concurrence
+30 | Économie et pouvoir d'achat | Déficit, dette et budget
+31 | Économie et pouvoir d'achat | Économie sociale et solidaire
+32 | Économie et pouvoir d'achat | Épargne, banques et investissement
+33 | Économie et pouvoir d'achat | Industrie et relocalisation
+34 | Économie et pouvoir d'achat | Investissements étrangers et actionnaires
+35 | Économie et pouvoir d'achat | Minima sociaux et garantie de revenu
+36 | Économie et pouvoir d'achat | Monnaie, BCE et franc
+37 | Économie et pouvoir d'achat | Nationalisations, privatisations et entreprises publiques
+38 | Économie et pouvoir d'achat | Prix, marges et inflation
+39 | Économie et pouvoir d'achat | Salaires et SMIC
+40 | Économie et pouvoir d'achat | Simplification pour les entreprises
+41 | Économie et pouvoir d'achat | TPE, PME et artisans
+42 | Éducation | Autonomie et évaluation des établissements
+43 | Éducation | Bâtiments scolaires
+44 | Éducation | Bourses et vie étudiante
+45 | Éducation | École privée, carte scolaire et mixité
+46 | Éducation | Élèves en situation de handicap
+47 | Éducation | Enseignants : recrutement et statut
+48 | Éducation | Enseignement supérieur
+49 | Éducation | Internats et soutien scolaire
+50 | Éducation | Orientation et formations professionnelles
+51 | Éducation | Parcoursup, brevet et baccalauréat
+52 | Éducation | Politique de recherche
+53 | Éducation | Rythmes et temps scolaires
+54 | Éducation | Savoirs fondamentaux et programmes
+55 | Éducation | Taille des classes et éducation prioritaire
+56 | Éducation | Vie scolaire, harcèlement, éducation à la vie affective
+57 | Emploi et travail | Assurance chômage
+58 | Emploi et travail | Création d'emplois et emploi des jeunes
+59 | Emploi et travail | Discriminations et conditions de travail
+60 | Emploi et travail | Droit du travail
+61 | Emploi et travail | Formation et reconversion
+62 | Emploi et travail | Pouvoir des salariés dans l'entreprise
+63 | Emploi et travail | Sécurité d'emploi et de formation
+64 | Emploi et travail | Statuts et revalorisation des métiers
+65 | Emploi et travail | Temps de travail
+66 | Énergie | Aides à l'énergie
+67 | Énergie | Barrages hydroélectriques
+68 | Énergie | Électricité décarbonée et électrification
+69 | Énergie | Énergies fossiles et dépendance
+70 | Énergie | Éolien, solaire et énergies renouvelables
+71 | Énergie | Indépendance et souveraineté énergétique
+72 | Énergie | Nucléaire
+73 | Énergie | Prix de l'électricité
+74 | Énergie | Rénovation énergétique
+75 | Europe | Budget et fonds européens
+76 | Europe | Coopération entre États européens
+77 | Europe | Directives et surtransposition
+78 | Europe | Élargissement de l'Union européenne
+79 | Europe | Fédéralisme européen
+80 | Europe | Harmonisation sociale, fiscale et écologique
+81 | Europe | Règles et marché européens
+82 | Europe | Souveraineté européenne
+83 | Europe | Traités européens et appartenance à l’UE
+84 | Famille et société | Allocations et politique familiale
+85 | Famille et société | Animaux de compagnie
+86 | Famille et société | Congés parentaux et aidants
+87 | Famille et société | Égalité femmes-hommes et lutte contre les discriminations
+88 | Famille et société | Engagement et service civique
+89 | Famille et société | Filiation et bioéthique
+90 | Famille et société | Jeunesse et vie associative
+91 | Famille et société | Lutte contre la pauvreté
+92 | Famille et société | Petite enfance et protection de l'enfance
+93 | Famille et société | Sport et vie sportive
+94 | Fiscalité | Cotisations et recettes de la protection sociale
+95 | Fiscalité | Exonérations et crédits d'impôt
+96 | Fiscalité | Fiscalité du capital
+97 | Fiscalité | Fiscalité écologique et carbone
+98 | Fiscalité | Fiscalité immobilière
+99 | Fiscalité | Fraude et évasion fiscales
+100 | Fiscalité | Héritage et patrimoine
+101 | Fiscalité | Impôts de production et des entreprises
+102 | Fiscalité | Niches fiscales
+103 | Fiscalité | TVA et taxes sur la consommation
+104 | Immigration et asile | Droit d'asile
+105 | Immigration et asile | Expulsions et rétention
+106 | Immigration et asile | Frontières et Schengen
+107 | Immigration et asile | Immigration de travail et quotas
+108 | Immigration et asile | Intégration, séjour et nationalité
+109 | Institutions et démocratie | Administration d'État
+110 | Institutions et démocratie | Bien-être et protection des animaux
+111 | Institutions et démocratie | Démocratie participative
+112 | Institutions et démocratie | Droits et libertés, lanceurs d'alerte
+113 | Institutions et démocratie | Mode de scrutin et vote
+114 | Institutions et démocratie | Normes et simplification administrative
+115 | Institutions et démocratie | Pantouflage et conflits d'intérêts
+116 | Institutions et démocratie | Président, gouvernement et Parlement
+117 | Institutions et démocratie | Privilèges des élus et statut des anciens présidents
+118 | Institutions et démocratie | Référendum et Constitution
+119 | Institutions et démocratie | Refondation de la République
+120 | Institutions et démocratie | Régions, communes et décentralisation
+121 | Institutions et démocratie | Transparence et lobbying
+122 | International et défense | Accords commerciaux
+123 | International et défense | Afrique et francophonie
+124 | International et défense | Aide au développement
+125 | International et défense | Armes nucléaires et désarmement
+126 | International et défense | Cyberdéfense, drones et IA militaire
+127 | International et défense | Défense européenne
+128 | International et défense | Défense, armées et budget militaire
+129 | International et défense | Diplomatie et coopération
+130 | International et défense | Espace
+131 | International et défense | Marine et forces navales
+132 | International et défense | ONU et droit international
+133 | International et défense | OTAN et dissuasion nucléaire
+134 | International et défense | Palestine, Israël et Proche-Orient
+135 | International et défense | Sanctions internationales
+136 | International et défense | Service militaire et conscription militaire
+137 | International et défense | Ukraine et Russie
+138 | Logement | Accession à la propriété
+139 | Logement | Action Logement
+140 | Logement | Bureaux et logements vacants
+141 | Logement | DALO et droit au logement
+142 | Logement | Expulsions locatives
+143 | Logement | Hébergement d'urgence
+144 | Logement | Logement social
+145 | Logement | Loyers et location
+146 | Logement | Meublés touristiques
+147 | Logement | Production de logements
+148 | Logement | Rénovation des logements
+149 | Logement | Spéculation immobilière et crédit
+150 | Logement | Urbanisme et procédures de construction
+151 | Numérique et IA | Accès et services numériques
+152 | Numérique et IA | Données et logiciels libres
+153 | Numérique et IA | Industrie technologique européenne, quantique
+154 | Numérique et IA | Intelligence artificielle : usages et encadrement
+155 | Numérique et IA | Plateformes, réseaux sociaux et mineurs
+156 | Numérique et IA | Souveraineté et infrastructures numériques
+157 | Outre-mer | Investissement et rattrapage des outre-mer
+158 | Outre-mer | Nouvelle-Calédonie
+159 | Outre-mer | Statuts, autonomie et institutions des outre-mer
+160 | Outre-mer | Vie chère et économie des outre-mer
+161 | Retraites | Âge de départ et durée de cotisation
+162 | Retraites | Pénibilité et carrières longues
+163 | Retraites | Petites pensions et minimum de pension
+164 | Retraites | Réforme des retraites et gouvernance du système
+165 | Retraites | Répartition et capitalisation
+166 | Santé | Arrêts maladie et fraude à l'assurance maladie
+167 | Santé | Autonomie, grand âge et handicap
+168 | Santé | Expérimentation animale
+169 | Santé | Hôpital et accès aux soins
+170 | Santé | Médicaments
+171 | Santé | Organisation du système de santé
+172 | Santé | Prévention et santé publique
+173 | Santé | Professions de santé
+174 | Santé | Remboursement et reste à charge
+175 | Santé | Santé reproductive
+176 | Sécurité et justice | Justice des mineurs
+177 | Sécurité et justice | Libertés publiques et lois contestées
+178 | Sécurité et justice | Magistrats et fonctionnement de la justice
+179 | Sécurité et justice | Narcotrafic et criminalité organisée
+180 | Sécurité et justice | Peines et prisons
+181 | Sécurité et justice | Police et forces de l'ordre
+182 | Sécurité et justice | Protection des mineurs et contrôle d'honorabilité
+183 | Sécurité et justice | Racisme et antisémitisme
+184 | Sécurité et justice | Renseignement, cybercriminalité et ingérences
+185 | Sécurité et justice | Sécurité civile et pompiers
+186 | Sécurité et justice | Terrorisme et radicalisation
+187 | Sécurité et justice | Violences faites aux femmes et victimes
+188 | Services publics et territoires | Accès aux droits et simplification des démarches
+189 | Services publics et territoires | Accès aux services publics
+190 | Services publics et territoires | Accessibilité et équipements publics
+191 | Services publics et territoires | Finances des collectivités
+192 | Services publics et territoires | Fonctionnaires et agents publics
+193 | Services publics et territoires | Gratuité et tarifs des transports
+194 | Services publics et territoires | Mobilités et transports du quotidien
+195 | Services publics et territoires | Rail, SNCF et lignes

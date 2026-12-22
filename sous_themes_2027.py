@@ -295,19 +295,21 @@ def completer_export(export: dict[str, Any], base: dict[str, Any], donnees: Path
     liste = json.loads(liste_f.read_text(encoding="utf-8"))
     etiquettes = {s["id"]: s for s in liste["sous_themes"]}
     mesures = {m["uid"]: m for m in base["mesures"]}
-    effectifs, candidats = Counter(), defaultdict(set)
+    effectifs, candidats, presents = Counter(), defaultdict(set), set()
     for r in rows:
         sid, marque = lus.get(r.get("id")) or (None, None)
         if sid in etiquettes and r.get("id") in mesures and empreinte_texte(mesures[r["id"]]) == marque:
             r["st"] = sid
-            effectifs[sid] += 1
-            candidats[sid].add(r.get("c"))
+            presents.add(sid)
+            if not r.get("ro"):   # une reprise ou une fiche incluse n'aide pas un sujet a avoir sa page (roles_2027)
+                effectifs[sid] += 1
+                candidats[sid].add(r.get("c"))
     regles = liste["regles"]
     export["sous_themes"] = [
         {"id": i, "t": s["theme"], "label": s.get("titre") or s["label"],
          "page": len(candidats[i]) >= regles["page_candidats_min"] and effectifs[i] >= regles["page_propositions_min"]}
-        for i, s in etiquettes.items() if effectifs[i]]
-    return sum(effectifs.values())
+        for i, s in etiquettes.items() if i in presents]
+    return sum(1 for r in rows if r.get("st"))
 
 
 def rapport(base: dict[str, Any], mesures: list[dict[str, Any]], noms: set[str], modele: str, effort: str,
@@ -376,8 +378,15 @@ def main(argv: list[str] | None = None) -> int:
     mesures = mesures_publiees(base, B.lire_json(racine / "donnees" / "donnees_interface_2027.json"))
     if args.echantillon:
         mesures = echantillon(mesures, args.echantillon, args.graine)
+    applique = B.lire_json(fichier_classement(racine), {}) or {}
+    a_jour = {m["uid"] for m in mesures if (applique.get(m["uid"]) or [None, None])[1] == empreinte_texte(m)}
     if args.appliquer:
         lus = classement(mesures, noms, modele, effort, liste, cache)
+        # la cle du cache contient la liste : apres un changement de liste, le cache ne rend plus rien
+        perdues = len(a_jour - set(lus))
+        if perdues or args.echantillon and applique:
+            raise ValueError(f"Refus : le cache ne couvre que {len(lus)} mesures et effacerait {perdues} classements valables. "
+                             "Le classement en place reste inchange ; les seules nouveautes passent par « boussole_2027.py sujets ».")
         B.ecrire_json(fichier_classement(racine), lus, compact=True)
         print(f"Classement ecrit pour {len(lus)} mesures sur {len(mesures)} ; « mise-a-jour » le reporte dans l'export.")
         return 0
@@ -396,6 +405,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{len(mesures)} mesures concernees, {len(mesures) - len(todo)} deja classees (cache), {len(todo)} a classer en "
           f"{len(paquets)} lots de {TAILLE_LOT}.")
     nb = lambda n: f"{n:,}".replace(",", " ")
+    if todo and len(a_jour) == len(mesures):
+        print("Toutes ces mesures ont deja un classement applique et a jour : les relire n'est pas necessaire, et leur "
+              "classement valide ne changerait qu'avec --appliquer.")
     print(f"Estimation : environ {nb(est['jetons_entree'])} jetons en entree, {nb(est['jetons_sortie'])} en sortie : "
           f"{est['direct']} $ en direct, {est['batch']} $ en batch (prix Terra du 2026-12-17, prefixe non mis en cache : "
           "borne haute).")

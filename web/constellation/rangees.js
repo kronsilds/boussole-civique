@@ -46,9 +46,10 @@ function montrerFiche(sel) {
 }
 function pointRang(p, x, y, r, k) {
   const g = el("g", { class: "sj-point", tabindex: "0", role: "button", "aria-label": `${candName(p.c)} : ${maskText(p.title) || p.id}` });
-  g.dataset.id = p.id;
+  g.dataset.id = p.id; g.dataset.sujet = p.st || "";
   el("circle", { cx: x, cy: y, r }, g);
-  return marque(g, (cx, cy) => showTip(cx, cy, { title: maskText(p.title), ancre: g, rows: [{ k, v: AXES[k].get(p) }], foot: "Cliquer pour la fiche" }),
+  const sujet = p.st && state.sujets.length !== 1 && sujets().has(p.st) ? ["Sujet · " + nomSujet(p.st)] : [];
+  return marque(g, (cx, cy) => showTip(cx, cy, { title: maskText(p.title), ancre: g, rows: [{ k, v: AXES[k].get(p) }], paras: sujet, foot: "Cliquer pour la fiche" }),
     () => { hideTip(); goToProp({ key: p.c + "|" + p.t }, p); });
 }
 // Écarte un point trop proche des précédents, surtout en hauteur.
@@ -67,7 +68,9 @@ function dessinerRang(zone, hors, c, props, k) {
   const xDe = v => M + (v - lo) / (hi - lo) * (W - 2 * M);
   const notes = props.filter(p => AXES[k].get(p) != null), sans = props.filter(p => AXES[k].get(p) == null);
   const centre = stats(axisVals(notes, k));
-  const poses = centre ? [{ x: xDe(centre.c), y: 0, r: 10 }] : [];
+  // Un seul sujet : ses propositions partent de sa pastille ; sinon, de l’étoile du candidat.
+  const sujet = state.sujets.length === 1 && !searchWords().length ? { id: state.sujets[0], props, n: props.length, st: centre } : null;
+  const poses = centre ? [{ x: xDe(centre.c), y: 0, r: sujet ? rayonSujet(sujet.n) + 1 : 10 }] : [];
   const pts = notes.map(p => ({ p, x0: xDe(AXES[k].get(p)), r: rayonPoint(p) })).sort((a, b) => b.r - a.r);
   for (const pt of pts) placerPoint(pt, poses, W);
   const wh = hors.clientWidth, pas = 13, colonnes = Math.max(1, Math.floor(wh / pas)), hHors = Math.ceil(sans.length / colonnes) * pas + 6;
@@ -75,8 +78,8 @@ function dessinerRang(zone, hors, c, props, k) {
   const svg = el("svg", { width: W, height: H }), cy = H / 2;
   for (const b of bandMarks(k).bounds) el("line", { class: "repere", x1: xDe(b), x2: xDe(b), y1: 0, y2: H }, svg);
   if (centre) {
-    for (const pt of pts) el("line", { class: "brin", x1: xDe(centre.c), y1: cy, x2: pt.x, y2: cy + pt.y }, svg);
-    svg.append(astreRang(c, centre.c, false, xDe(centre.c), cy, k, notes.length));
+    for (const pt of pts) el("line", { class: "brin", pathLength: 1, x1: xDe(centre.c), y1: cy, x2: pt.x, y2: cy + pt.y }, svg);
+    svg.append(sujet ? pastilleSujet(c, sujet, xDe(centre.c), cy, k, true) : astreRang(c, centre.c, false, xDe(centre.c), cy, k, notes.length));
   }
   for (const pt of pts) svg.append(pointRang(pt.p, pt.x, cy + pt.y, pt.r, k));
   zone.append(svg);
@@ -122,7 +125,7 @@ function pastilleRang(s, x, y, k, apercu = false) {
   g.addEventListener("pointerleave", () => comparerPastilles(null));
   g.addEventListener("focus", () => { if (LAST_TYPE === "key") comparerPastilles(s.t); });
   g.addEventListener("blur", () => comparerPastilles(null));
-  return marque(g, (cx, cy) => showTip(cx, cy, { title: nom, c: s.c, ancre: g, rows: s.sx ? [{ k, v: s.sx.c }] : [], foot: `${nbProps(s.n)} sur ce thème. Cliquer pour les voir.` }),
+  return marque(g, (cx, cy) => showTip(cx, cy, { title: nom, c: s.c, ancre: g, rows: s.sx ? [{ k, v: s.sx.c }] : [], foot: sujets().size ? `${nbProps(s.n)}, ${new Set(s.props.map(p => p.st)).size} sujets. Cliquer pour les déployer.` : `${nbProps(s.n)} sur ce thème. Cliquer pour les voir.` }),
     () => { hideTip(); montrerFiche({ star: s.key }); });
 }
 function astreRang(c, centre, fragile, x, y, k, n) {
@@ -148,7 +151,7 @@ function dessinerRangThemes(zone, hors, c, ss, k, ouvert) {
   const svg = el("svg", { width: W, height: H }), cy = H / 2;
   for (const b of bandMarks(k).bounds) el("line", { class: "repere", x1: xDe(b), x2: xDe(b), y1: 0, y2: H }, svg);
   if (centre != null) {
-    for (const pt of pts) el("line", { class: "brin", x1: xDe(centre), y1: cy, x2: pt.x, y2: cy + pt.y }, svg);
+    for (const pt of pts) el("line", { class: "brin", pathLength: 1, x1: xDe(centre), y1: cy, x2: pt.x, y2: cy + pt.y }, svg);
     svg.append(astreRang(c, centre, fiabilite(ss, k) < SEUIL_FRAGILE, xDe(centre), cy, k));
   }
   for (const pt of pts) svg.append(pastilleRang(pt.s, pt.x, cy + pt.y, k));
@@ -161,7 +164,10 @@ function dessinerRangThemes(zone, hors, c, ss, k, ouvert) {
 }
 
 // ---------- la vue ----------
-let LARGEUR_RANGEES = 0;
+let LARGEUR_RANGEES = 0, NIVEAU_RANG = "";
+// Ce que montrent les rangées : quand cela change, les marques se déploient au lieu de se remplacer.
+const niveauRangees = () => JSON.stringify([themeRangees(), state.sujets, rangeesParThemes(), themeRangees() ? "" : candSel(),
+  state.etoilesThemes, state.propsSujets, [...RANGS_SUJETS]]);
 // sans sujet ni recherche assez étroite : une étoile par candidat et par thème ; sinon un point par proposition
 const rangeesParThemes = () => !state.sujets.length && !(searchWords().length && LAST_STARS.reduce((n, s) => n + s.n, 0) <= SEARCH_MAX_POINTS);
 // Le thème appartient à toutes les rangées. Seule une proposition désigne son auteur.
@@ -186,6 +192,10 @@ function dessinerRangees() {
   RANG_DEPLIE = candSel();
   const ouvert = THEME_DEPLIE = themeRangees();
 
+  const cands = [...parCandidat(vus)], avecSujets = parSujets();
+  if (!state.sujets.length) preparerDeplies(avecSujets ? ouvert : "", cands.map(([c]) => c));  // un sujet ouvert : on retrouvera les mêmes en remontant
+  if (avecSujets) ordonnerSujets(vus);
+
   bandeauChoix(box);  // qui est choisi, comme au-dessus de la carte
   // L'axe se choisit dans le même menu que les titres d'axe de la carte (groupes, nombres, aide de chaque axe).
   const reperes = creer("div", "sj-reperes"), tete = creer("div", "sj-tete"), select = creer("button", "axe-bouton");
@@ -203,16 +213,15 @@ function dessinerRangees() {
     retour.append(pictoEl(ouvert), themeName(ouvert) + " ×");
     retour.title = "Revenir aux thèmes";
     tete.append(retour);
+    if (avecSujets) tete.append(choixMarques([[false, "Sujets"], [true, "+ propositions"]], "propsSujets"));
   } else if (parThemes) {
-    const seg = creer("span", "seg sj-marques"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Marques affichées");
-    for (const [val, texte] of [[false, "Candidats"], [true, "+ thèmes"]]) {
-      const b = bouton(texte, () => { state.etoilesThemes = val; $("etoilesThemes").checked = val; render(); }, "");
-      b.setAttribute("aria-pressed", String(state.etoilesThemes === val)); seg.append(b);
-    }
-    tete.append(seg);
+    tete.append(choixMarques([[false, "Candidats"], [true, "+ thèmes"]], "etoilesThemes"));
   } else tete.append(creer("span", "sj-emploi", "Un point par proposition. Deux points proches ne signifient pas un accord."));
+  const conseil = (ouvert || state.sujets.length) && conseilAxe(vus);
+  if (conseil) tete.append(conseil);
   tete.append(boutonAide());
   reperes.append(tete);
+  if (avecSujets) (box.clientWidth <= 590 ? box : reperes).append(cleFormes(ouvert));  // téléphone : elle ne reste pas collée
 
   const rang = (classe = "sj-rang") => creer("div", classe);
   const echelle = rang("sj-rang sj-echelle"), axe = creer("div", "sj-axe-zone");
@@ -229,32 +238,46 @@ function dessinerRangees() {
   reperes.append(echelle); box.append(reperes);
 
   const dessins = [];
-  for (const [c, props] of parCandidat(vus)) {
+  for (const [c, props] of cands) {
     const r = rang(); r.dataset.c = c; r.style.setProperty("--cand", candColor(c));
-    const nom = bouton("", () => montrerFiche({ cand: c }), "sj-rang-nom");
+    const nom = bouton("", () => avecSujets ? basculerRang(c) : montrerFiche({ cand: c }), "sj-rang-nom"), deplie = avecSujets && RANGS_SUJETS.has(c);
+    r.classList.toggle("deplie", deplie);
     nom.title = parThemes ? "Ouvrir sa fiche et déplier ses thèmes" : "Ouvrir sa fiche";
     nom.append(etoileEl(c), creer("span", "", nomCourtListe(c)), creer("span", "sj-nombre", nbFr(props.length)));
     nom.setAttribute("aria-label", `${candName(c)} · ${nbProps(props.length)}`);
     nom.title += ` · ${nbProps(props.length)}`;
-    if (ouvert) nom.title = "Revenir aux thèmes de " + candName(c);
+    if (avecSujets) {
+      nom.title = `${deplie ? "Replier" : "Lire un par un"} ses sujets sur ce thème · ${nbProps(props.length)}`;
+      nom.setAttribute("aria-expanded", String(deplie));
+    } else if (ouvert) nom.title = "Revenir aux thèmes de " + candName(c);
     const zone = creer("div", "sj-zone"), hors = creer("div", "sj-hors");
     zone.style.setProperty("--fond", gradientCss(k));
-    if (parThemes && RANG_DEPLIE === c && UNE_COLONNE.matches) {
+    if (deplie || (parThemes && !ouvert && RANG_DEPLIE === c && UNE_COLONNE.matches)) {
       const libelle = creer("div", "sj-rang-liens");
-      libelle.append(nom, bouton("Fiche ↓", revealDetail, "linkbtn"));
+      libelle.append(nom, deplie ? bouton("Sa fiche", () => montrerFiche({ cand: c }), "linkbtn") : bouton("Fiche ↓", revealDetail, "linkbtn"));
       r.append(libelle);
     } else r.append(nom);
     r.append(zone, hors); box.append(r);
-    dessins.push([zone, hors, c, props]);
+    dessins.push([r, zone, hors, c, props]);
   }
   box.style.setProperty("--nb-rangs", Math.max(1, dessins.length));
-  for (const [zone, hors, c, props] of dessins) {
-    if (parThemes && !ouvert) dessinerRangThemes(zone, hors, c, LAST_STARS.filter(s => s.c === c), k, state.etoilesThemes || c === RANG_DEPLIE);
+  for (const [r, zone, hors, c, props] of dessins) {
+    if (avecSujets) dessinerRangSujets(r, zone, hors, c, props, k, ouvert);
+    else if (parThemes && !ouvert) dessinerRangThemes(zone, hors, c, LAST_STARS.filter(s => s.c === c), k, state.etoilesThemes || c === RANG_DEPLIE);
     else dessinerRang(zone, hors, c, props, k);
   }
   if (!dessins.length) box.append(creer("p", "muted", "Aucune proposition dans cette sélection. Élargissez les filtres ou modifiez la recherche."));
-  LARGEUR_RANGEES = box.clientWidth;
+  LARGEUR_RANGEES = box.clientWidth; NIVEAU_RANG = niveauRangees();
   if (surAxe) select.focus({ preventScroll: true });
+}
+// Deux boutons : le niveau affiché, ou aussi celui d'en dessous.
+function choixMarques(choix, reglage) {
+  const seg = creer("span", "seg sj-marques"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Marques affichées");
+  for (const [val, texte] of choix) {
+    const b = bouton(texte, () => { state[reglage] = val; if ($(reglage)) $(reglage).checked = val; render(); }, "");
+    b.setAttribute("aria-pressed", String(state[reglage] === val)); seg.append(b);
+  }
+  return seg;
 }
 function marquerRangees() {
   const box = $("rangeesView"), sel = state.selected || {}, c = candSel();
@@ -278,46 +301,13 @@ function flashRang(points, on, starKey) {
   if (!on || !rang) return;
   rang.classList.add("vise");
 }
-// Transition entre l’étoile, les pastilles et les propositions. Les marques partent
-// de la position de leur parent, les rangées voisines accompagnent le changement de hauteur.
-function transitionRang(box, c, theme) {
-  const avant = [...box.querySelectorAll(".sj-rang[data-c]")];
-  const rang = avant.find(r => r.dataset.c === c);
-  const source = rang?.querySelector(theme ? `.sj-pastille[data-key="${CSS.escape(theme)}"]` : ".sj-astre");
-  const depart = source?.getBoundingClientRect();
-  const hauts = new Map(avant.map(r => [r.dataset.c, r.getBoundingClientRect().top + scrollY]));
-  const clavier = LAST_TYPE === "key" && box.contains(document.activeElement);
-  dessinerRangees();
-  const lignes = [...box.querySelectorAll(".sj-rang[data-c]")], cible = lignes.find(r => r.dataset.c === c);
-  if (cible) {
-    // Révéler uniquement la partie coupée lors de l’ouverture, sans recentrage.
-    const r = cible.getBoundingClientRect(), haut = box.querySelector(".sj-reperes").getBoundingClientRect().bottom;
-    const dy = r.top < haut ? r.top - haut : Math.min(r.top - haut, Math.max(0, r.bottom + 14 - innerHeight));
-    if (Math.abs(dy) > 1) window.scrollBy(0, dy);
-  }
-  if (clavier) (cible?.querySelector(".sj-point, .sj-pastille") || cible?.querySelector(".sj-rang-nom"))?.focus({ preventScroll: true });
-  if (reducedMotion()) return;
-  const duree = { duration: 300, easing: "cubic-bezier(.2,.7,.25,1)" };
-  for (const r of lignes) {
-    const dy = hauts.get(r.dataset.c) - (r.getBoundingClientRect().top + scrollY);
-    if (dy && r !== cible) r.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], duree);
-  }
-  if (!cible || !depart) return;
-  const marques = [...cible.querySelectorAll(theme ? ".sj-point" : ".sj-pastille")];
-  const positions = marques.map(g => g.getBoundingClientRect());
-  marques.forEach((g, i) => {
-    const b = positions[i], x = depart.left + depart.width / 2 - b.left - b.width / 2;
-    const y = depart.top + depart.height / 2 - b.top - b.height / 2;
-    g.animate([{ translate: `${x}px ${y}px`, opacity: .15 }, { translate: "0 0", opacity: 1 }], duree);
-  });
-  for (const trait of cible.querySelectorAll(".brin")) entree(trait);
-}
 function suivreRangees(source) {
   if (forme() !== "rangees") return;
-  const box = $("rangeesView"), c = candSel(), theme = themeRangees();
-  if (box.clientWidth && !state.sujets.length && ((!theme && c !== RANG_DEPLIE) || theme !== THEME_DEPLIE)
-      && rangeesParThemes()) {
-    transitionRang(box, source?.split("|")[0] || c, source || state.selected?.star);
+  const box = $("rangeesView"), prop = state.selected?.prop, c = source?.split("|")[0] || candSel();
+  // Une proposition ouverte d'ailleurs, dont la rangée est repliée : la déplier pour montrer son point.
+  if (prop && parSujets() && themeRangees() === THEME_DEPLIE && !box.querySelector(`.sj-point[data-id="${CSS.escape(prop)}"]`)) RANGS_SUJETS.add(c);
+  if (box.clientWidth && !state.sujets.length && rangeesParThemes() && niveauRangees() !== NIVEAU_RANG) {
+    changerRangees(c);
     actualiserNombre(propositionsAffichees(visibleProps()));
   }
   marquerRangees();
@@ -325,7 +315,7 @@ function suivreRangees(source) {
 // Sans sujet ni fiche ouverte, le guide parle des rangées, pas de la carte.
 const PAS_RANGEES = [
   ["Une étoile par candidat.", "Ouvrez son nom pour voir sa fiche et déplier ses thèmes."],
-  ["Une pastille par thème.", "« + thèmes » les montre pour tous. Survolez une pastille pour comparer les positions. Cliquez pour voir les propositions de tous les candidats sur ce thème."],
+  ["Une pastille par thème.", "« + thèmes » les montre pour tous. Survolez une pastille pour comparer les positions. Cliquez : ses sujets se déploient, puis leurs propositions."],
   ["Le nombre à côté du nom", "compte les propositions dans la sélection, même sans note sur cet axe."],
   ["Une étoile en pointillés", "repose sur peu de propositions. Sa position est fragile."],
 ];

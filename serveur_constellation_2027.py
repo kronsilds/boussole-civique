@@ -48,7 +48,7 @@ EXPORT = "donnees/donnees_interface_2027.json"
 ANNEXES = tuple(f"web/constellation/{n}" for n in (
     "polices.css", "style.css", "visite.css", "affichages.css", "etat.js", "donnees.js", "commandes.js", "adresse-vue.js",
     "rendu.js", "scene.js", "etiquettes.js", "camera.js", "infobulle.js", "fiche.js", "choix.js", "sujets.js", "reponses.js",
-    "rangees.js", "voisinage.js", "affichage.js", "sens.js", "accueil.js", "visite.js", "aide.js", "pages.js", "demarrage.js"))
+    "rangees.js", "rangees_sujets.js", "voisinage.js", "affichage.js", "sens.js", "accueil.js", "visite.js", "aide.js", "pages.js", "demarrage.js"))
 ANNEXES_PAGES = ("web/constellation/pages_recherche.css", "web/constellation/pages_recherche.js",  # pages /candidats/
                  "web/constellation/pages_sujet.js")  # pages des sujets precis
 TYPES_ANNEXES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
@@ -107,7 +107,9 @@ PAR_PAGE_CANDIDAT, PAR_CANDIDAT_LISTE = 40, 3  # fiches montrees : sur un candid
 def resultats_html(corpus: PC.Corpus, trouve: dict, candidat: str) -> dict:
     """Resultats de la recherche mis en forme comme les pages (meme fiche, deja echappee) : ceux d'un candidat, ou ceux de
     tous les candidats en lice, groupes, le plus proche d'abord."""
-    props = [p for p in (corpus.par_id.get(u) for u, _ in trouve["resultats"]) if p]
+    # une reprise ou une fiche incluse rend la fiche qui la porte, une seule fois, a la place du meilleur score
+    portees = [corpus.porteuse(u) for u, _ in trouve["resultats"]]
+    props = list({p["id"]: p for p in portees if p and p["id"] in corpus.par_id}.values())
 
     def fiche(p: dict) -> str:
         return (f'<p class="theme">{PC.e(corpus.themes.get(p["t"]))}</p>'
@@ -352,6 +354,12 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                 return self.end_headers()
             candidat = PC.est_page(chemin)
             entree = publication.page_candidat(chemin) if candidat else publication.lire(chemin) if chemin in FICHIERS else None
+            vers = publication.corpus.redirection(chemin) if candidat and entree is None and publication.corpus else None
+            if vers:   # 302 : le candidat peut reprendre une proposition sur ce theme
+                self.send_response(302)
+                self.send_header("Location", vers)
+                self.send_header("Content-Length", "0")
+                return self.end_headers()
             if entree is None:
                 return self._envoyer(404, "Introuvable.".encode("utf-8"), "text/plain; charset=utf-8", corps)
             type_ = "text/html; charset=utf-8" if candidat else FICHIERS[chemin][1]
@@ -382,7 +390,7 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
             corpus, candidat = publication.corpus, str(corps.get("candidat") or "")
             if corpus is None or (candidat and candidat not in corpus.candidats):
                 raise ValueError("Candidat inconnu.")
-            garder = {p["id"] for liste in corpus.props[candidat].values() for p in liste} if candidat else None
+            garder = {u for u, p in corpus.tous.items() if p.get("c") == candidat and corpus.porteuse(u)} if candidat else None
             return resultats_html(corpus, moteur.chercher(corps.get("q"), garder), candidat)
 
         def _relecture(self, corps: dict | None) -> None:

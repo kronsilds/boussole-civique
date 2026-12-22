@@ -1,0 +1,1243 @@
+{
+  "version": "pilote-2027-v1",
+  "statut": "simulation",
+  "themes": {
+    "economie": "Économie et pouvoir d'achat",
+    "fiscalite": "Fiscalité",
+    "emploi": "Emploi et travail",
+    "retraites": "Retraites",
+    "energie": "Énergie",
+    "ecologie": "Écologie et climat",
+    "agriculture": "Agriculture",
+    "logement": "Logement",
+    "sante": "Santé",
+    "education": "Éducation",
+    "securite": "Sécurité et justice",
+    "immigration": "Immigration et asile",
+    "institutions": "Institutions et démocratie",
+    "europe": "Europe",
+    "international": "International et défense",
+    "numerique": "Numérique et IA",
+    "culture": "Culture et médias",
+    "outre_mer": "Outre-mer",
+    "services_publics": "Services publics et territoires",
+    "famille": "Famille et société"
+  },
+  "regles": {
+    "principal_max": 1,
+    "secondaires_max": 2,
+    "secondaires_par_defaut_max": 1,
+    "repli": "theme_publie",
+    "page_candidats_min": 3,
+    "page_propositions_min": 15
+  },
+  "sujets": [
+    {
+      "id": "elevage-animaux",
+      "theme": "agriculture",
+      "label": "Élevage et bien-être animal",
+      "ancien": "elevage-animaux"
+    },
+    {
+      "id": "foncier-installation",
+      "theme": "agriculture",
+      "label": "Foncier agricole et installation",
+      "ancien": "foncier-installation"
+    },
+    {
+      "id": "pac-aides",
+      "theme": "agriculture",
+      "label": "PAC et aides agricoles",
+      "ancien": "pac-aides"
+    },
+    {
+      "id": "peche",
+      "theme": "agriculture",
+      "label": "Pêche et produits de la mer",
+      "ancien": "peche"
+    },
+    {
+      "id": "revenu-agriculteurs",
+      "theme": "agriculture",
+      "label": "Revenus et prix des produits agricoles",
+      "ancien": "revenu-agriculteurs"
+    },
+    {
+      "id": "souverainete-alimentaire",
+      "theme": "agriculture",
+      "label": "Souveraineté alimentaire",
+      "ancien": "souverainete-alimentaire"
+    },
+    {
+      "id": "transition-agricole",
+      "theme": "agriculture",
+      "label": "Transition agricole",
+      "ancien": "transition-agricole"
+    },
+    {
+      "id": "artistes-auteurs",
+      "theme": "culture",
+      "label": "Artistes et auteurs",
+      "ancien": "artistes-auteurs"
+    },
+    {
+      "id": "audiovisuel-public",
+      "theme": "culture",
+      "label": "Audiovisuel public et financement des médias",
+      "ancien": "audiovisuel-public"
+    },
+    {
+      "id": "concentration-medias",
+      "theme": "culture",
+      "label": "Concentration et indépendance des médias",
+      "ancien": "concentration-medias"
+    },
+    {
+      "id": "lieux-culturels",
+      "theme": "culture",
+      "label": "Lieux et accès à la culture",
+      "ancien": "lieux-culturels"
+    },
+    {
+      "id": "patrimoine",
+      "theme": "culture",
+      "label": "Patrimoine et restitutions",
+      "ancien": "patrimoine"
+    },
+    {
+      "id": "politique-culturelle",
+      "theme": "culture",
+      "label": "Politique culturelle et francophonie",
+      "ancien": "politique-culturelle",
+      "regle": "Inclure l’exception culturelle et la territorialité des droits, même lorsqu’un accord commercial est en jeu."
+    },
+    {
+      "id": "presse-lecture",
+      "theme": "culture",
+      "label": "Presse, lecture et industries culturelles",
+      "ancien": "presse-lecture"
+    },
+    {
+      "id": "publicite-audiovisuel-prive",
+      "theme": "culture",
+      "label": "Publicité et audiovisuel privé",
+      "ancien": "publicite-audiovisuel-prive"
+    },
+    {
+      "id": "adaptation-climat",
+      "theme": "ecologie",
+      "label": "Adaptation au changement climatique",
+      "ancien": "adaptation-climat"
+    },
+    {
+      "id": "biodiversite",
+      "theme": "ecologie",
+      "label": "Biodiversité et espaces protégés",
+      "ancien": "biodiversite"
+    },
+    {
+      "id": "taxe-carbone",
+      "theme": "ecologie",
+      "label": "Carbone et neutralité climatique",
+      "ancien": "taxe-carbone"
+    },
+    {
+      "id": "faune-sauvage",
+      "theme": "ecologie",
+      "label": "Faune sauvage et chasse",
+      "ancien": "faune-sauvage"
+    },
+    {
+      "id": "forets",
+      "theme": "ecologie",
+      "label": "Forêts",
+      "ancien": "forets"
+    },
+    {
+      "id": "fret-transports",
+      "theme": "ecologie",
+      "label": "Fret, rail et mobilités",
+      "ancien": "fret-transports"
+    },
+    {
+      "id": "planification-ecologique",
+      "theme": "ecologie",
+      "label": "Planification écologique",
+      "ancien": "planification-ecologique",
+      "regle": "Inclure une commande explicite de scénarios de transition. Un bilan rétrospectif ou une priorité générale ne suffit pas."
+    },
+    {
+      "id": "pollutions-moratoires",
+      "theme": "ecologie",
+      "label": "Pollutions, plastiques et usages de l'eau",
+      "ancien": "pollutions-moratoires"
+    },
+    {
+      "id": "economie-circulaire",
+      "theme": "ecologie",
+      "label": "Réemploi, réparation et déchets",
+      "ancien": "economie-circulaire"
+    },
+    {
+      "id": "justice-environnementale",
+      "theme": "ecologie",
+      "label": "Responsabilité environnementale",
+      "ancien": "justice-environnementale"
+    },
+    {
+      "id": "vehicules-electriques",
+      "theme": "ecologie",
+      "label": "Véhicules électriques",
+      "ancien": "vehicules-electriques"
+    },
+    {
+      "id": "aides-entreprises",
+      "theme": "economie",
+      "label": "Aides publiques aux entreprises",
+      "ancien": "aides-entreprises"
+    },
+    {
+      "id": "assurance",
+      "theme": "economie",
+      "label": "Assurance",
+      "ancien": "assurance"
+    },
+    {
+      "id": "commerce-importations",
+      "theme": "economie",
+      "label": "Commerce, importations et concurrence",
+      "ancien": "commerce-importations",
+      "regle": "Importations, exportations, clauses miroirs unilatérales et règles de concurrence. Une condition de protection animale peut justifier un lien."
+    },
+    {
+      "id": "dette-deficit",
+      "theme": "economie",
+      "label": "Déficit, dette et budget",
+      "ancien": "dette-deficit"
+    },
+    {
+      "id": "ess",
+      "theme": "economie",
+      "label": "Économie sociale et solidaire",
+      "ancien": "ess"
+    },
+    {
+      "id": "financement-investissement",
+      "theme": "economie",
+      "label": "Épargne, banques et investissement",
+      "ancien": "financement-investissement"
+    },
+    {
+      "id": "industrie",
+      "theme": "economie",
+      "label": "Industrie et relocalisation",
+      "ancien": "industrie"
+    },
+    {
+      "id": "investissements-etrangers",
+      "theme": "economie",
+      "label": "Investissements étrangers et actionnaires",
+      "ancien": "investissements-etrangers"
+    },
+    {
+      "id": "minima-sociaux",
+      "theme": "economie",
+      "label": "Minima sociaux et garantie de revenu",
+      "ancien": "minima-sociaux",
+      "regle": "Droit, calcul et montant des prestations de revenu, y compris conditions de résidence ou travail. Priorité à la prestation spécifique si elle existe. Inclure le minimum vieillesse en lien."
+    },
+    {
+      "id": "monnaie-bce",
+      "theme": "economie",
+      "label": "Monnaie, BCE et franc",
+      "ancien": "monnaie-bce"
+    },
+    {
+      "id": "privatisations-entreprises-publiques",
+      "theme": "economie",
+      "label": "Nationalisations, privatisations et entreprises publiques",
+      "ancien": "privatisations-entreprises-publiques",
+      "regle": "Transferts de contrôle, monopoles publics, statut et tutelle des entreprises publiques. Distinguer ces actes dans les questions. Le pouvoir des salariés seul relève de la démocratie dans l’entreprise."
+    },
+    {
+      "id": "prix-alimentaires",
+      "theme": "economie",
+      "label": "Prix, marges et inflation",
+      "ancien": "prix-alimentaires"
+    },
+    {
+      "id": "salaires-smic",
+      "theme": "economie",
+      "label": "Salaires et SMIC",
+      "ancien": "salaires-smic"
+    },
+    {
+      "id": "simplification-entreprises",
+      "theme": "economie",
+      "label": "Simplification pour les entreprises",
+      "ancien": "simplification-entreprises"
+    },
+    {
+      "id": "tpe-pme-artisans",
+      "theme": "economie",
+      "label": "TPE, PME et artisans",
+      "ancien": "tpe-pme-artisans"
+    },
+    {
+      "id": "autonomie-etablissements",
+      "theme": "education",
+      "label": "Autonomie et évaluation des établissements",
+      "ancien": "autonomie-etablissements"
+    },
+    {
+      "id": "batiments-scolaires",
+      "theme": "education",
+      "label": "Bâtiments scolaires",
+      "ancien": "batiments-scolaires"
+    },
+    {
+      "id": "bourses-etudiants",
+      "theme": "education",
+      "label": "Bourses et vie étudiante",
+      "ancien": "bourses-etudiants"
+    },
+    {
+      "id": "ecole-privee-mixite",
+      "theme": "education",
+      "label": "École privée, carte scolaire et mixité",
+      "ancien": "ecole-privee-mixite"
+    },
+    {
+      "id": "eleves-handicapes",
+      "theme": "education",
+      "label": "Élèves en situation de handicap",
+      "ancien": "eleves-handicapes"
+    },
+    {
+      "id": "enseignants",
+      "theme": "education",
+      "label": "Enseignants : recrutement et statut",
+      "ancien": "enseignants",
+      "regle": "Statut et recrutement des enseignants, y compris dans le supérieur."
+    },
+    {
+      "id": "enseignement-superieur",
+      "theme": "education",
+      "label": "Enseignement supérieur",
+      "ancien": "recherche-universites",
+      "regle": "Organisation universitaire, droits d’inscription, diplômes et sélection. Distinguer statut enseignant, bourses et recherche. Les seuls frais d’inscription ne créent pas un lien avec les bourses."
+    },
+    {
+      "id": "internats-soutien",
+      "theme": "education",
+      "label": "Internats et soutien scolaire",
+      "ancien": "internats-soutien"
+    },
+    {
+      "id": "formation-orientation",
+      "theme": "education",
+      "label": "Orientation et formations professionnelles",
+      "ancien": "formation-orientation"
+    },
+    {
+      "id": "parcoursup-examens",
+      "theme": "education",
+      "label": "Parcoursup, brevet et baccalauréat",
+      "ancien": "parcoursup-examens"
+    },
+    {
+      "id": "politique-recherche",
+      "theme": "education",
+      "label": "Politique de recherche",
+      "ancien": "recherche-universites",
+      "regle": "Objectifs, financement et organismes scientifiques, y compris les programmes sectoriels. Distinguer actes de soins et gouvernance universitaire."
+    },
+    {
+      "id": "rythmes-scolaires",
+      "theme": "education",
+      "label": "Rythmes et temps scolaires",
+      "ancien": "rythmes-scolaires"
+    },
+    {
+      "id": "savoirs-fondamentaux",
+      "theme": "education",
+      "label": "Savoirs fondamentaux et programmes",
+      "ancien": "savoirs-fondamentaux"
+    },
+    {
+      "id": "classes-prioritaire",
+      "theme": "education",
+      "label": "Taille des classes et éducation prioritaire",
+      "ancien": "classes-prioritaire"
+    },
+    {
+      "id": "vie-scolaire",
+      "theme": "education",
+      "label": "Vie scolaire, harcèlement, éducation à la vie affective",
+      "ancien": "vie-scolaire"
+    },
+    {
+      "id": "assurance-chomage",
+      "theme": "emploi",
+      "label": "Assurance chômage",
+      "ancien": "assurance-chomage"
+    },
+    {
+      "id": "creation-emplois-jeunes",
+      "theme": "emploi",
+      "label": "Création d'emplois et emploi des jeunes",
+      "ancien": "creation-emplois-jeunes"
+    },
+    {
+      "id": "discriminations-travail",
+      "theme": "emploi",
+      "label": "Discriminations et conditions de travail",
+      "ancien": "discriminations-travail"
+    },
+    {
+      "id": "code-du-travail",
+      "theme": "emploi",
+      "label": "Droit du travail",
+      "ancien": "code-du-travail"
+    },
+    {
+      "id": "formation-reconversion",
+      "theme": "emploi",
+      "label": "Formation et reconversion",
+      "ancien": "formation-reconversion"
+    },
+    {
+      "id": "democratie-entreprise",
+      "theme": "emploi",
+      "label": "Pouvoir des salariés dans l'entreprise",
+      "ancien": "democratie-entreprise",
+      "regle": "Pouvoir de décision des salariés sur l’entreprise ou la gestion d’un organisme paritaire."
+    },
+    {
+      "id": "securite-emploi-formation",
+      "theme": "emploi",
+      "label": "Sécurité d'emploi et de formation",
+      "ancien": "securite-emploi-formation"
+    },
+    {
+      "id": "statuts-metiers",
+      "theme": "emploi",
+      "label": "Statuts et revalorisation des métiers",
+      "ancien": "statuts-metiers"
+    },
+    {
+      "id": "temps-de-travail",
+      "theme": "emploi",
+      "label": "Temps de travail",
+      "ancien": "temps-de-travail"
+    },
+    {
+      "id": "aides-energie",
+      "theme": "energie",
+      "label": "Aides à l'énergie",
+      "ancien": "aides-energie"
+    },
+    {
+      "id": "barrages",
+      "theme": "energie",
+      "label": "Barrages hydroélectriques",
+      "ancien": "barrages"
+    },
+    {
+      "id": "electricite-decarbonee",
+      "theme": "energie",
+      "label": "Électricité décarbonée et électrification",
+      "ancien": "electricite-decarbonee"
+    },
+    {
+      "id": "sortie-fossiles",
+      "theme": "energie",
+      "label": "Énergies fossiles et dépendance",
+      "ancien": "sortie-fossiles"
+    },
+    {
+      "id": "renouvelables",
+      "theme": "energie",
+      "label": "Éolien, solaire et énergies renouvelables",
+      "ancien": "renouvelables"
+    },
+    {
+      "id": "souverainete-energetique",
+      "theme": "energie",
+      "label": "Indépendance et souveraineté énergétique",
+      "ancien": "souverainete-energetique"
+    },
+    {
+      "id": "nucleaire",
+      "theme": "energie",
+      "label": "Nucléaire",
+      "ancien": "nucleaire"
+    },
+    {
+      "id": "prix-electricite",
+      "theme": "energie",
+      "label": "Prix de l'électricité",
+      "ancien": "prix-electricite"
+    },
+    {
+      "id": "renovation-energetique",
+      "theme": "energie",
+      "label": "Rénovation énergétique",
+      "ancien": "renovation-energetique"
+    },
+    {
+      "id": "budget-europeen",
+      "theme": "europe",
+      "label": "Budget et fonds européens",
+      "ancien": "budget-europeen"
+    },
+    {
+      "id": "cooperation-europeenne",
+      "theme": "europe",
+      "label": "Coopération entre États européens",
+      "ancien": "cooperation-europeenne"
+    },
+    {
+      "id": "surtransposition",
+      "theme": "europe",
+      "label": "Directives et surtransposition",
+      "ancien": "surtransposition"
+    },
+    {
+      "id": "elargissement-ue",
+      "theme": "europe",
+      "label": "Élargissement de l'Union européenne",
+      "ancien": "elargissement-ue"
+    },
+    {
+      "id": "federalisme-europeen",
+      "theme": "europe",
+      "label": "Fédéralisme européen",
+      "ancien": "federalisme-europeen"
+    },
+    {
+      "id": "harmonisation",
+      "theme": "europe",
+      "label": "Harmonisation sociale, fiscale et écologique",
+      "ancien": "harmonisation"
+    },
+    {
+      "id": "regles-marche-europeen",
+      "theme": "europe",
+      "label": "Règles et marché européens",
+      "ancien": "regles-marche-europeen",
+      "regle": "Règles européennes affectant les échanges et leur adoption, notamment veto commercial national. Exclure le simple lieu européen."
+    },
+    {
+      "id": "souverainete-europeenne",
+      "theme": "europe",
+      "label": "Souveraineté européenne",
+      "ancien": "souverainete-europeenne"
+    },
+    {
+      "id": "sortie-traites",
+      "theme": "europe",
+      "label": "Traités européens et appartenance à l’UE",
+      "ancien": "sortie-traites",
+      "regle": "Appartenance à l’Union et traités constitutifs. Exclure les accords de commerce. Une révision constitutionnelle précisément décrite relève de la Constitution."
+    },
+    {
+      "id": "allocations-familiales",
+      "theme": "famille",
+      "label": "Allocations et politique familiale",
+      "ancien": "allocations-familiales"
+    },
+    {
+      "id": "animaux-compagnie",
+      "theme": "famille",
+      "label": "Animaux de compagnie",
+      "ancien": "animaux-compagnie"
+    },
+    {
+      "id": "conges-aidants",
+      "theme": "famille",
+      "label": "Congés parentaux et aidants",
+      "ancien": "conges-aidants"
+    },
+    {
+      "id": "egalite-femmes-hommes",
+      "theme": "famille",
+      "label": "Égalité femmes-hommes et lutte contre les discriminations",
+      "ancien": "egalite-femmes-hommes"
+    },
+    {
+      "id": "engagement-civique",
+      "theme": "famille",
+      "label": "Engagement et service civique",
+      "ancien": "service-civique-national",
+      "regle": "Service organisé d’intérêt général, même obligatoire. Une option militaire ne change pas le socle civil. Pour un parcours sans dominante, préférer le repli."
+    },
+    {
+      "id": "filiation-bioethique",
+      "theme": "famille",
+      "label": "Filiation et bioéthique",
+      "ancien": "filiation-bioethique"
+    },
+    {
+      "id": "jeunesse-associations",
+      "theme": "famille",
+      "label": "Jeunesse et vie associative",
+      "ancien": "jeunesse-associations"
+    },
+    {
+      "id": "pauvrete-minima",
+      "theme": "famille",
+      "label": "Lutte contre la pauvreté",
+      "ancien": "pauvrete-minima",
+      "regle": "Plans contre la précarité, accompagnement et solidarité alimentaire. Distinguer les prestations monétaires individuelles."
+    },
+    {
+      "id": "petite-enfance-enfance",
+      "theme": "famille",
+      "label": "Petite enfance et protection de l'enfance",
+      "ancien": "petite-enfance-enfance"
+    },
+    {
+      "id": "sport-vie-sportive",
+      "theme": "famille",
+      "label": "Sport et vie sportive",
+      "ancien": null,
+      "regle": "Pratique, fédérations, statut des sportifs, financement du secteur et antidopage. Écarter paris, simple mention et enseignement scolaire ordinaire."
+    },
+    {
+      "id": "financement-securite-sociale",
+      "theme": "fiscalite",
+      "label": "Cotisations et recettes de la protection sociale",
+      "ancien": "financement-securite-sociale",
+      "regle": "Cotisations, taux, assiettes, CSG et compensation. Orienter programmation des soins vers Santé, équilibre général des comptes vers Budget et exonération ciblée vers Exonérations."
+    },
+    {
+      "id": "exonerations-credits",
+      "theme": "fiscalite",
+      "label": "Exonérations et crédits d'impôt",
+      "ancien": "exonerations-credits"
+    },
+    {
+      "id": "fiscalite-capital",
+      "theme": "fiscalite",
+      "label": "Fiscalité du capital",
+      "ancien": "fiscalite-capital"
+    },
+    {
+      "id": "fiscalite-ecologique",
+      "theme": "fiscalite",
+      "label": "Fiscalité écologique et carbone",
+      "ancien": "fiscalite-ecologique"
+    },
+    {
+      "id": "fiscalite-immobiliere",
+      "theme": "fiscalite",
+      "label": "Fiscalité immobilière",
+      "ancien": "fiscalite-immobiliere"
+    },
+    {
+      "id": "fraude-fiscale",
+      "theme": "fiscalite",
+      "label": "Fraude et évasion fiscales",
+      "ancien": "fraude-fiscale"
+    },
+    {
+      "id": "succession-patrimoine",
+      "theme": "fiscalite",
+      "label": "Héritage et patrimoine",
+      "ancien": "succession-patrimoine"
+    },
+    {
+      "id": "impots-production",
+      "theme": "fiscalite",
+      "label": "Impôts de production et des entreprises",
+      "ancien": "impots-production"
+    },
+    {
+      "id": "niches-fiscales",
+      "theme": "fiscalite",
+      "label": "Niches fiscales",
+      "ancien": "niches-fiscales"
+    },
+    {
+      "id": "tva",
+      "theme": "fiscalite",
+      "label": "TVA et taxes sur la consommation",
+      "ancien": "tva"
+    },
+    {
+      "id": "asile",
+      "theme": "immigration",
+      "label": "Droit d'asile",
+      "ancien": "asile"
+    },
+    {
+      "id": "expulsions-retention",
+      "theme": "immigration",
+      "label": "Expulsions et rétention",
+      "ancien": "expulsions-retention"
+    },
+    {
+      "id": "frontieres-schengen",
+      "theme": "immigration",
+      "label": "Frontières et Schengen",
+      "ancien": "frontieres-schengen"
+    },
+    {
+      "id": "immigration-travail",
+      "theme": "immigration",
+      "label": "Immigration de travail et quotas",
+      "ancien": "immigration-travail"
+    },
+    {
+      "id": "integration-nationalite",
+      "theme": "immigration",
+      "label": "Intégration, séjour et nationalité",
+      "ancien": "integration-nationalite"
+    },
+    {
+      "id": "haute-fonction-publique",
+      "theme": "institutions",
+      "label": "Administration d'État",
+      "ancien": "haute-fonction-publique"
+    },
+    {
+      "id": "protection-animale-droit",
+      "theme": "institutions",
+      "label": "Bien-être et protection des animaux",
+      "ancien": "protection-animale-droit"
+    },
+    {
+      "id": "participation-citoyenne",
+      "theme": "institutions",
+      "label": "Démocratie participative",
+      "ancien": "participation-citoyenne"
+    },
+    {
+      "id": "droits-libertes",
+      "theme": "institutions",
+      "label": "Droits et libertés, lanceurs d'alerte",
+      "ancien": "droits-libertes"
+    },
+    {
+      "id": "mode-de-scrutin",
+      "theme": "institutions",
+      "label": "Mode de scrutin et vote",
+      "ancien": "mode-de-scrutin"
+    },
+    {
+      "id": "normes-administration",
+      "theme": "institutions",
+      "label": "Normes et simplification administrative",
+      "ancien": "normes-administration",
+      "regle": "Normes et organisation interne du traitement des dossiers. Distinguer le droit de recours ou la démarche ouverte au public."
+    },
+    {
+      "id": "conflits-interets",
+      "theme": "institutions",
+      "label": "Pantouflage et conflits d'intérêts",
+      "ancien": "conflits-interets"
+    },
+    {
+      "id": "pouvoirs-president-parlement",
+      "theme": "institutions",
+      "label": "Président, gouvernement et Parlement",
+      "ancien": "pouvoirs-president-parlement"
+    },
+    {
+      "id": "privileges-elus",
+      "theme": "institutions",
+      "label": "Privilèges des élus et statut des anciens présidents",
+      "ancien": "privileges-elus"
+    },
+    {
+      "id": "referendum",
+      "theme": "institutions",
+      "label": "Référendum et Constitution",
+      "ancien": "referendum"
+    },
+    {
+      "id": "sixieme-republique",
+      "theme": "institutions",
+      "label": "Refondation de la République",
+      "ancien": "sixieme-republique"
+    },
+    {
+      "id": "decentralisation",
+      "theme": "institutions",
+      "label": "Régions, communes et décentralisation",
+      "ancien": "decentralisation"
+    },
+    {
+      "id": "transparence-lobbying",
+      "theme": "institutions",
+      "label": "Transparence et lobbying",
+      "ancien": "transparence-lobbying"
+    },
+    {
+      "id": "traites-commerciaux",
+      "theme": "international",
+      "label": "Accords commerciaux",
+      "ancien": "accords-commerciaux",
+      "regle": "Négociation, clauses et dénonciation des accords. Une mesure douanière unilatérale relève du commerce. Une exception protégeant directement un secteur doté d’un sujet précis y reste prioritaire."
+    },
+    {
+      "id": "afrique-francophonie",
+      "theme": "international",
+      "label": "Afrique et francophonie",
+      "ancien": "afrique-francophonie"
+    },
+    {
+      "id": "aide-developpement",
+      "theme": "international",
+      "label": "Aide au développement",
+      "ancien": "aide-developpement"
+    },
+    {
+      "id": "desarmement",
+      "theme": "international",
+      "label": "Armes nucléaires et désarmement",
+      "ancien": "desarmement"
+    },
+    {
+      "id": "cyber-drones",
+      "theme": "international",
+      "label": "Cyberdéfense, drones et IA militaire",
+      "ancien": "cyber-drones"
+    },
+    {
+      "id": "defense-europeenne",
+      "theme": "international",
+      "label": "Défense européenne",
+      "ancien": "defense-europeenne"
+    },
+    {
+      "id": "defense-armees",
+      "theme": "international",
+      "label": "Défense, armées et budget militaire",
+      "ancien": "defense-armees"
+    },
+    {
+      "id": "diplomatie",
+      "theme": "international",
+      "label": "Diplomatie et coopération",
+      "ancien": "diplomatie"
+    },
+    {
+      "id": "espace",
+      "theme": "international",
+      "label": "Espace",
+      "ancien": "espace"
+    },
+    {
+      "id": "marine",
+      "theme": "international",
+      "label": "Marine et forces navales",
+      "ancien": "marine"
+    },
+    {
+      "id": "onu-droit-international",
+      "theme": "international",
+      "label": "ONU et droit international",
+      "ancien": "onu-droit-international"
+    },
+    {
+      "id": "otan-dissuasion",
+      "theme": "international",
+      "label": "OTAN et dissuasion nucléaire",
+      "ancien": "otan-dissuasion"
+    },
+    {
+      "id": "proche-orient",
+      "theme": "international",
+      "label": "Palestine, Israël et Proche-Orient",
+      "ancien": "proche-orient"
+    },
+    {
+      "id": "sanctions-internationales",
+      "theme": "international",
+      "label": "Sanctions internationales",
+      "ancien": "accords-commerciaux",
+      "regle": "Embargos et mesures coercitives envers des États ou leurs responsables. Exclure les sanctions pénales internes et la simple suspension de négociations."
+    },
+    {
+      "id": "service-militaire",
+      "theme": "international",
+      "label": "Service militaire et conscription militaire",
+      "ancien": "service-civique-national",
+      "regle": "Service militaire, conscription et incorporation explicites. Une simple inspiration militaire ou une mission civile obligatoire ne suffit pas."
+    },
+    {
+      "id": "ukraine",
+      "theme": "international",
+      "label": "Ukraine et Russie",
+      "ancien": "ukraine"
+    },
+    {
+      "id": "accession-propriete",
+      "theme": "logement",
+      "label": "Accession à la propriété",
+      "ancien": "accession-propriete"
+    },
+    {
+      "id": "action-logement",
+      "theme": "logement",
+      "label": "Action Logement",
+      "ancien": "action-logement"
+    },
+    {
+      "id": "logements-vacants",
+      "theme": "logement",
+      "label": "Bureaux et logements vacants",
+      "ancien": "logements-vacants"
+    },
+    {
+      "id": "dalo-droit-logement",
+      "theme": "logement",
+      "label": "DALO et droit au logement",
+      "ancien": "dalo-droit-logement"
+    },
+    {
+      "id": "expulsions",
+      "theme": "logement",
+      "label": "Expulsions locatives",
+      "ancien": "expulsions"
+    },
+    {
+      "id": "hebergement-urgence",
+      "theme": "logement",
+      "label": "Hébergement d'urgence",
+      "ancien": "hebergement-urgence"
+    },
+    {
+      "id": "logement-social",
+      "theme": "logement",
+      "label": "Logement social",
+      "ancien": "logement-social"
+    },
+    {
+      "id": "loyers",
+      "theme": "logement",
+      "label": "Loyers et location",
+      "ancien": "loyers"
+    },
+    {
+      "id": "locations-touristiques",
+      "theme": "logement",
+      "label": "Meublés touristiques",
+      "ancien": "locations-touristiques"
+    },
+    {
+      "id": "production-logements",
+      "theme": "logement",
+      "label": "Production de logements",
+      "ancien": "production-logements"
+    },
+    {
+      "id": "renovation-logement",
+      "theme": "logement",
+      "label": "Rénovation des logements",
+      "ancien": "renovation-logement"
+    },
+    {
+      "id": "speculation-credit-immobilier",
+      "theme": "logement",
+      "label": "Spéculation immobilière et crédit",
+      "ancien": "speculation-credit-immobilier"
+    },
+    {
+      "id": "urbanisme-construction",
+      "theme": "logement",
+      "label": "Urbanisme et procédures de construction",
+      "ancien": "urbanisme-construction"
+    },
+    {
+      "id": "acces-numerique",
+      "theme": "numerique",
+      "label": "Accès et services numériques",
+      "ancien": "acces-numerique"
+    },
+    {
+      "id": "donnees",
+      "theme": "numerique",
+      "label": "Données et logiciels libres",
+      "ancien": "donnees"
+    },
+    {
+      "id": "tech-europeenne",
+      "theme": "numerique",
+      "label": "Industrie technologique européenne, quantique",
+      "ancien": "tech-europeenne"
+    },
+    {
+      "id": "ia-usages",
+      "theme": "numerique",
+      "label": "Intelligence artificielle : usages et encadrement",
+      "ancien": "ia-usages",
+      "regle": "Conception, encadrement général et diffusion de l’IA. Lorsque le dispositif change une politique sectorielle identifiable, celle-ci est principale."
+    },
+    {
+      "id": "plateformes-reseaux",
+      "theme": "numerique",
+      "label": "Plateformes, réseaux sociaux et mineurs",
+      "ancien": "plateformes-reseaux"
+    },
+    {
+      "id": "souverainete-numerique",
+      "theme": "numerique",
+      "label": "Souveraineté et infrastructures numériques",
+      "ancien": "souverainete-numerique"
+    },
+    {
+      "id": "investissement-rattrapage-outre-mer",
+      "theme": "outre_mer",
+      "label": "Investissement et rattrapage des outre-mer",
+      "ancien": "investissement-rattrapage-outre-mer"
+    },
+    {
+      "id": "nouvelle-caledonie",
+      "theme": "outre_mer",
+      "label": "Nouvelle-Calédonie",
+      "ancien": "nouvelle-caledonie"
+    },
+    {
+      "id": "statuts-autonomie",
+      "theme": "outre_mer",
+      "label": "Statuts, autonomie et institutions des outre-mer",
+      "ancien": "statuts-autonomie"
+    },
+    {
+      "id": "vie-chere-outre-mer",
+      "theme": "outre_mer",
+      "label": "Vie chère et économie des outre-mer",
+      "ancien": "vie-chere-outre-mer"
+    },
+    {
+      "id": "age-depart",
+      "theme": "retraites",
+      "label": "Âge de départ et durée de cotisation",
+      "ancien": "age-depart"
+    },
+    {
+      "id": "penibilite-carrieres",
+      "theme": "retraites",
+      "label": "Pénibilité et carrières longues",
+      "ancien": "penibilite-carrieres"
+    },
+    {
+      "id": "petites-pensions",
+      "theme": "retraites",
+      "label": "Petites pensions et minimum de pension",
+      "ancien": "petites-pensions",
+      "regle": "Petites retraites, pension minimale et ASPA. Écarter les règles d’indexation de toutes les pensions."
+    },
+    {
+      "id": "reforme-gouvernance",
+      "theme": "retraites",
+      "label": "Réforme des retraites et gouvernance du système",
+      "ancien": "reforme-gouvernance"
+    },
+    {
+      "id": "repartition-capitalisation",
+      "theme": "retraites",
+      "label": "Répartition et capitalisation",
+      "ancien": "repartition-capitalisation"
+    },
+    {
+      "id": "arrets-maladie-fraude",
+      "theme": "sante",
+      "label": "Arrêts maladie et fraude à l'assurance maladie",
+      "ancien": "arrets-maladie-fraude"
+    },
+    {
+      "id": "autonomie-dependance",
+      "theme": "sante",
+      "label": "Autonomie, grand âge et handicap",
+      "ancien": "autonomie-dependance"
+    },
+    {
+      "id": "experimentation-animale",
+      "theme": "sante",
+      "label": "Expérimentation animale",
+      "ancien": "experimentation-animale"
+    },
+    {
+      "id": "hopital-acces-soins",
+      "theme": "sante",
+      "label": "Hôpital et accès aux soins",
+      "ancien": "hopital-acces-soins"
+    },
+    {
+      "id": "medicaments",
+      "theme": "sante",
+      "label": "Médicaments",
+      "ancien": "medicaments"
+    },
+    {
+      "id": "gouvernance-sante",
+      "theme": "sante",
+      "label": "Organisation du système de santé",
+      "ancien": "gouvernance-sante"
+    },
+    {
+      "id": "prevention-sante-publique",
+      "theme": "sante",
+      "label": "Prévention et santé publique",
+      "ancien": "prevention-sante-publique"
+    },
+    {
+      "id": "professions-medicales",
+      "theme": "sante",
+      "label": "Professions de santé",
+      "ancien": "professions-medicales"
+    },
+    {
+      "id": "remboursement",
+      "theme": "sante",
+      "label": "Remboursement et reste à charge",
+      "ancien": "remboursement"
+    },
+    {
+      "id": "sante-reproductive",
+      "theme": "sante",
+      "label": "Santé reproductive",
+      "ancien": "sante-reproductive"
+    },
+    {
+      "id": "justice-mineurs",
+      "theme": "securite",
+      "label": "Justice des mineurs",
+      "ancien": "justice-mineurs"
+    },
+    {
+      "id": "libertes-publiques",
+      "theme": "securite",
+      "label": "Libertés publiques et lois contestées",
+      "ancien": "libertes-publiques"
+    },
+    {
+      "id": "magistrats-justice",
+      "theme": "securite",
+      "label": "Magistrats et fonctionnement de la justice",
+      "ancien": "magistrats-justice"
+    },
+    {
+      "id": "narcotrafic",
+      "theme": "securite",
+      "label": "Narcotrafic et criminalité organisée",
+      "ancien": "narcotrafic"
+    },
+    {
+      "id": "peines-prisons",
+      "theme": "securite",
+      "label": "Peines et prisons",
+      "ancien": "peines-prisons"
+    },
+    {
+      "id": "police",
+      "theme": "securite",
+      "label": "Police et forces de l'ordre",
+      "ancien": "police"
+    },
+    {
+      "id": "protection-enfants",
+      "theme": "securite",
+      "label": "Protection des mineurs et contrôle d'honorabilité",
+      "ancien": "protection-enfants"
+    },
+    {
+      "id": "racisme-discriminations",
+      "theme": "securite",
+      "label": "Racisme et antisémitisme",
+      "ancien": "racisme-discriminations"
+    },
+    {
+      "id": "renseignement-cyber",
+      "theme": "securite",
+      "label": "Renseignement, cybercriminalité et ingérences",
+      "ancien": "renseignement-cyber"
+    },
+    {
+      "id": "securite-civile",
+      "theme": "securite",
+      "label": "Sécurité civile et pompiers",
+      "ancien": "securite-civile"
+    },
+    {
+      "id": "terrorisme-radicalisation",
+      "theme": "securite",
+      "label": "Terrorisme et radicalisation",
+      "ancien": "terrorisme-radicalisation"
+    },
+    {
+      "id": "violences-victimes",
+      "theme": "securite",
+      "label": "Violences faites aux femmes et victimes",
+      "ancien": "violences-victimes"
+    },
+    {
+      "id": "droits-sociaux-guichets",
+      "theme": "services_publics",
+      "label": "Accès aux droits et simplification des démarches",
+      "ancien": "droits-sociaux-guichets",
+      "regle": "Accès effectif, démarche et recours de l’usager. Écarter la seule automatisation du tri interne."
+    },
+    {
+      "id": "acces-services-publics",
+      "theme": "services_publics",
+      "label": "Accès aux services publics",
+      "ancien": "acces-services-publics"
+    },
+    {
+      "id": "equipements-accessibilite",
+      "theme": "services_publics",
+      "label": "Accessibilité et équipements publics",
+      "ancien": "equipements-accessibilite",
+      "regle": "Équipements publics mutualisés ou ouverts au public, y compris infrastructures aéroportuaires. Un usage occasionnel de locaux ne suffit pas."
+    },
+    {
+      "id": "collectivites-finances",
+      "theme": "services_publics",
+      "label": "Finances des collectivités",
+      "ancien": "collectivites-finances"
+    },
+    {
+      "id": "fonction-publique",
+      "theme": "services_publics",
+      "label": "Fonctionnaires et agents publics",
+      "ancien": "fonction-publique"
+    },
+    {
+      "id": "mobilite-sociale",
+      "theme": "services_publics",
+      "label": "Gratuité et tarifs des transports",
+      "ancien": "mobilite-sociale"
+    },
+    {
+      "id": "mobilites-quotidien",
+      "theme": "services_publics",
+      "label": "Mobilités et transports du quotidien",
+      "ancien": "mobilites-quotidien"
+    },
+    {
+      "id": "ferroviaire-sncf",
+      "theme": "services_publics",
+      "label": "Rail, SNCF et lignes",
+      "ancien": "ferroviaire-sncf"
+    }
+  ],
+  "scissions": {
+    "accords-commerciaux": [
+      "traites-commerciaux",
+      "sanctions-internationales"
+    ],
+    "recherche-universites": [
+      "politique-recherche",
+      "enseignement-superieur"
+    ],
+    "service-civique-national": [
+      "engagement-civique",
+      "service-militaire"
+    ]
+  }
+}

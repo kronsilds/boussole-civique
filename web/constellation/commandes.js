@@ -180,7 +180,9 @@ function buildControls() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open], #axePop, #vues[open]")) return;
     if (VISITE && !document.querySelector("dialog[open], #axePop")) { finVisite(true); return; }
-    if (!pageCourante() && (state.zoom || state.selected)) versEnsemble();
+    if (pageCourante()) return;
+    if (state.zoom || state.selected) versEnsemble();
+    else if (forme() === "rangees" && !state.list && state.sujets.length) remonter();
   });
 }
 function currentDark() {

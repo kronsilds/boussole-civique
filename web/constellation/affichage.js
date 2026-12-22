@@ -44,13 +44,15 @@ function vueActive() {
 }
 function afficherVues() {
   const f = forme(), rangees = $("rangeesView"), reponses = $("reponsesView");
+  // Déjà en rangées, et un autre niveau est demandé : les marques s'y déploient, la page ne bouge pas.
+  const deployer = f === "rangees" && AFFICHE.startsWith("rangees|") && !rangees.classList.contains("hidden") && !VISITE && niveauRangees() !== NIVEAU_RANG;
   $("unrated").classList.toggle("sj-cache", f !== "carte" || state.list);
   rangees.classList.toggle("hidden", f !== "rangees");
   reponses.classList.toggle("hidden", f !== "sujet");
-  if (f === "rangees") { dessinerRangees(); marquerRangees(); }
+  if (f === "rangees") { if (deployer) changerRangees(RANG_SOURCE); else dessinerRangees(); marquerRangees(); RANG_SOURCE = ""; }
   if (f === "sujet") dessinerReponses();
   const vue = [f, state.sujets.join(), state.list, state.tab, !!state.search, f === "sujet" && choisisThemes().join()].join("|");
-  if (AFFICHE && vue !== AFFICHE && !VISITE) {
+  if (AFFICHE && vue !== AFFICHE && !VISITE && !deployer) {
     const cible = vueActive();
     entree(cible);
     const haut = $("app").getBoundingClientRect().top + parseFloat(getComputedStyle($("app")).paddingTop);
@@ -90,7 +92,7 @@ function niveauxFil() {
   if (ids.length) n.push({ texte: nomSujets(ids), aller: () => { effacerRecherche(); choisirSujets(ids); } });
   if (state.search) n.push({ texte: `${state.sens ? "Sens" : "Mots"} · « ${state.search} »`, aller: versEnsemble });
   const ouvert = themeCommun();
-  if (ouvert) n.push({ texte: ouvert === theme ? "Propositions du thème" : themeName(ouvert), t: ouvert,
+  if (ouvert) n.push({ texte: ouvert === theme ? (parSujets() ? "Sujets du thème" : "Propositions du thème") : themeName(ouvert), t: ouvert,
     aller: () => montrerFiche({ theme: ouvert }) });
   if (c && CANDS.has(c)) n.push({ texte: candName(c), c, aller: () => selectCand(c) });
   if (!ouvert && t && (t !== theme || !propDansSujet(sel))) n.push({ texte: t === theme ? "Propositions du thème" : themeName(t), t, aller: () => allerEtoile(sel.star) });
@@ -111,6 +113,12 @@ function toutVoir() {
 }
 function allerTheme(t) {
   FILTRE_SUJET = "";
+  // En rangées, remonter d'un sujet : son thème ouvert, les sujets de chacun.
+  if (!state.list && forme() === "rangees" && themeCommun() !== t) {
+    effacerRecherche(); reprendreAxes();
+    state.sujets = []; state.hiddenThemes.delete(t); state.zoom = null; state.selected = { theme: t };
+    return render();
+  }
   effacerRecherche();
   poserThemes([t]);
   choisirSujets([]);
@@ -132,7 +140,7 @@ function clicFond(e) {
   if (clicsFermeture.has(e) || e.defaultPrevented || VISITE || e.detail > 1 || !getSelection().isCollapsed) return;
   if (e.target.closest("button, a, input, select, summary, label, [role=button], .clickable, #chart, #axePop, .side")) return;
   // Les gouttières, espaces entre colonnes et fonds des rangées, jamais le texte.
-  if (e.target.matches("#app, .sj-reponses > div, .sj-question > h3, .sj-col-tete, .sj-reperes, .sj-tete, .sj-echelle, .crumbs, #chartView, #rangeesView, #reponsesView, .sj-rang, .sj-zone, .sj-hors, .sj-zone svg, .sj-hors svg, .sj-colonnes, .sj-colonne, .sj-colonne > div:not(.sj-col-tete), .sj-rep, .sj-qui, .nv-sujets, .nv-themes, .nv-puces, .nv-tete, .sj-question")) remonter();
+  if (e.target.matches("#app, .sj-reponses > div, .sj-question > h3, .sj-col-tete, .sj-reperes, .sj-tete, .sj-echelle, .crumbs, #chartView, #rangeesView, #reponsesView, .sj-rang, .sj-sujet-ligne, .sj-cle, .sj-zone, .sj-hors, .sj-zone svg, .sj-hors svg, .sj-colonnes, .sj-colonne, .sj-colonne > div:not(.sj-col-tete), .sj-rep, .sj-qui, .nv-sujets, .nv-themes, .nv-puces, .nv-tete, .sj-question")) remonter();
 }
 function majFil() {
   if (!FIL) return;

@@ -197,6 +197,22 @@ class IntegrationTests(unittest.TestCase):
         R.integrer(base, export, R.plan(base, export))   # même export : elle reste active
         self.assertEqual(smic["statut"], "active")
 
+    def test_une_precision_ajoutee_a_la_main_survit_a_la_relecture_de_sa_source(self):
+        base = base_initiale()
+        m, export = base["mesures"][0], data(mesure(1, *SMIC, doc="doc-a", seg="s001"))
+        v = m["versions"][-1]
+        texte = v["description"] + " Dès 2027."
+        m["versions"].append({**v, "n": 2, "description": texte, "empreinte": B.empreinte(v["title"], texte),
+                              "nature": "precisee", "complete": v["empreinte"]})
+        m["proposition"]["description"] = texte
+        R.integrer(base, export, R.plan(base, export))
+        B.migrer(export, base=base)
+        self.assertEqual((len(m["versions"]), m["proposition"]["description"]), (2, texte))
+        autre = data(mesure(1, SMIC[0], SMIC[1] + " En deux temps.", doc="doc-a", seg="s001"))   # la source a changé
+        R.integrer(base, autre, R.plan(base, autre))
+        self.assertEqual((len(m["versions"]), m["versions"][-1]["nature"]), (3, "texte"))
+        self.assertEqual(m["proposition"]["description"], SMIC[1] + " En deux temps.")
+
     def test_uncertain_and_modified(self):
         base = base_initiale()
         uid_smic = base["mesures"][0]["uid"]

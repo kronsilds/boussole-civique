@@ -46,7 +46,7 @@ def compact(p: dict[str, Any], marker: dict[str, Any] | None) -> dict[str, Any]:
     row: dict[str, Any] = {
         "id": p["id"], "c": p["candidate_id"], "t": p["theme_id"],
         "sel": (marker or {}).get("selection") or p.get("selection") or "n8",
-        "title": short(p.get("title"), 160), "desc": short(p.get("description"), 500),
+        "title": short(p.get("title"), 160), "desc": short(p.get("description"), 800),
         "quote": short(evidence.get("quote"), 500), "url": p.get("source_url"), "src": short(p.get("source_title"), 140),
         "page": p.get("source_page"), "date": p.get("source_date"),
         "imp": p.get("importance"), "imp_src": p.get("importance_sources"),

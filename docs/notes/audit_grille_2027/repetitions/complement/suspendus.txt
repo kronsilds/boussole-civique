@@ -1,0 +1,17 @@
+# Reprises un temps suspendues, car elles réunissaient deux fiches séparées par une relecture antérieure (paire citée).
+# Toutes sont levées depuis la vérification dans les sources (verifications.txt). Lignes gardées pour la trace et lues par construire.py.
+E37|C090
+E47|C016
+E55|C027
+E58|115
+E67|40
+E81|C023
+E120|123
+E278|C119
+E300|C019
+E349|211
+E381|C019
+E417|C016
+E444|C019
+E513|C138
+E612|C016

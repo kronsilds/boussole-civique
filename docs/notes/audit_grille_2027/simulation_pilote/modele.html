@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Constellation 2027 · Simulation des 300 propositions</title>
+<style>
+:root{--ink:#172e3b;--sub:#4c6571;--bg:#f4f4ee;--soft:#dfede7;--teal:#006451;--rust:#99451f;--line:#cdd8d6}
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:26px 26px 70px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{border-top:5px solid var(--teal);padding-top:18px}h1,h2,h3{font-family:Georgia,serif;line-height:1.13;margin:12px 0}
+h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.03em}h2{font-size:28px}h3{font-size:22px}
+p{margin:8px 0}small,.sub{color:var(--sub);font-size:14px}.kicker{color:var(--teal);font-weight:bold;font-size:13px;letter-spacing:.11em}
+.cards,.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.cards>div,.cols>div{border:1px solid var(--line);border-radius:8px;padding:15px;background:white}
+.cards strong{font: bold 32px Georgia;display:block;color:var(--teal)}.cards .lead{background:var(--teal);color:white}.lead strong{color:white}
+.cols{grid-template-columns:1fr 1fr}.cols>div:last-child{background:var(--soft)}.cols b{color:var(--teal)}
+button,select,input{font:inherit;background:white;border:1px solid #96aaa9;padding:9px 12px;border-radius:6px;color:inherit;max-width:100%}button,select,summary{cursor:pointer}button.active{background:var(--ink);color:white}button:hover{border-color:var(--teal)}
+nav,.controls{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:15px 0}nav{border-bottom:1px solid var(--line);padding-bottom:17px}
+input{flex:1;min-width:180px}select{max-width:min(100%,290px)}.scroll{overflow:auto}table{width:100%;font-size:14px;border-collapse:collapse}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+tbody tr:hover{background:#e8eee8}.name{white-space:normal;text-align:left;background:none;border:0;text-decoration:underline;text-underline-offset:3px;color:var(--teal);padding:0}
+.brand{font-weight:bold;color:var(--teal)}.alert{color:var(--rust);font-weight:600}.panel,details{background:white;border:1px solid var(--line);padding:16px;border-radius:8px;margin:12px 0;overflow-wrap:anywhere}
+.panel{padding:18px 22px}.note{border-left:3px solid var(--teal);background:var(--soft);padding:12px 16px;margin:14px 0}
+summary{font-weight:600}summary div{font-weight:400;margin:6px 0 0 18px}blockquote{padding:11px 15px;margin:10px 0;background:#f9f5e9;border-left:3px solid #b57837}a{color:var(--teal)}.bar{width:100%;min-width:110px}.track{display:flex;flex-direction:column;gap:3px}.track i{display:block;height:7px;border-radius:1px;background:#8195a3}.track i:last-child{background:var(--teal)}.old{color:#4d6271}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#8195a3;margin:0 6px}.new{background:var(--teal)}.axis{display:block;max-width:520px;width:100%;margin:auto}footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}@media(max-width:740px){body{padding:14px}.cards{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.panel,details{padding:12px}summary div{margin-left:0}td,th{padding:7px 5px}.cards strong{font-size:26px}.bar{min-width:65px}nav button{font-size:14px;padding:8px}}
+</style></head>
+<body>
+<header><div class="kicker">CONSTELLATION 2027　/　ÉTUDE LOCALE · PILOTE 01</div>
+<h1>Quand le sujet détermine le thème</h1>
+<p>300 propositions relues, 20 candidats. Les notes et les poids restent identiques. La simulation ne modifie aucune donnée publiée.</p>
+<div id="cards" class="cards"></div></header>
+<nav id="tabs"></nav>
+<section id="synthese">
+<h2>Trois lectures des mêmes textes</h2>
+<p>La colonne « Mécanique » utilise le parent du sujet actuel. La colonne « Révisé » utilise celui du nouveau principal. Sans principal, les deux scénarios conservent le thème publié.</p>
+<p class="note" id="decomp"></p>
+<div class="panel"><div class="line"><b>Propositions par thème dans le pilote</b>　<small><i class="dot"></i>Publié <i class="dot new"></i>Révisé</small></div>
+<p class="sub">Ouvrez un thème pour voir les textes entrants, sortants et conservés. Les mouvements se lisent entre publié et révisé.</p>
+<div class="scroll"><table><thead><tr><th>Thème</th><th>Publié</th><th>Mécanique</th><th>Révisé</th><th>Comparaison</th><th>Entrées</th><th>Sorties</th><th>Sans sujet</th></tr></thead><tbody id="flux"></tbody></table></div></div>
+<h2>Cas à examiner</h2><div class="controls" id="shortcuts"></div>
+<div class="panel" id="diag"></div>
+</section>
+<section id="fiches" hidden>
+<h2>Les propositions, une à une</h2>
+<div class="controls"><select id="mode" aria-label="Comparaison"></select><select id="cand" aria-label="Candidat"></select><select id="theme" aria-label="Thème de départ ou d’arrivée"></select></div>
+<div class="controls"><select id="sujet" aria-label="Sujet révisé"></select><label><input style="min-width:auto" id="also" type="checkbox"> Inclure les liens</label>
+<input id="search" type="search" placeholder="N°, nom, identifiant, texte…" aria-label="Chercher"><button id="reset">Effacer</button></div>
+<div class="controls"><strong id="nb"></strong><button id="expand">Ouvrir les fiches</button></div><div id="results"></div>
+</section>
+<section id="carte" hidden>
+<h2>Bulles et positions des candidats</h2>
+<p>Calcul sur les 10 796 propositions visibles. Seuls les 300 textes du pilote peuvent changer de thème. Les effectifs dans cette vue incluent les textes hors pilote.</p>
+<div class="controls"><select id="star" aria-label="Candidat de la carte"></select><select id="bubble" aria-label="Bulle ou étoile"></select></div>
+<div id="detail" class="panel"></div>
+<h3>Bulles touchées par le pilote</h3><div class="controls"><select id="groupMode" aria-label="Filtre de bulles"></select></div>
+<div class="panel scroll"><table><thead><tr><th>Candidat et thème</th><th>Publié</th><th>Mécanique</th><th>Révisé</th><th>Δ Économie</th><th>Δ Société</th></tr></thead><tbody id="groups"></tbody></table></div>
+</section>
+<section id="grille" hidden>
+<h2>195 sujets, un seul parent chacun</h2>
+<p>Les trois sujets scindés gardent chacun deux destinations. Les compteurs portent seulement sur le pilote. Un sujet absent de l’échantillon reste disponible dans la grille.</p>
+<div class="controls"><select id="action" aria-label="Révision"></select><select id="parent" aria-label="Parent"></select><input id="find" type="search" aria-label="Rechercher un sujet" placeholder="Libellé, clé, règle…"></div><b id="ng"></b><div id="list"></div>
+</section>
+<footer><small>Étude sur l’export du 20 décembre 2026 à 23 h 14 UTC. Moyenne robuste pondérée, axes Économie et Société. Les secondaires servent à la découverte uniquement. Aucun accord politique n’est inféré. Échantillon enrichi en cas difficiles, sans extrapolation au corpus.</small></footer>
+<script>
+const {version,bilan:b,rows,totaux,grid,cartes,noms,themes}=/*DONNEES*/;
+const $=s=>document.getElementById(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const fmt=n=>n==null?'—':(n>0?'+':'')+n.toLocaleString('fr-FR',{maximumFractionDigits:1}),diff=(a,d)=>a==null||d==null?null:d-a;
+function button(text,fn,c=''){const e=document.createElement('button');e.textContent=text;e.onclick=fn;e.className=c;return e}
+function opts(id,map,label){const e=$(id);e.replaceChildren();if(label)e.add(new Option(label,''));for(const [k,v] of Object.entries(map))e.add(new Option(v,k))}
+const tabs={synthese:'Bilan',fiches:'300 propositions',carte:'Bulles et étoiles',grille:'Grille révisée'};
+for(const [id,label] of Object.entries(tabs))$('tabs').append(button(label,()=>tab(id)));
+function tab(id){Object.keys(tabs).forEach((k,i)=>{$(k).hidden=k!==id;$('tabs').children[i].className=k===id?'active':''});window.scrollTo(0,0)}
+const metrics=[[b.depl+' / 300','changent de thème'],[b.avant+' → '+b.apres,'avec un sujet principal'],[b.liens,'liens sur '+(b.un+b.deux)+' textes'],[b.diff,'clés de sujet modifiées']];
+$('cards').innerHTML=metrics.map(([n,s],i)=>'<div class="'+(i?'':'lead')+'"><strong>'+n+'</strong>'+s+'</div>').join('');
+$('decomp').textContent='La bascule mécanique déplacerait '+b.meca+' textes. La révision évite '+b.evites+' de ces déplacements, en ajoute '+b.ajoutes+' et change la destination de '+b.rediriges+' autres. Sur les 60 textes sans sujet, '+b.gagnes+' en reçoivent un. '+b.perdus+' anciens rattachements restent en suspens.';
+const max=Math.max(...totaux.flatMap(t=>[t.avant,t.apres]));
+for(const t of totaux){
+ const tr=document.createElement('tr');tr.innerHTML='<td></td><td>'+t.avant+'</td><td>'+t.meca+'</td><td class="brand">'+t.apres+'</td><td class="bar"><span class="track"><i style="width:'+100*t.avant/max+'%"></i><i style="width:'+100*t.apres/max+'%"></i></span></td><td>'+t.entrees+'</td><td>'+t.sorties+'</td><td>'+t.sans+'</td>';
+ tr.firstChild.append(button(themes[t.t],()=>fiches({theme:t.t}),'name'));$('flux').append(tr)
+}
+const modes={'Tous les textes':r=>true,'Changent de thème':r=>r.origine!==r.apres,'Même thème, autre sujet':r=>r.origine===r.apres&&r.avant!==r.sid,'Déplacement évité':r=>r.origine!==r.meca&&r.origine===r.apres,'Nouveau déplacement':r=>r.origine===r.meca&&r.origine!==r.apres,'Destination différente':r=>r.meca!==r.apres&&r.origine!==r.meca&&r.origine!==r.apres,'Gagnent un sujet':r=>!r.avant&&r.sid,'Perdent un sujet':r=>r.avant&&!r.sid,'Sans principal':r=>!r.sid,'Avec lien secondaire':r=>r.liens.length,'Deux liens':r=>r.liens.length===2,'Réponses à examiner':r=>r.rep,'Écarts de version':r=>r.version};
+opts('mode',Object.fromEntries(Object.entries(modes).map(([k,f])=>[k,k+' ('+rows.filter(f).length+')'])));
+opts('cand',noms,'Tous les candidats');opts('theme',themes,'Thème avant ou après');
+opts('sujet',Object.fromEntries(grid.filter(s=>s.n+s.l).map(s=>[s.id,s.label])),'Tous les sujets révisés');
+let expanded=false;
+function fiches(init={}){
+ for(const id of ['cand','theme','search','sujet'])$(id).value=init[id]||'';
+ $('mode').value=init.mode||'Tous les textes';$('also').checked=!!init.also;expanded=false;draw();tab('fiches')
+}
+function draw(){
+ const t=$('theme').value,c=$('cand').value,s=$('sujet').value,q=norm($('search').value.trim());
+ const z=rows.filter(r=>modes[$('mode').value](r)&&(!t||t===r.origine||t===r.apres)&&(!c||r.c===c)&&(!q||(/^\d+$/.test(q)?r.n===+q:norm([r.id,r.nom,r.titre,r.citation,r.description,r.principal,r.sujet].join(' ')).includes(q)))&&(!s||r.sid===s||($('also').checked&&r.liens.some(x=>x.id===s))));
+ if(s)z.sort((a,b)=>Number(b.sid===s)-Number(a.sid===s));
+ const linked=z.filter(r=>s&&r.sid!==s).length;
+ $('nb').textContent=z.length+' / 300'+(s?' · '+(z.length-linked)+' principaux, '+linked+' par lien':'');
+ $('expand').textContent=expanded?'Fermer les fiches':'Ouvrir les fiches';
+ $('results').innerHTML=z.map(r=>'<details '+(expanded?'open':'')+'><summary>'+r.n+' · '+esc(r.nom)+'　'+esc(r.titre)+'<div class="'+(r.origine===r.apres?'sub':'alert')+'">'+esc(themes[r.origine])+' → '+esc(themes[r.apres])+(s&&r.sid!==s?' · par lien':'')+'</div><div>'+esc(r.principal)+(r.liens.length?' · '+r.liens.length+' lien(s)':'')+'</div></summary><div class="cols"><div><small>PUBLIÉ</small><p><b>'+esc(r.sujet)+'</b></p>'+esc(themes[r.origine])+'<p class="sub">Bascule mécanique → '+esc(themes[r.meca])+'</p></div><div><small>SIMULATION</small><p><b>'+esc(r.principal)+'</b></p>'+esc(themes[r.apres])+'<p class="sub">'+esc(r.etat)+'</p></div></div><blockquote>'+esc(r.citation)+'</blockquote><p class="sub">'+esc(r.description)+'</p><p>'+esc(r.motif)+'</p>'+(r.arbitrage&&r.arbitrage!==r.motif?'<p class="sub">Arbitrage · '+esc(r.arbitrage)+'</p>':'')+r.liens.map(v=>'<p class="note"><b>Aussi lié à '+esc(v.label)+'</b> · '+esc(v.motif)+'</p>').join('')+'<p class="alert">'+esc([r.rep,r.version].filter(Boolean).join(' · '))+'</p><small>'+esc(r.id)+' · '+esc(r.source)+(/^https?:\/\//i.test(r.url)?' · <a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">Source</a>':'')+'</small></details>').join('')
+}
+for(const id of ['mode','cand','theme','sujet','also'])$(id).onchange=draw;
+$('search').oninput=draw;$('reset').onclick=()=>fiches();$('expand').onclick=()=>{expanded=!expanded;draw()};
+
+const stages=['origine','meca','apres'],legend=['Publié','Mécanique','Révisé'],colors=['#546f86','#ad542b','#006451'];
+const get=(k,s)=>cartes[s][k.includes('|')?'bulles':'etoiles'][k]||[null,null,null,null,null];
+const keys=[...new Set(stages.flatMap(s=>Object.keys(cartes[s].bulles)))];
+const touched=new Set(rows.filter(r=>r.origine!==r.apres).flatMap(r=>[r.c+'|'+r.origine,r.c+'|'+r.apres]));
+const delta=(k,j)=>diff(get(k,'origine')[j],get(k,'apres')[j]);
+const big=(k,n=0)=>[1,2].some(j=>Math.abs(delta(k,j))>=10&&Math.min(get(k,'origine')[j+2],get(k,'apres')[j+2])>=n);
+const filters={'Toutes les bulles touchées':k=>touched.has(k),'Disparitions':k=>get(k,'origine')[0]&&!get(k,'apres')[0],
+ 'Créations':k=>!get(k,'origine')[0]&&get(k,'apres')[0],'Au moins 10 points':k=>big(k),'10 points et 5 notes par côté':k=>big(k,5),'Étoiles':k=>!k.includes('|')};
+function groupKeys(label){return (label==='Étoiles'?Object.keys(noms):keys).filter(filters[label])}
+opts('star',noms);opts('groupMode',Object.fromEntries(Object.keys(filters).map(k=>[k,k+' ('+groupKeys(k).length+')'])));
+function openBubble(c,t=''){
+ $('star').value=c;opts('bubble',Object.fromEntries(Object.entries(themes).filter(([id])=>keys.includes(c+'|'+id))),'Étoile du candidat');
+ $('bubble').value=t;detail();tab('carte')
+}
+function graph(sets){
+ const x=v=>189+v*1.35,y=v=>163-v*1.35;
+ let s='<svg class="axis" viewBox="0 0 378 341" role="img" aria-label="Positions sur les axes Économie et Société. Les valeurs sont dans le tableau."><rect x="54" y="28" width="270" height="270" fill="#f3f6f5"/>';
+ for(const v of [-100,-50,0,50,100]){
+  s+='<path stroke="'+(v?'#dce4e2':'#879b9b')+'" d="M54 '+y(v)+'H324 M'+x(v)+' 28V298"/><g fill="#4c6571" font-size="11"><text text-anchor="end" x="48" y="'+(y(v)+4)+'">'+v+'</text><text x="'+x(v)+'" text-anchor="middle" y="314">'+v+'</text></g>';
+ }
+ s+='<g font-size="13" fill="#172e3b" text-anchor="middle"><text x="189" y="17">Société</text><text x="189" y="334">Économie</text></g>';
+ for(const [i,p] of sets.entries())if(p[1]!=null&&p[2]!=null)s+='<circle cx="'+x(p[1])+'" cy="'+y(p[2])+'" r="'+[10,7,4][i]+'" stroke-width="2.4" stroke="'+colors[i]+'" fill="'+(i===2?colors[i]:'none')+'"><title>'+legend[i]+' · '+fmt(p[1])+' / '+fmt(p[2])+'</title></circle>';
+ return s+'</svg>'
+}
+function detail(){
+ const c=$('star').value,t=$('bubble').value,k=t?c+'|'+t:c,z=stages.map(s=>get(k,s));
+ const list=rows.filter(r=>r.c===c&&(!t||r.origine===t||r.apres===t)),mouv=list.filter(r=>r.origine!==r.apres);
+ $('detail').innerHTML='<h3>'+esc(noms[c])+' · '+esc(themes[t]||'Étoile')+'</h3><div class="cols"><div>'+graph(z)+'</div><div><div class="scroll"><table><thead><tr><th>Scénario</th>'+(t?'<th>N</th>':'')+'<th>Économie</th><th>Société</th></tr></thead><tbody>'+z.map((p,i)=>'<tr><td style="color:'+colors[i]+'"><b>'+legend[i]+'</b></td>'+(t?'<td>'+(p[0]||0)+'</td>':'')+[1,2].map(j=>'<td>'+fmt(p[j])+(t?'<br><small>'+(p[j+2]||0)+' notes</small>':'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="sub">Axes de −100 à +100. Un tiret indique une position indisponible. Seules les coordonnées complètes sont tracées. Les cercles peuvent se superposer.</p><p><b>'+ (t?(mouv.filter(r=>r.apres===t).length+' entrées et '+mouv.filter(r=>r.origine===t).length+' sorties'):mouv.length+' changements de thème')+'</b> sur '+list.length+' fiches du pilote.</p>'+(t&&z[0][0]&&!z[2][0]?'<p class="alert">La bulle disparaîtrait. Les propositions restent accessibles dans leurs thèmes de destination.</p>':'')+'</div></div>';
+ if(list.length)$('detail').append(button('Voir les '+list.length+' fiches concernées',()=>fiches({cand:c,theme:t})))
+}
+function groups(){
+ const box=$('groups');box.replaceChildren();
+ const max=k=>Math.max(...[1,2].map(j=>Math.abs(delta(k,j))));
+ for(const k of groupKeys($('groupMode').value).sort((a,b)=>max(b)-max(a))){
+ const [c,t]=k.split('|'),tr=document.createElement('tr');
+ tr.innerHTML='<td></td>'+stages.map(s=>'<td>'+(t?get(k,s)[0]||0:'—')+'</td>').join('')+[1,2].map(j=>'<td class="'+(Math.abs(delta(k,j))>=10?'alert':'')+'">'+fmt(delta(k,j))+'</td>').join('');
+ tr.firstChild.append(button(noms[c]+(t?' · '+themes[t]:''),()=>openBubble(c,t),'name'));box.append(tr)
+ }}
+$('star').onchange=()=>openBubble($('star').value);$('bubble').onchange=detail;$('groupMode').onchange=groups;
+for(const [c,t] of [['glucksmann','culture'],['branco','sante'],['markovic','international']])$('shortcuts').append(button(noms[c]+' · '+themes[t],()=>openBubble(c,t)));
+$('diag').innerHTML='<h3>Effet dans la vue complète</h3><p>En conservant les '+(b.visible-b.n).toLocaleString('fr-FR')+' autres textes à leur place, le nombre de bulles passe de '+Object.keys(cartes.origine.bulles).length+' à '+Object.keys(cartes.apres.bulles).length+'. '+keys.filter(k=>big(k)).length+' bulles changent d’au moins dix points sur un axe comparable, dont '+keys.filter(k=>big(k,5)).length+' avec cinq notes ou plus de chaque côté sur cet axe.</p><p class="sub">Une évolution de la composition des groupes peut déplacer un centre même si les notes ne bougent pas. Ces chiffres ne prédisent pas le résultat d’une migration générale.</p>';
+$('diag').append(button('Examiner les disparitions',()=>{$('groupMode').value='Disparitions';groups();tab('carte');$('groupMode').scrollIntoView()}));
+opts('action',Object.fromEntries([...new Set(grid.map(s=>s.action))].map(k=>[k,k])),'Toutes les actions');opts('parent',themes,'Tous les parents');
+function subjects(){
+ const q=norm($('find').value),z=grid.filter(s=>(!$('action').value||s.action===$('action').value)&&(!$('parent').value||s.t===$('parent').value)&&norm([s.id,s.label,s.rule,s.from].join(' ')).includes(q));
+ $('ng').textContent=z.length+' sujets · nombre de principaux, de candidats et de liens dans le pilote uniquement';
+ $('list').replaceChildren();
+ for(const s of z.sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label,'fr'))){
+ const box=document.createElement('details');
+ box.innerHTML='<summary>'+esc(s.label)+'　<small>'+esc(themes[s.t])+' · '+s.action+'</small><div>'+s.n+' principaux · '+s.c+' candidats · '+s.l+' liens'+(s.seuil?' · seuil atteint dans le pilote':'')+'</div></summary><p>'+esc(s.rule||'Périmètre antérieur conservé.')+'</p><p class="sub">'+esc(s.id)+(s.from&&s.from!==s.id?' · issu de '+esc(s.from):'')+'</p>';
+ if(s.n+s.l)box.append(button('Voir les textes et liens',()=>fiches({sujet:s.id,also:true})));$('list').append(box)
+ }}
+$('find').oninput=subjects;$('parent').onchange=subjects;$('action').onchange=subjects;
+draw();groups();subjects();openBubble('branco','sante');tab('synthese');
+</script></body></html>

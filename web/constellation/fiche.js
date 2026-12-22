@@ -165,7 +165,7 @@ function renderDetail(stars = LAST_STARS, vueRedessinee = false) {
   const avant = DETAIL_CLE, position = corps.scrollTop;
   // La pastille d’origine sert uniquement à l’animation, jamais au partage de la comparaison.
   const source = state.selected?.star && !state.selected.prop && themeRangees() ? state.selected.star : null;
-  if (source) { state.selected = { theme: themeRangees() }; state.zoom = null; }
+  if (source) { RANG_SOURCE = source.split("|")[0]; state.selected = { theme: themeRangees() }; state.zoom = null; }
   renderDetailCorps(stars);
   // L’en-tête et le corps sont frères. On réutilise le même conteneur pour garder
   // la lecture en place lors d’un tri, d’un dépliage ou d’un changement de taille.
@@ -234,7 +234,7 @@ function renderDetailCorps(stars = LAST_STARS) {
   box.head = null;  // en-tête de la fiche précédente (nom du candidat…) : ne pas le reprendre dans le guide
   const sel = state.selected?.theme && !state.selected.prop ? null : state.selected;
   box.setAttribute("aria-live", sel ? "polite" : "off");  // le guide ne se relit pas à chaque rendu
-  const cle = JSON.stringify(sel ? { c: sel.cand, p: sel.prop, s: sel.star } : [forme(), state.list, state.sujets]);
+  const cle = JSON.stringify(sel ? { c: sel.cand, p: sel.prop, s: sel.star } : [forme(), state.list, state.sujets, themeCommun()]);
   if (cle !== DETAIL_CLE) {
     state.listAxis = null;
     DETAIL_CLE = cle;
@@ -251,6 +251,7 @@ function renderDetailCorps(stars = LAST_STARS) {
     : prop ? () => propDetail(box, prop) : etoile ? () => starDetail(box, etoile) : null;
   if (fiche) return fiche();
   if (state.sujets.length) return panneauSujet(box);  // rien d'ouvert : les sujets choisis
+  if (themeCommun() && sujets().size) return panneauTheme(box, themeCommun());  // un thème ouvert : ses sujets
   // « Sujet » sans sujet : la vue a tout dit, la colonne se referme
   if (state.affichage === "sujet") { box.classList.add("guide", "guide-ferme"); box.replaceChildren(); return; }
   // Rien d'ouvert : le guide de lecture, en haut de la colonne, à côté du graphique (refermable ; « Comment lire la carte » le rouvre).
@@ -380,7 +381,7 @@ function markSelectedCand() {
 // est un lien qui y revient. Au survol, chaque niveau se montre sur le graphique : le candidat (ses thèmes reliés à son
 // étoile, qui est signalée), le thème (son étoile signalée) ; s'il est sorti de la vue, la caméra va le chercher.
 // × : fermer la fiche (vue d'ensemble).
-function enteteFiche(box, { c, t, titre }) {
+function enteteFiche(box, { c, t, st, titre }) {
   const fil = document.createElement("h3"); fil.className = "fil-titre" + (titre ? " fil-haut" : "");
   const niveau = (contenu, aller, survol, tt) => {
     const e = document.createElement(aller ? "button" : "span");
@@ -407,6 +408,7 @@ function enteteFiche(box, { c, t, titre }) {
     };
     const sep = document.createElement("span"); sep.className = "sep"; sep.textContent = "·"; sep.setAttribute("aria-hidden", "true");
     fil.append(sep, niveau([pictoEl(t, candColor(c)), themeName(t)], titre ? ouvrirTheme : null, on => flashProp(null, on, key, true), "Fiche du thème, ouvert sur le graphique"));
+    if (st) fil.append(Object.assign(sep.cloneNode(true)), niveau([nomSujet(st)], () => ouvrirSujet(st, c), on => signalerSujet(on ? st : null), "Comparer tous les candidats sur ce sujet"));
   }
   box.head.append(fil);
   if (titre) { const h = document.createElement("h3"); h.className = "fiche-titre"; h.textContent = titre; box.head.append(h); }
@@ -547,7 +549,8 @@ function candDetail(box, id, stars) {
   }
   for (const s of mine) {
     const b = creer("button", "cand-theme"); b.type = "button"; b.title = "Ouvrir ce thème";
-    const nTxt = `${s.n} proposition${s.n > 1 ? "s" : ""}${s.n < 10 ? " · fragile" : ""}`, iv = imp.get(s.key);
+    const ns = sujets().size ? new Set(s.props.map(p => p.st)).size : 0;
+    const nTxt = `${s.n} proposition${s.n > 1 ? "s" : ""}${ns > 1 ? ` · ${ns} sujets` : ""}${s.n < 10 ? " · fragile" : ""}`, iv = imp.get(s.key);
     const nom = creer("span", "ct-nom-cell"), t = creer("span", "ct-nom");
     t.append(pictoEl(s.t, candColor(s.c)), themeName(s.t));
     nom.append(t, creer("span", "ct-meta", parImp ? `${iv == null ? "importance inconnue" : qual("importance", iv).toLowerCase()} · ${s.n} prop.` : nTxt));
@@ -582,6 +585,12 @@ function candDetail(box, id, stars) {
   chiffres.addEventListener("toggle", () => { CHIFFRES_OUVERT = chiffres.open; });
   chiffres.append(creer("summary", "", "Détails chiffrés : fréquences et couverture"), ...[frequenceCand(id), couvertureCand(id, mine, stars)].filter(Boolean));
   box.append(chiffres);
+  const sans = SANS_MESURE.get(id);
+  if (sans && !state.masked) {
+    const n = creer("p", "muted"), a = creer("a", "", `${nbFr(sans)} passage${sans > 1 ? "s" : ""} sans mesure précise`);
+    a.href = `/candidats/${encodeURIComponent(id)}#sans-mesure`;
+    n.append(a, " : hors de la carte et des positions."); box.append(n);
+  }
 }
 // Une ligne des détails chiffrés : le nom et la valeur sur une ligne, l'explication dessous.
 function chiffre(box, nom, val, note, aide) {
@@ -717,8 +726,7 @@ function couvertureCand(id, mine, stars) {
   return box.childElementCount > 1 ? box : null;
 }
 // Fiche d'une pastille (un candidat sur un thème), dans le même ordre que celle d'un candidat : une ligne d'indications ;
-// sa position sur les axes affichés ; ses propositions, les plus importantes d'abord (cinq, puis toutes à la demande) ; les
-// sujets à comparer ; les autres axes.
+// sa position sur les axes affichés ; ses propositions, sujet par sujet (rangees_sujets.js) ; les autres axes.
 const PROPS_MONTREES = 5;
 function starDetail(box, s) {
   couleurFiche(box, s.c);
@@ -746,6 +754,12 @@ function starDetail(box, s) {
     if (open) zone.append(axisList(s, k));
   }
   if (ici.childNodes.length) box.append(creer("h4", "fiche-groupe", actifs.length > 1 ? "Sur les axes affichés" : "Sur l’axe affiché"), ici);
+  if (sujets().size) propositionsParSujet(box, s); else propositionsAPlat(box, s);
+  if (state.sujets.length) sujetsDuTheme(box, s);  // filtre actif : changer de sujet sans quitter le thème
+  autresAxes(box, autres);
+  axesSansNote(box, vides);
+}
+function propositionsAPlat(box, s) {
   const tri = [...s.props].sort((a, b) => (importance(b) || 0) - (importance(a) || 0)), cle = "propositions|" + s.key, ouvert = DEPLIES.has(cle);
   const ul = creer("ul", "fiche-props");
   for (const p of tri.slice(0, ouvert ? tri.length : PROPS_MONTREES)) {
@@ -755,9 +769,6 @@ function starDetail(box, s) {
   box.append(creer("h4", "fiche-groupe", s.n === 1 ? "Sa proposition" : `Ses propositions · ${s.n}`), ul);
   if (tri.length > PROPS_MONTREES) box.append(bouton(ouvert ? "Replier" : `Voir les ${tri.length - PROPS_MONTREES} autres`,
     () => { ouvert ? DEPLIES.delete(cle) : DEPLIES.add(cle); renderDetail(); }, "linkbtn fiche-suite"));
-  sujetsDuTheme(box, s);
-  autresAxes(box, autres);
-  axesSansNote(box, vides);
 }
 // Liste des propositions d'une étoile pour un axe : notées (de la plus basse à la plus haute valeur), puis non concernées.
 // Cliquer ouvre la proposition et, si l'étoile est placée, la fait apparaître sur le graphique ; le survol la repère.
@@ -878,7 +889,7 @@ function maskText(text) {
   return out;
 }
 function propDetail(box, p) {
-  enteteFiche(box, { c: p.c, t: p.t, titre: maskText(p.title) || p.id });
+  enteteFiche(box, { c: p.c, t: p.t, st: sujets().has(p.st) ? p.st : "", titre: maskText(p.title) || p.id });
   couleurFiche(box, p.c);
   // Ordre de lecture : ce que propose la mesure, la citation qui l'atteste et sa source ; comment elle a été lue (pastilles) ;
   // ses positions sur les axes affichés ; son sujet ; puis le détail (autres axes, cadre juridique, signalement).
@@ -972,6 +983,7 @@ function propDetail(box, p) {
     (actifs.includes(k) ? ici : autres).append(slider(k, { value: val, jev, meta: badge.textContent ? [conf, badge] : [conf], tip }));
   }
   if (ici.childNodes.length) box.append(creer("h4", "fiche-groupe", actifs.length > 1 ? "Sur les axes affichés" : "Sur l’axe affiché"), ici);
+  rattacheesDetail(box, p);
   voisinsDetail(box, p);
   autresAxes(box, autres);
   axesSansNote(box, vides, p);
@@ -990,6 +1002,30 @@ function propDetail(box, p) {
   if (box.querySelector(".sl-jev")) box.append(creer("div", "muted", "Anneau gris : note de première lecture."));
   if (!state.masked && p.votes && p.votes.length) votesDetail(box, p);  // le groupe et le lien officiel révéleraient le candidat
   signalerDetail(box, p);
+}
+// Autres passages du même candidat comptés avec cette proposition : la même mesure ailleurs, ou une partie de celle-ci.
+function rattacheesDetail(box, p) {
+  const toutes = RATTACHEES.get(p.id) || [];
+  if (!toutes.length) return;
+  const d = creer("details", "report rattachees");
+  d.append(creer("summary", "", `Autres passages de ses documents (${toutes.length})`));
+  for (const [titre, liste] of [["La même mesure", toutes.filter(q => q.ro === "reprise")], ["Comprises dans cette mesure", toutes.filter(q => q.ro !== "reprise")]]) {
+    if (!liste.length) continue;
+    const ul = creer("ul");
+    for (const q of liste) {
+      const li = creer("li"); li.append(creer("b", "", maskText(q.title) || q.id));
+      if (q.quote) li.append(creer("blockquote", "", `« ${maskText(q.quote)} »`));
+      const src = creer("div", "fiche-source"), ou = (q.src || "Document source") + (q.page ? ", p. " + q.page : "");
+      if (state.masked) src.append("Source masquée.");
+      else if (q.url) { const a = creer("a", "", ou); a.href = q.url; a.target = "_blank"; a.rel = "noopener"; src.append(a); }
+      else src.append(ou);
+      if (!state.masked && dateFr(q.date)) src.append(", " + dateFr(q.date));
+      li.append(src); ul.append(li);
+    }
+    d.append(creer("h5", "", titre), ul);
+  }
+  d.append(creer("p", "muted", "Comptées une seule fois, avec cette proposition."));
+  box.append(d);
 }
 // Le même sujet chez d'autres candidats (p.px, calculé à l'export par le sens) : un par candidat, le plus proche d'abord.
 let PAR_ID = null;

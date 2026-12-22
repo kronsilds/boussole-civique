@@ -37,7 +37,9 @@ async function chercherSens(q) {
   } else {
     // petit avantage aux propositions qui contiennent aussi les mots tapés (comme au tableau de bord)
     const mots = foldText(q).split(/\s+/).filter(Boolean), par = new Map(D.proposals.map(p => [p.id, p]));
-    const liste = reponse.resultats.filter(([id]) => par.has(id))
+    const trouvees = new Map();  // une reprise compte pour sa fiche de référence, avec le meilleur score
+    for (const [id, s] of reponse.resultats) { const p = propositionDe(id); if (p && !(trouvees.get(p.id) >= s)) trouvees.set(p.id, s); }
+    const liste = [...trouvees]
       .map(([id, s]) => [id, s + (matchesWords(par.get(id), mots) ? 0.05 : 0)]).sort((a, b) => b[1] - a[1]);
     SENS = { q, scores: new Map(liste), rang: new Map(liste.map(([id], i) => [id, i + 1])), faible: reponse.faible };
     state.rows = 200;

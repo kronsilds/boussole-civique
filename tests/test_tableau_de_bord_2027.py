@@ -11,6 +11,7 @@ from pathlib import Path
 
 import base_2027 as B
 import boussole_2027 as BO
+import sous_themes_2027 as ST
 import tableau_de_bord_2027 as TB
 from test_base_2027 import annoter, data, prop
 
@@ -56,6 +57,20 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual([m["uid"] for m in f["items"]], ["m-roussel-0003"])
         self.assertEqual(self.get("/api/mesures?q=1600")["total"], 1)
         self.assertIn("levier", self.get("/api/questions")["questions"])
+
+    def test_theme_du_sujet_et_role_apres_migration(self):
+        self.assertIsNone(self.etat.sujets)
+        m = self.etat.par_uid["m-roussel-0001"]
+        avant = self.get("/api/mesures?q=1600")["items"][0]
+        d, marque = self.dir / "donnees", ST.empreinte_texte(m)
+        B.ecrire_json(d / "sous_themes_2027.json", {"sous_themes": [{"id": "s", "theme": "culture"}]})
+        B.ecrire_json(d / "classement_sous_themes_2027.json", {m["uid"]: ["s", marque]})
+        smic = avant["uid"]
+        B.ecrire_json(d / "roles_propositions_2027.json", {"format": 1, "roles": {smic: {
+            "role": "sans_mesure", "vers": [], "textes": {smic: ST.empreinte_texte(self.etat.par_uid[smic])}}}})
+        self.assertEqual([x["uid"] for x in self.get("/api/mesures?theme=culture")["items"]], [m["uid"]])
+        self.assertEqual(self.get("/api/mesures?q=1600")["items"][0]["theme"], "sans sujet · sans mesure précise")
+        self.assertEqual(self.etat.par_uid[m["uid"]]["theme_id"], m["theme_id"])  # l'historique reste dans la base
 
     def test_fiche_with_neighbours_and_correction(self):
         fiche = self.get("/api/mesure/m-roussel-0002")

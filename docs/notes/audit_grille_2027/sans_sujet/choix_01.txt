@@ -1,0 +1,81 @@
++modele-economique: 1 2 3 6 7 8 12 13 84 88 92 94 107 109 112 124 125 128 129 130 131 135 141 145 151 152 153 154 155 162 163 168 170 206 207 209 217 228 332
++sport-loisirs: 31 82 96 97 146 182 183 211 269 290
++tourisme: 65 77 80 147 157 196 197 199 200 201 202 204
++alimentation: 158 159 160 161
++amenagement: 46 73 78 79 177 178 198 203
++fraude-sociale: 235 239 242 275 276
++impot-revenu: 243 244 245 246 247 249 252 258 260 263 264 266 268 272 277 278 282 286 288 292 294 295 296 301 303 306 307 308 309 311 312 314 317 318 319 323 325 326
+-: 9 19 21 32 37 39 43 44 45 47 48 49 51 53 54 55 60 61 62 74 75 93 103 115 126 127 133 134 136 138 139 143 191 214 221 236 267
+impots-production: 4 16 254 284 293 298 299 305
+privatisations-entreprises-publiques: 5 89 90 91
+democratie-entreprise: 10 11 14 167
+dette-deficit: 15 52 110 111 121 140 238 240 265 273 297
+financement-investissement: 17 38 50 76 86 87 113 114 164 216
+aides-energie: 18 250
+budget-europeen: 20 36 291
+industrie: 22 35 66 69 101 116 220
+simplification-entreprises: 23 34 120 187 188
+planification-ecologique: 24 106 132 156 192
+regles-marche-europeen: 25
+tpe-pme-artisans: 26 68 208 230 248
+magistrats-justice: 27 29
+conflits-interets: 28
+minima-sociaux: 30 194 328
+pouvoirs-president-parlement: 33
+commerce-importations: 40 67
+economie-circulaire: 41
+recherche-universites: 56 63 180 181
+aides-entreprises: 57 64 231
+haute-fonction-publique: 58
+justice-environnementale: 59 169
+renovation-energetique: 70
+revenu-agriculteurs: 72 149 281 324
+pauvrete-minima: 81
+investissement-rattrapage-outre-mer: 83 185
+vie-chere-outre-mer: 85
+investissements-etrangers: 95 166
+onu-droit-international: 98 105 142 189 190
+fret-transports: 99 195
+vehicules-electriques: 100 302
+prix-alimentaires: 102
+code-du-travail: 104
+normes-administration: 108 123
+exonerations-credits: 117 253 279
+succession-patrimoine: 118 237 270 271 285
+fraude-fiscale: 119 255 256 257 274 300
+ia-usages: 122 334
+salaires-smic: 137 144 165 229 327
+speculation-credit-immobilier: 150
+collectivites-finances: 179
+financement-securite-sociale: 218 287
+narcotrafic: 186
+adaptation-climat: 193
+souverainete-europeenne: 205 222 224 225
+nouvelle-caledonie: 212
+niches-fiscales: 213 215 320
+politique-culturelle: 219 322
+cooperation-europeenne: 223
+jeunesse-associations: 227
+ess: 232
+sortie-traites: 241
+monnaie-bce: 259
+pac-aides: 262
+fiscalite-capital: 283 304
+fiscalite-ecologique: 310 315
+plateformes-reseaux: 316
+artistes-auteurs: 321
+creation-emplois-jeunes: 329 333
+assurance-chomage: 330
+discriminations-travail: 331 336
+temps-de-travail: 335
+simplification-entreprises: 71
+normes-administration: 280
+revenu-agriculteurs: 148
+financement-securite-sociale: 226
+-: 233
++amenagement: 234
+tva: 261
++consommation: 171 172 173 174 175 176 210
++securite-routiere: 42
++lien-social: 184
++separations: 251 289 313

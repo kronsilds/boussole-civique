@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Maquette navigation par sujet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--fond:light-dark(#f2eee4,#161412);--carte:light-dark(#fbf9f3,#1e1b18);--creux:light-dark(#ebe6d9,#29251f);
+--trait:light-dark(#d6cebd,#3b3630);--encre:light-dark(#1d1b17,#efe9dd);--gris:light-dark(#5f594f,#a79f91);--titre:"Spectral","Sitka Heading",Charter,"Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fond);color:var(--encre);font:15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.page{max-width:1180px;margin:auto;padding:20px max(16px,3vw) 60px}
+h1{font:600 26px/1.15 var(--titre);margin:0}
+.note{color:var(--gris);margin:4px 0 16px;max-width:75ch}
+.barre{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select{font:inherit;color:inherit;background:var(--carte);border:1px solid var(--trait);border-radius:9px;min-height:44px;padding:0 13px;cursor:pointer}
+:focus-visible{outline:2px solid var(--encre);outline-offset:2px}
+.choix{display:flex}.choix button{border-radius:0;margin-left:-1px}.choix button:first-child{border-radius:9px 0 0 9px;margin:0}.choix button:last-child{border-radius:0 9px 9px 0}
+.choix [aria-pressed=true]{background:var(--encre);color:var(--fond);font-weight:600}
+.fil{position:sticky;top:0;z-index:2;background:var(--fond);display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:10px 0;margin-top:8px;border-bottom:1px solid var(--trait)}
+.fil button{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.fil b{font-weight:650}.fil .n{margin-left:auto;color:var(--gris)}
+svg.p{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.et{width:18px;height:18px;flex:none;fill:var(--cand)}
+.r{display:grid;grid-template-columns:minmax(0,290px) 44px minmax(0,1fr) 92px;gap:14px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--trait);border-radius:0;background:none;padding:6px 8px;color:inherit;text-decoration:none}
+a.r{min-height:44px}.r:is(button,a):hover{background:var(--creux)}
+.r .nom{display:flex;gap:9px;align-items:center;line-height:1.3}.r .nom small{display:block;color:var(--gris);font-size:13px}
+.r .nb{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.r.lib{grid-template-columns:minmax(0,1fr) minmax(0,300px) 92px}
+.axe{position:relative;height:30px;background:linear-gradient(var(--trait),var(--trait)) 50% 50%/1px 100% no-repeat,linear-gradient(var(--trait),var(--trait)) 0 50%/100% 1px no-repeat}
+.axe i{position:absolute;top:50%;border-radius:50%;background:var(--cand);transform:translate(-50%,-50%);opacity:.85}
+.hors{color:var(--gris);font-size:13px;text-align:right}
+.tete{color:var(--gris);font-size:13px;padding-top:12px}.tete .poles{display:flex;justify-content:space-between;gap:8px}
+.autres{margin-top:26px}.autres h2{font:600 20px/1.2 var(--titre);margin:0 0 2px}
+.puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.puces button{display:flex;gap:7px;align-items:center}
+@media(max-width:700px){.r{grid-template-columns:minmax(0,1fr) 40px;gap:4px 10px;padding:10px 4px}.r .axe{grid-column:1}.r .hors{grid-column:2}
+.r.lib{grid-template-columns:minmax(0,1fr) 64px}.r.lib .nom{grid-column:1/-1}.tete>:is(.nb,.nom,.hors){display:none}.tete .poles{grid-column:1/-1!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><!--PICTOS--><symbol id="etoile" viewBox="0 0 24 24"><path d="M12 1.8l3 7 7.6.6-5.8 5 1.8 7.4L12 17.8l-6.6 4 1.8-7.4-5.8-5L9 8.8z"/></symbol></svg>
+<div class="page">
+<h1>Naviguer par sujet</h1>
+<p class="note">Maquette sur vos données locales : l'interface actuelle n'est pas modifiée. Un rond regroupe les propositions de même position ; plus il est gros, plus il y en a.</p>
+<div class="barre">
+<div class="choix" id="mode"><button data-v="1">Avec les sujets</button><button data-v="0">Aujourd'hui</button></div>
+<select id="cand" aria-label="Candidat"></select>
+<select id="axe" aria-label="Axe"><option value="5">Axe : Économie</option><option value="6">Axe : Société</option></select>
+</div>
+<nav class="fil" id="fil" aria-label="Fil d'Ariane"></nav>
+<main id="vue"></main>
+</div>
+<script id="d" type="application/json">/*DONNEES*/</script>
+<script>{
+const D=JSON.parse(document.getElementById("d").textContent),$=i=>document.getElementById(i);
+const C=new Map(D.C.map(c=>[c[0],c])),T=new Map(D.T.map(t=>[t[0],t])),S=new Map(D.S.map(s=>[s[0],s]));
+const e=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),pl=(n,m)=>`${n.toLocaleString("fr-FR")} ${m}${n>1?"s":""}`;
+const POLES={5:["Plus d'État","Plus de marché"],6:["Libertés, accueil","Ordre, fermeture"]};
+const lire=()=>{const q=new URLSearchParams(location.hash.slice(1));return{c:C.has(q.get("c"))?q.get("c"):"le-pen",t:T.has(q.get("t"))?q.get("t"):"",s:S.has(q.get("s"))?q.get("s"):"",m:q.get("m")==="0"?0:1,a:q.get("a")==="6"?6:5}};
+let E;
+const aller=x=>{const n={...E,...x};location.hash=new URLSearchParams(Object.entries(n).filter(([,v])=>v!=="")).toString()};
+const picto=t=>`<svg class="p" aria-hidden="true"><use href="#pi-${t}"/></svg>`;
+const etoile=c=>`<svg class="et" style="--cand:light-dark(${C.get(c)[2]},${C.get(c)[3]||C.get(c)[2]})" aria-hidden="true"><use href="#etoile"/></svg>`;
+function piste(l){const g=new Map();let hors=0;for(const p of l){const v=p[E.a];if(v==null){hors++;continue}const k=Math.round(v/10)*10;g.set(k,(g.get(k)||0)+1)}
+ return `<span class="axe" role="img" aria-label="${l.length-hors} sur l'axe">${[...g].map(([k,n])=>{const d=Math.min(28,6+2.6*Math.sqrt(n));return`<i style="left:${4+(k+100)*.46}%;width:${d}px;height:${d}px"></i>`}).join("")}</span><span class="hors">${hors||""}</span>`}
+const groupe=(l,i)=>{const m=new Map();for(const p of l)m.has(p[i])?m.get(p[i]).push(p):m.set(p[i],[p]);return[...m].sort((a,b)=>b[1].length-a[1].length)};
+const tete=(l,lib)=>`<div class="r tete${lib?" lib":""}"><span class="nom">${l}</span>${lib?"":'<span class="nb">Nb</span>'}<span class="poles"><span>← ${POLES[E.a][0]}</span><span>${POLES[E.a][1]} →</span></span><span class="hors">sans rapport avec l'axe</span></div>`;
+const fiche=(p,sujet)=>`<a class="r lib" target="_blank" rel="noopener" href="http://localhost:8010/?proposition=${encodeURIComponent(p[0])}"><span class="nom"><span>${e(p[4])}${sujet?`<small>${e(sujet)}</small>`:""}</span></span>${piste([p]).replace(/<span class="hors">1</,'<span class="hors">sans rapport<')}</a>`;
+function rendre(){
+ E=lire();if(E.s&&S.get(E.s)[1]!==E.t)E.t=S.get(E.s)[1];if(!E.m)E.s="";
+ const c=C.get(E.c);document.body.style.setProperty("--cand",`light-dark(${c[2]},${c[3]||c[2]})`);
+ $("cand").value=E.c;$("axe").value=E.a;for(const b of $("mode").children)b.setAttribute("aria-pressed",+b.dataset.v===E.m);
+ const tous=D.P.filter(p=>p[1]===E.c),l=tous.filter(p=>(!E.t||p[2]===E.t)&&(!E.s||p[3]===E.s));
+ const fil=[[c[1],{t:"",s:""}]];if(E.t)fil.push([T.get(E.t)[1],{s:""}]);if(E.s)fil.push([S.get(E.s)[2],{}]);
+ $("fil").innerHTML=etoile(E.c)+fil.map(([n],i)=>i<fil.length-1?`<button data-i="${i}">${e(n)}</button><span>›</span>`:`<b>${e(n)}</b>`).join("")+`<span class="n">${pl(l.length,"proposition")}</span>`;
+ $("fil").querySelectorAll("button").forEach(b=>b.onclick=()=>aller(fil[b.dataset.i][1]));
+ let h;const tri=a=>[...a].sort((x,y)=>y[7]-x[7]);
+ if(!E.t)h=tete("Catégorie")+groupe(l,2).map(([t,x])=>`<button class="r" data-t="${t}"><span class="nom">${picto(t)}<span>${e(T.get(t)[1])}${E.m?`<small>${pl(new Set(x.map(p=>p[3])).size,"sujet")}</small>`:""}</span></span><span class="nb">${x.length}</span>${piste(x)}</button>`).join("");
+ else if(E.m&&!E.s)h=tete("Sujet")+groupe(l,3).map(([s,x])=>`<button class="r" data-s="${s}"><span class="nom"><span>${e(S.get(s)[2])}${x.length===1?`<small>${e(x[0][4])}</small>`:""}</span></span><span class="nb">${x.length}</span>${piste(x)}</button>`).join("");
+ else h=tete("Proposition, de la plus à la moins importante",1)+tri(l).map(p=>fiche(p)).join("");
+ if(E.s){const a=groupe(D.P.filter(p=>p[3]===E.s&&p[1]!==E.c),1);h+=`<section class="autres"><h2>Le même sujet chez les autres</h2><span class="note">Même sujet ne veut pas dire même avis.</span><div class="puces">${a.map(([k,x])=>`<button data-c="${k}">${etoile(k)}${e(C.get(k)[1])} <b>${x.length}</b></button>`).join("")||"Aucun autre candidat."}</div></section>`}
+ $("vue").innerHTML=l.length?h:`<p>Aucune proposition de ce candidat ici.</p>`+(E.s?h.slice(h.indexOf("<section")):"");
+ $("vue").querySelectorAll("button").forEach(b=>b.onclick=()=>aller({...b.dataset}));
+}
+$("cand").innerHTML=D.C.slice().sort((a,b)=>a[1].localeCompare(b[1],"fr")).map(c=>`<option value="${e(c[0])}">${e(c[1])}</option>`).join("");
+$("cand").onchange=ev=>aller({c:ev.target.value});$("axe").onchange=ev=>aller({a:ev.target.value});
+$("mode").onclick=ev=>ev.target.dataset.v&&aller({m:ev.target.dataset.v,s:""});
+addEventListener("hashchange",()=>{const y=E;rendre();if(y.t!==E.t||y.s!==E.s)scrollTo(0,0)});rendre();
+}</script></body></html>

@@ -84,7 +84,12 @@ const TYPES_DOC = { programme: "Programme", thematic: "Document thématique", en
 const ETATS_DOC = { error: "inaccessible", unsupported: "non lisible (vidéo sans transcription)", pending: "en attente" };
 const escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nbFr = n => Number(n).toLocaleString("fr-FR");
-const dateFr = s => { const d = s ? new Date(s.length === 10 ? s + "T12:00:00" : s) : null; return d && !isNaN(d) ? d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""; };
+// une date partielle (« 2026-10 », « 2026 ») reste partielle : aucun jour inventé
+const dateFr = s => {
+  if (/^\d{4}$/.test(s || "")) return s;
+  const mois = /^\d{4}-\d\d$/.test(s || ""), d = s ? new Date(mois ? s + "-01T12:00:00" : s.length === 10 ? s + "T12:00:00" : s) : null;
+  return d && !isNaN(d) ? d.toLocaleDateString("fr-FR", { ...(mois ? {} : { day: "numeric" }), month: "long", year: "numeric" }) : "";
+};
 const cleNom = c => foldText((c.last_name || c.name || c.id).replace(/^(de|d’|d')\s+/i, ""));  // tri par nom de famille
 const TITRE_SITE = document.title;
 let DEFILEMENT_VUE = 0;
@@ -526,7 +531,7 @@ function renderJournal() {
     for (const g of groupes.values()) {
       const s = g.s, titre = escHtml(s.titre || s.url || "document sans titre");
       const lien = lienSur(s.url) ? `<a href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer">${titre}</a>` : titre;
-      const detail = (g.pages > 1 ? `, ${g.pages} pages` : "") + (s.date ? `, publié le ${escHtml(dateFr(s.date))}` : "");
+      const detail = (g.pages > 1 ? `, ${g.pages} pages` : "") + (s.date ? `, publié ${s.date.length === 10 ? "le" : "en"} ${escHtml(dateFr(s.date))}` : "");
       lignes.push(`<li>${puce(g.c)}<b>${escHtml(nomCand(g.c))}</b> : ${plus(g.n)}, nouveau document ${lien}<span class="muted">${detail}</span></li>`);
     }
     const relus = Object.entries(j.relus).filter(([c]) => garde(c)).sort((a, b) => b[1] - a[1]);

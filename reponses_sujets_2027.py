@@ -144,8 +144,9 @@ def completer_export(export: dict[str, Any], donnees: Path) -> int:
 
 
 def a_lire(export: dict[str, Any], lu: Lu) -> list[dict[str, Any]]:
-    """Propositions d'un sujet a question, pas encore lues pour leur texte actuel."""
-    return [r for r in export.get("proposals") or [] if r.get("st") in lu.questions and codes_de(r, lu) is None]
+    """Propositions d'un sujet a question, pas encore lues pour leur texte actuel. Celles qui ne pesent pas (`ro`,
+    roles_2027) ne sont pas lues : leur fiche de reference l'est."""
+    return [r for r in export.get("proposals") or [] if not r.get("ro") and r.get("st") in lu.questions and codes_de(r, lu) is None]
 
 
 # ---------- la lecture par le modele ----------

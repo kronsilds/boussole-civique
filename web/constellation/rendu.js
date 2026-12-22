@@ -8,7 +8,8 @@ function visibleProps({ sujets = true } = {}) {
 }
 // La carte est filtrée (recherche ou sujet) : toutes les pastilles sont montrées, et les points quand ils restent lisibles.
 const filtreActif = () => searchWords().length > 0 || state.sujets.length > 0;
-// Recherche par mots, commune aux deux vues : tous les mots doivent figurer dans le titre ou la citation (sans tenir compte des accents ni de la casse).
+// Recherche par mots, commune aux deux vues : tous les mots doivent figurer dans le titre ou la citation (sans tenir compte des accents ni de la casse),
+// les siens ou ceux de ses autres formulations.
 // Le texte cherché est celui qu'on voit : avec les noms masqués, un nom de candidat ne permet pas de retrouver une proposition.
 const foldText = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 let SEARCH_KEY = null, SEARCH_WORDS = [];
@@ -25,7 +26,7 @@ function matchesSearch(p, words) {
 function matchesWords(p, words) {
   if (SEARCH_MASKED !== state.masked) { SEARCH_TEXT = new Map(); SEARCH_MASKED = state.masked; }
   let t = SEARCH_TEXT.get(p.id);
-  if (t === undefined) { t = foldText(maskText(p.title) + " " + maskText(p.quote)); SEARCH_TEXT.set(p.id, t); }
+  if (t === undefined) { t = foldText([p, ...(RATTACHEES.get(p.id) || [])].map(q => maskText(q.title) + " " + maskText(q.quote)).join(" \n ")); SEARCH_TEXT.set(p.id, t); }
   return words.every(w => t.includes(w));
 }
 function stats(values) {

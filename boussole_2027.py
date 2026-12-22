@@ -116,16 +116,20 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         if c["candidats"].exists():
             B.statuts_du_registre(base, B.lire_json(c["candidats"], {}))
         export = B.exporter(base, vues, precedent, liens, manifeste=B.lire_json(c["corpus"] / "manifest.json", {}),
-                            ajouts=B.lire_json(c["sources"], {}).get("ajouts"), textes=c["corpus"] / "texts")
+                            ajouts=B.lire_json(c["sources"], {}).get("ajouts"), textes=c["corpus"] / "texts",
+                            registre=B.lire_json(c["candidats"]))
         if c["candidats"].exists():   # page Candidats : tous les declares, y compris sans proposition
             export["declares"] = B.declares_du_registre(B.lire_json(c["candidats"], {}))
         alea = B.lire_json(c["relecture_aleatoire"])   # taux de la relecture au hasard (page Coulisses, § 6.3)
         if (alea or {}).get("publiable"):   # pas de taux provisoires dans un export public
             export["meta"]["relecture_aleatoire"] = alea
+        import roles_2027 as RO   # reprises, incluses, sans mesure ; sans effet tant que son fichier n'est pas dans donnees/
+        migre = RO.poser_roles(export, base, c["donnees"])
         import recherche_semantique_2027 as RS  # « meme sujet chez d'autres candidats » : sans appel, facultatif
         rapproches = RS.completer_export(export, base, c["donnees"])
         import sous_themes_2027 as ST   # sous-theme de chaque proposition : lu du classement applique, sans appel
         ST.completer_export(export, base, c["donnees"])
+        roles = RO.poser_categories(export, base) if migre else None   # `t` devient la categorie du sujet
         import reponses_sujets_2027 as RP   # question de chaque sujet et reponse de chaque proposition : sans appel, apres ST
         lues = lire_reponses(export) if lire_reponses else None
         RP.completer_export(export, c["donnees"])
@@ -136,6 +140,8 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
     resume = {"file": dict(file), "nouveautes": {k: len(v) for k, v in (nouv or {}).items() if isinstance(v, list)}}
     if "export" in etapes and lues:
         resume["reponses"] = lues
+    if "export" in etapes and roles:
+        resume["roles"] = roles
     if "export" in etapes and rapproches:
         resume["rapprochements"] = rapproches
     stamp = datetime.now().strftime("%Y-%m-%d_%H%M")

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
-POSITION = re.compile(r"^(interdiction|suppression|abrogation|abolition|hausse|baisse|r[ée]tablissement|sortie|fin )", re.I)
+POSITION = re.compile(r"^(interdiction|suppression|abrogation|abolition|hausse|baisse|r[ée]tablissement|sortie|fin (?!de vie))", re.I)
 
 
 class SousThemes(unittest.TestCase):

@@ -1,12 +1,13 @@
 """Controle de la base, sans appel ni modification (etape gratuite « controle » de mise-a-jour).
 
 Les tests portent sur le code, pas sur les donnees : un defaut d'integration ancien a donne a 37 mesures le texte d'un
-autre engagement sans que rien ne le signale (2026-12-14, runs/diagnostic_preuves_melangees.md). Trois signalements,
+autre engagement sans que rien ne le signale (2026-12-14, runs/diagnostic_preuves_melangees.md). Quatre signalements,
 a relire a la main :
 - derive : le texte courant n'a presque plus de mot commun, citation principale comprise, avec la premiere version (ou
   avec la derniere reparation : une reparation n'est pas une derive) ;
 - citation : une citation de la version courante sans mot commun avec le texte, ni courant ni d'origine ;
-- doublon : des mesures actives d'un meme candidat a la description identique.
+- doublon : des mesures actives d'un meme candidat a la description identique ;
+- role : une reprise, une fiche incluse ou sans mesure dont un texte a change depuis la decision (roles_2027).
 
 Seuils mesures sur la base le 2026-12-14 (15 400 mesures) : la regle de derive retrouvait 34 des 37 mesures detournees
 avant reparation et en signalait 6 ensuite ; citations 11 (6 des 7 etrangeres retrouvees avant), groupes identiques 14. Seuls les cas apparus depuis le dernier
@@ -25,7 +26,8 @@ SEUIL_DERIVE = .2    # part des racines communes (rapportee au plus petit des de
 RACINE = 5           # lettres gardees de chaque mot significatif : « retraite » et « retraites » se rejoignent
 MONTRES = 20         # nouveaux cas listes dans le bilan ; tous sont dans le rapport
 GENRES = {"derive": "texte éloigné de sa première version", "citation": "citation sans lien avec sa mesure",
-          "doublon": "description identique entre mesures actives"}
+          "doublon": "description identique entre mesures actives",
+          "role": "répétition ou absence de mesure à redécider"}
 PUBLIEES = ("active", "non_reprise")
 
 
@@ -110,9 +112,21 @@ def doublons(mesures: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return cas
 
 
-def controler(base: dict[str, Any]) -> list[dict[str, Any]]:
+def roles(base: dict[str, Any], donnees: Path) -> list[dict[str, Any]]:
+    """Decisions de roles_2027 qui ne s'appliquent plus : en attendant, la proposition pese de nouveau."""
+    import roles_2027 as RO
+    decisions = RO.charger(donnees)
+    if decisions is None:
+        return []
+    par = {m["uid"]: m for m in base["mesures"]}
+    _, a_relire = RO.valables(decisions, base)
+    return [_cas("role", [u], [f"role:{u}:{B.empreinte(par[u]['versions'][-1].get('title'), str(par[u]['versions'][-1].get('description')) + motif)}"],
+                 f"{decisions[u]['role']} ; {motif}") for u, motif in sorted(a_relire.items())]
+
+
+def controler(base: dict[str, Any], donnees: Path | None = None) -> list[dict[str, Any]]:
     mesures = base["mesures"]
-    return [*derives(mesures), *citations(mesures), *doublons(mesures)]
+    return [*derives(mesures), *citations(mesures), *doublons(mesures), *(roles(base, donnees) if donnees else [])]
 
 
 def _ligne(x: dict[str, Any]) -> str:
@@ -141,7 +155,7 @@ def passer(base: dict[str, Any], etat: Path, fichier: Path, depuis: str | None =
     date = date or B.maintenant()
     ancien = B.lire_json(etat)
     vus = (ancien or {}).get("cas", {})
-    cas = controler(base)
+    cas = controler(base, etat.parent)
     retenus: dict[str, str] = {}
     for x in cas:
         for cle in x["cles"]:

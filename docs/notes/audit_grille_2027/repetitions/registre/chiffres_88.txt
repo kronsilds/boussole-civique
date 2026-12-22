@@ -1,0 +1,52 @@
+# 88 groupes où un chiffre manque dans la fiche de référence, lus le 22 décembre 2026. AVIS VALIDÉS PAR L'UTILISATEUR LE 22 DÉCEMBRE. Aucun texte n'est modifié : les ajouts sont réunis par precisions.py.
+# complete|fiche de référence|fiche qui porte la précision|précision à ajouter à la référence. Les coûts sont ceux du candidat.
+complete|m-asselineau-0121|m-asselineau-0025|120 millions d'euros d'économies
+complete|m-asselineau-0100|m-asselineau-0097|30 000 lits rouverts
+complete|m-attal-0097|m-attal-0065|budget à l'équilibre d'ici dix ans (lettre d'octobre 2026, non repris par la page de décembre)
+complete|m-attal-0250|m-attal-0249|trajectoire de baisse sur dix ans
+complete|m-attal-0268|m-attal-0275|révision de l'article 40, règle « une gardée, une supprimée »
+complete|m-attal-0343|m-attal-0793|d'ici 2030
+complete|m-attal-0409|m-attal-0742|30 % des besoins en matières premières couverts par la réutilisation et le recyclage ; sujet minier rouvert
+complete|m-branco-0284|m-branco-0080|report possible jusqu'à 22 ans
+complete|m-dupont-aignan-0433|m-dupont-aignan-0904|10 milliards d'euros d'économies par an à terme
+complete|m-le-pen-0057|m-le-pen-0553|1,1 milliard d'euros (contre-budget 2027)
+complete|m-le-pen-0059|m-le-pen-0107|3 milliards d'euros (contre-budget 2027)
+complete|m-le-pen-0550|m-le-pen-0069|2 milliards d'euros (contre-budget 2027)
+complete|m-le-pen-0071|m-le-pen-0098|150 millions d'euros (contre-budget 2027)
+complete|m-le-pen-0112|m-le-pen-0079|100 millions d'euros (contre-budget 2027)
+complete|m-le-pen-0288|m-le-pen-0361|3,2 milliards d'euros (contre-budget 2027)
+complete|m-lisnard-0093|m-lisnard-0203|700 millions d'euros d'économies
+complete|m-markovic-0259|m-markovic-0110|dès la 6e, avec un coefficient important
+complete|m-melenchon-0462|m-melenchon-0004|coût de 17 milliards d'euros
+complete|m-melenchon-0922|m-melenchon-0008|coût de 9,5 milliards d'euros
+complete|m-melenchon-0772|m-melenchon-1668|22 milliards d'euros en 2027
+complete|m-melenchon-0766|m-melenchon-0027|3 milliards d'euros de recettes
+complete|m-melenchon-0126|m-melenchon-0831|seuil de pauvreté à 1 337 euros pour une personne seule
+complete|m-philippe-0122|m-philippe-0051|du 4e au 6e décile et début du 7e
+complete|m-retailleau-0093|m-retailleau-0099|480 euros par mois pour le troisième enfant
+complete|m-retailleau-0680|m-retailleau-0147|15 milliards d'euros nets par an avec les achats publics et la fraude ; les 7,5 milliards de la référence sont la seule masse salariale (pages 26 et 27)
+complete|m-retailleau-0191|m-retailleau-0171 m-retailleau-0202|surcroît de 2,5 milliards d'euros sur cinq ans ; base de 130 millions en 2024
+complete|m-retailleau-0683|m-retailleau-0198|1,8 milliard d'euros
+complete|m-retailleau-0917|m-retailleau-0535|1 million de logements supplémentaires en cinq ans
+complete|m-retailleau-0666|m-retailleau-0727|1 milliard d'euros
+complete|m-retailleau-0671|m-retailleau-1011|1 milliard d'euros
+complete|m-retailleau-0699|m-retailleau-1014|0,2 milliard d'euros
+complete|m-retailleau-0729|m-retailleau-1003|0,4 milliard d'euros
+complete|m-ruffin-0666|m-ruffin-0665|dès le printemps 2027
+complete|m-villepin-0850|m-villepin-0036 m-villepin-1110|175 milliards d'euros de niches par an ; taux réduit de TVA sur l'essentiel et quotient familial conservés (article d'août 2026, non repris par le programme)
+complete|m-villepin-0820|m-villepin-0014|déficit sous 3 % en 2031
+complete|m-zemmour-0020|m-zemmour-0069|6 milliards d'euros d'économies en 2032
+# regle|fiche de référence|la référence l'emporte déjà : plus récente, ou choix déjà validé
+regle|m-dupont-aignan-1047|AAH : 100 euros (cahier du 12 novembre 2026) contre 300 euros pour le handicap lourd. Avis fragile, déjà signalé
+regle|m-le-pen-0113|Électricité : 30 % (septembre 2024) contre 30 à 40 % (juin 2024)
+regle|m-melenchon-0016|Violences sexistes : 3 milliards (programme de novembre 2026) contre 2,6 milliards
+regle|m-melenchon-1593|SMIC : 1 700 euros nets contre 1 600
+regle|m-tondelier-2992|Exonérations : seuil de 1,6 SMIC (programme) contre 2 SMIC (plan de septembre 2025)
+regle|m-zemmour-0043|Aide au développement : 15 milliards d'euros par an contre 14 en 2032, deux chiffrages de la même suppression
+# renvoi|fiche de référence|traité dans six_cas.txt
+renvoi|m-dupont-aignan-1046|Congé parental
+# rien : tous les autres. Chiffre écrit en lettres, numéro de page ou d'article, année de contexte, total déjà contenu dans la référence, coût d'une autre mesure.
+# Hors des 88 : précision venue des six cas
+complete|m-philippe-0105|m-philippe-0016|pays producteurs et de transit qui refusent de coopérer
+# Règle 2 appliquée au changement de référence : à relire par l'utilisateur
+complete|m-le-pen-0108|m-le-pen-0460|pour participer au financement de la TVA à 5,5 % sur l'électricité, le gaz, le fioul et les carburants ; aides de la PAC sanctuarisées (juin 2024)

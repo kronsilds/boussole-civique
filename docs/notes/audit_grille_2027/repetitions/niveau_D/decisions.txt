@@ -1,0 +1,352 @@
+# Lecture des 668 paires du niveau D, 22 décembre 2026, sans notes ni sujets affichés. Une seule lecture.
+# Le numéro est le rang de la paire parmi les lignes D de ../paires.csv. Toute paire absente a été lue et jugée distincte.
+# R reprise : même décision. Ensuite la fiche de référence, puis le motif.
+# I inclusion : la première fiche citée est entièrement contenue dans l'autre, qui porte aussi d'autres décisions.
+# P cadre : orientation générale et une de ses applications. C chevauchement : un élément commun, chacune a le sien. A : ambigu, à trancher.
+12|R|0121|Même baisse de 35 %, détaillée par chambre
+458|R|0082|Répartir les œuvres hors de Paris
+194|R|0256|Même interdiction constitutionnelle, bornée dans le temps et l'espace
+579|R|0189|Même réinvestissement outre-mer des économies de la sortie de l'UE, chiffré dans un seul texte
+564|R|0246|Sanctions multilatérales contre les États finançant le terrorisme
+147|R|0077|Suppression des barrières économiques intérieures
+11|R|0191|Information de la victime avant libération, le second texte précise le moment
+25|R|0217|Même contrôle annuel de la réalité des études
+340|R|0250|Même bouclier fiscal productif, trajectoire et seuil
+229|R|0268|Obligations déclaratives divisées par deux
+99|R|0784|Même bouclier industriel
+173|R|0877|Éradication des déserts médicaux
+132|R|0053|Référendum sur la sortie de l'OTAN
+423|R|0284|Même service universel, mêmes durées, un seul texte mentionne le référendum
+68|R|0390|Exclusion des plateformes étrangères et alternatives françaises
+208|I|0407|
+91|R|0438|Hausse de 30 % financée par la suppression du CIR
+260|R|0059|Présence accrue sur la voie publique
+48|R|1006|Suspension du regroupement familial
+259|R|0134|Même sévérité que pour le trafic de drogue
+14|R|0169|Même soutien à l'innovation automobile sobre
+589|R|0403|Dispositifs d'accessibilité dans les lieux d'exposition
+268|R|0404|Sous-titrage et accompagnement des spectacles et du cinéma
+610|R|0507|Même livret d'épargne pour les travaux d'énergie
+81|R|0562|Passage à l'échelle des jeunes entreprises d'IA
+421|R|0878|Éveil au patrimoine et aux arts dès l'école primaire
+27|R|0879|Histoire de l'art au collège et au lycée avec CAPES
+157|R|0915|Investissement massif dans la recherche et son transfert industriel
+239|R|0421|Production de défense pour un conflit de haute intensité
+185|R|0205|Suppression des niches inefficaces
+438|R|0205|Suppression des avantages fiscaux inefficaces ou injustifiés
+350|R|0001|Semaine de 28 heures
+152|R|0017|Expropriation de Total
+267|R|0017|Expropriation de Total
+627|R|0017|Expropriation de Total
+38|R|0216|Régime dérogatoire au RGPD pour entraîner les modèles, principe et contenu
+497|R|0564|Responsabilité des distributeurs finaux
+338|R|0395|Même fonds souverain, finalités complémentaires
+61|R|0541|Commande fléchée vers des pompes à chaleur françaises
+419|R|0486|Assouplissement du code du travail
+70|R|0458|Réorientation de la PAC vers la production
+643|R|0505|Bascule de 450 000 agents vers le terrain
+308|R|0528|Tarification de la pollution, principe et règles
+10|R|0263|Réduction de moitié des produits animaux portée au niveau européen
+664|R|0259|Enseignement civique avec épreuve aux examens
+644|R|1741|Changement de sexe à l'état civil libre et gratuit
+512|R|0690|Passage à 100 % d'énergies renouvelables
+171|R|1066|Éradication de l'illettrisme
+621|R|1135|Conscription citoyenne écologique
+516|R|1177|Planification sanitaire face aux pandémies
+525|R|1193|Éducation à la nutrition, principe et heure hebdomadaire
+269|R|1459|Désobéissance aux règles européennes bloquantes
+216|R|0035|Loi de massification des armées
+328|R|0045|Soutien scolaire universel
+446|R|0055|50 milliards d'impôts de production contre 50 milliards d'aides
+414|R|0071|Capitalisation en complément de la répartition
+50|R|0114|Harpie maritime aux Antilles
+220|R|0525|Certificats d'honorabilité
+101|R|0454|Moins d'aides, de fonctionnaires et de formulaires
+166|R|0286|État d'urgence narco et son contenu
+161|R|0056|Liberté vaccinale
+153|R|0034|Pas de règle nationale au-delà des textes européens
+296|R|0044|Même fonds France Production, montant et pilotage
+518|R|0562|Même régime temporaire de reconversion, autorisation remplacée par une déclaration
+240|R|0580|Accession des locataires HLM, programme et objectif
+215|R|0932|Exclusion des offres à technologie extra-européenne du cœur régalien
+318|R|0011|Rénovation thermique du parc immobilier
+17|R|0202|Départs anticipés pour pénibilité et carrières longues
+233|R|0212|Même contribution sur les revenus financiers, affectation précisée
+131|R|0215|Modulation des cotisations patronales selon l'emploi et les salaires
+300|R|0320|Richesses utiles finançant le modèle social
+599|R|0588|1 % logement porté à 2 %
+536|R|0650|Assurance habitation publique
+149|R|0826|Application du traité de non-prolifération
+392|R|0836|Initiative de paix en Asie
+15|R|0908|32 heures de cours au lycée
+69|R|0808|16 Canadair
+354|R|0246|Partage du pouvoir dans l'entreprise
+594|R|0811|Interdiction du passage d'un lobby à l'État sur les mêmes dossiers
+597|R|0097|Accès de tous aux loisirs
+53|R|0767|Prêt gratuit de matériel en médiathèque
+210|R|0175|Rééquilibrage territorial des formations et emplois publics
+16|R|0230|Mêmes 12 séances gratuites pour les sinistrés
+273|R|0776|Conditions de travail des travailleurs de la reconstruction écologique
+548|R|0384|Sortie des énergies fossiles, objectif et leviers
+468|R|0551|Opérations de logement plus denses
+187|R|0666|Renforcement des dispositifs d'indemnisation climatique
+605|R|0690|Droits de succession plus progressifs
+177|R|0846|Contribution sur les surprofits pétroliers, principe et assiette
+629|R|0081|Suppression des contraintes du Pacte de stabilité
+510|R|0150|Classement alternatif des laboratoires et ses critères
+192|R|0324|Tolérance zéro contre les actes racistes
+648|R|2053|Désarmement nucléaire multilatéral, initiative et contenu
+139|R|0798|Démarches d'aller-vers contre l'isolement
+37|R|2883|Alternative non numérique garantie
+348|R|2882|Alternative non numérique garantie
+85|R|0872|6,2 milliards pour la défense
+337|R|1295|Reprise d'entreprises en coopérative
+129|R|1311|Commande publique comme levier écologique
+71|R|3123|Mutualisation des achats publics
+321|R|1355|Moyens contre la fraude fiscale
+36|R|3127|Taxe foncière sur le patrimoine net
+345|R|1407|Économie circulaire, orientation et contenu
+118|R|2524|Parcours d'AMP sans discrimination
+600|R|2539|Expositions subies favorisant les cancers
+286|R|2543|Santé reproductive et sexuelle après un cancer
+138|R|2559|Prise en charge de l'insuffisance ovarienne prématurée
+59|R|2688|Campus de la Mer
+452|R|2688|Campus de la Mer, un par façade
+6|R|0036|Extinction progressive des niches fiscales et sociales
+305|R|0850|Vérifié dans la source : même loi d'extinction (voir C016)
+450|R|0036|Extinction progressive des niches fiscales et sociales
+460|R|0036|Extinction progressive des niches fiscales et sociales
+614|R|0850|Vérifié dans la source : même loi d'extinction (voir C016)
+379|R|0182|Péréquation entre territoires pour les politiques européennes communes
+5|R|0188|Pause sur l'unification, accélération sur les politiques harmonisées
+106|R|0282|Système fiscal ramené à neuf impôts
+88|R|0747|Exposition graduée des enfants à l'IA
+29|R|0751|100 heures de pratique artistique annuelle
+360|R|1120|Taxation des contenus générés par IA
+120|R|0020|RSA limité à trois ans
+242|I|0171|
+397|I|0174|
+156|I|0207|
+320|I|0208|
+353|I|0830|
+76|I|0130|
+665|I|0388|
+182|I|0434|
+175|I|0052|
+373|I|0053|
+546|I|0068|
+2|I|0185|
+407|I|0237|
+622|I|0261|
+167|I|0265|
+580|I|0571|
+176|I|0717|
+513|I|0867|
+526|I|0249|
+455|I|0101|
+30|I|0297|
+31|I|0318|
+112|I|0218|
+639|I|0315|
+490|I|0411|
+504|I|0176|
+284|I|0262|
+647|I|0501|
+205|I|0233|
+40|I|0237|
+294|I|0257|
+104|I|0434|
+150|I|0135|
+324|I|0136|
+489|I|0253|
+136|I|0021|
+623|I|0482|
+645|I|0591|
+417|I|0857|
+289|I|0866|
+297|I|0869|
+109|I|0916|
+46|I|0929|
+505|I|1502|
+404|I|1531|
+162|I|0542|
+492|I|0461|
+170|I|0370|
+219|I|0057|
+299|I|0085|
+181|I|0099|
+435|I|0343|
+51|I|0108|
+74|I|1005|
+82|I|1008|
+287|I|1010|
+231|I|1028|
+395|I|0220|
+323|I|0233|
+49|I|0959|
+214|I|0365|
+463|I|0377|
+93|I|0405|
+290|I|0522|
+319|I|0588|
+66|I|0696|
+298|I|0801|
+351|I|0803|
+325|I|0814|
+384|I|0036|
+4|I|0091|
+58|I|0293|
+21|I|0302|
+108|I|0499|
+393|I|0569|
+20|I|0589|
+264|I|0592|
+356|I|0757|
+115|I|0035|
+343|I|0159|
+251|I|0836|
+41|I|0754|
+135|I|0755|
+105|I|0386|
+532|I|0389|
+244|I|0463|
+206|I|0491|
+159|I|0590|
+3|I|0595|
+155|I|0681|
+123|I|0086|
+102|I|2128|
+441|I|0669|
+142|I|1145|
+201|I|1150|
+199|I|1315|
+482|I|1418|
+390|I|1545|
+454|I|1594|
+63|I|2179|
+168|I|2264|
+391|I|2305|
+228|I|2356|
+527|I|2499|
+529|I|2498|
+365|I|2628|
+163|I|2710|
+531|I|2789|
+55|I|2844|
+94|I|2953|
+1|I|0969|
+116|I|0306|
+18|I|0096|
+478|I|0197|
+302|I|0229|
+540|I|0476|
+620|I|0848|
+28|I|0659|
+358|I|0867|
+424|I|0866|
+631|I|0868|
+164|I|0939|
+9|I|1152|
+79|I|0835|
+23|I|0898|
+306|I|0901|
+411|I|0938|
+385|P||
+280|P||
+107|P||
+368|P||
+188|P||
+396|P||
+499|P||
+262|P||
+430|P||
+461|P||
+380|P||
+127|P||
+307|P||
+598|P||
+238|P||
+409|P||
+179|P||
+246|P||
+651|P||
+315|P||
+355|P||
+515|P||
+464|P||
+86|P||
+241|P||
+426|P||
+517|P||
+347|P||
+632|P||
+486|P||
+270|P||
+8|P||
+410|P||
+291|P||
+333|P||
+436|P||
+276|P||
+313|P||
+24|P||
+314|P||
+60|P||
+265|P||
+180|P||
+483|P||
+587|P||
+604|P||
+389|P||
+583|P||
+148|P||
+577|P||
+283|P||
+459|P||
+661|P||
+640|P||
+585|P||
+667|P||
+83|P||
+97|P||
+113|P||
+646|P||
+73|P||
+357|P||
+541|P||
+524|P||
+575|P||
+501|P||
+445|P||
+606|P||
+67|P||
+331|P||
+381|P||
+245|P||
+209|P||
+54|P||
+334|P||
+213|C||SMIC à 1 700 euros dans les deux textes
+612|C||Sanctions et suspension de l'accord avec Israël
+403|C||Cloud souverain
+479|C||Sanctions pour la maintenance des ascenseurs
+474|C||Veto suspensif de la commune sur un data center
+271|C||Directive sur le devoir de vigilance
+335|C||Même initiative de désarmement au Moyen-Orient
+330|R|0100|Même point du programme de 2022, intitulé « +30 000 lits » : 265 000 est la capacité visée après réouverture.
+657|I|0365|0868 couvre toute vente ou fermeture, au profit de l'État ou des salariés. La forme coopérative obligatoire n'est que dans 0365.
+480|I|0484|La suppression des écoles de journalisme emporte la fin de leur financement public.
+520|R|0102|Même page : suspension dans l'introduction, limitation stricte dans la liste des mesures.
+84|C||Même section et même seuil de 50 %, mais deux leviers : médicaments très remboursés, ou liste de principes actifs.
+506|P||0582 est la première ligne de la liste ouverte par 0581 (« Cela implique : »).
+326|R|0001|Même article. La citation de 0022 est le slogan de cette mesure.
+383|R|0001|Voir D326.
+364|C||Deux points successifs : vendre le carbone économisé, forêt comprise, et payer le stockage des sols plutôt que taxer les engrais.
+555|R|0313|Même paragraphe : 0314 l'annonce, 0313 précise la protection du marché.
+236|P||0432 pose la priorité, 0290 en est la mesure. Même lecture que pour E599.
+394|C||Même passage, deux étapes menées « simultanément » : déconnecter l'existant, interdire la gestion à distance.
+160|I|0610|Même paragraphe : 0607 crée les contrats, 0610 en est le volet pour les zones tendues.
+183|C||Même page, deux points : réorienter les aides destructrices, et partager les subventions en deux moitiés.
+218|I|2611|Même paragraphe : le coefficient est une autre façon d'obtenir la même hausse.
+366|C||Mêmes équipements, mais deux points du programme et deux instruments : certificats d'énergie, aides à l'achat.
+547|C||Deux phrases successives : l'accès à Internet, puis le matériel.

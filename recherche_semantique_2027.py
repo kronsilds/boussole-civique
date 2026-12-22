@@ -378,7 +378,8 @@ def rapprocher(export: dict[str, Any], base: dict[str, Any], index: Index, seuil
     M -= M.mean(axis=0)  # meme centrage que la recherche : retire ce qui est commun a tous les textes
     M /= np.maximum(np.linalg.norm(M, axis=1, keepdims=True), 1e-9)
     retires = {c["id"] for c in export.get("candidates") or [] if c.get("status") == "retire"}
-    cibles = [i for i, r in enumerate(indexees) if r["c"] not in retires and r.get("badge") != "non_reprise"]
+    cibles = [i for i, r in enumerate(indexees) if r["c"] not in retires and r.get("badge") != "non_reprise"
+              and not r.get("ro")]  # ro : reprise, incluse ou sans mesure (roles_2027)
     if not cibles:
         return bilan
     T = M[cibles]

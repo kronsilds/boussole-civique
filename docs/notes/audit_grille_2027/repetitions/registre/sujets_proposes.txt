@@ -1,0 +1,137 @@
+# Sujet principal proposé pour les groupes sans sujet unique, 22 décembre 2026. VALIDÉS PAR L'UTILISATEUR le 22 décembre, avec les sujets à créer. Pas encore appliqués au classement en production. Lu sur les textes, jamais sur les notes ni sur l'ancien thème.
+# Fiche de référence | sujet principal | certitude | sujet secondaire | motif. Un sujet précédé de + n'existe pas encore dans la grille ; - = aucun sujet ne convient.
+m-attal-0213|immigration-travail|forte|integration-nationalite|
+m-attal-0348|souverainete-numerique|moyenne|tech-europeenne|l'objectif porte sur la puissance de calcul
+m-attal-0077|regles-marche-europeen|moyenne|federalisme-europeen|la décision est de lever les barrières économiques
+m-attal-0810|tech-europeenne|faible||formule générale, sans mesure précise
+m-attal-0165|peines-prisons|forte|expulsions-retention|
+m-attal-0268|normes-administration|forte|simplification-entreprises|
+m-attal-0338|ia-usages|moyenne|souverainete-numerique|la grille y range le développement général de l'IA
+m-attal-0710|otan-dissuasion|forte|defense-europeenne|
+m-attal-0475|formation-orientation|moyenne|creation-emplois-jeunes|le contrat fait partie du parcours du lycée professionnel
+m-attal-0665|vehicules-electriques|forte||
+m-attal-0535|formation-reconversion|forte|ia-usages|
+m-attal-0784|commerce-importations|moyenne|industrie|le bouclier vise les importations
+m-attal-0666|vehicules-electriques|moyenne|mobilites-quotidien|même leasing social que 0665
+m-branco-0390|plateformes-reseaux|moyenne|souverainete-numerique|l'interdiction vise des plateformes
+m-cazeneuve-0156|-|forte||priorités générales, sans mesure : à revoir comme proposition
+m-cazeneuve-0158|protection-enfants|moyenne|magistrats-justice|les magistrats sont un moyen, l'objet est la parole des enfants
+m-cazeneuve-0161|+emploi-seniors|moyenne|discriminations-travail|aucun sujet sur l'emploi des seniors
+m-cazeneuve-0099|frontieres-schengen|moyenne|cooperation-europeenne|politique migratoire commune
+m-cazeneuve-0153|democratie-entreprise|forte|ia-usages|
+m-dupont-aignan-0169|vehicules-electriques|moyenne|industrie|moteurs hybrides et batteries
+m-dupont-aignan-0409|prix-electricite|moyenne|privatisations-entreprises-publiques|monopole demandé pour baisser le prix
+m-dupont-aignan-0507|renovation-logement|moyenne|financement-investissement|voir la frontière « rénovation »
+m-dupont-aignan-1047|minima-sociaux|forte|autonomie-dependance|la grille y range le montant des prestations
+m-dupont-aignan-0894|donnees|moyenne||aucun sujet sur la fiscalité numérique
+m-egger-0022|referendum|forte|sortie-traites|
+m-glucksmann-0412|+impot-revenu|moyenne|succession-patrimoine|réforme fiscale d'ensemble
+m-le-pen-0546|professions-medicales|moyenne|reforme-gouvernance|vise le nombre de soignants
+m-le-pen-0032|minima-sociaux|forte|integration-nationalite|
+m-le-pen-0350|exonerations-credits|forte||
+m-le-pen-0059|reforme-gouvernance|forte|dette-deficit|
+m-le-pen-0064|investissement-rattrapage-outre-mer|forte||
+m-le-pen-0550|collectivites-finances|forte|jeunesse-associations|
+m-le-pen-0102|gouvernance-sante|forte|fonction-publique|
+m-le-pen-0136|minima-sociaux|moyenne|integration-nationalite|même logique que 0032
+m-le-pen-0457|cooperation-europeenne|moyenne|industrie|la décision est de coopérer
+m-le-pen-0156|fiscalite-ecologique|moyenne|commerce-importations|voir la frontière « carbone »
+m-le-pen-0108|budget-europeen|forte|tva|
+m-le-pen-0368|simplification-entreprises|forte||
+m-lisnard-0558|revenu-agriculteurs|moyenne|assurance|épargne propre à chaque exploitation
+m-lisnard-0155|justice-environnementale|moyenne|referendum|l'objet est le principe de précaution
+m-lisnard-0109|normes-administration|forte|droits-sociaux-guichets|
+m-lisnard-0583|droits-sociaux-guichets|forte|acces-numerique|
+m-lisnard-0482|gouvernance-sante|moyenne|ia-usages|cadre réglementaire des soins
+m-lisnard-0368|transition-agricole|forte|simplification-entreprises|
+m-lisnard-0407|pollutions-moratoires|moyenne|adaptation-climat|restrictions d'eau des exploitations
+m-melenchon-0057|mobilites-quotidien|forte|mobilite-sociale|
+m-melenchon-0241|+impot-revenu|forte||barème de l'impôt sur le revenu
+m-melenchon-0810|monnaie-bce|moyenne|dette-deficit|la demande s'adresse à la BCE
+m-melenchon-0313|commerce-importations|forte|industrie|
+m-melenchon-0471|+gratuite-ecole|moyenne||aucun sujet sur le coût de la scolarité
+m-melenchon-0587|planification-ecologique|forte|referendum|
+m-melenchon-1066|savoirs-fondamentaux|forte|formation-reconversion|
+m-melenchon-1459|sortie-traites|moyenne|regles-marche-europeen|désobéissance aux règles européennes
+m-melenchon-1729|renovation-logement|moyenne|urbanisme-construction|le texte vise les travaux de rénovation
+m-philippe-0122|exonerations-credits|moyenne|allocations-familiales|l'objet modifié est l'impôt, comme pour le-pen-0350
+m-philippe-0052|accession-propriete|forte|allocations-familiales|
+m-philippe-0060|justice-environnementale|faible|souverainete-alimentaire|modifie la Charte de l'environnement
+m-philippe-0073|+emploi-seniors|moyenne|formation-reconversion|voir cazeneuve-0161
+m-philippe-0382|recherche-universites|forte|formation-reconversion|
+m-philippe-0491|adaptation-climat|forte|urbanisme-construction|
+m-philippe-0543|fonction-publique|forte|magistrats-justice|
+m-philippe-0114|narcotrafic|forte|marine|
+m-philippe-0170|narcotrafic|moyenne|marine|même but que 0114
+m-philippe-0454|dette-deficit|moyenne|normes-administration|baisse de la dépense avant tout
+m-philippe-0254|integration-nationalite|moyenne|investissement-rattrapage-outre-mer|entrée et séjour ; pas de sujet plus précis
+m-philippe-0257|simplification-entreprises|forte|surtransposition|
+m-philippe-0268|marine|forte||
+m-retailleau-0680|fonction-publique|forte|ia-usages|
+m-retailleau-0021|minima-sociaux|forte||
+m-retailleau-0969|renouvelables|forte|prix-electricite|
+m-retailleau-0161|ia-usages|forte|donnees|
+m-retailleau-0722|ia-usages|forte|surtransposition|
+m-retailleau-0312|droits-sociaux-guichets|forte|minima-sociaux|
+m-retailleau-0562|logements-vacants|forte|urbanisme-construction|
+m-retailleau-0671|souverainete-numerique|forte|financement-investissement|
+m-retailleau-0699|tpe-pme-artisans|forte|regles-marche-europeen|
+m-retailleau-0752|parcoursup-examens|forte|savoirs-fondamentaux|
+m-retailleau-1022|vie-scolaire|moyenne|ia-usages|comme tondelier-1494
+m-roussel-0275|ess|forte|democratie-entreprise|
+m-roussel-0115|remboursement|forte|autonomie-dependance|
+m-roussel-0296|batiments-scolaires|forte||
+m-roussel-0320|-|forte||principe général, sans mesure : à revoir comme proposition
+m-roussel-0368|onu-droit-international|forte||
+m-roussel-0559|loyers|moyenne|logement-social|gel des loyers et APL
+m-roussel-0588|action-logement|forte||
+m-ruffin-0089|+sport-loisirs|moyenne||aucun sujet sur les vacances
+m-ruffin-0009|decentralisation|moyenne|souverainete-numerique|l'objet est le pouvoir des communes
+m-ruffin-0097|+sport-loisirs|moyenne|lieux-culturels|aucun sujet sur les loisirs
+m-ruffin-0126|accords-commerciaux|forte||
+m-ruffin-0139|renovation-logement|moyenne|renovation-energetique|voir la frontière « rénovation »
+m-ruffin-0162|renovation-logement|moyenne|renovation-energetique|voir la frontière « rénovation »
+m-ruffin-0175|acces-services-publics|moyenne|decentralisation|répartition des emplois et formations publics
+m-ruffin-0178|accords-commerciaux|forte||
+m-ruffin-0206|foncier-installation|moyenne|souverainete-numerique|protège les terres agricoles
+m-ruffin-0277|statuts-metiers|forte|formation-reconversion|
+m-ruffin-0336|souverainete-alimentaire|moyenne|aides-entreprises|produits agricoles locaux
+m-ruffin-0776|statuts-metiers|forte|discriminations-travail|
+m-ruffin-0422|renovation-logement|moyenne|adaptation-climat|le confort d'été des logements y est prévu
+m-ruffin-0493|economie-circulaire|forte||
+m-ruffin-0555|collectivites-finances|forte|adaptation-climat|
+m-ruffin-0558|renovation-logement|moyenne|renovation-energetique|voir la frontière « rénovation »
+m-ruffin-0666|assurance|moyenne|adaptation-climat|surprimes et franchises
+m-ruffin-0701|renovation-logement|forte||
+m-tondelier-0093|exonerations-credits|moyenne|allocations-familiales|l'objet modifié est l'impôt
+m-tondelier-0273|violences-victimes|forte|magistrats-justice|
+m-tondelier-0718|petite-enfance-enfance|moyenne|integration-nationalite|droits de l'enfant
+m-tondelier-0654|collectivites-finances|moyenne|adaptation-climat|dotation aux communes ; 2727 cite le même montant
+m-tondelier-0676|securite-civile|forte|adaptation-climat|
+m-tondelier-0699|protection-enfants|moyenne|petite-enfance-enfance|repérage des violences
+m-tondelier-0798|jeunesse-associations|faible|pauvrete-minima|aucun sujet sur l'isolement
+m-tondelier-2866|temps-de-travail|moyenne||gains rendus en temps libéré
+m-tondelier-3124|niches-fiscales|moyenne|fiscalite-ecologique|supprime des exemptions
+m-tondelier-1044|urbanisme-construction|moyenne|adaptation-climat|règles de construction du littoral
+m-tondelier-1132|acces-services-publics|moyenne|pollutions-moratoires|tarif d'un service public
+m-tondelier-3123|dette-deficit|moyenne|aides-entreprises|économie sur la dépense publique
+m-tondelier-1426|economie-circulaire|forte|ess|
+m-tondelier-1494|vie-scolaire|forte||
+m-tondelier-1787|jeunesse-associations|forte|temps-de-travail|
+m-tondelier-3167|code-du-travail|moyenne|discriminations-travail|obligation faite à l'employeur
+m-tondelier-1792|prevention-sante-publique|moyenne|discriminations-travail|accompagnement psychologique
+m-tondelier-1814|autonomie-dependance|forte|logement-social|
+m-tondelier-2576|professions-medicales|moyenne|racisme-discriminations|l'objet est la formation des soignants
+m-tondelier-3251|diplomatie|moyenne|elargissement-ue|soutien à des partis étrangers
+m-tondelier-3050|diplomatie|moyenne|afrique-francophonie|héritage colonial
+m-tondelier-3203|mobilites-quotidien|forte||
+m-tondelier-2270|adaptation-climat|moyenne||protection face aux risques climatiques
+m-tondelier-2940|assurance|moyenne|adaptation-climat|caisse qui couvre le risque
+m-tondelier-3233|sante-reproductive|forte|filiation-bioethique|
+m-tondelier-2847|plateformes-reseaux|forte|commerce-importations|
+m-villepin-1123|politique-culturelle|forte|budget-europeen|
+m-villepin-0670|politique-culturelle|moyenne|diplomatie|Instituts français
+m-villepin-0188|federalisme-europeen|moyenne|cooperation-europeenne|pause de l'unification
+m-villepin-0851|+impot-revenu|moyenne|impots-production|réforme fiscale d'ensemble
+m-villepin-0488|fiscalite-ecologique|moyenne|commerce-importations|voir la frontière « carbone »
+m-villepin-0946|securite-civile|moyenne|jeunesse-associations|réserve pour les catastrophes

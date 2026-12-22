@@ -1,0 +1,35 @@
+# Sujets absents de la grille, relevés pendant la lecture des 1 731 propositions sans sujet (22 décembre 2026). Tout est validé par l'utilisateur le même jour ; rien n'est encore en production.
+# code | catégorie | libellé | état : validé, ou « élargir X » (rejoindre le sujet existant X en élargissant son libellé)
++impot-revenu|fiscalite|Impôt sur le revenu et réforme fiscale|validé
++emploi-seniors|emploi|Emploi des seniors|validé
++gratuite-ecole|education|Gratuité de l'école|validé
++sport-loisirs|famille|Sport, loisirs et vacances|validé
++modele-economique|economie|Modèle économique et croissance|validé
++tourisme|economie|Tourisme|validé
++consommation|economie|Consommation et publicité|validé
++politique-ecole|education|Politique scolaire : priorités et moyens|validé
++groupes-evaluation|education|Collège, groupes de niveau et évaluation des élèves|validé
++politique-migratoire|immigration|Politique migratoire d'ensemble|validé
++delinquance|securite|Délinquance du quotidien et prévention|validé
++prostitution|securite|Prostitution|validé
++securite-routiere|securite|Sécurité routière et permis de conduire|validé
++laicite|institutions|Laïcité, cultes et dérives sectaires|validé
++justice-constitutionnelle|institutions|Conseil constitutionnel et contrôle des lois|validé
++amenagement|services_publics|Aménagement du territoire, ruralité et politique de la ville|validé
++alimentation|agriculture|Alimentation et restauration collective|validé
++aides-logement|logement|Aides au logement|validé
++fin-de-vie|sante|Fin de vie|validé
++lien-social|famille|Lien social, isolement et deuil|validé
++memoire|culture|Mémoire et commémorations|validé
++place-numerique|numerique|Place et sobriété du numérique|validé
++services-publics|services_publics|Services publics : accès, moyens et organisation|élargir acces-services-publics
++gouvernance-secu|fiscalite|Sécurité sociale : financement et gouvernance|élargir financement-securite-sociale
++niveau-pensions|retraites|Niveau et indexation des pensions|élargir petites-pensions
++fraude-sociale|sante|Arrêts maladie et fraude sociale|élargir arrets-maladie-fraude
++sobriete-energetique|energie|Sobriété et rénovation énergétique|élargir renovation-energetique
++vie-politique|institutions|Vie politique : financement, transparence et lobbying|élargir transparence-lobbying
++occupations-illicites|logement|Expulsions, squats et occupations illicites|élargir expulsions
++separations|famille|Politique familiale, séparations et pensions alimentaires|élargir allocations-familiales
++instruction-famille|education|École privée, instruction en famille et mixité|élargir ecole-privee-mixite
++identite-genre|famille|Égalité femmes-hommes, droits LGBT et lutte contre les discriminations|élargir egalite-femmes-hommes
++jeux-video|culture|Presse, lecture, jeux vidéo et industries culturelles|élargir presse-lecture

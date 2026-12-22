@@ -2,8 +2,27 @@
 // ---------- Données ----------
 
 let CANDIDATS_PUBLIES;
+// Fiches sans poids propre (`ro`, roles_2027.py) : reprise d'une autre fiche, incluse dans une plus large, sans mesure, ou pas
+// encore classée. Elles sortent de D.proposals, que lisent la carte, les listes et tous les calculs. Une reprise ou une fiche
+// incluse reste lisible, avec sa source, dans la fiche vers laquelle elle renvoie (`rv`).
+let PAR_UID = new Map(), RATTACHEES = new Map(), SANS_MESURE = new Map();
+function porteuse(p) {
+  for (let i = 0; p?.ro && i < 10; i++) p = PAR_UID.get(p.rv);
+  return p && !p.ro ? p : null;
+}
+const propositionDe = id => porteuse(PAR_UID.get(id));  // la proposition qui compte, depuis n'importe quel identifiant publié
+function separerFiches() {
+  PAR_UID = new Map(D.proposals.map(p => [p.id, p])); RATTACHEES = new Map(); SANS_MESURE = new Map();
+  for (const p of D.proposals) if (p.ro) {
+    const vers = porteuse(p);
+    if (vers) (RATTACHEES.get(vers.id) || RATTACHEES.set(vers.id, []).get(vers.id)).push(p);
+    else if (p.ro !== "a_classer") SANS_MESURE.set(p.c, (SANS_MESURE.get(p.c) || 0) + 1);
+  }
+  D.proposals = D.proposals.filter(p => !p.ro);
+}
 function init(data) {
   D = data;
+  separerFiches();
   CANDS = new Map(data.candidates.map(c => [c.id, { ...c, code: codeOf(c) }]));
   CANDIDATS_PUBLIES = [...new Set(D.proposals.map(p => p.c))].filter(c => CANDS.has(c));
   ensureUniqueCodes();
@@ -11,6 +30,7 @@ function init(data) {
   THEMES = new Map(data.themes.map(t => [t.id, t]));
   buildAxes(data.schema);
   $("methodeQ2").hidden = !((data.meta || {}).questionnaires || {}).q2;  // page Méthode : nouveautés de q2 s'il y a des mesures q2
+  for (const x of document.querySelectorAll("[data-sujets]")) x.hidden = !(data.meta || {}).roles;  // un seul classement, par sujet
   buildMask();
   DEPART = copieVue(state);  // réglage de départ : référence des écarts écrits dans l'adresse
   const qs = requeteVue();

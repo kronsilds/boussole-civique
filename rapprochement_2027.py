@@ -376,8 +376,7 @@ def _texte_courant(m: dict[str, Any], textes: dict[str, Any], connues: dict[str,
     import base_2027 as B
     siens = [textes[c] for c in [m["historique"]["corpus_id"], *m["historique"].get("alias", [])]
              if c in textes and connues.get(c) is m]
-    actuel = m["versions"][-1]["empreinte"]
-    meme = next((p for p in siens if B.empreinte(p.get("title"), p.get("description")) == actuel), None)
+    meme = next((p for p in siens if B.texte_connu(m["versions"][-1], B.empreinte(p.get("title"), p.get("description")))), None)
     if meme is not None:
         return meme
     v = m["versions"][-1]
@@ -518,10 +517,11 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
             if m["statut"] == "non_reprise":
                 m["statut"] = "active"
                 rapport["reprises"] += 1
-            if m["versions"][-1]["empreinte"] != B.empreinte(p.get("title"), p.get("description")):
+            if not B.texte_connu(m["versions"][-1], B.empreinte(p.get("title"), p.get("description"))):
                 remplacer(m, p, "texte")
                 rapport["nouvelles_versions"] += 1
-            m["proposition"] = {k: v for k, v in p.items() if k not in B.CHAMPS_EXCLUS}
+            m["proposition"] = {**{k: v for k, v in p.items() if k not in B.CHAMPS_EXCLUS},
+                                **{k: m["versions"][-1][k] for k in ("title", "description")}}   # la precision ajoutee reste
             touchees.add(m["uid"])
             continue
         r = dict(prerapport.get(cid) or {"verdict": "nouvelle", "cible": None, "score": 0.0, "methode": "texte"})
@@ -551,7 +551,7 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
         if verdict in ("meme", "precisee", "modifiee") and cible is not None:
             cible.setdefault("historique", {}).setdefault("alias", []).append(cid)
             cible.setdefault("rapprochements", []).append({**trace, "corpus_id": cid, "verdict": verdict})
-            if verdict == "meme" and adopter_textes and not occupee and not fiche and                     cible["versions"][-1]["empreinte"] != B.empreinte(p.get("title"), p.get("description")):
+            if verdict == "meme" and adopter_textes and not occupee and not fiche and                     not B.texte_connu(cible["versions"][-1], B.empreinte(p.get("title"), p.get("description"))):
                 remplacer(cible, p, "reextraction")
                 prises.add(cible["uid"])
                 rapport["reecrites"] += 1

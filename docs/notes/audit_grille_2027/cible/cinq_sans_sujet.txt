@@ -1,0 +1,12 @@
+# Les cinq mesures sans sujet adapté, lues le 22 décembre 2026. AVIS VALIDÉS PAR L'UTILISATEUR LE MÊME JOUR, lus par construire.py. Rien n'est en production.
+# Aucun sujet créé : un seul candidat dans chaque cas. Deux sujets nouveaux, pas encore en production, voient leur libellé élargi.
+# + sujet | libellé validé | libellé proposé
++delinquance|Délinquance du quotidien et prévention|Délinquance du quotidien, armes et prévention
++memoire|Mémoire et commémorations|Mémoire, commémorations et symboles de la République
+# fiche | sujet proposé | certitude | motif
+m-markovic-0231|delinquance|moyenne|Interdire la détention d'armes à feu : le texte vise la violence et l'insécurité liées aux armes.
+m-markovic-0232|delinquance|moyenne|Interdire la vente d'armes et de munitions aux particuliers : même but.
+m-markovic-0234|delinquance|moyenne|Fichier national des décès par arme à feu : même but.
+m-branco-0071|memoire|moyenne|Refonte des distinctions et des symboles de l'État. Haute fonction publique écartée : les distinctions ne concernent pas que les agents.
+m-branco-0860|memoire|forte|Abeille dans l'emblème national : un symbole de la République.
+# Restent à leur place : peine minimale pour armes de guerre (dupont-aignan-0195, peines), interdiction des décorations aux magistrats (branco-0227, justice), lever du drapeau (dupont-aignan-0449, vie scolaire).

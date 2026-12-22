@@ -331,7 +331,7 @@
   <p>Les documents viennent de deux origines : les liens recensés par un <a href="https://github.com/coucou123212321232123/presidentielle-2027-comparateur" target="_blank" rel="noopener">comparateur libre des programmes 2027</a> (projet tiers, relu chaque semaine), et des sources ajoutées à la main après vérification, dont celles proposées par les visiteurs. Ce sont des programmes, des livrets thématiques, des tribunes, des débats ou des transcriptions de vidéos. Le texte est lu tel quel ; pour une page scannée, seul le texte reconnu par l’outil de lecture du document est gardé, jamais un texte reformulé par un modèle.</p>
 
   <h3>2. Extraction des propositions</h3>
-  <p>Un modèle de langage (<span data-stat="modele-extraction">anthropic/claude-haiku-5.5</span>) lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition.</p>
+  <p>Un modèle de langage (<span data-stat="modele-extraction">anthropic/claude-haiku-5.5</span>) lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition. <span data-sujets hidden>Un second passage range chaque proposition sous un sujet précis ; le thème affiché est la catégorie de ce sujet. Une mesure répétée dans plusieurs documents ne compte qu’une fois, et un texte sans mesure ne compte pas : tous restent lisibles avec leur source.</span></p>
   <ul>
     <li><b>Citation vérifiée</b> : elle doit se retrouver mot pour mot dans le texte collecté. Sinon, la proposition est écartée.</li>
     <li><b>Doublons</b> : ils sont fusionnés ; une proposition répétée dans plusieurs documents garde toutes ses sources.</li>
@@ -488,7 +488,7 @@
     <li><b>Chaque document est identifié par son contenu.</b> Un document inchangé n’est pas relu ; un document modifié l’est entièrement.</li>
   </ul>
   <h4>2.2 Extraction des propositions</h4>
-  <p><span data-cl="extraction">Un modèle de langage (anthropic/claude-haiku-5.5)</span> lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition.</p>
+  <p><span data-cl="extraction">Un modèle de langage (anthropic/claude-haiku-5.5)</span> lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition. <span data-sujets hidden>Un second passage range chaque proposition sous un sujet précis ; le thème affiché est la catégorie de ce sujet. Une mesure répétée dans plusieurs documents ne compte qu’une fois, et un texte sans mesure ne compte pas : tous restent lisibles avec leur source.</span></p>
   <ul>
     <li><b>La citation doit se retrouver mot pour mot dans le texte collecté.</b> Sinon, la proposition est écartée. C’est la principale protection contre une proposition inventée ou mal attribuée.</li>
     <li><b>Doublons</b> : une proposition reprise dans plusieurs documents est fusionnée et garde toutes ses sources. La répétition entre dans son importance (§ 5).</li>
@@ -734,6 +734,7 @@
 <script src="/web/constellation/sujets.js"></script>
 <script src="/web/constellation/reponses.js"></script>
 <script src="/web/constellation/rangees.js"></script>
+<script src="/web/constellation/rangees_sujets.js"></script>
 <script src="/web/constellation/voisinage.js"></script>
 <script src="/web/constellation/affichage.js"></script>
 <script src="/web/constellation/sens.js"></script>

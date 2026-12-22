@@ -1,0 +1,43 @@
+# Deux frontières validées par l'utilisateur le 22 décembre 2026, appliquées aux fiches qui avaient déjà un sujet unique. Pas encore en production.
+# Rénovation : tout logement va dans renovation-logement. Restent dans renovation-energetique les bâtiments publics ou tertiaires, la filière et les textes sur les bâtiments en général.
+# Carbone : taxe, prix ou marché du carbone vont dans fiscalite-ecologique. Reste dans taxe-carbone ce qui porte sur la neutralité, les trajectoires et la comptabilité carbone.
+# Fiche | ancien sujet | nouveau sujet
+m-melenchon-0036|renovation-energetique|renovation-logement
+m-tondelier-0014|renovation-energetique|renovation-logement
+m-dupont-aignan-0163|renovation-energetique|renovation-logement
+m-dupont-aignan-0164|renovation-energetique|renovation-logement
+m-dupont-aignan-0166|renovation-energetique|renovation-logement
+m-dupont-aignan-0457|renovation-energetique|renovation-logement
+m-dupont-aignan-0463|renovation-energetique|renovation-logement
+m-lisnard-0073|renovation-energetique|renovation-logement
+m-lisnard-0097|renovation-energetique|renovation-logement
+m-lisnard-0417|renovation-energetique|renovation-logement
+m-melenchon-0041|renovation-energetique|renovation-logement
+m-melenchon-0274|renovation-energetique|renovation-logement
+m-melenchon-0286|renovation-energetique|renovation-logement
+m-melenchon-0390|renovation-energetique|renovation-logement
+m-roussel-0228|renovation-energetique|renovation-logement
+m-roussel-0575|renovation-energetique|renovation-logement
+m-roussel-0696|renovation-energetique|renovation-logement
+m-tondelier-0642|renovation-energetique|renovation-logement
+m-tondelier-0959|renovation-energetique|renovation-logement
+m-tondelier-0960|renovation-energetique|renovation-logement
+m-tondelier-1919|renovation-energetique|renovation-logement
+m-tondelier-2746|renovation-energetique|renovation-logement
+m-attal-0653|renovation-energetique|renovation-logement
+m-le-pen-0455|renovation-energetique|renovation-logement
+m-retailleau-0520|renovation-energetique|renovation-logement
+m-ruffin-0377|renovation-energetique|renovation-logement
+m-ruffin-0378|renovation-energetique|renovation-logement
+m-ruffin-0414|renovation-energetique|renovation-logement
+m-ruffin-0418|renovation-energetique|renovation-logement
+m-ruffin-0446|renovation-energetique|renovation-logement
+m-ruffin-0564|renovation-energetique|renovation-logement
+m-ruffin-0574|renovation-energetique|renovation-logement
+m-ruffin-0704|renovation-energetique|renovation-logement
+m-ruffin-0781|renovation-energetique|renovation-logement
+m-philippe-0091|taxe-carbone|fiscalite-ecologique
+m-tondelier-0011|taxe-carbone|fiscalite-ecologique
+m-tondelier-0012|taxe-carbone|fiscalite-ecologique
+m-villepin-0506|taxe-carbone|fiscalite-ecologique
+m-villepin-0576|taxe-carbone|fiscalite-ecologique

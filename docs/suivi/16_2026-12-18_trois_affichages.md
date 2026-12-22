@@ -1,6 +1,6 @@
 # Suivi : questions par sujet, trois affichages et navigation (2026-12-18)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [15](15_2026-12-07_mise_a_jour_et_modeles_dans_env.md).
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [15](15_2026-12-07_mise_a_jour_et_modeles_dans_env.md) · Suivant : [17](17_2026-12-22_migration_sujets.md).
 
 Commité (`642057f`, branche `pipeline-unifie`) et **publié le 2026-12-18** : 14 840 propositions en ligne. Vérifié ensuite sur
 atlasdesprogrammes.fr : les trois affichages, les titres des marges, le fil d'Ariane et les pages de thèmes, sans erreur. La
