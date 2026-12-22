@@ -96,6 +96,23 @@ class PaquetTests(unittest.TestCase):
         for chemin in ("presse", "candidats/", "candidats/a", "candidats/a/sante", "themes/", "themes/sante"):
             self.assertIn(f"<loc>https://exemple.fr/{chemin}</loc>", plan)
 
+    def test_presse_fiches_sans_poids_propre(self):
+        """Toutes les fiches restent dans les fichiers ouverts, avec leur role ; les chiffres ne comptent que les principales."""
+        d = exemple()
+        d["proposals"] += [{**d["proposals"][0], "id": "r", "ro": "reprise", "rv": "m"},
+                           {**d["proposals"][0], "id": "s", "ro": "sans_mesure", "t": None}]
+        (self.dir / P.FICHIERS[3]).write_text(json.dumps(d), encoding="utf-8")
+        P.construire(self.dir, self.dir / P.SORTIE)
+        js = json.loads((self.dir / P.SORTIE / "diffusion-atlas/presse/atlas-2027.json").read_bytes())
+        self.assertEqual((js["meta"]["propositions"], js["meta"]["lignes"], js["meta"]["fiches_rattachees"],
+                          js["meta"]["fiches_sans_mesure"], sum(js["meta"]["etats_publication"].values())), (1, 3, 1, 1, 1))
+        m, r, s = js["propositions"]
+        self.assertEqual([(x["role"], x["compte_avec"], x["theme"]) for x in (m, r, s)],
+                         [("principale", None, "Santé"), ("reprise", "m", "Santé"), ("sans_mesure", None, None)])
+        self.assertEqual([x["url_fiche"].split("exemple.fr/")[1] for x in (m, r, s)],
+                         ["candidats/a/sante#m", "candidats/a/sante#r", "candidats/a#s"])
+        self.assertLessEqual(set(m), set(js["champs"]))
+
     def test_presse_meme_instantane_et_relecture(self):
         sortie = self.dir / P.SORTIE
         pr = self.dir / "diffusion-atlas"
