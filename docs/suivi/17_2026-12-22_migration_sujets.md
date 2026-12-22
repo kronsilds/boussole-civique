@@ -53,14 +53,17 @@ contexte et règles de l'utilisateur : [passation](../notes/passation_migration_
   l'Union européenne (3 au lieu de 1), OTAN et dissuasion (4 au lieu de 2). Camps retirés sur la dette, la justice des mineurs
   et l'Ukraine. Ancien questionnaire figé dans `donnees/gel_questions_sujets_2026-12-18.json`.
 - **Une réponse porte la signature de ce qui a été lu**, corrections comprises. Conséquence : 196 réponses des quatre sujets
-  reformulés sont masquées jusqu'à leur relecture. 1 479 réponses affichées, 324 à lire.
+  reformulés ont été masquées jusqu'à leur relecture.
+- **Lecture du 2026-12-22 au soir** (plafond 0,30 $, dépensé 0,091 $) : 324 réponses lues par Terra, 1 803 affichées, aucune en
+  attente ; 37 textes indexés pour la recherche « Sens ». Un lot de 17, refusé pour un identifiant mal recopié, a été relu.
+  Réponses à vérifier dans `runs/reponses_sujets_2026-12-22_213713.md` et `_213956.md`. Deux corrigées avec l'accord
+  de l'utilisateur, « ne tranche pas » : `m-roussel-0489` et `m-le-pen-0186`.
 - **Recherche « Sens »** : quand les filtres cachent tous les résultats, la page le dit et propose de tout afficher. Une
   correspondance faible n'est plus présentée comme une absence du sujet dans les programmes.
 
 ## Ouvert
 
-- Publier. Relire 324 réponses aux questions des sujets (0,15 $) et indexer 37 textes pour la recherche « Sens » (moins de
-  0,01 $) : d'ici là, ces réponses manquent et ces 37 propositions n'apparaissent pas dans cette recherche.
+- Publier.
 - Renotation complète, environ 26 $, à chiffrer de nouveau avec la v8.
 - Repérage des doublons dans les nouvelles fiches, à intégrer à la chaîne ; ne plus payer la notation des fiches qui ne pèsent pas.
 - `m-dupont-aignan-0433` : version à valider dans le tableau de bord.

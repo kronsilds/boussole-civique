@@ -14,7 +14,7 @@ Historique des mises à jour — 2026-12-21 (corrections de la carte et des form
 ## État actuel (2026-12-22)
 
 - **Corpus** : 14 840 fiches de 20 candidats et 2 candidatures retirées, 462 documents. En local, 13 743 comptent : les reprises, les fiches incluses et les textes sans mesure restent lisibles sans peser ([17](docs/suivi/17_2026-12-22_migration_sujets.md)). Le site en ligne montre encore l'export du 2026-12-18. Mises à jour par la chaîne `mise-a-jour --complet` ; les propositions nouvelles ou modifiées reçoivent aussi leur sous-thème et leurs réponses (étape 4b), sous le même plafond.
-- **Classement** : en local, un seul classement, 213 sujets rangés dans 20 catégories (en ligne : 20 thèmes et 191 sous-thèmes) ; questions à réponses fermées sur 25 sujets, 1 696 propositions codées par un modèle, **non vérifiées** par une personne ([16](docs/suivi/16_2026-12-18_trois_affichages.md)) ; en local, 1 479 affichées et 324 à lire, quatre sujets ayant été reformulés ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
+- **Classement** : en local, un seul classement, 213 sujets rangés dans 20 catégories (en ligne : 20 thèmes et 191 sous-thèmes) ; questions à réponses fermées sur 25 sujets, 1 696 propositions codées par un modèle, **non vérifiées** par une personne ([16](docs/suivi/16_2026-12-18_trois_affichages.md)) ; en local, 1 803 affichées, quatre sujets ayant été reformulés ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 - **Notation** : questionnaire q2, positions par axe ([09](docs/suivi/09_2026-11-10_11_questionnaire_q2.md), [13](docs/suivi/13_2026-12-02_questionnaire_v8.md), [15](docs/suivi/15_2026-12-07_mise_a_jour_et_modeles_dans_env.md)).
 - **Site** (https://atlasdesprogrammes.fr, correctifs UX publiés le 2026-12-21) : affichages « Sujet », « Rangées » et « Carte », un seul défilement de page ; pages fixes /candidats/ et /themes/ sous le même bandeau, thème clair ou sombre gardé d'une page à l'autre ; recherche par les mots et par le sens ; pages Avertissement, Méthode, Coulisses, Journal, Sources et Contribuer ; seconde lecture humaine.
 - **Sur le PC** : tableau de bord (`boussole_2027.py tableau-de-bord`), registre local des candidats et veille de leurs sites ([10](docs/suivi/10_2026-11-20_veille_independante.md)).
@@ -66,7 +66,7 @@ Décisions datées depuis le 2026-11-05 :
 
 ## À faire (état au 2026-12-22)
 
-- **Migration vers les sujets** : publier ; relire 324 réponses et indexer 37 textes (moins de 0,20 $, avec plafond) ; puis renotation complète, à chiffrer en v8 ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
+- **Migration vers les sujets** : publier ; puis renotation complète, à chiffrer en v8 ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 - **Travaux locaux non commités** : ajouts au registre et à la veille, audits v8, communication d'Atlas ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 
 - **Dépôts** — Surveiller les prochains envois réels et la mémoire du service après le correctif. Un signalement de notation sans axe est accepté localement. Le lien entre le 502 et l’arrêt par manque de mémoire reste à confirmer ([suivi 16](docs/suivi/16_2026-12-18_trois_affichages.md)).

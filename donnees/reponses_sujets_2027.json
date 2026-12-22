@@ -1739,6 +1739,28 @@
    "st": "loyers",
    "texte": "e722cf5fc781d4ad",
    "q": "3c6f9cacc1a9d86c"
+  },
+  "m-roussel-0489": {
+   "codes": [
+    "X",
+    "N"
+   ],
+   "pourquoi": "Refus de rembourser les medecines paralleles : aucune evolution du remboursement actuel, b=N.",
+   "st": "remboursement",
+   "texte": "b10b26b760f302e5",
+   "q": "05ab95892cbae03a"
+  },
+  "m-le-pen-0186": {
+   "codes": [
+    "X",
+    "X",
+    "N",
+    "X"
+   ],
+   "pourquoi": "Cooperation avec Frontex, sans dire que les controles changent : e=N.",
+   "st": "frontieres-schengen",
+   "texte": "80313aa0558c6adf",
+   "q": "42df6ad71d3ecf47"
   }
  }
 }
