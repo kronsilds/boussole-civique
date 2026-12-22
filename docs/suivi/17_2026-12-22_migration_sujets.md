@@ -2,7 +2,8 @@
 
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [16](16_2026-12-18_trois_affichages.md).
 
-**Migration appliquée aux données locales et commitée le 2026-12-22 (`55f3093`). Pas publiée.** Aucun appel payant, aucune note changée.
+**Migration appliquée aux données locales et commitée (`55f3093`), puis publiée sur atlasdesprogrammes.fr le 2026-12-22 à
+22 h 33.** Aucun appel payant, aucune note changée.
 Détail, chiffres et retour en arrière : [note de passage](../notes/audit_grille_2027/cible/passage_en_production.md) ;
 contexte et règles de l'utilisateur : [passation](../notes/passation_migration_themes_sujets_2027.md).
 
@@ -61,9 +62,23 @@ contexte et règles de l'utilisateur : [passation](../notes/passation_migration_
 - **Recherche « Sens »** : quand les filtres cachent tous les résultats, la page le dit et propose de tout afficher. Une
   correspondance faible n'est plus présentée comme une absence du sujet dans les programmes.
 
+## Publication du 2026-12-22 (22 h 33, export de 21 h 43)
+
+- **Espace presse** : la construction du paquet échouait sur les passages sans mesure. CSV et JSON passent au schéma 2, avec
+  `role` et `compte_avec` ; les chiffres ne portent que sur les 13 743 propositions qui comptent (`02992a6`).
+- **Écarts avec le site du 18 décembre** : aucune fiche ajoutée ni retirée, aucune note changée, 3 436 thèmes et 2 498 dates
+  modifiés. Ordre gauche-droite : deux paires voisines inversées. Écarts plus forts sur les petits axes (Le Pen, institutions,
+  de −43 à −13 avec les mêmes 15 mesures). Egger n'a plus de position en économie, ni Arthaud sur les alliances : leur seule
+  note venait d'un passage sans mesure. 91 notes de fiches rattachées ne comptent plus, leur fiche principale n'en ayant pas
+  sur cet axe : à reprendre avec la renotation.
+- **Coulisses** : le bilan de la relecture au hasard est en ligne (258 réponses justes sur 466, 116 résumés fidèles sur 120).
+- **Contrôles en ligne** : 42 fichiers identiques au paquet, pages et redirections, « Rangées », « Sujet », téléphone, aucune
+  erreur. Service à 424 Mo sur 734 après redémarrage ; il était à 511 Mo avant, après un jour de marche. Recherche « Sens »
+  proposée, mais pas essayée avec une vraie requête.
+
 ## Ouvert
 
-- Publier.
+- Surveiller la mémoire du service pendant quelques jours.
 - Renotation complète, environ 26 $, à chiffrer de nouveau avec la v8.
 - Repérage des doublons dans les nouvelles fiches, à intégrer à la chaîne ; ne plus payer la notation des fiches qui ne pèsent pas.
 - `m-dupont-aignan-0433` : version à valider dans le tableau de bord.
