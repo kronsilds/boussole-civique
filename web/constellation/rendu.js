@@ -387,9 +387,11 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function actualiserNombre(props) {
-  const n = `${props.length.toLocaleString("fr-FR")} proposition${props.length > 1 ? "s" : ""}`;
   // Toujours affiché, à droite du fil d'Ariane : combien de propositions la vue montre (ou ce que la recherche a trouvé).
-  $("searchCount").textContent = state.sens && SENS_ATTENTE ? "Recherche…" : !searchWords().length ? (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n
-    : (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n + (state.sens ? ` proche${props.length > 1 ? "s" : ""} du sujet` + (SENS.faible ? " · correspondance faible : le sujet est peut-être absent des programmes" : "") : ` trouvée${props.length > 1 ? "s" : ""}`)
+  const compteur = $("searchCount");
+  if (state.sens && SENS_ATTENTE) { compteur.textContent = "Recherche…"; return; }
+  if (sensActif()) return compteurSens(compteur, props.length);
+  const n = (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + `${props.length.toLocaleString("fr-FR")} proposition${props.length > 1 ? "s" : ""}`;
+  compteur.textContent = !searchWords().length ? n : n + ` trouvée${props.length > 1 ? "s" : ""}`
     + (props.length > SEARCH_MAX_POINTS && !state.list && forme() !== "sujet" ? " · Précisez la recherche pour afficher les points." : "");
 }

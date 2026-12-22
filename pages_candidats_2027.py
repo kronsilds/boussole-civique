@@ -24,7 +24,7 @@ PAR_CANDIDAT = 3  # propositions montrees par candidat sur la page d'un theme
 PAR_THEME = 5  # propositions montrees par theme sur la page d'un candidat
 SCRIPT_SUJET = "/web/constellation/pages_sujet.js"
 # Rapprochement des reponses a la question d'un sujet (export : `q` et `rp`), avec les regles de web/constellation/reponses.js.
-RELATIONS = (("meme", "=", "Même réponse"), ("oppose", "≠", "Réponse opposée"), ("autre", "·", "Autre réponse"))
+RELATIONS = (("meme", "=", "Même réponse"), ("oppose", "≠", "Réponse opposée"), ("categorie", "≈", "Même catégorie"), ("autre", "·", "Autre réponse"))
 BADGES = {"non_relue": "non relue", "en_revision": "en révision", "non_reprise": "non reprise dans la dernière lecture"}
 MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
 
@@ -559,15 +559,18 @@ def voisins(corpus: Corpus, p: dict) -> str:
 
 
 def relation(qs: list[dict], a, b) -> str:
-    """Deux propositions d'un meme sujet, d'apres leurs codes : « oppose » l'emporte sur « meme », « meme » sur « autre » ;
-    « sans » : pas comparables."""
+    """Sur la carte, aucun signe unique si les comparaisons divergent. Les fiches comparent question par question."""
     vus = set()
     for q, x, y in zip(qs, a or [], b or []):
         if x not in q["options"] or y not in q["options"]:
             continue
-        camp = lambda v: next((i for i, c in enumerate(q["camps"]) if v in c), -1)
-        vus.add("meme" if x == y else "oppose" if camp(x) >= 0 and camp(y) >= 0 and camp(x) != camp(y) else "autre")
-    return next((r for r in ("oppose", "meme", "autre") if r in vus), "sans")
+        camps = q.get("camps") or []
+        cx, cy = (next((i for i, c in enumerate(camps) if code in c), -1) for code in (x, y))
+        if x == y:
+            vus.add("meme" if cx >= 0 and len(camps) >= 2 else "categorie")
+        else:
+            vus.add("oppose" if cx >= 0 and cy >= 0 and cx != cy else "autre")
+    return next(iter(vus)) if len(vus) == 1 else ("mixte" if vus else "sans")
 
 
 def camps_en_mots(q: dict) -> str:
@@ -582,25 +585,31 @@ def reponses(corpus: Corpus, p: dict) -> str | None:
     qs = (corpus.sous.get(s) or {}).get("q")
     if not qs or "rp" not in p or s not in corpus.par_sous:
         return None
-    donnees = [(q, q["options"][x]) for q, x in zip(qs, p["rp"]) if x in q["options"]]
+    donnees = [(i, q) for i, q in enumerate(qs)
+               if i < len(p["rp"]) and (p["rp"][i] in q["options"] or p["rp"][i] == "N")]
     if not donnees:
         return ('<div class="rep"><p class="rep-non">Ne répond pas à la question du sujet : la mesure porte sur un autre aspect, '
                 'ou ne tranche pas.</p></div>')
+    return "".join(reponses_question(corpus, p, s, q, i, len(qs)) for i, q in donnees)
+
+
+def reponses_question(corpus: Corpus, p: dict, s: str, question: dict, indice: int, nombre: int) -> str:
+    cle = f'&amp;question={e(question["cle"])}' if nombre > 1 and question.get("cle") else ""
+    vue = f'/#carte?sujet={e(s)}&amp;affichage=sujet&amp;proposition={e(p.get("id"))}{cle}'
+    choix = p["rp"][indice]
+    rep = "La citation ne permet pas de trancher." if choix == "N" else question["options"][choix]
+    haut = (f'<p class="rep-r"><a href="{vue}" title="Qui répond quoi, sur la carte">{e(question["question"])}</a>'
+            f'<b>{e(rep)}</b></p>')
+    if choix == "N":
+        return f'<div class="rep">{haut}</div>'
     groupes: dict[str, dict[str, list[dict]]] = {r: {} for r, _, _ in RELATIONS}
     for cid, liste in corpus.par_sous[s].items():
         if cid == p.get("c") or cid not in corpus.candidats or corpus.candidats[cid].get("status") == "retire":
             continue
-        for q in liste:
-            r = relation(qs, p["rp"], q.get("rp"))
+        for autre in liste:
+            r = relation([question], p["rp"][indice:indice+1], (autre.get("rp") or [])[indice:indice+1])
             if r in groupes:
-                groupes[r].setdefault(cid, []).append(q)
-    # la question mene a l'affichage « Sujet » de la carte, cette proposition ouverte parmi les reponses de tous ; quand le
-    # sujet a plusieurs questions, la carte defile jusqu'a celle-ci (`question=`, cle de la question)
-    def vue(q: dict) -> str:
-        cle = f'&amp;question={e(q["cle"])}' if len(qs) > 1 and q.get("cle") else ""
-        return f'/#carte?sujet={e(s)}&amp;affichage=sujet&amp;proposition={e(p.get("id"))}{cle}'
-    haut = "".join(f'<p class="rep-r"><a href="{vue(q)}" title="Qui répond quoi, sur la carte">{e(q["question"])}</a>'
-                   f'<b>{e(rep)}</b></p>' for q, rep in donnees)
+                groupes[r].setdefault(cid, []).append(autre)
     if not any(groupes.values()):
         return f'<div class="rep">{haut}<p class="rep-non">Aucun autre candidat n’a répondu à cette question.</p></div>'
     page, proches, sommaire, corps = corpus.adresse_sous(s), set(p.get("px") or []), "", ""
@@ -618,10 +627,13 @@ def reponses(corpus: Corpus, p: dict) -> str | None:
             lignes += (f'<li data-c="{e(cid)}" {teinte(c)}>{etoile()}<div><span>{e(c["name"])}</span>'
                        f'<a class="titre" href="{e(page)}#{e(q.get("id"))}">{e(q.get("title"))}</a>{plus}</div></li>')
         corps += f'<h4>{signe} {titre} · {pluriel(len(g), "candidat")}</h4><ul>{lignes}</ul>'
-    regles = "".join(f'<p class="rep-regle">Comptées comme opposées : {e(camps_en_mots(q))}.</p>' for q, _ in donnees)
+    regles = (f'<p class="rep-regle">Les réponses opposées sont {e(camps_en_mots(question))}.</p>'
+              if len(question.get("camps") or []) >= 2 else "")
+    if groupes["categorie"]:
+        regles += '<p class="rep-regle">Une catégorie commune ne suffit pas à établir un accord.</p>'
     return (f'<div class="rep">{haut}' + repli(sommaire, f'{corps}{regles}'
             '<p class="rep-regle">Codage par un modèle, non vérifié : la citation et le document font foi.</p>'
-            f'<p class="rep-regle"><a href="{vue(donnees[0][0])}">Voir qui répond quoi, colonne par colonne →</a></p>') + '</div>')
+            f'<p class="rep-regle"><a href="{vue}">Voir qui répond quoi, colonne par colonne →</a></p>') + '</div>')
 
 
 def passage(p: dict) -> str:

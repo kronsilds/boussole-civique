@@ -48,7 +48,7 @@ def main():
     export = json.loads(initial)
     codes = {r["id"]: r.get("rp") for r in export["proposals"]}
     compte, exemples = bilan(export)
-    lu = sujets.lire_tout(dossier)
+    lu = sujets.lire_tout(dossier, export)
     if lu and any(sujets.codes_de(r, lu) != codes[r["id"]] for r in export["proposals"]):
         raise ValueError("Écart de réponses par sujet. Export inchangé.")
     print(dict(compte))

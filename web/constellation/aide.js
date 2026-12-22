@@ -27,8 +27,8 @@ const DEFS = {
 // Commandes et panneaux hors du graphique : le premier sélecteur qui contient ce qu'on pointe l'emporte.
 const AIDE_INTERFACE = [
   ["#niveauChoix", "Affichage", "« Sujet » : une question et la réponse de chacun, sans axes. « Rangées » : un seul axe, une rangée par candidat. « Carte » : deux axes."],
-  [".sj-bloc", "Sur le même sujet", "Ce que proposent les autres candidats sur ce sujet précis. Quand le sujet a une question : même réponse, réponse opposée ou autre réponse, d’après des codes produits par un modèle, non vérifiés."],
-  [".sj-colonne", "Une colonne par réponse", "Les propositions ont la même réponse à cette question, d’après un modèle, sans vérification humaine. Ouvrez un titre pour lire la citation et la source."],
+  [".sj-bloc", "Sur le même sujet", "Ce que proposent les autres candidats sur ce sujet précis. La fiche compare les réponses question par question, selon le classement automatique non vérifié."],
+  [".sj-colonne", "Une colonne par réponse", "Un modèle a classé ces propositions dans la même colonne. Une catégorie commune ne suffit pas à établir un accord. Ouvrez un titre pour lire la citation et la source."],
   [".sj-rep", "Les propositions du candidat", "Ouvrez le nom pour sa fiche ou le titre pour sa source. Le bouton + indique combien d’autres propositions sont disponibles."],
   ["#reponsesView", "Sujet", "Un sujet, sa question, et la réponse de chaque candidat, sans axes."],
   [".sj-pastille.sj-moyeu", "Le thème ouvert", "La pastille du thème, au centre des propositions du candidat. Ses sujets s’en déploient au bout d’une branche. Un clic montre ses sujets un par un, ou les replie."],

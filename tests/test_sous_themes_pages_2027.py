@@ -94,6 +94,33 @@ class Reponses(unittest.TestCase):
         for a, b, attendu in (("A", "A", "meme"), ("A", "C", "oppose"), ("B", "C", "autre"), ("A", "X", "sans"), ("N", "N", "sans")):
             self.assertEqual(PC.relation([QUESTION], a, b), attendu, a + b)
 
+    def test_comparaisons_distinctes_et_categorie_sans_camps(self):
+        qs = [QUESTION, {**QUESTION, "cle": "g", "question": "Qui paie ?"}]
+        self.assertEqual(PC.relation(qs, "AA", "AC"), "mixte")
+        export = jeu_repondu([None, None, None])
+        export["sous_themes"][0]["q"] = qs
+        export["proposals"][0]["rp"] = ["A", "A"]
+        export["proposals"][1]["rp"] = ["A", "C"]
+        def extrait():
+            return PC.pages(export)["/themes/sante/hopital"].split('<article id="m-c0-0"')[1].split("</article>")[0]
+        haut, bas = extrait().split("Qui paie ?")
+        self.assertIn("= même réponse", haut)
+        self.assertNotIn("≠ réponse opposée", haut)
+        self.assertIn("≠ réponse opposée", bas)
+        self.assertNotIn("= même réponse", bas)
+        export["sous_themes"][0]["q"] = [{**QUESTION, "camps": []}]
+        description = extrait()
+        self.assertIn("même catégorie", description)
+        self.assertNotIn("même réponse", description)
+        self.assertNotIn("opposées", description)
+        export["sous_themes"][0]["q"] = [QUESTION, {**QUESTION, "cle": "g", "camps": []}]
+        export["proposals"][0]["rp"] = ["N", "A"]
+        export["proposals"][1]["rp"] = ["A", "A"]
+        consultation = extrait()
+        self.assertIn("La citation ne permet pas de trancher", consultation)
+        self.assertIn("même catégorie", consultation)
+        self.assertNotIn("réponse opposée", consultation)
+
     def test_la_page_classe_les_autres_candidats(self):
         page = PC.pages(jeu_repondu(["C", "C", "A", "B"]))["/themes/sante/hopital"]
         premier = page.split('<article id="m-c0-0"')[1].split("</article>")[0]
@@ -152,10 +179,12 @@ class Reponses(unittest.TestCase):
         with tempfile.TemporaryDirectory() as dossier:
             d, export = Path(dossier), jeu_repondu([None, None, None])
             export["sous_themes"][0].pop("q")
-            lues = {row["id"]: {"st": "hopital", "texte": R.empreinte_texte(row), "codes": ["A"]} for row in export["proposals"]}
+            lu = R.Lu({"hopital": [QUESTION]}, {}, {}, {}, {})
+            lues = {row["id"]: {**R.signature(row, lu), "codes": ["A"]} for row in export["proposals"]}
             lues["m-c1-0"]["texte"] = "ancien"
             (d / R.QUESTIONS).write_text(json.dumps({"questions": {"hopital": [QUESTION]}}), encoding="utf-8")
-            (d / R.REPONSES).write_text(json.dumps({"reponses": lues, "corrections": {"m-c2-0": {"codes": ["N"]}}}), encoding="utf-8")
+            corr = R.correction_de(export["proposals"][2], lu, ["N"], "Non établi")
+            (d / R.REPONSES).write_text(json.dumps({"reponses": lues, "corrections": {"m-c2-0": corr}}), encoding="utf-8")
             self.assertEqual(R.completer_export(export, d), 2)
             self.assertEqual([row.get("rp") for row in export["proposals"]], [["A"], None, ["N"]])
             self.assertEqual(export["sous_themes"][0]["q"], [QUESTION])

@@ -83,8 +83,8 @@ class Sujets(unittest.TestCase):
     def test_reponses_des_seules_propositions_pas_encore_lues(self):
         export = self.export()
         self.ecrire(R.QUESTIONS, {"questions": QUESTIONS, "regles": {"hopital": "« Fermer » → a=A."}})
-        self.ecrire(R.REPONSES, {"reponses": {"m-roussel-1": {"st": "hopital", "texte": R.empreinte_texte(export["proposals"][0]),
-                                                              "codes": ["A"]}}})
+        lu = R.lire_tout(self.donnees, export)
+        self.ecrire(R.REPONSES, {"reponses": {"m-roussel-1": {**R.signature(export["proposals"][0], lu), "codes": ["A"]}}})
         stats = R.completer_reponses(export, self.racine, 0.0, self.appel)
         self.assertEqual((stats["a_lire"], stats["lues"], self.envoyes), (1, 0, []))
         stats = R.completer_reponses(export, self.racine, 1.0, self.appel)
@@ -99,7 +99,8 @@ class Sujets(unittest.TestCase):
         # le codage initial n'est jamais reecrit ; une correction passe devant la lecture du modele
         brut = B.lire_json(self.donnees / R.REPONSES)
         self.assertEqual(list(brut["reponses"]), ["m-roussel-1"])
-        self.ecrire(R.REPONSES, {**brut, "corrections": {"m-roussel-2": {"codes": ["N"]}}})
+        correction = R.correction_de(export["proposals"][1], lu, ["N"], "Titre trop affirmatif.")
+        self.ecrire(R.REPONSES, {**brut, "corrections": {"m-roussel-2": correction}})
         R.completer_export(export, self.donnees)
         self.assertEqual(export["proposals"][1]["rp"], ["N"])
         # texte ou question modifies : la lecture ne vaut plus
@@ -107,12 +108,72 @@ class Sujets(unittest.TestCase):
         self.assertEqual(R.completer_export(export, self.donnees), 1)
         export["proposals"][1]["title"] = "Ouvrir des lits"
         self.ecrire(R.QUESTIONS, {"questions": {"hopital": [{**QUESTIONS["hopital"][0], "question": "Autre question ?"}]}})
-        self.assertEqual(R.completer_export(export, self.donnees), 1)
+        self.assertEqual(R.completer_export(export, self.donnees), 0)
+        self.assertNotIn("q", export["sous_themes"][0])
+        self.assertTrue(all("rp" not in p for p in export["proposals"]))
+
+    def test_signature_de_chaque_source(self):
+        r = self.export()["proposals"][1]
+        lu = R.Lu(QUESTIONS, {"hopital": "règle 1"}, {}, {}, {})
+        q = QUESTIONS["hopital"][0]
+        for source in (lu.initial, lu.modele, lu.corrections):
+            source[r["id"]] = {**R.signature(r, lu), "codes": ["B"], "vu": R.contenu_lu(r, lu), "methode": R.METHODE}
+            self.assertEqual(R.codes_de(r, lu), ["B"])
+            self.assertIsNone(R.codes_de({**r, "quote": "nouvelle"}, lu))
+            self.assertIsNone(R.codes_de(r, lu._replace(regles={"hopital": "règle 2"})))
+            for champ in ("CONSIGNE", "MASQUAGE", "METHODE"):
+                with mock.patch.object(R, champ, "modifié"):
+                    self.assertIsNone(R.codes_de(r, lu))
+            for modif in ({"question": "Autre ?"}, {"options": {"B": "Ouvrir", "A": "Fermer"}}, {"cle": "b"}):
+                self.assertIsNone(R.codes_de(r, lu._replace(questions={"hopital": [{**q, **modif}]})))
+            presentation = lu._replace(questions={"hopital": [{**q, "court": "Lits", "camps": []}]})
+            self.assertEqual(R.codes_de(r, presentation), ["B"])
+            if source is lu.modele:
+                self.assertIsNone(R.codes_de(r, lu._replace(noms={"Roussel"})))
+                self.assertIsNone(R.codes_de(r, lu._replace(libelles={"hopital": "Hôpital"})))
+            del source[r["id"]]["q"]
+            self.assertIsNone(R.codes_de(r, lu))
+            source.clear()
+        lu.initial[r["id"]] = {**R.signature(r, lu), "codes": ["B"]}
+        lu.corrections[r["id"]] = {"codes": ["N"]}
+        self.assertEqual(R.codes_de(r, lu), ["B"])
+        lu.corrections[r["id"]] = R.correction_de({**r, "title": "ancien"}, lu, ["A"], "Autre version")
+        self.assertEqual(R.codes_de(r, lu), ["B"])
+
+    def test_lot_invalide_rejete_en_entier(self):
+        a, b = {"id": "1", "a": "A"}, {"id": "2", "a": "X"}
+        for lot in ([a], [a, a], [a, {**b, "id": "3"}], [a, {**b, "a": []}], [a, {**b, "b": "A"}]):
+            with self.assertRaises(ValueError):
+                R.lire(reponse({"reponses": lot}), [a, b], QUESTIONS["hopital"])
+
+    def test_essai_reutilise_les_lectures_selon_le_contenu_masque(self):
+        export = self.export()
+        self.ecrire(R.QUESTIONS, {"questions": QUESTIONS})
+        lu = R.lire_tout(self.donnees, export)
+        self.ecrire(R.REPONSES, {"reponses": {r["id"]: {**R.signature(r, lu), "codes": ["A"]}
+                                              for r in export["proposals"]}})
+        with mock.patch("builtins.print"):
+            R.essai(export, self.racine, 2, 1, 1.0, self.appel)
+            self.ecrire(R.QUESTIONS, {"questions": {"hopital": [{**QUESTIONS["hopital"][0], "camps": []}]}})
+            R.essai(export, self.racine, 2, 1, 1.0, self.appel)
+            self.assertEqual(len(self.envoyes), 1)
+            export["candidates"] = []
+            R.essai(export, self.racine, 2, 1, 1.0, self.appel)
+            self.assertEqual(len(self.envoyes), 2)
+            self.assertIn("Roussel", self.envoyes[-1])
+            self.assertNotIn("Fermer des lits", self.envoyes[-1])
+
+    def test_consigne_de_plusieurs_questions_et_cle_coherente(self):
+        qs = [{**QUESTIONS["hopital"][0], "cle": k} for k in "abcd"]
+        demande = R.requete("modele", "low", "sujet", qs, "règle", [])
+        self.assertTrue(demande["messages"][0]["content"].startswith(R.consigne(qs)))
+        self.assertNotIn("deux questions", R.consigne(qs))
+        self.assertNotEqual(R.empreinte_questions(qs, "règle"), R.empreinte_questions(qs[::-1], "règle"))
 
     def test_essai_compare_au_codage_initial_sans_rien_poser(self):
         export = self.export()
         self.ecrire(R.QUESTIONS, {"questions": QUESTIONS})
-        self.ecrire(R.REPONSES, {"reponses": {r["id"]: {"st": "hopital", "texte": R.empreinte_texte(r), "codes": ["A"]}
+        self.ecrire(R.REPONSES, {"reponses": {r["id"]: {**R.signature(r, R.lire_tout(self.donnees)), "codes": ["A"]}
                                               for r in export["proposals"]}})
         with mock.patch("builtins.print"):
             resume = R.essai(export, self.racine, 2, 1, 1.0, self.appel)

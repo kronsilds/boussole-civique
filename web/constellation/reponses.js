@@ -1,6 +1,6 @@
 "use strict";
 // ---------- Qui répond quoi : l'affichage « Sujet » (sans axes) et le rapprochement des réponses ----------
-// Pour certains sujets, l'export porte une ou deux questions à réponses fermées (sujet.q) et, sur chaque proposition lue,
+// Pour certains sujets, l'export porte des questions à réponses fermées (sujet.q) et, sur chaque proposition lue,
 // un code par question (p.rp) : une option, « X » (autre aspect) ou « N » (ne tranche pas). Les codes viennent d'un modèle,
 // non vérifiés. Une proposition sans p.rp n'a pas été lue : ne pas dire qu'elle ne répond pas.
 const questionsDe = st => (st && sujets().get(st)?.q) || null;
@@ -8,20 +8,23 @@ const sujetsAvecQuestion = () => {
   const ordre = D.themes.map(t => t.id);
   return [...sujets().values()].filter(s => s.q && s.page).sort((a, b) => ordre.indexOf(a.t) - ordre.indexOf(b.t));
 };
-// Entre deux propositions d'un même sujet : "meme", "oppose", "autre", "sans" (pas comparables) ; null : sujet sans question.
-function relation(p, q) {
+// Sans clé (carte ou recherche), un signe unique n'est possible que si les rapprochements concordent.
+function relation(p, q, cle) {
   const qs = questionsDe(p.st);
-  if (!qs || p.st !== q.st) return null;
+  if (!qs || p.st !== q?.st) return null;
   const vus = new Set();
   qs.forEach((Q, i) => {
+    if (cle != null && cle !== (Q.cle || String(i + 1))) return;
     const x = p.rp?.[i], y = q.rp?.[i];
     if (!(x in Q.options) || !(y in Q.options)) return;
-    const cx = Q.camps.findIndex(c => c.includes(x)), cy = Q.camps.findIndex(c => c.includes(y));
-    vus.add(x === y ? "meme" : cx >= 0 && cy >= 0 && cx !== cy ? "oppose" : "autre");
+    const camps = Q.camps || [], cx = camps.findIndex(c => c.includes(x)), cy = camps.findIndex(c => c.includes(y));
+    if (x === y) vus.add(cx >= 0 && camps.length >= 2 ? "meme" : "categorie");
+    else vus.add(cx >= 0 && cy >= 0 && cx !== cy ? "oppose" : "autre");
   });
-  return ["oppose", "meme", "autre"].find(r => vus.has(r)) || "sans";
+  return vus.size > 1 ? "mixte" : [...vus][0] || "sans";
 }
-const RELATIONS = [["meme", "Même réponse", "="], ["oppose", "Réponse opposée", "≠"], ["autre", "Autre réponse", "·"]];
+const RELATIONS = [["meme", "Même réponse", "="], ["oppose", "Réponse opposée", "≠"], ["categorie", "Même catégorie", "≈"], ["autre", "Autre réponse", "·"]];
+const comparable = p => (questionsDe(p.st) || []).some((Q, i) => Q.camps?.length >= 2 && Q.camps.some(c => c.includes(p.rp?.[i])));
 const repondA = p => (questionsDe(p.st) || []).map((Q, i) => [Q, Q.options[p.rp?.[i]]]).filter(x => x[1]);
 const texteCamps = Q => Q.camps.map(c => c.filter(k => Q.options[k]).map(k => "« " + Q.options[k].toLowerCase() + " »").join(" ou ")).join(" contre ");
 const NOTE_CODAGE = "Classement automatique non vérifié. ";
@@ -180,9 +183,15 @@ function resultatsRecherche(box) {
   if (state.sens && !sensActif()) { box.append(creer("p", "muted", SENS_ATTENTE ? "Recherche…" : "Appuyez sur Entrée ou sur « Chercher » pour chercher par le sens.")); return; }
   const vus = visibleProps(), ou = state.sujets.length ? ` dans « ${nomSujets(state.sujets)} »` : "";
   const tete = creer("div", "sj-tete nv-tete"), actions = creer("div", "sj-actions");
-  tete.append(creer("h2", "nv-titre", (vus.length ? "Résultats" : "Aucun résultat") + ` pour « ${state.search} »` + ou));
+  const masques = state.sens && !vus.length && SENS.scores.size > 0;
+  const titre = masques ? "Résultats masqués" : vus.length ? "Résultats" : "Aucun résultat";
+  tete.append(creer("h2", "nv-titre", titre + ` pour « ${state.search} »` + ou));
   actions.append(bouton("Effacer la recherche", () => { effacerRecherche(); render(); }));
   if (state.sujets.length) actions.append(bouton("Chercher dans tous les sujets", () => choisirSujets([])));
+  if (masques) {
+    box.append(tete, creer("p", "muted sj-emploi", "Les filtres actuels masquent toutes les propositions trouvées."), actions);
+    return;
+  }
   box.append(tete, creer("p", "muted sj-emploi", state.sens
     ? "D’abord les textes les plus proches. Ils peuvent défendre des avis opposés."
     : "Tous les mots recherchés figurent dans le titre ou la citation."), actions);
@@ -246,7 +255,8 @@ function marquerReponses() {
     b.setAttribute("aria-pressed", String(b.dataset.c === candidat));
   }
   for (const b of $("reponsesView").querySelectorAll("button[data-id]")) {
-    const rel = p && p.id !== b.dataset.id ? relation(p, D.proposals.find(x => x.id === b.dataset.id)) : null;
+    const cle = b.closest(".sj-question")?.dataset.q;
+    const rel = p && p.id !== b.dataset.id ? relation(p, D.proposals.find(x => x.id === b.dataset.id), cle) : null;
     b.classList.toggle("sel", id === b.dataset.id);
     b.setAttribute("aria-pressed", String(id === b.dataset.id));
     for (const [r] of RELATIONS) b.classList.toggle("rel-" + r, rel === r);
@@ -274,24 +284,39 @@ function voisinsSujet(box, p, s) {
   const wrap = creer("div", "axlist voisins-props sj-bloc");
   wrap.append(creer("h4", "fiche-groupe", (lue ? "Sa réponse · " : "Le même sujet · ") + s.label));
   const repond = lue ? repondA(p) : [];
-  for (const [Q, r] of repond) { const d = creer("div", "sj-reponse"); d.append(creer("span", "muted", Q.question), creer("b", "", r)); wrap.append(d); }
-  if (lue && !repond.length) wrap.append(creer("p", "muted", "Cette proposition traite d’un autre aspect ou ne tranche pas la question."));
+  if (lue) qs.forEach((Q, i) => {
+    if (p.rp[i] !== "N") return;
+    const d = creer("div", "sj-reponse");
+    d.append(creer("span", "muted", Q.question), creer("b", "", "La citation ne permet pas de trancher."));
+    wrap.append(d);
+  });
+  if (lue && !repond.length && !p.rp.includes("N")) wrap.append(creer("p", "muted", "Cette proposition traite d’un autre aspect du sujet."));
   if (qs && !p.rp) wrap.append(creer("p", "muted", "Cette proposition est en attente de lecture pour ce sujet."));
   if (lue && (forme() !== "sujet" || state.search || !state.sujets.includes(p.st))) wrap.append(noteCodage());
   wrap.append(passages(s, p));
   const tous = visibleProps({ sujets: false }).filter(q => q.st === p.st && q.c !== p.c && CANDS.has(q.c));
   if (repond.length) {
-    for (const [rel, titre, signe] of RELATIONS) {
-      const par = parCandidat(tous.filter(q => relation(p, q) === rel));
-      if (!par.size) continue;
-      wrap.append(creer("h5", "sj-rel " + rel, `${signe} ${titre} · ${par.size} candidat${par.size > 1 ? "s" : ""}`));
-      const ul = creer("ul", "sj-lignes");
-      for (const [c, liste] of par) ul.append(ligneCandidat(c, liste, laPlusProche(p, liste), `${p.id}|${rel}|${c}`));
-      wrap.append(ul);
-    }
     const regles = creer("div");
-    for (const [Q] of repond) regles.append(creer("p", "muted sj-regle", "Réponses opposées : " + texteCamps(Q) + "."));
-    if (forme() === "carte" && !state.list) regles.append(creer("p", "muted sj-regle", "Trait plein : même réponse. Trait barré : réponse opposée. Un seul trait de chaque type par candidat."));
+    let categorie = false;
+    for (const [Q, r] of repond) {
+      const cle = Q.cle || String(qs.indexOf(Q) + 1);
+      const d = creer("div", "sj-reponse");
+      d.append(creer("span", "muted", Q.question), creer("b", "", r));
+      wrap.append(d);
+      for (const [rel, titre, signe] of RELATIONS) {
+        const par = parCandidat(tous.filter(q => relation(p, q, cle) === rel));
+        if (!par.size) continue;
+        if (rel === "categorie") categorie = true;
+        wrap.append(creer("h5", "sj-rel " + rel, `${signe} ${titre} · ${par.size} candidat${par.size > 1 ? "s" : ""}`));
+        const ul = creer("ul", "sj-lignes");
+        for (const [c, liste] of par) ul.append(ligneCandidat(c, liste, laPlusProche(p, liste), `${p.id}|${cle}|${rel}|${c}`));
+        wrap.append(ul);
+      }
+      if (Q.camps?.length >= 2) regles.append(creer("p", "muted sj-regle", (Q.court || Q.question) + " · " + texteCamps(Q) + "."));
+      else categorie = true;
+    }
+    if (categorie) regles.append(creer("p", "muted sj-regle", "Une catégorie commune ne suffit pas à établir un accord."));
+    if (forme() === "carte" && !state.list && comparable(p)) regles.append(creer("p", "muted sj-regle", "Un trait plein indique une même réponse, un trait barré une réponse opposée. Aucun trait en cas de résultats différents selon la question. Un seul trait de chaque type par candidat."));
     wrap.append(replie("regles", "Comment lire les rapprochements ?", regles));
   } else if (!lue) {
     const lignes = creer("ul", "sj-lignes"), autres = parCandidat(tous);

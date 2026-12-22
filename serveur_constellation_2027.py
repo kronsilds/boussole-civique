@@ -118,9 +118,14 @@ def resultats_html(corpus: PC.Corpus, trouve: dict, candidat: str) -> dict:
     if candidat:
         montrees = props[:PAR_PAGE_CANDIDAT]
         corps = "".join(map(fiche, montrees))
-        message = f"{PC.pluriel(len(montrees))} proche{'s' if len(montrees) > 1 else ''} du sujet"
-        if len(props) > len(montrees):
+        if trouve["faible"]:
+            message = f"{PC.pluriel(len(props))} trouvée{'s' if len(props) > 1 else ''}"
+            if len(props) > len(montrees):
+                message += f" · {len(montrees)} affichées"
+        elif len(props) > len(montrees):
             message = f"Les {len(montrees)} propositions les plus proches du sujet sur {len(props)}"
+        else:
+            message = f"{PC.pluriel(len(montrees))} proche{'s' if len(montrees) > 1 else ''} du sujet"
     else:
         groupes: dict[str, list[dict]] = {}
         for p in props:
@@ -130,11 +135,11 @@ def resultats_html(corpus: PC.Corpus, trouve: dict, candidat: str) -> dict:
             f'<section {PC.teinte(corpus.candidats[c])}><h2>{PC.etoile()}<a href="{PC.RACINE}{PC.e(c)}">'
             f'{PC.e(corpus.candidats[c]["name"])}</a></h2>{"".join(map(fiche, liste[:PAR_CANDIDAT_LISTE]))}</section>'
             for c, liste in groupes.items())
-        message = f"{len(groupes)} candidat{'s' if len(groupes) > 1 else ''} sur ce sujet, {PAR_CANDIDAT_LISTE} propositions au plus chacun"
+        message = f"Résultats pour {PC.pluriel(len(groupes), 'candidat')} · {PAR_CANDIDAT_LISTE} propositions au plus par candidat"
     if not corps:
         message = "Aucune proposition assez proche de ce sujet."
     elif trouve["faible"]:
-        message += " · correspondance faible : le sujet est peut-être absent des programmes"
+        message += " · Le lien avec votre recherche peut être indirect."
     return {"html": corps, "message": message}
 
 

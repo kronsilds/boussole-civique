@@ -3,7 +3,7 @@
 // « Mots » filtre pendant la frappe ; « Sens » envoie la phrase au serveur sur Entrée seulement, qui rend les propositions
 // les plus proches (identifiant et score). La carte et la liste se filtrent ensuite comme avec les mots. Le choix n'est
 // proposé que si le serveur sait répondre (clé, index) ; sinon la page reste celle de la recherche par mots.
-let SENS = null;          // { q, scores: Map(id → score), rang: Map(id → 1, 2…), faible }
+let SENS = null;          // { q, scores: Map(id → score), rang: Map(id → 1, 2…), retraits, faible }
 let SENS_ATTENTE = null;  // phrase envoyée, réponse pas encore reçue
 let SENS_MESSAGE = "";
 let SENS_OUVERTE = false;
@@ -41,11 +41,33 @@ async function chercherSens(q) {
     for (const [id, s] of reponse.resultats) { const p = propositionDe(id); if (p && !(trouvees.get(p.id) >= s)) trouvees.set(p.id, s); }
     const liste = [...trouvees]
       .map(([id, s]) => [id, s + (matchesWords(par.get(id), mots) ? 0.05 : 0)]).sort((a, b) => b[1] - a[1]);
-    SENS = { q, scores: new Map(liste), rang: new Map(liste.map(([id], i) => [id, i + 1])), faible: reponse.faible };
+    const retraits = new Set(liste.map(([id]) => par.get(id).c).filter(estRetire));
+    SENS = { q, scores: new Map(liste), rang: new Map(liste.map(([id], i) => [id, i + 1])), retraits, faible: reponse.faible };
     state.rows = 200;
     // Le choix de l’onglet et du tri se fait à l’envoi. Une réponse tardive respecte les changements intervenus depuis.
   }
   render();
+}
+// La réponse porte sur tout le corpus. Les filtres de la vue peuvent en masquer une partie, voire la totalité.
+function compteurSens(compteur, visibles) {
+  const total = SENS.scores.size, pluriel = total > 1 ? "s" : "";
+  if (!total) { compteur.textContent = "Aucune proposition assez proche de ce sujet."; return; }
+  if (!visibles) {
+    compteur.textContent = `${nbProps(total)} masquée${pluriel} par les filtres · `;
+    compteur.append(bouton(SENS.retraits.size ? "Tout afficher, retraits compris" : "Tout afficher", () => {
+      poserCands([]);
+      for (const id of SENS.retraits) state.hiddenCands.delete(id);
+      poserThemes([]);
+      state.scope = $("scope").value = "all";
+      choisirSujets([]);  // redessine la vue avec la même réponse, sans nouvel appel au serveur
+    }));
+    return;
+  }
+  // Le meilleur score mesure la proximité avec la formulation, pas la présence du sujet dans les programmes.
+  const libelle = SENS.faible ? `trouvée${pluriel}` : `proche${pluriel} du sujet`;
+  compteur.textContent = `${nbProps(total)} ${libelle}`
+    + (visibles < total ? ` · ${visibles} affichée${visibles > 1 ? "s" : ""}` : "")
+    + (SENS.faible ? " · Le lien avec votre recherche peut être indirect." : "");
 }
 function lancerRecherche() {
   state.search = $("search").value.trim().slice(0, 200); state.rows = 200;

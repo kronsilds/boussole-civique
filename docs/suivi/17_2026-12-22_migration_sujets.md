@@ -1,4 +1,4 @@
-# Suivi : un seul classement, par sujet, les sujets dans l'interface et le nettoyage des textes (2026-12-22)
+# Suivi : un seul classement, par sujet, les sujets dans l'interface, nettoyage des textes et réponses par sujet (2026-12-22)
 
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [16](16_2026-12-18_trois_affichages.md).
 
@@ -45,6 +45,18 @@ contexte et règles de l'utilisateur : [passation](../notes/passation_migration_
   contient pas. Le serveur n'aurait pas démarré à la prochaine publication. Un test lance désormais le serveur avec les seuls
   modules du paquet.
 
+## Réponses par sujet (travail des 20 et 21 décembre, commité à part le 22)
+
+- **Comparaison question par question** : deux propositions peuvent se rejoindre sur une question et diverger sur une autre.
+  Dans ce cas la carte ne les relie plus. Une question sans camps opposés donne « même catégorie », ce qui n'est pas un accord.
+- **Quatre sujets reformulés** : Schengen et frontières (4 questions au lieu de 2), remboursement des soins, appartenance à
+  l'Union européenne (3 au lieu de 1), OTAN et dissuasion (4 au lieu de 2). Camps retirés sur la dette, la justice des mineurs
+  et l'Ukraine. Ancien questionnaire figé dans `donnees/gel_questions_sujets_2026-12-18.json`.
+- **Une réponse porte la signature de ce qui a été lu**, corrections comprises. Conséquence : 196 réponses des quatre sujets
+  reformulés sont masquées jusqu'à leur relecture. 1 479 réponses affichées, 324 à lire.
+- **Recherche « Sens »** : quand les filtres cachent tous les résultats, la page le dit et propose de tout afficher. Une
+  correspondance faible n'est plus présentée comme une absence du sujet dans les programmes.
+
 ## Ouvert
 
 - Publier. Relire 324 réponses aux questions des sujets (0,15 $) et indexer 37 textes pour la recherche « Sens » (moins de
@@ -52,5 +64,5 @@ contexte et règles de l'utilisateur : [passation](../notes/passation_migration_
 - Renotation complète, environ 26 $, à chiffrer de nouveau avec la v8.
 - Repérage des doublons dans les nouvelles fiches, à intégrer à la chaîne ; ne plus payer la notation des fiches qui ne pèsent pas.
 - `m-dupont-aignan-0433` : version à valider dans le tableau de bord.
-- Restent non commités, dans l'arbre de travail : la comparaison des réponses question par question et les messages de la
-  recherche, les ajouts au registre (Ruffin, Roussel) et les audits du questionnaire v8.
+- Restent non commités, dans l'arbre de travail : les ajouts au registre et à la veille (Ruffin, Roussel, retraits de
+  l'amont), les audits du questionnaire v8 et les fichiers de communication d'Atlas.

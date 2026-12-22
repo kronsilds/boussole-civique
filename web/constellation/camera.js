@@ -420,12 +420,12 @@ function legendeCarte() {
   if (!message) return;
   if (!message.dataset.consigne) message.dataset.consigne = message.textContent;
   const v = voisinage();
-  message.classList.toggle("legende-traits", !!v && repondA(v.p).length > 0 && (AXES[state.x].get(v.p) != null || AXES[state.y].get(v.p) != null));
+  message.classList.toggle("legende-traits", !!v && comparable(v.p) && (AXES[state.x].get(v.p) != null || AXES[state.y].get(v.p) != null));
   if (!v) { message.textContent = message.dataset.consigne; return; }
   const p = v.p;
   if (AXES[state.x].get(p) == null && AXES[state.y].get(p) == null) {
     message.textContent = "Proposition hors carte : aucune note sur les deux axes affichés.";
-  } else if (repondA(p).length) {
+  } else if (comparable(p)) {
     message.replaceChildren(creer("span", "trait-reponse", "Même réponse"), creer("span", "trait-reponse oppose", "Réponse opposée"),
       creer("span", "muted", "Classement automatique, non vérifié par une personne."));
   } else {

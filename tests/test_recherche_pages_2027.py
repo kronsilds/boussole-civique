@@ -120,5 +120,16 @@ class RecherchePagesTests(unittest.TestCase):
             with self.subTest(chemin):
                 self.assertEqual(corpus.redirection(chemin), vers)
 
+    def test_proximite_faible_avec_et_sans_resultat(self):
+        corpus = SC.PC.Corpus(EXPORT)
+        note = "Le lien avec votre recherche peut être indirect."
+        trouve = {"resultats": [["m-a-1", 0.31]], "faible": True}
+        self.assertEqual(SC.resultats_html(corpus, trouve, "a")["message"], "1 proposition trouvée · " + note)
+        self.assertEqual(SC.resultats_html(corpus, trouve, "")["message"],
+                         "Résultats pour 1 candidat · 3 propositions au plus par candidat · " + note)
+        trouve["resultats"] = []
+        self.assertEqual(SC.resultats_html(corpus, trouve, "a")["message"], "Aucune proposition assez proche de ce sujet.")
+
+
 if __name__ == "__main__":
     unittest.main()
