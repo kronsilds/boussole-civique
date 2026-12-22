@@ -18,6 +18,7 @@ dans la base. Deux usages :
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture
 import argparse
 import json
 import os
@@ -93,7 +94,7 @@ def schema(liste: dict[str, Any]) -> dict[str, Any]:
 
 
 def requete(modele: str, lot: list[dict[str, Any]], effort: str, liste: dict[str, Any]) -> dict[str, Any]:
-    corps = {"sous_themes": rubrique(liste), "propositions": lot}
+    corps = {"sous_themes": rubrique(liste), "propositions": lecture(lot)}
     return {"model": modele, "max_tokens": {"low": 6000, "medium": 10000}.get(effort, 16000), "reasoning": {"effort": effort},
             "response_format": {"type": "json_schema", "json_schema": {"name": "sous_themes", "strict": True,
                                                                         "schema": schema(liste)}},

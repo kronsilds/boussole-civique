@@ -1,8 +1,8 @@
-# Suivi : un seul classement, par sujet, et les sujets dans l'interface (2026-12-22)
+# Suivi : un seul classement, par sujet, les sujets dans l'interface et le nettoyage des textes (2026-12-22)
 
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [16](16_2026-12-18_trois_affichages.md).
 
-**Appliqué aux données locales et commité le 2026-12-22. Pas publié.** Aucun appel payant, aucune note changée.
+**Migration appliquée aux données locales et commitée le 2026-12-22 (`55f3093`). Pas publiée.** Aucun appel payant, aucune note changée.
 Détail, chiffres et retour en arrière : [note de passage](../notes/audit_grille_2027/cible/passage_en_production.md) ;
 contexte et règles de l'utilisateur : [passation](../notes/passation_migration_themes_sujets_2027.md).
 
@@ -35,6 +35,16 @@ contexte et règles de l'utilisateur : [passation](../notes/passation_migration_
 - Tests passés sur le contenu exact du commit, extrait à part, et sur l'arbre de travail complet.
 - Navigateur, à 1440 et 375 px, clair et sombre, noms masqués, aide et visite guidée. Pas encore essayé sur un vrai téléphone.
 
+## Nettoyage des textes de lecture (travail des 20 et 21 décembre, commité à part le 22)
+
+- Césures, ligatures, caractères invisibles, folios et en-têtes récurrents retirés de la copie lue par les modèles et de
+  l'affichage : 2 099 fiches, dont 519 citations. Base, corpus, notes et clés de cache inchangés ; l'ancien texte reste dans
+  `original` à l'export. Détail : [bilan](../notes/bilan_nettoyage_2027.md).
+- La branche `q2-v8` a déjà sa version (`1cf4644`, `ad97e8b`). Même code, avec en plus le nettoyage de `point` pour ses essais.
+- Corrigé avant le commit : `recherche_semantique_2027.py` chargeait le nettoyage dès le démarrage, or le paquet du site ne le
+  contient pas. Le serveur n'aurait pas démarré à la prochaine publication. Un test lance désormais le serveur avec les seuls
+  modules du paquet.
+
 ## Ouvert
 
 - Publier. Relire 324 réponses aux questions des sujets (0,15 $) et indexer 37 textes pour la recherche « Sens » (moins de
@@ -42,5 +52,5 @@ contexte et règles de l'utilisateur : [passation](../notes/passation_migration_
 - Renotation complète, environ 26 $, à chiffrer de nouveau avec la v8.
 - Repérage des doublons dans les nouvelles fiches, à intégrer à la chaîne ; ne plus payer la notation des fiches qui ne pèsent pas.
 - `m-dupont-aignan-0433` : version à valider dans le tableau de bord.
-- Restent hors de ce commit, dans l'arbre de travail : le nettoyage des citations et de la pagination, la comparaison des
-  réponses question par question, les ajouts au registre (Ruffin, Roussel) et les audits du questionnaire v8.
+- Restent non commités, dans l'arbre de travail : la comparaison des réponses question par question et les messages de la
+  recherche, les ajouts au registre (Ruffin, Roussel) et les audits du questionnaire v8.

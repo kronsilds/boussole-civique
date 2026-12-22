@@ -14,6 +14,7 @@ cle dediee de .env.recherche et son plafond mensuel (recherche_semantique_2027.p
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import nettoyer
 import argparse
 import base64
 import difflib
@@ -280,7 +281,7 @@ class Etat:
         return {
             **self.resume(m), "versions": m["versions"], "affichage": m.get("affichage"),
             "description": m["versions"][-1]["description"],
-            "sources": [{"quote": s.get("quote"), "page": s.get("page"), "url": s.get("source_url") or p.get("source_url"),
+            "sources": [{"quote": nettoyer(s.get("quote")), "page": s.get("page"), "url": s.get("source_url") or p.get("source_url"),
                          "titre": s.get("source_title") or p.get("source_title"), "date": s.get("source_date")}
                         for s in m["versions"][-1]["sources"]] or [{"url": p.get("source_url"), "titre": p.get("source_title")}],
             "annotation": {"reponses": reponses, "confiances": a.get("confiances"), "note": a.get("note"),

@@ -15,6 +15,7 @@ en dessous de 0,35, 2,9 % des vrais equivalents deviennent des doublons ; 23 % d
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture
 import difflib
 import json
 import re
@@ -236,7 +237,7 @@ def requete_arbitre(modele: str, lot: list[dict[str, Any]], effort: str) -> dict
     return {"model": modele, "max_tokens": 12000, "reasoning": {"effort": effort},
             "response_format": {"type": "json_schema", "json_schema": {"name": "rapprochement", "strict": True,
                                                                         "schema": schema_arbitre()}},
-            "messages": [{"role": "user", "content": CONSIGNE_ARBITRE + "\n" + json.dumps({"paires": lot}, ensure_ascii=False)}]}
+            "messages": [{"role": "user", "content": CONSIGNE_ARBITRE + "\n" + json.dumps({"paires": lecture(lot)}, ensure_ascii=False)}]}
 
 
 def lire_arbitrage(reponse: dict[str, Any], lot: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:

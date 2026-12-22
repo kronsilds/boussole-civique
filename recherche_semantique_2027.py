@@ -345,10 +345,11 @@ def reprendre_essai(index: Index, textes: list[str], dossier: Path) -> int:
 def mettre_a_jour_index(base: dict[str, Any], index: Index, encodeur: Any, suivi=None) -> int:
     """Calcule les vecteurs des mesures dont le texte courant n'est pas encore indexe. Renvoie leur nombre. Un moteur
     qui devient indisponible en cours de route (plafond...) laisse l'index sauve avec ce qui est fait."""
+    from texte_lecture_2027 import nettoyer   # ici seulement : le serveur du site, sans ce module, n'indexe jamais
     textes = index.manquants(textes_a_indexer(base))
     for k in range(0, len(textes), 500):  # sauvegarde reguliere : une interruption ne perd presque rien
         lot = textes[k:k + 500]
-        index.ajouter(lot, encodeur.encoder(lot, suivi=(lambda i, n, k=k: suivi(k + i, len(textes))) if suivi else None))
+        index.ajouter(lot, encodeur.encoder([nettoyer(t) for t in lot], suivi=(lambda i, n, k=k: suivi(k + i, len(textes))) if suivi else None))
         index.sauver()
     return len(textes)
 

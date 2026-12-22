@@ -22,6 +22,7 @@ questions, accord des modeles), saisies humaines comprises. Sans --fiches : tout
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture
 import json
 import os
 import types
@@ -126,7 +127,7 @@ def schema(questions: dict[str, Any]) -> dict[str, Any]:
 
 
 def requete(modele: str, lot: list[dict[str, Any]], effort: str, questions: dict[str, Any]) -> dict[str, Any]:
-    (fiche,) = lot
+    (fiche,) = lecture(lot)
     return {"model": modele, "max_tokens": {"low": 16000, "medium": 32000}.get(effort, 48000), "reasoning": {"effort": effort},
             "response_format": {"type": "json_schema", "json_schema": {"name": "relecture", "strict": True, "schema": schema(questions)}},
             "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps(

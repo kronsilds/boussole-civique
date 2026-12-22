@@ -12,6 +12,7 @@ donne, pour une mesure, les definitions des termes qu'elle emploie.
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import nettoyer
 import argparse
 import json
 import os
@@ -94,7 +95,7 @@ CONSIGNE = (
 
 
 def requete(modele: str, termes: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
-    corps = {t: [{"id": x["id"], "texte": x["texte"]} for x in lst] for t, lst in termes.items()}
+    corps = {t: [{"id": x["id"], "texte": nettoyer(x["texte"])} for x in lst] for t, lst in termes.items()}
     schema = {"type": "object", "additionalProperties": False, "required": ["lexique"], "properties": {"lexique": {
         "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["terme", "ids"],
                                    "properties": {"terme": {"type": "string", "enum": list(termes)},

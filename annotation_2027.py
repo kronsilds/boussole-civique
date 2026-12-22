@@ -5,6 +5,7 @@ d'uid. Cache par questionnaire, modele et texte aveugle : relancer ne repaie rie
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture
 import json
 import sys
 import urllib.request
@@ -65,7 +66,7 @@ def schema() -> dict[str, Any]:
 
 
 def requete(modele: str, lot: list[dict[str, Any]], effort: str) -> dict[str, Any]:
-    corps = {"rubric": rubrique(), "proposals": lot}
+    corps = {"rubric": rubrique(), "proposals": lecture(lot)}
     # Plafond de sortie par lot de 10 : environ 3 000 tokens mesures en low, 3 600 en medium, davantage en high.
     # OpenRouter reserve ce plafond pour estimer un batch : un plafond trop haut fait refuser l'envoi.
     max_tokens = {"low": 10000, "medium": 16000}.get(effort, 32000)
@@ -280,7 +281,7 @@ def schema_complement(questions: tuple[str, ...]) -> dict[str, Any]:
 
 
 def requete_complement(modele: str, lot: list[dict[str, Any]], effort: str, questions: tuple[str, ...]) -> dict[str, Any]:
-    corps = {"rubric": rubrique_complement(questions), "proposals": lot}
+    corps = {"rubric": rubrique_complement(questions), "proposals": lecture(lot)}
     return {"model": modele, "max_tokens": {"low": 4000, "medium": 8000}.get(effort, 16000), "reasoning": {"effort": effort},
             "response_format": {"type": "json_schema", "json_schema": {"name": "complement", "strict": True,
                                                                         "schema": schema_complement(questions)}},

@@ -1,6 +1,7 @@
 """Collecte des documents, extraction sourcee et export du corpus presidentiel."""
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture, nettoyer
 import argparse
 import base64
 import hashlib
@@ -973,7 +974,7 @@ def _projection(text: str) -> tuple[str, list[int]]:
     index: list[int] = []
     for i, original in enumerate(text):
         for c in unicodedata.normalize("NFKC", original).translate(_APOSTROPHES):
-            if c.isspace() or c in "-­":
+            if c.isspace() or c in "-­‐\u200b\ufeff\u2060":
                 continue
             for folded in c.casefold():
                 chars.append(folded)
@@ -1172,7 +1173,7 @@ def extract_proposals(root: Path, manifest: dict[str, Any], doc_ids: list[str], 
                        "response_format": {"type": "json_object"},
                        "messages": [{"role": "user", "content": EXTRACTION_INSTRUCTIONS + "\n" + json.dumps({
                            "document_url": doc["url"], "candidates": candidates, "themes": themes,
-                           "document_outline": outline, "chunk": chunk,
+                           "document_outline": [nettoyer(t) for t in outline], "chunk": lecture(chunk),
                        }, ensure_ascii=False)}]}
             request = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions",
                                              data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),

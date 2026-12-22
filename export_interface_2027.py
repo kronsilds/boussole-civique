@@ -6,6 +6,7 @@ Sortie : donnees_interface_2027.json, lu par constellation_2027.html. Aucun appe
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import presenter
 import argparse
 import json
 import sys
@@ -72,7 +73,7 @@ def compact(p: dict[str, Any], marker: dict[str, Any] | None) -> dict[str, Any]:
                       "jev": {k: (details.get(k) or {}).get("jev_value") for k in dict.fromkeys(reread)}}
     if relecture:
         row["rel"] = {"note": relecture.get("note"), "dims": relecture.get("dimensions") or []}
-    return row
+    return presenter(row)
 
 
 def schema_q2() -> dict[str, Any]:

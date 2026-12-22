@@ -11,6 +11,7 @@ Aucun appel reseau. Les etapes payantes (sources, extraction, rapprochement, ann
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import original, presenter
 import hashlib
 import json
 import os
@@ -500,7 +501,7 @@ def lien_public(url: Any) -> str | None:
 def aligner_source(row: dict[str, Any], m: dict[str, Any]) -> None:
     """Lien, titre du document, page et date : ceux de la source d'ou vient la citation affichee. Une mesure reprise dans
     plusieurs documents pouvait montrer la citation de l'un avec le lien de l'autre. Sans source sure et publique, rien ne change."""
-    quote, sans = row.get("quote"), DA.sans_ancre
+    quote, sans = original(row, "quote"), DA.sans_ancre
     if not quote:
         return
     sources = [s for v in reversed(m["versions"]) for s in v.get("sources") or []
@@ -687,7 +688,7 @@ def _meme_mesure(m: dict[str, Any], ligne: dict[str, Any] | None) -> bool:
     mesure), la garder jusqu'a validation republierait sans fin le texte et la note d'une autre (incident du 2026-12-09)."""
     if not ligne:
         return False
-    titre = empreinte(ligne.get("title"), None)
+    titre = empreinte(original(ligne, "title"), None)
     return any(empreinte(v.get("title"), None) == titre for v in m["versions"])
 
 
@@ -711,7 +712,7 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
                if {f["motif"] for f in m.get("file") or []} & BLOQUANTS and _meme_mesure(m, precedent.get(m["uid"]))}
     courants = {m["uid"]: _cle_texte(m["candidate_id"], p.get("title"), ((p.get("source_evidence") or [{}])[0]).get("quote"))
                 for m in publiables for p in [vues[m["uid"]][0]]}
-    anciens = {u: _cle_texte(r.get("c"), r.get("title"), r.get("quote")) for u, r in gardees.items()}
+    anciens = {u: _cle_texte(r.get("c"), original(r, "title"), original(r, "quote")) for u, r in gardees.items()}
     while True:
         portes = {k for u, k in courants.items() if u not in gardees or anciens[u] == k}
         doubles = [u for u in gardees if anciens[u] != courants[u] and anciens[u] in portes]
@@ -751,7 +752,7 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
         row.pop("votes", None)  # toujours les liens du moment, jamais ceux d'un export precedent
         if votes and votes.get(m["uid"]):
             row["votes"] = votes[m["uid"]]
-        rows.append(row)
+        rows.append(presenter(row))
     shell = ei.export({**base, "proposals": []}, None)
     shell["meta"].update(base=VERSION_BASE, genere_le=maintenant(), proposals=len(rows),
                          note="Valeurs inconnues = null (jamais 0). Badge non_relue : mesure publiee avant relecture.")

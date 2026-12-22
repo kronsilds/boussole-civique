@@ -21,6 +21,7 @@ ses propositions. Le site en deduit « meme reponse », « reponse opposee » (c
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture, original
 import argparse
 import json
 import os
@@ -90,7 +91,7 @@ def lire_tout(donnees: Path) -> Lu | None:
 
 def empreinte_texte(row: dict[str, Any]) -> str:
     """Ce que le codeur a lu : titre et citation de la ligne d'export."""
-    return digest([row.get("title"), row.get("quote")])[:16]
+    return digest([original(row, "title"), original(row, "quote")])[:16]
 
 
 def empreinte_questions(qs: list[dict[str, Any]]) -> str:
@@ -171,7 +172,7 @@ def requete(modele: str, effort: str, sujet: str, qs: list[dict[str, Any]], regl
     corps: dict[str, Any] = {"sujet": sujet, "questions": [{k: q[k] for k in ("cle", "question", "options")} for q in qs]}
     if regle:
         corps["regles"] = regle
-    corps["propositions"] = items
+    corps["propositions"] = lecture(items)
     return {"model": modele, "max_tokens": {"low": 6000, "medium": 10000}.get(effort, 16000), "reasoning": {"effort": effort},
             "response_format": {"type": "json_schema", "json_schema": {"name": "reponses", "strict": True, "schema": schema(qs)}},
             "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps(corps, ensure_ascii=False)}]}

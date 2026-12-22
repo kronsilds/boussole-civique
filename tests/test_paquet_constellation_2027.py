@@ -1,6 +1,9 @@
 import hashlib
 import csv
 import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -47,6 +50,17 @@ class PaquetTests(unittest.TestCase):
         for ligne in lignes:
             empreinte, f = ligne.split("  ")
             self.assertEqual(hashlib.sha256((sortie / f).read_bytes()).hexdigest(), empreinte)
+
+    def test_le_serveur_demarre_avec_les_seuls_modules_du_paquet(self):
+        """Un module du serveur qui en importe un autre, absent du paquet, empecherait le site de demarrer."""
+        racine = Path(P.__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as seul:
+            for f in P.FICHIERS:
+                if f.endswith(".py"):
+                    shutil.copyfile(racine / f, Path(seul) / f)
+            r = subprocess.run([sys.executable, "-B", "-E", "-c", "import serveur_constellation_2027"], cwd=seul,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-600:])
 
     def test_review_files_are_optional_and_go_together(self):
         self.assertNotIn(P.RELECTURE[0], P.construire(self.dir, self.dir / P.SORTIE))

@@ -11,6 +11,7 @@ l'historique de la mesure). Essais : SUIVI_PROJET.md, pilote_contexte_2027.py.
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture
 import json
 import re
 import sys
@@ -96,7 +97,7 @@ def requete(modele: str, lot: list[dict[str, Any]], effort: str) -> dict[str, An
     sch = schema_anyof(schema()) if modele.startswith("anthropic/") else schema()
     return {"model": modele, "max_tokens": max_tokens, "reasoning": {"effort": effort},
             "response_format": {"type": "json_schema", "json_schema": {"name": "questionnaire", "strict": True, "schema": sch}},
-            "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps({"rubric": rubrique(), "proposals": lot},
+            "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps({"rubric": rubrique(), "proposals": lecture(lot)},
                                                                                   ensure_ascii=False)}]}
 
 

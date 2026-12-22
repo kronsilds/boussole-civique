@@ -27,6 +27,7 @@ Lectures : donnees/cache_essai_q2_2027.json. Rapport : runs/essai_q2_2027.{json,
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture
 import argparse
 import json
 import os
@@ -133,7 +134,7 @@ def requete(modele: str, lot: list[dict[str, Any]], effort: str) -> dict[str, An
     sch = CX.schema_anyof(schema()) if modele.startswith("anthropic/") else schema()
     return {"model": modele, "max_tokens": max_tokens, "reasoning": {"effort": effort},
             "response_format": {"type": "json_schema", "json_schema": {"name": "questionnaire_q2", "strict": True, "schema": sch}},
-            "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps({"rubric": rubrique(), "proposals": lot},
+            "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps({"rubric": rubrique(), "proposals": lecture(lot)},
                                                                                   ensure_ascii=False)}]}
 
 
@@ -234,7 +235,7 @@ def questions_decision(echelles: str = "score") -> dict[str, dict[str, Any]]:
 
 
 def etat(it: dict[str, Any]) -> dict[str, Any]:
-    return {"lecture": REGLES, **{k: it[k] for k in DX.CHAMPS_ETAT if it.get(k)}}
+    return {"lecture": REGLES, **lecture({k: it[k] for k in DX.CHAMPS_ETAT if it.get(k)})}
 
 
 def _proba(ans: Any, nom: str) -> float:
