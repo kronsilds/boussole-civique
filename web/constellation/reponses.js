@@ -156,6 +156,7 @@ function ecranSujets(box) {
       for (const s of prets) {
         const n = compte.get(s.id)?.n || 0, nc = compte.get(s.id)?.c.size || 0;
         const b = bouton("", () => choisirSujets([s.id]), "nv-sujet");
+        b.dataset.sujet = s.id;
         b.append(pictoEl(s.t), creer("b", "", s.label), creer("span", "muted", `${nc} candidat${nc > 1 ? "s" : ""} · ${nbProps(n)}`));
         grille.append(b);
       }

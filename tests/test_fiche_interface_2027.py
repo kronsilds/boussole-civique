@@ -1,7 +1,8 @@
 """Fiche d'une proposition et vue « Sujet » de la constellation, avec un export miniature et sans aucun appel réseau.
 
 Ce que ces tests protègent : on sait toujours qui parle (résumé, document, Atlas), et une réponse non déterminée, une question
-que la proposition n'aborde pas et une proposition pas encore lue ne se confondent jamais.
+que la proposition n'aborde pas et une proposition pas encore lue ne se confondent jamais. Au clavier, fermer une fiche ramène à
+la ligne ou à la marque qu'elle montrait.
 Navigateur : Chromium de Playwright, ou celui de PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ; sans lui, les tests sont sautés."""
 import os
 import unittest
@@ -33,7 +34,7 @@ def proposition(uid, c, titre, rp=None, **champs):
 EXPORT = {
     "meta": {"lecture": {"m": ["lecteur-1", "lecteur-2"], "arb": "arbitre"}},
     "schema": {k: {"label": k, "range": [0, 100] if k == "feasibility" else [-100, 100]}
-               for k in ("eco", "soc", "ouverture", "rights_status", "feasibility")},
+               for k in ("eco", "soc", "ouverture", "sov", "ecolo", "rights_status", "feasibility")},
     "candidates": [{"id": "a", "name": "Ada Alpha", "last_name": "Alpha"}, {"id": "b", "name": "Bob Bravo", "last_name": "Bravo"},
                    {"id": "d", "name": "Dan Delta", "last_name": "Delta"}, {"id": "e", "name": "Eve Echo", "last_name": "Echo"}],
     "themes": [{"id": "securite", "label": "Sécurité"}],
@@ -47,7 +48,7 @@ EXPORT = {
         proposition("non-lue", "a", "Pas encore lue", badge=None),
         proposition("passage", "a", "Avec son passage", ["A", "A"], ctx=["Avant l’extrait.", "Après l’extrait."], badge="en_revision"),
         proposition("relue", "a", "Relue", ["C", "B"], badge=None, lec={"m": 1, "val": "2026-12-01"}, url=None, page=None, date=None),
-        proposition("b1", "b", "Abaisser l’âge", ["C", "X"]),
+        proposition("b1", "b", "Abaisser l’âge", ["C", "X"], v={"eco": -30, "soc": 52, "feasibility": 0}),
         proposition("d1", "d", "Garder l’excuse", ["A", "N"], lec={"m": 1, "val": "2026-12-02"}),
         proposition("e1", "e", "Aider les familles", ["X", "X"])]}
 
@@ -68,7 +69,7 @@ class FicheTests(unittest.TestCase):
         cls.addClassCleanup(navigateur.close)
         cls.page = navigateur.new_page(reduced_motion="reduce", viewport={"width": 1440, "height": 1000})
         cls.erreurs = []
-        cls.page.on("pageerror", lambda e: cls.erreurs.append(str(e)))
+        cls.page.on("pageerror", lambda e: cls.erreurs.append(e.stack or str(e)))
 
         def repondre(route):
             chemin = urlsplit(route.request.url).path
@@ -81,7 +82,8 @@ class FicheTests(unittest.TestCase):
         cls.page.route("**/*", repondre)
 
     def tearDown(self):
-        self.assertEqual(self.erreurs, [])
+        erreurs, self.erreurs[:] = self.erreurs[:], []
+        self.assertEqual(erreurs, [])
 
     def fiche(self, uid, affichage="sujet"):
         self.page.goto("about:blank")
@@ -188,6 +190,125 @@ class FicheTests(unittest.TestCase):
         self.assertIn("[candidat] veut changer la règle", texte)
         self.assertIn("Source masquée", texte)
         self.assertEqual(f.locator('a[href^="http"], a[href^="/themes/"]').count(), 0)
+
+    # ---------- au clavier : où l'on se retrouve en fermant ----------
+    def vue(self, parametres, attendre):
+        self.page.goto("about:blank")
+        self.page.goto("http://atlas.test/#carte?" + parametres)
+        self.page.locator(attendre).first.wait_for()
+
+    def laisser_dessiner(self):
+        self.page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60))))")
+
+    def ouvrir(self, selecteur):
+        self.page.locator(selecteur).focus()
+        self.page.keyboard.press("Enter")
+        self.page.locator("#detail .fiche-fermer").wait_for()
+        self.laisser_dessiner()  # sur une colonne, la page défile jusqu'à la fiche, qui prend le focus
+
+    def fermer(self, touche):
+        if touche == "Enter":
+            self.page.locator("#detail .fiche-fermer").focus()
+        self.page.keyboard.press(touche)
+
+    def assert_focus(self, selecteur):
+        # la colonne qui se referme change la largeur de la vue, redessinée un instant plus tard : le focus doit y survivre
+        self.laisser_dessiner()
+        ici = self.page.evaluate("s => { const e = document.activeElement; return e.matches(s) || e.outerHTML.slice(0, 160); }", selecteur)
+        self.assertIs(ici, True, f"{selecteur} attendu")
+
+    def test_fermer_ramene_a_la_ligne_du_sujet(self):
+        for largeur in (1440, 600):
+            self.page.set_viewport_size({"width": largeur, "height": 1000})
+            self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+            for touche in ("Enter", "Escape"):
+                with self.subTest(largeur=largeur, touche=touche):
+                    self.vue("affichage=sujet&sujet=mineurs", ".sj-question")
+                    # la même proposition répond aux deux questions : on revient à celle d'où l'on vient
+                    ligne = '.sj-question[data-q="b"] button[data-id="passage"]'
+                    self.page.evaluate("DEPLIES.add('r|mineurs|1|A|a'); render()")
+                    self.ouvrir(ligne)
+                    self.fermer(touche)
+                    self.assert_focus(ligne)
+                    self.assertEqual(self.page.locator("#detail .fiche-titre").count(), 0)
+                    nom = '.sj-question[data-q="b"] .sj-colonne:nth-child(2) .sj-candidat[data-c="a"]'
+                    self.ouvrir(nom)
+                    self.fermer(touche)
+                    self.assert_focus(nom)
+
+    def test_fermer_ramene_a_la_derniere_proposition_lue(self):
+        self.vue("affichage=sujet&sujet=mineurs", ".sj-question")
+        self.ouvrir('.sj-question[data-q="a"] button[data-id="b1"]')
+        self.page.locator("#detail .sj-ligne button", has_text="Garder l’excuse").focus()
+        self.page.keyboard.press("Enter")
+        self.page.locator("#detail .fiche-titre", has_text="Garder l’excuse").wait_for()
+        self.fermer("Enter")
+        self.assert_focus('.sj-question[data-q="a"] button[data-id="d1"]')
+
+    def test_fermer_ramene_a_la_marque_des_rangees(self):
+        for touche in ("Enter", "Escape"):
+            with self.subTest(touche=touche):
+                self.vue("affichage=rangees&x=soc&y=eco", ".sj-rang-nom")
+                for marque in (".sj-rang-nom", ".sj-astre"):
+                    self.ouvrir(f'.sj-rang[data-c="b"] {marque}')
+                    self.fermer(touche)
+                    self.assert_focus(f'.sj-rang[data-c="b"] {marque}')
+        # d'un cran à l'autre : la proposition, dans son thème, puis le candidat dont on avait ouvert le thème
+        self.vue("affichage=rangees&x=soc&y=eco&etoiles=1", ".sj-pastille")
+        self.ouvrir('.sj-rang[data-c="d"] .sj-pastille')
+        self.page.evaluate("state.propsSujets = true; render()")
+        self.ouvrir('.sj-point[data-id="d1"]')
+        self.fermer("Enter")
+        self.assert_focus('.sj-point[data-id="d1"]')
+        self.fermer("Enter")
+        self.assert_focus('.sj-rang[data-c="d"] .sj-pastille')
+
+    def test_fermer_ramene_a_la_marque_de_la_carte_et_a_la_ligne_de_la_liste(self):
+        for touche in ("Enter", "Escape"):
+            with self.subTest(touche=touche):
+                self.vue("affichage=carte&x=eco&y=soc", "#chart .centre")
+                self.ouvrir('.centre[data-c="b"]')
+                self.fermer(touche)
+                self.assert_focus('.centre[data-c="b"]')
+                self.vue("vue=liste&onglet=propositions&x=eco&y=soc", "#table tr[data-key]")
+                self.ouvrir('tr[data-key="d1"]')
+                self.fermer(touche)
+                self.assert_focus('tr[data-key="d1"]')
+
+    def test_fermer_ne_deplace_pas_un_focus_encore_en_place(self):
+        self.vue("affichage=sujet&sujet=mineurs", ".sj-question")
+        self.ouvrir('.sj-question[data-q="a"] button[data-id="b1"]')
+        self.page.locator("#themeToggle").focus()
+        self.page.keyboard.press("Escape")
+        self.assert_focus("#themeToggle")
+        # et la vue redessinée ensuite, pour une autre raison, ne l'emmène pas non plus
+        self.page.keyboard.press("Tab")
+        self.page.locator("#search").focus()
+        self.page.evaluate("$('themeToggle').replaceWith($('themeToggle').cloneNode(true)); render()")
+        self.assert_focus("#search")
+        # à la souris, rien n'est mis en avant sans qu'on l'ait demandé
+        self.page.locator('.sj-question[data-q="a"] button[data-id="b1"]').click()
+        self.page.locator("#detail .fiche-fermer").click()
+        self.assert_focus("body")
+
+    def test_retirer_le_sujet_ramene_a_son_entree(self):
+        for lire in (False, True):  # même après avoir lu une proposition du sujet
+            with self.subTest(lire=lire):
+                self.vue("affichage=sujet", ".nv-sujet")
+                self.ouvrir(".nv-sujet")
+                if lire:
+                    self.ouvrir('.sj-question[data-q="a"] button[data-id="b1"]')
+                    self.fermer("Enter")
+                self.fermer("Enter")
+                self.assert_focus('.nv-sujet[data-sujet="mineurs"]')
+
+    def test_revenir_a_la_liste_sans_ligne_choisie(self):
+        self.page.set_viewport_size({"width": 600, "height": 1000})
+        self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+        self.vue("vue=liste&onglet=propositions&x=eco&y=soc&fiche=a", "#detail .backchart")
+        self.page.locator("#detail .backchart").focus()
+        self.page.keyboard.press("Enter")
+        self.assert_focus("#reglagesBtn")
 
 
 if __name__ == "__main__":

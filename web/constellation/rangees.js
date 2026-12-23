@@ -209,7 +209,7 @@ function dessinerRangees() {
   select.addEventListener("click", () => ouvrirChoixAxe("x", select));
   tete.append(select);
   if (ouvert) {
-    const retour = bouton("", versEnsemble, "sj-btn");
+    const retour = bouton("", () => fermerFiche(versEnsemble), "sj-btn");
     retour.append(pictoEl(ouvert), themeName(ouvert) + " ×");
     retour.title = "Revenir aux thèmes";
     tete.append(retour);
@@ -334,6 +334,6 @@ function guideRangees(box) {
 function initRangees() {
   if (window.ResizeObserver) new ResizeObserver(() => {
     const box = $("rangeesView");
-    if (box.clientWidth && Math.abs(box.clientWidth - LARGEUR_RANGEES) > 2) requestAnimationFrame(() => { dessinerRangees(); marquerRangees(); });
+    if (box.clientWidth && Math.abs(box.clientWidth - LARGEUR_RANGEES) > 2) requestAnimationFrame(() => { dessinerRangees(); marquerRangees(); rendreFocus(); });
   }).observe($("rangeesView"));
 }

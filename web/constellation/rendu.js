@@ -149,6 +149,7 @@ function render() {
   espaceDefilement();
   placerMenus();
   planUrl();
+  rendreFocus();
 }
 
 // Les listes du panneau (choix.js) : une puce choisie est cerclée ; rien de choisi, elles sont toutes pleines.

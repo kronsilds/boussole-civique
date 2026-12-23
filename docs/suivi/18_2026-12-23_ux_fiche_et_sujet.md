@@ -2,7 +2,7 @@
 
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [17](17_2026-12-22_migration_sujets.md).
 
-**P0 fait sur la branche `ux-fiche-sujet` (worktree `.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`). Rien n'est
+**P0 et premier P1 (focus rendu à la fermeture) faits sur la branche `ux-fiche-sujet` (worktree `.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`). Rien n'est
 fusionné ni publié.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
 les textes et les tests bougent.
 
@@ -56,8 +56,8 @@ excuse de minorité, en clair) et leur synthèse du 2026-12-23. Elles sont dans 
 
 ## Contrôles
 
-- 565 tests passent, dont 8 nouveaux dans un vrai navigateur (`tests/test_fiche_interface_2027.py`, ignorés sans Chromium :
-  `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`).
+- P0 : 565 tests passent, dont 8 nouveaux dans un vrai navigateur (`tests/test_fiche_interface_2027.py`, ignorés sans
+  Chromium : `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`).
 - Les 13 743 fiches de l'export du 2026-12-22 construites une à une en « Rangées », et une partie en « Sujet » et « Carte » :
   aucune erreur, aucun ordre faux, aucune question perdue, aucun extrait modifié sauf les 13 guillemets rendus.
 - Vus à l'écran : 0715 et 0717 en clair et en sombre, téléphone (375 et 320 px), équivalent d'un zoom à 200 %, noms masqués,
@@ -66,12 +66,24 @@ excuse de minorité, en clair) et leur synthèse du 2026-12-23. Elles sont dans 
 - **Pas testé** : téléphone réel, lecteur d'écran, lecteurs humains. Aucune fiche validée n'existe dans l'export (aucun
   `lec.val`) : cet affichage n'est couvert que par un test et par des cas simulés dans la page.
 
-## P1 : interface et accessibilité (analysé, pas fait)
+## P1 : interface et accessibilité
 
-Par ordre conseillé :
+Par ordre conseillé ; seul le premier est fait.
 
-1. **Focus rendu à la fermeture.** La croix et Échap laissent le focus sur la page, au lieu de la ligne d'où l'on venait.
-   Défaut antérieur à ce chantier (vérifié sur `8214e78`). Le plus gênant au clavier.
+1. **Focus rendu à la fermeture : fait** (défaut antérieur au chantier). Au clavier, toutes les croix (fiche, thème, sujet) et
+   Échap ramènent à la ligne ou à la marque de ce qu'on lisait (`affichage.js` : `fermerFiche`, `rendreFocus`).
+   - Si l'on est passé d'une fiche à une autre, on revient à la dernière lue, celle que la vue encadrait. Une proposition
+     classée sous deux questions : à la question d'où l'on venait. Un thème ou un sujet : à sa marque chez le candidat où
+     l'on était. Sans marque visible : au candidat, sinon au bouton de la vue.
+   - Un focus encore en place n'est jamais déplacé. À la souris, rien ne prend le focus ; ouvrir à la souris puis fermer par
+     Échap y ramène.
+   - Le focus revient seul : ni bulle, ni constellation dépliée, ni caméra. La ligne est ramenée au milieu de l'écran si elle
+     en était sortie ou passait sous un entête collé.
+   - Corrigé au passage : « Revenir à la liste » au clavier, sans ligne choisie, levait une erreur.
+   - Contrôles : 7 tests au clavier ; sur l'export réel, animations comprises, les quatre vues à 1440 et 390 px, sans focus
+     perdu ni erreur. Pas testé : lecteur d'écran, téléphone réel.
+   - **Reste, à part** : passer d'une fiche à une autre, ou déplier une liste dans la fiche, perd encore le focus (la fiche
+     est redessinée). Sur une colonne, il va à la fiche ; sur deux, à la page.
 2. **Jauges.** « Obstacle juridique » va du brun au vert et « Majeur » s'écrit au milieu alors que le point est à gauche : la
    couleur juge et le mot est mal placé. Dire la valeur en mots d'abord, graduation neutre. Le glisser d'un axe vers la
    carte n'a pas d'équivalent dans la fiche au clavier ; le choix d'axe des titres du graphique existe : y renvoyer.

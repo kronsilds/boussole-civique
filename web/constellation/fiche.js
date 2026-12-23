@@ -419,7 +419,7 @@ function enteteFiche(box, { c, t, st, titre }) {
   if (titre) box.head.append(creer("h3", "fiche-titre", titre));
   const x = document.createElement("button"); x.type = "button"; x.className = "guide-fermer fiche-fermer"; x.textContent = "×";
   x.setAttribute("aria-label", "Fermer la fiche"); x.title = "Fermer la fiche (Échap)";
-  x.addEventListener("click", () => { if (UNE_COLONNE.matches) retourVue(); if (themeCommun()) remonter(); else versEnsemble(); });
+  x.addEventListener("click", () => fermerFiche(() => { if (UNE_COLONNE.matches && LAST_TYPE !== "key") retourVue(); if (themeCommun()) remonter(); else versEnsemble(); }));
   box.head.append(x);
 }
 // La carte et la fiche partagent la même temporisation. Un passage rapide ne déplace rien.

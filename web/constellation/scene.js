@@ -363,7 +363,7 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, { ...tip, paras: [contexteSujet(q.p)].filter(Boolean) }); hoverStar(s, q.p.id, g); } });
     hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e); });
-    g._pid = q.p.id; line.dataset.prop = q.p.id;
+    g._pid = g.dataset.id = q.p.id; line.dataset.prop = q.p.id;
     SCENE.props.push({ g, line, q, s });
   }
   // Propositions notées sur un seul des deux axes : en marge, à leur valeur sur cet axe.
@@ -386,7 +386,7 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, { ...tip, paras: [contexteSujet(q.p)].filter(Boolean) }); hoverStar(s, q.p.id, g); } });
     hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e); });
-    g._pid = q.p.id; line.dataset.prop = q.p.id;
+    g._pid = g.dataset.id = q.p.id; line.dataset.prop = q.p.id;
     const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, onX ? SCENE.railAnchorG.x : SCENE.railAnchorG.y);
     SCENE.railProps.push({ g, q, s, onX, v, i, j: ((i % 3) - 1) * 4, anchor, line });
   });
@@ -406,7 +406,7 @@ function retourVue() {
   const vue = vueActive(), ligne = vue.querySelector(".sj-rep button.sel, .sj-rang.sel, tr.sel");
   const cible = ligne || vue;
   cible.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: ligne ? "center" : "start" });
-  if (LAST_TYPE === "key") (ligne?.querySelector(".sj-rang-nom") || ligne || $("niveauChoix").querySelector('[aria-pressed="true"]')).focus({ preventScroll: true });
+  if (LAST_TYPE === "key") (ligne?.querySelector(".sj-rang-nom") || ligne || boutonVue()).focus({ preventScroll: true });
 }
 function highlightSelectedProp() {
   for (const { g } of [...SCENE.props, ...SCENE.railProps]) {

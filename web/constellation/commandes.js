@@ -181,8 +181,8 @@ function buildControls() {
     if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open], #axePop, #vues[open]")) return;
     if (VISITE && !document.querySelector("dialog[open], #axePop")) { finVisite(true); return; }
     if (pageCourante()) return;
-    if (state.zoom || state.selected) versEnsemble();
-    else if (forme() === "rangees" && !state.list && state.sujets.length) remonter();
+    if (state.zoom || state.selected) fermerFiche(versEnsemble);
+    else if (forme() === "rangees" && !state.list && state.sujets.length) fermerFiche(remonter);
   });
 }
 function currentDark() {

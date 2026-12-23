@@ -321,7 +321,7 @@ function panneauTheme(box, t) {
   for (const p of props) (cands.get(p.st || "") || cands.set(p.st || "", new Set()).get(p.st || "")).add(p.c);
   const tete = creer("div", "detail-head"), titre = creer("h3", "fil-titre");
   titre.append(pictoEl(t), themeName(t));
-  const quitter = bouton("×", versEnsemble, "guide-fermer fiche-fermer");
+  const quitter = bouton("×", () => fermerFiche(versEnsemble), "guide-fermer fiche-fermer");
   quitter.title = "Fermer le thème"; quitter.setAttribute("aria-label", quitter.title);
   tete.append(titre, quitter); box.head = tete; box.append(tete);
   const lien = state.masked ? null : creer("a", "", "Toutes les citations →");

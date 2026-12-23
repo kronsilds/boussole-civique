@@ -128,7 +128,7 @@ function panneauSujet(box) {
   const vus = visibleProps(), f = forme(), par = parCandidat(vus);
   const tete = creer("div", "detail-head");
   const titre = creer("h3", "fil-titre", f === "sujet" ? "Filtrer par candidat" : nomSujets(state.sujets));
-  const quitter = bouton("×", () => choisirSujets([]), "guide-fermer fiche-fermer");
+  const quitter = bouton("×", () => fermerFiche(() => choisirSujets([])), "guide-fermer fiche-fermer");
   quitter.title = choisis.length > 1 ? "Retirer les sujets" : "Retirer le sujet";
   quitter.setAttribute("aria-label", quitter.title);
   tete.append(titre, quitter); box.head = tete; box.append(tete);

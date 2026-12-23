@@ -169,6 +169,74 @@ function initFil() {
   if (window.ResizeObserver) new ResizeObserver(mesurer).observe(filtres);
 }
 
+// ---------- où l'on se retrouve en fermant une fiche ----------
+// Au clavier, fermer rend le focus à la ligne ou à la marque de ce qu'on lisait. Les vues se redessinent en entier : on retient
+// ce qu'un élément représente, jamais l'élément.
+let ORIGINE = null;  // dernière marque activée dans la vue : d'où la fiche a été ouverte
+let RETOUR = null;   // fermeture en cours : ce qui était ouvert, et d'où l'on venait
+const ENTETES_COLLES = ".filters, .sj-reperes, .sj-question > h3, .sj-col-tete, thead, .detail-head";
+const REPERES = ["id", "key", "sujet", "theme", "c", "t", "q"];
+const ACTIVABLES = "button, a[href], [tabindex]";
+function empreinte(e) {
+  const vue = vueActive();
+  if (!e || !vue.contains(e)) return null;
+  const chemin = [];
+  for (let n = e; n && n !== vue; n = n.parentElement) {
+    const traits = REPERES.filter(k => n.dataset[k]).map(k => `[data-${k}="${CSS.escape(n.dataset[k])}"]`).join("");
+    if (traits || n === e) chemin.unshift(n.localName + (traits || (n.classList[0] ? "." + CSS.escape(n.classList[0]) : "")));
+  }
+  const selecteur = chemin.join(" ");
+  return { selecteur, rang: marques(selecteur).indexOf(e), c: e.closest("[data-c]")?.dataset.c || e.dataset.key?.split("|")[0] };
+}
+const marques = selecteur => [...vueActive().querySelectorAll(selecteur)].filter(e => e.matches(ACTIVABLES));
+const retrouver = o => { const m = o ? marques(o.selecteur) : []; return m[o?.rang] || m[0]; };
+// Ce qui montre une sélection dans la vue, du plus précis au plus large : la proposition, son thème, son sujet, son candidat.
+function marquesDe({ prop, star, sujet, cand }) {
+  const d = (k, v) => `[data-${k}="${CSS.escape(v)}"]`, [c, t] = (star || "").split("|"), qui = cand || c, out = [];
+  if (prop) out.push(`${d("id", prop)}, tr${d("key", prop)}`);
+  if (star) out.push(`tr${d("key", star)}, .sj-pastille${d("key", star)}, .star${d("c", c)}${d("t", t)}:not(.pt)`);
+  if (sujet) out.push(`.nv-sujet${d("sujet", sujet)}, .sj-sujet${d("key", qui + "|" + sujet)}`);
+  if (qui) out.push(`.sj-candidat${d("c", qui)}, .centre${d("c", qui)}, .sj-rang${d("c", qui)} :is(.sj-rang-nom, .sj-astre, .sj-sujet.sj-moyeu)`);
+  return out.map(marques);
+}
+const boutonVue = () => $("niveauChoix").querySelector('[aria-pressed="true"]') || $(UNE_COLONNE.matches ? "reglagesBtn" : "viewToggle");
+// Toute croix et Échap passent par ici. À la souris, rien ne prend le focus.
+function fermerFiche(fermer) {
+  const ici = document.activeElement;
+  RETOUR = LAST_TYPE !== "key" || VISITE ? null
+    : { cle: DETAIL_CLE, sel: state.selected || {}, sujets: state.sujets, origine: ORIGINE, ici, dansVue: empreinte(ici), rendu: false };
+  fermer();
+  rendreFocus();
+}
+// Appelée après chaque dessin : la fermeture d'un thème est animée, et la colonne qui se referme fait redessiner la vue.
+function rendreFocus() {
+  const R = RETOUR, actif = document.activeElement;
+  if (!R || DETAIL_CLE === R.cle) return;  // pas encore fermée
+  const deja = R.rendu; R.rendu = true;
+  if (deja ? actif && actif !== document.body : R.ici !== document.body && R.ici.isConnected && !$("detail").contains(R.ici)) return;  // focus en place
+  // Un thème ou un sujet ouvert est commun à tous : on revient à sa marque chez le candidat où l'on était.
+  const c = R.origine?.c, { prop, star, cand, theme } = R.sel, quitte = R.sujets.length === 1 && !state.sujets.length;
+  const sel = prop || star || cand ? R.sel : { star: theme && c && c + "|" + theme, sujet: quitte && R.sujets[0], cand: c };
+  const [exactes = [], ...larges] = marquesDe(sel), origine = retrouver(R.origine);
+  const cibles = [retrouver(R.dansVue), exactes.includes(origine) && origine, ...exactes, origine, ...larges.flat(), ...marquesDe({ cand: c }).flat(), boutonVue()];
+  // Le focus seul : ni bulle, ni constellation dépliée, ni caméra, que le survol au clavier déclencherait.
+  LAST_TYPE = "touch";
+  const e = cibles.find(e => { if (e) e.focus({ preventScroll: true }); return e && document.activeElement === e; });  // une marque repliée ne le prend pas
+  LAST_TYPE = "key";
+  if (!e) return;
+  // Hors de l'écran ou sous un entête collé : la ramener au milieu. Une rangée qui glisse encore compte à sa place d'arrivée.
+  const r = e.getBoundingClientRect(), rang = e.closest(".sj-rang"), glisse = rang ? new DOMMatrix(getComputedStyle(rang).transform).f : 0;
+  const y = r.top + r.height / 2 - glisse, dessus = document.elementFromPoint(r.left + r.width / 2, y);
+  if (!dessus || (!e.contains(dessus) && dessus.closest(ENTETES_COLLES))) window.scrollBy(0, y - innerHeight / 2);
+}
+function initRetour() {
+  const activer = e => { const m = e.target.closest?.(ACTIVABLES); if (m && vueActive().contains(m)) ORIGINE = empreinte(m); };
+  $("app").addEventListener("click", activer, true);
+  $("app").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") activer(e); }, true);
+  document.addEventListener("pointerdown", () => { RETOUR = null; }, true);
+  document.addEventListener("keydown", () => { if (RETOUR?.rendu) RETOUR = null; }, true);
+}
+
 // « Sujet » : la question et les titres des colonnes restent collés pendant qu'on défile ; les titres se placent sous la
 // question, dont la hauteur change avec la largeur.
 let QUESTIONS_VUES = null;
@@ -187,6 +255,7 @@ function initAffichage() {
   }
   $("app").addEventListener("click", clicFond);
   initFil();
+  initRetour();
   initSujets();
   initRangees();
 }

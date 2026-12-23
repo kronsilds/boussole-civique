@@ -355,7 +355,7 @@ function renderCrumbs(zoomStar) {
   const msg = document.createElement("span"); msg.className = "msg";
   if (themeCommun()) {
     bandeauChoix(c);
-    const retour = bouton("", versEnsemble, "sj-btn");
+    const retour = bouton("", () => fermerFiche(versEnsemble), "sj-btn");
     retour.append(pictoEl(themeCommun()), themeName(themeCommun()) + " ×");
     retour.title = "Revenir aux thèmes";
     c.append(retour, msg);
