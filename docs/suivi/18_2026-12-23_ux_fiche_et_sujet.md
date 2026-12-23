@@ -4,8 +4,8 @@
 
 **P0, puis des P1 : focus rendu à la fermeture, jauges et graphiques, faits sur la branche `ux-fiche-sujet` (worktree
 `.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`), fusionnés dans `pipeline-unifie` et poussés le 2026-12-23
-(`81ea9a5`). Ensuite, sur la même branche : survols, repères et touche V (`b8ffbec`), fusionnés en local le même jour, pas
-poussés. Rien n'est publié sur Atlas.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
+(`81ea9a5`). Ensuite, sur la même branche : survols, repères et touche V (`b8ffbec`), fusionnés et poussés le même
+jour. Rien n'est publié sur Atlas.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
 les textes et les tests bougent.
 
 Point de départ : huit critiques de deux captures (`m-attal-0715`, responsabilité budgétaire, en sombre ; `m-attal-0717`,
@@ -176,7 +176,7 @@ Demandé par Olivier le 2026-12-23, sur la version fusionnée. État des lieux m
 
 - Filet de couleur du candidat, dans « Sujet » (signalé par Olivier sur une capture) : il passait sous le fond du nom choisi et de la
   proposition ouverte, qui débordent de 5 px. Il est maintenant à côté du bloc, dans l'intervalle des colonnes (8 px au moins de 340 à
-  1920 px). Un test ajouté (592 en tout). `2c65b58`, fusionné en local le même jour, ni poussé ni publié.
+  1920 px). Un test ajouté (592 en tout). `2c65b58`, fusionné et poussé le même jour, pas publié.
 
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 
@@ -225,9 +225,9 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
   sur la version fusionnée, avec ces changements en place. Poussée sur GitHub le même jour
   (`81ea9a5`), pas publiée sur Atlas.
 - « Se repérer » (`b8ffbec`) : fusionnée en local le même jour, en avance rapide depuis `81ea9a5`, sans fichier en commun avec les
-  autres chantiers. Ni poussée, ni publiée.
+  autres chantiers. Poussée le même jour, pas publiée.
 - « Sens » dans l'aperçu, bouton « Chercher » et « Rangées » (`7f15210`, `bad4495`, `e43abee`) : fusionnés en local le même jour, en avance
-  rapide depuis `34b7651`. Ni poussés, ni publiés.
+  rapide depuis `34b7651`. Poussés le même jour, pas publiés.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.
