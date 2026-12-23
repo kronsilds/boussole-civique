@@ -1,0 +1,39 @@
+# Suivi : tableaux des documents, à l'affichage et avant Haiku (2026-12-23)
+
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [18](18_2026-12-23_ux_fiche_et_sujet.md).
+
+**Fait sur la branche `tableaux-extraction` (worktree `.claude/worktrees/tableaux-extraction`, partie de `3ca9a55`), en commits locaux. Ni fusionné,
+ni poussé, ni publié ; réglages éteints ; aucun appel payant.** Rapport, chiffres et images : [tableaux_2027.md](../notes/tableaux_2027.md).
+
+## Origine
+
+Olivier a trouvé `m-dupont-aignan-0905` : son passage contenait un tableau aplati en suite de nombres. `extract_text`, puis la réunion des
+espaces, perdent les colonnes ; le lecteur HTML aplatissait aussi les cellules.
+
+## Fait
+
+- **Lecture** ([tableaux_2027.py](../../tableaux_2027.py), [tableaux_corpus_2027.py](../../tableaux_corpus_2027.py)) : géométrie du PDF ou balises
+  HTML, rangée à côté du texte. Sûr seulement si les cases redonnent le texte collecté, dans le même ordre ; sinon, file de contrôle.
+- **Extraction** ([tableaux_extraction_2027.py](../../tableaux_extraction_2027.py)) : le tableau part avec ses colonnes, son unité et ses sommes ;
+  la réponse nomme sa case, vérifiée. 19 morceaux sur 824 concernés, clés des autres inchangées.
+- **Affichage** ([tableaux_affichage_2027.py](../../tableaux_affichage_2027.py), `web/constellation/tableaux.js`, pages fixes) : le tableau à sa place,
+  une seule fois ; citation inchangée.
+- **Commande** `boussole_2027.py tableaux plan | migrer | controle | valider | payload | audit | echantillon`, toute gratuite.
+- **Audit** : 28 tableaux sûrs, comparés case par case à la page ; 13 pages à reprendre à la main ; 21 pages de graphiques.
+
+## Trouvé en route
+
+- « 10 14 » dans une case se lisait 1 014 : les espaces ne séparent plus que des milliers.
+- Un montant collé à son unité (« 11,7Md€ ») échappait au contrôle des réponses.
+- Un rejet disparaissait de la file de contrôle quand le morceau était repris du cache.
+- Une fiche en révision garde sa ligne d'un export à l'autre : éteindre l'affichage ne lui rendait pas son passage d'avant.
+- À 320 px, les pages fixes écrivaient les intitulés lettre par lettre.
+
+## Reste à décider ou à faire
+
+- **Olivier** : confirmer le titre « 40 milliards de recettes supplémentaires », lu sur l'image de la page 5.
+- Mise en service, une étape à la fois (rapport, « Mise en service »).
+- 13 pages de tableaux à valider ou à saisir ; cinq lignes publiées avec leurs composantes, à juger (rapport).
+- Échantillon q2 prêt : 360 appels, environ 0,5 $ ; à lancer seulement sous plafond.
+- **Hors de ce chantier** : dans le contre-budget 2027 du RN (`efd69a11`), chaque page 11 à 13 contient aussi, caché hors du cadre, le texte des
+  autres. 56 fiches renvoient à une page où leur citation ne se voit pas.

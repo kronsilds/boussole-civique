@@ -579,6 +579,30 @@ python .\boussole_2027.py decision --uid m-roussel-0412 --type fusion --cible m-
 - Contrôle de la base (étape `controle`, [controle_2027.py](../controle_2027.py)), sans appel ni modification : signale les mesures dont le texte n'a presque plus de mot commun avec leur première version (ou leur dernière réparation), les citations sans mot commun avec leur mesure et les mesures actives à la description identique chez un même candidat. Le bilan donne le nombre de cas et liste les nouveaux depuis le dernier passage (`donnees/controle_base_2027.json`) ; tous sont dans `runs/controle_<date>.md`. Ce sont des signalements à relire : une reformulation légitime peut y figurer. Au premier passage, tous les cas sont nouveaux.
 - Un verrou (`.boussole.lock`) empêche deux runs simultanés ; `--force-verrou` seulement si un run précédent a planté.
 
+### Tableaux des documents
+
+Tout est gratuit et sans réseau. Il faut pdfplumber (`python -m pip install -r requirements.txt`) ; sans lui, la chaîne continue et signale les PDF non lus. Rapport : [tableaux_2027.md](notes/tableaux_2027.md).
+
+```powershell
+python .\boussole_2027.py tableaux plan                                  # réglages, documents pas encore lus, morceaux d'extraction concernés
+python .\boussole_2027.py tableaux migrer [--ecrire] [--forcer]          # lit les documents déjà collectés ; à blanc sans --ecrire
+python .\boussole_2027.py tableaux controle [--rapport .\runs\tableaux.md]   # tableaux et pages à vérifier, propositions écartées et leur motif
+python .\boussole_2027.py tableaux valider DOCUMENT TABLEAU --decision valide|ecarte [--titre "..."] --par NOM   # après comparaison avec la page
+python .\boussole_2027.py tableaux payload DOCUMENT --sortie .\runs\requete.json   # requête d'extraction avant et après, sans envoi
+python .\boussole_2027.py tableaux audit --images .\docs\notes\audit_tableaux_2027_images.json --sortie .\docs\notes\audit_tableaux_2027.json
+python .\boussole_2027.py tableaux echantillon --sortie .\runs\echantillon_tableaux.json   # essai apparié des lecteurs q2, préparé seulement
+```
+
+Réglages dans `donnees/tableaux_2027.json`, tous éteints au départ :
+
+| Réglage | Valeurs | Effet |
+| --- | --- | --- |
+| `collecte` | `false`, `true` | lit les tableaux des documents nouveaux ou modifiés, entre la collecte et l'extraction |
+| `extraction` | `non`, `nouveaux`, `tous` | envoie les tableaux sûrs en colonnes et vérifie les réponses ; `nouveaux` ne refait aucun morceau déjà payé, `tous` refait ceux qui ont un tableau (payant, sous plafond) ; demande `collecte` |
+| `affichage` | `false`, `true` | met les tableaux dans l'export ; éteindre rend l'export d'avant |
+
+Les vérifications humaines (`verifications`) sont liées au contenu exact du tableau : si la lecture change, elles ne s'appliquent plus et sont signalées.
+
 ### Sauvegarde des données non versionnées
 
 Git ne garde que les entrées saisies à la main. La base, les caches des lectures payées, le corpus (extractions et OCR payés), les contributions et signalements du public n'existent que sur ce PC ; `sauvegardes/` (5 copies de la base) est sur le même disque. `sauvegarde_2027.py` les archive ailleurs :
