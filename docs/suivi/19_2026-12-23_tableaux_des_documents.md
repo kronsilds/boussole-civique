@@ -1,6 +1,7 @@
 # Suivi : tableaux des documents, à l'affichage et avant Haiku (2026-12-23)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [18](18_2026-12-23_ux_fiche_et_sujet.md).
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [18](18_2026-12-23_ux_fiche_et_sujet.md). Suivant :
+> [20](20_2026-12-23_pages_des_citations.md).
 
 **Fait sur la branche `tableaux-extraction` (worktree `.claude/worktrees/tableaux-extraction`, partie de `3ca9a55`), fusionné en local dans
 `pipeline-unifie` le 2026-12-23, en avance rapide. Ni poussé, ni publié ; réglages éteints ; aucun appel payant.** Rapport, chiffres et images : [tableaux_2027.md](../notes/tableaux_2027.md).

@@ -1,0 +1,2100 @@
+{
+ "format": 1,
+ "note": "Ecrit par pages_visibles_2027.py --ecrire ; lu a l'export seulement. `citation` : empreinte du texte cite.",
+ "outil": "pdfplumber 0.11.11",
+ "documents": {
+  "00f95d1a6ddf294a6c4a3955906b4fabdfb6581d0e9b2aa7c0385a89bb0f8529": {
+   "url": "https://assets.nationbuilder.com/laconvention/pages/2515/attachments/original/1784151599/Auxfrancaisversionfinale1507.pdf",
+   "lues": "c069f08ed3342948"
+  },
+  "016e4dd4aca08c92a1fb51dcdb8493d508a656db9b3fd36b3ec9723b9e161854": {
+   "url": "https://assets.nationbuilder.com/pcf/pages/37448/attachments/original/1769765304/document_-_cahier_ess.pdf",
+   "lues": "bece9834939f2008"
+  },
+  "11e7d69800a6ac5afc97c624bdd1feec94b5c33d41784b42b3efd0f9fbe916f9": {
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/04/Debout-Livret-Campagne_Web.pdf",
+   "lues": "d44fe798479a106b"
+  },
+  "12d4960813fe48773c018509552e59b3d4acd65d627afae15e0000cc313f40ae": {
+   "url": "https://nouvelle-energie-media-prod.s3.fr-par.scw.cloud/media/legacy/2026/05/Livret-Sante-Nouvelle-Energie.pdf",
+   "lues": "97f1ab0622d6ad13",
+   "corrections": [
+    {
+     "page": 2,
+     "citation": "0dc25806f782c20a",
+     "visible": 3
+    },
+    {
+     "page": 2,
+     "citation": "0fc97822425a3a55",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "1c8283680dfb882c",
+     "visible": 3
+    },
+    {
+     "page": 2,
+     "citation": "1e0145c4270fde0e",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "288da8e18b0c2c62",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "2b4266bb24d73068",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "3552e683abdaaf77",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "360932f5c1001c31",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "36de26dac6c7d122",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "38dd9b8d6f123a23",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "4dd1d69acf53f6d4",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "513015f7bfd54b61",
+     "visible": 3
+    },
+    {
+     "page": 2,
+     "citation": "51a79c20ee203302",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "5e568f3841d5c63f",
+     "visible": 3
+    },
+    {
+     "page": 2,
+     "citation": "6f0899456a430928",
+     "visible": 3
+    },
+    {
+     "page": 2,
+     "citation": "7340d3ab2a78ef6b",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "a31a52db8bda13db",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "a6864b8390b7b281",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "a83225aa56d54b49",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "ad0f92a2dbb29aec",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "af39806b3eb1103d",
+     "visible": 3
+    },
+    {
+     "page": 2,
+     "citation": "c92a312def5475c7",
+     "visible": 3
+    },
+    {
+     "page": 2,
+     "citation": "d216c718caa90c7a",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "dbc021827caad533",
+     "visible": 3
+    },
+    {
+     "page": 2,
+     "citation": "e20f6ed2d399d9f9",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "f1fc5d6868f77b3e",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "f364f4319762e4ca",
+     "visible": 4
+    },
+    {
+     "page": 2,
+     "citation": "fbd061bb2e5c44e1",
+     "visible": 4
+    }
+   ]
+  },
+  "13e7e84e24bfd9b136825fbdb4510d711982f0a6933fb1c04301988a869c9000": {
+   "url": "https://republicains.fr/wp-content/uploads/2026/02/LR_Produire_Plus_LIVRET.pdf",
+   "lues": "c7a098edfbf979b6"
+  },
+  "1598aaa5c0a2bf15a17cd60f5019822cd9fb1a19d42d51fd4a0a2d5fd41ad737": {
+   "url": "https://republicains.fr/wp-content/uploads/2026/03/LR_Agriculture.pdf",
+   "lues": "bb5eb95638c0ed5c"
+  },
+  "174a161451e8f99ec1e527a630574e72556703cb4983d1721e5e05c4658564f2": {
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/10/PA_Data_CENTERS_V2.pdf",
+   "lues": "f7aa6934e8d6afde"
+  },
+  "1874607da09b1197de3e73cfa4ded8b38ece092db4333b98727a4982e533602f": {
+   "url": "https://back.deputes-rn.fr/wp-content/uploads/2025/02/WEB-GRN-LIVRET-IA.pdf",
+   "lues": "5bb652d907a8a128"
+  },
+  "1fce6c0756f33488c76cd16a1dd42ed474788897265583f5991763841f1800e8": {
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/09/Livret-Campagne-5-Travaillisme-Ecologique-VDEF.pdf",
+   "lues": "8b5640e8f40d90db"
+  },
+  "25cca095eb5e094fde51810d4f187981b3821df8029fba16bdd0603224796ccd": {
+   "url": "https://assets.nationbuilder.com/pcf/pages/44583/attachments/original/1791210341/tract_pompier.pdf",
+   "lues": "480e77624bf1222e"
+  },
+  "26f207316997be53349ab9c4f32fc265217676c1c05e13f80ce224185ef99ace": {
+   "url": "https://doc.parti.re/Conventions-thematiques_Nouvelle-donne.pdf",
+   "lues": "5f6d1f8e3b42e87c"
+  },
+  "27100a7800dcf40f0e8e51f904c3e01e0dfbcce83d79dc1c38c19b4c023dd579": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6aac7005025289660e51749c/1789685765302/dossierpresse-incencies-1.pdf",
+   "lues": "c3e06b649580edba"
+  },
+  "2a9634a96dcbd06498a3e15cb758cb1a22c54f7ef88a530a8a0b3691ef46d2db": {
+   "url": "https://republicains.fr/wp-content/uploads/2026/05/LR_Famille_vFinale.pdf",
+   "lues": "f354b5f62f4a12a9"
+  },
+  "2f479bb61070d97336b801c1f4b7697a4ab1fc1243ae92f0668b9cb92aaf0126": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6aab8029a0952e7454366f34/1789624361672/Livret+littoraux.pdf",
+   "lues": "c38b44cca312e7db"
+  },
+  "2fafd160291ff6677207c57ce1504ae6e62608cd19d8310e01a522b95beb50fc": {
+   "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf",
+   "lues": "d507ff30ce850085"
+  },
+  "31cda7a451cebaa6ab4aa8011898cf090c2e380361e4233547d8114b4b35a055": {
+   "url": "https://assets.nationbuilder.com/pcf/pages/44675/attachments/original/1791443697/document_palestine_octobre2026_light.pdf",
+   "lues": "fed1fdea411f2f28"
+  },
+  "3898722a862a3ecef7d5481f7fc04ad7c329cd7e4070ed6f8de7a57cef4b1e7e": {
+   "url": "https://place-publique.eu/document/6J8wjk3EW8dBCLwKxa7J96/projet-placepublique-acte1.pdf",
+   "lues": "e3696c2e7174746e"
+  },
+  "39c0f0e8207a9aebc966cdfa9cbac99ed6e0217c987e13f59c24798474fd7874": {
+   "url": "https://melenchon2027.fr/wp-content/uploads/2026/09/M-27-PLAN-BTP-LOGEMENT.pdf",
+   "lues": "5336f39b21f4eb24"
+  },
+  "45222b5f7da8dc192132fcb74c93a43b38bc81d7f7581040c895f87049a47fc5": {
+   "url": "https://www.dupontaignan.fr/wp-content/uploads/2026/11/Cahier-rouge-2026_11-12.pdf",
+   "lues": "1ea4b5935bc8ea65"
+  },
+  "4aaba2ee46b1e5345ede89c028b45436fa9f80d5776cbe31296ecd92ff8dc27d": {
+   "url": "https://back.deputes-rn.fr/wp-content/uploads/2026/06/GRN-MLP-PPLC-CORSE.pdf",
+   "lues": "f1469f2e868ae43b"
+  },
+  "4ba753e497f13851a0f14ee088e9da3fa212e461430cfa1aa461e56ca582928d": {
+   "url": "https://solutiondemocratique.fr/wp-content/uploads/2026/11/Programme-de-Solution-Democratique-a-lelection-presidentielle-2027.pdf",
+   "lues": "f8ab237baa1a3bdd"
+  },
+  "4c7e682b029cf31c721b458d92f00984942119af26a9d2e36ed1e592a8c3cef0": {
+   "url": "https://back.deputes-rn.fr/wp-content/uploads/2026/04/202603-dossier-presse-GRN-Crise-carburant.pdf",
+   "lues": "2f8453e9d11c1d34"
+  },
+  "5c67433e4bbdcfbe8bd32b49c082138031c9f88763b810e3690990627ed21950": {
+   "url": "https://doc.parti.re/conventions/Restitution-Regalien-Une-Republique-ferme-une-France-apaisee.pdf",
+   "lues": "7ba9d31b149c7afa"
+  },
+  "5d386999f86677578f5432d9bb13e25bdaefacfff17b870597234ab230703beb": {
+   "url": "https://melenchon2027.fr/wp-content/uploads/2026/10/plan_RURALITE_web.pdf",
+   "lues": "50bfafc5216622db"
+  },
+  "5f91de5833b8792af4c18b5241e8ae7cde031cff0e427be95da19cdece4f6bef": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6aac6ca819b97d2d29849833/1789684904632/dp-bouclier-social-pour-envoi.pdf",
+   "lues": "86fecfa59c1c030a"
+  },
+  "635de4d569eb16b10da96e64b8d6940898d58d845294e7d472849cfb762c0980": {
+   "url": "https://doc.parti.re/2026/Discours_Europe.pdf",
+   "lues": "b563fa71eced3365"
+  },
+  "67559d1e958f9277b9bf46c429e717b5a2019d0fd4230d0259306a42044e50a5": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6aac6f11caf6c24f064adddf/1789685521931/dossierpresse-budget2027.pdf",
+   "lues": "c2dcb9524a785ebc"
+  },
+  "69b699932cf06455b88644ae3db9a14c002d233d70cd768ec48885416e538934": {
+   "url": "https://assets.nationbuilder.com/pcf/pages/36199/attachments/original/1766073478/document_-_cahier_handicap_ppp.pdf",
+   "lues": "564e210be00c3c5e"
+  },
+  "6c41e7e876b3728f3ce252a1025b972a25cc0e43dbd41623acaffcc84ab310b5": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6a3bf15892af8c37b7ccb3a5/1782313304445/Livret+sant%C3%A9+environnementale.pdf",
+   "lues": "df4728a07d53f602"
+  },
+  "6c96e249cd3b988e80cef214c16a264265e14604b902fdc4a93ab4926bda0375": {
+   "url": "https://republicains.fr/wp-content/uploads/2026/07/LR_IA.pdf",
+   "lues": "9bcae518cb8ef647"
+  },
+  "6d03dc178d1d921a7e1361bd45bee19979617679cb4f097cb7137d718a6e6529": {
+   "url": "https://nouvelle-energie-media-prod.s3.fr-par.scw.cloud/media/legacy/2026/06/Discours-de-David-Lisnard-a-Bayeux-17062026.pdf",
+   "lues": "a6835663da584467"
+  },
+  "6d065601b6c0e277599fc4c85ab89415a144579f62ce61bd1a19cda7aaed9a7d": {
+   "url": "https://assets.nationbuilder.com/pcf/pages/36196/attachments/original/1766073347/document_-_cahier_se%CC%81cu_v2.pdf",
+   "lues": "70c3a18493fcc29f"
+  },
+  "6db2e324d447c428bab87da609d53ab631b578a2feab3fa292d751e90bcc34ef": {
+   "url": "https://doc.parti.re/2026/Lettre-finances-publiques.pdf",
+   "lues": "4595ab878473f71e"
+  },
+  "72ed473f01aee192f999b50e054884013e09e80c978bdb233eaf5219f13b4f4c": {
+   "url": "https://republicains.fr/wp-content/uploads/2026/05/LR_Electricite_vFF070626.pdf",
+   "lues": "ea6271de073a8ce7"
+  },
+  "75a354b5348f6bcd3b36391fabc022c5e1dd1b9b63a3e8325bea4652e718e1a1": {
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/10/Plan-de-redressement-2026-mise-en-page.pdf",
+   "lues": "71efcaef29c41d96"
+  },
+  "776968529c796180ca87c58b6372425bfd7c701959a208d415fb981cf26ec1b1": {
+   "url": "https://assets.nationbuilder.com/pcf/pages/36197/attachments/original/1766073372/document_-_cahier_logement_ppp.pdf",
+   "lues": "91330db80a709d9c"
+  },
+  "796b2e7a7a3d26e6812498c7ad5e0589134fdb0429918e40975dfa22a67563e7": {
+   "url": "https://melenchon2027.fr/wp-content/uploads/2026/10/Comment-nous-allons-remettre-de-l-ordre-dans-les-comptes-publics.pdf",
+   "lues": "e8a33302335e5b99"
+  },
+  "7a30614079448ae69fbb5ef3120f3c7a485937324ee1181e911f530c267387d3": {
+   "url": "https://assets.nationbuilder.com/pcf/pages/36198/attachments/original/1766073432/document_-_cahier_mobilite_ppp.pdf",
+   "lues": "720049946be752c4"
+  },
+  "7a8260a072d50c9ae1d70cd1d48304bda701f9885d06a4e85165be25dae68afd": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6aa24d04c42f6c2763722619/1789021444206/Livret+sante+reproductive.pdf",
+   "lues": "7a412f4d42541bca"
+  },
+  "7d4d73c6d3ee089808c74790b9df0daf48b07c8a8dad21d8b0ba703da0e7a930": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6a8c39d6cab8e9398cded148/1787574742559/Carnet+numerique.pdf",
+   "lues": "573408a404f0302e"
+  },
+  "7d93b0ff07781e75fad722f92f99513358e608405663fcfb7d7d6d044d65720d": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6aac706dfaadf052d209fcc5/1789685869246/dossierdeprese-fraicheur-2.pdf",
+   "lues": "83a770da679c97a0"
+  },
+  "8483582560c71129346ae6db536c6f56f0f917ac0b1f7cf561374e0043c4a341": {
+   "url": "https://assets.ericzemmour.fr/ressources/tracts/verite-pouvoir-achat.pdf",
+   "lues": "c59847a37ffa6d3d"
+  },
+  "84fcdf9546e870b286a36a0103fc8e90d5870eac1fa5b2f31cc8123ae2f3becd": {
+   "url": "https://rassemblementnational.fr/documents/WEB-GRN-LIVRET-ENTREPRISE.pdf",
+   "lues": "ece1377f61fa6046"
+  },
+  "8ab7e3cd52457e0ece4ad6d85ddc1fb00b12b8bf961368f1004aac29a9870eef": {
+   "lues": "8f49fd08bb8d715d"
+  },
+  "8bc4d891a6011ab2f219bfefbdbd2b9eb75e2c47f8182a74ab64faf09b7e8ed4": {
+   "url": "https://rassemblementnational.fr/documents/202406-programme.pdf",
+   "lues": "99ed1e5c1cc7df1d"
+  },
+  "90d0748445644a433b594864cf553a03245739e07cb65672f01c1c0b49be6f83": {
+   "url": "https://les-patriotes.fr/wp-content/uploads/2026/09/Projet-pour-la-France-2026-v2.pdf",
+   "lues": "037543231a1a3b16",
+   "corrections": [
+    {
+     "page": 11,
+     "citation": "a59ad58ab5730fc7",
+     "visible": 12,
+     "aussi": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ]
+    },
+    {
+     "page": 19,
+     "citation": "a59ad58ab5730fc7",
+     "visible": 12,
+     "aussi": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ]
+    }
+   ]
+  },
+  "91ee32bf0982d4f4823560a8ad3fb68e0c25d49cf96df732b59ce6a54557f38a": {
+   "url": "https://republicains.fr/wp-content/uploads/2026/01/51705_LesRepublicains_Brochures_A5-40P_DEF.pdf",
+   "lues": "dfe92dfca7d63815"
+  },
+  "92dc7c32d38567cc51af402401c19c723a5eade987b3f93afca91960020c22ef": {
+   "url": "https://assets.ericzemmour.fr/ressources/tracts/mercosur.pdf",
+   "lues": "bd8da1d198ee66c7"
+  },
+  "96e566cc7c3f00a4bdbbac8a0d7caf42aabb5372ce1272ab9f6511bbbe81da29": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6aac64dd0bde6235665307c8/1789682909995/livret-enfance-vf.pdf",
+   "lues": "0d9922821a74cdf4"
+  },
+  "96fb38e3e4d647a402db1bba41c065f1768f2bcaa4da6b5079e4e7e84a716bd2": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6aac7152a42e0d223e2a8b8c/1789686098492/25-09-plan-de-sortie-de-crise.pdf",
+   "lues": "b50a6ac0e183780b"
+  },
+  "9b875e118f8791265592a25e70c4597a0bca7b054e4f1f4977c992f1e95bd005": {
+   "url": "https://back.deputes-rn.fr/wp-content/uploads/2026/07/GRN-DOSSIER-PLAN-CLIM.pdf",
+   "lues": "43c957d65869e742"
+  },
+  "a074a50031da9bef4650560bf6d9881ea35864609a896b274586e6ded24b00ca": {
+   "url": "https://www.unenouvelleenergie.fr/api/media/file/Nouvelle_energie_Livre_noir_pages_20_24_inversees.pdf",
+   "lues": "9c1b24ab90ca712d"
+  },
+  "a54cc24b8819f2d8d41bbfa5d23e861e8cc7629801d805fe7632069ab096eae0": {
+   "url": "https://glucks2027.fr/wp-content/uploads/2026/11/livret_progr_revolution_ecologique_2027.pdf",
+   "lues": "949d7e941dc459a3"
+  },
+  "a806871c4452095474adeb4ca24821076d5df944cf6580bb9a217f05dc53936a": {
+   "url": "https://assets.ericzemmour.fr/ressources/tracts/avenir-est-a-nous.pdf",
+   "lues": "8d83cf45e1819e9b"
+  },
+  "b764647449b7777d549d38e68741f84370d3f082f61ee6d92f7624cb4d0f4bba": {
+   "url": "https://republicains.fr/wp-content/uploads/2026/09/LR_Ecole_vF.pdf",
+   "lues": "d6a08b5b64be931f"
+  },
+  "b9af8c8b7d344e48e8ce76e6abe483bc12fb5ee542f315c8b8c0f0826ebee3e2": {
+   "url": "https://assets.nationbuilder.com/pcf/pages/42499/attachments/original/1784128307/document_1095_CommunisteS_40e_Congre%CC%80s.pdf",
+   "lues": "40c91ab2a8fcad37"
+  },
+  "c1cef6ee7a6e4dfdb76e3ecab65de489f07f15f76d08dcbc925746a92124b735": {
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/10/Debout-Livret-Campagne-7-Industrie-Vweb.pdf",
+   "lues": "9211e10b7f8a3948"
+  },
+  "c3a9050d820982d8a14d8ca9fd35f9391f67aa77930598474f98477a2a295e22": {
+   "url": "https://back.deputes-rn.fr/wp-content/uploads/2026/10/GRN-CONTRE-BUDGET-2027-DOSSIER.pdf",
+   "lues": "fca8e476d12ee7ef",
+   "corrections": [
+    {
+     "page": 11,
+     "citation": "033b8693696ead35",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "0407ddd5f035c185",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "0453c8b85b76f1dd",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "0511ebd5ea6140b8",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "10a1d73d62d47193",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "10a9b7db5135270f",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "113fdc8d40acec93",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "19a14ee400ec8a7b",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "1a33bdc4cfe19fc1",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "1bf0e20c7f048468",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "1e2cadbdf433f618",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "1e5a405444e0609b",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "1f0a0a947f9aec49",
+     "visible": 12,
+     "aussi": [
+      5
+     ]
+    },
+    {
+     "page": 11,
+     "citation": "1f5dc2f6ae7169f0",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "222cd8b94037c682",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "2c248e3ec3ea86a9",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "2c266d4aed34e690",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "2c35e5d666acd788",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "301da9396c78a53e",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "310782aa5b96fb94",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "32fd19fd1adf17f3",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "39f039a97e030209",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "3a72a375a2347f76",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "3c00e9a4dcb2a580",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "3efa1b883a338212",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "4017f9fcc24329e1",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "404a9080719e6bac",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "4aa52aff73b38ba8",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "4be0d7be8214a27e",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "4bece5c9dd2a0d8c",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "4c764199f92be587",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "4d28156ac4abc3f2",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "4ee695a1a24f9f49",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "5245cd4fdc0a537a",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "54440fdb1791eb49",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "5596e5ac0126ce8d",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "5cc153f339d916bf",
+     "visible": 12,
+     "aussi": [
+      5
+     ]
+    },
+    {
+     "page": 11,
+     "citation": "5efe288bf03c20f7",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "602c7f5218504287",
+     "visible": 12,
+     "aussi": [
+      5
+     ]
+    },
+    {
+     "page": 11,
+     "citation": "620d1b4de25f20bd",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "6761c3bcd308f8eb",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "677eef912fb91d5a",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "69d7dc38854efc79",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "6c9b4ea835db8842",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "6ef47f8074b26f4c",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "709b0dc0d541a9c9",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "70d65f7e12ef160e",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "71db7b284a148eac",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "74bc26ae04573b2e",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "74c5ec7c7f74693e",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "753b71d8dfd87336",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "770362685ad22152",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "77cf782748a1d6a8",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "79e2e52cd5bb12c8",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "7b5edb6a5e78a8cb",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "7c5ee30b036946dc",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "829aab73d4bf2d4c",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "877c2cd05d262ef8",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "8a34d644b642e569",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "8abb23e162bf1ca2",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "8b4ea78c2402a201",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "8d42e757736d4cb5",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "91a1b2411677b41c",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "970a50cd89a3f711",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "97b858af9faf4e6f",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "9e36b96da2438fda",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "9f638b91f6b82889",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "a308ee73dcd0519f",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "a6c50f78b32cb0bc",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "a832f8fcbe98818b",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "a844d501d03d68c5",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "aa1758d206a0b166",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "b1ece1bcb2580af9",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "b8e03c5b313ca672",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "c69b895385f8995b",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "c6cb88500a7c9e7d",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "cc4818ffcd795935",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "ccc1c1dfa74da1a5",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "ce5abf54cd326f98",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "d04cdca9f5003d9c",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "d19027f5c598cc0f",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "d21b6ec813c651c4",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "d2a1a88cc04e24a9",
+     "visible": 12,
+     "aussi": [
+      6
+     ]
+    },
+    {
+     "page": 11,
+     "citation": "dc9a57188c34f4f4",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "ddcfa983b530bea4",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "df4ce9e463dd6b0c",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "df885ac0d9fd8aa3",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "e22e474eb2e880f7",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "e4a3a7dc4a50c156",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "e6ecd1f1761492ef",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "ea8a3cbd67cf91fd",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "eb6ae243e5113a45",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "f12c832d1c60850a",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "f5810c587173c4c8",
+     "visible": 12,
+     "aussi": [
+      6
+     ]
+    },
+    {
+     "page": 11,
+     "citation": "fab82914d5083e79",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "fdeb2187ca55e783",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "ff183367adee3b90",
+     "visible": 12
+    },
+    {
+     "page": 11,
+     "citation": "ff5b83c72ca4117d",
+     "visible": 12
+    },
+    {
+     "page": 12,
+     "citation": "003a4c3ac0172239",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "02ca47fdf9296c3d",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "035d07e7e5cb3a0c",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "05f1d83d8de79402",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "06f17cb291c2fc40",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "0a37a31b3aac2a94",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "0d10819d2c2e9d04",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "0f8abb7fe410c00a",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "10bc17c5764811c7",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "14e264ee5c544ccf",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "155ec64455380858",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "1749589157ef36c1",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "18504a3919e11637",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "1a489f777df25f88",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "1afdae9b461c97f6",
+     "visible": 13
+    },
+    {
+     "page": 12,
+     "citation": "1b0759effaefefd2",
+     "visible": 11,
+     "aussi": [
+      4
+     ]
+    },
+    {
+     "page": 12,
+     "citation": "1e970cf9a81e21b2",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "20ee1d6eea99f2d8",
+     "visible": 13
+    },
+    {
+     "page": 12,
+     "citation": "223c24c244c232e5",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "27aece93aa5f0eda",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "2b2bd20232dc7ea6",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "2ca58ad0affbf94f",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "3ac6d50cafca4dc7",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "3c662dff8bc4e825",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "3ca6294c77b88c70",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "3cf40dbdc9281111",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "3eaa32063921efe0",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "40961319a911342f",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "45414d69974a0bda",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "4899cf4c7511fbd3",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "4a8d5ce07d1c6d4c",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "4e4d7bd84d46d81b",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "4f0fbf7e0ccbd947",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "50bc3361590200fe",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "572df8afc0f7503c",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "5937bdaf74aae8cf",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "5aa19dd6ea382fa8",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "5b68029d285589bc",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "60abddeb926342e1",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "60ca9e2eeac007ea",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "6218ac240e8a003e",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "63398bcf1cb944ac",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "647459acd098942e",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "64efd2717ef15fff",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "6618f9a5000af12d",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "66f68e6c602c2bdb",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "6a03da3a1f2eeebd",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "75cffa16facd4e34",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "77b9fd618473223f",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "79a691e353ebaa72",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "7a33dd4f9d7d3299",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "7fbb771a4bc24b0b",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "877201f147654844",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "8889bab1a643b9ee",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "88a766355d7d8754",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "89b4e4afa4d24808",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "8c62185485caa2b1",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "91aa8fb3e1ebcde7",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "92af47dda462db82",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "9798f0a063b20e06",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "97db7ae279da5958",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "99a555874ce6aefe",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "9bed70ead419edf2",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "9e0c35ae8519ecb9",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "a08591756263a499",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "a20d5d1c81ae9fe0",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "a48e2fc4fb426d2a",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "a4d7b0d7d0a3bf70",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "ab1d8872edbe3649",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "abfe1bed4b5b20e6",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "b23952ca9e0d9fb2",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "b32cab06b851bc9c",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "b81fcef14557179d",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "b84885850e2fc5a3",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "bb167469f0bfb8af",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "bc16557952e116b7",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "bc421aa596f419c6",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "bd79ed6c6ee5aa2c",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "bf1b82e6c40ce68f",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "c1111c524102cfd8",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "c11954d612c4dfb1",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "c13e4b0f4d62323f",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "c36b573a8803e3be",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "c3f2a17c7ab2d330",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "c6f36baf403f2a80",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "c81f58b56c19a377",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "cacdec7481f9e8f5",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "ccb53752fad38f8f",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "cec14b33d3bec9b8",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "d1e773eb43030381",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "d6a5819df2e13c4c",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "d94065487060ab8e",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "da75da232bdae71d",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "db3a6c852e7061a8",
+     "visible": 13
+    },
+    {
+     "page": 12,
+     "citation": "de7c55830fd02db6",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "debb70cc09cde11c",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "df254aefb9d3c246",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "e0832efb8f0a00aa",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "e0a386567eff59b1",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "e2083ba46a07e550",
+     "visible": 11,
+     "aussi": [
+      4
+     ]
+    },
+    {
+     "page": 12,
+     "citation": "e2cbfb02acde3be7",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "e3cf2ba6a34f051f",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "e3da373fee1ea595",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "e7906f2e44e66bc4",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "e81e79ec136b2c46",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "e89a2515d2ebecfb",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "ed99be749e8a2de8",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "f01bb585d311a417",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "f024c000f776d044",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "f03acb7e84726ad4",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "f0ae92734a4d625a",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "f178236d84ea40ee",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "f445558b9d56088b",
+     "visible": 11
+    },
+    {
+     "page": 12,
+     "citation": "f834bc4fbe21a8c3",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "0407ddd5f035c185",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "0bec85e2bf63ba97",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "0d10819d2c2e9d04",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "10a9b7db5135270f",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "10bc17c5764811c7",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "1b0759effaefefd2",
+     "visible": 11,
+     "aussi": [
+      4
+     ]
+    },
+    {
+     "page": 13,
+     "citation": "1bf0e20c7f048468",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "1e5a405444e0609b",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "1e970cf9a81e21b2",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "1f5dc2f6ae7169f0",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "1fe654243e82f3e4",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "223c24c244c232e5",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "27aece93aa5f0eda",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "2c248e3ec3ea86a9",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "2c266d4aed34e690",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "2ca58ad0affbf94f",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "310782aa5b96fb94",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "32fd19fd1adf17f3",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "3a72a375a2347f76",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "3ac6d50cafca4dc7",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "3c00e9a4dcb2a580",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "3c662dff8bc4e825",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "3ca6294c77b88c70",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "3cf40dbdc9281111",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "3eaa32063921efe0",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "4017f9fcc24329e1",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "40961319a911342f",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "4c764199f92be587",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "4e4d7bd84d46d81b",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "4ee695a1a24f9f49",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "4f0fbf7e0ccbd947",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "5245cd4fdc0a537a",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "54440fdb1791eb49",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "5596e5ac0126ce8d",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "5aa19dd6ea382fa8",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "5b68029d285589bc",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "5cc153f339d916bf",
+     "visible": 12,
+     "aussi": [
+      5
+     ]
+    },
+    {
+     "page": 13,
+     "citation": "602c7f5218504287",
+     "visible": 12,
+     "aussi": [
+      5
+     ]
+    },
+    {
+     "page": 13,
+     "citation": "60abddeb926342e1",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "618ae21e8b4049cf",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "620d1b4de25f20bd",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "6218ac240e8a003e",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "63398bcf1cb944ac",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "64efd2717ef15fff",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "6618f9a5000af12d",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "66f68e6c602c2bdb",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "677eef912fb91d5a",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "69d7dc38854efc79",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "6ef47f8074b26f4c",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "709b0dc0d541a9c9",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "74c5ec7c7f74693e",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "75cffa16facd4e34",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "79e2e52cd5bb12c8",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "7b5edb6a5e78a8cb",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "829aab73d4bf2d4c",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "89b4e4afa4d24808",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "8a34d644b642e569",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "8c62185485caa2b1",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "91a1b2411677b41c",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "91aa8fb3e1ebcde7",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "92af47dda462db82",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "9798f0a063b20e06",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "a08591756263a499",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "a48e2fc4fb426d2a",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "a6c50f78b32cb0bc",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "aa1758d206a0b166",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "ab1d8872edbe3649",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "abfe1bed4b5b20e6",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "b1ece1bcb2580af9",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "b8e03c5b313ca672",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "bb167469f0bfb8af",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "bc16557952e116b7",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "bf1b82e6c40ce68f",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "c13e4b0f4d62323f",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "c69b895385f8995b",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "c6f36baf403f2a80",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "cc4818ffcd795935",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "ccc1c1dfa74da1a5",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "d04cdca9f5003d9c",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "d19027f5c598cc0f",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "d21b6ec813c651c4",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "d2a1a88cc04e24a9",
+     "visible": 12,
+     "aussi": [
+      6
+     ]
+    },
+    {
+     "page": 13,
+     "citation": "d6a5819df2e13c4c",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "da75da232bdae71d",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "de7c55830fd02db6",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "df4ce9e463dd6b0c",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "dff1cf276bfbc052",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "e2083ba46a07e550",
+     "visible": 11,
+     "aussi": [
+      4
+     ]
+    },
+    {
+     "page": 13,
+     "citation": "e22e474eb2e880f7",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "e2cbfb02acde3be7",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "e4a9a0db21d19bec",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "e6ecd1f1761492ef",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "e81e79ec136b2c46",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "eb6ae243e5113a45",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "f01bb585d311a417",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "f12c832d1c60850a",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "f445558b9d56088b",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "f834bc4fbe21a8c3",
+     "visible": 11
+    },
+    {
+     "page": 13,
+     "citation": "fab82914d5083e79",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "fdeb2187ca55e783",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "ff183367adee3b90",
+     "visible": 12
+    },
+    {
+     "page": 13,
+     "citation": "ff5b83c72ca4117d",
+     "visible": 12
+    }
+   ]
+  },
+  "c5d720a8cd9e06d7ba7a1229edd6f93294c41ae61c28b70e4f9b52c55052a190": {
+   "url": "https://www.lutte-ouvriere.org/medias/document/fichiers/2026/06/brochure-ete-2026.pdf",
+   "lues": "6203e86288a0a981"
+  },
+  "c5f5e1248396e0c68b242f94ae5f9d891f0c24d3221bd414035134f9f10e60d1": {
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/10/Debout-Livret-Campagne-Agriculture-vWeb.pdf",
+   "lues": "06767774a5545905"
+  },
+  "c65a6622b7c1ecb5c0e065f1a66ddb4c8d49704002f26ae7f2cfaba3a8d8416d": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6a3bf195a27b071de7a6a7aa/1782313365400/Livret+solitude.pdf",
+   "lues": "ebe6e0165b3a117f"
+  },
+  "c965f6cec631529adcb22d024862d7e7218f3a4358801ff692df984ef918c8e9": {
+   "url": "https://assets.nationbuilder.com/pcf/pages/44609/attachments/original/1791282014/Plan_Jeunesse_2027-2032.pdf",
+   "lues": "ca0817f8c7d9feda"
+  },
+  "c97c3dbd8a49e04f18a23c73cf04d49fb14b4fd3083563abc6e83aa92177441c": {
+   "url": "https://melenchon2027.fr/wp-content/uploads/2026/10/PLAN-AUTO_Vf_ST.pdf",
+   "lues": "e4920a6d64896c03"
+  },
+  "cb05e1c817ee69aea55ed77a741251f3966d8a2000950bab9981abf3410b8694": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6a9675934d5f917877a2f992/1788245395719/CARNET+DE+DOCTRINE+INTERNATIONAL.pdf",
+   "lues": "e0dc7de2882d7551"
+  },
+  "cbfb15f26ec221635d3197c151c20209d49c014411a5c61c98574c2d4d35d607": {
+   "url": "https://republicains.fr/wp-content/uploads/2026/05/LR_Logement.pdf",
+   "lues": "1eece0d7c46347c6"
+  },
+  "d2f09814c6557e9df8cd91e8f870c2c0c4cfd641ec6f3eca3a7e27c9ea6c6e09": {
+   "url": "https://www.dupontaignan.fr/wp-content/uploads/2026/11/Economie-2026_11-12_Livret.pdf",
+   "lues": "2bd6f015a0a215f0"
+  },
+  "d6a0a1dffa9db07b36a7fa0abd2594ea5e1bac22c89e6d6549e317eb6fbff1b4": {
+   "url": "https://assets.ericzemmour.fr/ressources/tracts/sante.pdf",
+   "lues": "79ae3a3c32781569"
+  },
+  "d8ca9c4af92be12b9ee9a1876742c9e0d578dfc2134b4bf63ce126624dd3fe80": {
+   "url": "https://rassemblementnational.fr/documents/202411-programme-europeennes.pdf",
+   "lues": "d3d556e84eee469e"
+  },
+  "d96b754eafce4809bc487cc8dd1628a47c8477f28fc27605b2456420cc1c2337": {
+   "url": "https://assets.nationbuilder.com/pcf/pages/41211/attachments/original/1779954906/document_cahier_paix_ppp_stc.pdf",
+   "lues": "fd4ec6d7414c7658"
+  },
+  "e1ca022a6c73f0419b99ee06b2a071c5d186400eff068a4e731ffa25db65a21f": {
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/07/Debout-Livret-Probite-Web-1.pdf",
+   "lues": "858aaa5e679d5d64"
+  },
+  "e6dd6fbd6c4315fbee86c2fcf4d7d008dfd2783d5a5ec1052fd0240c217a6cd3": {
+   "url": "https://melenchon2027.fr/wp-content/uploads/2026/04/PROGRAMME-FRONT-POPULAIRE.pdf",
+   "lues": "453c231cf322509f"
+  },
+  "e8120daaaa6d6f85f5bec3f81300043f1b044b301c9aecbfb41cbf94c242a06c": {
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/09/Debout-Livret-Campagne-Loisirs-vdef-Web-1.pdf",
+   "lues": "a460506a2f642b8b"
+  },
+  "e8568e89702e842076972ad0f6c05f4f3a2d118331ec4e224569e3feadaed372": {
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/09/CC_Logement.pdf",
+   "lues": "43303c8d28555f2e"
+  },
+  "ebe5d25c30081796195a10dd636252478b4ba347028d20f44bc16fc65ec57592": {
+   "url": "https://assets.nationbuilder.com/pcf/pages/44585/attachments/original/1791210591/tract_service_public.pdf",
+   "lues": "78211980e0fd13b6"
+  },
+  "ec3ca5281c585919116742b5735fae18bc6ff1b7246afe33d94b46be2acea1dc": {
+   "url": "https://nouvelle-energie-media-prod.s3.fr-par.scw.cloud/media/legacy/2026/06/AGRICULTURE.pdf",
+   "lues": "ce5cd743e66b3c05"
+  },
+  "ecb04bc64576f7b7108851fefcd050ec94e486888e5e4cb1d3a05cb1ad1e4b0a": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6a8c159db2485369fd485d39/1787565469740/Livret+montagne.pdf",
+   "lues": "ca8d39b07d77826a"
+  },
+  "f9a099a12269704212568d7a866aeaeec9dcbd20f55cbf270ec831cd9123b250": {
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/10/PA_Urgence_Climat_VF.pdf.pdf",
+   "lues": "85451501587a6202"
+  },
+  "fc26406e5c4e9a4a7abc43de2730b98d962aee3cb4544f90cf65c3745578e404": {
+   "url": "https://static1.squarespace.com/static/68b9a0c719c7a969b63b8a1a/t/6aac6d11cabf784bc96438a7/1789685009879/dossierpresse-rentree.pdf",
+   "lues": "59d381591c29b93f"
+  }
+ }
+}

@@ -623,6 +623,19 @@ python .\boussole_2027.py sauvegarder --verifier E:\Sauvegardes\boussole\boussol
 - **Fin de chaîne** : `mise-a-jour --complet` sauvegarde automatiquement à la fin (étape 6) si des destinations sont mémorisées ; `--sans-sauvegarde` pour s'en passer. Un échec, même d'une seule copie, est affiché (« SAUVEGARDE ECHOUEE », « COPIE ECHOUEE ») et donne le code de sortie 4 si le run était sinon réussi ; le travail du run n'est pas touché. Le disque E: doit être branché.
 - Restauration : extraire l'archive à la racine du projet (explorateur Windows, ou `python -m zipfile -e archive.zip dossier` puis copier), après avoir mis de côté les fichiers présents.
 
+### Pages des citations de PDF (`pages_visibles_2027.py`)
+
+Une page de PDF peut contenir du texte qu'elle ne montre pas. Ce contrôle gratuit compare chaque citation au texte visible de chaque page, en une minute
+environ. Il demande pdfplumber (`python -m pip install -r requirements.txt`) ; l'export, lui, n'en a pas besoin.
+
+```powershell
+python .\pages_visibles_2027.py             # rapport dans runs/pages_visibles_<date>.md, rien d'autre n'est écrit
+python .\pages_visibles_2027.py --ecrire    # enregistre donnees/pages_visibles_2027.json, lu par le prochain export
+python .\boussole_2027.py mise-a-jour
+```
+
+À relancer quand `boussole_2027.py plan` annonce des PDF à comparer. Une citation visible nulle part est listée, jamais corrigée ni retirée.
+
 ### Tableau de bord local
 
 ```powershell
