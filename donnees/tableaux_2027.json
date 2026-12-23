@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "reglages": {
+  "collecte": false,
+  "extraction": "non",
+  "affichage": false
+ },
+ "verifications": [
+  {
+   "content_hash": "45222b5f7da8dc192132fcb74c93a43b38bc81d7f7581040c895f87049a47fc5",
+   "document": "5015fe69e9e5d30460e08255",
+   "tableau": "s00004-t1",
+   "page": 5,
+   "empreinte": "03a08437afee7b5c",
+   "titre": "40 milliards de recettes supplémentaires",
+   "par": "Claude, lecture de l'image de la page 5 ; à confirmer par Olivier",
+   "le": "2026-12-23"
+  }
+ ]
+}
