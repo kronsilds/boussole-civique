@@ -1,22 +1,27 @@
 # Pages où les citations se voient : rapport (2026-12-23)
 
-Certaines fiches renvoyaient à une page de PDF où leur citation ne se voit pas. **77 fiches sont corrigées à l'export, une attend une décision.**
-Rien n'est changé dans la base, le corpus ni les relectures ; aucun appel payant. Branche `claude/affectionate-mclaren-7a8f5a`, ni fusionnée, ni publiée.
+Certaines fiches renvoyaient à une page de PDF où leur citation ne se voit pas. **78 fiches sont corrigées à l'export : 77 par
+comparaison, une par décision d'Olivier.**
+Rien n'est changé dans la base, le corpus ni les relectures ; aucun appel payant. Branche `claude/affectionate-mclaren-7a8f5a`, fusionnée en local (`9c643d2`), sauf la page choisie à la
+main, dans un commit à part. Pas publié.
 
 | Fiches publiées qui montrent une page de PDF | Nombre |
 | --- | --- |
 | Citation visible à la page indiquée | 8 834 |
 | Visible sur une autre page : corrigées | 77 |
-| Visible nulle part : à décider | 1 |
+| Visible nulle part, page choisie par une personne : corrigée | 1 |
 | Indéterminé | 0 |
 
-Les 77 corrections touchent deux documents seulement : 60 dans le contre-budget 2027 du RN, 17 dans le livret Santé de Lisnard.
+Les 77 corrections par comparaison touchent deux documents seulement : 60 dans le contre-budget 2027 du RN, 17 dans le livret Santé de Lisnard.
 
-## À décider
+## Décidé à la main
 
 `m-lisnard-0550` cite « en finir **réellemment** avec la réforme LAS/PASS », p. 2 du livret Santé. Cette phrase est cachée. La page 4 imprime la même,
-orthographe corrigée : « en finir **réellement** avec la réforme LAS/PASS ». La proposition est donc bien réelle. Proposé : renvoyer à la page 4.
-En attendant, la fiche garde la page 2.
+orthographe corrigée : « en finir **réellement** avec la réforme LAS/PASS ». La proposition est donc bien réelle. Décision d'Olivier (2026-12-23) :
+la fiche renvoie à la page 4. Le texte cité, lui, ne change pas : il garde « réellemment », comme le texte collecté.
+
+La décision est dans `choix`, en tête de `donnees/pages_visibles_2027.json` (contenu du PDF, page collectée, texte cité, page choisie, motif, date) ;
+`--ecrire` la garde. Si le PDF ou la citation change, elle ne s'applique plus, et le script le dit.
 
 Aucune des 18 mesures de Lisnard n'est une proposition abandonnée ou une simple maquette : la page 2 est une couverture qui contient aussi, hors
 du cadre, un premier état du texte des pages 3 et 4.
@@ -42,18 +47,20 @@ Ce constat comptait la première source de chaque mesure active, au cadre seul. 
 
 ## Vérifications
 
-- Export avant et après, depuis le même état de départ : 14 840 lignes, 77 changées, dans les seuls champs `page` et `url`. Un second export par-dessus le
+- Export avant et après, depuis le même état de départ : 14 840 lignes, 77 changées (78 avec `m-lisnard-0550`), dans les seuls champs `page` et `url`. Un second export par-dessus le
   premier ne change plus rien. Sans le fichier de corrections, l'export est identique à celui du dossier principal.
 - Les 77 corrections ont été regardées sur l'image des pages (par Claude, pas par une personne) : rien à l'ancienne place, la citation à la nouvelle.
   Les 60 fiches du contre-budget laissées pages 11 et 12 aussi.
 - Corpus : empreintes de tous les fichiers identiques avant et après. Base : versions et sources identiques.
-- 654 tests passés, dont 46 dans un vrai navigateur, sur le code commun avec les tableaux (`e09f555`).
+- 656 tests passés, dont ceux du vrai navigateur, sur le code commun avec les tableaux (`97ab380`).
 
 ## Limites
 
 - Un texte caché posé juste sous un autre dessin passe pour visible. Aucun cas trouvé dans le contre-budget ; pas cherché à l'œil ailleurs.
 - Le passage autour de la citation (« Lire le contexte ») reste celui du texte collecté, y compris quand il est caché.
 - Le tableau de bord local montre les sources de la base, donc l'ancienne page.
+- Relancé après un export déjà corrigé, le script compte 75 fiches corrigées au lieu de 77 : `m-le-pen-0337` et `m-lisnard-0006`, en attente de
+  validation, reprennent leur ligne du dernier export, donc la bonne page. Le fichier de corrections est le même.
 
 ## Refaire, mettre en service
 
@@ -167,7 +174,7 @@ https://nouvelle-energie-media-prod.s3.fr-par.scw.cloud/media/legacy/2026/05/Liv
 | m-lisnard-0572 | p. 2 | p. 4 | il faut soulager l'hôpital par la relance de la médecine de ville |
 | m-lisnard-0573 | p. 2 | p. 4 | la généralisation de la télémédecine et la simplification du partage des données médicales |
 
-## Visible nulle part : à décider, rien n'est changé
+## Visible nulle part : page choisie par une personne, corrigée à l'export
 
 ### Les Carnets – Santé (2026) (1)
 
@@ -175,7 +182,7 @@ https://nouvelle-energie-media-prod.s3.fr-par.scw.cloud/media/legacy/2026/05/Liv
 
 | Fiche | Indiquée | Visible | Citation |
 | --- | --- | --- | --- |
-| m-lisnard-0550 | p. 2 | — (texte proche p. 4, 97 %) | en finir réellemment avec la réforme LAS/PASS |
+| m-lisnard-0550 | p. 2 | p. 4 (texte proche p. 4, 97 %) | en finir réellemment avec la réforme LAS/PASS |
 
 ## Visible nulle part, dans une source que la fiche ne montre pas
 

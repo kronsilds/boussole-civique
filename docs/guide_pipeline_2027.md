@@ -634,7 +634,12 @@ python .\pages_visibles_2027.py --ecrire    # enregistre donnees/pages_visibles_
 python .\boussole_2027.py mise-a-jour
 ```
 
-À relancer quand `boussole_2027.py plan` annonce des PDF à comparer. Une citation visible nulle part est listée, jamais corrigée ni retirée.
+À relancer quand `boussole_2027.py plan` annonce des PDF à comparer. Une citation visible nulle part est listée, jamais corrigée d'office ni
+retirée. Pour lui donner une page, ajouter à la main une entrée dans `choix` du même fichier, que `--ecrire` garde :
+
+```json
+{"contenu": "<content_hash du PDF>", "page": 2, "texte": "<citation exacte de la base>", "visible": 4, "motif": "<fiche et raison>", "date": "2026-12-23"}
+```
 
 ### Tableau de bord local
 

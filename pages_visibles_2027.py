@@ -11,6 +11,7 @@ l'export y prend la page et le lien `#page=N` de la fiche. La base, le corpus et
 
 Citation visible sur plusieurs pages : celle dont le texte voisin est aussi celui qui entoure la citation cachee, puis la
 plus proche ; les autres sont notees (`aussi`). Citation visible nulle part : listee pour une personne, rien n'est change.
+Sa decision s'ecrit a la main dans `choix` du meme fichier (contenu, page, texte, visible, motif, date) ; --ecrire la garde.
 Limite : un texte cache pose juste sous un autre dessin passe pour visible.
 """
 from __future__ import annotations
@@ -43,6 +44,7 @@ LOT = 25             # pages lues par un meme processus
 VOISINAGE = 300      # caracteres compares de chaque cote pour reconnaitre le meme passage
 PROCHE = .85         # ressemblance a partir de laquelle un passage visible est signale pour une citation introuvable
 ICI, AILLEURS, NULLE_PART, INDETERMINE = "visible_ici", "visible_ailleurs", "visible_nulle_part", "indetermine"
+CHOISIE = "choisie_a_la_main"
 SIGNES = {ord("’"): "'", ord("‘"): "'", ord("‐"): "-", ord("‑"): "-", ord("–"): "-", ord("—"): "-",
           0xAD: None, 0x200B: None, 0x2060: None, 0xFEFF: None}
 
@@ -61,16 +63,37 @@ def signature(citation: str | None) -> str:
 
 # --- Export ---------------------------------------------------------------------------------------------------------
 
-def charger(donnees: Path) -> dict[tuple[str, int, str], int]:
-    """(contenu du PDF, page collectee, citation) -> page visible. Vide sans fichier : l'export ne change pas."""
+def lire(donnees: Path) -> dict[str, Any]:
     fichier = donnees / FICHIER
     if not fichier.exists():
-        return {}
+        return {"documents": {}}
     brut = json.loads(fichier.read_text(encoding="utf-8"))
     if brut.get("format") != FORMAT:
         raise ValueError(f"{FICHIER} : format inconnu.")
-    return {(contenu, x["page"], x["citation"]): x["visible"]
-            for contenu, d in brut["documents"].items() for x in d.get("corrections") or []}
+    return brut
+
+
+def _cle(choix: dict[str, Any]) -> tuple[str, int, str]:
+    return choix["contenu"], choix["page"], signature(choix["texte"])
+
+
+def charger(donnees: Path) -> dict[tuple[str, int, str], int]:
+    """(contenu du PDF, page collectee, citation) -> page visible, le choix d'une personne d'abord. Vide sans fichier :
+    l'export ne change pas."""
+    brut = lire(donnees)
+    return {**{(contenu, x["page"], x["citation"]): x["visible"]
+               for contenu, d in brut["documents"].items() for x in d.get("corrections") or []},
+            **{_cle(x): x["visible"] for x in brut.get("choix") or []}}
+
+
+def enregistrer(donnees: Path, resultat: dict[str, Any]) -> None:
+    """Remplace les pages calculees et garde les choix faits a la main."""
+    import base_2027 as B
+    choix = lire(donnees).get("choix")
+    B.ecrire_json(donnees / FICHIER, {
+        "format": FORMAT, "note": "Ecrit par pages_visibles_2027.py --ecrire, sauf `choix` (decisions d'une personne, gardees) ; lu a "
+                                  "l'export seulement. `citation` : empreinte du texte cite.",
+        "outil": resultat["outil"], **({"choix": choix} if choix else {}), "documents": resultat["documents"]})
 
 
 def sources_de(m: dict[str, Any]) -> Iterator[dict[str, Any]]:
@@ -265,6 +288,14 @@ def controler(base: dict[str, Any], corpus: Path, processus: int | None = None) 
     return {"outil": f"pdfplumber {pdfplumber.__version__}", "documents": documents, "vus": vus, "absents": absents}
 
 
+def appliquer_choix(resultat: dict[str, Any], choix: list[dict[str, Any]]) -> int:
+    """Reporte les choix d'une personne dans le resultat. Rend le nombre de ceux qui ne visent plus aucune citation."""
+    for x in choix:
+        if _cle(x) in resultat["vus"]:
+            resultat["vus"][_cle(x)] = {**resultat["vus"][_cle(x)], "etat": CHOISIE, "visible": x["visible"]}
+    return sum(_cle(x) not in resultat["vus"] for x in choix)
+
+
 def fiches(resultat: dict[str, Any], base: dict[str, Any], lignes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Chaque ligne de l'export qui montre une page de PDF, avec l'endroit ou sa citation se voit."""
     mesures, out = {m["uid"]: m for m in base["mesures"]}, []
@@ -299,10 +330,12 @@ def rapport(resultat: dict[str, Any], montrees: list[dict[str, Any]], autres: li
               f"{len(montrees)} fiches publiées montrent une page de PDF ({len(resultat['documents'])} fichiers lus, {resultat['outil']}).", "",
               f"- citation visible à la page indiquée : {compte[ICI]}",
               f"- visible sur une autre page : {compte[AILLEURS]}", f"- visible nulle part : {compte[NULLE_PART]}",
+              f"- visible nulle part, page choisie par une personne : {compte[CHOISIE]}",
               f"- indéterminé : {compte[INDETERMINE]}", ""]
     if resultat["absents"]:
         lignes += ["PDF absents du corpus : " + ", ".join(h[:8] for h in resultat["absents"]), ""]
     for etat, titre, cas in ((AILLEURS, "Visible sur une autre page : corrigé à l'export", montrees),
+                             (CHOISIE, "Visible nulle part : page choisie par une personne, corrigée à l'export", montrees),
                              (NULLE_PART, "Visible nulle part : à décider, rien n'est changé", montrees),
                              (NULLE_PART, "Visible nulle part, dans une source que la fiche ne montre pas", autres),
                              (INDETERMINE, "Indéterminé : à regarder, rien n'est changé", montrees)):
@@ -313,7 +346,7 @@ def rapport(resultat: dict[str, Any], montrees: list[dict[str, Any]], autres: li
             lignes += [f"### {groupe[0]['source']} ({len(groupe)})", "", url or "Sans lien public.", "",
                        "| Fiche | Indiquée | Visible | Citation |", "| --- | --- | --- | --- |"]
             for c in groupe:
-                ou = f"p. {c['visible']}" if etat == AILLEURS else "—"
+                ou = f"p. {c['visible']}" if etat in (AILLEURS, CHOISIE) else "—"
                 if c.get("aussi"):
                     ou += " (aussi p. " + ", ".join(map(str, c["aussi"])) + ")"
                 if c.get("proche"):
@@ -336,7 +369,6 @@ def lignes_sans_correction(c: dict[str, Path], base: dict[str, Any]) -> list[dic
 
 
 def main(argv: list[str] | None = None) -> int:
-    import base_2027 as B
     from boussole_2027 import charger_base, chemins
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--racine", default=str(Path(__file__).resolve().parent))
@@ -345,27 +377,29 @@ def main(argv: list[str] | None = None) -> int:
     c = chemins(args)
     try:
         base = charger_base(c)
+        choix = lire(c["donnees"]).get("choix") or []
         resultat = controler(base, c["corpus"])
     except ModuleNotFoundError as exc:
         if exc.name != "pdfplumber":
             raise
         print("pdfplumber manque : python -m pip install -r requirements.txt", file=sys.stderr)
         return 2
+    perdus = appliquer_choix(resultat, choix)
     montrees = fiches(resultat, base, lignes_sans_correction(c, base))
     compte = Counter(x["etat"] for x in montrees)
-    print("Fiches qui montrent une page de PDF : " + ", ".join(f"{e} {compte[e]}" for e in (ICI, AILLEURS, NULLE_PART, INDETERMINE)))
+    print("Fiches qui montrent une page de PDF : " + ", ".join(f"{e} {compte[e]}" for e in (ICI, AILLEURS, CHOISIE, NULLE_PART, INDETERMINE)))
     sortie = c["runs"] / f"pages_visibles_{datetime.now():%Y-%m-%d}.md"
     sortie.parent.mkdir(exist_ok=True)
     sortie.write_text(rapport(resultat, montrees, cachees_ailleurs(resultat, base, montrees)), encoding="utf-8")
     print(f"Detail : {sortie}")
     if resultat["absents"]:
         print(f"{len(resultat['absents'])} PDF cites sont absents du corpus : non compares.")
+    if perdus:
+        print(f"{perdus} choix fait(s) a la main ne vise(nt) plus aucune citation : a revoir dans donnees/{FICHIER}.")
     if not args.ecrire:
         print(f"Rapport seul (--ecrire pour enregistrer donnees/{FICHIER}).")
         return 0
-    B.ecrire_json(c["donnees"] / FICHIER, {
-        "format": FORMAT, "note": "Ecrit par pages_visibles_2027.py --ecrire ; lu a l'export seulement. `citation` : empreinte du texte cite.",
-        "outil": resultat["outil"], "documents": resultat["documents"]})
+    enregistrer(c["donnees"], resultat)
     print("Pages enregistrees. Suite gratuite : python boussole_2027.py mise-a-jour")
     return 0
 

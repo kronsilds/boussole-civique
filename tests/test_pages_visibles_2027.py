@@ -149,6 +149,25 @@ class Fichier(unittest.TestCase):
             with self.assertRaises(ValueError):
                 PV.charger(Path(d))
 
+    def test_choix_d_une_personne(self):
+        """Une citation visible nulle part prend la page choisie, et une nouvelle comparaison ne l'efface pas."""
+        q = "en finir réellemment avec la réforme"
+        choix = [{"contenu": "c1", "page": 2, "texte": q, "visible": 4, "motif": "Orthographe corrigée p. 4.", "date": "2026-12-23"}]
+        cle = ("c1", 2, PV.signature(q))
+        resultat = lambda: {"outil": "x", "absents": [], "vus": {cle: {"etat": PV.NULLE_PART, "proche": {"page": 4, "part": .97}}},
+                            "documents": {"c1": {"lues": "l", "corrections": [{"page": 2, "citation": "a", "visible": 3}]}}}
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / PV.FICHIER).write_text(json.dumps({"format": 1, "choix": choix, "documents": {}}), encoding="utf-8")
+            PV.enregistrer(Path(d), resultat())
+            self.assertEqual(PV.lire(Path(d))["choix"], choix)
+            self.assertEqual(PV.charger(Path(d)), {cle: 4, ("c1", 2, "a"): 3})
+        r, base = resultat(), {"mesures": [mesure(source(q, 2))]}
+        self.assertEqual(PV.appliquer_choix(r, choix + [{**choix[0], "contenu": "ancien"}]), 1)     # PDF modifie : signale
+        montrees = PV.fiches(r, base, [{"id": "m-x-0001", "quote": q, "url": LIEN + "#page=2", "page": 2, "src": "Budget"}])
+        self.assertEqual([(c["etat"], c["visible"]) for c in montrees], [(PV.CHOISIE, 4)])
+        texte = PV.rapport(r, montrees, PV.cachees_ailleurs(r, base, montrees))
+        self.assertIn(f"| m-x-0001 | p. 2 | p. 4 (texte proche p. 4, 97 %) | {q} |", texte)
+
     def test_pdf_a_comparer(self):
         """Un PDF nouveau, ou dont les citations ont change, est annonce par « plan »."""
         base = {"mesures": [mesure(source("Supprimer la taxe", 11), {**source("Lue par OCR", 2, contenu="c9"), "source_method": "openrouter:x"})]}
@@ -162,7 +181,9 @@ class Fichier(unittest.TestCase):
 
     def test_fichier_versionne(self):
         fichier = Path(PV.__file__).parent / "donnees" / PV.FICHIER
-        for d in json.loads(fichier.read_text(encoding="utf-8"))["documents"].values():
+        brut = json.loads(fichier.read_text(encoding="utf-8"))
+        self.assertTrue(all(x["contenu"] in brut["documents"] and x["motif"] and x["date"] for x in brut["choix"]))
+        for d in brut["documents"].values():
             self.assertTrue(d.get("url", "https://").startswith("http"))
             self.assertFalse(any(x["visible"] == x["page"] or x["page"] in x.get("aussi", []) for x in d.get("corrections") or []))
 

@@ -1,7 +1,17 @@
 {
  "format": 1,
- "note": "Ecrit par pages_visibles_2027.py --ecrire ; lu a l'export seulement. `citation` : empreinte du texte cite.",
+ "note": "Ecrit par pages_visibles_2027.py --ecrire, sauf `choix` (decisions d'une personne, gardees) ; lu a l'export seulement. `citation` : empreinte du texte cite.",
  "outil": "pdfplumber 0.11.11",
+ "choix": [
+  {
+   "contenu": "12d4960813fe48773c018509552e59b3d4acd65d627afae15e0000cc313f40ae",
+   "page": 2,
+   "texte": "en finir réellemment avec la réforme LAS/PASS",
+   "visible": 4,
+   "motif": "m-lisnard-0550 : la page 4 imprime la même phrase, orthographe corrigée (« réellement »).",
+   "date": "2026-12-23"
+  }
+ ],
  "documents": {
   "00f95d1a6ddf294a6c4a3955906b4fabdfb6581d0e9b2aa7c0385a89bb0f8529": {
    "url": "https://assets.nationbuilder.com/laconvention/pages/2515/attachments/original/1784151599/Auxfrancaisversionfinale1507.pdf",

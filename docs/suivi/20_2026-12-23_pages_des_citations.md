@@ -13,6 +13,8 @@ le même jour, export refait. Ni poussé, ni publié ; aucun appel payant.** Rap
 - **Correction à l'export** (`corriger`, après `aligner_source`) : numéro de page et lien `#page=N`, lus dans `donnees/pages_visibles_2027.json`. La base garde la
   page collectée.
 - **Résultat** : 77 fiches corrigées (60 du contre-budget du RN, 17 du livret Santé de Lisnard), 8 834 déjà justes, une visible nulle part.
+- **Décision d'Olivier** : `m-lisnard-0550`, cachée page 2, renvoie à la page 4, où la phrase est imprimée avec l'orthographe corrigée. Une telle décision
+  s'écrit dans `choix` de `donnees/pages_visibles_2027.json`, que `--ecrire` garde. Commit à part, après la fusion.
 - `boussole_2027.py plan` signale les PDF à comparer.
 
 ## Trouvé en route
@@ -21,7 +23,6 @@ le même jour, export refait. Ni poussé, ni publié ; aucun appel payant.** Rap
 - La citation d'une fiche ne vient pas toujours de la première source de la mesure : autre source, version précédente, ou `proposition.source_evidence`
   (64 lignes). `source_affichee` retrouve la bonne.
 
-## Reste à décider ou à faire
+## Reste à faire
 
-- **Olivier** : `m-lisnard-0550`, à renvoyer ou non à la page 4, où la phrase est imprimée avec l'orthographe corrigée.
-- Publier.
+- Reprendre le dernier commit de la branche (`m-lisnard-0550`), relancer `mise-a-jour`, puis publier.
