@@ -74,7 +74,7 @@ def chemins(args: argparse.Namespace) -> dict[str, Path]:
             "cache_lecture_q2": d / "cache_lecture_q2_2027.json", "batch_lecture_q2": d / "lecture_q2_batch_2027.json",
             "batch_arbitrage_q2": d / "arbitrage_q2_batch_2027.json",
             "cache_essai_q2": d / "cache_essai_q2_2027.json",
-            "lexique": d / "lexique_2027.json",
+            "lexique": d / "lexique_2027.json", "tableaux": d / "tableaux_2027.json",
             "relecture_aleatoire": d / "relecture_aleatoire_q2_2027.json",
             "runs": racine / "runs", "sauvegardes": racine / "sauvegardes", "logs": racine / "logs",
             "corpus": racine / "corpus_programmes", "amont": racine / "upstream_repo",
@@ -133,6 +133,9 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         import reponses_sujets_2027 as RP   # question de chaque sujet et reponse de chaque proposition : sans appel, apres ST
         lues = lire_reponses(export) if lire_reponses else None
         RP.completer_export(export, c["donnees"])
+        import tableaux_affichage_2027 as TA   # tableaux des passages publies ; reglage « affichage » eteint au depart
+        import tableaux_corpus_2027 as TC
+        tables = TA.completer_export(export, base, c["corpus"], TC.charger(c["tableaux"]))
         nouv = B.nouveautes(precedent, export)
         B.ecrire_json(c["export"], export, compact=True)
         B.ecrire_json(c["nouveautes"], nouv)
@@ -142,6 +145,8 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         resume["reponses"] = lues
     if "export" in etapes and roles:
         resume["roles"] = roles
+    if "export" in etapes and tables:
+        resume["tableaux"] = tables
     if "export" in etapes and rapproches:
         resume["rapprochements"] = rapproches
     stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
@@ -937,6 +942,8 @@ def main() -> int:
     q = va.add_parser("ignorer", help="Retire des elements de la file de tri")
     q.add_argument("ids", nargs="+", metavar="ID")
     q.add_argument("--motif", required=True, choices=["hors sujet", "sans proposition", "doublon", "autre"])
+    import tableaux_commandes_2027 as TB
+    TB.options(sub)
     p = sub.add_parser("sauvegarder", help="Archive zip verifiee des donnees non versionnees (donnees, corpus, runs)")
     p.add_argument("--destination", action="append", help="Dossier des archives, de preference sur un autre disque ; "
                    "repetable : la premiere recoit l'archive, les suivantes une copie verifiee")
@@ -957,7 +964,7 @@ def main() -> int:
     commandes = {"plan": cmd_plan, "migrer": cmd_migrer, "integrer": cmd_integrer, "annoter": cmd_annoter, "mise-a-jour": cmd_mise_a_jour, "etape": cmd_etape,
                  "decision": cmd_decision, "file": cmd_file, "tableau-de-bord": cmd_tableau, "votes": cmd_votes,
                  "planifier": cmd_planifier, "sauvegarder": cmd_sauvegarder, "registre": cmd_registre,
-                 "veille": cmd_veille, "modeles": cmd_modeles, "sujets": cmd_sujets}
+                 "veille": cmd_veille, "modeles": cmd_modeles, "sujets": cmd_sujets, "tableaux": TB.cmd}
     try:
         import modeles_2027 as M
         if args.commande in ("integrer", "annoter", "mise-a-jour", "modeles"):
