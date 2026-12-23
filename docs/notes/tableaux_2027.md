@@ -1,7 +1,7 @@
 # Tableaux des documents : rapport du chantier (2026-12-23)
 
-Branche `tableaux-extraction`, partie de `pipeline-unifie` (`3ca9a55`). Rien n'est fusionné, poussé ni publié. Aucun appel payant.
-**Les trois réglages sont éteints** (`donnees/tableaux_2027.json`) : fusionner la branche ne change ni l'export, ni les requêtes, ni les clés.
+Branche `tableaux-extraction`, partie de `pipeline-unifie` (`3ca9a55`) et fusionnée en local le 2026-12-23. Rien n'est poussé ni publié. Aucun appel payant.
+**Les trois réglages sont éteints** (`donnees/tableaux_2027.json`) : la fusion ne change ni l'export, ni les requêtes, ni les clés.
 
 ## Le problème et le résultat
 
@@ -113,7 +113,7 @@ python -m unittest discover -s tests
 
 Chaque étape attend une validation. Revenir à `false` ou `non` suffit pour revenir en arrière.
 
-1. Confirmer le titre de la page 5, puis fusionner la branche : rien ne change encore.
+1. Fusion locale faite le 2026-12-23 : rien ne change encore. Confirmer le titre de la page 5.
 2. `python -m pip install -r requirements.txt`, puis `python .\boussole_2027.py tableaux migrer --ecrire` (gratuit).
 3. `affichage: true`, `python .\boussole_2027.py etape export`, relire en local, puis publier.
 4. `collecte: true` et `extraction: "nouveaux"` : les prochains documents sont protégés, sans rien repayer. À faire avec un premier document
