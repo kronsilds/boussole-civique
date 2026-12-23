@@ -59,20 +59,36 @@ def pending_ocr_pages(root: Path, manifest: dict[str, Any], doc_ids: list[str], 
 
 
 def pending_chunks(root: Path, manifest: dict[str, Any], doc_ids: list[str], themes: dict[str, str],
-                   model: str) -> Counter:
-    """Morceaux sans extraction en cache, par candidat (sans appel, sans journal)."""
+                   model: str, tableaux: dict[str, Any] | None = None) -> Counter:
+    """Morceaux sans extraction en cache, par candidat (sans appel, sans journal). `tableaux` : voir extract_proposals."""
     pending: Counter = Counter()
     for doc_id in doc_ids:
         doc = manifest["documents"][doc_id]
         if doc.get("status") != "ready" or doc.get("fiche"):
             continue
         document = json.loads(pc.corpus_path(root, doc["text_path"]).read_text(encoding="utf-8"))
-        for chunk in pc.document_chunks(document):
-            key = pc.extraction_key(doc, chunk, model, themes)
+        for _, key, _ in pc.extraction_plan(root, doc, pc.document_chunks(document), model, themes, tableaux):
             if not pc.corpus_path(root, str(Path("extractions") / f"{key}.json")).exists():
                 for candidate in {b["candidate_id"] for b in doc["bindings"]}:
                     pending[candidate] += 1
     return pending
+
+
+def lire_tableaux(root: Path, manifest: dict[str, Any], doc_ids: list[str], fichier: Path | None) -> dict[str, Any] | None:
+    """Etape gratuite entre la collecte et l'extraction : tableaux des documents nouveaux ou modifies (tableaux_corpus_2027),
+    ranges a cote du texte. Eteinte sauf reglage « collecte » ; un echec se signale et n'arrete pas la chaine."""
+    import tableaux_corpus_2027 as TC
+    reglages = TC.charger(fichier)
+    if not reglages["collecte"]:
+        return None
+    bilan = TC.lire_corpus(root, manifest, doc_ids)
+    r = TC.resume(bilan["records"].values())
+    print(f"   tableaux : {bilan['lus']} document(s) lus, {json.dumps(r['etats'], ensure_ascii=False)}"
+          + (f", {len(bilan['echecs'])} echec(s)" if bilan["echecs"] else "")
+          + (f" ; {len(bilan['sans_outil'])} PDF non lus (pip install pdfplumber)" if bilan["sans_outil"] else ""))
+    if any(TC.a_controler(x) for x in bilan["records"].values()):
+        print("   tableaux a verifier : python .\\boussole_2027.py tableaux controle")
+    return reglages
 
 
 def git_pull(repo_dir: Path) -> str:
@@ -194,8 +210,9 @@ def run(args: argparse.Namespace, transformer=None, resume: dict[str, Any] | Non
         print(f"   A TRAITER ({d.get('status')}): {d['url']} - {d.get('error')} "
               "(corriger via sources_surcharges.json si lien mort ou hors programme)")
 
+    tableaux = lire_tableaux(root, manifest, doc_ids, getattr(args, "tableaux_file", None))
     ocr_pending = pending_ocr_pages(root, manifest, doc_ids, args.pdf_engine)
-    chunk_pending = pending_chunks(root, manifest, doc_ids, themes, model)
+    chunk_pending = pending_chunks(root, manifest, doc_ids, themes, model, tableaux)
     total_chunks = sum(chunk_pending.values())
     estimate = (ocr_pending + total_chunks) * args.cost_per_call
     print(f"3/6 plan: {ocr_pending} pages OCR + {total_chunks} morceaux a extraire (modele {model}) "
@@ -218,7 +235,8 @@ def run(args: argparse.Namespace, transformer=None, resume: dict[str, Any] | Non
                 counts = pc.ocr_pages(root, manifest, doc_ids, model, key, calls, args.pdf_engine, journal)
                 print("   ", json.dumps(counts))
                 spent = journal_cost(journal.path)
-                chunk_pending = pending_chunks(root, manifest, doc_ids, themes, model)
+                tableaux = lire_tableaux(root, manifest, doc_ids, getattr(args, "tableaux_file", None))  # une page passee a l'OCR change le texte
+                chunk_pending = pending_chunks(root, manifest, doc_ids, themes, model, tableaux)
             for attempt in range(args.retries + 1):
                 calls = budget_calls(args.max_cost, spent, args.cost_per_call)
                 if not calls:
@@ -227,7 +245,7 @@ def run(args: argparse.Namespace, transformer=None, resume: dict[str, Any] | Non
                     break
                 print(f"5/6 extraction (essai {attempt + 1}/{args.retries + 1}): plafond {calls} appels")
                 counts = pc.extract_proposals(root, manifest, doc_ids, themes, model, key, calls, journal,
-                                              max_tokens=args.max_tokens)
+                                              max_tokens=args.max_tokens, tableaux=tableaux)
                 print("   ", json.dumps(counts))
                 spent = journal_cost(journal.path)
                 failed = bool(counts["failed_chunks"] or counts["deferred_chunks"] or counts["unavailable_documents"])
@@ -263,6 +281,7 @@ def main() -> int:
     parser.add_argument("--veille-amont", type=Path, default=Path("donnees/veille_amont_2027.json"))
     parser.add_argument("--corpus-dir", type=Path, default=Path("corpus_programmes"))
     parser.add_argument("--sources-file", type=Path, default=Path("donnees/sources_surcharges.json"))
+    parser.add_argument("--tableaux-file", type=Path, default=Path("donnees/tableaux_2027.json"))
     parser.add_argument("--out", type=Path, default=Path("donnees/propositions_programmes_2027.json"))
     parser.add_argument("--candidate", action="append", default=[], help="Limiter a un candidat (repetable)")
     parser.add_argument("--model", help="Essai ponctuel. Defaut: BOUSSOLE_MODELE_EXTRACTION du .env, sinon le modele du corpus")
