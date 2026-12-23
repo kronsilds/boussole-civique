@@ -2,7 +2,7 @@
 
 Fichier central de reprise : à lire en premier pour continuer sans relire l'historique. Le détail daté est découpé en dix-huit sous-fichiers dans [docs/suivi/](docs/suivi/) ; ce fichier garde l'état courant, les décisions durables, ce qui reste à faire et l'index.
 
-Dernière mise à jour le 2026-12-23 — Fiche d'une proposition et classement par sujet refaits d'après huit critiques UX, fusionnés et poussés (`81ea9a5`) ; survols, proposition ouverte cerclée, touche V et ordre thème › sujet › candidat › proposition : fusionnés et poussés (`b8ffbec`), comme le bouton « Chercher » et la réparation des « Rangées » (`e43abee`) et du filet de « Sujet » (`2c65b58`) ; rien n'est publié sur Atlas ([suivi 18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
+Dernière mise à jour le 2026-12-23 — Fiche d'une proposition et classement par sujet refaits d'après huit critiques UX, fusionnés et poussés (`81ea9a5`) ; survols, proposition ouverte cerclée, touche V et ordre thème › sujet › candidat › proposition : fusionnés et poussés (`b8ffbec`), comme le bouton « Chercher » et la réparation des « Rangées » (`e43abee`) et du filet de « Sujet » (`2c65b58`) ; tout est publié sur Atlas depuis 17 h 55 (`d41ab09`) ([suivi 18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 
 Le 2026-12-22 — Un seul classement, celui des sujets, et sujets dans les « Rangées » et les fiches ; nettoyage des textes, réponses par sujet ; publié sur Atlas le jour même ([suivi 17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 
@@ -18,7 +18,7 @@ Historique des mises à jour — 2026-12-21 (corrections de la carte et des form
 - **Corpus** : 14 840 fiches de 20 candidats et 2 candidatures retirées, 462 documents. 13 743 comptent : les reprises, les fiches incluses et les textes sans mesure restent lisibles sans peser ([17](docs/suivi/17_2026-12-22_migration_sujets.md)). En ligne : export du 2026-12-22. Mises à jour par la chaîne `mise-a-jour --complet` ; les propositions nouvelles ou modifiées reçoivent aussi leur sous-thème et leurs réponses (étape 4b), sous le même plafond.
 - **Classement** : un seul classement, 213 sujets rangés dans 20 catégories ; questions à réponses fermées sur 25 sujets, 1 696 propositions codées par un modèle, **non vérifiées** par une personne ([16](docs/suivi/16_2026-12-18_trois_affichages.md)) ; 1 803 affichées, quatre sujets ayant été reformulés ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 - **Notation** : questionnaire q2, positions par axe ([09](docs/suivi/09_2026-11-10_11_questionnaire_q2.md), [13](docs/suivi/13_2026-12-02_questionnaire_v8.md), [15](docs/suivi/15_2026-12-07_mise_a_jour_et_modeles_dans_env.md)).
-- **Site** (https://atlasdesprogrammes.fr, dernière publication le 2026-12-22) : affichages « Sujet », « Rangées » et « Carte », un seul défilement de page ; pages fixes /candidats/ et /themes/ sous le même bandeau, thème clair ou sombre gardé d'une page à l'autre ; recherche par les mots et par le sens ; pages Avertissement, Méthode, Coulisses, Journal, Sources et Contribuer ; seconde lecture humaine.
+- **Site** (https://atlasdesprogrammes.fr, dernière publication le 2026-12-23) : affichages « Sujet », « Rangées » et « Carte », un seul défilement de page ; pages fixes /candidats/ et /themes/ sous le même bandeau, thème clair ou sombre gardé d'une page à l'autre ; recherche par les mots et par le sens ; pages Avertissement, Méthode, Coulisses, Journal, Sources et Contribuer ; seconde lecture humaine.
 - **Sur le PC** : tableau de bord (`boussole_2027.py tableau-de-bord`), registre local des candidats et veille de leurs sites ([10](docs/suivi/10_2026-11-20_veille_independante.md)).
 
 ## État au 2026-11-11 (ancien, remplacé ci-dessus)
@@ -71,7 +71,7 @@ Décisions datées depuis le 2026-11-05 :
 
 ## À faire (état au 2026-12-22)
 
-- **Fiche et « Sujet »** (2026-12-23) : fusionné et poussé ; survols, repères, « Chercher » et « Rangées » fusionnés et poussés ; décider de la publication (le site a depuis le 2026-12-22 une rangée dépliée qui ne répond ni au survol ni au clic, corrigée ici), puis de la suite des P1 (focus rendu à la fermeture, jauges, étoile du candidat, candidats par catégorie et pictogrammes : faits ; restent le focus d'une fiche à l'autre et les cibles) ; à part, trier les 31 questions à catégories composites ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
+- **Fiche et « Sujet »** (2026-12-23) : fusionné et poussé ; survols, repères, « Chercher » et « Rangées » publiés le 2026-12-23 ; reste à publier la touche V corrigée dans un sujet ; décider de la suite des P1 (focus rendu à la fermeture, jauges, étoile du candidat, candidats par catégorie et pictogrammes : faits ; restent le focus d'une fiche à l'autre et les cibles) ; à part, trier les 31 questions à catégories composites ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 - **Migration vers les sujets** : publiée le 2026-12-22 ; reste la renotation complète, à chiffrer en v8 ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 - **Travaux locaux non commités** : ajouts au registre et à la veille, audits v8, communication d'Atlas ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 

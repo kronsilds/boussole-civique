@@ -413,6 +413,22 @@ class FicheTests(unittest.TestCase):
     def cadre(self):
         return self.page.evaluate("['x0', 'x1', 'y0', 'y1'].map(k => Math.round(CAM[k] * 100) / 100)")
 
+    def test_v_montre_toute_l_etendue_des_axes_meme_dans_un_sujet(self):
+        # la vue d'ensemble d'un sujet ou d'une recherche n'est qu'un morceau de la carte
+        for vue in ("&sujet=mineurs&proposition=b1", "&sujet=mineurs", "&etoile=a:securite", "&recherche=excuse"):
+            with self.subTest(vue):
+                self.vue("affichage=carte&x=eco&y=soc" + vue, "#chart")
+                self.page.wait_for_function("!!CAM && !!SCENE")
+                self.page.wait_for_timeout(400)
+                depart = self.cadre()
+                self.page.keyboard.down("v")
+                self.page.wait_for_timeout(700)
+                x0, x1, y0, y1 = self.cadre()
+                self.assertTrue(x0 <= -100 and x1 >= 100 and y0 <= -100 and y1 >= 100, (x0, x1, y0, y1))
+                self.page.keyboard.up("v")
+                self.page.wait_for_timeout(700)
+                self.assertEqual(self.cadre(), depart)
+
     def test_v_montre_toute_la_carte_puis_rend_le_cadrage(self):
         self.vue("affichage=carte&x=eco&y=soc&proposition=b1", "#detail .fiche-titre")
         self.page.locator("circle.repere-ouvert").first.wait_for()

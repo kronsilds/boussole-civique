@@ -5,7 +5,7 @@
 **P0, puis des P1 : focus rendu à la fermeture, jauges et graphiques, faits sur la branche `ux-fiche-sujet` (worktree
 `.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`), fusionnés dans `pipeline-unifie` et poussés le 2026-12-23
 (`81ea9a5`). Ensuite, sur la même branche : survols, repères et touche V (`b8ffbec`), fusionnés et poussés le même
-jour. Rien n'est publié sur Atlas.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
+jour. Publié sur Atlas le 2026-12-23 (`d41ab09`).** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
 les textes et les tests bougent.
 
 Point de départ : huit critiques de deux captures (`m-attal-0715`, responsabilité budgétaire, en sombre ; `m-attal-0717`,
@@ -176,7 +176,7 @@ Demandé par Olivier le 2026-12-23, sur la version fusionnée. État des lieux m
 
 - Filet de couleur du candidat, dans « Sujet » (signalé par Olivier sur une capture) : il passait sous le fond du nom choisi et de la
   proposition ouverte, qui débordent de 5 px. Il est maintenant à côté du bloc, dans l'intervalle des colonnes (8 px au moins de 340 à
-  1920 px). Un test ajouté (592 en tout). `2c65b58`, fusionné et poussé le même jour, pas publié.
+  1920 px). Un test ajouté (592 en tout). `2c65b58`, fusionné, poussé et publié le même jour.
 
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 
@@ -204,6 +204,18 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
   Mots / Sens. Souligné quand une recherche est en cours ; Échap y ramène. Barre mesurée de 320 à 1440 px : rien ne déborde. Le test passe
   par ce bouton, à 730 et 390 px. 589 tests en tout.
 
+## Publication du 2026-12-23 (17 h 55, `d41ab09`)
+
+- **Comparé avant l'envoi** : export et index de recherche identiques au site, empreinte pour empreinte (export du 2026-12-22, 21 h 43). Sur
+  52 fichiers, 26 de code changent, `survol.js` est nouveau, 25 sont identiques. Les changements non commités (registre, veille, candidats) ne
+  font pas partie du paquet.
+- **Contrôlé en ligne** : 52 fichiers identiques au paquet ; pages, presse, relecture et plan du site répondent ; `.env` et la base en 404 ;
+  signalements et relectures reçus intacts. Dans un navigateur : rangée dépliée (survol et clic), pictos des autres candidats, anneau, fil,
+  « Sens » sur grand écran et téléphone, aucune erreur. Service à 460 Mo sur 734 après redémarrage. Pas de vraie recherche « Sens » envoyée.
+- **Trouvé pendant ce contrôle** : avec un sujet ouvert, V n'allait qu'à la vue d'ensemble de ce sujet (nucléaire : cadre décalé, à peine plus
+  large) ; sans sujet, il fonctionnait. V va maintenant toujours à toute l'étendue des deux axes. Un test ajouté (593 en tout). Sur la
+  branche `ux-fiche-sujet`, à fusionner, pousser et publier.
+
 ## P2 : qualité du classement (chantier à part)
 
 À ne pas mêler à l'interface ni à la renotation v8 : la v8 change les axes, pas les réponses par sujet.
@@ -223,11 +235,11 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
 - Dans `pipeline-unifie` : faite en local le 2026-12-23, en avance rapide depuis `8214e78`. Les changements non commités des autres
   chantiers (registre, veille, candidats) sont restés identiques, empreintes comparées ; aucun fichier en commun. 578 tests passent
   sur la version fusionnée, avec ces changements en place. Poussée sur GitHub le même jour
-  (`81ea9a5`), pas publiée sur Atlas.
+  (`81ea9a5`), publiée sur Atlas le 2026-12-23.
 - « Se repérer » (`b8ffbec`) : fusionnée en local le même jour, en avance rapide depuis `81ea9a5`, sans fichier en commun avec les
-  autres chantiers. Poussée le même jour, pas publiée.
+  autres chantiers. Poussée et publiée le même jour.
 - « Sens » dans l'aperçu, bouton « Chercher » et « Rangées » (`7f15210`, `bad4495`, `e43abee`) : fusionnés en local le même jour, en avance
-  rapide depuis `34b7651`. Poussés le même jour, pas publiés.
+  rapide depuis `34b7651`. Poussés et publiés le même jour.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.

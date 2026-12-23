@@ -99,17 +99,8 @@ function ouvrirEnsemble() {
   if (ENSEMBLE || !S || !CAM || state.list || forme() !== "carte" || VISITE || PTS.size) return false;
   const [genre, designee] = couperItem(DESIGNE?.dataset.item || "");
   const id = HL.prop || genre === "p" && designee || state.selected?.prop, p = id && propositionId(id);
-  const [c, t] = p ? [p.c, p.t] : [HL.c || state.selected?.cand || state.selected?.star?.split("|")[0], HL.t];
-  const centre = S.centres.find(k => k.ctr.c === c)?.ctr, theme = [...S.stars, ...S.rails].find(k => k.s.c === c && k.s.t === t)?.s;
-  const etendre = (a, b, valeurs, marge) => { const v = valeurs.filter(Number.isFinite); return [Math.min(a, ...v.map(x => x - marge)), Math.max(b, ...v.map(x => x + marge))]; };
-  const O = OVERVIEW, [x0, x1] = etendre(O.x0, O.x1, [p && AXES[state.x].get(p), theme?.sx?.c, centre?.x], (O.x1 - O.x0) * .04);
-  const [y0, y1] = etendre(O.y0, O.y1, [p && AXES[state.y].get(p), theme?.sy?.c, centre?.y], (O.y1 - O.y0) * .04);
-  let cible = clampCam({ x0, x1, y0, y1 });
-  // déjà au cadrage d'ensemble : toute l'étendue des deux axes
-  if (["x0", "x1", "y0", "y1"].every(k => Math.abs(cible[k] - CAM[k]) < .5)) {
-    const [ax, ay] = [AXES[state.x].range, AXES[state.y].range];
-    cible = clampCam({ x0: ax[0], x1: ax[1], y0: ay[0], y1: ay[1] });
-  }
+  // Toute l'étendue des deux axes, marges comprises. Pas OVERVIEW : dans un sujet ou une recherche, ce n'est qu'un morceau de la carte.
+  const cible = clampCam({ x0: -1e4, x1: 1e4, y0: -1e4, y1: 1e4 });
   voirDansLaVue(null); clearTimeout(REPLI); clearTimeout(DESIGNE_T); hideTip();
   if (ANIM) { cancelAnimationFrame(ANIM); ANIM = 0; S.cadrage = false; }
   const depart = CADRE_RENDU?.fin > performance.now() && CADRE_RENDU.scene === S ? CADRE_RENDU : { cam: { ...CAM }, user: USER_CAM };
