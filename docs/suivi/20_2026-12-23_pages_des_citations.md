@@ -14,7 +14,7 @@ le même jour, export refait. Ni poussé, ni publié ; aucun appel payant.** Rap
   page collectée.
 - **Résultat** : 77 fiches corrigées (60 du contre-budget du RN, 17 du livret Santé de Lisnard), 8 834 déjà justes, une visible nulle part.
 - **Décision d'Olivier** : `m-lisnard-0550`, cachée page 2, renvoie à la page 4, où la phrase est imprimée avec l'orthographe corrigée. Une telle décision
-  s'écrit dans `choix` de `donnees/pages_visibles_2027.json`, que `--ecrire` garde. Commit à part, après la fusion.
+  s'écrit dans `choix` de `donnees/pages_visibles_2027.json`, que `--ecrire` garde. Commit à part, fusionné en local à son tour, export refait.
 - `boussole_2027.py plan` signale les PDF à comparer.
 
 ## Trouvé en route
@@ -25,4 +25,4 @@ le même jour, export refait. Ni poussé, ni publié ; aucun appel payant.** Rap
 
 ## Reste à faire
 
-- Reprendre le dernier commit de la branche (`m-lisnard-0550`), relancer `mise-a-jour`, puis publier.
+- Publier.

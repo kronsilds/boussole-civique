@@ -79,7 +79,7 @@ Décisions datées depuis le 2026-11-05 :
 - **Fiche et « Sujet »** (2026-12-23) : fusionné et poussé ; survols, repères, « Chercher » et « Rangées » publiés le 2026-12-23 ; décider de la suite des P1 (focus rendu à la fermeture, jauges, étoile du candidat, candidats par catégorie et pictogrammes : faits ; restent le focus d'une fiche à l'autre et les cibles) ; à part, trier les 31 questions à catégories composites ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 - **Migration vers les sujets** : publiée le 2026-12-22 ; reste la renotation complète, à chiffrer en v8 ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 - **Travaux locaux non commités** : ajouts au registre et à la veille, audits v8, communication d'Atlas ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
-- **Pages des citations** (2026-12-23) : fusionné et exporté en local ; pour `m-lisnard-0550` (page 4, décidé), reprendre le dernier commit de `claude/affectionate-mclaren-7a8f5a` et relancer `mise-a-jour`, puis publier ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
+- **Pages des citations** (2026-12-23) : 78 fiches corrigées, `m-lisnard-0550` comprise ; fusionné et exporté en local ; reste à publier ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 
 - **Dépôts** — Surveiller les prochains envois réels et la mémoire du service après le correctif. Un signalement de notation sans axe est accepté localement. Le lien entre le 502 et l’arrêt par manque de mémoire reste à confirmer ([suivi 16](docs/suivi/16_2026-12-18_trois_affichages.md)).
 
