@@ -198,7 +198,7 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
 - Trouvé en regardant l'aperçu à sa largeur réelle (730 px) : sous 1000 px, toute la recherche était derrière « Filtres », sans que rien ne le
   dise. Un bouton « Chercher » (la loupe seule sous 560 px) est maintenant dans la barre ; il ouvre le champ, curseur dedans, avec
   Mots / Sens. Souligné quand une recherche est en cours ; Échap y ramène. Barre mesurée de 320 à 1440 px : rien ne déborde. Le test passe
-  par ce bouton, à 730 et 390 px. 589 tests en tout. Sur la branche `ux-fiche-sujet`, à fusionner.
+  par ce bouton, à 730 et 390 px. 589 tests en tout.
 
 ## P2 : qualité du classement (chantier à part)
 
@@ -222,6 +222,8 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
   (`81ea9a5`), pas publiée sur Atlas.
 - « Se repérer » (`b8ffbec`) : fusionnée en local le même jour, en avance rapide depuis `81ea9a5`, sans fichier en commun avec les
   autres chantiers. Ni poussée, ni publiée.
+- « Sens » dans l'aperçu, bouton « Chercher » et « Rangées » (`7f15210`, `bad4495`, `e43abee`) : fusionnés en local le même jour, en avance
+  rapide depuis `34b7651`. Ni poussés, ni publiés.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.
