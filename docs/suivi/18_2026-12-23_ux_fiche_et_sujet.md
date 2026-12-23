@@ -4,7 +4,8 @@
 
 **P0, puis des P1 : focus rendu à la fermeture, jauges et graphiques, faits sur la branche `ux-fiche-sujet` (worktree
 `.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`), fusionnés dans `pipeline-unifie` et poussés le 2026-12-23
-(`81ea9a5`). Ensuite, sur la même branche : survols, repères et touche V, à fusionner. Rien n'est publié sur Atlas.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
+(`81ea9a5`). Ensuite, sur la même branche : survols, repères et touche V (`b8ffbec`), fusionnés en local le même jour, pas
+poussés. Rien n'est publié sur Atlas.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
 les textes et les tests bougent.
 
 Point de départ : huit critiques de deux captures (`m-attal-0715`, responsabilité budgétaire, en sombre ; `m-attal-0717`,
@@ -192,7 +193,9 @@ Demandé par Olivier le 2026-12-23, sur la version fusionnée. État des lieux m
 - Dans `pipeline-unifie` : faite en local le 2026-12-23, en avance rapide depuis `8214e78`. Les changements non commités des autres
   chantiers (registre, veille, candidats) sont restés identiques, empreintes comparées ; aucun fichier en commun. 578 tests passent
   sur la version fusionnée, avec ces changements en place. Poussée sur GitHub le même jour
-  (`81ea9a5`), pas publiée sur Atlas. La section « Se repérer » est plus récente : sur la branche `ux-fiche-sujet` seulement.
+  (`81ea9a5`), pas publiée sur Atlas.
+- « Se repérer » (`b8ffbec`) : fusionnée en local le même jour, en avance rapide depuis `81ea9a5`, sans fichier en commun avec les
+  autres chantiers. Ni poussée, ni publiée.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.
