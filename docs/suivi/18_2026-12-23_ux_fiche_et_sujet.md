@@ -174,6 +174,18 @@ Demandé par Olivier le 2026-12-23, sur la version fusionnée. État des lieux m
   noms masqués respectés. Pas testé : lecteur d'écran, téléphone réel.
 - Limite : une proposition sans note sur les deux axes n'est pas sur la carte ; elle n'a donc pas d'anneau. Sa fiche reste ouverte.
 
+## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
+
+Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publié sur Atlas le 2026-12-22.
+
+- **Rangée dépliée** (un thème ouvert, puis le nom d'un candidat) : les lignes de séparation des sujets passaient par-dessus les marques. Ni
+  survol, ni infobulle, ni clic sur les sujets et les propositions ; seuls leurs noms répondaient. Les lignes laissent passer la souris.
+- **Pictos des autres candidats** : au survol d'un thème, chez les autres, le disque était rempli de la couleur du candidat, comme son picto,
+  donc invisible. Il garde l'anneau et le picto des autres pastilles.
+- L'audit des survols les avait manqués : il ne passait que par des rangées repliées. Un script a posé la souris au centre de chaque élément
+  cliquable, dans 16 vues, à 1920 et 390 px : dans les « Rangées », « Sujet » et la liste, plus rien n'est recouvert ; sur la carte, il
+  reste des pastilles sous le nom d'un candidat, lui-même cliquable. Deux tests ajoutés, qui échouent avec l'ancien style (591 en tout).
+
 ## Recherche « Sens » absente de l'aperçu
 
 - Signalé par Olivier après la fusion : « on a encore perdu la recherche par le sens ». Le code était intact. L'aperçu tournait depuis la

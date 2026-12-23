@@ -356,6 +356,38 @@ class FicheTests(unittest.TestCase):
                 self.laisser_dessiner()
                 self.assertEqual(self.page.locator("circle.repere-ouvert").count(), 0)
 
+    def test_rien_ne_recouvre_les_marques_d_une_rangee_depliee(self):
+        # chaque marque reçoit la souris en son centre : une ligne de séparation posée dessus la rendrait muette, clic compris
+        self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+        for largeur in (1440, 500):
+            with self.subTest(largeur):
+                self.page.set_viewport_size({"width": largeur, "height": 1000})
+                self.vue("affichage=rangees&x=soc&themeOuvert=securite", ".sj-rang[data-c='a'] .sj-rang-nom")
+                self.page.locator(".sj-rang[data-c='a'] .sj-rang-nom").click()
+                self.page.locator(".sj-rang.deplie .sj-point").first.wait_for()
+                self.laisser_dessiner()
+                bilan = self.page.locator(".sj-rang.deplie :is(.sj-point, .sj-sujet, .sj-moyeu)").evaluate_all("""es => es.map(e => {
+                    const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+                    return !!t?.closest(".sj-point, .sj-sujet, .sj-moyeu"); })""")
+                self.assertGreater(len(bilan), 3)
+                self.assertTrue(all(bilan), bilan)
+                self.page.locator(".sj-rang.deplie .sj-sujet").first.hover()
+                self.page.locator("#rangeesView.sj-compare .sj-sujet-ligne.correspond").wait_for()
+                self.page.mouse.move(2, 2)
+                self.page.locator(".sj-rang.deplie .sj-point").first.click()
+                self.page.locator("#detail .fiche-titre").wait_for()
+
+    def test_le_theme_survole_garde_son_picto_chez_les_autres(self):
+        self.vue("affichage=rangees&x=soc&fiche=a", ".sj-rang[data-c='a'] .sj-pastille")
+        self.page.locator(".sj-rang[data-c='a'] .sj-pastille").first.hover()
+        self.page.locator(".sj-apercu .sj-pastille").first.wait_for(state="attached")
+        # le même disque que les autres pastilles : rempli de la couleur du candidat, il cacherait son picto, de cette couleur aussi
+        fond = "es => es.map(e => [getComputedStyle(e.querySelector('circle')).fill, !!e.querySelector('use')])"
+        ordinaire = self.page.locator(".sj-rang[data-c='a'] .sj-pastille").evaluate_all(fond)[0]
+        self.assertEqual(self.page.locator(".sj-apercu .sj-pastille").evaluate_all(fond), [ordinaire] * 3)
+        self.assertTrue(ordinaire[1])
+        self.page.mouse.move(2, 2)
+
     def test_ouvrir_une_proposition_amene_sa_ligne_a_l_ecran(self):
         self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
         self.page.set_viewport_size({"width": 1440, "height": 430})
