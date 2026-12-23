@@ -3,3 +3,4 @@ pdfplumber>=0.11.11,<0.12
 # pdfplumber (MIT) : lecture des tableaux des PDF (tableaux_2027.py), eteinte au depart ; sans lui, la chaine continue et le dit
 # Optionnel, pour les hotes declares dans « navigateur » de donnees/sources_surcharges.json : playwright
 # Optionnel, pour la recherche par le sens du tableau de bord (recherche_semantique_2027.py) : numpy (API) ; onnxruntime tokenizers (modele local de secours)
+# Optionnel, pour comparer les citations aux pages visibles des PDF (pages_visibles_2027.py) : pdfplumber>=0.11.11,<0.12
