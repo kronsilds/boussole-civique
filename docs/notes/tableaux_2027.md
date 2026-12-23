@@ -122,8 +122,8 @@ Chaque étape attend une validation. Revenir à `false` ou `non` suffit pour rev
 
 ## Avec q2-v8
 
-- La fusion à blanc donne les trois mêmes conflits avec et sans cette branche (`fiche.js`, `texte_lecture_2027.py` et son test), et la même zone de
-  `fiche.js`. Aucun conflit ajouté.
+- La fusion à blanc donne les cinq mêmes conflits avec et sans cette branche (`CLAUDE.md`, `SUIVI_PROJET.md`, `fiche.js`, `texte_lecture_2027.py` et son
+  test), une zone chacun dans les trois premiers. Aucun conflit ajouté.
 - `contexte_2027.py`, `base_2027.py`, le questionnaire, les étalons et les entrées figées de la relecture humaine ne sont pas touchés.
 - Ordre conseillé : terminer et fusionner q2-v8, puis fusionner cette branche. Le passage des lecteurs ne change qu'après l'échantillon.
 - Si les lecteurs reçoivent un jour les tableaux, les poser **après** `lecture(...)` : le nettoyage des folios de la v8 ne doit pas passer sur des
