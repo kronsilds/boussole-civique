@@ -170,6 +170,8 @@ def completer_export(export: dict[str, Any], base: dict[str, Any], corpus: Path,
         src = _source(row, mesures[row["id"]]) if row["id"] in mesures else None
         if src is None:
             continue
+        if row.get("page") and src.get("page") and row["page"] != src["page"]:
+            continue   # page corrigee (pages_visibles_2027) : le tableau est sur la page collectee, le lien mene a une autre
         h = src["content_hash"]
         if h not in records:
             records[h] = TC.lire(corpus, documents[h], reglages["verifications"]) if h in documents else None

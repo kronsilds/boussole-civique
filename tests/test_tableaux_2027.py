@@ -480,6 +480,15 @@ class Affichage(Corpus):
         self.assertEqual(TA.passage(self.segments, self.source("Taxe anti-dumping 2 3 5 5 5"), self.tables), {"tbv": 1})
         self.assertIsNone(TA.passage(self.segments, self.source(PROSE), self.tables))
 
+    def test_pas_de_tableau_d_une_autre_page_que_celle_du_lien(self):
+        """La citation se voit page 2, le tableau est page 1 : la fiche reste celle d'avant les tableaux."""
+        eteint = {**ALLUME, "affichage": False}
+        self.assertIn("tb", self.export(PROSE, page=1)[1])
+        e, row = self.export(PROSE, page=2)
+        self.assertEqual(e, self.export(PROSE, eteint, page=2)[0])
+        self.assertNotIn("tableaux", e)
+        self.assertNotIn("tb", row)
+
     def test_ligne_en_revision_gardee_d_un_export_a_l_autre(self):
         """Elle arrive avec le passage de l'export precedent : allumer deux fois ne change rien, eteindre rend celui d'avant."""
         eteint = {**ALLUME, "affichage": False}
