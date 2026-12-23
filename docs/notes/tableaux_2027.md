@@ -14,7 +14,7 @@ collecte n'en gardait que les mots, à la suite. Il est maintenant relu dans le 
   lignes, « grande fraude fiscale et TVA » en réunit deux.
 - La phrase citée reste la citation, mot pour mot, seule surlignée.
 - Le titre « 40 milliards de recettes supplémentaires » est dessiné dans le PDF : aucun programme ne peut le lire comme du texte. Il a été lu
-  sur l'image et enregistré comme tel ; **à confirmer par Olivier**.
+  sur l'image et enregistré comme tel ; confirmé par Olivier le 2026-12-23.
 - Le document se contredit sur la taxe sur les données : 2 Md€ en 2027–28 dans le tableau, « 1Md dès 2027 » dans la phrase. Les deux restent
   affichés tels quels.
 
