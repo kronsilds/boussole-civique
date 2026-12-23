@@ -39,6 +39,7 @@ function feuilleReglages(ouverte) {
 const clicsFermeture = new WeakSet();
 function initReglages() {
   const btn = $("reglagesBtn"), panneau = $("settingsPanel"), titre = panneau.querySelector("summary");
+  let ouvreur = btn;  // le bouton qui a ouvert la feuille : Échap y ramène
   icone(titre, "reglages");
   $("panneaux").append($("choixPanneau"));
   for (const [menu, contenu] of [[panneau, panneau.querySelector(".settings-contenu")], [$("vues"), $("vuesPanneau")]]) {
@@ -63,7 +64,10 @@ function initReglages() {
     else $("etatVue").before($("outils"));
   };
   UNE_COLONNE.addEventListener("change", placer); placer();
-  btn.addEventListener("click", () => feuilleReglages(!document.body.classList.contains("reglages-ouverts")));
+  btn.addEventListener("click", () => { ouvreur = btn; feuilleReglages(!document.body.classList.contains("reglages-ouverts")); });
+  const chercher = $("chercherBtn");
+  chercher.innerHTML = dessinIcone("chercher") + "<span>Chercher</span>";
+  chercher.addEventListener("click", () => { ouvreur = chercher; feuilleReglages(true); $("search").focus({ preventScroll: true }); $("search").select(); });
   document.addEventListener("click", e => {
     // En capture, avant que les différents menus se referment.
     const vues = $("vues");
@@ -78,7 +82,7 @@ function initReglages() {
     if (e.key !== "Escape" || $("accueil").open || $("vues").open || e.defaultPrevented) return;
     if (CHOIX) fermerChoix(true);
     else if (panneau.open) { panneau.open = false; titre.focus({ preventScroll: true }); }
-    else if (document.body.classList.contains("reglages-ouverts")) { feuilleReglages(false); btn.focus({ preventScroll: true }); }
+    else if (document.body.classList.contains("reglages-ouverts")) { feuilleReglages(false); ouvreur.focus({ preventScroll: true }); }
     else return;
     e.preventDefault();
   });

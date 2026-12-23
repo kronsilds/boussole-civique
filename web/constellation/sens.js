@@ -15,6 +15,7 @@ function syncSens() {
   $("modeMots").setAttribute("aria-pressed", String(!state.sens));
   $("modeSens").setAttribute("aria-pressed", String(state.sens));
   $("sensBtn").classList.toggle("hidden", !state.sens);
+  $("chercherBtn").classList.toggle("choisi", !!state.search);
   $("sensNote").classList.toggle("hidden", !state.sens || sensActif());  // avant l'envoi ; ensuite le bandeau reste bas
   $("search").placeholder = state.sens ? "Une idée, une question…" : "Titre ou citation";
   $("search").setAttribute("aria-label", state.sens ? "Recherche par le sens, validez avec Entrée" : "Chercher des mots dans les titres ou les citations");

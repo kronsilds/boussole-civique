@@ -183,6 +183,10 @@ Demandé par Olivier le 2026-12-23, sur la version fusionnée. État des lieux m
 - Pour que cela ne se reproduise pas : `--recherche-de DOSSIER` (l'index, la clé et le budget d'un autre dossier) ; le serveur dit au
   démarrage si la recherche est ouverte et sinon pourquoi ; un test passe par les neuf vues, sur grand écran et sur téléphone. Vérifié en
   cachant exprès « Sens » dans une seule vue du téléphone : le test échoue.
+- Trouvé en regardant l'aperçu à sa largeur réelle (730 px) : sous 1000 px, toute la recherche était derrière « Filtres », sans que rien ne le
+  dise. Un bouton « Chercher » (la loupe seule sous 560 px) est maintenant dans la barre ; il ouvre le champ, curseur dedans, avec
+  Mots / Sens. Souligné quand une recherche est en cours ; Échap y ramène. Barre mesurée de 320 à 1440 px : rien ne déborde. Le test passe
+  par ce bouton, à 730 et 390 px. 589 tests en tout. Sur la branche `ux-fiche-sujet`, à fusionner.
 
 ## P2 : qualité du classement (chantier à part)
 

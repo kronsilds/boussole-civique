@@ -322,7 +322,7 @@ function reglerPas(P) {
 // Commandes de la barre ; sur téléphone elles sont dans la feuille des réglages, désignée par son bouton.
 function commandes(ids) {
   const vues = ids.flatMap(id => ensemble([$(id)], 5)).filter(r => r.y + r.h > 0 && r.y < innerHeight);
-  return vues.length ? vues : ensemble([$("reglagesBtn")], 5);
+  return vues.length ? vues : ensemble([$(ids.includes("search") ? "chercherBtn" : "reglagesBtn")], 5);
 }
 // Les pas du chapitre en cours ; un pas facultatif sans rien à montrer est sauté.
 function pasVisite() {

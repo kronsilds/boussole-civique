@@ -65,6 +65,7 @@ const AIDE_INTERFACE = [
   ["#masked", "Noms masqués", "Cache les noms et les couleurs pour comparer les positions sans savoir qui est qui."],
   ["#viewToggle", "Carte ou liste", "La liste donne les mêmes données dans un tableau à trier."],
   ["#themeToggle", "Clair ou sombre", "Change l’habillage de la page, pas les données."],
+  ["#chercherBtn", "Chercher", "Ouvre le champ de recherche. « Mots » garde les propositions qui contiennent les mots tapés ; « Sens », après Entrée, celles qui parlent du même sujet."],
   ["#reglagesBtn", "Filtres", "Ouvre la recherche, le partage et les réglages de la vue."],
   [".field:has(#axisX), .field:has(#axisY)", "Choisir les axes", "Ce que la carte montre de gauche à droite et de bas en haut. On les change aussi en cliquant leur titre sur la carte, ou avec les flèches haut et bas quand ce titre a le focus."],
   [".field:has(#axisHalo)", "Halo", "Le halo autour d’une pastille : plus il est grand, plus la valeur choisie ici est forte."],

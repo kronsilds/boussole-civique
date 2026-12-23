@@ -228,6 +228,8 @@ details.vues[open] > summary { border-color: var(--text-muted); background: var(
 .reglages-btn { display: none; }
 @media (max-width: 1000px) {
   .reglages-btn { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 13px; font-weight: 400; }
+  .chercher-btn + .reglages-btn { margin-left: 0; }
+  .chercher-btn.choisi { box-shadow: inset 0 -2px var(--text-primary); }
   .reglages-btn[aria-expanded="true"] { color: var(--surface-1); background: var(--text-primary); }
   #outils, .filters .choix-panneau { position: absolute; top: 100%; right: 0; width: min(460px, 100%);
     padding: 14px var(--gouttiere);
@@ -1037,6 +1039,7 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
   :root[data-habillage] header { padding-bottom: 6px; }
   :root[data-habillage] .pagenav a { padding-inline: 9px; }
 }
+@media (max-width: 560px) { .chercher-btn { width: var(--controle); padding: 0; justify-content: center; } .chercher-btn span { display: none; } }
 @media (max-width: 760px) {
   :root[data-habillage] h1 { font-size: clamp(18px, 4.9vw, 22px); gap: 6px; }
   .logo { width: 30px; }

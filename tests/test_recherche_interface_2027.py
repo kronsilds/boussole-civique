@@ -53,7 +53,7 @@ class RechercheInterfaceTests(unittest.TestCase):
             if not executable and not Path(pw.chromium.executable_path).is_file():
                 self.skipTest("Chromium absent, installer le navigateur Playwright ou définir PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
             navigateur = pw.chromium.launch(executable_path=executable)
-            for largeur in (1440, 390):
+            for largeur in (1440, 730, 390):
                 page = navigateur.new_page(reduced_motion="reduce", viewport={"width": largeur, "height": 844})
                 page.set_default_timeout(5000)
                 page.route("**/*", repondre)
@@ -63,8 +63,9 @@ class RechercheInterfaceTests(unittest.TestCase):
                         page.goto("about:blank")
                         page.goto("http://atlas.test/#carte?" + niveau)
                         page.locator("#searchCount").filter(has_text="proposition").first.wait_for(state="attached")
-                        if largeur < 700:  # sur téléphone, la recherche est dans « Filtres »
-                            page.locator("#reglagesBtn").click()
+                        if largeur < 1000:  # sur une colonne, un bouton de la barre ouvre la recherche, sans passer par « Filtres »
+                            page.locator("#chercherBtn").click()
+                            expect(page.locator("#search")).to_be_focused()
                         page.locator("#modeSens").click()
                         page.locator("#search").fill("logement")
                         page.locator("#search").press("Enter")
