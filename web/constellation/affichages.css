@@ -559,3 +559,32 @@ circle.repere-ouvert { stroke: var(--text-primary) !important; stroke-width: 2.4
 @keyframes souffle-encore { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(2.1); opacity: 0; } }
 /* « V » : toute la carte ; les candidats, effacés autour d'un thème ouvert, redeviennent des repères */
 #chart.ensemble :is(.centre, .centre-etiq):is(.dim, .dimz):not(.hl) { --attenue: .5; }
+
+/* ---------- les cibles de la fiche ---------- */
+/* 24 px au moins partout (WCAG 2.5.8). Au doigt, 44 px pour ce qu'on touche le plus, 36 pour le reste. Un lien dans une phrase
+   gagne sa hauteur sans écarter les lignes. */
+#detail :is(.linkbtn, .sl-count, .fs-nom, .fil-lien, .sj-plus), #detail .fiche-repli > summary, #detail .axlist li button { min-height: 24px; }
+#detail .sl-count { display: inline-flex; align-items: center; }
+#detail :not(.fiche-repli) > summary { min-height: 24px; padding-block: 3px; }
+#detail .sj-rel > summary { padding-block: 7px; }
+#detail :is(.fiche-source, .muted) a { padding-block: 4px; }
+/* Le nom d'un axe, dans une jauge : 24 px à toucher sans écarter les lignes ; ses places se déplient dessous. */
+.sl-axe { all: unset; cursor: pointer; padding-block: 4px; border-radius: 4px; text-decoration: underline dotted; text-decoration-color: var(--text-muted); text-underline-offset: 3px; }
+.sl-axe:hover, .sl-axe[aria-expanded="true"] { color: var(--text-primary); text-decoration-style: solid; }
+.sl-axe:focus-visible { outline: 2px solid var(--focus); }
+.sl-choix { margin: 6px 0 10px; scroll-margin-block: 44px; }
+.sl-choix[hidden] { display: none; }
+.sl-choix button:only-child { border-radius: 10px; }
+@media (pointer: coarse) {
+  .sl-axe { padding-block: 10px; }
+  #detail :is(.linkbtn, .sl-count), #detail .axlist li button { min-height: 36px; }
+  #detail :is(button, a):is(.contexte, .backchart, .sj-btn, .sj-chip, .fiche-prop, .cand-theme, .fs-nom, .sj-une, .sj-plus),
+  #detail .axlist li button:is(.sj-une, .sj-plus) { min-height: 44px; }
+  #detail .sj-plus { min-width: 44px; margin-block: 0; }
+  #detail :is(.sj-une, .fiche-prop) { align-content: center; }
+  #detail :not(.fiche-repli) > summary { padding-block: 9px; }
+  #detail .sj-rel > summary { padding-block: 12px; }
+  #detail .fiche-repli[open] > summary { padding-block: 6px; }  /* fermé, son aperçu lui donne déjà deux lignes */
+  #detail .fiche-fermer { width: 44px; height: 44px; top: 0; right: 0; }
+  #detail .detail-head h3.fil-titre { margin-right: 40px; }
+}

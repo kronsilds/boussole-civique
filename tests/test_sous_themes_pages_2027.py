@@ -117,7 +117,8 @@ class Reponses(unittest.TestCase):
         export["proposals"][0]["rp"] = ["N", "A"]
         export["proposals"][1]["rp"] = ["A", "A"]
         consultation = extrait()
-        self.assertIn("La citation ne permet pas de trancher", consultation)
+        self.assertIn("<b>Réponse non déterminée d’après l’extrait</b>", consultation)
+        self.assertLess(consultation.index(f"<b>{QUESTION['options']['A']}</b>"), consultation.index("Réponse non déterminée"))  # la réponse trouvée d'abord
         self.assertIn("même catégorie descriptive", consultation)
         self.assertNotIn("catégorie de réponse opposée", consultation)
 
@@ -164,8 +165,8 @@ class Reponses(unittest.TestCase):
     def test_pas_encore_lue_n_est_pas_sans_reponse(self):
         page = PC.pages(jeu_repondu(["X", None, "A"]))["/themes/sante/hopital"]
         article = lambda uid: page.split(f'<article id="{uid}"')[1].split("</article>")[0]
-        self.assertIn("Ne répond pas à la question", article("m-c0-0"))
-        self.assertNotIn("Ne répond pas", article("m-c1-0"))
+        self.assertIn("Ne touche pas à la question du sujet : la proposition porte sur un autre aspect.", article("m-c0-0"))
+        self.assertNotIn("Ne touche pas", article("m-c1-0"))
         self.assertNotIn('class="rep"', article("m-c1-0"))
 
     def test_sans_question_la_page_n_annonce_aucune_reponse(self):

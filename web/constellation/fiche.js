@@ -319,6 +319,33 @@ function finGlisse() {
   GLISSE = null; $("chartView").classList.remove("glisse");
   for (const d of document.querySelectorAll(".depot")) d.classList.remove("survol");
 }
+// La même chose sans glisser, donc au clavier et au doigt : le nom de l'axe, dans la jauge, déplie les places possibles. Les
+// « Rangées » n'ont qu'un axe, « Sujet » et la liste n'en montrent pas.
+function axeDepuisFiche(k) {
+  const cotes = state.list || VISITE ? [] : forme() === "carte" ? ["x", "y"] : forme() === "rangees" && AXES_RANGEES.includes(k) ? ["x"] : [];
+  if (!cotes.length || ![...$("axisX").options].some(o => o.value === k)) return null;
+  const nom = bouton(uiOf(k).title, () => { deplier(choix.hidden); if (!choix.hidden) choix.scrollIntoView({ block: "nearest" }); }, "sl-axe");
+  const choix = creer("div", "sl-choix seg");
+  const deplier = ouvert => { choix.hidden = !ouvert; nom.setAttribute("aria-expanded", String(ouvert)); };
+  nom.dataset.signe = k;  // la jauge change de place en devenant un axe affiché : le focus la suit (signeDe)
+  deplier(false);
+  choix.setAttribute("role", "group"); choix.setAttribute("aria-label", `Montrer « ${uiOf(k).title} »`);
+  for (const cote of cotes) {
+    const ici = state[cote] === k, autre = cotes.length > 1 && state[cote === "x" ? "y" : "x"] === k;
+    const b = bouton(cotes.length < 2 ? "Axe des rangées" : cote === "x" ? "Axe horizontal" : "Axe vertical", () => {
+      if (choix.contains(document.activeElement)) nom.focus({ preventScroll: true });
+      deplier(false); choisirAxe(cote, k);
+    }, "");
+    b.setAttribute("aria-pressed", String(ici));
+    if (autre) b.title = "Les deux axes s’échangent";
+    choix.append(b);
+  }
+  for (const e of [nom, choix]) e.addEventListener("keydown", ev => {
+    if (ev.key !== "Escape" || choix.hidden) return;
+    ev.preventDefault(); ev.stopPropagation(); deplier(false); nom.focus({ preventScroll: true });  // la fiche reste ouverte
+  });
+  return { nom, choix };
+}
 function choisirAxe(cote, k) {
   if (state[cote] === k) return;
   const sel = $(cote === "x" ? "axisX" : "axisY");
@@ -334,7 +361,8 @@ function slider(k, { value, range, jev, meta, tip, p, programme }) {
   const ax = AXES[k], u = uiOf(k), [lo, hi] = ax.range, pct = v => clamp((v - lo) / (hi - lo) * 100, 0, 100);
   const wrap = document.createElement("div"); wrap.className = "slider";
   const head = document.createElement("div"); head.className = "sl-head";
-  const name = document.createElement("span"), v = creer("b", "sl-val", motAxe(k, value)); name.append(u.title, "\u00a0: ", v);
+  const name = document.createElement("span"), v = creer("b", "sl-val", motAxe(k, value)), axe = axeDepuisFiche(k);
+  name.append(axe ? axe.nom : u.title, "\u00a0: ", v);
   v.title = `Note ${fmtAxis(k, value)}, sur une échelle de ${fmtAxis(k, lo)} à ${fmtAxis(k, hi)}`;
   if (u.exp) { const x = document.createElement("span"); x.className = "badge exp"; x.textContent = "expérimental"; x.title = u.exp; name.append(x); }
   const m = document.createElement("span"); m.className = "sl-meta"; for (const x of meta || []) if (x) m.append(x);
@@ -356,15 +384,15 @@ function slider(k, { value, range, jev, meta, tip, p, programme }) {
   const a = document.createElement("span"); a.textContent = u.poles[0] || "";
   const b = document.createElement("span"); b.textContent = u.poles[1] || "";
   poles.append(a, b);
-  const interactif = (meta || []).some(x => x && x.tagName === "BUTTON");  // un bouton dans un role="img" serait inaccessible
+  const interactif = axe || (meta || []).some(x => x && x.tagName === "BUTTON");  // un bouton dans un role="img" serait inaccessible
   const desc = `${u.title} : ${v.textContent}, sur une échelle de « ${u.poles[0]} » à « ${u.poles[1]} »`
     + (ensemble == null ? "" : `. ${candName(p.c)}, tous thèmes réunis : ${motAxe(k, ensemble)}`);
   if (interactif) { track.setAttribute("role", "img"); track.setAttribute("aria-label", desc); } else { wrap.setAttribute("role", "img"); wrap.setAttribute("aria-label", desc); }
-  wrap.append(head, track, poles);
+  wrap.append(head, ...(axe ? [axe.choix] : []), track, poles);
   const glissable = !TOUCH && !state.list && forme() === "carte" && [...$("axisX").options].some(o => o.value === k);
   if (glissable) {
     wrap.draggable = true; wrap.classList.add("sl-drag");
-    if (tip) tip = { ...tip, foot: (tip.foot ? tip.foot + " " : "") + "Glisser ce curseur vers le bas du graphique ou son bord gauche pour en faire un axe." };
+    if (tip) tip = { ...tip, foot: (tip.foot ? tip.foot + " " : "") + "Pour en faire un axe de la carte : cliquer son nom, ou glisser ce curseur vers le bas du graphique ou son bord gauche." };
     wrap.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", k); e.dataTransfer.effectAllowed = "copy"; hideTip(); debutGlisse(k); });
     wrap.addEventListener("dragend", finGlisse);
   }

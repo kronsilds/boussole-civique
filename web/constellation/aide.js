@@ -67,7 +67,7 @@ const AIDE_INTERFACE = [
   ["#themeToggle", "Clair ou sombre", "Change l’habillage de la page, pas les données."],
   ["#chercherBtn", "Chercher", "Ouvre le champ de recherche. « Mots » garde les propositions qui contiennent les mots tapés ; « Sens », après Entrée, celles qui parlent du même sujet."],
   ["#reglagesBtn", "Filtres", "Ouvre la recherche, le partage et les réglages de la vue."],
-  [".field:has(#axisX), .field:has(#axisY)", "Choisir les axes", "Ce que la carte montre de gauche à droite et de bas en haut. On les change aussi en cliquant leur titre sur la carte, ou avec les flèches haut et bas quand ce titre a le focus."],
+  [".field:has(#axisX), .field:has(#axisY)", "Choisir les axes", "Ce que la carte montre de gauche à droite et de bas en haut. On les change aussi en cliquant leur titre sur la carte, avec les flèches haut et bas quand ce titre a le focus, ou depuis une fiche, en cliquant le nom d’un axe."],
   [".field:has(#axisHalo)", "Halo", "Le halo autour d’une pastille : plus il est grand, plus la valeur choisie ici est forte."],
   [".field:has(#scope)", "Quelles propositions", "Toutes les propositions notées, ou les huit plus importantes par thème et candidat, pour comparer à volume égal."],
   [".field:has(#stat)", "Position d’une pastille", "La façon de résumer les propositions en un point. La moyenne robuste écarte les extrêmes."],
@@ -81,12 +81,13 @@ const AIDE_INTERFACE = [
   ["#detail .fiche-repli", "Détail de l’analyse", "Ce que demande la mesure, ses autres axes et la façon dont les modèles l’ont lue. Un clic déplie les explications."],
   ["#detail blockquote", "L’extrait", "Les mots exacts du document. Le document peut parler du candidat à la troisième personne : ce n’est pas toujours lui qui s’exprime."],
   ["#detail a[href^='http']", "La source", "Le document d’où vient la citation, sur le site où il a été publié."],
+  [".sl-axe, .sl-choix", "Changer d’axe", "Montre cet axe dans la vue : à l’horizontale ou à la verticale sur la carte, de gauche à droite dans les rangées."],
   [".sl-count", "Combien de propositions", "Le nombre de propositions notées sur cet axe. Un clic les affiche."],
   [".axes-vides", "Sans note", "Ces axes ne permettent pas de situer le texte. Une absence de note ne signifie pas que la position est neutre."],
   [".slider", e => e.querySelector(".sl-head span").textContent, e =>
     "Le rond situe la position entre les deux pôles." + (e.querySelector(".sl-etoile") ? " L’étoile situe tout le programme du candidat, tous thèmes réunis, comme sur la carte." : "")
       + (e.querySelector(".sl-cran") ? " Les points sont les paliers de cette note." : "") + (e.querySelector(".sl-range") ? " La bande indique la dispersion des propositions." : "")
-      + (e.draggable ? " Glissez cette ligne sur un axe de la carte pour le remplacer." : "")],
+      + (e.querySelector(".sl-axe") ? " Cliquez le nom de l’axe pour l’afficher dans la vue" + (e.draggable ? ", ou glissez cette ligne sur un axe de la carte." : ".") : "")],
   [".a-cand .fil-titre", "Où c’est rangé, et qui le propose", "Le thème et le sujet, puis le candidat, comme dans le chemin en haut de la page. Survolez un nom pour le repérer dans la vue, cliquez pour l’ouvrir."],
   [".fiche-fermer, .backchart", "Retour", e => e.title || e.textContent],
   ["#detail", "La fiche", "Le détail de la sélection : un candidat, un thème ou une proposition, jusqu’à la citation et la source."],

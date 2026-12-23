@@ -68,6 +68,7 @@ class FicheTests(unittest.TestCase):
             raise unittest.SkipTest("Chromium absent, installer le navigateur Playwright ou définir PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
         navigateur = pw.chromium.launch(executable_path=executable)
         cls.addClassCleanup(navigateur.close)
+        cls.navigateur = navigateur
         cls.page = navigateur.new_page(reduced_motion="reduce", viewport={"width": 1440, "height": 1000})
         cls.erreurs = []
         cls.page.on("pageerror", lambda e: cls.erreurs.append(e.stack or str(e)))
@@ -81,6 +82,7 @@ class FicheTests(unittest.TestCase):
             fichier, mime = SC.FICHIERS[SC.PAGE if chemin == "/" else chemin]
             route.fulfill(path=Path(SC.__file__).parent / fichier, content_type=mime)
         cls.page.route("**/*", repondre)
+        cls.repondre = staticmethod(repondre)
 
     def tearDown(self):
         erreurs, self.erreurs[:] = self.erreurs[:], []
@@ -634,9 +636,9 @@ class FicheTests(unittest.TestCase):
         # « Tout afficher » disparaît en servant : le titre, pas la commande voisine
         self.activer("#detail .sj-chips > button", has_text="Tout afficher")
         self.assert_focus("#detail h3.fil-titre")
-        self.vue("affichage=rangees&x=soc&fiche=a", "#detail .seg button")
-        self.activer("#detail .seg button >> nth=1")
-        self.assert_focus("#detail .seg button:nth-child(2)")
+        self.vue("affichage=rangees&x=soc&fiche=a", "#detail .tri .seg button")
+        self.activer("#detail .tri .seg button >> nth=1")
+        self.assert_focus("#detail .tri .seg button:nth-child(2)")
 
     def test_reduire_un_long_passage_garde_l_extrait_a_l_ecran(self):
         for largeur in (1440, 600):
@@ -673,6 +675,57 @@ class FicheTests(unittest.TestCase):
         self.laisser_dessiner()
         self.assertFalse(self.page.evaluate("document.activeElement.matches('h3')"))
         self.assertEqual(self.page.locator("#detail").get_attribute("aria-live"), "polite")
+
+    def test_un_axe_se_choisit_au_clavier_depuis_la_fiche(self):
+        axes = lambda: self.page.evaluate("[state.x, state.y]")
+        for vue, place, attendu in (("carte", "Axe vertical", ["eco", "soc"]), ("carte", "Axe horizontal", ["soc", "ecolo"]), ("rangees", "Axe des rangées", ["soc", "ecolo"])):
+            with self.subTest(vue=vue, place=place):
+                self.vue(f"affichage={vue}&x=eco&y=ecolo&proposition=b1", "#detail .fiche-titre")
+                self.page.evaluate("document.querySelectorAll('#detail details').forEach(d => d.open = true)")
+                self.activer('#detail .sl-axe[data-signe="soc"]')
+                self.assertEqual(self.page.evaluate("document.activeElement.getAttribute('aria-expanded')"), "true")
+                self.page.keyboard.press("Escape")  # referme le choix, pas la fiche
+                self.assert_focus('.sl-axe[data-signe="soc"][aria-expanded="false"]')
+                self.assertEqual(axes(), ["eco", "ecolo"])
+                self.page.keyboard.press("Enter")
+                for _ in range(3):
+                    self.page.keyboard.press("Tab")
+                    if self.page.evaluate("document.activeElement.textContent") == place:
+                        break
+                self.page.keyboard.press("Enter")
+                self.laisser_dessiner()
+                self.assertEqual(axes(), attendu)
+                self.assert_focus('#detail .fiche-groupe ~ .slider .sl-axe[data-signe="soc"]')  # montée parmi les axes affichés
+        self.vue("affichage=sujet&sujet=mineurs&proposition=b1", "#detail .fiche-titre")
+        self.assertEqual(self.page.locator("#detail .sl-axe").count(), 0)  # aucun axe dans cette vue
+
+    def test_les_commandes_de_la_fiche_sont_assez_grandes(self):
+        mesure = """seuil => [...document.querySelectorAll('#detail :is(button, summary, a[href])')].filter(e => e.checkVisibility() && !e.closest('form'))
+            .map(e => [e.className || e.localName, e.textContent.trim().slice(0, 30), e.getBoundingClientRect().height]).filter(([, , h]) => h < seuil)"""
+        contexte = self.navigateur.new_context(viewport={"width": 390, "height": 900}, has_touch=True, is_mobile=True, reduced_motion="reduce")
+        self.addCleanup(contexte.close)
+        contexte.route("**/*", self.repondre)
+        doigt, souris = contexte.new_page(), self.page
+        self.addCleanup(setattr, type(self), "page", souris)
+        for page in (souris, doigt):
+            type(self).page = page
+            for vue in ("affichage=sujet&sujet=mineurs&proposition=b1", "affichage=carte&x=eco&y=soc&etoile=a:securite", "affichage=carte&x=eco&y=soc&fiche=a", "affichage=rangees&x=soc&sujet=mineurs"):
+                with self.subTest(vue, doigt=page is doigt):
+                    self.vue(vue, "#detail .detail-head h3")
+                    page.evaluate("document.querySelectorAll('#detail details').forEach(d => d.open = true)")
+                    self.assertEqual(page.evaluate(mesure, 23.9), [])
+                    if page is doigt:  # ce qu'on touche le plus
+                        petites = page.evaluate(mesure, 43.9)
+                        self.assertEqual([p for p in petites if any(c in p[0].split() for c in ("contexte", "fiche-fermer", "backchart", "sj-btn", "sj-chip", "sj-une", "sj-plus", "fiche-prop", "fs-nom"))], [])
+
+    def test_les_pages_ne_disent_pas_relu_ce_qui_n_est_pas_enregistre(self):
+        self.vue("affichage=carte&x=eco&y=soc&etoiles=1", "#chart .star")
+        self.page.evaluate("location.hash = '#avertissement'")
+        self.page.locator('[data-stat="relecture"]', has_text="Aujourd").wait_for()
+        textes = {cle: self.page.locator(f'[data-stat="{cle}"]').text_content() for cle in ("relecture", "relecture2")}
+        self.assertEqual(textes["relecture"], "Aujourd’hui, une validation humaine est enregistrée pour 2 des 10 propositions publiées, dans leur version actuelle ; 7 (70 %) portent la mention « Non relue ».")
+        self.assertIn("une validation humaine est enregistrée pour 2 des 10", textes["relecture2"])
+        self.assertTrue(self.page.evaluate("motValidees([{}, {}])").startswith("aucune validation humaine n’est enregistrée pour les 2 propositions"))
 
     def test_revenir_a_la_liste_sans_ligne_choisie(self):
         self.page.set_viewport_size({"width": 600, "height": 1000})

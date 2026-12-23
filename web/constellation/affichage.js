@@ -241,9 +241,10 @@ function rendreFocus() {
 // redessiner, rend de quoi replacer le focus après. Même fiche : la même commande. Autre fiche : son titre. Autre vue
 // (« Comparer les candidats », « Voir ce sujet sur l'axe ») : ce qu'on lisait, dans cette vue.
 const ETATS = ["lie", "proche", "efface", "sel"];
-// Une commande se reconnaît à son nom ; ce qui déplie, à son rang, car son nom change (« + 6 autres », « Replier »).
+// Une commande se reconnaît à son nom ; ce qui déplie, à son rang, car son nom change (« + 6 autres », « Replier ») ; à son
+// `data-signe`, quand elle peut changer de place.
 const signeDe = e => [e.localName, [...e.classList].find(c => !ETATS.includes(c)),
-  e.hasAttribute("aria-expanded") ? "" : "=" + (e.getAttribute("aria-label") || e.textContent)].join("|");
+  e.dataset.signe ? "=" + e.dataset.signe : e.hasAttribute("aria-expanded") ? "" : "=" + (e.getAttribute("aria-label") || e.textContent)].join("|");
 const pareilles = signe => [...$("detail").querySelectorAll(signe.split("|")[0])].filter(x => signeDe(x) === signe);
 let VUE_FICHE = "";  // la vue pour laquelle la fiche est dessinée
 function garderFocus() {

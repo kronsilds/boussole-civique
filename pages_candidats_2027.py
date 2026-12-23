@@ -593,19 +593,20 @@ def reponses(corpus: Corpus, p: dict) -> str | None:
     qs = (corpus.sous.get(s) or {}).get("q")
     if not qs or "rp" not in p or s not in corpus.par_sous:
         return None
-    donnees = [(i, q) for i, q in enumerate(qs)
-               if i < len(p["rp"]) and (p["rp"][i] in q["options"] or p["rp"][i] == "N")]
-    if not donnees:
-        return ('<div class="rep"><p class="rep-non">Ne répond pas à la question du sujet : la mesure porte sur un autre aspect, '
-                'ou ne tranche pas.</p></div>')
-    return "".join(reponses_question(corpus, p, s, q, i, len(qs)) for i, q in donnees)
+    codes = list(zip(p["rp"], range(len(qs)), qs))
+    donnees = [(i, q) for code, i, q in codes if code in q["options"]] + [(i, q) for code, i, q in codes if code == "N"]
+    ailleurs = [q for code, _, q in codes if code == "X"]
+    if not donnees and ailleurs:  # memes mots que la fiche de la carte (reponses.js : SILENCES)
+        return (f'<div class="rep"><p class="rep-non">Ne touche pas {"aux questions" if len(ailleurs) > 1 else "à la question"} du sujet : '
+                'la proposition porte sur un autre aspect. Ce n’est ni un accord, ni un désaccord.</p></div>')
+    return "".join(reponses_question(corpus, p, s, q, i, len(qs)) for i, q in donnees) or None
 
 
 def reponses_question(corpus: Corpus, p: dict, s: str, question: dict, indice: int, nombre: int) -> str:
     cle = f'&amp;question={e(question["cle"])}' if nombre > 1 and question.get("cle") else ""
     vue = f'/#carte?sujet={e(s)}&amp;affichage=sujet&amp;proposition={e(p.get("id"))}{cle}'
     choix = p["rp"][indice]
-    rep = "La citation ne permet pas de trancher." if choix == "N" else question["options"][choix]
+    rep = "Réponse non déterminée d’après l’extrait" if choix == "N" else question["options"][choix]
     haut = (f'<p class="rep-r"><a href="{vue}" title="Qui répond quoi, sur la carte">{e(question["question"])}</a>'
             f'<b>{e(rep)}</b></p>')
     if choix == "N":

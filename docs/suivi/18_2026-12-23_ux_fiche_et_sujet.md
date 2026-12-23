@@ -70,7 +70,7 @@ excuse de minorité, en clair) et leur synthèse du 2026-12-23. Elles sont dans 
 
 ## P1 : interface et accessibilité
 
-Par ordre conseillé ; les deux premiers sont faits.
+Par ordre conseillé. Les points 1 à 4 et 8 sont faits ; 5, 6, 7 et 9 attendent un avis d'Olivier.
 
 1. **Focus rendu à la fermeture : fait** (défaut antérieur au chantier). Au clavier, toutes les croix (fiche, thème, sujet) et
    Échap ramènent à la ligne ou à la marque de ce qu'on lisait (`affichage.js` : `fermerFiche`, `rendreFocus`).
@@ -86,22 +86,20 @@ Par ordre conseillé ; les deux premiers sont faits.
      perdu ni erreur. Pas testé : lecteur d'écran, téléphone réel.
    - **D'une fiche à l'autre : fait** (section « Le focus dans la fiche »).
 2. **Jauges : fait** (section suivante). « Obstacle juridique » allait du brun au vert et « Majeur » s'écrivait au milieu alors que
-   le point était à gauche. **Reste** : le glisser d'un axe vers la carte n'a pas d'équivalent au clavier dans la fiche ; le choix
-   d'axe des titres du graphique existe : y renvoyer.
-3. **Cibles sous 24 px** : `+1` (22), titre de la source et « Comprendre ce classement » (16, liens dans une phrase, donc
+   le point était à gauche. Le glisser d'un axe vers la carte a son équivalent au clavier et au doigt depuis le 2026-12-24 (section
+   « Cibles, formulations, choix d'un axe »).
+3. **Cibles sous 24 px : fait** le 2026-12-24 (même section). Relevé de départ : `+1` (22), titre de la source et « Comprendre ce classement » (16, liens dans une phrase, donc
    exemptés par WCAG 2.2), « Comment lire les rapprochements ? », « 12 axes sans note » (18), « Les montrer à leur place »,
    « Revenir à la réponse » (17). À porter à 24, 44 sur téléphone pour les commandes principales. Remesuré après le focus, replis
    ouverts : 12 genres de commandes sous 24 px à 1440 px, 9 à 390 px, liens dans une phrase compris.
-4. **Pages fixes** (`/themes/<thème>/<sujet>`) : le vocabulaire est aligné, mais les questions restent dans l'ordre du
-   questionnaire et la phrase « La citation ne permet pas de trancher. » y est encore.
+4. **Pages fixes** (`/themes/<thème>/<sujet>`) **: fait** le 2026-12-24. Mêmes mots et même ordre que dans la fiche.
 5. **Libellé court « Moyen »** (`dette-deficit`) : peu clair seul. « Financement » conviendrait ; le changer ne périme aucune
    réponse, mais demande un nouvel export.
 6. **Taille et largeur** : résumé à 15 px, extrait à 14, mais des textes de jauge à 11 ou 11,5. Essayer une colonne plus large
    sur grand écran avant de la généraliser.
 7. **Origine du résumé** : un champ d'export disant « résumé de la campagne » ou « résumé par un modèle » permettrait une
    attribution exacte. Touche l'export : accord d'Olivier nécessaire.
-8. **Avertissement et Coulisses** (`pages.js`) disent encore que les fiches « non relues » « n'ont pas encore été relues par un
-   humain » : même prudence à y porter.
+8. **Avertissement, Méthode et Coulisses : fait** le 2026-12-24.
 9. **Essai avec quelques lecteurs** : que propose cette mesure, qui parle dans l'extrait, qu'a déduit l'Atlas, est-ce relu ?
 
 ## Le langage de la constellation dans la fiche (intégré)
@@ -207,6 +205,22 @@ chaque genre, dans 9 vues, à 1440 et 390 px : 22 genres sur 43 le perdaient sur
 - Même sans thème ouvert, ce nom pouvait manquer faute de place, surtout dans les marges : celui de la pastille sous la souris est toujours placé
   (`HL.sur`, `placerEtiquettes`). Toutes les marques survolées une à une dans douze sélections : plus aucun manque.
 
+## Cibles, formulations, choix d'un axe (2026-12-24)
+
+- **Cibles** (`affichages.css`, « les cibles de la fiche ») : plus aucune commande de la fiche sous 24 px, à 1440 comme à 390 px (il y en avait 13
+  genres). Au doigt, 44 px pour ce qu'on touche le plus (fermer, « Lire le contexte », « Revenir à … », lignes de propositions et de sujets,
+  puces de candidats, `+1`), 36 pour le reste. Trois restent à 24 au doigt : les noms de l'en-tête et les liens dans une phrase. Les fiches
+  s'allongent de moins de 5 % sur ordinateur, jusqu'à 14 % sur téléphone. Les pages fixes et la barre du haut n'ont pas été mesurées.
+- **Pages fixes** : « Réponse non déterminée d'après l'extrait », après les réponses trouvées ; « Ne touche pas à la question du sujet : la
+  proposition porte sur un autre aspect. Ce n'est ni un accord, ni un désaccord. » Une proposition pas encore lue ne dit rien.
+- **Pages d'information** : « 75 % n'ont pas encore été relues par un humain » laissait croire que les 25 % restants l'étaient. Dans l'export, aucune
+  des 13 743 propositions publiées n'a de validation humaine enregistrée ; la page le dit, puis compte la mention « Non relue »
+  (`motValidees`). L'échantillon tiré au hasard et relu à la main reste décrit dans Coulisses : il mesure la justesse, il ne valide pas des fiches.
+- **Choix d'un axe** (`axeDepuisFiche`) : le nom de l'axe, dans une jauge, déplie « Axe horizontal / Axe vertical » (« Axe des rangées » dans
+  cette vue, rien dans « Sujet » ni dans la liste). Au clavier, au doigt (le glisser n'y existe pas) et à la souris. Le focus suit la jauge quand
+  elle passe parmi les axes affichés ; Échap referme le choix, pas la fiche.
+- Trois tests ajoutés et deux adaptés, qui échouent avec l'ancien code. Pas testé : lecteur d'écran, téléphone réel.
+
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 
 Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publié sur Atlas le 2026-12-22.
@@ -271,6 +285,7 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
   rapide depuis `34b7651`. Poussés et publiés le même jour.
 - Focus dans la fiche (`9f05837`, `7a8bb99`) : fusionné en local le 2026-12-24, en avance rapide depuis `be360d4`, sans fichier en commun
   avec les changements non commités. Ni poussé, ni publié.
+- Nom du thème au survol (`86def0b`) et cibles, formulations, choix d'un axe : sur la branche `ux-fiche-sujet`, pas encore fusionnés.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.

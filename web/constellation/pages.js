@@ -187,6 +187,13 @@ function libellerCellules(table) {
     [...ligne.cells].forEach((td, i) => { if (td.colSpan === 1) td.dataset.label = titres[i] || ""; });
 }
 
+// Ce qui est enregistré, rien de plus (voir STATUTS, fiche.js) : une proposition sans la mention « Non relue » n'est pas une
+// proposition relue. « Non relues : 75 % » laissait croire que les autres l'étaient.
+function motValidees(props) {
+  const v = props.filter(p => p.lec && p.lec.val).length, n = nbFr(props.length);
+  return (v ? `une validation humaine est enregistrée pour ${nbFr(v)} des ${n} propositions publiées` : `aucune validation humaine n’est enregistrée pour les ${n} propositions publiées`)
+    + ", dans leur version actuelle";
+}
 function statsPages() {
   if (!D) return;
   const props = D.proposals, n = props.length;
@@ -199,8 +206,8 @@ function statsPages() {
   const docs = D.sources ? new Set(D.sources.filter(s => s.ext > 0).map(s => s.id)).size
     : new Set(props.map(p => (p.url || p.src || "").split("#")[0])).size;
   const textes = {
-    relecture: `Aujourd’hui, ${nbFr(nonRelues)} propositions publiées sur ${nbFr(n)} (${pct(nonRelues)}) n’ont pas encore été relues par un humain.`,
-    relecture2: `${pct(nonRelues)} des propositions publiées portent encore le badge « non relue ».`,
+    relecture: `Aujourd’hui, ${motValidees(props)} ; ${nbFr(nonRelues)} (${pct(nonRelues)}) portent la mention « Non relue ».`,
+    relecture2: `${motValidees(props)} ; ${pct(nonRelues)} portent la mention « Non relue ».`,
     maj: D.meta.genere_le ? `données mises à jour le ${dateFr(D.meta.genere_le)}.` : "la date de mise à jour n’est pas connue.",
     volumes: volumes.length ? `selon le candidat, de ${nbFr(Math.min(...volumes))} à ${nbFr(Math.max(...volumes))} propositions publiées.` : "",
     "modele-extraction": modeles("extraction") || "non renseigné",
@@ -292,7 +299,7 @@ function coulisses() {
   const motifs = {}, sigQ = {};
   for (const p of arb) for (const k of p.lec.lit || []) motifs[k] = (motifs[k] || 0) + 1;
   for (const p of sig) for (const k of p.lec.sig) sigQ[k] = (sigQ[k] || 0) + 1;
-  const valides = P.filter(p => p.lec && p.lec.val).length, nonRelues = P.filter(p => p.badge === "non_relue").length;
+  const nonRelues = P.filter(p => p.badge === "non_relue").length;
   const meth = M.methodes || {}, v5 = meth["essai-q2-v5"] || 0;
   const recent = Object.entries(meth).filter(([k]) => k !== "essai-q2-v5").reduce((a, [, v]) => a + v, 0);
   const Qn = M.questionnaire_q2 || {}, nCond = Object.keys(Qn.conditions || {}).length, nQ = Object.keys(Qn.questions || {}).length;
@@ -343,7 +350,7 @@ function coulisses() {
     zeros: nPos ? `${pctFr(nZero, nPos)} des positions calculées (${nbFr(nZero)} sur ${nbFr(nPos)}) valent exactement 0${zAxes.length ? `, davantage sur ${zAxes.map(([k, [m, z]]) => `l’axe ${uiOf(k).title.toLowerCase()} (${pctFr(z, m)})`).join(" et ")}` : ""}. Sur l’axe économie, une proposition dont les trois aspects sont au milieu n’a pas de position du tout.` : "",
     socmix: socOrdre.length ? `${pctFr(socHors, socOrdre.length)} des positions côté ordre (${nbFr(socHors)} sur ${nbFr(socOrdre.length)}) viennent de propositions hors du thème sécurité.` : "",
     sensunique: sensUnique.length ? `En chiffres : ${sensUnique.map(x => `${uiOf(x.k).title.toLowerCase()}, ${pctFr(x.dom, x.n)} des positions dans le sens « ${x.pole.toLowerCase()} » et ${pctFr(x.opp, x.n)} dans l’autre`).join(" ; ")} (le reste est neutre).` : "",
-    relecture: `${nbFr(valides)} proposition${valides > 1 ? "s" : ""} sur ${nbFr(n)} ${valides > 1 ? "ont été validées" : "a été validée"} par une personne ; ${nbFr(nonRelues)} portent le badge « non relue ».`,
+    relecture: `${motValidees(P).replace(/^./, c => c.toUpperCase())} ; ${nbFr(nonRelues)} portent la mention « Non relue ».`,
     modeles: [ext.length ? `extraction : ${ext.join(", ")}` : "", L.m ? `lecture : ${enListe(L.m)}` : "", L.arb ? `arbitrage : ${L.arb}` : ""].filter(Boolean).join(" ; "),
   };
   document.querySelectorAll("#page-coulisses [data-cl]").forEach(el => { if (textes[el.dataset.cl]) el.textContent = textes[el.dataset.cl]; });
