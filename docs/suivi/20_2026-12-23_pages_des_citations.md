@@ -1,0 +1,27 @@
+# Suivi : la bonne page pour chaque citation de PDF (2026-12-23)
+
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
+> [19](19_2026-12-23_tableaux_des_documents.md), d'où vient le constat.
+
+**Fait sur la branche `claude/affectionate-mclaren-7a8f5a`, à la suite de `e09f555`, en commits locaux. Ni fusionné, ni poussé, ni publié ; aucun appel
+payant.** Rapport et liste des fiches : [pages_visibles_2027.md](../notes/pages_visibles_2027.md).
+
+## Fait
+
+- **Contrôle** ([pages_visibles_2027.py](../../pages_visibles_2027.py)) : chaque citation comparée au texte visible de chaque page de son PDF, environ 50 s pour
+  78 fichiers. Visible veut dire dans le cadre et réellement dessiné.
+- **Correction à l'export** (`corriger`, après `aligner_source`) : numéro de page et lien `#page=N`, lus dans `donnees/pages_visibles_2027.json`. La base garde la
+  page collectée.
+- **Résultat** : 77 fiches corrigées (60 du contre-budget du RN, 17 du livret Santé de Lisnard), 8 834 déjà justes, une visible nulle part.
+- `boussole_2027.py plan` signale les PDF à comparer.
+
+## Trouvé en route
+
+- Le cadre de la page ne suffit pas : du texte peut être dans le cadre et coupé par un masque. 12 fiches seraient restées fausses.
+- La citation d'une fiche ne vient pas toujours de la première source de la mesure : autre source, version précédente, ou `proposition.source_evidence`
+  (64 lignes). `source_affichee` retrouve la bonne.
+
+## Reste à décider ou à faire
+
+- **Olivier** : `m-lisnard-0550`, à renvoyer ou non à la page 4, où la phrase est imprimée avec l'orthographe corrigée.
+- Fusionner, puis `mise-a-jour` et publication.

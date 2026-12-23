@@ -349,7 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     except ModuleNotFoundError as exc:
         if exc.name != "pdfplumber":
             raise
-        print("pdfplumber manque : python -m pip install \"pdfplumber>=0.11.11,<0.12\"", file=sys.stderr)
+        print("pdfplumber manque : python -m pip install -r requirements.txt", file=sys.stderr)
         return 2
     montrees = fiches(resultat, base, lignes_sans_correction(c, base))
     compte = Counter(x["etat"] for x in montrees)
