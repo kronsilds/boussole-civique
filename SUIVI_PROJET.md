@@ -4,7 +4,7 @@ Fichier central de reprise : à lire en premier pour continuer sans relire l'his
 
 Dernière mise à jour le 2026-12-23 — Fiche d'une proposition et classement par sujet refaits d'après huit critiques UX, fusionnés et poussés (`81ea9a5`) ; survols, proposition ouverte cerclée, touche V et ordre thème › sujet › candidat › proposition : fusionnés et poussés (`b8ffbec`), comme le bouton « Chercher » et la réparation des « Rangées » (`e43abee`) et du filet de « Sujet » (`2c65b58`) ; tout est publié sur Atlas (18 h 09, `16fc897`) ([suivi 18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 
-Le 2026-12-23 aussi, fusionnés en local, ni poussés ni publiés — Tableaux des documents affichés dans l'export du PC ([suivi 19](docs/suivi/19_2026-12-23_tableaux_des_documents.md)) ; page et lien de 78 fiches corrigés à l'export : leur citation était cachée à la page indiquée ([suivi 20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
+Le 2026-12-23 aussi, poussés et publiés sur Atlas (22 h 49, `a7d2c90`) — Tableaux des documents affichés dans les fiches ([suivi 19](docs/suivi/19_2026-12-23_tableaux_des_documents.md)) ; page et lien de 78 fiches corrigés à l'export : leur citation était cachée à la page indiquée ([suivi 20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 
 Le 2026-12-22 — Un seul classement, celui des sujets, et sujets dans les « Rangées » et les fiches ; nettoyage des textes, réponses par sujet ; publié sur Atlas le jour même ([suivi 17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 
@@ -75,11 +75,11 @@ Décisions datées depuis le 2026-11-05 :
 
 ## À faire (état au 2026-12-22)
 
-- **Tableaux des documents** (2026-12-23, fusionné en local, ni poussé ni publié ; affichage allumé sur le PC, réglage non commité : la prochaine publication mettrait les tableaux en ligne) : confirmer le titre lu sur l'image de la page 5 du Cahier rouge, puis allumer la protection des nouveaux documents ; 13 pages de tableaux à reprendre à la main ; échantillon q2 prêt, à lancer sous plafond ([19](docs/suivi/19_2026-12-23_tableaux_des_documents.md)).
+- **Tableaux des documents** (2026-12-23, affichage publié, titre de la page 5 confirmé) : allumer la protection des nouveaux documents (`collecte`, puis `extraction`) ; 13 pages de tableaux à reprendre à la main ; échantillon q2 prêt, à lancer sous plafond ([19](docs/suivi/19_2026-12-23_tableaux_des_documents.md)).
 - **Fiche et « Sujet »** (2026-12-23) : fusionné et poussé ; survols, repères, « Chercher » et « Rangées » publiés le 2026-12-23 ; décider de la suite des P1 (focus rendu à la fermeture, jauges, étoile du candidat, candidats par catégorie et pictogrammes : faits ; restent le focus d'une fiche à l'autre et les cibles) ; à part, trier les 31 questions à catégories composites ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 - **Migration vers les sujets** : publiée le 2026-12-22 ; reste la renotation complète, à chiffrer en v8 ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 - **Travaux locaux non commités** : ajouts au registre et à la veille, audits v8, communication d'Atlas ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
-- **Pages des citations** (2026-12-23) : 78 fiches corrigées, `m-lisnard-0550` comprise ; fusionné et exporté en local ; reste à publier ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
+- **Pages des citations** (2026-12-23) : 78 fiches corrigées, `m-lisnard-0550` comprise ; publié, rien à faire tant que `plan` ne signale pas de PDF à comparer ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 
 - **Dépôts** — Surveiller les prochains envois réels et la mémoire du service après le correctif. Un signalement de notation sans axe est accepté localement. Le lien entre le 502 et l’arrêt par manque de mémoire reste à confirmer ([suivi 16](docs/suivi/16_2026-12-18_trois_affichages.md)).
 
@@ -182,7 +182,7 @@ Décisions datées depuis le 2026-11-05 :
 | [16](docs/suivi/16_2026-12-18_trois_affichages.md) | à partir du 2026-12-17 | Questions à réponses fermées par sujet et leur pipeline, affichages « Sujet », « Rangées » et « Carte », fil d'Ariane unique, entêtes collés, survol selon la vitesse ; polissage du 2026-12-19 (barre, défilement unique, fiches réordonnées, bandeau des pages, clair ou sombre) |
 | [17](docs/suivi/17_2026-12-22_migration_sujets.md) | à partir du 2026-12-22 | Un seul classement, par sujet : grille de 213 sujets, reprises et fiches incluses sans poids, dates et liens corrigés à l'export ; sujets dans les « Rangées » et les fiches ; nettoyage des textes de lecture ; réponses comparées question par question |
 | [18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md) | à partir du 2026-12-23 | Fiche d'une proposition et classement par sujet d'après huit critiques UX : résumé, extrait et classement distingués, silences séparés, vocabulaire des catégories ; analyse des P1 (accessibilité) et des P2 (qualité des catégories) |
-| [19](docs/suivi/19_2026-12-23_tableaux_des_documents.md) | 2026-12-23 | Tableaux des documents : lecture d'après le PDF ou le HTML, rangement à côté du texte, affichage, protection de l'extraction, audit du corpus (affichage allumé sur le PC) |
+| [19](docs/suivi/19_2026-12-23_tableaux_des_documents.md) | 2026-12-23 | Tableaux des documents : lecture d'après le PDF ou le HTML, rangement à côté du texte, affichage, protection de l'extraction, audit du corpus (affichage publié, collecte et extraction éteintes) |
 | [20](docs/suivi/20_2026-12-23_pages_des_citations.md) | 2026-12-23 | Citations cachées dans les PDF : contrôle de la page visible, 78 fiches corrigées à l'export |
 
 ## Journal (démarrage)

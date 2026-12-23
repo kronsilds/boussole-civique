@@ -4,7 +4,7 @@
 > [19](19_2026-12-23_tableaux_des_documents.md), d'où vient le constat.
 
 **Fait sur la branche `claude/affectionate-mclaren-7a8f5a`, à la suite de `e09f555`, en commits locaux, fusionné en local dans `pipeline-unifie`
-le même jour, export refait. Ni poussé, ni publié ; aucun appel payant.** Rapport et liste des fiches : [pages_visibles_2027.md](../notes/pages_visibles_2027.md).
+le même jour, export refait, puis poussé et publié sur Atlas (22 h 49, `a7d2c90`) ; aucun appel payant.** Rapport et liste des fiches : [pages_visibles_2027.md](../notes/pages_visibles_2027.md).
 
 ## Fait
 
@@ -25,4 +25,4 @@ le même jour, export refait. Ni poussé, ni publié ; aucun appel payant.** Rap
 
 ## Reste à faire
 
-- Publier.
+- Rien pour l'instant. À la prochaine collecte, relancer le contrôle si `boussole_2027.py plan` signale des PDF à comparer.
