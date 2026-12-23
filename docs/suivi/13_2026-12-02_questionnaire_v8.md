@@ -302,3 +302,23 @@ Trois sujets, tous dans la [spécification v8](spec_q2_v8_2027.md) (sections A12
 - **A13, financement d'un plan présenté d'un bloc** (retenue, pas codée). Les écarts de financement viennent de la règle, pas d'une erreur de lecture : la question dit « la mesure ou son passage ». Règle : des recettes nommées dans la même phrase ou le même paragraphe que la mesure, rattachées à ce dont elle fait partie, donnent « évoqué ». 30 étalons relus à l'aveugle : 27 confirmés, les trois écarts étaient des erreurs de l'attendu (corrigées d'après l'utilisateur). Essai [essai_financement_2027.py](../../essai_financement_2027.py) (environ 0,004 $) : lecteurs de production 24/30 et 25/30 contre 19/30 pour la réponse publiée. La précision « un montant ou un coût n'est pas un financement » est écartée (23/30 et 24/30). Le financement reste lu par le premier lecteur seul, non arbitré.
 
 **À décider ou à faire** : coder A12 avec la règle A (relecture des 23 baisses faite le 23 : 7 « moins d'État », 6 recentrages mal lus par `eco_depense`, voir la spec) ; A14 inscrit dans la spec (aide recentrée : « inchange » pour `eco_depense`, « sans_impact_notable » pour `cout`), étalons et essai à faire avant codage ; compter les mesures publiées que A13 toucherait avant une passe ciblée ; la définition de `a_eco` (investissements publics) reste ouverte.
+
+## 2026-12-23 : accord entre humains sur la double lecture, A14
+
+**Double lecture des volontaires** (données du serveur rapatriées le 23 décembre, lecture seule ; `runs/relecture_q2_2027/double/lectures/`). Trois lectures complètes sur 30 fiches (une 31e a été retirée du tirage) : la première relectrice, `v04` et `v05` ; `v06` (16 fiches) et `v11` (13) pas encore finies, `v01` et `v02` 1 fiche chacune. Accord question par question, sur les questions où les deux lecteurs ont donné une vraie réponse (« je ne sais pas » exclu) :
+
+| Paire | Questions identiques | Répondues par un seul des deux |
+|---|---|---|
+| première lecture / `v04` | 160 sur 222 (72 %) | 100 |
+| première lecture / `v05` | 145 sur 237 (61 %) | 143 |
+| `v04` / `v05` | 128 sur 190 (67 %) | 133 |
+
+Les trois lecteurs répondent pareil sur 98 questions sur 187 (52 %).
+- **Bons accords** : fidélité de l'extraction 30 sur 30 ; étendue géographique de 23 sur 29 à 29 sur 30 ; `a_dispositif` 27 sur 29 entre volontaires.
+- **Mauvais** : degré 38 à 59 % ; ouverture des blocs.
+- **Ouverture des blocs, mesure correcte.** Comparer l'ensemble des blocs ouverts (12/30, 9/30, 7/30) est trop sévère. Bloc par bloc (oui ou non), l'accord est de 85 à 89 %, mais il est gonflé par les blocs fermés par les deux. Parmi les blocs ouverts par au moins un lecteur, les deux le sont ensemble dans 17 cas sur 49 (première lecture / `v04`), 12 sur 56 (`v05`) et 8 sur 46 (entre volontaires), soit 17 à 35 %. Le bloc économie est ouvert par les deux dans 11 à 18 fiches sur 30. Même défaut que la mesure du 20 décembre (92 %, 515 sur 560), qui comptait aussi les blocs fermés par tous.
+- **Réserve** : la première lecture date du 25 novembre au 14 décembre, avant la page des volontaires ; `a_dispositif` y est « oui » 16 fois contre 27 et 28 chez eux, sans doute un effet de reformulation, non vérifié. Petits effectifs : ordres de grandeur.
+
+**A14** : 27 étalons préparés (aide recentrée, questions `eco_depense` et `cout` avec la phrase nouvelle), page à relire à l'aveugle, fichier `donnees/etalons_q2_a14_2027.json` à valider.
+
+**Idée de l'utilisateur** : ignorer l'ouverture des blocs, ou la mêler aux réponses des lecteurs. Les lecteurs répondent à toutes les questions dans leur appel ; la condition ne fait que mettre à null les réponses d'un bloc sous le seuil (`lire_decision`), et `brut` garde les probabilités. À mesurer gratuitement avant de décider, sur les probabilités gardées en cache : où la condition ferme un bloc que l'humain a ouvert, et où une réponse d'un bloc fermé aurait ajouté une note que l'humain n'a pas.
