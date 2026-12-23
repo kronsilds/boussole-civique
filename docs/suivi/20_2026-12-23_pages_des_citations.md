@@ -3,8 +3,8 @@
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
 > [19](19_2026-12-23_tableaux_des_documents.md), d'où vient le constat.
 
-**Fait sur la branche `claude/affectionate-mclaren-7a8f5a`, à la suite de `e09f555`, en commits locaux. Ni fusionné, ni poussé, ni publié ; aucun appel
-payant.** Rapport et liste des fiches : [pages_visibles_2027.md](../notes/pages_visibles_2027.md).
+**Fait sur la branche `claude/affectionate-mclaren-7a8f5a`, à la suite de `e09f555`, en commits locaux, fusionné en local dans `pipeline-unifie`
+le même jour, export refait. Ni poussé, ni publié ; aucun appel payant.** Rapport et liste des fiches : [pages_visibles_2027.md](../notes/pages_visibles_2027.md).
 
 ## Fait
 
@@ -24,4 +24,4 @@ payant.** Rapport et liste des fiches : [pages_visibles_2027.md](../notes/pages_
 ## Reste à décider ou à faire
 
 - **Olivier** : `m-lisnard-0550`, à renvoyer ou non à la page 4, où la phrase est imprimée avec l'orthographe corrigée.
-- Fusionner, puis `mise-a-jour` et publication.
+- Publier.
