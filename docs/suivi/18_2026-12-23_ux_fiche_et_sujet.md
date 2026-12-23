@@ -204,7 +204,7 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
   Mots / Sens. Souligné quand une recherche est en cours ; Échap y ramène. Barre mesurée de 320 à 1440 px : rien ne déborde. Le test passe
   par ce bouton, à 730 et 390 px. 589 tests en tout.
 
-## Publication du 2026-12-23 (17 h 55, `d41ab09`)
+## Publications du 2026-12-23 (17 h 55, `d41ab09` ; 18 h 09, `16fc897`)
 
 - **Comparé avant l'envoi** : export et index de recherche identiques au site, empreinte pour empreinte (export du 2026-12-22, 21 h 43). Sur
   52 fichiers, 26 de code changent, `survol.js` est nouveau, 25 sont identiques. Les changements non commités (registre, veille, candidats) ne
@@ -213,8 +213,8 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
   signalements et relectures reçus intacts. Dans un navigateur : rangée dépliée (survol et clic), pictos des autres candidats, anneau, fil,
   « Sens » sur grand écran et téléphone, aucune erreur. Service à 460 Mo sur 734 après redémarrage. Pas de vraie recherche « Sens » envoyée.
 - **Trouvé pendant ce contrôle** : avec un sujet ouvert, V n'allait qu'à la vue d'ensemble de ce sujet (nucléaire : cadre décalé, à peine plus
-  large) ; sans sujet, il fonctionnait. V va maintenant toujours à toute l'étendue des deux axes. Un test ajouté (593 en tout). Sur la
-  branche `ux-fiche-sujet`, à fusionner, pousser et publier.
+  large) ; sans sujet, il fonctionnait. V va maintenant toujours à toute l'étendue des deux axes. Un test ajouté (593 en tout). Republié à
+  18 h 09 : seul `survol.js` change ; V vérifié en ligne dans quatre cas, dont un sujet ouvert.
 
 ## P2 : qualité du classement (chantier à part)
 

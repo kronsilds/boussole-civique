@@ -2,7 +2,7 @@
 
 Fichier central de reprise : à lire en premier pour continuer sans relire l'historique. Le détail daté est découpé en dix-huit sous-fichiers dans [docs/suivi/](docs/suivi/) ; ce fichier garde l'état courant, les décisions durables, ce qui reste à faire et l'index.
 
-Dernière mise à jour le 2026-12-23 — Fiche d'une proposition et classement par sujet refaits d'après huit critiques UX, fusionnés et poussés (`81ea9a5`) ; survols, proposition ouverte cerclée, touche V et ordre thème › sujet › candidat › proposition : fusionnés et poussés (`b8ffbec`), comme le bouton « Chercher » et la réparation des « Rangées » (`e43abee`) et du filet de « Sujet » (`2c65b58`) ; tout est publié sur Atlas depuis 17 h 55 (`d41ab09`) ([suivi 18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
+Dernière mise à jour le 2026-12-23 — Fiche d'une proposition et classement par sujet refaits d'après huit critiques UX, fusionnés et poussés (`81ea9a5`) ; survols, proposition ouverte cerclée, touche V et ordre thème › sujet › candidat › proposition : fusionnés et poussés (`b8ffbec`), comme le bouton « Chercher » et la réparation des « Rangées » (`e43abee`) et du filet de « Sujet » (`2c65b58`) ; tout est publié sur Atlas (18 h 09, `16fc897`) ([suivi 18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 
 Le 2026-12-22 — Un seul classement, celui des sujets, et sujets dans les « Rangées » et les fiches ; nettoyage des textes, réponses par sujet ; publié sur Atlas le jour même ([suivi 17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 
@@ -71,7 +71,7 @@ Décisions datées depuis le 2026-11-05 :
 
 ## À faire (état au 2026-12-22)
 
-- **Fiche et « Sujet »** (2026-12-23) : fusionné et poussé ; survols, repères, « Chercher » et « Rangées » publiés le 2026-12-23 ; reste à publier la touche V corrigée dans un sujet ; décider de la suite des P1 (focus rendu à la fermeture, jauges, étoile du candidat, candidats par catégorie et pictogrammes : faits ; restent le focus d'une fiche à l'autre et les cibles) ; à part, trier les 31 questions à catégories composites ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
+- **Fiche et « Sujet »** (2026-12-23) : fusionné et poussé ; survols, repères, « Chercher » et « Rangées » publiés le 2026-12-23 ; décider de la suite des P1 (focus rendu à la fermeture, jauges, étoile du candidat, candidats par catégorie et pictogrammes : faits ; restent le focus d'une fiche à l'autre et les cibles) ; à part, trier les 31 questions à catégories composites ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 - **Migration vers les sujets** : publiée le 2026-12-22 ; reste la renotation complète, à chiffrer en v8 ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 - **Travaux locaux non commités** : ajouts au registre et à la veille, audits v8, communication d'Atlas ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 
