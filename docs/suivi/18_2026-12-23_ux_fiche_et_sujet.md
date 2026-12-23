@@ -3,7 +3,8 @@
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [17](17_2026-12-22_migration_sujets.md).
 
 **P0, puis des P1 : focus rendu à la fermeture, jauges et graphiques, faits sur la branche `ux-fiche-sujet` (worktree
-`.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`). Rien n'est fusionné ni publié.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
+`.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`), fusionnés dans `pipeline-unifie` en local le 2026-12-23. Rien n'est
+poussé ni publié.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
 les textes et les tests bougent.
 
 Point de départ : huit critiques de deux captures (`m-attal-0715`, responsabilité budgétaire, en sombre ; `m-attal-0717`,
@@ -136,6 +137,12 @@ Où c'est : `fiche.js` (`slider`, `cleJauges`, `caracteristiquesDetail`), `donne
 - Non repris : les curseurs miniatures de la fiche d'un candidat (« Ses thèmes »), où le mot reste dessous.
 - Captures comparées : `runs/essais_visuels_2026-12-23/comparatif.html` (hors du dépôt). Le prototype cliquable de ce dossier ne marche
   plus que sur le commit `3c219cd` : ses variantes sont maintenant dans la page.
+- Alignements (signalés par Olivier sur une capture, après la fusion) : dans l'en-tête d'une fiche, candidat, thème et sujet étaient
+  sur trois lignes de base (jusqu'à 3 px d'écart) ; le picto du titre de « Sujet » était 4 px trop bas. Cause : un picto placé en
+  premier donnait sa ligne à la rangée. Règle : **le mot donne la ligne, l'étoile ou le picto se centre sur lui** (`.fil-titre svg`,
+  `.nv-titre .chip-picto`). Écart restant : 0,3 px au plus. Même défaut corrigé dans les fiches de candidat et de thème ; les autres
+  étoiles et pictos de 20 vues, à 1904 et 390 px, sont à 1,4 px au plus de leur mot, ou centrés exprès sur une carte de deux
+  lignes. Un test ajouté (579 en tout).
 
 ## P2 : qualité du classement (chantier à part)
 
@@ -153,8 +160,9 @@ Où c'est : `fiche.js` (`slider`, `cleJauges`, `caracteristiquesDetail`), `donne
 
 ## Fusion
 
-- Avec `pipeline-unifie` (`8214e78`) : fusion simulée sans conflit. Les changements non commités de ce dossier n'y sont pas
-  comptés.
+- Dans `pipeline-unifie` : faite en local le 2026-12-23, en avance rapide depuis `8214e78`. Les changements non commités des autres
+  chantiers (registre, veille, candidats) sont restés identiques, empreintes comparées ; aucun fichier en commun. 578 tests passent
+  sur la version fusionnée, avec ces changements en place. Ni poussée, ni publiée.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.

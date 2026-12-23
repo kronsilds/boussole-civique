@@ -2,7 +2,7 @@
 
 Fichier central de reprise : à lire en premier pour continuer sans relire l'historique. Le détail daté est découpé en dix-huit sous-fichiers dans [docs/suivi/](docs/suivi/) ; ce fichier garde l'état courant, les décisions durables, ce qui reste à faire et l'index.
 
-Dernière mise à jour le 2026-12-23 — Fiche d'une proposition et classement par sujet refaits d'après huit critiques UX, sur la branche `ux-fiche-sujet`, ni fusionnés ni publiés ([suivi 18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
+Dernière mise à jour le 2026-12-23 — Fiche d'une proposition et classement par sujet refaits d'après huit critiques UX, fusionnés dans `pipeline-unifie` en local, ni poussés ni publiés ([suivi 18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 
 Le 2026-12-22 — Un seul classement, celui des sujets, et sujets dans les « Rangées » et les fiches ; nettoyage des textes, réponses par sujet ; publié sur Atlas le jour même ([suivi 17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 
@@ -70,7 +70,7 @@ Décisions datées depuis le 2026-11-05 :
 
 ## À faire (état au 2026-12-22)
 
-- **Fiche et « Sujet »** (2026-12-23) : décider de la fusion de `ux-fiche-sujet`, puis de la suite des P1 (focus rendu à la fermeture, jauges, étoile du candidat, candidats par catégorie et pictogrammes : faits ; restent le focus d'une fiche à l'autre et les cibles) ; à part, trier les 31 questions à catégories composites ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
+- **Fiche et « Sujet »** (2026-12-23) : fusionné en local ; décider de la publication, puis de la suite des P1 (focus rendu à la fermeture, jauges, étoile du candidat, candidats par catégorie et pictogrammes : faits ; restent le focus d'une fiche à l'autre et les cibles) ; à part, trier les 31 questions à catégories composites ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 - **Migration vers les sujets** : publiée le 2026-12-22 ; reste la renotation complète, à chiffrer en v8 ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 - **Travaux locaux non commités** : ajouts au registre et à la veille, audits v8, communication d'Atlas ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 

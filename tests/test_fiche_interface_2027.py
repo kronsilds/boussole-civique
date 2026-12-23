@@ -269,6 +269,24 @@ class FicheTests(unittest.TestCase):
         for uid, picto in (("mixte", "nonRelu"), ("passage", "nonRelu"), ("non-lue", "nonRelu"), ("relue", "relu")):
             self.assertEqual(self.fiche(uid).locator(".fiche-statut .picto-mot").get_attribute("data-picto"), picto)
 
+    def test_le_mot_donne_la_ligne_pas_le_picto(self):
+        # haut du mot et milieu de l'étoile ou du picto, par rapport au milieu du mot, pour chaque élément du sélecteur
+        lire = """es => es.map(e => {
+            const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), r = document.createRange(); r.selectNodeContents(w.nextNode());
+            const mot = r.getClientRects()[0], svg = e.querySelector("svg")?.getBoundingClientRect();
+            return [mot.top, svg ? (svg.top + svg.bottom - mot.top - mot.bottom) / 2 : 0]; })"""
+        def controler(selecteur, combien):
+            mesures = self.page.locator(selecteur).evaluate_all(lire)
+            self.assertEqual(len(mesures), combien, selecteur)
+            self.assertLess(max(h for h, _ in mesures) - min(h for h, _ in mesures), .6, f"{selecteur} : une seule ligne")
+            self.assertLess(max(abs(e) for _, e in mesures), 1.5, f"{selecteur} : picto centré sur le mot")
+        self.fiche("mixte")
+        controler("#detail .fil-titre > *", 5)  # candidat · thème · sujet
+        controler(".sj-reponses h2.nv-titre", 1)
+        self.assertGreaterEqual(min(self.page.locator("#detail .fil-lien").evaluate_all("es => es.map(e => e.getBoundingClientRect().height)")), 23.9)
+        self.vue("affichage=carte&etoile=a:securite", "#detail .fil-titre")
+        controler("#detail .fil-titre > *", 3)
+
     # ---------- au clavier : où l'on se retrouve en fermant ----------
     def vue(self, parametres, attendre):
         self.page.goto("about:blank")

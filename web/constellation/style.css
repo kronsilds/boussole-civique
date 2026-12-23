@@ -743,7 +743,8 @@ circle.onde + circle.onde { animation-delay: .65s; }
 .fil-titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; padding-right: 30px; }
 .fil-titre .sep { color: var(--text-muted); }
 .fil-niveau { display: inline-flex; align-items: baseline; min-width: 0; }
-.fil-niveau svg { flex: none; }
+/* Le mot donne la ligne de base, jamais l'étoile ni le picto qui le précède : centrés sur lui, ils ne la déplacent pas. */
+.fil-titre svg { flex: none; align-self: center; }
 .fil-lien { all: unset; display: inline-flex; align-items: baseline; cursor: pointer; border-radius: 5px; padding: 0 3px; margin: 0 -3px;
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
@@ -751,7 +752,7 @@ circle.onde + circle.onde { animation-delay: .65s; }
 .fil-lien:focus-visible { outline: 2px solid var(--focus); }
 /* Fiche d'une proposition : le chemin en retrait, le titre au premier plan. Liens soulignés au survol et au clavier seulement. */
 .fil-haut { font-size: 12.5px; line-height: 1.4; color: var(--text-secondary); margin-bottom: 3px; }
-.fil-haut .fil-lien { text-decoration-color: transparent; min-height: 24px; align-items: center; }
+.fil-haut .fil-lien { text-decoration-color: transparent; padding-block: calc((24px - 1.4em) / 2); }  /* cible de 24 px */
 .fiche-fermer { top: 6px; right: 8px; }
 .backchart { display: none; margin: 0 16px 6px 0; }
 @media (max-width: 1000px) { .backchart { display: inline-block; } }

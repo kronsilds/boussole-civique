@@ -149,6 +149,8 @@ body.affichage-sujet #viewToggle { display: none; }
 .sj-reste { margin: 6px 0 10px; font-size: 12.5px; }
 .sj-reste summary { cursor: pointer; color: var(--text-muted); margin-bottom: 6px; }
 .nv-titre { font: 600 22px/1.25 var(--font-titre); margin: 0; overflow-wrap: anywhere; }
+/* Picto de 15 px centré sur les capitales du titre ; son dessin, en retrait dans sa boîte, part du même bord que la question. */
+.nv-titre .chip-picto { vertical-align: calc(.33em - 7.5px); margin-left: -2px; }
 .nv-tete { justify-content: space-between; gap: 3px 14px; border-top: var(--separateur); padding-top: 14px; }
 .nv-tete:first-of-type { border-top: 0; }
 .nv-cherche { width: 100%; max-width: 390px; margin: 0; }
