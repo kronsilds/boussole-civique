@@ -198,7 +198,7 @@ chaque genre, dans 9 vues, à 1440 et 390 px : 22 genres sur 43 le perdaient sur
   il y est ramené.
 - Six tests ajoutés, dont cinq échouent avec l'ancien code ; le sixième garde l'usage à la souris. Pas testé : lecteur d'écran, téléphone réel.
 - `pipeline-unifie` (tableaux et pages des citations, `be360d4`) est repris dans la branche : 662 tests passent, focus remesuré avec une fiche à
-  tableau. Sur la branche `ux-fiche-sujet`, à fusionner.
+  tableau. Fusionné en local le 2026-12-24, ni poussé ni publié.
 
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 
@@ -262,6 +262,8 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
   autres chantiers. Poussée et publiée le même jour.
 - « Sens » dans l'aperçu, bouton « Chercher » et « Rangées » (`7f15210`, `bad4495`, `e43abee`) : fusionnés en local le même jour, en avance
   rapide depuis `34b7651`. Poussés et publiés le même jour.
+- Focus dans la fiche (`9f05837`, `7a8bb99`) : fusionné en local le 2026-12-24, en avance rapide depuis `be360d4`, sans fichier en commun
+  avec les changements non commités. Ni poussé, ni publié.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.
