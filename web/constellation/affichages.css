@@ -524,7 +524,11 @@ option { font-weight: 400; background: var(--surface-1); }
 .sj-rep, .sj-question, .sj-chip, .nv-sujet, .nv-theme, .nom-cand, .rp-case, .sj-rang[data-c], table.data tr.clickable { transition: opacity .15s, background-color .16s, border-color .16s, box-shadow .16s; }
 :is(.sj-rep, .sj-ligne, .sj-groupe .sj-qui, .cand-theme, .fiche-prop, .fs-nom, .fil-niveau, .nv-sujet, .nv-theme, .sj-chip:not([aria-pressed="true"])).lie,
 .sj-rep li button.lie:not(.sel), .axlist li button.lie, :root[data-habillage] .fil-ariane li > .lie, table.data tr.lie { background: var(--surface-2); }
-.sj-rep.lie, .sj-rep.proche { box-shadow: inset 3px 0 0 var(--cand); }
+/* Le filet du candidat passe à côté du bloc : le fond du nom choisi et celui de la proposition ouverte débordent de 5 px et le couperaient. */
+.sj-rep { position: relative; }
+.sj-rep:is(.lie, .proche)::before { content: ""; position: absolute; inset-block: 0; left: -9px; width: 3px; background: var(--cand); }
+.sj-rep.lie { box-shadow: -6px 0 0 var(--surface-2); }
+@media (max-width: 560px) { .sj-rep:is(.lie, .proche)::before { left: -8px; width: 2px; } }
 .sj-qui .sj-candidat:is(.lie, .proche):not([aria-pressed="true"]) { text-decoration: underline; text-decoration-color: var(--cand); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .sj-rep li button.lie:not(.sel) { color: var(--text-primary); }
 .nom-cand.lie, .nom-cand.proche { color: var(--text-primary); font-weight: 600; }

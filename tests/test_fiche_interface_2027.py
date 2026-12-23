@@ -323,6 +323,17 @@ class FicheTests(unittest.TestCase):
                 self.page.mouse.move(2, 2)
                 self.page.wait_for_function("!document.querySelector('.lie, .proche, .efface')")
 
+    def test_le_filet_du_candidat_ne_passe_pas_sous_les_fonds(self):
+        self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+        for largeur in (1440, 390):
+            with self.subTest(largeur):
+                self.page.set_viewport_size({"width": largeur, "height": 1000})
+                self.fiche("mixte")
+                self.page.evaluate("mettreEnValeur('p:mixte')")
+                filet, fonds = self.page.locator(".sj-rep.proche, .sj-rep.lie").first.evaluate("""e => { const f = getComputedStyle(e, "::before"), b = e.getBoundingClientRect();
+                    return [b.left + parseFloat(f.left) + parseFloat(f.width), Math.min(...[...e.querySelectorAll("button")].map(x => x.getBoundingClientRect().left))]; }""")
+                self.assertLessEqual(filet, fonds)
+
     def test_survoler_une_proposition_n_efface_rien_dans_un_texte(self):
         self.fiche("mixte")
         ici = self.page.locator("#reponsesView button[data-id='b1']")  # une ligne sous chaque question

@@ -174,6 +174,10 @@ Demandé par Olivier le 2026-12-23, sur la version fusionnée. État des lieux m
   noms masqués respectés. Pas testé : lecteur d'écran, téléphone réel.
 - Limite : une proposition sans note sur les deux axes n'est pas sur la carte ; elle n'a donc pas d'anneau. Sa fiche reste ouverte.
 
+- Filet de couleur du candidat, dans « Sujet » (signalé par Olivier sur une capture) : il passait sous le fond du nom choisi et de la
+  proposition ouverte, qui débordent de 5 px. Il est maintenant à côté du bloc, dans l'intervalle des colonnes (8 px au moins de 340 à
+  1920 px). Un test ajouté (592 en tout). Sur la branche `ux-fiche-sujet`, à fusionner.
+
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 
 Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publié sur Atlas le 2026-12-22.
