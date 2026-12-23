@@ -29,6 +29,8 @@
 }
 @media (max-width: 350px) {
   .detail blockquote.avec-contexte:has(.tab), .detail blockquote:has(.tab.cit) { padding-inline: 8px 6px; }
-  .tab th, .tab td { padding-inline: 2px; }
+  .detail .tab { font-size: 11px; }
+  .tab th, .tab td { padding-inline: 1px; }
+  .tab thead th, .tab thead td { font-size: 10px; }
   .tab tbody th { min-width: 70px; overflow-wrap: anywhere; hyphens: auto; }
 }

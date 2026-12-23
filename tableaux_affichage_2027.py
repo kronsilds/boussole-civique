@@ -18,21 +18,31 @@ import export_interface_2027 as ei
 import point_programme_2027 as PP
 import tableaux_2027 as T
 import tableaux_corpus_2027 as TC
-from texte_lecture_2027 import nettoyer, original
+from texte_lecture_2027 import nettoyer, original, presenter
 
 REPERE = "\ufffc"     # « caractere de remplacement d'objet » : la place d'un objet dans un texte
 _PRIVE = 0xE000       # un caractere distinct par tableau pendant le calcul
 
 
-def oublier(export: dict[str, Any]) -> None:
-    """Retire les tableaux d'un export precedent (ligne gardee en attendant sa validation, reglage eteint depuis)."""
+def oublier(export: dict[str, Any], mesures: dict[str, dict[str, Any]], corpus: Path) -> None:
+    """Retire les tableaux d'un export precedent. Une ligne en revision est gardee d'un export a l'autre, avec son passage a
+    tableau : il est recalcule comme l'export le fait sans tableaux, pour qu'eteindre le reglage rende l'export d'avant."""
     export.pop("tableaux", None)
     for row in export["proposals"]:
-        row.pop("tb", None)
         row.pop("tbv", None)
-        if REPERE in "".join(row.get("ctx") or []):
-            row["ctx"] = [" ".join(t.replace(REPERE, " ").split()) for t in row["ctx"]]
-            (row.get("original") or {}).pop("ctx", None)
+        if "tb" not in row and REPERE not in "".join(row.get("ctx") or []):
+            continue
+        row.pop("tb", None)
+        row.pop("ctx", None)
+        sans_passage = row.pop("tbs", None)   # elle n'en avait pas (ligne plus ancienne que `ctx`) : ne pas lui en inventer
+        (row.get("original") or {}).pop("ctx", None)
+        if row.get("original") == {}:
+            del row["original"]
+        src = _source(row, mesures[row["id"]]) if row["id"] in mesures and not sans_passage else None
+        ctx = PP.point_de_mesure({"versions": [{"sources": [src]}]}, corpus / "texts", avant_max=500, apres_max=200) if src else None
+        if ctx and ctx["repere"]:
+            row["ctx"] = [ctx["avant"], ctx["apres"]]
+            presenter(row)
 
 
 def _source(row: dict[str, Any], m: dict[str, Any]) -> dict[str, Any] | None:
@@ -146,12 +156,12 @@ def compact(t: dict[str, Any], p: int | None) -> dict[str, Any]:
 
 def completer_export(export: dict[str, Any], base: dict[str, Any], corpus: Path, reglages: dict[str, Any]) -> dict[str, int] | None:
     """Pose `tb`, `tbv` et `tableaux` dans l'export. Sans effet, sauf menage, si le reglage « affichage » est eteint."""
-    oublier(export)
+    mesures = {m["uid"]: m for m in base["mesures"]}
+    oublier(export, mesures, corpus)
     if not reglages["affichage"]:
         return None
     from programme_corpus_2027 import load_manifest
     documents = {d["content_hash"]: d for d in load_manifest(corpus)["documents"].values() if d.get("content_hash")}
-    mesures = {m["uid"]: m for m in base["mesures"]}
     records: dict[str, dict[str, Any] | None] = {}
     segments: dict[str, list[dict[str, Any]]] = {}
     tables: dict[str, dict[str, Any]] = {}
@@ -176,7 +186,8 @@ def completer_export(export: dict[str, Any], base: dict[str, Any], corpus: Path,
             comptes["a_verifier"] += 1
             continue
         if "ctx" in vue:
-            row.pop("ctx", None)
+            if row.pop("ctx", None) is None:
+                row["tbs"] = 1
             (row.get("original") or {}).pop("ctx", None)
             if vue["ctx"]:
                 row["ctx"] = [nettoyer(x) for x in vue["ctx"]]
@@ -185,6 +196,7 @@ def completer_export(export: dict[str, Any], base: dict[str, Any], corpus: Path,
             if row.get("original") == {}:
                 del row["original"]
         if not vue.get("tb"):
+            row["tb"] = []   # passage coupe avant un tableau qu'il ne montre pas : `oublier` doit savoir le refaire
             continue
         par_id = {t["id"]: t for t in record["tableaux"]}
         for x in vue["tb"]:

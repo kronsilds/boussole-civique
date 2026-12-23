@@ -479,10 +479,24 @@ class Affichage(Corpus):
         self.tables[0]["etat"] = T.A_VERIFIER
         self.assertEqual(TA.passage(self.segments, self.source("Taxe anti-dumping 2 3 5 5 5"), self.tables), {"tbv": 1})
         self.assertIsNone(TA.passage(self.segments, self.source(PROSE), self.tables))
-        # reglage eteint apres coup : la ligne gardee d'un export precedent perd son tableau, pas son passage
-        e = {"tableaux": {"x": {}}, "proposals": [{"id": "z", "quote": "q", "ctx": ["Avant " + TA.REPERE + " fin", ""], "tb": [{"t": "x", "r": "avant"}]}]}
-        TA.completer_export(e, {"mesures": []}, self.root, {**ALLUME, "affichage": False})
-        self.assertEqual(e, {"proposals": [{"id": "z", "quote": "q", "ctx": ["Avant fin", ""]}]})
+
+    def test_ligne_en_revision_gardee_d_un_export_a_l_autre(self):
+        """Elle arrive avec le passage de l'export precedent : allumer deux fois ne change rien, eteindre rend celui d'avant."""
+        eteint = {**ALLUME, "affichage": False}
+        for citation, ancienne in ((PROSE, False), (PROSE, True), ("Taxe anti-dumping 2 3 5 5 5", False), ("Grande fraude fiscale 5 7 10 10 10 Bénéfice", False)):
+            with self.subTest(citation, ancienne=ancienne):
+                avant = self.export(citation, eteint)[0]
+                if ancienne:   # publiee avant que l'export n'ait des passages
+                    del avant["proposals"][0]["ctx"]
+                base = {"mesures": [{"uid": "m-a-1", "versions": [{"sources": [self.source(citation)]}]}]}
+                e = copy.deepcopy(avant)
+                TA.completer_export(e, base, self.root, ALLUME)
+                allume = copy.deepcopy(e)
+                self.assertIn("tableaux", allume)
+                TA.completer_export(e, base, self.root, ALLUME)
+                self.assertEqual(e, allume)
+                TA.completer_export(e, base, self.root, eteint)
+                self.assertEqual(e, avant)
 
     def test_pages_fixes(self):
         import pages_candidats_2027 as PCA
