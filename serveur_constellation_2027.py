@@ -477,13 +477,16 @@ def main() -> int:
     parser.add_argument("--sans-contributions", action="store_true",
                         help="Refuse les sources proposees et les erreurs signalees (lecture seule stricte)")
     parser.add_argument("--sans-recherche", action="store_true", help="Ferme la recherche par le sens")
+    parser.add_argument("--recherche-de", metavar="DOSSIER", help="Index, cle et budget de la recherche par le sens lus dans ce "
+                        "dossier : pour un apercu depuis une copie de travail, qui ne les a pas")
     parser.add_argument("--proxy", action="store_true",
                         help="Derriere un proxy HTTPS sur cette machine : limite le debit par visiteur (X-Forwarded-For)")
     args = parser.parse_args()
     if args.proxy and args.reseau:
         parser.error("--proxy et --reseau sont incompatibles : derriere un proxy, le serveur n'ecoute que sur 127.0.0.1.")
     racine = Path(args.racine)
-    handler = fabriquer_handler(racine, not args.sans_contributions, args.proxy, not args.sans_recherche)
+    recherche = None if args.sans_recherche else RC.EnLigne(Path(args.recherche_de or racine))
+    handler = fabriquer_handler(racine, not args.sans_contributions, args.proxy, recherche)
     try:
         serveur = Serveur(("0.0.0.0" if args.reseau else "127.0.0.1", args.port), handler)
     except OSError as exc:
@@ -493,6 +496,8 @@ def main() -> int:
     print(f"Constellation : http://127.0.0.1:{args.port}/  (Ctrl+C pour arreter)", flush=True)
     print("Contributions : " + ("fermees." if args.sans_contributions
                                  else f"ouvertes, enregistrees dans {CONTRIBUTIONS} et {SIGNALEMENTS}."), flush=True)
+    manque = "--sans-recherche" if recherche is None else recherche.manque()
+    print("Recherche par le sens : " + (f"FERMEE, le choix « Sens » n'apparait pas ({manque})." if manque else "ouverte."), flush=True)
     if args.reseau:
         from tableau_de_bord_2027 import adresses_reseau
         for ip in adresses_reseau():

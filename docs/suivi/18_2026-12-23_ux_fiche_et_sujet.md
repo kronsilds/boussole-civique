@@ -174,6 +174,16 @@ Demandé par Olivier le 2026-12-23, sur la version fusionnée. État des lieux m
   noms masqués respectés. Pas testé : lecteur d'écran, téléphone réel.
 - Limite : une proposition sans note sur les deux axes n'est pas sur la carte ; elle n'a donc pas d'anneau. Sa fiche reste ouverte.
 
+## Recherche « Sens » absente de l'aperçu
+
+- Signalé par Olivier après la fusion : « on a encore perdu la recherche par le sens ». Le code était intact. L'aperçu tournait depuis la
+  copie de travail, qui n'a ni l'index (58 Mo, ignoré par git) ni `.env.recherche` ; un serveur sans index cache le choix sans rien dire.
+- Relancé depuis le dossier principal, « Sens » est présent et cherche dans neuf vues, à 1440 et 390 px, et sous « Chercher une
+  proposition » dans les pages Candidats (index réel, 14 840 propositions). L'appel à OpenRouter était simulé, donc rien dépensé.
+- Pour que cela ne se reproduise pas : `--recherche-de DOSSIER` (l'index, la clé et le budget d'un autre dossier) ; le serveur dit au
+  démarrage si la recherche est ouverte et sinon pourquoi ; un test passe par les neuf vues, sur grand écran et sur téléphone. Vérifié en
+  cachant exprès « Sens » dans une seule vue du téléphone : le test échoue.
+
 ## P2 : qualité du classement (chantier à part)
 
 À ne pas mêler à l'interface ni à la renotation v8 : la v8 change les axes, pas les réponses par sujet.

@@ -440,14 +440,21 @@ class EnLigne:
         self.cache: OrderedDict[str, Any] = OrderedDict()
         self.cle_index = None
 
-    def disponible(self) -> bool:
+    def manque(self) -> str:
+        """Ce qui empeche de repondre, en quelques mots ; vide si la recherche est possible."""
         if not (self.npy.is_file() and self.meta.is_file()):
-            return False
+            return f"index absent de {self.npy.parent}"
         try:
             import numpy  # noqa: F401
-            return self.encodeur is not None or bool(lire_config(self.racine).get("OPENROUTER_RECHERCHE_KEY"))
-        except (ImportError, ValueError, OSError):
-            return False
+            cle = self.encodeur is not None or lire_config(self.racine).get("OPENROUTER_RECHERCHE_KEY")
+        except ImportError:
+            return "numpy n'est pas installe"
+        except (ValueError, OSError):
+            return ".env.recherche illisible"
+        return "" if cle else "cle absente de .env.recherche"
+
+    def disponible(self) -> bool:
+        return not self.manque()
 
     def _charger(self) -> None:
         import numpy as np
