@@ -951,32 +951,39 @@ function passageDe(p) {
     if (extrait.split(ouvrant).length <= extrait.split(fermant).length || !apres?.startsWith(fermant)) continue;
     extrait += (fermant === "»" ? "\u00a0" : "") + fermant; apres = apres.slice(1).trim();
   }
-  const lisible = t => (/[\p{L}\d]/u.test(t || "") ? t : "");
+  const lisible = t => (/[\p{L}\d\ufffc]/u.test(t || "") ? t : "");
   return { extrait, avant: lisible(avant), apres: lisible(apres) };
 }
 function extraitDetail(box, p) {
   if (p.quote) {
     // Pas de guillemets ajoutés : le bloc et son titre disent que c'est un extrait, ceux qu'on y lit sont ceux du document.
     const { extrait, avant, apres } = passageDe(p), q = creer("blockquote", "extrait"), cle = "passage|" + p.id;
-    if (avant) q.append(creer("span", "ctx", maskText(avant)), " ");
-    q.append(creer("span", "cit", maskText(extrait)));
-    if (apres) q.append(" ", creer("span", "ctx", maskText(apres)));
+    // Un tableau du passage garde ses lignes et ses colonnes (tableaux.js), à sa place, une seule fois.
+    const [cite] = tableauxDe(p, "citation"), avecTableau = tableauxDe(p, "avant", "apres", "page").length;
+    if (avant) q.append(...passageEls(avant, tableauxDe(p, "avant")));
+    q.append(cite ? citationTableau(p, cite) : creer("span", "cit", maskText(extrait)));
+    if (apres) q.append(" ", ...passageEls(apres, tableauxDe(p, "apres")));
     box.append(voix("Extrait du document source"), q);
+    if (p.tbv) box.append(creer("p", "tab-note", "Cet extrait vient d’un tableau dont l’Atlas n’a pas pu relire les colonnes : les nombres se lisent dans le document."));
+    const aPart = tableauxDe(p, "page").map(ref => {
+      const d = creer("div", "fiche-tab"); d.append(voix("Tableau de la même page", "l’extrait en chevauche le bord"), tableauEl(ref)); return d;
+    });
     // Contexte relevé ailleurs dans le document (p.cx), sauf s'il est déjà dans l'extrait ou son passage.
-    const contexte = p.cx && !texteNu(`${avant} ${extrait} ${apres}`).includes(texteNu(p.cx)) ? creer("div", "fiche-cx") : null;
+    const contexte = p.cx && !texteNu(`${avant} ${extrait} ${apres} ${texteDesTableaux(p)}`).includes(texteNu(p.cx)) ? creer("div", "fiche-cx") : null;
     if (contexte) contexte.append(voix("Contexte", "autre extrait du même document"), creer("blockquote", "", maskText(p.cx)));
-    if (avant || apres || contexte) {
-      const passage = avant || apres, b = bouton("", () => montrer(!DEPLIES.has(cle)), "linkbtn contexte"), l = creer("div", "fiche-passage");
+    if (avant || apres || contexte || cite || aPart.length) {
+      const passage = avant || apres || cite, b = bouton("", () => montrer(!DEPLIES.has(cle)), "linkbtn contexte"), l = creer("div", "fiche-passage");
       const montrer = ouvert => {
         if (ouvert) DEPLIES.add(cle); else DEPLIES.delete(cle);
         q.classList.toggle("avec-contexte", ouvert && !!passage);  // l'extrait ressort de ce qui l'entoure
-        if (contexte) contexte.hidden = !ouvert;
+        for (const e of [contexte, ...aPart]) if (e) e.hidden = !ouvert;
         b.setAttribute("aria-expanded", String(ouvert));
-        b.textContent = ouvert ? "Réduire à l’extrait" : passage ? "Lire le passage complet" : "Lire le contexte";
+        b.textContent = ouvert ? "Réduire à l’extrait" : cite ? "Lire le tableau complet" : avecTableau ? "Lire le passage complet et son tableau"
+          : passage ? "Lire le passage complet" : "Lire le contexte";
       };
       montrer(DEPLIES.has(cle));
       l.append(b);
-      box.append(...[contexte, l].filter(Boolean));
+      box.append(...[contexte, ...aPart, l].filter(Boolean));
     }
   }
   box.append(sourceDe(p));

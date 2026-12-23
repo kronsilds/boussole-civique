@@ -105,6 +105,12 @@ article:target{border-color:var(--cc);box-shadow:0 0 0 2px var(--cc)}
 article h3{font-size:19px;margin:0}
 blockquote{margin:12px 0;padding:2px 0 2px 16px;border-left:3px solid var(--cc);font-family:var(--titre);font-style:italic;font-size:17px;color:var(--texte)}
 blockquote::before{content:"« "}blockquote::after{content:" »"}
+.tab{margin:12px 0;font-size:14px;line-height:1.4}.tab figcaption{margin-bottom:6px;color:var(--gris)}.tab figcaption b{color:var(--texte)}
+/* trop large : il defile seul, et une ombre au bord dit qu'il reste des colonnes */
+.tab-cadre{overflow-x:auto;background:linear-gradient(90deg,var(--carte) 30%,transparent) 0/28px 100% no-repeat local,linear-gradient(270deg,var(--carte) 30%,transparent) 100%/28px 100% no-repeat local,
+linear-gradient(90deg,var(--trait),transparent) 0/12px 100% no-repeat,linear-gradient(270deg,var(--trait),transparent) 100%/12px 100% no-repeat}
+.tab table{border-collapse:collapse;font-variant-numeric:tabular-nums}.tab th,.tab td{padding:5px 8px;border-bottom:1px solid var(--trait);text-align:left;vertical-align:baseline;font-weight:400;overflow-wrap:break-word}
+.tab tbody th{min-width:110px}.tab .val{text-align:right}.tab td.val{white-space:nowrap}.tab thead .val{vertical-align:bottom}.tab .total>*,.tab .citee>th,.tab .citee>.val{font-weight:600}.tab .citee>:first-child{box-shadow:inset 3px 0 0 var(--cc)}
 .pied{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:8px 0 0;font-size:13px;color:var(--gris)}
 .pied .source{flex:1;min-width:220px}.pied .bouton{color:var(--encre);text-decoration:none}
 .badge{display:inline-block;border:1px solid var(--trait);border-radius:6px;padding:0 7px;font-size:12px;margin-left:6px}
@@ -117,7 +123,7 @@ details li span{color:var(--gris);font-size:12px;display:block}
 .note{margin-top:36px;color:var(--gris);font-size:13px;border-top:1px solid var(--trait);padding-top:14px}
 @media (max-width:560px){.haut .cadre{padding:0 12px;gap:8px}.fil{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.3}.fil li{max-width:100%}
 .fil li:not(:nth-last-child(-n+2)){display:none}.fil li:nth-last-child(2){font-size:12px}.fil li:nth-last-child(2)::before{content:"‹"}.fil li:last-child::before{content:none}
-article{padding:15px 16px}blockquote{font-size:16px}.grille{grid-template-columns:1fr 1fr}.candidats{grid-template-columns:1fr}
+article{padding:15px 16px}.tab{font-size:12px}.tab th,.tab td{padding:4px 3px}.tab tbody th{min-width:80px}.repli>.tab{margin-left:0}blockquote{font-size:16px}.grille{grid-template-columns:1fr 1fr}.candidats{grid-template-columns:1fr}
 .grille:not(.candidats) a{padding:9px 10px;font-size:13px;gap:5px 7px}section>h2{font-size:18px}section>h2 .pi{display:none}}
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 .rep{margin-top:12px;border-top:1px solid var(--trait);padding-top:10px}
@@ -282,6 +288,7 @@ class Corpus:
         self.genere = date_fr((export.get("meta") or {}).get("genere_le"))
         self.themes = {t["id"]: t.get("label") or t["id"] for t in export.get("themes") or []}
         self.sources = export.get("sources") or []
+        self.tableaux = export.get("tableaux") or {}
         par: dict[str, dict[str, list[dict]]] = {}
         # `ro` (roles_2027.py) : reprise, incluse, sans mesure ou pas encore classee. Ces fiches ne sont comptees nulle part ;
         # une reprise ou une fiche incluse se lit sous la fiche qui la porte, les autres sur la page du candidat.
@@ -637,10 +644,51 @@ def reponses_question(corpus: Corpus, p: dict, s: str, question: dict, indice: i
             f'<p class="rep-regle"><a href="{vue}">Voir qui répond quoi, colonne par colonne →</a></p>') + '</div>')
 
 
-def passage(p: dict) -> str:
+def tableau(t: dict, cites: list[str], seules: bool = False) -> str:
+    """Tableau du document (export : `tableaux`). `seules` : les lignes citees ; sinon toutes, celles-la marquees."""
+    def val(v: str | None) -> bool:
+        return bool(v and len(v) < 16 and re.match(r"[\s(+−–~≈-]*\d", v))
+    n = len(t["r"][0]["c"]) if t["r"] else 0
+    groupes = max([len(t.get("hg") or [])] + [len(r.get("g") or []) for r in t["r"]])
+    droite = {False: "", True: ' class="val"'}
+    tete, lignes = "", ""
+    if t["h"]:
+        titres = [*(t.get("hg") or [""] * groupes), *t["h"]]
+        chiffree = [False] * (len(titres) - n) + [sum(val(r["c"][j]) for r in t["r"]) > len(t["r"]) / 2 for j in range(n)]
+        tete = "<thead><tr>" + "".join(f'<th scope="col"{droite[v]}>{e(h)}</th>' if h else "<td></td>" for h, v in zip(titres, chiffree)) + "</tr></thead>"
+    for r in t["r"]:
+        if seules and r["i"] not in cites:
+            continue
+        classes = ["total"] * (r.get("k") in ("total", "sous_total")) + ["citee"] * (r["i"] in cites)
+        classes, retrait_px = " ".join(classes), 8 + 14 * min(r.get("n", 0), 3)
+        lignes += (f'<tr class="{classes}">' + "".join(f"<td>{e(g)}</td>" for g in (r.get("g") or [""] * groupes))
+                   + f'<th scope="row" style="padding-left:{retrait_px}px">{e(r["l"] or "Sous-total")}</th>'
+                   + "".join(f'<td{droite[val(c)]}>{e(c or "")}</td>' for c in r["c"]) + "</tr>")
+    titre = e(t.get("titre") or "Tableau du document")
+    mentions = [t.get("sous"), t.get("u") if not t["h"] or t.get("u") != t["h"][0] else None, "titre lu sur l’image de la page" if t.get("image") else None]
+    legende = " · ".join([f"<b>{titre}</b>", *(e(x) for x in mentions if x)])
+    return (f'<figure class="tab"><figcaption>{legende}</figcaption>'
+            f'<div class="tab-cadre" tabindex="0" role="region" aria-label="{titre}"><table>{tete}<tbody>{lignes}</tbody></table></div></figure>')
+
+
+def citer(corpus: Corpus, p: dict) -> str:
+    """La citation ; prise dans un tableau : ses lignes, avec colonnes et unite, et le tableau entier a deplier."""
+    if not p.get("quote"):
+        return ""
+    ref = next((x for x in p.get("tb") or [] if x["r"] == "citation" and x.get("l") and x["t"] in corpus.tableaux), None)
+    if ref is None:
+        return f"<blockquote>{e(p['quote'])}</blockquote>"
+    t = corpus.tableaux[ref["t"]]
+    if len(ref["l"]) >= len(t["r"]):
+        return tableau(t, ref["l"])
+    return (tableau(t, ref["l"], seules=True) + f'<details class="repli"><summary><span class="repli-t">Tout le tableau ({len(t["r"])} lignes)</span></summary>'
+            + tableau(t, ref["l"]) + "</details>")
+
+
+def passage(corpus: Corpus, p: dict) -> str:
     """Une fiche qui ne compte pas seule : titre, citation, document. Son ancienne adresse (#identifiant) y mene encore."""
     page, jour = f", p. {e(p['page'])}" if p.get("page") else "", e(date_fr(p.get("date")) or "")
-    citation = f"<blockquote>{e(p['quote'])}</blockquote>" if p.get("quote") else ""
+    citation = citer(corpus, p)
     return (f'<li id="{e(p.get("id"))}"><b>{e(p.get("title"))}</b>{citation}'
             f'<span class="muted">{lien(p.get("url"), e(p.get("src") or "Source"))}{page}{f", {jour}" if jour else ""}</span></li>')
 
@@ -650,7 +698,7 @@ def rattachees(corpus: Corpus, p: dict) -> str:
     for titre, liste in (("La même mesure", [q for q in toutes if q["ro"] == "reprise"]),
                          ("Comprises dans cette mesure", [q for q in toutes if q["ro"] != "reprise"])):
         if liste:
-            corps += f'<h4>{titre}</h4><ul class="passages">{"".join(map(passage, liste))}</ul>'
+            corps += f'<h4>{titre}</h4><ul class="passages">{"".join(passage(corpus, q) for q in liste)}</ul>'
     if not corps:
         return ""
     return (f'<details class="repli"><summary><span class="repli-t"><span>Autres passages de ses documents</span><span class="comptes">'
@@ -669,7 +717,7 @@ def fiche(corpus: Corpus, p: dict, sujet: bool = True, sur: str | None = None) -
     s = p.get("st")
     if sujet and s in corpus.par_sous:
         details += f' · Sujet : <a href="{e(corpus.adresse_sous(s))}">{e(corpus.sous[s]["label"])}</a>'
-    citation = f"<blockquote>{e(p['quote'])}</blockquote>" if p.get("quote") else ""
+    citation = citer(corpus, p)
     carte = f'data-prop="{e(p.get("id"))}" href="/#carte?sujet={e(sur)}&amp;proposition={e(p.get("id"))}"' if sur else f'href="/#carte?proposition={e(p.get("id"))}"'
     suite = reponses(corpus, p)
     return (f"<article id=\"{e(p.get('id'))}\"><h3>{e(p.get('title'))}</h3>{citation}<p class=\"pied\">"
@@ -789,7 +837,7 @@ def page_candidat(corpus: Corpus, cid: str, adresse: str | None) -> str:
         if liste:
             corps += (f'<details class="repli" id="{role.replace("_", "-")}"><summary><span class="repli-t"><span>{titre}</span>'
                       f'<span class="comptes"><span><b>{len(liste)}</b></span></span></span></summary><p class="muted">{note}</p>'
-                      f'<ul class="passages">{"".join(map(passage, liste))}</ul></details>')
+                      f'<ul class="passages">{"".join(passage(corpus, q) for q in liste)}</ul></details>')
     if docs:
         corps += f'<h2>Documents lus ({nb(len(docs))})</h2><ul class="docs">' + "".join(
             f'<li>{lien(s.get("url"), e(s.get("titre") or s.get("url") or "Document sans titre"))} <span class="muted">'
