@@ -194,8 +194,11 @@ chaque genre, dans 9 vues, à 1440 et 390 px : 22 genres sur 43 le perdaient sur
 - **Trouvé en contrôlant, déjà en ligne, à la souris aussi** : dans « Sujet », ouvrir depuis la fiche une proposition rangée dans une liste repliée
   en bas de page faisait défiler jusqu'à une ligne invisible, et poussait hors de l'écran la fiche qu'on venait d'ouvrir. La liste se
   déplie et la fiche reste entière (`survol.js` : `amenerOuverte`, `centrerVue`).
-- Cinq tests ajoutés (598 en tout), dont quatre échouent avec l'ancien code ; le cinquième garde l'usage à la souris. Pas testé : lecteur
-  d'écran, téléphone réel. Sur la branche `ux-fiche-sujet`, à fusionner.
+- De même, « Réduire à l'extrait » après un long passage (les tableaux publiés le même soir en font) laissait l'extrait au-dessus de l'écran ;
+  il y est ramené.
+- Six tests ajoutés, dont cinq échouent avec l'ancien code ; le sixième garde l'usage à la souris. Pas testé : lecteur d'écran, téléphone réel.
+- `pipeline-unifie` (tableaux et pages des citations, `be360d4`) est repris dans la branche : 662 tests passent, focus remesuré avec une fiche à
+  tableau. Sur la branche `ux-fiche-sujet`, à fusionner.
 
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 

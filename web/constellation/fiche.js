@@ -972,7 +972,7 @@ function extraitDetail(box, p) {
     const contexte = p.cx && !texteNu(`${avant} ${extrait} ${apres} ${texteDesTableaux(p)}`).includes(texteNu(p.cx)) ? creer("div", "fiche-cx") : null;
     if (contexte) contexte.append(voix("Contexte", "autre extrait du même document"), creer("blockquote", "", maskText(p.cx)));
     if (avant || apres || contexte || cite || aPart.length) {
-      const passage = avant || apres || cite, b = bouton("", () => montrer(!DEPLIES.has(cle)), "linkbtn contexte"), l = creer("div", "fiche-passage");
+      const passage = avant || apres || cite, b = bouton("", () => { montrer(!DEPLIES.has(cle)); if (!DEPLIES.has(cle)) montrerFocus(b); }, "linkbtn contexte"), l = creer("div", "fiche-passage");
       const montrer = ouvert => {
         if (ouvert) DEPLIES.add(cle); else DEPLIES.delete(cle);
         q.classList.toggle("avec-contexte", ouvert && !!passage);  // l'extrait ressort de ce qui l'entoure

@@ -256,7 +256,7 @@ function garderFocus() {
     const cible = !memeFiche || titre ? null : e.isConnected ? e : pareilles(signe)[rang];  // « Tout afficher » disparaît en servant : le titre
     cible?.focus({ preventScroll: true });
     if (!(cible && document.activeElement === cible) && !focusTitre()) return viserVue({});  // colonne refermée
-    requestAnimationFrame(montrerFocus);  // sur une colonne, la vue du dessus change encore de hauteur
+    requestAnimationFrame(() => montrerFocus());  // sur une colonne, la vue du dessus change encore de hauteur
   };
 }
 // De la fiche vers la vue : rendreFocus y porte le focus, une fois la vue dessinée.
@@ -268,8 +268,8 @@ function focusTitre() {
   return !!h && document.activeElement === h;
 }
 // Une liste repliée remonte sa commande : la ramener à l'écran, dans la colonne ou, sur une colonne, dans la page.
-function montrerFocus() {
-  const e = document.activeElement, corps = $("detailCorps");
+function montrerFocus(e = document.activeElement) {
+  const corps = $("detailCorps");
   if (!$("detail").contains(e) || e === corps) return;
   const r = e.getBoundingClientRect(), y = r.top + r.height / 2, dessus = document.elementFromPoint(r.left + r.width / 2, y);
   if (dessus && (e.contains(dessus) || corps.contains(dessus) && dessus.contains(e))) return;

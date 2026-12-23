@@ -624,6 +624,21 @@ class FicheTests(unittest.TestCase):
         self.activer("#detail .seg button >> nth=1")
         self.assert_focus("#detail .seg button:nth-child(2)")
 
+    def test_reduire_un_long_passage_garde_l_extrait_a_l_ecran(self):
+        for largeur in (1440, 600):
+            self.page.set_viewport_size({"width": largeur, "height": 500})
+            self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+            with self.subTest(largeur=largeur):
+                self.fiche("passage")
+                self.page.evaluate("propositionId('passage').ctx = ['Avant l’extrait. '.repeat(400), 'Après.']; renderDetail()")
+                bouton = self.page.locator("#detail .contexte")
+                bouton.click()
+                bouton.scroll_into_view_if_needed()
+                bouton.click()
+                self.laisser_dessiner()
+                self.assertEqual(bouton.inner_text(), "Lire le passage complet")
+                self.assertTrue(0 < bouton.bounding_box()["y"] < 480, bouton.bounding_box())
+
     def test_changer_de_vue_depuis_la_fiche_mene_a_la_proposition(self):
         self.fiche("b1", "rangees")
         self.activer("#detail .sj-btn", has_text="Comparer les candidats")
