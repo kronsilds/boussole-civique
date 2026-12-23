@@ -355,6 +355,20 @@ class FicheTests(unittest.TestCase):
         self.page.evaluate("HL.c = null; HL.star = false; applyHighlight()")
         self.assertEqual(self.page.locator(".lie").count(), 0)
 
+    def test_la_pastille_survolee_dit_toujours_son_theme(self):
+        nom = """c => { const t = document.querySelector(`#chart .etiq[data-c="${c}"][data-t="securite"] text.tl`); return t.classList.contains("cache") ? "" : t.textContent; }"""
+        for vue in ("themeOuvert=securite", "themeOuvert=securite&proposition=b1", "etoile=b:securite", "etoiles=1"):
+            with self.subTest(vue):
+                self.vue("affichage=carte&x=eco&y=soc&" + vue, "#chart .star")
+                self.page.wait_for_timeout(300)
+                for marque in ('.star[data-c="b"]:not(.pt)', '.star.pt[data-id="b1"]'):
+                    if not self.page.locator("#chart " + marque).count():
+                        continue  # les propositions ne sont dessinées que dans un thème
+                    self.page.mouse.move(5, 5)
+                    self.page.locator(f"#chart {marque} .hit").first.hover(force=True)
+                    self.page.wait_for_timeout(350)
+                    self.assertIn(self.page.evaluate("themeName('securite')"), self.page.evaluate(nom, "b"), marque)
+
     def test_la_proposition_ouverte_est_cerclee(self):
         for affichage in ("rangees&x=soc&sujet=mineurs", "carte&x=eco&y=soc", "carte&x=eco&y=soc&sujet=mineurs"):
             with self.subTest(affichage):

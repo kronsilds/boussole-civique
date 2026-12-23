@@ -200,6 +200,13 @@ chaque genre, dans 9 vues, à 1440 et 390 px : 22 genres sur 43 le perdaient sur
 - `pipeline-unifie` (tableaux et pages des citations, `be360d4`) est repris dans la branche : 662 tests passent, focus remesuré avec une fiche à
   tableau. Fusionné en local le 2026-12-24, ni poussé ni publié.
 
+## Le nom du thème au survol, sur la carte (2026-12-24)
+
+- Demandé par Olivier sur une capture : un thème ouvert chez tous ne laisse que les noms des candidats, et « Attal » se lit deux fois, sur son
+  étoile et sur sa pastille. La pastille reliée à ce qu'on survole (elle-même, une proposition, une marge) dit maintenant « Attal · Emploi ».
+- Même sans thème ouvert, ce nom pouvait manquer faute de place, surtout dans les marges : celui de la pastille sous la souris est toujours placé
+  (`HL.sur`, `placerEtiquettes`). Toutes les marques survolées une à une dans douze sélections : plus aucun manque.
+
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 
 Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publié sur Atlas le 2026-12-22.

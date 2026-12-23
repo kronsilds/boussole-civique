@@ -59,6 +59,7 @@ function placerEtiquettes() {
   const RB = S.simple ? 12.5 : 11, rT = state.pictos ? 10 : 6;
   const cl = (g, c) => g.classList.contains(c);
   const estompe = g => cl(g, "dim") || (cl(g, "dimz") && !cl(g, "hl"));
+  const survolee = s => HL.star && HL.sur === s.key;
   const deplie = g => !S.simple || cl(g, "hl") || cl(g, "montre") || cl(g, "sel-c");
   // Grille : obstacles (étoiles visibles) et noms posés, dans les cases qu'ils touchent.
   const CASE = 40, nc = Math.ceil(G.W / CASE) + 2, nr = Math.ceil(G.H / CASE) + 2, grilleO = new Array(nc * nr), grilleN = new Array(nc * nr);
@@ -95,7 +96,7 @@ function placerEtiquettes() {
     const tl = st.g._tl, montre = st.px != null && (cl(tl, "show") || cl(tl, "hlshow")) && deplie(st.g);
     if (!montre) { tl.classList.add("cache"); if (st.g._lead) trait(st.g._lead, false); continue; }
     const ouverte = S.zoomStar && S.zoomStar.key === st.s.key;
-    etiq.push({ cle: st.s.key, amb: "t", prio: ouverte ? 2.5 : cl(tl, "hlshow") ? 2 : 1, actif: !estompe(st.g), force: ouverte,
+    etiq.push({ cle: st.s.key, amb: "t", prio: ouverte || survolee(st.s) ? 2.5 : cl(tl, "hlshow") ? 2 : 1, actif: !estompe(st.g), force: ouverte || survolee(st.s),
       x: st.px, y: st.py, rg: rT, w: largeurTexte(tl.textContent, 11, 600) + 4, h: 15, zone: zoneGraphe, essais: essaisAutour,
       poser: (c, E) => {
         const b = c.b;
@@ -111,7 +112,7 @@ function placerEtiquettes() {
     const axis = it.onX ? "x" : "y", open = S.railOpen === axis, b = railMarques(axis);
     const zone = open ? [b.x + 2, b.y + 1, b.x + b.width - 2, b.y + b.height - 1]
       : it.onX ? [b.x + 2, G.M.t + 1, b.x + b.width - 2, b.y + b.height - 1] : [b.x + 2, b.y + 1, b.x + b.width + 168, b.y + b.height - 1];
-    etiq.push({ cle: it.s.key, amb: "t", prio: 2, actif: !estompe(it.g), force: false, x: it.px, y: it.py, rg: 9,
+    etiq.push({ cle: it.s.key, amb: "t", prio: survolee(it.s) ? 2.5 : 2, actif: !estompe(it.g), force: survolee(it.s), x: it.px, y: it.py, rg: 9,
       w: largeurTexte(it.tl.textContent, 10, 600) + 4, h: 13, zone, essais: essaisMarge(it, open),
       poser: c => {
         const tl = it.tl; tl.style.fontSize = "10px"; tl.classList.remove("cache");

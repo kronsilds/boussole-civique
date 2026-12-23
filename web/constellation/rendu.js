@@ -242,14 +242,21 @@ function finApercu() {
   animate(CAM, cible, pe, pe, null, 500);
 }
 // Mise en avant d'un candidat (liens vers son centre) ou d'un thème (noms des candidats sur ses étoiles).
-const HL = { c: null, t: null, prop: null, star: false };  // star : mise en avant venue d'une étoile ou d'un centre du graphique (et non d'une liste)
+const HL = { c: null, t: null, prop: null, star: false, sur: "" };  // star : mise en avant venue d'une étoile ou d'un centre du graphique (et non d'une liste)
 const itemHL = () => HL.prop ? "p:" + HL.prop : HL.c && HL.t ? `e:${HL.c}|${HL.t}` : HL.c ? "c:" + HL.c : HL.t ? "t:" + HL.t : "";
 // Survol d'une étoile (ou du centre) d'un candidat : même effet que le survol de son nom dans la liste « Candidats ».
-function hoverCand(c) { if (surseoir()) return; clearTimeout(REPLI); if (HL.star && HL.c === c && HL.t == null) return; HL.c = c; HL.t = null; HL.star = true; applyHighlight(); }
+// `sur` : la pastille sous la souris ; son nom est toujours placé, même dans un endroit chargé (placerEtiquettes).
+function hoverCand(c, sur = "") {
+  if (surseoir()) return;
+  clearTimeout(REPLI);
+  if (HL.star && HL.c === c && HL.t == null) { if (HL.sur !== sur) { HL.sur = sur; placerEtiquettes(); } return; }
+  Object.assign(HL, { c, t: null, star: true, sur });
+  applyHighlight();
+}
 function hoverTheme(s, g) {
   if (state.zoom || themeCommun()) hoverStar(s, null, g);
   else {
-    hoverCand(s.c);
+    hoverCand(s.c, s.key);
     voirDansLaVue({ star: s.key, g });
   }
 }
@@ -259,7 +266,7 @@ function hoverStar(s, prop = null, g = null) {
   voirDansLaVue({ star: s.c + "|" + s.t, prop, g });
   clearTimeout(REPLI);
   if (HL.star && HL.c === s.c && HL.t === s.t && HL.prop === prop) return;
-  Object.assign(HL, { c: s.c, t: s.t, prop, star: true });
+  Object.assign(HL, { c: s.c, t: s.t, prop, star: true, sur: s.c + "|" + s.t });
   applyHighlight();
 }
 // ---------- le survol selon l'élan de la souris ----------
@@ -345,8 +352,8 @@ function unhoverCand(e) {
 function hlLabel(s) {
   const { c, t } = HL;
   if ((c == null && t == null) || (c != null && s.c !== c) || (t != null && s.t !== t)) return null;
-  if (c && t && themeCommun()) return candShort(s.c);
-  if (c && t && state.zoom) return candShort(s.c) + " · " + themeName(s.t);
+  // la pastille reliée à ce qu'on survole dit son thème, même quand un thème ouvert chez tous ne laisse que les noms des candidats
+  if (c && t && (state.zoom || themeCommun())) return candShort(s.c) + " · " + themeName(s.t);
   return c != null ? themeName(s.t) : candShort(s.c);
 }
 function applyHighlight() {
