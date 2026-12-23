@@ -18,6 +18,7 @@ let D, AXES, CANDS, THEMES, MASK = {}, LAST_STARS = [];
 // ---------- Lecture qualitative des axes ----------
 // bands : libellés courts calés sur les ancres de l'échelle ; light : nuances proches du centre (axes signés).
 // cuts : seuils pour les axes 0..100. colors : teinte du pôle bas et du pôle haut (fond et curseurs).
+// crans : axes calculés qui n'ont que quelques paliers ; la jauge d'une proposition les montre, au lieu d'une échelle continue.
 // aide : une phrase en mots courants, affichée au survol des menus d'axes et dans l'infobulle des marges.
 // menu : libellé du menu quand le titre seul ne suffit pas (axe combiné).
 // exp : dimension expérimentale ; la phrase dit pourquoi (menus, pastille à côté du curseur).
@@ -58,10 +59,10 @@ const UI = {
     bands: ["Forte baisse", "Baisse", "Inchangé", "Hausse", "Forte hausse"], light: ["Légère baisse", "Légère hausse"] },
   rupture: { title: "Ampleur du changement", poles: ["Continuité", "Rupture"], colors: ["grey", "indigo"],
     aide: "Simple ajustement, réforme notable, ou rupture qui change tout un système ? Quel qu’en soit le sens.",
-    cuts: [17, 50, 83], bands: ["Statu quo", "Ajustement", "Réforme", "Refonte"] },
+    crans: [0, 50, 100], cuts: [17, 50, 83], bands: ["Statu quo", "Ajustement", "Réforme", "Refonte"] },
   rights_income: { title: "Public touché", poles: ["Quelques-uns", "Tout le monde"], colors: ["grey", "indigo"],
     aide: "Combien de personnes la mesure touche-t-elle directement : un petit groupe, une catégorie, ou toute la population ?",
-    cuts: [17, 50, 83], bands: ["Quelques acteurs", "Catégorie ciblée", "Grande catégorie", "Toute la population"] },
+    crans: [0, 50, 100], cuts: [17, 50, 83], bands: ["Quelques acteurs", "Catégorie ciblée", "Grande catégorie", "Toute la population"] },
   // Les trois dimensions de revenu sont marquées expérimentales (décision du 2026-11-23, revue d'Opus) : `exp` s'affiche
   // dans les menus et à côté du curseur.
   revenu_position: { title: "Ménages visés", poles: ["Modestes", "Très aisés"], colors: ["teal", "ochre"], exp: EXP_REVENU,
@@ -72,7 +73,7 @@ const UI = {
     aide: "Qui y gagne et qui y perd : l’argent va-t-il plutôt vers les ménages modestes ou vers les ménages aisés ?",
     bands: ["Nettement vers les modestes", "Vers les modestes", "Sans effet redistributif", "Vers les aisés", "Nettement vers les aisés"],
     light: ["Légèrement vers les modestes", "Légèrement vers les aisés"] },
-  revenu_effet: { title: "Gain ou perte des ménages", poles: ["Ils perdent", "Ils gagnent"], colors: ["ochre", "green"], exp: EXP_REVENU,
+  revenu_effet: { title: "Gain ou perte des ménages", poles: ["Ils perdent", "Ils gagnent"], colors: ["ochre", "indigo"], exp: EXP_REVENU,
     aide: "Les ménages touchés par la mesure y gagnent-ils ou y perdent-ils, en revenu ?",
     bands: ["Perdent fortement", "Perdent", "Neutre", "Gagnent", "Gagnent fortement"], light: ["Perdent un peu", "Gagnent un peu"] },
   // Accès aux droits selon le statut : compris dans l'axe Immigration (q2) ; gardé pour lire d'anciennes données, hors menus.
@@ -80,9 +81,10 @@ const UI = {
     cuts: [12.5, 37.5, 62.5, 87.5], bands: ["Réservé aux nationaux", "Conditionné", "Inchangé", "Étendu", "Universel"] },
   // Ancienne « faisabilité » (renommée le 2026-11-23 : le mot laissait croire à une estimation des chances d'aboutir).
   // Même champ et même échelle : 0 = obstacle majeur (révision de la Constitution), 100 = aucun obstacle (décret).
-  feasibility: { title: "Obstacle juridique", poles: ["Obstacle majeur", "Aucun obstacle"], colors: ["ochre", "green"],
+  // Ni vert ni ocre (2026-12-23) : ils jugeaient la mesure, et se confondent pour une partie des daltoniens.
+  feasibility: { title: "Obstacle juridique", poles: ["Obstacle majeur", "Aucun obstacle"], colors: ["indigo", "grey"],
     aide: "Quel texte faut-il pour appliquer la mesure : un simple décret (aucun obstacle), une loi, un traité, une révision de la Constitution (obstacle majeur) ? Ce n’est pas une estimation des chances d’aboutir.",
-    cuts: [12.5, 37.5, 62.5, 87.5], bands: ["Majeur", "Fort", "Moyen", "Faible", "Aucun"] },
+    crans: [0, 25, 50, 75, 100], cuts: [12.5, 37.5, 62.5, 87.5], bands: ["Majeur", "Fort", "Moyen", "Faible", "Aucun"] },
   importance: { title: "Importance dans le programme", poles: ["Secondaire", "Centrale"], colors: ["grey", "indigo"],
     aide: "Place de la mesure dans le programme : reprise, précise, mise en avant, ou mentionnée en passant.",
     cuts: [30, 45, 60], bands: ["Secondaire", "Notable", "Importante", "Centrale"] },
@@ -108,6 +110,8 @@ function qual(k, v) {
   const [b0, b1, b2, b3, b4] = u.bands, [l1, l3] = u.light;
   return v <= -65 ? b0 : v <= -30 ? b1 : v < -10 ? l1 : v <= 10 ? b2 : v < 30 ? l3 : v < 65 ? b3 : b4;
 }
+// Le même mot au milieu d'une phrase : seule l'initiale change (« plus d'État » garde sa majuscule).
+const motAxe = (k, v) => { const t = qual(k, v); return t[0].toLowerCase() + t.slice(1); };
 // Repères posés sur un axe : centre de chaque bande (libellé) et limites entre bandes (petits traits).
 function bandMarks(k) {
   const u = UI[k], [lo, hi] = AXES[k].range;

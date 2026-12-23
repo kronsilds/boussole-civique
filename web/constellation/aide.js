@@ -27,6 +27,8 @@ const DEFS = {
 // Commandes et panneaux hors du graphique : le premier sélecteur qui contient ce qu'on pointe l'emporte.
 const AIDE_INTERFACE = [
   ["#niveauChoix", "Affichage", "« Sujet » : une question et la réponse de chacun, sans axes. « Rangées » : un seul axe, une rangée par candidat. « Carte » : deux axes."],
+  [".sj-repartition", "Les candidats par catégorie", "Une colonne par candidat : chacun n’est compté qu’une fois. L’étoile pleine dit dans quelle catégorie sa proposition est classée ; un trait relie ses étoiles s’il en a plusieurs. Étoile vide : ses propositions ne permettent pas de répondre, ou parlent d’autre chose. Une même catégorie peut réunir des mesures différentes."],
+  [".sj-rel", "Les autres candidats", "Leurs noms, puis, au clic, leurs propositions sur ce sujet. = : même catégorie de réponse ; ≠ : catégorie opposée. Ce n’est ni un accord ni un désaccord établi : ouvrez la proposition pour lire son extrait."],
   [".sj-silence", "Sans réponse classée", "La question reste ouverte : l’extrait ne permet pas de choisir une réponse, ou la proposition parle d’autre chose. Un clic montre les questions exactes et les réponses possibles."],
   [".sj-bloc", "Classement par l’Atlas", "Un modèle range cette proposition, question par question, à partir de son titre et de son extrait. Ce classement n’est pas vérifié par une personne. Dessous, les autres candidats sur le même sujet."],
   [".sj-colonne", "Une colonne par réponse", "Un modèle a classé ces propositions dans la même colonne. Une catégorie commune ne suffit pas à établir un accord. Ouvrez un titre pour lire la citation et la source."],
@@ -78,7 +80,8 @@ const AIDE_INTERFACE = [
   [".sl-count", "Combien de propositions", "Le nombre de propositions notées sur cet axe. Un clic les affiche."],
   [".axes-vides", "Sans note", "Ces axes ne permettent pas de situer le texte. Une absence de note ne signifie pas que la position est neutre."],
   [".slider", e => e.querySelector(".sl-head span").textContent, e =>
-    "Le rond situe la position entre les deux pôles." + (e.querySelector(".sl-range") ? " La bande indique la dispersion des propositions." : "")
+    "Le rond situe la position entre les deux pôles." + (e.querySelector(".sl-etoile") ? " L’étoile situe tout le programme du candidat, tous thèmes réunis, comme sur la carte." : "")
+      + (e.querySelector(".sl-cran") ? " Les points sont les paliers de cette note." : "") + (e.querySelector(".sl-range") ? " La bande indique la dispersion des propositions." : "")
       + (e.draggable ? " Glissez cette ligne sur un axe de la carte pour le remplacer." : "")],
   [".a-cand .fil-titre", "Le chemin", "Le candidat, puis le thème, puis la proposition : un clic sur un niveau y remonte."],
   [".fiche-fermer, .backchart", "Retour", e => e.title || e.textContent],

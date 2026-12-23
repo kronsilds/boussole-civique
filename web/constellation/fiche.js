@@ -105,9 +105,11 @@ function axesAffiches() {
   if (forme() === "sujet") return [];
   return forme() === "rangees" || state.x === state.y ? [state.x] : [state.x, state.y];
 }
+const tousLesAxes = actifs => [...new Set([...actifs, ...DIM_ROWS])].filter(k => AXES[k] && !AXES[k].haloOnly);
+// Fiche d'un thème : aucun axe en « Sujet ». Celle d'une proposition les garde tous, dans son repli « Autres axes ».
 function axesFiche() {
   const actifs = axesAffiches();
-  return actifs.length ? [...new Set([...actifs, ...DIM_ROWS])].filter(k => AXES[k] && !AXES[k].haloOnly) : [];
+  return actifs.length ? tousLesAxes(actifs) : [];
 }
 // Les curseurs des axes affichés viennent en tête de fiche ; les autres suivent, sous un libellé de groupe.
 function autresAxes(box, autres) {
@@ -123,7 +125,8 @@ function sliderVide(k, p) {
   const u = uiOf(k), wrap = creer("div", "slider sl-vide"), head = creer("div", "sl-head"), poles = creer("div", "sl-poles");
   const avant = p?.rev?.jev?.[k];
   head.append(creer("span", "", u.title), creer("span", "sl-meta", avant == null ? "" : `1re lecture : ${qual(k, avant)}`));
-  poles.append(creer("span", "", u.poles[0] || ""), creer("span", "sl-val", "sans note"), creer("span", "", u.poles[1] || ""));
+  head.firstChild.append("\u00a0: ", creer("b", "sl-val", "sans note"));
+  poles.append(creer("span", "", u.poles[0] || ""), creer("span", "", u.poles[1] || ""));
   wrap.append(head, creer("div", "sl-track"), poles);
   wrap.setAttribute("role", "img");
   wrap.setAttribute("aria-label", `${u.title} : sans note, le texte ne s’applique pas à cet axe ou ne permet pas de trancher`);
@@ -319,28 +322,40 @@ function choisirAxe(cote, k) {
   sel.value = k;
   sel.dispatchEvent(new Event("change"));
 }
-// Curseur : piste colorée du pôle bas au pôle haut ; point = valeur ; zone claire = écart (moitié centrale) ; anneau = 1re lecture.
-function slider(k, { value, range, jev, meta, tip }) {
+// Curseur : piste colorée du pôle bas au pôle haut ; rond = valeur, dite en mots à côté du nom de l'axe ; zone claire = écart
+// (moitié centrale) ; anneau = 1re lecture ; traits = bornes des bandes, celles des « Rangées ».
+// Dans la fiche d'une proposition (`p`), la grammaire de la carte : le rond est la proposition, de la couleur du candidat, et
+// son étoile est la position de tout son programme (`programme`, voir programmeDe) sur cet axe d'orientation. Un axe à paliers
+// montre ses crans ; pas pour un candidat ni un thème, dont la moyenne peut tomber entre deux.
+function slider(k, { value, range, jev, meta, tip, p, programme }) {
   const ax = AXES[k], u = uiOf(k), [lo, hi] = ax.range, pct = v => clamp((v - lo) / (hi - lo) * 100, 0, 100);
   const wrap = document.createElement("div"); wrap.className = "slider";
   const head = document.createElement("div"); head.className = "sl-head";
-  const name = document.createElement("span"); name.textContent = u.title;
+  const name = document.createElement("span"), v = creer("b", "sl-val", motAxe(k, value)); name.append(u.title, "\u00a0: ", v);
+  v.title = `Note ${fmtAxis(k, value)}, sur une échelle de ${fmtAxis(k, lo)} à ${fmtAxis(k, hi)}`;
   if (u.exp) { const x = document.createElement("span"); x.className = "badge exp"; x.textContent = "expérimental"; x.title = u.exp; name.append(x); }
   const m = document.createElement("span"); m.className = "sl-meta"; for (const x of meta || []) if (x) m.append(x);
   head.append(name, m);
   const track = document.createElement("div"); track.className = "sl-track"; track.style.background = gradientCss(k);
+  const crans = p && u.crans;
+  for (const x of crans || bandMarks(k).bounds) { const t = creer("span", crans ? "sl-cran" : "sl-borne"); t.style.left = pct(x) + "%"; track.append(t); }
   if (range) { const r = document.createElement("span"); r.className = "sl-range"; r.style.left = pct(range[0]) + "%"; r.style.width = Math.max(pct(range[1]) - pct(range[0]), 1.5) + "%"; track.append(r); }
   if (jev != null) { const j = document.createElement("span"); j.className = "sl-jev"; j.style.left = pct(jev) + "%"; j.title = "1re lecture : " + qual(k, jev) + " (" + fmtAxis(k, jev) + ")"; track.append(j); }
-  const mk = creer("span", "sl-mark"); mk.style.left = pct(value) + "%"; track.append(mk);
+  const ensemble = programme && AXES_RANGEES.includes(k) ? centreOf(programme, k) : null;
+  if (ensemble != null) {
+    const e = etoileEl(p.c); e.setAttribute("class", "sl-etoile"); e.style.left = pct(ensemble) + "%";
+    e.classList.toggle("fragile", fiabilite(programme, k) < SEUIL_FRAGILE);
+    e.classList.toggle("haute", Math.abs(pct(ensemble) - pct(value)) < 3.5);  // le rond la couvrirait : elle dépasse au-dessus
+    track.append(e);
+  }
+  const mk = creer("span", "sl-mark" + (p ? " sl-prop" : "")); mk.style.left = pct(value) + "%"; track.append(mk);
   const poles = document.createElement("div"); poles.className = "sl-poles";
   const a = document.createElement("span"); a.textContent = u.poles[0] || "";
-  const v = document.createElement("span"); v.className = "sl-val";
-  v.textContent = qual(k, value);
-  v.title = `Note ${fmtAxis(k, value)}, sur une échelle de ${fmtAxis(k, lo)} à ${fmtAxis(k, hi)}`;
   const b = document.createElement("span"); b.textContent = u.poles[1] || "";
-  poles.append(a, v, b);
+  poles.append(a, b);
   const interactif = (meta || []).some(x => x && x.tagName === "BUTTON");  // un bouton dans un role="img" serait inaccessible
-  const desc = `${u.title} : ${v.textContent} (${fmtAxis(k, value)}), de « ${u.poles[0]} » à « ${u.poles[1]} »`;
+  const desc = `${u.title} : ${v.textContent}, sur une échelle de « ${u.poles[0]} » à « ${u.poles[1]} »`
+    + (ensemble == null ? "" : `. ${candName(p.c)}, tous thèmes réunis : ${motAxe(k, ensemble)}`);
   if (interactif) { track.setAttribute("role", "img"); track.setAttribute("aria-label", desc); } else { wrap.setAttribute("role", "img"); wrap.setAttribute("aria-label", desc); }
   wrap.append(head, track, poles);
   const glissable = !TOUCH && !state.list && forme() === "carte" && [...$("axisX").options].some(o => o.value === k);
@@ -898,6 +913,13 @@ function maskText(text) {
 // Fiche d'une proposition : des voix à ne pas confondre, de haut en bas. Ce qu'elle propose (résumé) ; ce que dit le document
 // (extrait, source, contexte) ; ce qu'une personne en a vérifié ; ce que l'Atlas en déduit (axes affichés, classement sur le
 // sujet). Le détail de l'analyse vient après, replié : rien n'est retiré, tout n'est pas au même niveau.
+// Ce que disent le rond et l'étoile des jauges, une fois pour toutes celles du groupe.
+function cleJauges(p, pale) {
+  const cle = creer("p", "sl-cle"), rond = creer("span", "sl-rond"), un = creer("span"), deux = creer("span");
+  un.append(rond, "cette proposition");
+  deux.append(etoileEl(p.c), `${candShort(p.c)}, tous thèmes réunis${pale ? " (pâle : peu de propositions sur cet axe)" : ""}`);
+  cle.append(un, deux); return cle;
+}
 function propDetail(box, p) {
   enteteFiche(box, { c: p.c, t: p.t, st: sujets().has(p.st) ? p.st : "", titre: maskText(p.title) || p.id });
   couleurFiche(box, p.c);
@@ -905,8 +927,14 @@ function propDetail(box, p) {
   extraitDetail(box, p);
   rattacheesDetail(box, p);
   statutDetail(box, p);
-  const actifs = axesAffiches(), axes = axesProposition(p, actifs);
-  if (axes.ici.childNodes.length) box.append(creer("h4", "fiche-groupe", actifs.length > 1 ? "Sur les axes affichés" : "Sur l’axe affiché"), axes.ici);
+  // Sans axe à l'écran (« Sujet »), ceux d'orientation où elle est notée, trois au plus ; elle n'a pas ce groupe si elle n'a pas de note.
+  const affiches = axesAffiches(), actifs = affiches.length ? affiches : AXES_RANGEES.filter(k => !COMPOSITES[k] && AXES[k]?.get(p) != null).slice(0, 3);
+  const axes = axesProposition(p, actifs);
+  if (axes.ici.childNodes.length) {
+    const etoile = axes.ici.querySelector(".sl-etoile"), pale = axes.ici.querySelector(".sl-etoile.fragile");
+    box.append(creer("h4", "fiche-groupe", !affiches.length ? "Où elle se place" : actifs.length > 1 ? "Sur les axes affichés" : "Sur l’axe affiché"), axes.ici);
+    if (etoile) box.append(cleJauges(p, pale));
+  }
   voisinsDetail(box, p);
   if (!state.masked && p.votes && p.votes.length) votesDetail(box, p);  // le groupe et le lien officiel révéleraient le candidat
   box.append(creer("h4", "fiche-groupe", "Détail de l’analyse"));
@@ -970,7 +998,7 @@ function extraitDetail(box, p) {
 }
 // Le document, sa page et sa date quand on les connaît.
 function sourceDe(p) {
-  const src = creer("div", "fiche-source");
+  const src = creer("div", "fiche-source avec-picto"); src.append(pictoMot("source"));
   if (state.masked) { src.append("Source masquée pour préserver l’anonymat."); return src; }
   const titre = p.src || "Document source", ou = [p.page && `p. ${p.page}`, p.date && dateFr(p.date)].filter(Boolean).join(", ");
   src.append("Source\u00a0: ");
@@ -987,7 +1015,7 @@ function statutDetail(box, p) {
   if (val) lignes.push(["validee", ...validationEnregistree(val, p.badge === "non_relue")]);
   else if (!badge) lignes.push(["", ...SANS_BADGE]);
   for (const [cls, mot, texte] of lignes) {
-    const d = creer("p", ("fiche-statut " + cls).trim()); d.append(creer("b", "", mot + "."), " " + texte); box.append(d);
+    const d = creer("p", ("fiche-statut avec-picto " + cls).trim()); d.append(pictoMot(cls === "validee" ? "relu" : "nonRelu"), creer("b", "", mot + "."), " " + texte); box.append(d);
   }
 }
 // Un repli du détail : son titre, un aperçu en mots, puis le contenu. Ouvert, il le reste d'une fiche à l'autre.
@@ -1001,7 +1029,9 @@ function repliAnalyse(cle, titre, apercu, ...contenu) {
 // Ce que demande la mesure, en couples nom : valeur, chacun avec son explication et ce que les modèles ont répondu à la question
 // qui le produit. Une valeur inconnue est dite inconnue, jamais nulle.
 function caracteristiquesDetail(box, p) {
-  const t = creer("table", "vals"), apercu = [], place = importance(p);
+  const t = creer("table", "vals"), apercu = [], reperes = [], place = importance(p), touche = p.v.rights_income;
+  // Un repère : un pictogramme et ses mots, dans l'aperçu, et le même devant la ligne du tableau (la dernière ajoutée).
+  const repere = (nom, mot) => { reperes.push([nom, mot]); t.lastChild.firstChild.prepend(pictoMot(nom)); };
   const tags = new Map((p.tags || []).map(x => [x.split(" ")[0], SIG_LIBELLES[x.split(" ")[0]] || [x.replace(/^\S+\s/, ""), ""]]));
   const avecQuestion = (aide, ...qs) => [aide, ...parasQuestion(p, qs)].filter(Boolean);
   const paras = cle => avecQuestion(tags.get(cle)[1], ...(SIG_QUESTIONS[cle] || []));
@@ -1015,12 +1045,17 @@ function caracteristiquesDetail(box, p) {
     const mot = qual("importance", place).toLowerCase(); apercu.push("place " + mot);
     addRow(t, ["Place dans le programme", `${mot} (${Math.round(place)} sur 100)`], [uiOf("importance").aide].filter(Boolean));
   }
-  if (tags.has("🎯")) { apercu.push(tags.get("🎯")[0]); addRow(t, ["Public touché", "très restreint"], paras("🎯")); }
-  else if (p.v.rights_income == null && p.meth.rights_income === "questionnaire-q2") addRow(t, ["Public touché", SANS_PUBLIC],
+  if (touche != null) {
+    addRow(t, ["Public touché", motAxe("rights_income", touche)], tags.has("🎯") ? paras("🎯") : [uiOf("rights_income").aide]);
+    repere("public", `public : ${motAxe("rights_income", touche)}`);
+  } else if (tags.has("🎯")) { apercu.push(tags.get("🎯")[0]); addRow(t, ["Public touché", "très restreint"], paras("🎯")); }
+  else if ( p.meth.rights_income === "questionnaire-q2") addRow(t, ["Public touché", SANS_PUBLIC],
     ["Le nombre de personnes touchées n’est estimé que pour une mesure qui s’adresse directement à des ménages, à des entreprises ou à l’environnement. Cela ne veut pas dire qu’elle ne touche personne."]);
   // Horizon : retiré du questionnaire (décision du 2026-11-06), toujours vide en q2 ; la ligne n'apparaît que s'il est renseigné.
-  if (tags.has("🦄")) apercu.push(tags.get("🦄")[0]);
-  addRow(t, ["Instrument juridique", lab(p.cat.legal_instrument)], tags.has("🦄") ? paras("🦄") : p.cat.legal_instrument != null ? parasQuestion(p, ["instrument"]) : []);
+  const texte = p.cat.legal_instrument;
+  addRow(t, ["Instrument juridique", lab(texte)], tags.has("🦄") ? paras("🦄") : texte != null ? parasQuestion(p, ["instrument"]) : []);
+  if (texte && texte !== "non_identifiable") repere("juridique", lab(texte));
+  if (tags.has("🦄") && !["revision_constitutionnelle", "traite_europeen_ou_international"].includes(texte)) apercu.push(tags.get("🦄")[0]);  // sinon déjà dit
   if (p.cat.horizon != null) addRow(t, ["Horizon (indicatif)", lab(p.cat.horizon)]);
   // Ordre de grandeur estimé : jamais un montant publié, jamais additionné (inconnu ≠ zéro).
   const budget = p.v.budget_net_bn_year != null ? `publié : ${String(p.v.budget_net_bn_year).replace(".", ",")} Md€/an` : "non chiffré";
@@ -1029,18 +1064,24 @@ function caracteristiquesDetail(box, p) {
   addRow(t, ["Budget (indicatif)", budget + est], tags.has("💸") ? paras("💸") : p.cat.cost_estimate != null ? parasQuestion(p, ["cout"]) : []);
   if (p.cat.financement != null) {
     const [mot, aide] = FINANCEMENT[p.cat.financement] || [];
-    if (mot) apercu.push(mot);
     addRow(t, ["Financement", FIN_LABELS[p.cat.financement] || lab(p.cat.financement)], avecQuestion(aide, "financement", "cout"));
+    if (mot) repere("financement", mot);
   }
   for (const [cle, [mot]] of tags) if (!["📢", "🦄", "💸", "🎯"].includes(cle)) { apercu.push(mot); addRow(t, ["Repère", mot], paras(cle)); }
   if (p.sel === "theme_complet") addRow(t, ["Sélection", "hors des 8 premières"],
     ["Elle n’est pas parmi les 8 propositions les plus importantes de son thème chez ce candidat, les seules comptées dans les positions avec le réglage « 8 par thème et candidat »."]);
-  box.append(repliAnalyse("caracteristiques", "Caractéristiques de la mesure", apercu.join(" · "), t));
+  const repli = repliAnalyse("caracteristiques", "Caractéristiques de la mesure", apercu.join(" · "), t);
+  if (reperes.length) {
+    const l = creer("span", "fiche-apercu fiche-reperes");
+    for (const [nom, mot] of reperes) { const s = creer("span"); s.append(pictoMot(nom), mot); l.append(s, " "); }
+    repli.querySelector("summary").insertBefore(l, repli.querySelector(".fiche-apercu"));
+  }
+  box.append(repli);
 }
 // Les axes de la proposition : ceux de la vue (ici), les autres, et ceux où elle n'a pas de note.
 function axesProposition(p, actifs) {
-  const dis = new Set((p.rev && p.rev.dis) || []), ici = document.createDocumentFragment(), autres = document.createDocumentFragment(), vides = [], mots = [];
-  for (const k of axesFiche()) {
+  const dis = new Set((p.rev && p.rev.dis) || []), ici = document.createDocumentFragment(), autres = document.createDocumentFragment(), vides = [], mots = [], programme = programmeDe(p.c);
+  for (const k of tousLesAxes(actifs)) {
     const val = AXES[k].get(p);
     if (val == null) { sansNote(actifs.includes(k) ? ici : autres, k, vides, p); continue; }
     const meth = p.meth[k];
@@ -1058,9 +1099,9 @@ function axesProposition(p, actifs) {
       foot: (expl ? `Lecture : ${expl}. ` : "") + (p.conf[k] != null ? `Confiance déclarée : ${confWord(p.conf[k])} (${p.conf[k].toFixed(2).replace(".", ",")}).` : aideAxe(k)) };
     // Méthode courante (questionnaire) : pas de pastille du tout (une pastille vide laissait un petit trait à côté de la confiance).
     const zone = actifs.includes(k) ? ici : autres;
-    zone.append(slider(k, { value: val, jev, meta: badge.textContent ? [conf, badge] : [conf], tip }));
+    zone.append(slider(k, { value: val, jev, meta: badge.textContent ? [conf, badge] : [conf], tip, p, programme }));
     if (jev != null) zone.append(creer("div", "muted", "Anneau gris : note de première lecture."));
-    if (zone === autres) mots.push(`${uiOf(k).title} : ${qual(k, val).toLowerCase()}`);
+    if (zone === autres) mots.push(`${uiOf(k).title} : ${motAxe(k, val)}`);
   }
   return { ici, autres, vides, mots };
 }

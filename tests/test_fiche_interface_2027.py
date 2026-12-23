@@ -2,7 +2,8 @@
 
 Ce que ces tests protègent : on sait toujours qui parle (résumé, document, Atlas), et une réponse non déterminée, une question
 que la proposition n'aborde pas et une proposition pas encore lue ne se confondent jamais. Au clavier, fermer une fiche ramène à
-la ligne ou à la marque qu'elle montrait.
+la ligne ou à la marque qu'elle montrait. Les graphiques de la fiche disent la même chose que ses mots : chaque candidat compté une
+fois, l'étoile du candidat à la même place que sur la carte, des noms écrits partout où une couleur les porte.
 Navigateur : Chromium de Playwright, ou celui de PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ; sans lui, les tests sont sautés."""
 import os
 import unittest
@@ -100,7 +101,7 @@ class FicheTests(unittest.TestCase):
         self.assertLess(next(i for i, c in enumerate(ordre) if "sj-reponse" in c), next(i for i, c in enumerate(ordre) if "sj-silence" in c))
         self.assertEqual(self.textes(f, ".sj-bloc > .sj-reponse b"), ["La supprimer ou abaisser la majorité pénale"])
         self.assertIn("peut n’en couvrir qu’un", f.locator(".sj-bloc > .sj-reponse").inner_text())
-        self.assertEqual(self.textes(f, ".sj-rel"), ["= Même catégorie de réponse · 1 candidat", "≠ Catégorie de réponse opposée · 1 candidat"])
+        self.assertEqual(self.textes(f, ".sj-rel > summary"), ["= Même catégorie de réponse : Bravo", "≠ Catégorie de réponse opposée : Delta"])
         self.assertEqual(self.textes(f, ".sj-silence > summary"), ["Réponse non déterminée d’après l’extrait : réponse pénale"])
         # une autre proposition du candidat répond à cette question dans la vue centrale : la fiche l'explique
         f.locator(".sj-silence > summary").click()
@@ -171,8 +172,8 @@ class FicheTests(unittest.TestCase):
     def test_le_detail_est_replie_mais_complet(self):
         f = self.fiche("indeterminee", "rangees")
         self.assertEqual(f.locator(".fiche-repli[open]").count(), 0)
-        self.assertEqual(f.locator(".fiche-apercu").all_inner_texts()[:2],
-                         ["chiffrée · place notable · Constitution ou accord international", "Obstacle juridique : majeur"])
+        self.assertEqual(self.textes(f, ".fiche-apercu")[:3],
+                         ["loi ordinaire", "chiffrée · place notable · Constitution ou accord international", "Obstacle juridique : majeur"])
         for titre in ("Caractéristiques de la mesure", "Autres axes"):
             f.locator(".fiche-repli > summary", has_text=titre).click()
         self.assertEqual(self.textes(f, ".vals th"), ["Précision", "Place dans le programme", "Public touché", "Instrument juridique", "Budget (indicatif)"])
@@ -190,6 +191,83 @@ class FicheTests(unittest.TestCase):
         self.assertIn("[candidat] veut changer la règle", texte)
         self.assertIn("Source masquée", texte)
         self.assertEqual(f.locator('a[href^="http"], a[href^="/themes/"]').count(), 0)
+        cache = f.locator("#detailCorps").inner_html()  # infobulles et textes pour lecteur d'écran compris
+        for nom in ("Alpha", "Bravo", "Delta", "Echo"):
+            self.assertNotIn(nom, cache)
+
+    # ---------- les graphiques de la fiche ----------
+    def test_la_jauge_dit_sa_valeur_et_montre_le_candidat(self):
+        f = self.fiche("mixte")
+        self.assertIn("où elle se place", [t.lower() for t in self.textes(f, ".fiche-groupe")])
+        jauge = f.locator(".slider:visible")
+        self.assertEqual(self.textes(jauge, ".sl-head > span:first-child"), ["Libertés et ordre : ordre, autorité"])
+        self.assertEqual(jauge.get_attribute("aria-label").replace("\xa0", " "), "Libertés et ordre : ordre, autorité, sur une échelle de "
+                         "« Libertés » à « Ordre, autorité ». Ada Alpha, tous thèmes réunis : ordre, autorité")
+        self.assertEqual((jauge.locator(".sl-etoile").count(), jauge.locator(".sl-borne").count(), jauge.locator(".sl-cran").count()), (1, 4, 0))
+        self.assertEqual(self.textes(f, ".sl-cle > span")[0], "cette proposition")
+        self.assertTrue(self.textes(f, ".sl-cle > span")[1].startswith("Alpha, tous thèmes réunis"))
+        # aucune note d'orientation : ni jauge, ni groupe vide ; ses autres axes restent dans leur repli
+        f = self.fiche("indeterminee")
+        self.assertIn("Obstacle juridique : majeur", self.textes(f, ".fiche-apercu"))
+        self.assertEqual(f.locator(".slider:visible").count(), 0)
+        self.assertNotIn("où elle se place", [t.lower() for t in self.textes(f, ".fiche-groupe")])
+
+    def test_l_etoile_de_la_jauge_est_celle_de_la_carte(self):
+        self.fiche("b1", "carte")
+        ecarts = self.page.evaluate("""() => { const o = []; for (const y of ["soc", "culturel"]) { state.x = "eco"; state.y = y;
+          for (const c of centres(buildStars(visibleProps({ sujets: false })))) { const s = programmeDe(c.c);
+            o.push([Math.abs(centreOf(s, "eco") - c.x), Math.abs(centreOf(s, y) - c.y)]); } } return o; }""")
+        self.assertEqual(ecarts, [[0, 0], [0, 0]])
+
+    def test_les_paliers_ne_valent_que_pour_une_proposition(self):
+        f = self.fiche("mixte", "rangees")
+        f.locator(".fiche-repli > summary", has_text="Autres axes").click()
+        obstacle = f.locator(".slider", has_text="Obstacle juridique")
+        self.assertEqual((obstacle.locator(".sl-cran").count(), obstacle.locator(".sl-borne").count(), obstacle.locator(".sl-etoile").count()), (5, 0, 0))
+        # la moyenne d'un thème peut tomber entre deux paliers : bornes des bandes, et pas d'étoile
+        self.page.evaluate('state.x = "feasibility"; state.selected = { star: "a|securite" }; render()')
+        jauge = f.locator(".slider:visible", has_text="Obstacle juridique").first
+        self.assertEqual((jauge.locator(".sl-cran").count(), jauge.locator(".sl-borne").count(), jauge.locator(".sl-etoile").count()), (0, 4, 0))
+        # aucune échelle ne va du mauvais au bon, ni ne se perd pour un daltonien
+        self.assertEqual(self.page.evaluate('Object.keys(UI).filter(k => UI[k].colors?.includes("ochre") && UI[k].colors.includes("green"))'), [])
+
+    def test_chaque_candidat_est_compte_une_fois(self):
+        lire = """box => ({ lignes: [...box.querySelectorAll('li')].map(li => [li.querySelector('.rp-titre').textContent, li.querySelectorAll('.rp-etoile').length, li.querySelectorAll('.rp-etoile.vide').length]),
+          colonnes: [...box.querySelector('li').querySelectorAll('.rp-case')].length, traits: box.querySelectorAll('.trait.debut').length, note: box.querySelector('p').textContent })"""
+        f = self.fiche("mixte")
+        r = f.locator(".sj-bloc > .sj-repartition").evaluate(lire)
+        self.assertEqual(r["lignes"], [["La garder. 2 candidats : Delta, Alpha.", 2, 0],
+                                       ["Cette proposition : La supprimer ou abaisser la majorité pénale. 2 candidats : Alpha, Bravo.", 2, 0],
+                                       ["Autre aspect du sujet. 1 candidat : Echo.", 1, 1]])
+        self.assertEqual((r["colonnes"], r["traits"]), (4, 1))  # quatre candidats, cinq étoiles, un trait pour Alpha
+        self.assertEqual(r["note"], "4 candidats sur 4, une colonne chacun. Un trait relie les catégories d’un même candidat (1 en a plusieurs).")
+        self.assertEqual(self.textes(f, ".sj-bloc > .sj-reste:not(.sj-rel):not(.sj-silence) > summary")[0], "Sans réponse classée : 1 candidat")
+        # une question sans réponse : non déterminée et autre aspect ont chacune leur ligne
+        f.locator(".sj-silence > summary").click()
+        r = f.locator(".sj-silence .sj-repartition").evaluate(lire)
+        self.assertEqual([x[0] for x in r["lignes"][2:]], ["Cette proposition : Réponse non déterminée. 1 candidat : Delta.", "Autre aspect du sujet. 2 candidats : Bravo, Echo."])
+        # ni lu, ni parlé : deux silences de plus, que rien ne mélange
+        self.page.evaluate("""() => { D.proposals = D.proposals.filter(p => p.id !== "e1"); delete D.proposals.find(p => p.id === "d1").rp; render(); }""")
+        r = f.locator(".sj-bloc > .sj-repartition").evaluate(lire)
+        self.assertEqual([x[0] for x in r["lignes"][2:]], ["Pas encore lues. 1 candidat : Delta."])
+        self.assertTrue(r["note"].startswith("3 candidats sur 4, une colonne chacun ; 1 sans proposition sur ce sujet."))
+
+    def test_les_noms_ouvrent_les_propositions(self):
+        f = self.fiche("mixte")
+        rang = f.locator(".sj-rel", has_text="Bravo")
+        self.assertFalse(rang.locator(".sj-une").is_visible())
+        rang.locator("summary").focus()
+        self.page.keyboard.press("Enter")
+        self.assertIn("Abaisser l’âge", rang.locator(".sj-une").inner_text())
+
+    def test_un_pictogramme_a_toujours_ses_mots(self):
+        for uid in ("mixte", "relue", "passage"):
+            f = self.fiche(uid)
+            muets = f.locator(".picto-mot").evaluate_all("es => es.filter(e => !e.parentElement.innerText.trim() && !e.parentElement.textContent.trim() || !e.querySelector('svg[aria-hidden=true]')).length")
+            self.assertEqual((muets, f.locator(".picto-mot").count() >= 3), (0, True))
+        # une coche seulement quand une validation est enregistrée
+        for uid, picto in (("mixte", "nonRelu"), ("passage", "nonRelu"), ("non-lue", "nonRelu"), ("relue", "relu")):
+            self.assertEqual(self.fiche(uid).locator(".fiche-statut .picto-mot").get_attribute("data-picto"), picto)
 
     # ---------- au clavier : où l'on se retrouve en fermant ----------
     def vue(self, parametres, attendre):
@@ -239,6 +317,7 @@ class FicheTests(unittest.TestCase):
     def test_fermer_ramene_a_la_derniere_proposition_lue(self):
         self.vue("affichage=sujet&sujet=mineurs", ".sj-question")
         self.ouvrir('.sj-question[data-q="a"] button[data-id="b1"]')
+        self.page.locator("#detail .sj-rel > summary", has_text="Delta").click()
         self.page.locator("#detail .sj-ligne button", has_text="Garder l’excuse").focus()
         self.page.keyboard.press("Enter")
         self.page.locator("#detail .fiche-titre", has_text="Garder l’excuse").wait_for()

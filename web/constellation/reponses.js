@@ -298,6 +298,57 @@ function bilanQuestions(p) {
   });
   return bilan;
 }
+// Les candidats du sujet, question par question. Chacun a une place et une seule : les catégories où ses propositions sont
+// classées (plusieurs parfois), sinon ce qui explique qu'il n'en ait pas, dans le même ordre que la vue « Sujet » (blocQuestion).
+function repartition(p, Q, i) {
+  const vus = visibleProps({ sujets: false }).filter(q => q.st === p.st && CANDS.has(q.c)), par = parCandidat(vus.includes(p) ? vus : [p, ...vus]);
+  const options = [...Q.echelle, ...Q.hors], r = { options, classes: [], N: [], X: [], attente: [], absents: [] };
+  for (const c of new Set([...attendus(), ...par.keys()])) {
+    const ps = par.get(c) || [], codes = options.filter(k => ps.some(q => q.rp?.[i] === k));
+    if (codes.length) r.classes.push({ c, codes });
+    else r[ps.some(q => q.rp?.[i] === "N") ? "N" : ps.some(q => q.rp) ? "X" : ps.length ? "attente" : "absents"].push({ c, codes });
+  }
+  const nom = e => state.masked ? candName(e.c) : nomFamille(e.c), rang = e => e.codes.map(k => String.fromCharCode(65 + options.indexOf(k))).join("");
+  for (const l of [r.classes, r.N, r.X, r.attente, r.absents]) l.sort((a, b) => rang(a).localeCompare(rang(b)) || nom(a).localeCompare(nom(b), "fr", { numeric: true }));
+  return r;
+}
+const SANS_CATEGORIE = [["N", "Réponse non déterminée", "Leurs extraits touchent à la question sans permettre d’y répondre."],
+  ["X", "Autre aspect du sujet", "Leurs propositions sur ce sujet ne touchent pas à cette question."],
+  ["attente", "Pas encore lues", "Leurs propositions n’ont pas encore été lues pour cette question."],
+  ["absents", "Aucune proposition", "Aucune proposition sur ce sujet dans cette sélection. Cela ne dit pas ce qu’ils en pensent."]];
+// Une colonne par candidat, une ligne par catégorie : personne n'est compté deux fois, et un trait relie les catégories d'un
+// même candidat. Étoile pleine : réponse classée ; vide : pas de réponse. Qui n'a aucune proposition est écrit, pas dessiné.
+// Le graphique seul est muet : les noms sont dans chaque ligne pour un lecteur d'écran, et dessous, en clair, pour tous.
+function graphiqueRepartition(p, Q, i) {
+  const r = repartition(p, Q, i), noms = l => l.map(e => candShort(e.c)).join(", "), combien = n => `${n} candidat${n > 1 ? "s" : ""}`;
+  const colonnes = [...r.classes, ...r.N, ...r.X, ...r.attente], total = colonnes.length + r.absents.length;
+  const lignes = [...r.options.map(k => ({ k, titre: Q.options[k], a: e => e.codes.includes(k) })),
+    ...SANS_CATEGORIE.slice(0, 3).filter(([k]) => r[k].length).map(([k, titre]) => ({ k, titre, vide: true, a: e => r[k].includes(e) }))];
+  const box = creer("div", "sj-repartition"), ul = creer("ul"), etendue = new Map(colonnes.map(e => [e, lignes.map((l, n) => l.a(e) ? n : -1).filter(n => n >= 0)]));
+  ul.style.setProperty("--pas", Math.min(17, 188 / colonnes.length).toFixed(2) + "px");
+  lignes.forEach((l, n) => {
+    const eux = colonnes.filter(l.a), li = creer("li", (l.k === p.rp?.[i] ? "ici" : "") + (eux.length ? "" : " personne")), titre = creer("span", "rp-titre"), cases = creer("span", "rp-cases");
+    if (l.k === p.rp?.[i]) titre.append(creer("span", "sl-rond"), creer("span", "sr", "Cette proposition : "));
+    titre.append(l.titre, creer("span", "sr", eux.length ? `. ${combien(eux.length)} : ${noms(eux)}.` : ". Aucun candidat."));
+    cases.setAttribute("aria-hidden", "true");
+    for (const e of colonnes) {
+      const c = creer("span", "rp-case"), [a, b] = [etendue.get(e)[0], etendue.get(e).at(-1)];
+      c.style.setProperty("--c", candColor(e.c));
+      if (a < b && n >= a && n <= b) c.classList.add("trait", ...(n === a ? ["debut"] : n === b ? ["fin"] : []));
+      if (l.a(e)) { const s = etoileEl(e.c); s.setAttribute("class", "rp-etoile" + (l.vide ? " vide" : "") + (e.c === p.c ? " moi" : "")); c.append(s); c.title = candName(e.c); }
+      cases.append(c);
+    }
+    li.append(titre, cases); ul.append(li);
+  });
+  const plusieurs = r.classes.filter(e => e.codes.length > 1).length, muets = total - r.classes.length;
+  box.append(ul, creer("p", "muted sj-regle", `${colonnes.length} candidats sur ${total}, une colonne chacun`.replace(/^1 candidats/, "1 candidat")
+    + (r.absents.length ? ` ; ${r.absents.length} sans proposition sur ce sujet.` : ".")
+    + (plusieurs ? ` Un trait relie les catégories d’un même candidat (${plusieurs} en ${plusieurs > 1 ? "ont" : "a"} plusieurs).` : "")));
+  if (!muets) return { box, muets: "" };
+  const z = creer("div");
+  for (const [k, titre, sens] of SANS_CATEGORIE) if (r[k].length) z.append(creer("p", "muted", `${titre} : ${noms(r[k])}. ${sens}`));
+  return { box, muets: replie(`muets|${p.st}|${i}`, `Sans réponse classée : ${combien(muets)}`, z) };
+}
 const SILENCES = {
   indeterminees: [() => "Réponse non déterminée d’après l’extrait",
     "Le titre et l’extrait touchent à la question sans permettre de choisir une réponse. Cela ne veut pas dire que le candidat n’a rien prévu."],
@@ -312,7 +363,9 @@ function silence(p, sorte, lignes) {
   corps.append(creer("p", "muted", sens));
   for (const { Q, i } of lignes) {
     const d = creer("div", "sj-reponse");
-    d.append(creer("span", "", Q.question), creer("span", "muted", "Réponses possibles : " + Object.values(Q.options).join(" ; ") + "."));
+    d.append(creer("span", "", Q.question));
+    if (sorte === "indeterminees") { const g = graphiqueRepartition(p, Q, i); g.box.append(g.muets); d.append(g.box); }  // ses lignes disent les réponses possibles
+    else d.append(creer("span", "muted", "Réponses possibles : " + Object.values(Q.options).join(" ; ") + "."));
     // La vue « Sujet » montre tout ce que propose le candidat : ne pas laisser croire à une contradiction.
     const autres = propsDuSujet(p.st).filter(q => q.c === p.c && q.id !== p.id && q.rp?.[i] in Q.options);
     if (autres.length) {
@@ -336,20 +389,24 @@ function voisinsSujet(box, p, s) {
   const regles = creer("div");
   let categorie = false;
   // d'abord ce qui est classé, chaque réponse avec ses rapprochements
-  for (const { Q, cle, reponse } of bilan.classees) {
+  for (const { Q, i, cle, reponse } of bilan.classees) {
     const d = creer("div", "sj-reponse");
     d.append(creer("span", "", Q.question), creer("b", "", reponse));
     if (/ ou /.test(reponse)) d.append(creer("span", "muted", "Cette catégorie réunit plusieurs cas : la proposition peut n’en couvrir qu’un."));
-    wrap.append(d);
+    const { box: graphique, muets } = graphiqueRepartition(p, Q, i);
+    wrap.append(d, graphique);
+    // le graphique donne la répartition ; ces lignes, les noms, puis les propositions à ouvrir
     for (const [rel, titre, signe] of RELATIONS) {
       const par = parCandidat(tous.filter(q => relation(p, q, cle) === rel));
       if (!par.size) continue;
       if (rel === "categorie") categorie = true;
-      wrap.append(creer("h5", "sj-rel " + rel, `${signe} ${titre} · ${par.size} candidat${par.size > 1 ? "s" : ""}`));
-      const ul = creer("ul", "sj-lignes");
+      const ul = creer("ul", "sj-lignes"), rang = replie(`rel|${p.id}|${cle}|${rel}`, "", ul);
       for (const [c, liste] of par) ul.append(ligneCandidat(c, liste, laPlusProche(p, liste), `${p.id}|${cle}|${rel}|${c}`));
-      wrap.append(ul);
+      rang.classList.add("sj-rel", rel);
+      rang.querySelector("summary").append(creer("b", "", `${signe} ${titre}\u00a0: `), [...par.keys()].map(c => state.masked ? candName(c) : nomFamille(c)).join(", "));
+      wrap.append(rang);
     }
+    if (muets) wrap.append(muets);
     if (Q.camps?.length >= 2) regles.append(creer("p", "muted sj-regle", (Q.court || Q.question) + " · " + texteCamps(Q) + "."));
     else categorie = true;
   }

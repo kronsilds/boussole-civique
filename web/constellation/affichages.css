@@ -71,11 +71,6 @@ body.affichage-sujet #viewToggle { display: none; }
   border-radius: 8px; background: var(--surface-2); border: 0; cursor: pointer; font-variant-numeric: tabular-nums; }
 .voisins-props .sj-ligne button.sj-plus:hover, .sj-suite:hover { color: var(--surface-1); background: var(--text-primary); }
 .voisins-props .sj-ligne ul { grid-column: 2 / -1; margin: 0 0 6px; }
-/* Dans la fiche, les listes de chaque rapprochement (même catégorie, catégorie opposée…) partagent les colonnes du bloc :
-   leurs titres commencent tous au même endroit (le reste du bloc occupe toute la largeur). */
-.detail .voisins-props.sj-bloc { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; }
-.detail .voisins-props.sj-bloc > * { grid-column: 1 / -1; min-width: 0; }
-.detail .voisins-props.sj-bloc > ul.sj-lignes { grid-template-columns: subgrid; }
 .sj-du-theme { margin: 8px 0 12px; }
 .sj-reponse { margin: 8px 0; font-size: 12.5px; color: var(--text-secondary); }
 .sj-reponse b { display: block; font-size: 14px; color: var(--text-primary); }
@@ -83,7 +78,29 @@ body.affichage-sujet #viewToggle { display: none; }
 /* Une question sans réponse tient en une ligne discrète ; ses questions exactes se déplient. */
 .detail .sj-silence { margin: 6px 0; }
 .detail .sj-silence > summary { margin: 0; padding: 3px 0; color: var(--text-secondary); }
-.voisins-props h5.sj-rel { margin: 12px 0 2px; font-size: 12.5px; }
+/* Chaque rapprochement tient en une ligne, avec ses noms ; ses propositions se déplient. */
+.detail .sj-rel { margin: 0; border-bottom: 1px solid var(--grid); font-size: 13px; }
+.detail .sj-rel > summary { margin: 0; padding: 7px 0; line-height: 1.4; color: var(--text-secondary); }
+.sj-rel > summary b { font-weight: 560; color: var(--text-primary); }
+.sj-rel ul.sj-lignes { margin: 0 0 8px; }
+.sj-rel .sj-ligne:last-child { border-bottom: 0; }
+/* Les candidats par catégorie : une colonne chacun. */
+.sj-repartition { margin: 6px 0 10px; }
+.detail .sj-repartition > ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.sj-repartition li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; min-height: 28px; border-bottom: 1px solid var(--grid); font-size: 12.5px; line-height: 1.35; color: var(--text-secondary); }
+.sj-repartition li.ici { font-weight: 560; color: var(--text-primary); }
+.sj-repartition li.personne { color: var(--text-muted); }
+.rp-titre { position: relative; align-self: center; padding: 5px 0; text-wrap: pretty; }
+.rp-titre .sl-rond { margin-right: 6px; vertical-align: -1px; }
+.rp-cases { display: flex; }
+.rp-case { position: relative; display: flex; align-items: center; justify-content: center; width: var(--pas); }
+.rp-case.trait::before { content: ""; position: absolute; left: calc(50% - .75px); width: 1.5px; top: -1px; bottom: 0; background: var(--c); }
+.rp-case.trait.debut::before { top: 50%; }
+.rp-case.trait.fin::before { bottom: 50%; }
+.rp-etoile { position: relative; width: calc(var(--pas) - 1.5px); height: calc(var(--pas) - 1.5px); overflow: visible; }
+.rp-etoile.vide path { fill: var(--surface-1); stroke: var(--c); stroke-width: 2.4; }
+.rp-etoile.moi path { stroke: var(--text-primary); stroke-width: 3.2; paint-order: stroke; stroke-linejoin: round; }
+.rp-etoile.vide.moi path { stroke-width: 2.4; }
 .sj-regle { font-size: 11.5px; }
 
 /* Deux colonnes : on peut lire la fiche sans perdre la question ni la rangée. Sur une colonne, seule la page défile. */

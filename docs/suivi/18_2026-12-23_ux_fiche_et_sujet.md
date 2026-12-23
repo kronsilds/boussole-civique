@@ -2,8 +2,8 @@
 
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [17](17_2026-12-22_migration_sujets.md).
 
-**P0 et premier P1 (focus rendu à la fermeture) faits sur la branche `ux-fiche-sujet` (worktree `.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`). Rien n'est
-fusionné ni publié.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
+**P0, puis des P1 : focus rendu à la fermeture, jauges et graphiques, faits sur la branche `ux-fiche-sujet` (worktree
+`.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`). Rien n'est fusionné ni publié.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
 les textes et les tests bougent.
 
 Point de départ : huit critiques de deux captures (`m-attal-0715`, responsabilité budgétaire, en sombre ; `m-attal-0717`,
@@ -68,7 +68,7 @@ excuse de minorité, en clair) et leur synthèse du 2026-12-23. Elles sont dans 
 
 ## P1 : interface et accessibilité
 
-Par ordre conseillé ; seul le premier est fait.
+Par ordre conseillé ; les deux premiers sont faits.
 
 1. **Focus rendu à la fermeture : fait** (défaut antérieur au chantier). Au clavier, toutes les croix (fiche, thème, sujet) et
    Échap ramènent à la ligne ou à la marque de ce qu'on lisait (`affichage.js` : `fermerFiche`, `rendreFocus`).
@@ -84,9 +84,9 @@ Par ordre conseillé ; seul le premier est fait.
      perdu ni erreur. Pas testé : lecteur d'écran, téléphone réel.
    - **Reste, à part** : passer d'une fiche à une autre, ou déplier une liste dans la fiche, perd encore le focus (la fiche
      est redessinée). Sur une colonne, il va à la fiche ; sur deux, à la page.
-2. **Jauges.** « Obstacle juridique » va du brun au vert et « Majeur » s'écrit au milieu alors que le point est à gauche : la
-   couleur juge et le mot est mal placé. Dire la valeur en mots d'abord, graduation neutre. Le glisser d'un axe vers la
-   carte n'a pas d'équivalent dans la fiche au clavier ; le choix d'axe des titres du graphique existe : y renvoyer.
+2. **Jauges : fait** (section suivante). « Obstacle juridique » allait du brun au vert et « Majeur » s'écrivait au milieu alors que
+   le point était à gauche. **Reste** : le glisser d'un axe vers la carte n'a pas d'équivalent au clavier dans la fiche ; le choix
+   d'axe des titres du graphique existe : y renvoyer.
 3. **Cibles sous 24 px** : `+1` (22), titre de la source et « Comprendre ce classement » (16, liens dans une phrase, donc
    exemptés par WCAG 2.2), « Comment lire les rapprochements ? », « 12 axes sans note » (18), « Les montrer à leur place »,
    « Revenir à la réponse » (17). À porter à 24, 44 sur téléphone pour les commandes principales.
@@ -101,6 +101,41 @@ Par ordre conseillé ; seul le premier est fait.
 8. **Avertissement et Coulisses** (`pages.js`) disent encore que les fiches « non relues » « n'ont pas encore été relues par un
    humain » : même prudence à y porter.
 9. **Essai avec quelques lecteurs** : que propose cette mesure, qui parle dans l'extrait, qu'a déduit l'Atlas, est-ce relu ?
+
+## Le langage de la constellation dans la fiche (intégré)
+
+Retour d'Olivier : il apprécie la clarté de P0 et tient au langage de la constellation ; la fiche ne doit pas devenir un texte.
+Principe : **le graphique permet de comprendre en un regard, le texte précise, la citation vérifie.** Des variantes ont été
+comparées sur les mêmes cas (`m-attal-0717`, `m-attal-0715`, `m-dupont-aignan-0411`, 1440 et 390 px) avant de choisir ; Olivier a
+retenu les quatre recommandées.
+
+| Sujet | Intégré | Écarté, et pourquoi |
+|---|---|---|
+| Jauge | même piste, mêmes pôles, même curseur ; le mot à côté du nom de l'axe ; bornes des bandes des « Rangées », ou paliers des notes calculées | mot au-dessus du curseur : juste, mais une ligne de plus par jauge |
+| Couleurs | indigo et gris pour « Obstacle juridique », ocre et indigo pour l'effet sur les revenus, dans `UI`, donc sur la carte aussi | ocre et vert : jugent, et se confondent pour un daltonien (écart 5,4 pour 8 visés) |
+| Constellation | l'étoile du candidat (tous thèmes réunis) sur la jauge, avec le rond de la proposition ; bloc « Où elle se place » en vue « Sujet », trois axes d'orientation au plus | mini-carte : 161 propositions sur 13 743 ont une note sur les deux axes de départ, 1 217 sur les deux axes les mieux adaptés à leur sujet ; la jauge en sert 9 748 (71 %). Points des autres candidats : illisibles et sans nom |
+| Candidats par catégorie | une colonne par candidat, un trait entre ses catégories ; étoile vide pour « non déterminée », « autre aspect » et « pas encore lue », chacune sur sa ligne ; absence de proposition écrite ; listes de P0 repliées dessous derrière les noms | un rang par candidat compté une fois : « plusieurs catégories » y cache 8 des 12 candidats classés sur le nucléaire |
+| Pictogrammes | source, relecture, financement, § (juridique), public, toujours avec leurs mots ; une coche seulement si une validation est enregistrée | balance pour le juridique : déjà le thème Sécurité |
+
+Où c'est : `fiche.js` (`slider`, `cleJauges`, `caracteristiquesDetail`), `donnees.js` (`programmeDe`, `pictoMot`), `reponses.js`
+(`repartition`, `graphiqueRepartition`), `etat.js` (`crans`, `motAxe`), aide dans `aide.js`.
+
+- Constat : les listes de P0 montraient deux fois un candidat classé dans deux catégories (nucléaire : 18 lignes pour
+  11 candidats). Sur les 40 questions, c'est le cas de 69 couples candidat et question.
+- Corrigé en intégrant : « plus d'état » (le mot perdait sa majuscule, déjà avant ce chantier dans « Autres axes ») ; les paliers ne
+  sont montrés que pour une proposition, car la moyenne d'un candidat ou d'un thème peut tomber entre deux ; le rond a la même
+  forme sur toutes les jauges d'une proposition. 26 notes de l'ancien questionnaire (33 ou 67) tombent entre deux paliers.
+- Contrôles sur l'export réel : 40 questions recomptées à part, aucun écart, 20 candidats chaque fois ; 73 positions d'étoiles
+  égales à celles de la carte ; 160 fiches (chaque question, chaque mot de chaque axe), replis ouverts, sans débordement à 1440 et
+  360 px ; glisser d'une jauge vers la carte, aide et « Noms masqués » vérifiés. Six tests ajoutés, trois adaptés. Pas testé : lecteur
+  d'écran, téléphone réel.
+- Coût en hauteur à 1440 px : +17 % sur l'excuse de minorité, +5 % sur la responsabilité budgétaire, −2 % sur les EPR2 (à 390 px :
+  +20 % sur la première, −1 % sur la dernière).
+- Limite : cinq étoiles de candidats sont sous 3 pour 1 de contraste en clair (Branco 2,15), deux en sombre. Ce sont les
+  couleurs de la carte ; les noms écrits sous le graphique y répondent. Changer les couleurs est un autre sujet.
+- Non repris : les curseurs miniatures de la fiche d'un candidat (« Ses thèmes »), où le mot reste dessous.
+- Captures comparées : `runs/essais_visuels_2026-12-23/comparatif.html` (hors du dépôt). Le prototype cliquable de ce dossier ne marche
+  plus que sur le commit `3c219cd` : ses variantes sont maintenant dans la page.
 
 ## P2 : qualité du classement (chantier à part)
 

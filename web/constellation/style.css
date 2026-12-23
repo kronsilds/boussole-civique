@@ -589,6 +589,14 @@ optgroup option { font-weight: 400; color: var(--text-primary); }
 .detail .fiche-repli > summary { margin: 0; color: var(--text-primary); }
 .detail .fiche-apercu { display: block; padding-left: 1.15em; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
 .detail .fiche-repli[open] > summary .fiche-apercu { display: none; }
+/* Un pictogramme n'est jamais seul : il aide à retrouver une ligne, ses mots la disent. */
+.picto-mot { flex: none; display: inline-flex; color: var(--text-secondary); }
+.picto-mot svg { width: 16px; height: 16px; }
+.detail .avec-picto { position: relative; padding-left: 23px; }
+.avec-picto > .picto-mot { position: absolute; left: 0; top: 1px; }
+.detail .fiche-reperes { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 3px; font-size: 12.5px; color: var(--text-secondary); }
+.fiche-reperes > span { display: inline-flex; align-items: center; gap: 5px; }
+.vals th .picto-mot { margin-right: 5px; vertical-align: -3px; }
 .detail .fiche-repli-corps { margin-top: 4px; }
 .detail .fiche-repli-corps > p { margin: 6px 0; line-height: 1.45; color: var(--text-secondary); }
 .detail .fiche-repli + .report { margin-top: 0; border-top: 0; }
@@ -653,13 +661,26 @@ a[target="_blank"]::after { content: " ↗"; font-size: .85em; white-space: nowr
 .sl-meta { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: baseline; color: var(--text-muted); font-size: 11.5px; }
 .sl-track { position: relative; height: 8px; border-radius: 4px; margin: 6px 6px 3px; }
 .sl-range { position: absolute; top: 0; height: 8px; border-radius: 4px; background: var(--text-primary); opacity: .2; }
+/* Bornes des bandes (celles des « Rangées ») ou paliers d'une note calculée. */
+.sl-borne { position: absolute; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: var(--surface-1); }
+.sl-cran { position: absolute; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--text-muted); }
 .sl-mark { position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%; transform: translate(-50%, -50%);
   background: var(--text-primary); border: 2px solid var(--surface-1); }
 .sl-jev { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; transform: translate(-50%, -50%); border: 1.5px solid var(--text-muted); background: var(--surface-1); }
-.sl-poles { display: grid; grid-template-columns: 1fr fit-content(48%) 1fr; gap: 6px; font-size: 11px; color: var(--text-muted); align-items: baseline; }
+/* Fiche d'une proposition, comme sur la carte : rond = la proposition, étoile = le candidat. */
+.sl-prop, .sl-rond { background: var(--cand, var(--text-primary)); border: 2px solid var(--text-primary); }
+.sl-etoile { position: absolute; top: 50%; width: 17px; height: 17px; transform: translate(-50%, -50%); overflow: visible; }
+.sl-etoile.haute { top: -5px; }
+.sl-track:has(.sl-etoile.haute) { margin-top: 13px; }
+.sl-etoile path { stroke: var(--surface-1); stroke-width: 5; paint-order: stroke; stroke-linejoin: round; }
+.sl-etoile.fragile path { fill-opacity: .4; }
+.sl-rond { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.detail .sl-cle { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0 10px; font-size: 12px; color: var(--text-muted); }
+.sl-cle > span { display: inline-flex; align-items: center; gap: 6px; }
+.sl-cle .fiche-etoile { flex: none; width: 13px; height: 13px; margin: 0; }
+.sl-poles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; color: var(--text-secondary); align-items: baseline; }
 .sl-poles span:last-child { text-align: right; }
-.sl-val { color: var(--text-primary); font-size: 12px; font-weight: 560; text-align: center; }
-.sl-val small { font-weight: 400; color: var(--text-muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.sl-val { color: var(--text-primary); font-size: 13px; font-weight: 560; }
 .axes-vides { border-top: 1px solid var(--grid); padding-top: 8px; }
 /* Axe sans note montré à sa place : piste hachurée, sans repère, libellés en retrait. */
 .sl-vide .sl-track { background: repeating-linear-gradient(135deg, var(--line) 0 1.5px, transparent 1.5px 6px); box-shadow: inset 0 0 0 1px var(--grid); }
