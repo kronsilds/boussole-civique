@@ -743,9 +743,12 @@ circle.onde + circle.onde { animation-delay: .65s; }
 .fil-titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; padding-right: 30px; }
 .fil-titre .sep { color: var(--text-muted); }
 .fil-niveau { display: inline-flex; align-items: baseline; min-width: 0; }
-/* Le mot donne la ligne de base, jamais l'étoile ni le picto qui le précède : centrés sur lui, ils ne la déplacent pas. */
-.fil-titre svg { flex: none; align-self: center; }
-.fil-lien { all: unset; display: inline-flex; align-items: baseline; cursor: pointer; border-radius: 5px; padding: 0 3px; margin: 0 -3px;
+/* Le mot donne la ligne de base, jamais l'étoile ni le signe qui le précède : centrés sur lui, ils ne la déplacent pas. */
+.fil-titre svg, .fil-titre .sg-theme, .fil-titre .sg-sujet { flex: none; align-self: center; }
+.detail .fil-haut { margin: 0; }
+.detail .fil-qui { font-size: 13px; }
+.fil-qui .fil-lien { color: var(--text-primary); }
+.fil-lien { all: unset; box-sizing: border-box; display: inline-flex; align-items: baseline; cursor: pointer; border-radius: 5px; padding: 0 3px; margin: 0 -3px;
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
 .fil-lien:hover, .fil-lien:focus-visible { background: var(--surface-2); text-decoration-color: currentColor; }

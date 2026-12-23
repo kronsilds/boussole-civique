@@ -181,6 +181,8 @@ function renderDetail(stars = LAST_STARS, vueRedessinee = false) {
   corps.scrollTop = avant === DETAIL_CLE ? position : 0;
   if (avant !== undefined && avant !== DETAIL_CLE && state.selected) entree(corps);
   margeSelection(); suivreSelection(vueRedessinee, source);
+  A_AMENER ||= avant !== undefined && avant !== DETAIL_CLE;
+  if (!vueRedessinee) suivreOuverte();  // sinon render() l'appelle, une fois la vue dessinée
 }
 // Marge ouverte d'elle-même : thème ouvert rangé dans une marge, ou proposition affichée dans la fiche et rangée dans une
 // marge. La marge se referme quand plus rien ne la retient.
@@ -394,44 +396,33 @@ function markSelectedCand() {
   for (const L of SCENE.links) L.el.classList.toggle("sel-c", L.s.c === id);
   placerEtiquettes();
 }
-// En-tête de toutes les fiches : un fil d'Ariane qui sert de titre. Fiche d'un candidat : son nom ; d'un thème : candidat ·
-// thème ; d'une proposition : candidat · thème, puis son titre à la ligne. Chaque niveau au-dessus de celui qui est affiché
-// est un lien qui y revient. Au survol, chaque niveau se montre sur le graphique : le candidat (ses thèmes reliés à son
-// étoile, qui est signalée), le thème (son étoile signalée) ; s'il est sorti de la vue, la caméra va le chercher.
+// En-tête de toutes les fiches, dans l'ordre du fil d'Ariane : où (thème › sujet), qui (candidat), quoi (proposition). Un même
+// nom mène au même endroit partout : un thème, chez tous les candidats ; un sujet, sa comparaison ; un candidat, sa fiche.
+// Au survol, chaque niveau se montre dans la vue (survol.js) ; s'il est sorti de la carte, la caméra va le chercher.
 // × : fermer la fiche (vue d'ensemble).
 function enteteFiche(box, { c, t, st, titre }) {
-  // Proposition : son titre est le seul titre de la fiche, le chemin passe au-dessus, en retrait.
-  const fil = creer(titre ? "nav" : "h3", "fil-titre" + (titre ? " fil-haut" : ""));
-  if (titre) fil.setAttribute("aria-label", "Candidat, thème et sujet de la proposition");
-  const niveau = (contenu, aller, survol, tt) => {
-    const e = document.createElement(aller ? "button" : "span");
-    e.className = "fil-niveau" + (aller ? " fil-lien" : "");
+  const niveau = (contenu, item, aller, tt) => {
+    const e = creer(aller ? "button" : "span", "fil-niveau" + (aller ? " fil-lien" : ""));
     if (aller) { e.type = "button"; e.title = tt; e.addEventListener("click", aller); }
     e.append(...contenu);
-    e.addEventListener("pointerenter", ev => { if (ev.pointerType !== "touch") survol(true); });
-    e.addEventListener("pointerleave", ev => { if (ev.pointerType !== "touch") survol(false); });
-    if (aller) { e.addEventListener("focus", () => { if (LAST_TYPE === "key") survol(true); }); e.addEventListener("blur", () => survol(false)); }
-    return e;
+    return designe(e, item);
   };
-  const survolCand = on => {
-    HL.c = on ? c : null; HL.t = null; HL.star = false; applyHighlight();
-    pingCentre(c, on); voirDansLaVue(on ? { cand: c } : null);
-  };
-  fil.append(niveau([etoileEl(c), candName(c)], t || titre ? () => selectCand(c) : null, survolCand, "Fiche du candidat, constellation cadrée sur lui"));
-  if (t) {
-    const key = c + "|" + t;
-    const ouvrirTheme = () => {
-      if (themeCommun()) return montrerFiche({ theme: t });
-      const s = LAST_STARS.find(q => q.key === key);
-      if (s && !state.list && (s.sx || s.sy) && state.zoom !== s.key) return zoomIn(s);  // le graphique ouvre le thème
-      state.selected = { star: key }; renderDetail();
-    };
-    const sep = document.createElement("span"); sep.className = "sep"; sep.textContent = "·"; sep.setAttribute("aria-hidden", "true");
-    fil.append(sep, niveau([pictoEl(t, candColor(c)), themeName(t)], titre ? ouvrirTheme : null, on => flashProp(null, on, key, true), "Fiche du thème, ouvert sur le graphique"));
-    if (st) fil.append(Object.assign(sep.cloneNode(true)), niveau([nomSujet(st)], () => ouvrirSujet(st, c), on => signalerSujet(on ? st : null), "Comparer tous les candidats sur ce sujet"));
+  const sep = () => { const s = creer("span", "sep", "›"); s.setAttribute("aria-hidden", "true"); return s; };
+  const qui = () => niveau([etoileEl(c), candName(c)], "c:" + c, t || titre ? () => selectCand(c) : null, "Fiche du candidat, tous thèmes réunis");
+  const theme = () => niveau([titre && motNiveau("Thème"), themeEl(t, candColor(c)), themeName(t)].filter(Boolean), "t:" + t, () => allerTheme(t), "Ce thème chez tous les candidats");
+  if (!titre) {
+    const fil = creer("h3", "fil-titre");
+    if (t) fil.append(theme(), sep());
+    fil.append(qui()); box.head.append(fil);
+  } else {
+    // Proposition : son titre est le seul titre de la fiche. Au-dessus, en retrait, où elle est rangée, puis qui la porte.
+    const ou = creer("nav", "fil-titre fil-haut"), auteur = creer("p", "fil-titre fil-haut fil-qui");
+    ou.setAttribute("aria-label", "Thème et sujet de la proposition");
+    ou.append(theme());
+    if (st) ou.append(sep(), niveau([motNiveau("Sujet"), sujetEl(st), nomSujet(st)], "s:" + st, () => ouvrirSujet(st, c), "Comparer tous les candidats sur ce sujet"));
+    auteur.append(qui());
+    box.head.append(ou, auteur, creer("h3", "fiche-titre", titre));
   }
-  box.head.append(fil);
-  if (titre) box.head.append(creer("h3", "fiche-titre", titre));
   const x = document.createElement("button"); x.type = "button"; x.className = "guide-fermer fiche-fermer"; x.textContent = "×";
   x.setAttribute("aria-label", "Fermer la fiche"); x.title = "Fermer la fiche (Échap)";
   x.addEventListener("click", () => fermerFiche(() => { if (UNE_COLONNE.matches && LAST_TYPE !== "key") retourVue(); if (themeCommun()) remonter(); else versEnsemble(); }));
@@ -441,6 +432,7 @@ function enteteFiche(box, { c, t, st, titre }) {
 let VOIR_T = 0, CIBLE_VUE = null;
 function voirDansLaVue(cible) {
   const S = SCENE;
+  if (cible && ENSEMBLE) return;  // vue d'ensemble : tout est déjà à l'écran
   if (cible && CIBLE_VUE?.scene === S && CIBLE_VUE.g === cible.g && CIBLE_VUE.star === cible.star
       && CIBLE_VUE.prop === cible.prop && CIBLE_VUE.cand === cible.cand) return;
   clearTimeout(VOIR_T);
@@ -493,7 +485,7 @@ function ligneFicheProp(p, s, meta, dessous) {
   const m = creer("span", "fp-meta"); m.append(...meta);
   b.append(creer("span", "fp-titre", maskText(p.title) || p.id), m);
   b.addEventListener("click", () => goToProp(s, p));
-  surbriller(b, p);
+  designe(b, "p:" + p.id, p.st && "s:" + p.st, dessous && "t:" + p.t, dessous && `e:${p.c}|${p.t}`);  // dessous : fiche du candidat, tous thèmes mêlés
   li.append(b);
   return li;
 }
@@ -593,11 +585,7 @@ function candDetail(box, id, stars) {
       if (!state.list && (s.sx || s.sy) && state.zoom !== s.key) { zoomIn(s); revealDetail(); }
       else { state.selected = { star: s.key }; renderDetail(); }
     });
-    // Mise en évidence de l'étoile sur le graphique (même geste que dans les listes de la fiche d'une étoile).
-    b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") flashProp(null, true, s.key, true); });
-    b.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") flashProp(null, false, s.key, true); });
-    b.addEventListener("focus", () => { if (LAST_TYPE !== "touch") flashProp(null, true, s.key, true); });
-    b.addEventListener("blur", () => { if (LAST_TYPE !== "touch") flashProp(null, false, s.key, true); });
+    designe(b, "e:" + s.key, "t:" + s.t);
     table.append(b);
   }
   box.append(table);
@@ -810,10 +798,7 @@ function axisList(s, k) {
       if (v != null) val.title = `Note ${fmtAxis(k, v)}`;
       b.append(t, val);
       b.addEventListener("click", () => goToProp(s, p));
-      b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") flashProp(p.id, true, s.key, true); });
-      b.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") flashProp(p.id, false, s.key, true); });
-      b.addEventListener("focus", () => { if (LAST_TYPE !== "touch") flashProp(p.id, true, s.key, true); });
-      b.addEventListener("blur", () => { if (LAST_TYPE !== "touch") flashProp(p.id, false, s.key, true); });
+      designe(b, "p:" + p.id);
       li.append(b); ul.append(li);
     }
     wrap.append(ul);
@@ -1163,7 +1148,7 @@ function voisinsDetail(box, p) {
     const t = document.createElement("span"); t.textContent = maskText(q.title) || q.id;
     b.append(qui, t);
     b.addEventListener("click", () => goToProp({ key: q.c + "|" + q.t }, q));
-    surbriller(b, q);
+    designe(b, "p:" + q.id, "c:" + q.c);
     li.append(b); ul.append(li);
   }
   const n = document.createElement("div"); n.className = "muted"; n.textContent = "Rapprochement automatique par le sens : le même sujet, pas forcément le même avis.";

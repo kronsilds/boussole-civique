@@ -269,6 +269,17 @@ function etoileEl(c) {
   const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "-14 -14 28 28"); sv.setAttribute("class", "fiche-etoile"); sv.setAttribute("aria-hidden", "true");
   const pa = document.createElementNS(NS, "path"); pa.setAttribute("d", etoileBranches(12.5, 5.3)); pa.setAttribute("fill", candColor(c)); sv.append(pa); return sv;
 }
+// Un signe par niveau, le même que dans les rangées et sur la carte : disque et picto pour un thème, rond et nombre de
+// propositions pour un sujet, étoile pour un candidat, point pour une proposition. Le picto d'un thème ne sert jamais à un sujet.
+function themeEl(t, couleur) {
+  const e = creer("span", "sg-theme"); e.setAttribute("aria-hidden", "true");
+  if (couleur) e.style.setProperty("--c", couleur);
+  e.append(pictoEl(t)); return e;
+}
+function sujetEl(id, n = propsDuSujet(id).filter(p => CANDS.has(p.c) && !state.hiddenCands.has(p.c)).length) {
+  const e = creer("span", "sg-sujet", String(n)); e.setAttribute("aria-hidden", "true"); return e;
+}
+const motNiveau = mot => creer("span", "sg-mot", mot);
 // Fiche d'un candidat, d'un thème ou d'une proposition : un liseré de la couleur du candidat en haut du tiroir.
 function couleurFiche(box, c) { box.classList.add("a-cand"); box.style.setProperty("--cand", candColor(c)); }
 function pictoSvg(g, id, color) {

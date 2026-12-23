@@ -3,8 +3,8 @@
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [17](17_2026-12-22_migration_sujets.md).
 
 **P0, puis des P1 : focus rendu à la fermeture, jauges et graphiques, faits sur la branche `ux-fiche-sujet` (worktree
-`.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`), fusionnés dans `pipeline-unifie` en local le 2026-12-23. Rien n'est
-poussé ni publié.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
+`.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`), fusionnés dans `pipeline-unifie` et poussés le 2026-12-23
+(`81ea9a5`). Ensuite, sur la même branche : survols, repères et touche V, à fusionner. Rien n'est publié sur Atlas.** Aucun appel payant, aucune donnée, aucun code de réponse ni aucune question changés : seuls l'affichage,
 les textes et les tests bougent.
 
 Point de départ : huit critiques de deux captures (`m-attal-0715`, responsabilité budgétaire, en sombre ; `m-attal-0717`,
@@ -144,6 +144,35 @@ Où c'est : `fiche.js` (`slider`, `cleJauges`, `caracteristiquesDetail`), `donne
   étoiles et pictos de 20 vues, à 1904 et 390 px, sont à 1,4 px au plus de leur mot, ou centrés exprès sur une carte de deux
   lignes. Un test ajouté (579 en tout).
 
+## Se repérer : survols, proposition ouverte, touche V, thèmes et sujets
+
+Demandé par Olivier le 2026-12-23, sur la version fusionnée. État des lieux mesuré avant et après par un script, sur l'export réel :
+14 vues, une quarantaine d'éléments survolés, et combien d'autres changent d'aspect.
+
+- **Survols** : rien ne réagissait dans « Sujet », ni dans le fil d'Ariane, ni dans les tableaux, ni au nom d'un candidat ou à un point
+  dans les « Rangées » ; et la fiche ne répondait jamais à la vue. Un seul mécanisme maintenant, `web/constellation/survol.js` :
+  chaque élément dit ce qu'il désigne (`designe`) et ce dont il fait partie (`partie`) ; ce qui correspond ressort partout. Le reste ne
+  s'efface que dans les vues qui comparent (`data-lot`), jamais dans un texte ni entre des sujets sans rapport.
+- **Proposition ouverte** : un anneau à l'encre, détaché du point par un filet de papier, le même sur la carte, dans une marge, dans les
+  « Rangées » et devant sa ligne dans « Sujet ». Il respire trois fois à l'ouverture (3 s chacune), puis seulement quand la souris est
+  sur la vue ; immobile si le système demande moins de mouvement. Pas de lueur : le halo dit l'importance. Ouverte depuis la
+  fiche, la ligne ou la rangée est amenée à l'écran.
+- **Touche V** : tenue, toute la carte s'affiche et la proposition survolée (sinon l'ouverte) est cerclée ; relâchée, on retrouve
+  exactement son cadrage. Appui bref : la vue reste jusqu'à V, Échap ou un clic. Sans effet dans un champ, une autre page,
+  la visite et les autres affichages. Annoncée dans l'infobulle d'une proposition, sur « Recadrer » et dans l'aide.
+- **Thème ou sujet** : la même proposition avait deux adresses selon le chemin (« Énergie › Nucléaire › Dupont-Aignan » ou
+  « Dupont-Aignan › Énergie », sans son sujet), et un sujet portait le picto de son thème. Un seul ordre : **thème › sujet › candidat ›
+  proposition**, dans le fil comme dans l'en-tête des fiches ; un mot et un signe par niveau, ceux des « Rangées » : disque et picto
+  pour un thème, rond et nombre de propositions pour un sujet, étoile, point. Un nom mène partout au même endroit : un thème ou un sujet
+  chez tous les candidats, un candidat à sa fiche.
+- Le clic sur le fond de la carte ne suit donc plus le fil : il referme ce qu'on vient d'ouvrir (la proposition, puis sa pastille, puis la
+  fiche du candidat).
+- Trouvé en route et corrigé : une proposition ouverte hors de la sélection redessinait la vue sans amener sa ligne à l'écran ; un
+  nom déclaré deux fois entre deux scripts bloquait la page, ce que `node --check` fichier par fichier ne voit pas (la portée est commune).
+- Tests : 8 ajoutés, 1 adapté (587 en tout). Sur l'export réel : 60 images par seconde avec l'anneau, aucun débordement à 1440 et 390 px,
+  noms masqués respectés. Pas testé : lecteur d'écran, téléphone réel.
+- Limite : une proposition sans note sur les deux axes n'est pas sur la carte ; elle n'a donc pas d'anneau. Sa fiche reste ouverte.
+
 ## P2 : qualité du classement (chantier à part)
 
 À ne pas mêler à l'interface ni à la renotation v8 : la v8 change les axes, pas les réponses par sujet.
@@ -162,7 +191,8 @@ Où c'est : `fiche.js` (`slider`, `cleJauges`, `caracteristiquesDetail`), `donne
 
 - Dans `pipeline-unifie` : faite en local le 2026-12-23, en avance rapide depuis `8214e78`. Les changements non commités des autres
   chantiers (registre, veille, candidats) sont restés identiques, empreintes comparées ; aucun fichier en commun. 578 tests passent
-  sur la version fusionnée, avec ces changements en place. Ni poussée, ni publiée.
+  sur la version fusionnée, avec ces changements en place. Poussée sur GitHub le même jour
+  (`81ea9a5`), pas publiée sur Atlas. La section « Se repérer » est plus récente : sur la branche `ux-fiche-sujet` seulement.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.

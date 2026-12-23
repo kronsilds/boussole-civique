@@ -74,22 +74,15 @@ function parCandidat(props) {
 }
 // Une proposition proche de `p` par le sens (p.px), sinon la plus importante de la liste.
 const laPlusProche = (p, liste) => liste.find(q => (p.px || []).includes(q.id)) || liste[0];
-function surbriller(b, p) {
-  const sur = on => flashProp(p.id, on, p.c + "|" + p.t, true);
-  b.addEventListener("pointerenter", () => sur(true));
-  b.addEventListener("pointerleave", () => sur(false));
-  b.addEventListener("focus", () => { if (LAST_TYPE !== "touch") sur(true); });
-  b.addEventListener("blur", () => { if (LAST_TYPE !== "touch") sur(false); });
-}
 function ligneProp(p) {
   const li = creer("li"), b = bouton("", () => goToProp({ key: p.c + "|" + p.t }, p), "");
-  b.append(creer("span", "", maskText(p.title) || p.id)); surbriller(b, p);
+  b.append(creer("span", "", maskText(p.title) || p.id)); designe(b, "p:" + p.id);
   li.append(b); return li;
 }
 // Les propositions d'un candidat : `montre` d'abord, le reste à déplier.
 function groupeCandidat(c, liste, montre, cle) {
   const g = creer("div", "sj-groupe"), h = creer("div", "sj-qui");
-  h.append(etoileEl(c), creer("b", "", candName(c)), creer("span", "muted", String(liste.length)));
+  h.append(etoileEl(c), creer("b", "", candName(c)), creer("span", "muted", String(liste.length))); designe(h, "c:" + c);
   const ul = creer("ul"), ouvert = DEPLIES.has(cle);
   const ordre = [...montre, ...liste.filter(p => !montre.includes(p))];
   for (const p of ordre.slice(0, ouvert ? ordre.length : montre.length)) ul.append(ligneProp(p));
@@ -106,7 +99,7 @@ function ligneCandidat(c, liste, proche, cle) {
   const qui = creer("b", "sj-nom"); qui.append(etoileEl(c), document.createTextNode(state.masked ? candName(c) : nomFamille(c)));
   b.append(qui, creer("span", "sj-titre", maskText(proche.title) || proche.id));
   b.title = maskText(proche.title) || "";
-  surbriller(b, proche);
+  designe(b, "p:" + proche.id); partie(li, "c:" + c);
   li.append(b);
   if (liste.length > 1) {
     const plus = bouton(ouvert ? "−" : "+" + (liste.length - 1), () => { ouvert ? DEPLIES.delete(cle) : DEPLIES.add(cle); renderDetail(); }, "sj-plus");
@@ -127,7 +120,10 @@ function panneauSujet(box) {
   const tous = state.sujets.flatMap(propsDuSujet), qui = parCandidat(tous);
   const vus = visibleProps(), f = forme(), par = parCandidat(vus);
   const tete = creer("div", "detail-head");
-  const titre = creer("h3", "fil-titre", f === "sujet" ? "Filtrer par candidat" : nomSujets(state.sujets));
+  const titre = creer("h3", "fil-titre");
+  if (f === "sujet") titre.append("Filtrer par candidat");
+  else if (choisis.length > 1) titre.append(nomSujets(state.sujets));
+  else titre.append(motNiveau("Sujet"), sujetEl(choisis[0].id), choisis[0].label);
   const quitter = bouton("×", () => fermerFiche(() => choisirSujets([])), "guide-fermer fiche-fermer");
   quitter.title = choisis.length > 1 ? "Retirer les sujets" : "Retirer le sujet";
   quitter.setAttribute("aria-label", quitter.title);
@@ -165,7 +161,7 @@ function panneauSujet(box) {
     const b = bouton("", () => { poserCands(basculer(choisisCands(), c)); state.zoom = null; USER_CAM = false; render(); }, "sj-chip");
     b.setAttribute("aria-pressed", String(pris.includes(c)));
     const astre = etoileEl(c); if (!pris.includes(c)) astre.firstChild.setAttribute("fill", couleurPropre(c));
-    b.append(astre, creer("span", "", nomCourtListe(c)));
+    b.append(astre, creer("span", "", nomCourtListe(c))); designe(b, "c:" + c);
     chips.append(b);
   }
   if (pris.length) chips.append(bouton("Tout afficher", () => { poserCands([]); USER_CAM = false; render(); }));
@@ -187,7 +183,7 @@ function sujetsDuTheme(box, s) {
   for (const [id, n] of liste) {
     const b = bouton("", () => sujetDansTheme(basculer(state.sujets, id)), "sj-chip");
     b.append(creer("span", "", sujets().get(id).label), creer("span", "muted", String(n)));
-    b.setAttribute("aria-pressed", String(state.sujets.includes(id)));
+    b.setAttribute("aria-pressed", String(state.sujets.includes(id))); designe(b, "s:" + id);
     if (bloc.childElementCount > 4 && !state.sujets.includes(id)) plus.push(b);
     bloc.append(b);
   }
@@ -236,7 +232,7 @@ function listeSujets() {
     liste.append(titre);
     for (const s of ici) {
       const b = creer("button", "chip"); b.type = "button"; b.dataset.sujet = s.id;
-      b.setAttribute("aria-pressed", String(state.sujets.includes(s.id)));
+      b.setAttribute("aria-pressed", String(state.sujets.includes(s.id))); designe(b, "s:" + s.id);
       b.title = "Clic : choisir ou retirer · Ctrl + clic : ce sujet seul";
       b.append(creer("span", "", s.label), creer("span", "n", String(compte.get(s.id) || 0)));
       b.addEventListener("click", e => choisirSujets(basculer(state.sujets, s.id, e.ctrlKey || e.metaKey)));

@@ -150,6 +150,7 @@ function render() {
   placerMenus();
   planUrl();
   rendreFocus();
+  suivreOuverte();
 }
 
 // Les listes du panneau (choix.js) : une puce choisie est cerclée ; rien de choisi, elles sont toutes pleines.
@@ -177,7 +178,7 @@ function renderLegend() {
     b.append(sw, t); compte(b, nCands.get(id));
     b.title = (estRetire(id) ? retraitTexte(id) + " " : "") + AIDE_PUCE("ce candidat seul");
     b.addEventListener("click", e => { poserCands(basculer(choisisCands(), id, e.ctrlKey || e.metaKey)); render(); });
-    hoverable(b, { c: id }); apercuChoix(b, { c: id });
+    designe(b, "c:" + id); apercuChoix(b, { c: id });
     leg.append(b);
   }
   if (focC) { const f = leg.querySelector(`[data-cand="${focC}"]`); if (f) f.focus({ preventScroll: true }); }
@@ -190,7 +191,7 @@ function renderLegend() {
     b.append(t.short || t.label); compte(b, nThemes.get(id));
     b.title = AIDE_PUCE("ce thème seul");
     b.addEventListener("click", e => { poserThemes(basculer(choisisThemes(), id, e.ctrlKey || e.metaKey)); render(); });
-    hoverable(b, { t: id }); apercuChoix(b, { t: id });
+    designe(b, "t:" + id); apercuChoix(b, { t: id });
     tl.append(b);
   }
   if (focT) { const f = tl.querySelector(`[data-theme="${focT}"]`); if (f) f.focus({ preventScroll: true }); }
@@ -242,14 +243,9 @@ function finApercu() {
 }
 // Mise en avant d'un candidat (liens vers son centre) ou d'un thème (noms des candidats sur ses étoiles).
 const HL = { c: null, t: null, prop: null, star: false };  // star : mise en avant venue d'une étoile ou d'un centre du graphique (et non d'une liste)
-function hoverable(node, sel) {
-  const on = () => { HL.c = sel.c || null; HL.t = sel.t || null; HL.star = false; applyHighlight(); };
-  const off = () => { HL.c = null; HL.t = null; HL.star = false; applyHighlight(); };
-  node.addEventListener("mouseenter", on); node.addEventListener("mouseleave", off);
-  node.addEventListener("focus", on); node.addEventListener("blur", off);
-}
+const itemHL = () => HL.prop ? "p:" + HL.prop : HL.c && HL.t ? `e:${HL.c}|${HL.t}` : HL.c ? "c:" + HL.c : HL.t ? "t:" + HL.t : "";
 // Survol d'une étoile (ou du centre) d'un candidat : même effet que le survol de son nom dans la liste « Candidats ».
-function hoverCand(c) { clearTimeout(REPLI); if (HL.star && HL.c === c && HL.t == null) return; HL.c = c; HL.t = null; HL.star = true; applyHighlight(); }
+function hoverCand(c) { if (surseoir()) return; clearTimeout(REPLI); if (HL.star && HL.c === c && HL.t == null) return; HL.c = c; HL.t = null; HL.star = true; applyHighlight(); }
 function hoverTheme(s, g) {
   if (state.zoom || themeCommun()) hoverStar(s, null, g);
   else {
@@ -259,6 +255,7 @@ function hoverTheme(s, g) {
 }
 // Relier seulement la proposition visée à son thème, puis au centre du candidat.
 function hoverStar(s, prop = null, g = null) {
+  if (surseoir()) return;
   voirDansLaVue({ star: s.c + "|" + s.t, prop, g });
   clearTimeout(REPLI);
   if (HL.star && HL.c === s.c && HL.t === s.t && HL.prop === prop) return;
@@ -321,6 +318,7 @@ function survolSelonElan(hit, on, off, patience = () => 0) {
 const REPLI_DELAI = 450, REPLI_MAX = 1600;
 let REPLI = 0;
 function unhoverCand(e) {
+  if (surseoir()) return;  // vue d'ensemble : la carte bouge sous la souris, ce qu'on survolait reste montré
   // Le déplacement de la marque sous un pointeur immobile déclenche aussi pointerleave.
   // Garder le trajet lisible jusqu’au prochain geste intentionnel.
   if (e && (SCENE?.cadrage || SCENE?.railOpen) && CIBLE_VUE && $("chart").contains(e.relatedTarget)) {
@@ -375,6 +373,7 @@ function applyHighlight() {
   }
   placerEtiquettes();
   relierVoisin();
+  mettreEnValeur(itemHL(), "carte");
 }
 
 function el(tag, attrs, parent) {

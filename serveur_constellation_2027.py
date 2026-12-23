@@ -48,7 +48,7 @@ EXPORT = "donnees/donnees_interface_2027.json"
 ANNEXES = tuple(f"web/constellation/{n}" for n in (
     "polices.css", "style.css", "visite.css", "affichages.css", "etat.js", "donnees.js", "commandes.js", "adresse-vue.js",
     "rendu.js", "scene.js", "etiquettes.js", "camera.js", "infobulle.js", "fiche.js", "choix.js", "sujets.js", "reponses.js",
-    "rangees.js", "rangees_sujets.js", "voisinage.js", "affichage.js", "sens.js", "accueil.js", "visite.js", "aide.js", "pages.js", "demarrage.js"))
+    "rangees.js", "rangees_sujets.js", "voisinage.js", "affichage.js", "survol.js", "sens.js", "accueil.js", "visite.js", "aide.js", "pages.js", "demarrage.js"))
 ANNEXES_PAGES = ("web/constellation/pages_recherche.css", "web/constellation/pages_recherche.js",  # pages /candidats/
                  "web/constellation/pages_sujet.js")  # pages des sujets precis
 TYPES_ANNEXES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}

@@ -62,15 +62,9 @@ function pastilleSujet(c, g, x, y, k, moyeu = false) {
   const nom = `${candName(c)} · ${nomSujet(g.id)}`, r = rayonSujet(g.n);
   const e = el("g", { class: "sj-sujet" + (moyeu ? " sj-moyeu" : ""), tabindex: "0", role: "button", transform: `translate(${x} ${y})`,
     "aria-label": `${nom} : ${nbProps(g.n)}` });
-  e.dataset.key = c + "|" + g.id; e.dataset.sujet = g.id; e._groupe = g; e._xy = [x, y];
+  e.dataset.key = c + "|" + g.id; e.dataset.sujet = g.id; e._groupe = g; e._xy = [x, y]; designe(e, "s:" + g.id);
   el("circle", { r }, e);
   el("text", { "text-anchor": "middle", dy: ".35em", "pointer-events": "none" }, e).textContent = g.n;
-  if (!moyeu) {
-    e.addEventListener("pointerenter", ev => { if (ev.pointerType !== "touch") comparerSujets(g.id); });
-    e.addEventListener("pointerleave", () => comparerSujets(null));
-    e.addEventListener("focus", () => { if (LAST_TYPE === "key") comparerSujets(g.id); });
-    e.addEventListener("blur", () => comparerSujets(null));
-  }
   return marque(e, (cx, cy) => showTip(cx, cy, { title: nom, c, ancre: e,
     rows: [{ k, v: g.st?.c ?? null, range: g.st && g.n > 1 ? [g.st.lo, g.st.hi] : null, vide: "sans note" }], paras: [resumeSujet(g)],
     foot: moyeu ? "Le sujet, au centre de ses propositions. Cliquer pour la fiche du candidat." : "Cliquer pour comparer tous les candidats sur ce sujet." }),
@@ -80,7 +74,7 @@ function pastilleSujet(c, g, x, y, k, moyeu = false) {
 function moyeuTheme(c, t, x, y, k, st, n, ns) {
   const couleur = candColor(c), nom = `${candName(c)} · ${themeName(t)}`, ouvert = RANGS_SUJETS.has(c);
   const e = el("g", { class: "sj-pastille sj-moyeu", tabindex: "0", role: "button", transform: `translate(${x} ${y})`, "aria-expanded": String(ouvert), "aria-label": nom });
-  e.dataset.key = c + "|" + t; e.dataset.theme = t;
+  e.dataset.key = c + "|" + t; e.dataset.theme = t; designe(e, "c:" + c);
   el("circle", { r: 11, fill: couleur, stroke: "var(--surface-1)", "stroke-width": 1.5 }, e);
   pictoSvg(e, t, "var(--surface-1)");
   return marque(e, (cx, cy) => showTip(cx, cy, { title: nom, c, ancre: e, rows: st ? [{ k, v: st.c }] : [],
@@ -89,7 +83,7 @@ function moyeuTheme(c, t, x, y, k, st, n, ns) {
 }
 
 // ---------- une rangée ----------
-const tracer = (classe, sujet, x1, y1, x2, y2, g) => { el("line", { class: classe, pathLength: 1, x1, y1, x2, y2, "data-sujet": sujet }, g); };
+const tracer = (classe, sujet, x1, y1, x2, y2, g, prop) => { const l = el("line", { class: classe, pathLength: 1, x1, y1, x2, y2, "data-sujet": sujet }, g); if (prop) l.dataset.prop = prop; };
 function dessinerRangSujets(r, zone, hors, c, props, k, t) {
   const [lo, hi] = AXES[k].range, W = zone.clientWidth, wh = hors.clientWidth, M = 12;
   const xDe = v => M + (v - lo) / (hi - lo) * (W - 2 * M), centre = stats(axisVals(props, k));
@@ -111,7 +105,7 @@ function dessinerRangSujets(r, zone, hors, c, props, k, t) {
       nom.append(creer("span", "", nomSujet(g.id)));
       nom.title = g.id ? "Comparer tous les candidats sur ce sujet" : "Propositions sans sujet";
       nom.setAttribute("aria-label", `${nomSujet(g.id)} · ${candName(c)} : ${nbProps(g.n)}. ${nom.title}`);
-      surSujet(nom, g.id);
+      designe(nom, "s:" + g.id);
       ligne.append(nom); r.append(ligne);
       return ligne;
     });
@@ -129,7 +123,7 @@ function dessinerRangSujets(r, zone, hors, c, props, k, t) {
       if (g.st) {
         const x = xDe(g.st.c);
         tracer("branche", g.id, xc, yMoyeu, x, y, traits);
-        for (const pt of pts) { tracer("brin", g.id, x, y, pt.x, y + pt.y, traits); marques.append(pointRang(pt.p, pt.x, y + pt.y, pt.r, k)); }
+        for (const pt of pts) { tracer("brin", g.id, x, y, pt.x, y + pt.y, traits, pt.p.id); marques.append(pointRang(pt.p, pt.x, y + pt.y, pt.r, k)); }
         marques.append(pastilleSujet(c, g, x, y, k));
         grille(sans, y - hSans / 2);
       } else {
@@ -151,7 +145,7 @@ function dessinerRangSujets(r, zone, hors, c, props, k, t) {
     for (const pt of ps) tracer("branche", pt.g.id, xc, yMoyeu, pt.x, yMoyeu + pt.y, traits);
     for (const pt of tous) {
       const s = ou.get(pt.p.st || "");
-      tracer("brin", pt.p.st || "", s.x, yMoyeu + s.y, pt.x, yMoyeu + pt.y, traits);
+      tracer("brin", pt.p.st || "", s.x, yMoyeu + s.y, pt.x, yMoyeu + pt.y, traits, pt.p.id);
       marques.append(pointRang(pt.p, pt.x, yMoyeu + pt.y, pt.r, k));
     }
     for (const pt of ps) marques.append(pastilleSujet(c, pt.g, pt.x, yMoyeu + pt.y, k));
@@ -167,18 +161,10 @@ function dessinerRangSujets(r, zone, hors, c, props, k, t) {
 }
 
 // ---------- le même sujet dans toutes les rangées ----------
-// Au survol d'un sujet (sa pastille, son nom, ou la liste de droite) : il ressort chez chacun et ses propositions se déploient
+// Au survol d'un sujet (sa pastille, son nom, une de ses propositions, ou la liste de droite) : il ressort chez chacun et ses propositions se déploient
 // autour de lui, sans changer la hauteur des rangées. Les candidats qui n'en parlent pas s'effacent.
-function surSujet(b, id) {
-  b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") signalerSujet(id); });
-  b.addEventListener("pointerleave", () => signalerSujet(null));
-  b.addEventListener("focus", () => { if (LAST_TYPE === "key") signalerSujet(id); });
-  b.addEventListener("blur", () => signalerSujet(null));
-}
 function signalerSujet(id, c = "") {
-  if (state.list) return;
-  if (forme() === "rangees") { if (parSujets()) comparerSujets(id); }
-  else if (forme() === "carte" && SCENE) for (const { g, s, line, q } of [...SCENE.props, ...SCENE.railProps]) {
+  if (!state.list && forme() === "carte" && SCENE) for (const { g, s, line, q } of [...SCENE.props, ...SCENE.railProps]) {
     const hors = id != null && ((q.p.st || "") !== id || (c && s.c !== c));
     g.classList.toggle("hors-sujet", hors); line?.classList.toggle("hors-sujet", hors);
   }
@@ -320,7 +306,7 @@ function panneauTheme(box, t) {
   const props = propositionsAffichees(visibleProps()), n = ordonnerSujets(props), cands = new Map();
   for (const p of props) (cands.get(p.st || "") || cands.set(p.st || "", new Set()).get(p.st || "")).add(p.c);
   const tete = creer("div", "detail-head"), titre = creer("h3", "fil-titre");
-  titre.append(pictoEl(t), themeName(t));
+  titre.append(motNiveau("Thème"), themeEl(t), themeName(t));
   const quitter = bouton("×", () => fermerFiche(versEnsemble), "guide-fermer fiche-fermer");
   quitter.title = "Fermer le thème"; quitter.setAttribute("aria-label", quitter.title);
   tete.append(titre, quitter); box.head = tete; box.append(tete);
@@ -332,9 +318,10 @@ function panneauTheme(box, t) {
   const ul = creer("ul", "fiche-props sj-sujets");
   for (const id of ORDRE_SUJETS.keys()) {
     const li = creer("li"), b = bouton("", () => ouvrirSujet(id), "fiche-prop"), nc = cands.get(id).size;
-    b.append(creer("span", "fp-titre", nomSujet(id)), creer("span", "fp-meta", `${n.get(id)} prop. · ${nc} candidat${nc > 1 ? "s" : ""}`));
+    const nom = creer("span", "fp-titre"); nom.append(sujetEl(id, n.get(id)), creer("span", "", nomSujet(id)));
+    b.append(nom, creer("span", "fp-meta", `${nc} candidat${nc > 1 ? "s" : ""}`)); b.setAttribute("aria-label", `${nomSujet(id)} : ${nbProps(n.get(id))}, ${nc} candidat${nc > 1 ? "s" : ""}`);
     b.disabled = !id;
-    surSujet(b, id); li.append(b); ul.append(li);
+    designe(b, "s:" + id); li.append(b); ul.append(li);
   }
   box.append(ul);
 }
@@ -356,8 +343,7 @@ function propositionsParSujet(box, s) {
     if (!seule) nom.setAttribute("aria-expanded", String(ouvert));
     const st = k && stats(axisVals(g.props, k));
     if (st) nom.title = `${uiOf(k).title} : ${qual(k, st.c)}`;
-    nom.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") signalerSujet(g.id, s.c); });
-    nom.addEventListener("pointerleave", () => signalerSujet(null));
+    designe(nom, "s:" + g.id); nom.dataset.qui = s.c;
     tete.append(nom);
     if (g.id) {
       const pris = state.sujets.includes(g.id);

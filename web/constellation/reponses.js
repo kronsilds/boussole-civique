@@ -42,8 +42,9 @@ function ligneReponse(p) {
   return li;
 }
 function candidatDans(c, liste, cle) {
-  const g = creer("div", "sj-rep"), h = creer("div", "sj-qui");
-  const nom = bouton("", () => selectCand(c), "sj-candidat");
+  const g = partie(creer("div", "sj-rep"), "c:" + c), h = creer("div", "sj-qui");
+  g.style.setProperty("--cand", candColor(c));
+  const nom = designe(bouton("", () => selectCand(c), "sj-candidat"), "c:" + c);
   nom.dataset.c = c;
   nom.append(etoileEl(c), nomCourtListe(c)); nom.title = `Fiche de ${candName(c)}`; h.append(nom);
   const ul = creer("ul"); ul.append(ligneReponse(liste[0]));
@@ -76,9 +77,12 @@ function colonnesDe(props, cle) {
 const attendus = () => (choisisCands().length ? choisisCands() : candidatsEnLice());
 function ligneAbsents(titre, liste) {
   const p = creer("p", "sj-absents");
-  p.append(creer("b", "", `${titre} (${liste.length}) : `),
-    document.createTextNode(liste.map(candShort).sort((a, b) => a.localeCompare(b, "fr")).join(", ") + "."));
+  p.append(creer("b", "", `${titre} (${liste.length}) : `), ...nomsDesignes([...liste].sort((a, b) => candShort(a).localeCompare(candShort(b), "fr"))), ".");
   return p;
+}
+// Des noms dans une phrase : chacun se survole, et ressort quand on survole son candidat ailleurs.
+function nomsDesignes(liste, nom = candShort) {
+  return liste.flatMap((c, i) => [i ? ", " : "", designe(creer("span", "nom-cand", nom(c)), "c:" + c)]).filter(Boolean);
 }
 function replie(cle, titre, contenu) {
   const d = creer("details", "sj-reste");
@@ -88,7 +92,7 @@ function replie(cle, titre, contenu) {
   return d;
 }
 function blocQuestion(st, Q, i, vus) {
-  const bloc = creer("section", "sj-question"), grille = creer("div", "sj-colonnes");
+  const bloc = partie(creer("section", "sj-question"), "s:" + st, "t:" + sujets().get(st).t), grille = creer("div", "sj-colonnes");
   bloc.dataset.q = Q.cle || String(i + 1);  // « question= » de l'adresse (allerQuestion)
   const titre = creer("h3", "", Q.question);
   if (state.sujets.length > 1) titre.prepend(creer("span", "sj-rappel", sujets().get(st).label));
@@ -134,7 +138,7 @@ function ecranSujets(box) {
   const entete = creer("div", "sj-tete nv-tete");
   const themesChoisis = choisisThemes(), theme = themesChoisis.length === 1 && themesChoisis[0];
   const titre = creer("h2", "nv-titre", theme ? themeFull(theme) : "Explorer par sujet");
-  if (theme) titre.prepend(pictoEl(theme));
+  if (theme) partie(titre, "t:" + theme).prepend(motNiveau("Thème"), themeEl(theme));
   entete.append(titre);
   const champ = creer("input", "sj-cherche nv-cherche"); champ.type = "search"; champ.value = FILTRE_SUJET;
   champ.placeholder = "Filtrer les sujets : loyers, école, retraite…"; champ.setAttribute("aria-label", "Filtrer les sujets");
@@ -151,13 +155,16 @@ function ecranSujets(box) {
     zone.replaceChildren();
     const prets = (cherche || theme) ? liste : sujetsAvecQuestion().filter(s => liste.includes(s));
     if (prets.length) {
-      zone.append(creer("h3", "nv-sous", cherche ? `Résultats (${prets.length})` : theme ? `Sujets (${prets.length})` : `Réponses par candidat (${prets.length} sujets)`));
+      const titre = creer("h3", "nv-sous", cherche ? `Résultats (${prets.length})` : theme ? `Ses sujets (${prets.length})` : `Réponses par candidat (${prets.length} sujets)`);
+      titre.append(creer("small", "", "Dans le rond, le nombre de propositions.")); zone.append(titre);
       const grille = creer("div", "nv-sujets");
       for (const s of prets) {
         const n = compte.get(s.id)?.n || 0, nc = compte.get(s.id)?.c.size || 0;
         const b = bouton("", () => choisirSujets([s.id]), "nv-sujet");
-        b.dataset.sujet = s.id;
-        b.append(pictoEl(s.t), creer("b", "", s.label), creer("span", "muted", `${nc} candidat${nc > 1 ? "s" : ""} · ${nbProps(n)}`));
+        b.dataset.sujet = s.id; designe(b, "s:" + s.id, "t:" + s.t);
+        b.append(sujetEl(s.id, n), creer("b", "", s.label), creer("span", "muted", `${nc} candidat${nc > 1 ? "s" : ""}`)); b.title = nbProps(n);
+        b.setAttribute("aria-label", `${s.label}, ${themeName(s.t)} : ${nbProps(n)}, ${nc} candidat${nc > 1 ? "s" : ""}`);
+        if (!theme) { const de = creer("span", "nv-de"); de.append(pictoEl(s.t), themeName(s.t)); b.prepend(de); }
         grille.append(b);
       }
       zone.append(grille);
@@ -169,8 +176,8 @@ function ecranSujets(box) {
     for (const t of D.themes) {
       const ici = liste.filter(s => s.t === t.id);
       if (!ici.length) continue;
-      const b = bouton("", () => allerTheme(t.id), "nv-theme");
-      b.append(pictoEl(t.id), creer("b", "", t.label), creer("span", "muted", String(ici.length)));
+      const b = designe(bouton("", () => allerTheme(t.id), "nv-theme"), "t:" + t.id);
+      b.append(themeEl(t.id), creer("b", "", t.label), creer("span", "muted", `${ici.length} sujet${ici.length > 1 ? "s" : ""}`));
       themes.append(b);
     }
     zone.append(themes);
@@ -217,7 +224,7 @@ function resultatsRecherche(box) {
   const proches = [...poids.keys()].sort((a, b) => poids.get(b) - poids.get(a)).filter(id => !state.sujets.includes(id)).slice(0, 8);
   if (proches.length) {
     const puces = creer("div", "nv-puces");
-    for (const id of proches) puces.append(bouton(`${sujets().get(id).label} · ${nombre.get(id)}`, () => choisirSujets([id]), "chip"));
+    for (const id of proches) { const b = designe(bouton(sujets().get(id).label, () => choisirSujets([id]), "chip"), "s:" + id); b.prepend(sujetEl(id, nombre.get(id))); puces.append(b); }
     box.append(creer("h4", "nv-sous", "Explorer les sujets associés"), puces);
   }
   if (!par.length) return;
@@ -228,14 +235,14 @@ function resultatsRecherche(box) {
 function dessinerReponses() {
   const box = $("reponsesView"), focus = box.contains(document.activeElement) && document.activeElement.classList.contains("nv-cherche");
   QUESTIONS_VUES?.disconnect();
-  box.replaceChildren();
+  box.replaceChildren(); box.dataset.lot = state.sujets.length ? "c t s" : "t";  // liste des sujets : seul un thème en réunit plusieurs
   if (state.search.trim()) { resultatsRecherche(box); marquerReponses(); return; }
   if (!state.sujets.length) { ecranSujets(box); if (focus) box.querySelector(".nv-cherche").focus(); return; }
   bandeauChoix(box);
   for (const id of state.sujets) {
     const tete = creer("div", "sj-tete nv-tete");
     const sujet = sujets().get(id), titre = creer("h2", "nv-titre");
-    titre.append(pictoEl(sujet.t), sujet.label);
+    partie(titre, "s:" + id).append(motNiveau("Sujet"), sujetEl(id), sujet.label);
     tete.append(titre);
     box.append(tete);
     const qs = questionsDe(id);
@@ -324,7 +331,8 @@ function graphiqueRepartition(p, Q, i) {
   const colonnes = [...r.classes, ...r.N, ...r.X, ...r.attente], total = colonnes.length + r.absents.length;
   const lignes = [...r.options.map(k => ({ k, titre: Q.options[k], a: e => e.codes.includes(k) })),
     ...SANS_CATEGORIE.slice(0, 3).filter(([k]) => r[k].length).map(([k, titre]) => ({ k, titre, vide: true, a: e => r[k].includes(e) }))];
-  const box = creer("div", "sj-repartition"), ul = creer("ul"), etendue = new Map(colonnes.map(e => [e, lignes.map((l, n) => l.a(e) ? n : -1).filter(n => n >= 0)]));
+  const box = creer("div", "sj-repartition"); box.dataset.lot = "c p e";
+  const ul = creer("ul"), etendue = new Map(colonnes.map(e => [e, lignes.map((l, n) => l.a(e) ? n : -1).filter(n => n >= 0)]));
   ul.style.setProperty("--pas", Math.min(17, 188 / colonnes.length).toFixed(2) + "px");
   lignes.forEach((l, n) => {
     const eux = colonnes.filter(l.a), li = creer("li", (l.k === p.rp?.[i] ? "ici" : "") + (eux.length ? "" : " personne")), titre = creer("span", "rp-titre"), cases = creer("span", "rp-cases");
@@ -332,10 +340,12 @@ function graphiqueRepartition(p, Q, i) {
     titre.append(l.titre, creer("span", "sr", eux.length ? `. ${combien(eux.length)} : ${noms(eux)}.` : ". Aucun candidat."));
     cases.setAttribute("aria-hidden", "true");
     for (const e of colonnes) {
-      const c = creer("span", "rp-case"), [a, b] = [etendue.get(e)[0], etendue.get(e).at(-1)];
+      const c = designe(creer("span", "rp-case"), "c:" + e.c), [a, b] = [etendue.get(e)[0], etendue.get(e).at(-1)];
       c.style.setProperty("--c", candColor(e.c));
       if (a < b && n >= a && n <= b) c.classList.add("trait", ...(n === a ? ["debut"] : n === b ? ["fin"] : []));
-      if (l.a(e)) { const s = etoileEl(e.c); s.setAttribute("class", "rp-etoile" + (l.vide ? " vide" : "") + (e.c === p.c ? " moi" : "")); c.append(s); c.title = candName(e.c); }
+      if (l.a(e)) { const s = etoileEl(e.c); s.setAttribute("class", "rp-etoile" + (l.vide ? " vide" : "") + (e.c === p.c ? " moi" : "")); c.append(s); }
+      c.addEventListener("pointerenter", ev => { if (ev.pointerType !== "touch") showTip(ev.clientX, ev.clientY, { title: candName(e.c), ancre: c, gauche: true, paras: lignes.filter(l => l.a(e)).map(l => l.titre) }); });
+      c.addEventListener("pointerleave", leaveTip);
       cases.append(c);
     }
     li.append(titre, cases); ul.append(li);
@@ -346,7 +356,7 @@ function graphiqueRepartition(p, Q, i) {
     + (plusieurs ? ` Un trait relie les catégories d’un même candidat (${plusieurs} en ${plusieurs > 1 ? "ont" : "a"} plusieurs).` : "")));
   if (!muets) return { box, muets: "" };
   const z = creer("div");
-  for (const [k, titre, sens] of SANS_CATEGORIE) if (r[k].length) z.append(creer("p", "muted", `${titre} : ${noms(r[k])}. ${sens}`));
+  for (const [k, titre, sens] of SANS_CATEGORIE) if (r[k].length) { const m = creer("p", "muted", `${titre} : `); m.append(...nomsDesignes(r[k].map(e => e.c)), ". " + sens); z.append(m); }
   return { box, muets: replie(`muets|${p.st}|${i}`, `Sans réponse classée : ${combien(muets)}`, z) };
 }
 const SILENCES = {
@@ -403,7 +413,7 @@ function voisinsSujet(box, p, s) {
       const ul = creer("ul", "sj-lignes"), rang = replie(`rel|${p.id}|${cle}|${rel}`, "", ul);
       for (const [c, liste] of par) ul.append(ligneCandidat(c, liste, laPlusProche(p, liste), `${p.id}|${cle}|${rel}|${c}`));
       rang.classList.add("sj-rel", rel);
-      rang.querySelector("summary").append(creer("b", "", `${signe} ${titre}\u00a0: `), [...par.keys()].map(c => state.masked ? candName(c) : nomFamille(c)).join(", "));
+      rang.querySelector("summary").append(creer("b", "", `${signe} ${titre}\u00a0: `), ...nomsDesignes([...par.keys()], c => state.masked ? candName(c) : nomFamille(c)));
       wrap.append(rang);
     }
     if (muets) wrap.append(muets);

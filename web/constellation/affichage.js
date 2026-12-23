@@ -76,28 +76,26 @@ function suivreSelection(vueRedessinee, source) {
 }
 
 // ---------- le fil d'Ariane ----------
-// Un seul pour les quatre vues, dans la barre collée : thème, sujet, candidat, proposition, selon ce qui est ouvert. Chaque
-// niveau sauf le dernier y ramène. Sur une colonne, il reste sous les trois affichages.
+// Un seul pour les quatre vues, dans la barre collée, et un seul ordre : thème › sujet (où l'on est), candidat (qui), proposition.
+// Une proposition a ainsi la même adresse quel que soit le chemin suivi, et chaque nom mène partout au même endroit : un thème,
+// chez tous les candidats ; un sujet, sa comparaison ; un candidat, sa fiche. Sur une colonne, il reste sous les affichages.
 let FIL = null;
-// Le fil et le clic sur le fond remontent exactement la même hiérarchie.
-const propDansSujet = sel => sel.prop && (state.sujets.length || state.search);
 function niveauxFil() {
-  const sel = state.selected || {}, [candidat, t] = (sel.star || "").split("|");
-  const c = sel.cand || candidat, ids = state.sujets, choisis = choisisThemes();
-  const parents = new Set(ids.map(id => sujets().get(id).t));
-  const theme = parents.size === 1 ? [...parents][0] : choisis.length === 1 ? choisis[0] : "";
+  const sel = state.selected || {}, [candidat, tEtoile] = (sel.star || "").split("|"), p = sel.prop && propositionId(sel.prop);
+  const c = sel.cand || candidat || p?.c, ids = state.sujets, choisis = choisisThemes();
+  const rangee = !ids.length && p && sujets().has(p.st) ? p.st : "";  // le sujet de la proposition ouverte, même si l'on n'est pas passé par lui
+  const parents = new Set((rangee ? [rangee] : ids).map(id => sujets().get(id).t));
+  const theme = parents.size ? parents.size === 1 && [...parents][0] : themeCommun() || tEtoile || p?.t || (choisis.length === 1 && choisis[0]);
   const n = [];
-  if (theme) n.push({ texte: themeName(theme), t: theme, aller: () => allerTheme(theme) });
+  if (theme) n.push({ texte: themeName(theme), t: theme, item: "t:" + theme, aller: () => allerTheme(theme) });
   else if (choisis.length) n.push({ texte: `${choisis.length} thèmes`, aller: () => { effacerRecherche(); choisirSujets([]); } });
-  if (ids.length) n.push({ texte: nomSujets(ids), aller: () => { effacerRecherche(); choisirSujets(ids); } });
+  if (rangee || ids.length === 1) {
+    const id = rangee || ids[0];
+    n.push({ texte: nomSujet(id), st: id, item: "s:" + id, aller: () => { effacerRecherche(); if (rangee) ouvrirSujet(id, c); else choisirSujets(ids); } });
+  } else if (ids.length) n.push({ texte: nomSujets(ids), aller: () => { effacerRecherche(); choisirSujets(ids); } });
   if (state.search) n.push({ texte: `${state.sens ? "Sens" : "Mots"} · « ${state.search} »`, aller: versEnsemble });
-  const ouvert = themeCommun();
-  if (ouvert) n.push({ texte: ouvert === theme ? (parSujets() ? "Sujets du thème" : "Propositions du thème") : themeName(ouvert), t: ouvert,
-    aller: () => montrerFiche({ theme: ouvert }) });
-  if (c && CANDS.has(c)) n.push({ texte: candName(c), c, aller: () => selectCand(c) });
-  if (!ouvert && t && (t !== theme || !propDansSujet(sel))) n.push({ texte: t === theme ? "Propositions du thème" : themeName(t), t, aller: () => allerEtoile(sel.star) });
-  const prop = sel.prop && D.proposals.find(q => q.id === sel.prop);
-  if (prop) n.push({ texte: maskText(prop.title) || prop.id, point: true });
+  if (c && CANDS.has(c)) n.push({ texte: candName(c), c, item: "c:" + c, aller: () => selectCand(c) });
+  if (p) n.push({ texte: maskText(p.title) || p.id, point: true, item: "p:" + p.id });
   return n;
 }
 function effacerRecherche() {
@@ -113,10 +111,12 @@ function toutVoir() {
 }
 function allerTheme(t) {
   FILTRE_SUJET = "";
-  // En rangées, remonter d'un sujet : son thème ouvert, les sujets de chacun.
-  if (!state.list && forme() === "rangees" && themeCommun() !== t) {
+  // En rangées et sur la carte : le thème ouvert chez tous les candidats. Dans « Sujet » et la liste, il filtre.
+  if (!state.list && forme() !== "sujet") {
+    const f = forme();
     effacerRecherche(); reprendreAxes();
-    state.sujets = []; state.hiddenThemes.delete(t); state.zoom = null; state.selected = { theme: t };
+    if (state.sujets.length) state.affichage = f;  // sans sujet, rester dans la vue où l'on est
+    state.sujets = []; state.hiddenThemes.delete(t); state.zoom = null; state.selected = { theme: t }; USER_CAM = false;
     return render();
   }
   effacerRecherche();
@@ -128,10 +128,15 @@ function allerEtoile(key) {
   if (s && !state.list && (s.sx || s.sy) && state.zoom !== s.key) return zoomIn(s);
   state.selected = { star: key }; renderDetail();
 }
+// Un clic sur le fond referme ce qu'on vient d'ouvrir : la proposition, puis sa pastille, puis la fiche du candidat.
 function remonter() {
+  const sel = state.selected || {};
   // L’auteur identifie la proposition, il ne constitue pas un niveau de comparaison.
-  if (state.selected?.prop && themeCommun()) return montrerFiche({ theme: themeCommun() });
-  if (state.selected?.theme) return versEnsemble();
+  if (sel.prop && themeCommun()) return montrerFiche({ theme: themeCommun() });
+  if (sel.theme) return versEnsemble();
+  if (sel.star && sel.prop && !state.sujets.length && !state.search) return allerEtoile(sel.star);
+  if (sel.star) return selectCand(sel.star.split("|")[0]);
+  if (sel.cand && !state.sujets.length && !state.search) return versEnsemble();
   const n = niveauxFil();
   if (n.length) (n.at(-2)?.aller || toutVoir)();
   else if (forme() === "sujet" && FILTRE_SUJET) { FILTRE_SUJET = ""; render(); }
@@ -149,8 +154,10 @@ function majFil() {
   tous.forEach((x, i) => {
     const li = creer("li"), ici = i === tous.length - 1, e = ici ? creer("span") : bouton("", x.aller);
     if (ici) e.setAttribute("aria-current", "page");
+    if (x.item) designe(e, x.item);
     if (x.c) e.append(etoileEl(x.c));
-    if (x.t) e.append(pictoEl(x.t));
+    if (x.t) e.append(motNiveau("Thème"), themeEl(x.t));
+    if (x.st) e.append(motNiveau("Sujet"), sujetEl(x.st));
     if (x.point) e.append(creer("i", "fil-point"));
     e.append(creer("span", "fil-libelle", x.texte)); e.title = x.texte; li.append(e); ol.append(li);
   });
@@ -258,4 +265,6 @@ function initAffichage() {
   initRetour();
   initSujets();
   initRangees();
+  initSurvol();
+  initEnsemble();
 }

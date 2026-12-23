@@ -270,22 +270,136 @@ class FicheTests(unittest.TestCase):
             self.assertEqual(self.fiche(uid).locator(".fiche-statut .picto-mot").get_attribute("data-picto"), picto)
 
     def test_le_mot_donne_la_ligne_pas_le_picto(self):
-        # haut du mot et milieu de l'étoile ou du picto, par rapport au milieu du mot, pour chaque élément du sélecteur
+        # haut du nom (le dernier texte) et milieu du signe qui le précède, par rapport au milieu du nom, pour chaque élément du sélecteur
         lire = """es => es.map(e => {
-            const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), r = document.createRange(); r.selectNodeContents(w.nextNode());
-            const mot = r.getClientRects()[0], svg = e.querySelector("svg")?.getBoundingClientRect();
-            return [mot.top, svg ? (svg.top + svg.bottom - mot.top - mot.bottom) / 2 : 0]; })"""
+            const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), r = document.createRange(); while (w.nextNode()) r.selectNodeContents(w.currentNode);
+            const mot = r.getClientRects()[0], signe = e.querySelector(".sg-theme, .sg-sujet, svg")?.getBoundingClientRect();
+            return [mot.top, signe ? (signe.top + signe.bottom - mot.top - mot.bottom) / 2 : 0]; })"""
         def controler(selecteur, combien):
             mesures = self.page.locator(selecteur).evaluate_all(lire)
             self.assertEqual(len(mesures), combien, selecteur)
             self.assertLess(max(h for h, _ in mesures) - min(h for h, _ in mesures), .6, f"{selecteur} : une seule ligne")
             self.assertLess(max(abs(e) for _, e in mesures), 1.5, f"{selecteur} : picto centré sur le mot")
         self.fiche("mixte")
-        controler("#detail .fil-titre > *", 5)  # candidat · thème · sujet
+        controler("#detail nav.fil-titre > *", 3)  # thème › sujet
+        controler("#detail .fil-qui > *", 1)  # candidat
         controler(".sj-reponses h2.nv-titre", 1)
         self.assertGreaterEqual(min(self.page.locator("#detail .fil-lien").evaluate_all("es => es.map(e => e.getBoundingClientRect().height)")), 23.9)
         self.vue("affichage=carte&etoile=a:securite", "#detail .fil-titre")
         controler("#detail .fil-titre > *", 3)
+
+    # ---------- se repérer : la même adresse, la même marque, partout ----------
+    def test_une_proposition_a_la_meme_adresse_partout(self):
+        for debut in ("affichage=sujet&sujet=mineurs", "affichage=rangees&x=soc&sujet=mineurs", "affichage=rangees&x=soc", "affichage=carte&x=eco&y=soc"):
+            with self.subTest(debut):
+                self.vue(debut + "&proposition=b1", "#detail .fiche-titre")
+                lire = "es => es.map(e => (e.dataset.item || '').split(':')[0]).join('')"
+                self.assertEqual(self.page.locator(".fil-ariane li > :last-child").evaluate_all(lire), "tscp")
+                self.assertEqual(self.page.locator("#detail .fil-titre [data-item]").evaluate_all(lire), "tsc")
+        # un mot et un signe à chaque niveau : le picto du thème ne sert jamais au sujet
+        fil = self.page.locator(".fil-ariane")
+        self.assertEqual(fil.locator(".sg-mot").all_text_contents(), ["Thème", "Sujet"])
+        self.assertEqual(fil.locator("[data-item='s:mineurs'] svg").count(), 0)
+        self.assertEqual(fil.locator("[data-item='s:mineurs'] .sg-sujet").inner_text(), str(len(EXPORT["proposals"])))
+
+    def test_un_nom_du_fil_mene_partout_au_meme_endroit(self):
+        for affichage in ("rangees&x=soc", "carte&x=eco&y=soc"):
+            with self.subTest(affichage):
+                self.vue(f"affichage={affichage}&proposition=b1", "#detail .fiche-titre")
+                self.page.locator(".fil-ariane [data-item='t:securite']").click()
+                self.laisser_dessiner()
+                self.assertEqual(self.page.evaluate("[state.selected.theme, forme(), state.hiddenCands.size]"), ["securite", affichage.split("&")[0], 0])
+
+    def test_survoler_un_candidat_le_montre_dans_la_vue_et_la_fiche(self):
+        self.fiche("mixte")
+        for source in (".sj-reponses .sj-candidat[data-c='b']", "#detail .rp-case[data-item='c:b']", "#detail .sj-rel summary .nom-cand[data-item='c:b']"):
+            with self.subTest(source):
+                self.page.locator(source).first.hover()
+                self.page.locator(".sj-rep.lie").first.wait_for()
+                self.assertEqual(set(self.page.locator(".sj-rep.lie").evaluate_all("es => es.map(e => e.dataset.dans)")), {"c:b"})
+                self.assertEqual(self.page.locator(".sj-rep.efface[data-dans='c:b']").count(), 0)
+                self.assertGreater(self.page.locator(".sj-rep.efface").count(), 0)
+                self.assertEqual(set(self.page.locator(".rp-case.lie").evaluate_all("es => es.map(e => e.dataset.item)")), {"c:b"})
+                self.page.mouse.move(2, 2)
+                self.page.wait_for_function("!document.querySelector('.lie, .proche, .efface')")
+
+    def test_survoler_une_proposition_n_efface_rien_dans_un_texte(self):
+        self.fiche("mixte")
+        ici = self.page.locator("#reponsesView button[data-id='b1']")  # une ligne sous chaque question
+        ici.first.hover()
+        self.page.locator("#reponsesView button[data-id='b1'].lie").first.wait_for()
+        self.assertEqual([ici.count(), self.page.locator("#reponsesView button.lie").count()], [2, 2])
+        self.assertEqual(self.page.locator("#reponsesView .efface").count(), 0)
+        self.page.mouse.move(2, 2)
+
+    def test_le_survol_va_dans_les_deux_sens_sur_la_carte(self):
+        self.vue("affichage=carte&x=eco&y=soc&proposition=b1", "#detail .fiche-titre")
+        self.laisser_dessiner()
+        self.page.locator(".fil-ariane [data-item='c:b']").hover()
+        self.page.wait_for_function("HL.c === 'b'")
+        self.page.mouse.move(2, 2)
+        self.page.wait_for_function("HL.c == null && !document.querySelector('.lie')")
+        self.page.evaluate("hoverCand('a')")  # la carte met un candidat en avant : la fiche le montre
+        self.assertEqual(self.page.locator("#detail .rp-case.lie").evaluate_all("es => [...new Set(es.map(e => e.dataset.item))]"), ["c:a"])
+        self.page.evaluate("HL.c = null; HL.star = false; applyHighlight()")
+        self.assertEqual(self.page.locator(".lie").count(), 0)
+
+    def test_la_proposition_ouverte_est_cerclee(self):
+        for affichage in ("rangees&x=soc&sujet=mineurs", "carte&x=eco&y=soc", "carte&x=eco&y=soc&sujet=mineurs"):
+            with self.subTest(affichage):
+                self.vue(f"affichage={affichage}&proposition=b1", "#detail .fiche-titre")
+                self.page.locator("circle.repere-ouvert").first.wait_for()
+                self.assertEqual(self.page.locator("circle.repere-ouvert").count(), 1)
+                # mouvement réduit : l'anneau est là, immobile
+                self.assertEqual(self.page.locator("circle.repere-ouvert").evaluate("e => getComputedStyle(e).animationName"), "none")
+                self.page.locator("#detail .fiche-fermer").click()
+                self.laisser_dessiner()
+                self.assertEqual(self.page.locator("circle.repere-ouvert").count(), 0)
+
+    def test_ouvrir_une_proposition_amene_sa_ligne_a_l_ecran(self):
+        self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+        self.page.set_viewport_size({"width": 1440, "height": 430})
+        for redessin in ("", "state.hiddenCands.add('b'); render();"):  # la proposition d'un candidat masqué redessine toute la vue
+            with self.subTest(redessin):
+                self.fiche("mixte")
+                self.page.evaluate("scrollTo(0, 0);" + redessin + "goToProp({ key: 'b|securite' }, propositionId('b1'))")
+                self.page.wait_for_timeout(500)
+                haut = self.page.locator("#reponsesView button.sel").evaluate_all("es => es.map(e => e.getBoundingClientRect().top)")
+                self.assertTrue(any(60 < y < 420 for y in haut), haut)
+
+    def cadre(self):
+        return self.page.evaluate("['x0', 'x1', 'y0', 'y1'].map(k => Math.round(CAM[k] * 100) / 100)")
+
+    def test_v_montre_toute_la_carte_puis_rend_le_cadrage(self):
+        self.vue("affichage=carte&x=eco&y=soc&proposition=b1", "#detail .fiche-titre")
+        self.page.locator("circle.repere-ouvert").first.wait_for()
+        self.page.evaluate("animate(CAM, zoomBy(4), 1, 1, null, 1); USER_CAM = true")
+        self.page.wait_for_timeout(200)
+        depart = self.cadre()
+        surface = lambda c: (c[1] - c[0]) * (c[3] - c[2])
+        self.page.keyboard.down("v")
+        self.page.wait_for_timeout(700)
+        self.assertGreater(surface(self.cadre()), 4 * surface(depart))
+        self.page.keyboard.up("v")
+        self.page.wait_for_timeout(700)
+        self.assertEqual(self.cadre(), depart)
+        # appui bref : la vue reste, les survols reprennent ; Échap la quitte sans fermer la fiche
+        self.page.keyboard.press("v")
+        self.page.wait_for_timeout(700)
+        self.assertEqual(self.page.evaluate("[!!ENSEMBLE, surseoir()]"), [True, False])
+        self.page.keyboard.press("Escape")
+        self.page.wait_for_timeout(700)
+        self.assertEqual(self.cadre(), depart)
+        self.assertEqual(self.page.locator("#detail .fiche-titre").count(), 1)
+        # changer d'affichage la referme ; dans un champ, V est une lettre
+        self.page.keyboard.press("v")
+        self.page.locator("#niveauChoix button").first.click()
+        self.assertFalse(self.page.evaluate("!!ENSEMBLE"))
+        self.vue("affichage=carte&x=eco&y=soc", "#chart .centre")
+        self.page.locator("#search").focus()
+        self.page.keyboard.press("v")
+        self.assertEqual([self.page.locator("#search").input_value(), self.page.evaluate("!!ENSEMBLE")], ["v", False])
+        self.page.locator("#search").fill("")
 
     # ---------- au clavier : où l'on se retrouve en fermant ----------
     def vue(self, parametres, attendre):

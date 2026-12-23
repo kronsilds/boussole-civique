@@ -405,7 +405,7 @@ function renderCrumbs(zoomStar) {
     sync(); ctl.append(sb);
   }
   for (const [label, title, fn] of [["−", "Dézoomer", () => animate(CAM, zoomBy(1 / 1.6), 1, 1, null, 300)],
-    ["+", "Zoomer", () => animate(CAM, zoomBy(1.6), 1, 1, null, 300)], ["Recadrer", "Revenir au cadrage initial", recentre]]) {
+    ["+", "Zoomer", () => animate(CAM, zoomBy(1.6), 1, 1, null, 300)], ["Recadrer", "Revenir au cadrage initial" + (TOUCH ? "" : ". Touche V maintenue : toute la carte, le temps de situer ce qu’on survole"), recentre]]) {
     const b = document.createElement("button"); b.textContent = label; b.title = title; b.setAttribute("aria-label", title);
     b.addEventListener("click", fn); ctl.append(b);
   }

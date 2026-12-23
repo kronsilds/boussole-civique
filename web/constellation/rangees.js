@@ -46,7 +46,7 @@ function montrerFiche(sel) {
 }
 function pointRang(p, x, y, r, k) {
   const g = el("g", { class: "sj-point", tabindex: "0", role: "button", "aria-label": `${candName(p.c)} : ${maskText(p.title) || p.id}` });
-  g.dataset.id = p.id; g.dataset.sujet = p.st || "";
+  g.dataset.id = p.id; g.dataset.sujet = p.st || ""; designe(g, "p:" + p.id);
   el("circle", { cx: x, cy: y, r }, g);
   const sujet = p.st && state.sujets.length !== 1 && sujets().has(p.st) ? ["Sujet · " + nomSujet(p.st)] : [];
   return marque(g, (cx, cy) => showTip(cx, cy, { title: maskText(p.title), ancre: g, rows: [{ k, v: AXES[k].get(p) }], paras: sujet, foot: "Cliquer pour la fiche" }),
@@ -78,7 +78,7 @@ function dessinerRang(zone, hors, c, props, k) {
   const svg = el("svg", { width: W, height: H }), cy = H / 2;
   for (const b of bandMarks(k).bounds) el("line", { class: "repere", x1: xDe(b), x2: xDe(b), y1: 0, y2: H }, svg);
   if (centre) {
-    for (const pt of pts) el("line", { class: "brin", pathLength: 1, x1: xDe(centre.c), y1: cy, x2: pt.x, y2: cy + pt.y }, svg);
+    for (const pt of pts) el("line", { class: "brin", pathLength: 1, "data-prop": pt.p.id, x1: xDe(centre.c), y1: cy, x2: pt.x, y2: cy + pt.y }, svg);
     svg.append(sujet ? pastilleSujet(c, sujet, xDe(centre.c), cy, k, true) : astreRang(c, centre.c, false, xDe(centre.c), cy, k, notes.length));
   }
   for (const pt of pts) svg.append(pointRang(pt.p, pt.x, cy + pt.y, pt.r, k));
@@ -117,14 +117,10 @@ function comparerPastilles(t) {
 function pastilleRang(s, x, y, k, apercu = false) {
   const couleur = candColor(s.c), nom = `${candName(s.c)} · ${themeName(s.t)}`;
   const g = el("g", { class: "sj-pastille", tabindex: "0", role: "button", transform: `translate(${x} ${y})`, "aria-label": nom });
-  g.dataset.key = s.key; g.dataset.theme = s.t;
+  g.dataset.key = s.key; g.dataset.theme = s.t; if (!apercu) designe(g, "t:" + s.t);
   if (state.pictos) { el("circle", { r: 9, fill: "var(--surface-1)", stroke: couleur, "stroke-width": 2 }, g); pictoSvg(g, s.t, couleur); }
   else el("circle", { r: 5, fill: couleur, stroke: "var(--surface-1)", "stroke-width": 1.5 }, g);
   if (apercu) { g.removeAttribute("tabindex"); g.classList.add("correspond"); return g; }
-  g.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") comparerPastilles(s.t); });
-  g.addEventListener("pointerleave", () => comparerPastilles(null));
-  g.addEventListener("focus", () => { if (LAST_TYPE === "key") comparerPastilles(s.t); });
-  g.addEventListener("blur", () => comparerPastilles(null));
   return marque(g, (cx, cy) => showTip(cx, cy, { title: nom, c: s.c, ancre: g, rows: s.sx ? [{ k, v: s.sx.c }] : [], foot: sujets().size ? `${nbProps(s.n)}, ${new Set(s.props.map(p => p.st)).size} sujets. Cliquer pour les déployer.` : `${nbProps(s.n)} sur ce thème. Cliquer pour les voir.` }),
     () => { hideTip(); montrerFiche({ star: s.key }); });
 }
@@ -132,7 +128,7 @@ function astreRang(c, centre, fragile, x, y, k, n) {
   const a = el("path", { class: "sj-astre" + (fragile ? " fragile" : ""), d: etoileBranches(10, 4.4), transform: `translate(${x} ${y})`, tabindex: "0", role: "button" });
   const nom = centre == null ? `${candName(c)} : pas de position sur cet axe`
     : `${candName(c)} : ${qual(k, centre)}, ${n ? "au centre de " + nbProps(n) : "tous thèmes réunis"}${fragile ? " (peu de propositions : position fragile)" : ""}`;
-  a.setAttribute("aria-label", nom); el("title", {}, a).textContent = nom;
+  a.setAttribute("aria-label", nom); el("title", {}, a).textContent = nom; designe(a, "c:" + c);
   const ouvrir = () => montrerFiche({ cand: c });
   a.addEventListener("click", ouvrir);
   a.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(); } });
@@ -185,7 +181,7 @@ function propositionsAffichees(props) {
 function dessinerRangees() {
   const box = $("rangeesView");
   const surAxe = document.activeElement?.classList?.contains("axe-bouton");  // garder le focus sur le bouton recréé
-  box.classList.remove("sj-compare"); box.replaceChildren();
+  box.classList.remove("sj-compare"); box.replaceChildren(); box.dataset.lot = state.sujets.length ? "c p" : "c";  // un thème ouvert a sa propre comparaison (comparerSujets)
   const k = state.x, u = uiOf(k), [lo, hi] = AXES[k].range;
   const vus = propositionsAffichees(visibleProps());  // les nombres par axe suivent les candidats affichés
   const parThemes = rangeesParThemes();
@@ -239,12 +235,12 @@ function dessinerRangees() {
 
   const dessins = [];
   for (const [c, props] of cands) {
-    const r = rang(); r.dataset.c = c; r.style.setProperty("--cand", candColor(c));
+    const r = partie(rang(), "c:" + c); r.dataset.c = c; r.style.setProperty("--cand", candColor(c));
     const nom = bouton("", () => avecSujets ? basculerRang(c) : montrerFiche({ cand: c }), "sj-rang-nom"), deplie = avecSujets && RANGS_SUJETS.has(c);
     r.classList.toggle("deplie", deplie);
     nom.title = parThemes ? "Ouvrir sa fiche et déplier ses thèmes" : "Ouvrir sa fiche";
     nom.append(etoileEl(c), creer("span", "", nomCourtListe(c)), creer("span", "sj-nombre", nbFr(props.length)));
-    nom.setAttribute("aria-label", `${candName(c)} · ${nbProps(props.length)}`);
+    nom.setAttribute("aria-label", `${candName(c)} · ${nbProps(props.length)}`); designe(nom, "c:" + c);
     nom.title += ` · ${nbProps(props.length)}`;
     if (avecSujets) {
       nom.title = `${deplie ? "Replier" : "Lire un par un"} ses sujets sur ce thème · ${nbProps(props.length)}`;
@@ -281,7 +277,8 @@ function choixMarques(choix, reglage) {
 }
 function marquerRangees() {
   const box = $("rangeesView"), sel = state.selected || {}, c = candSel();
-  for (const g of box.querySelectorAll(".sj-point")) g.classList.toggle("sel", g.dataset.id === sel.prop);
+  for (const g of box.querySelectorAll(".sj-point")) { const ici = g.dataset.id === sel.prop; g.classList.toggle("sel", ici); if (ici || g._repere) marquerOuverte(g, ici); }
+  for (const l of box.querySelectorAll(".brin[data-prop]")) l.classList.toggle("sel", l.dataset.prop === sel.prop);
   for (const g of box.querySelectorAll(".sj-pastille")) g.classList.toggle("sel", g.dataset.key === sel.star);
   for (const r of box.querySelectorAll(".sj-rang[data-c]")) r.classList.toggle("sel", r.dataset.c === c);
 }

@@ -23,7 +23,7 @@ for (const type of ["pointerup", "pointercancel"]) document.addEventListener(typ
 document.addEventListener("keydown", () => { LAST_TYPE = "key"; }, true);
 let TIP_FIXED = null, TIP_RAIL = null, TIP_ANCRE = null;
 function showTip(x, y, tip) {
-  if (DOIGT) return;
+  if (DOIGT || surseoir()) return;
   const t = $("tooltip");
 
   if (tip.fixedRail && TIP_FIXED === tip && t.style.display === "block") return;  // l'aide de la marge ne suit pas le pointeur

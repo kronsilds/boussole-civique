@@ -482,7 +482,7 @@ function layoutCandidateLinks(m) {
 }
 // L'explication d'une marge ne s'ouvre pas avec elle : seulement au survol de son titre (showRailHelp).
 function openRail(axis) {
-  const S = SCENE; if (!S) return;
+  const S = SCENE; if (!S || surseoir()) return;
   clearTimeout(RAIL_CLOSE);
   if (PTS.size && (PAN?.axe || PINCH?.axe)) axis = PAN?.axe || PINCH?.axe;
   if (axis == null && S.railForce) axis = S.railForce;  // thème ouvert dans une marge : elle reste ouverte

@@ -71,7 +71,7 @@ function creerPointVoisin(calque, q) {
   g.dataset.id = q.id;
   const bulle = (cx, cy) => showTip(cx, cy, { title: `${candName(q.c)} : ${maskText(q.title)}`, ancre: c,
     rows: [{ k: state.x, v: AXES[state.x].get(q) }, { k: state.y, v: AXES[state.y].get(q) }],
-    paras: [contexteSujet(q), g.classList.contains("bord") && "Hors du cadre · ramenée au bord."].filter(Boolean), foot: "Cliquer pour la fiche" });
+    paras: [contexteSujet(q), g.classList.contains("bord") && "Hors du cadre · ramenée au bord."].filter(Boolean), foot: "Cliquer pour la fiche." + PIED_ENSEMBLE });
   const ouvrir = e => { e.stopPropagation(); hideTip(); goToProp({ key: q.c + "|" + q.t }, q); };
   // Dessiné par-dessus une marge, le point en fait partie : le survoler la garde ouverte, comme ses propres marques.
   let marge = null;
@@ -103,6 +103,7 @@ function pointVoisin(calque, deja, q, pt, classes) {
   g.setAttribute("aria-label", [`${candName(q.c)} : ${maskText(q.title) || q.id}`, contexteSujet(q)].filter(Boolean).join(". "));
   for (const c of g.children) { c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y); }  // le point et ses ondes
   g.lastElementChild.setAttribute("r", pt.r);
+  if (classes.includes("ouverte") || g._repere && !ENSEMBLE) marquerOuverte(g, classes.includes("ouverte"), !!ENSEMBLE);
   return g;
 }
 // Appelé à chaque mouvement de la carte, ouverture d'une marge comprise : les points gardent leur élément, pour ne perdre ni

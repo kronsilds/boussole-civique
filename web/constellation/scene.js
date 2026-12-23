@@ -358,7 +358,7 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
       stroke: isSel ? "var(--text-primary)" : "var(--surface-1)", "stroke-width": isSel ? 2 : 1.2, class: "core" }, g);
     const hit = el("circle", { r: TOUCH ? 14 : 10, class: "hit" }, g);
     const open = () => goToProp(s, q.p);
-    const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, ancre: hit, rows: [{ k: state.x, v: q.vx }, { k: state.y, v: q.vy }, { k: "importance", v: q.imp }], foot: "Cliquer pour lire la citation et la source." };
+    const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, ancre: hit, rows: [{ k: state.x, v: q.vx }, { k: state.y, v: q.vy }, { k: "importance", v: q.imp }], foot: "Cliquer pour lire la citation et la source." + PIED_ENSEMBLE };
     g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, { ...tip, paras: [contexteSujet(q.p)].filter(Boolean) }); hoverStar(s, q.p.id, g); } });
@@ -381,7 +381,7 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     const open = () => goToProp(s, q.p);
     const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, outsideRail: onX ? "x" : "y", ancre: hit,
       rows: [{ k, v }, { k: onX ? state.y : state.x, v: null }, ...(q.imp != null ? [{ k: "importance", v: q.imp }] : [])],
-      foot: `Cette proposition ne touche pas à « ${uiOf(onX ? state.y : state.x).title} » : elle est rangée dans la marge, à sa place sur « ${uiOf(k).title} ». Le trait en tirets la relie à sa pastille. Cliquer pour lire la citation et la source.` };
+      foot: `Cette proposition ne touche pas à « ${uiOf(onX ? state.y : state.x).title} » : elle est rangée dans la marge, à sa place sur « ${uiOf(k).title} ». Le trait en tirets la relie à sa pastille. Cliquer pour lire la citation et la source.${PIED_ENSEMBLE}` };
     g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, { ...tip, paras: [contexteSujet(q.p)].filter(Boolean) }); hoverStar(s, q.p.id, g); } });
@@ -409,9 +409,12 @@ function retourVue() {
   if (LAST_TYPE === "key") (ligne?.querySelector(".sj-rang-nom") || ligne || boutonVue()).focus({ preventScroll: true });
 }
 function highlightSelectedProp() {
-  for (const { g } of [...SCENE.props, ...SCENE.railProps]) {
-    const sel = state.selected && state.selected.prop === g._pid, c = g.querySelector(".core");
+  for (const { g, line } of [...SCENE.props, ...SCENE.railProps]) {
+    const sel = !!state.selected?.prop && state.selected.prop === g._pid, c = g.querySelector(".core");
     c.setAttribute("stroke", sel ? "var(--text-primary)" : "var(--surface-1)"); c.setAttribute("stroke-width", sel ? 2 : 1.2);
+    if (sel || g._repere) marquerOuverte(g, sel);
+    line?.classList.toggle("ouverte", !!sel);
+    if (sel && g.nextSibling) g.parentNode.append(g);  // au-dessus des points voisins
   }
 }
 

@@ -3,17 +3,17 @@
 function renderList(stars, props) {
   $("tabStars").setAttribute("aria-pressed", String(state.tab === "stars"));
   $("tabProps").setAttribute("aria-pressed", String(state.tab === "props"));
-  const table = $("table"); table.replaceChildren();
+  const table = $("table"); table.replaceChildren(); table.dataset.lot = "c t e";
   let cols, rows;
   if (state.tab === "stars") {
     cols = [["cand", "Candidat"], ["theme", "Thème"], ["n", "Propositions", 1], ["mx", uiOf(state.x).title, 1], ["my", uiOf(state.y).title, 1], ["halo", uiOf(state.halo).title, 1]];
-    rows = stars.map(s => ({ c: s.c, t: s.t, key: s.key, cand: candName(s.c), theme: themeFull(s.t), n: s.n, mx: s.sx && s.sx.c,
+    rows = stars.map(s => ({ c: s.c, t: s.t, item: "e:" + s.key, key: s.key, cand: candName(s.c), theme: themeFull(s.t), n: s.n, mx: s.sx && s.sx.c,
       my: s.sy && s.sy.c, halo: s.halo, open: () => montrerFiche({ star: s.key }) }));
   } else {
     cols = [["cand", "Candidat"], ["theme", "Thème"], ["title", "Proposition"], ["vx", uiOf(state.x).title, 1], ["vy", uiOf(state.y).title, 1], ["imp", "Importance", 1], ["prec", "Précision"]];
     // rang de proximité parmi les propositions affichées (candidats ou thèmes masqués : pas de numéros sautés)
     const rangs = new Map(sensActif() ? props.map(p => p.id).sort((a, b) => SENS.rang.get(a) - SENS.rang.get(b)).map((id, i) => [id, i + 1]) : []);
-    rows = props.map(p => ({ c: p.c, t: p.t, key: p.id, cand: candName(p.c), theme: themeFull(p.t), title: maskText(p.title), vx: AXES[state.x].get(p), vy: AXES[state.y].get(p),
+    rows = props.map(p => ({ c: p.c, t: p.t, st: p.st, item: "p:" + p.id, key: p.id, cand: candName(p.c), theme: themeFull(p.t), title: maskText(p.title), vx: AXES[state.x].get(p), vy: AXES[state.y].get(p),
       imp: importance(p), prec: lab(p.prec), prox: rangs.get(p.id), open: () => goToProp({ key: p.c + "|" + p.t }, p) }));
   }
   if (state.tab === "props" && sensActif()) cols.unshift(["prox", "Proximité", 1]);  // rang : 1 = le plus proche du sujet
@@ -38,6 +38,7 @@ function renderList(stars, props) {
   if (index >= state.rows) visibles.unshift(rows[index]);
   for (const r of visibles) {
     const row = document.createElement("tr"); row.className = "clickable"; row.tabIndex = 0; row.dataset.key = r.key;
+    designe(row, r.item, "c:" + r.c, "t:" + r.t, `e:${r.c}|${r.t}`, r.st && "s:" + r.st);
     for (const [k, label, num] of cols) {
       const td = document.createElement("td"); const v = r[k];
       if (num) {
@@ -47,10 +48,10 @@ function renderList(stars, props) {
       } else td.textContent = v == null ? "—" : v;
       td.dataset.label = label; td.dataset.col = k;
       if (k === "cand") {
-        td.prepend(etoileEl(r.c));
+        td.prepend(etoileEl(r.c)); designe(td, "c:" + r.c);
         if (index >= state.rows && r.key === cible) td.prepend(creer("small", "rang-selection", `Sélection · rang ${nbFr(index + 1)}`));
       }
-      if (k === "theme") td.prepend(pictoEl(r.t));
+      if (k === "theme") { td.prepend(pictoEl(r.t)); designe(td, "t:" + r.t); }
       row.append(td);
     }
     row.addEventListener("click", r.open);
