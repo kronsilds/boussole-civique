@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 import base_2027 as B
+import pages_visibles_2027 as PV
 
 ETAPES_GRATUITES = ("calculs", "file", "export", "controle", "bilan")
 A_VENIR = {"sources et extraction": "mise-a-jour --complet (sources ajoutees au tableau de bord comprises)",
@@ -74,7 +75,7 @@ def chemins(args: argparse.Namespace) -> dict[str, Path]:
             "cache_lecture_q2": d / "cache_lecture_q2_2027.json", "batch_lecture_q2": d / "lecture_q2_batch_2027.json",
             "batch_arbitrage_q2": d / "arbitrage_q2_batch_2027.json",
             "cache_essai_q2": d / "cache_essai_q2_2027.json",
-            "lexique": d / "lexique_2027.json",
+            "lexique": d / "lexique_2027.json", "tableaux": d / "tableaux_2027.json",
             "relecture_aleatoire": d / "relecture_aleatoire_q2_2027.json",
             "runs": racine / "runs", "sauvegardes": racine / "sauvegardes", "logs": racine / "logs",
             "corpus": racine / "corpus_programmes", "amont": racine / "upstream_repo",
@@ -117,7 +118,7 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
             B.statuts_du_registre(base, B.lire_json(c["candidats"], {}))
         export = B.exporter(base, vues, precedent, liens, manifeste=B.lire_json(c["corpus"] / "manifest.json", {}),
                             ajouts=B.lire_json(c["sources"], {}).get("ajouts"), textes=c["corpus"] / "texts",
-                            registre=B.lire_json(c["candidats"]))
+                            registre=B.lire_json(c["candidats"]), pages=PV.charger(c["donnees"]))
         if c["candidats"].exists():   # page Candidats : tous les declares, y compris sans proposition
             export["declares"] = B.declares_du_registre(B.lire_json(c["candidats"], {}))
         alea = B.lire_json(c["relecture_aleatoire"])   # taux de la relecture au hasard (page Coulisses, § 6.3)
@@ -133,6 +134,9 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         import reponses_sujets_2027 as RP   # question de chaque sujet et reponse de chaque proposition : sans appel, apres ST
         lues = lire_reponses(export) if lire_reponses else None
         RP.completer_export(export, c["donnees"])
+        import tableaux_affichage_2027 as TA   # tableaux des passages publies ; reglage « affichage » eteint au depart
+        import tableaux_corpus_2027 as TC
+        tables = TA.completer_export(export, base, c["corpus"], TC.charger(c["tableaux"]))
         nouv = B.nouveautes(precedent, export)
         B.ecrire_json(c["export"], export, compact=True)
         B.ecrire_json(c["nouveautes"], nouv)
@@ -142,6 +146,8 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         resume["reponses"] = lues
     if "export" in etapes and roles:
         resume["roles"] = roles
+    if "export" in etapes and tables:
+        resume["tableaux"] = tables
     if "export" in etapes and rapproches:
         resume["rapprochements"] = rapproches
     stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
@@ -230,6 +236,9 @@ def cmd_plan(c: dict[str, Path], args: argparse.Namespace) -> int:
     ligne = a_completer_sujets(c, base)
     if ligne:
         print(ligne)
+    pdf = PV.a_controler(base, c["donnees"])
+    if pdf:
+        print(f"Pages des citations : {pdf} PDF a comparer (gratuit : pages_visibles_2027.py --ecrire).")
     print("Etapes gratuites (mise-a-jour) : " + " -> ".join(ETAPES_GRATUITES) + ". Cout : 0 $.")
     for etape, quand in A_VENIR.items():
         print(f"  {etape} : {quand}")
@@ -937,6 +946,8 @@ def main() -> int:
     q = va.add_parser("ignorer", help="Retire des elements de la file de tri")
     q.add_argument("ids", nargs="+", metavar="ID")
     q.add_argument("--motif", required=True, choices=["hors sujet", "sans proposition", "doublon", "autre"])
+    import tableaux_commandes_2027 as TB
+    TB.options(sub)
     p = sub.add_parser("sauvegarder", help="Archive zip verifiee des donnees non versionnees (donnees, corpus, runs)")
     p.add_argument("--destination", action="append", help="Dossier des archives, de preference sur un autre disque ; "
                    "repetable : la premiere recoit l'archive, les suivantes une copie verifiee")
@@ -957,7 +968,7 @@ def main() -> int:
     commandes = {"plan": cmd_plan, "migrer": cmd_migrer, "integrer": cmd_integrer, "annoter": cmd_annoter, "mise-a-jour": cmd_mise_a_jour, "etape": cmd_etape,
                  "decision": cmd_decision, "file": cmd_file, "tableau-de-bord": cmd_tableau, "votes": cmd_votes,
                  "planifier": cmd_planifier, "sauvegarder": cmd_sauvegarder, "registre": cmd_registre,
-                 "veille": cmd_veille, "modeles": cmd_modeles, "sujets": cmd_sujets}
+                 "veille": cmd_veille, "modeles": cmd_modeles, "sujets": cmd_sujets, "tableaux": TB.cmd}
     try:
         import modeles_2027 as M
         if args.commande in ("integrer", "annoter", "mise-a-jour", "modeles"):

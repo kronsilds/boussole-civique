@@ -1,6 +1,6 @@
 # Suivi : fiche d'une proposition et classement par sujet, d'après huit critiques UX (2026-12-23)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [17](17_2026-12-22_migration_sujets.md).
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [17](17_2026-12-22_migration_sujets.md). Suivant : [19](19_2026-12-23_tableaux_des_documents.md).
 
 **P0, puis des P1 : focus rendu à la fermeture, jauges et graphiques, faits sur la branche `ux-fiche-sujet` (worktree
 `.claude/worktrees/ux-fiche-sujet`, partie de `8214e78`), fusionnés dans `pipeline-unifie` et poussés le 2026-12-23

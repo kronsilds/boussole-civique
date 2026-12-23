@@ -26,6 +26,7 @@ from typing import Any, Callable
 
 import dates_2027 as DA
 import export_interface_2027 as ei
+import pages_visibles_2027 as PV
 import pipeline_scoring_2027 as ps
 import point_programme_2027 as PP
 import questionnaire_2027 as Q
@@ -699,8 +700,10 @@ def _cle_texte(candidat: Any, titre: Any, citation: Any) -> tuple[Any, str]:
 def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[str, Any]]],
              precedent: dict[str, dict[str, Any]], votes: dict[str, list[dict[str, Any]]] | None = None,
              manifeste: dict[str, Any] | None = None, ajouts: list[dict[str, Any]] | None = None,
-             textes: Path | None = None, registre: dict[str, Any] | None = None) -> dict[str, Any]:
+             textes: Path | None = None, registre: dict[str, Any] | None = None,
+             pages: dict[tuple[str, int, str], int] | None = None) -> dict[str, Any]:
     """`registre` (candidats_2027.json) : corrige les dates recopiees du programme principal (dates_2027).
+    `pages` (pages_visibles_2027.charger) : corrige la page d'une citation cachee hors du cadre de la sienne.
     `textes` (corpus_programmes/texts) : sert a joindre a chaque ligne `ctx`, le point du programme qui entoure la
     citation (point_programme_2027) ; sans lui, pas de `ctx`. `votes` : liens vote-mesure a jour par uid (votes_2027.Donnees.pour_export), joints a chaque ligne publiee.
     `manifeste` (corpus_programmes/manifest.json) et `ajouts` (sources_2027.json) : recapitulatif des sources publie."""
@@ -749,6 +752,7 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
         row["maj"] = m["versions"][-1]["date"][:10]
         row["url"] = lien_public(row.get("url"))
         aligner_source(row, m)
+        PV.corriger(row, m, pages or {})
         row.pop("votes", None)  # toujours les liens du moment, jamais ceux d'un export precedent
         if votes and votes.get(m["uid"]):
             row["votes"] = votes[m["uid"]]

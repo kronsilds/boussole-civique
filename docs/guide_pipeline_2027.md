@@ -579,6 +579,30 @@ python .\boussole_2027.py decision --uid m-roussel-0412 --type fusion --cible m-
 - Contrôle de la base (étape `controle`, [controle_2027.py](../controle_2027.py)), sans appel ni modification : signale les mesures dont le texte n'a presque plus de mot commun avec leur première version (ou leur dernière réparation), les citations sans mot commun avec leur mesure et les mesures actives à la description identique chez un même candidat. Le bilan donne le nombre de cas et liste les nouveaux depuis le dernier passage (`donnees/controle_base_2027.json`) ; tous sont dans `runs/controle_<date>.md`. Ce sont des signalements à relire : une reformulation légitime peut y figurer. Au premier passage, tous les cas sont nouveaux.
 - Un verrou (`.boussole.lock`) empêche deux runs simultanés ; `--force-verrou` seulement si un run précédent a planté.
 
+### Tableaux des documents
+
+Tout est gratuit et sans réseau. Il faut pdfplumber (`python -m pip install -r requirements.txt`) ; sans lui, la chaîne continue et signale les PDF non lus. Rapport : [tableaux_2027.md](notes/tableaux_2027.md).
+
+```powershell
+python .\boussole_2027.py tableaux plan                                  # réglages, documents pas encore lus, morceaux d'extraction concernés
+python .\boussole_2027.py tableaux migrer [--ecrire] [--forcer]          # lit les documents déjà collectés ; à blanc sans --ecrire
+python .\boussole_2027.py tableaux controle [--rapport .\runs\tableaux.md]   # tableaux et pages à vérifier, propositions écartées et leur motif
+python .\boussole_2027.py tableaux valider DOCUMENT TABLEAU --decision valide|ecarte [--titre "..."] --par NOM   # après comparaison avec la page
+python .\boussole_2027.py tableaux payload DOCUMENT --sortie .\runs\requete.json   # requête d'extraction avant et après, sans envoi
+python .\boussole_2027.py tableaux audit --images .\docs\notes\audit_tableaux_2027_images.json --sortie .\docs\notes\audit_tableaux_2027.json
+python .\boussole_2027.py tableaux echantillon --sortie .\runs\echantillon_tableaux.json   # essai apparié des lecteurs q2, préparé seulement
+```
+
+Réglages dans `donnees/tableaux_2027.json`, tous éteints au départ :
+
+| Réglage | Valeurs | Effet |
+| --- | --- | --- |
+| `collecte` | `false`, `true` | lit les tableaux des documents nouveaux ou modifiés, entre la collecte et l'extraction |
+| `extraction` | `non`, `nouveaux`, `tous` | envoie les tableaux sûrs en colonnes et vérifie les réponses ; `nouveaux` ne refait aucun morceau déjà payé, `tous` refait ceux qui ont un tableau (payant, sous plafond) ; demande `collecte` |
+| `affichage` | `false`, `true` | met les tableaux dans l'export ; éteindre rend l'export d'avant |
+
+Les vérifications humaines (`verifications`) sont liées au contenu exact du tableau : si la lecture change, elles ne s'appliquent plus et sont signalées.
+
 ### Sauvegarde des données non versionnées
 
 Git ne garde que les entrées saisies à la main. La base, les caches des lectures payées, le corpus (extractions et OCR payés), les contributions et signalements du public n'existent que sur ce PC ; `sauvegardes/` (5 copies de la base) est sur le même disque. `sauvegarde_2027.py` les archive ailleurs :
@@ -598,6 +622,24 @@ python .\boussole_2027.py sauvegarder --verifier E:\Sauvegardes\boussole\boussol
 - La commande prend les verrous de la chaîne et des runs (aucune écriture de la base pendant la copie). Une destination dans un dossier sauvegardé est refusée ; une destination sur le disque du projet fait l'objet d'un avertissement.
 - **Fin de chaîne** : `mise-a-jour --complet` sauvegarde automatiquement à la fin (étape 6) si des destinations sont mémorisées ; `--sans-sauvegarde` pour s'en passer. Un échec, même d'une seule copie, est affiché (« SAUVEGARDE ECHOUEE », « COPIE ECHOUEE ») et donne le code de sortie 4 si le run était sinon réussi ; le travail du run n'est pas touché. Le disque E: doit être branché.
 - Restauration : extraire l'archive à la racine du projet (explorateur Windows, ou `python -m zipfile -e archive.zip dossier` puis copier), après avoir mis de côté les fichiers présents.
+
+### Pages des citations de PDF (`pages_visibles_2027.py`)
+
+Une page de PDF peut contenir du texte qu'elle ne montre pas. Ce contrôle gratuit compare chaque citation au texte visible de chaque page, en une minute
+environ. Il demande pdfplumber (`python -m pip install -r requirements.txt`) ; l'export, lui, n'en a pas besoin.
+
+```powershell
+python .\pages_visibles_2027.py             # rapport dans runs/pages_visibles_<date>.md, rien d'autre n'est écrit
+python .\pages_visibles_2027.py --ecrire    # enregistre donnees/pages_visibles_2027.json, lu par le prochain export
+python .\boussole_2027.py mise-a-jour
+```
+
+À relancer quand `boussole_2027.py plan` annonce des PDF à comparer. Une citation visible nulle part est listée, jamais corrigée d'office ni
+retirée. Pour lui donner une page, ajouter à la main une entrée dans `choix` du même fichier, que `--ecrire` garde :
+
+```json
+{"contenu": "<content_hash du PDF>", "page": 2, "texte": "<citation exacte de la base>", "visible": 4, "motif": "<fiche et raison>", "date": "2026-12-23"}
+```
 
 ### Tableau de bord local
 
