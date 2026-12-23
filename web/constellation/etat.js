@@ -121,6 +121,6 @@ function gradientCss(k) {
   const [a, b] = poleColors(k);
   return `linear-gradient(90deg, color-mix(in srgb, ${a} 60%, var(--surface-2)), var(--surface-2) 50%, color-mix(in srgb, ${b} 60%, var(--surface-2)))`;
 }
-function confWord(c) { return c == null ? "" : c < .4 ? "peu sûr" : c < .65 ? "assez sûr" : c < .85 ? "confiant" : "très confiant"; }
+function confWord(c) { return c == null ? "" : c < .4 ? "faible" : c < .65 ? "moyenne" : c < .85 ? "élevée" : "très élevée"; }
 const axisOption = k => { const u = uiOf(k), exp = u.exp ? " (expérimental)" : ""; return u.poles[0] ? `${u.menu || u.title}${exp} : ${u.poles[0]} ↔ ${u.poles[1]}` : (u.menu || u.title) + exp; };
 const aideAxe = k => { const u = uiOf(k); return [u.exp, u.aide].filter(Boolean).join(" "); };

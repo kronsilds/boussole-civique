@@ -154,7 +154,7 @@
       <label class="toggle" title="Au survol d’une pastille : la zone du graphique ne compte que les propositions placées dans le graphique ; celles des marges ont leurs propres zones, dessinées dans la marge."><input type="checkbox" id="zonesMarges"> Zones : graphique et marges à part</label>
     </fieldset>
     <fieldset class="reg-groupe reg-fiches"><legend>Dans les fiches</legend>
-      <label class="toggle" title="Un axe sans note n’est pas une position neutre : le texte ne s’applique pas à cet axe. Décoché, ces axes sont seulement nommés, repliés en bas de la fiche."><input type="checkbox" id="axesVides"> Montrer les axes « sans rapport »</label>
+      <label class="toggle" title="Un axe sans note n’est pas une position neutre : le texte ne s’applique pas à cet axe ou ne permet pas de trancher. Décoché, ces axes sont seulement nommés, repliés en bas de la fiche."><input type="checkbox" id="axesVides"> Montrer les axes sans note</label>
     </fieldset>
   </div>
   <div class="wgrid" id="weights"></div>
@@ -302,9 +302,9 @@
   <h3>Un outil indépendant, pas une consigne de vote</h3>
   <p>Cette constellation est un projet indépendant, sans lien avec un candidat, un parti, un média ou une institution. Elle aide à explorer et à comparer les programmes de l’élection présidentielle de 2027. Elle ne dit pas pour qui voter et ne juge pas la valeur des propositions.</p>
   <h3>Des données produites par des modèles, en grande partie non relues</h3>
-  <p>Les propositions sont tirées automatiquement des documents publiés par les candidats, puis décrites par un modèle de langage. Chaque étape peut se tromper : une proposition mal résumée, rangée dans le mauvais thème, ou dont le sens est mal lu. <span data-stat="relecture"></span> Le badge « non relue » le signale dans chaque fiche.</p>
-  <h3>Même réponse, réponse opposée</h3>
-  <p>Sur certains sujets, un modèle classe les propositions selon leur réponse à une question précise. Ces réponses ne sont pas vérifiées par une personne. Deux propositions dans la même colonne peuvent différer sur d’autres points. <a href="#methode-reponses">Comment les réponses sont rapprochées</a>.</p>
+  <p>Les propositions sont tirées automatiquement des documents publiés par les candidats, puis décrites par un modèle de langage. Chaque étape peut se tromper : une proposition mal résumée, rangée dans le mauvais thème, ou dont le sens est mal lu. <span data-stat="relecture"></span> La mention « Non relue » le signale dans chaque fiche.</p>
+  <h3>Même catégorie, catégorie opposée</h3>
+  <p>Sur certains sujets, un modèle classe les propositions selon leur réponse à une question précise. Ce classement n’est pas vérifié par une personne. Une même catégorie n’est pas une même mesure : deux propositions rangées dans la même colonne peuvent être différentes. <a href="#methode-reponses">Comment les réponses sont rapprochées</a>.</p>
   <h3>Des positions qui simplifient</h3>
   <p>Placer une proposition sur un axe « gauche – droite » ou « Europe – Nation » est une convention. Les axes et leurs formules sont des choix de conception, expliqués dans la page <a href="#methode">Méthode</a> ; d’autres choix donneraient d’autres positions. Un programme ne se résume pas à un point : lisez les propositions et leurs citations.</p>
   <h3>Un corpus incomplet et daté</h3>
@@ -402,14 +402,14 @@
     <li>les rapprochements incertains et les déplacements forts ;</li>
     <li>les erreurs signalées par les visiteurs (« Signaler une erreur », en bas de la fiche d’une proposition).</li>
   </ul>
-  <p>Il peut valider, corriger une réponse ou rejeter. Une réponse corrigée passe par les mêmes formules. Les décisions humaines ne sont jamais écrasées par une nouvelle lecture automatique. Les badges des fiches disent où en est chaque proposition :</p>
+  <p>Il peut valider, corriger une réponse ou rejeter. Une réponse corrigée passe par les mêmes formules. Les décisions humaines ne sont jamais écrasées par une nouvelle lecture automatique. Sous l’extrait, chaque fiche dit où en est la proposition :</p>
   <ul>
-    <li><b>non relue</b> : publiée avant relecture ;</li>
-    <li><b>en révision</b> : l’ancienne version reste affichée jusqu’à validation ;</li>
-    <li><b>non reprise</b> : absente de la dernière version du document.</li>
+    <li><b>Non relue</b> : publiée sans attendre de relecture ;</li>
+    <li><b>En révision</b> : l’ancienne version reste affichée jusqu’à validation ;</li>
+    <li><b>Non reprise</b> : absente de la dernière version du document.</li>
   </ul>
-  <p>Une proposition sans badge n’a aucune vérification en attente ; cela ne veut pas dire qu’une personne l’a relue. Une proposition validée par un relecteur porte le badge <b>relue</b>. Une autre pastille dit comment les modèles l’ont lue (<b>2 modèles d’accord</b> ou <b>arbitrée par un 3e modèle</b>) ; au survol, elle détaille les questions sur lesquelles ils différaient et la raison donnée par l’arbitre.</p>
-  <p>D’autres pastilles, calculées à partir des réponses au questionnaire, décrivent ce que demande la mesure, sans la juger :</p>
+  <p><b>Pas de relecture enregistrée</b> : aucune validation humaine n’est enregistrée pour cette version. <b>Validation humaine enregistrée</b> : une personne a validé cette version du texte à la date indiquée ; l’enregistrement ne dit pas si elle a vérifié le résumé, toutes les positions ou un seul point. Une nouvelle lecture par les modèles peut avoir changé les positions depuis. Ces mentions disent ce qui est enregistré ; elles ne concernent pas le classement par sujet (partie 6).</p>
+  <p>Dans « Détail de l’analyse », « Lecture par les modèles » dit s’ils étaient d’accord ou si un troisième a tranché, sur quelles questions ils différaient et la raison donnée par l’arbitre. Leur accord n’est pas une vérification. « Caractéristiques de la mesure », calculées à partir des réponses au questionnaire, décrivent ce qu’elle demande, sans la juger :</p>
   <ul>
     <li><b>chiffrée</b> : la mesure s’engage sur un chiffre (montant, nombre, taux, seuil, durée ou échéance) ;</li>
     <li><b>financement non précisé</b>, <b>évoqué</b> ou <b>désigné</b> : pour une mesure qui coûte, ce que le texte dit de la façon de la payer ;</li>
@@ -422,11 +422,12 @@
   <h3 id="methode-reponses">6. Qui répond quoi sur un sujet</h3>
   <p>Les propositions sont d’abord rangées par un modèle dans des sujets précis (nucléaire, loyers, âge de départ à la retraite), à partir de leur titre et de leur description, sans le nom du candidat. Pour une partie de ces sujets, des questions à réponses fermées ont été écrites, par exemple « Que prévoit la mesure pour la fixation des loyers ? ». Un modèle de langage a ensuite choisi la réponse de chaque proposition du sujet à partir de son titre et de sa citation, noms et partis masqués. Une modification du texte, de la question ou des consignes impose une nouvelle lecture.</p>
   <ul>
-    <li><b>Même réponse</b> indique un choix identique sur le point comparé.</li>
-    <li><b>Réponse opposée</b> indique deux choix dans des camps différents, précisés dans la fiche pour cette question.</li>
-    <li><b>Même catégorie</b> rapproche deux descriptions. Elles peuvent correspondre à des décisions différentes.</li>
-    <li><b>Autre réponse</b> indique deux choix différents sans opposition établie.</li>
+    <li><b>Même catégorie de réponse</b> : les deux propositions sont rangées dans la même réponse à cette question. Une réponse peut réunir plusieurs cas (« supprimer l’excuse de minorité ou abaisser la majorité pénale ») : ce n’est pas forcément la même mesure.</li>
+    <li><b>Catégorie de réponse opposée</b> : deux réponses dans des camps différents, précisés dans la fiche pour cette question.</li>
+    <li><b>Même catégorie descriptive</b> : la question décrit un moyen ou un angle, sans camps opposés. Partager une catégorie n’y est pas un accord.</li>
+    <li><b>Autre catégorie</b> : deux réponses différentes sans opposition établie.</li>
   </ul>
+  <p>Une proposition peut rester sans catégorie de trois façons, que la fiche distingue : <b>réponse non déterminée</b> (l’extrait touche à la question sans permettre de choisir une réponse ; le candidat peut l’avoir précisée ailleurs), <b>question à laquelle elle ne touche pas</b> (elle porte sur un autre aspect du sujet) et <b>pas encore classée</b>.</p>
   <p>La fiche compare chaque question séparément. Deux propositions peuvent se rejoindre sur une question et diverger sur une autre. Dans ce cas, la carte ne les relie par aucun trait.</p>
   <p>Ces réponses ne sont <b>pas encore vérifiées par une personne</b> et peuvent être fausses : la citation et le document font foi. Une proposition qui porte sur un autre aspect du sujet, ou qui ne tranche pas, n’est rapprochée ni opposée à aucune autre. Les réponses ne changent rien aux positions sur les axes. Une absence dans une colonne ne veut pas dire que le candidat n’a pas d’avis : seuls les documents lus comptent.</p>
 

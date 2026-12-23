@@ -104,30 +104,30 @@ class Reponses(unittest.TestCase):
         def extrait():
             return PC.pages(export)["/themes/sante/hopital"].split('<article id="m-c0-0"')[1].split("</article>")[0]
         haut, bas = extrait().split("Qui paie ?")
-        self.assertIn("= même réponse", haut)
-        self.assertNotIn("≠ réponse opposée", haut)
-        self.assertIn("≠ réponse opposée", bas)
-        self.assertNotIn("= même réponse", bas)
+        self.assertIn("= même catégorie de réponse", haut)
+        self.assertNotIn("≠ catégorie de réponse opposée", haut)
+        self.assertIn("≠ catégorie de réponse opposée", bas)
+        self.assertNotIn("= même catégorie de réponse", bas)
         export["sous_themes"][0]["q"] = [{**QUESTION, "camps": []}]
         description = extrait()
-        self.assertIn("même catégorie", description)
-        self.assertNotIn("même réponse", description)
+        self.assertIn("même catégorie descriptive", description)
+        self.assertNotIn("même catégorie de réponse", description)
         self.assertNotIn("opposées", description)
         export["sous_themes"][0]["q"] = [QUESTION, {**QUESTION, "cle": "g", "camps": []}]
         export["proposals"][0]["rp"] = ["N", "A"]
         export["proposals"][1]["rp"] = ["A", "A"]
         consultation = extrait()
         self.assertIn("La citation ne permet pas de trancher", consultation)
-        self.assertIn("même catégorie", consultation)
-        self.assertNotIn("réponse opposée", consultation)
+        self.assertIn("même catégorie descriptive", consultation)
+        self.assertNotIn("catégorie de réponse opposée", consultation)
 
     def test_la_page_classe_les_autres_candidats(self):
         page = PC.pages(jeu_repondu(["C", "C", "A", "B"]))["/themes/sante/hopital"]
         premier = page.split('<article id="m-c0-0"')[1].split("</article>")[0]
         self.assertIn("<b>Ouvrir</b>", premier)
-        self.assertIn("= même réponse : <b>1</b>", premier)
-        self.assertIn("≠ réponse opposée : <b>1</b>", premier)
-        self.assertIn("· autre réponse : <b>1</b>", premier)
+        self.assertIn("= même catégorie de réponse : <b>1</b>", premier)
+        self.assertIn("≠ catégorie de réponse opposée : <b>1</b>", premier)
+        self.assertIn("· autre catégorie : <b>1</b>", premier)
         self.assertIn("non vérifié", page)
         self.assertIn('href="/#carte?sujet=hopital"', page)
         self.assertIn('href="/#carte?sujet=hopital&amp;proposition=m-c0-0"', page)
@@ -172,7 +172,7 @@ class Reponses(unittest.TestCase):
         export = jeu_repondu(["C", "A", "B"])
         del export["sous_themes"][0]["q"]
         page = PC.pages(export)["/themes/sante/hopital"]
-        self.assertNotIn("même réponse", page)
+        self.assertNotIn("même catégorie", page)
         self.assertNotIn('class="rep', page.split("<main>")[1])
 
     def test_reponses_posees_sur_l_export_si_le_texte_n_a_pas_change(self):

@@ -1,6 +1,6 @@
 # Suivi : un seul classement, par sujet, les sujets dans l'interface, nettoyage des textes et réponses par sujet (2026-12-22)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [16](16_2026-12-18_trois_affichages.md).
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [16](16_2026-12-18_trois_affichages.md). Suivant : [18](18_2026-12-23_ux_fiche_et_sujet.md).
 
 **Migration appliquée aux données locales et commitée (`55f3093`), puis publiée sur atlasdesprogrammes.fr le 2026-12-22 à
 22 h 33.** Aucun appel payant, aucune note changée.

@@ -27,7 +27,8 @@ const DEFS = {
 // Commandes et panneaux hors du graphique : le premier sélecteur qui contient ce qu'on pointe l'emporte.
 const AIDE_INTERFACE = [
   ["#niveauChoix", "Affichage", "« Sujet » : une question et la réponse de chacun, sans axes. « Rangées » : un seul axe, une rangée par candidat. « Carte » : deux axes."],
-  [".sj-bloc", "Sur le même sujet", "Ce que proposent les autres candidats sur ce sujet précis. La fiche compare les réponses question par question, selon le classement automatique non vérifié."],
+  [".sj-silence", "Sans réponse classée", "La question reste ouverte : l’extrait ne permet pas de choisir une réponse, ou la proposition parle d’autre chose. Un clic montre les questions exactes et les réponses possibles."],
+  [".sj-bloc", "Classement par l’Atlas", "Un modèle range cette proposition, question par question, à partir de son titre et de son extrait. Ce classement n’est pas vérifié par une personne. Dessous, les autres candidats sur le même sujet."],
   [".sj-colonne", "Une colonne par réponse", "Un modèle a classé ces propositions dans la même colonne. Une catégorie commune ne suffit pas à établir un accord. Ouvrez un titre pour lire la citation et la source."],
   [".sj-rep", "Les propositions du candidat", "Ouvrez le nom pour sa fiche ou le titre pour sa source. Le bouton + indique combien d’autres propositions sont disponibles."],
   ["#reponsesView", "Sujet", "Un sujet, sa question, et la réponse de chaque candidat, sans axes."],
@@ -69,7 +70,10 @@ const AIDE_INTERFACE = [
   ["#settingsPanel", "Plus de réglages", "Axes, halo, nombre de propositions, pondération : ce qui change la façon de calculer et de dessiner la carte."],
   ["#notice", "Avertissement", "Les positions viennent de notes produites par des modèles à partir des textes, sans le nom des candidats."],
   [".pagenav", "Les pages du site", "Avertissement, Méthode, Coulisses, Journal, Sources : d’où viennent les données, et ce qu’elles ne disent pas."],
-  ["#detail blockquote", "La citation", "Les mots exacts du document du candidat. La proposition en est le résumé."],
+  ["#detail .fiche-texte", "Le résumé", "La proposition en une ou deux phrases. Ce ne sont pas les mots exacts du document : ils sont dans l’extrait, dessous."],
+  ["#detail .fiche-statut", "Relecture", "Dit si une validation humaine est enregistrée pour cette version de la proposition. Le classement par sujet n’est pas concerné."],
+  ["#detail .fiche-repli", "Détail de l’analyse", "Ce que demande la mesure, ses autres axes et la façon dont les modèles l’ont lue. Un clic déplie les explications."],
+  ["#detail blockquote", "L’extrait", "Les mots exacts du document. Le document peut parler du candidat à la troisième personne : ce n’est pas toujours lui qui s’exprime."],
   ["#detail a[href^='http']", "La source", "Le document d’où vient la citation, sur le site où il a été publié."],
   [".sl-count", "Combien de propositions", "Le nombre de propositions notées sur cet axe. Un clic les affiche."],
   [".axes-vides", "Sans note", "Ces axes ne permettent pas de situer le texte. Une absence de note ne signifie pas que la position est neutre."],

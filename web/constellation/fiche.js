@@ -11,7 +11,7 @@ const lab = v => v == null ? "—" : (LABELS[v] || String(v).replaceAll("_", " "
 const METH = { jev: "1re lecture", revision: "relu", relecture: "relu (ciblé)", corpus: "corpus", derive: "déduit", "questionnaire-q1": "", "questionnaire-q2": "" };
 const FIN_LABELS = { non_finance: "non financé : rien n’est dit", evoque: "évoqué, sans mécanisme vérifiable", designe: "recette ou économie désignée" };
 // q2 : la portée n'est posée que si la mesure a un public (ménages, entreprises, environnement) ; sinon elle reste vide.
-const SANS_PUBLIC = "aucun public direct";
+const SANS_PUBLIC = "portée non évaluée";
 // Repères calculés (export : p.tags, libellés historiques du pipeline, repérés ici par leur pictogramme). Affichés en mots
 // factuels, sans pictogramme ni jugement : ils disent ce que demande la mesure, pas ce qu'elle vaut.
 const SIG_LIBELLES = {
@@ -65,15 +65,12 @@ function parasLecture(p) {
   return out;
 }
 function parasStatut(p) {
-  const l = lectureDe(p), rel = l.rel || [], out = [STATUTS[p.badge][1]];
-  if (p.badge === "non_relue") {
-    if (rel.includes("nouvelle_mesure")) out.push("Elle est arrivée avec une mise à jour récente du programme.");
-    if (rel.includes("confiance_basse")) out.push("Au moins une réponse sur le sens de la mesure est peu sûre : le modèle s’est déclaré peu confiant (moins de 0,5 sur 1).");
-  }
-  if (l.m) out.push("Comment les modèles l’ont lue : voir la pastille voisine.");
+  const rel = p.badge === "non_relue" && lectureDe(p).rel || [], out = [];
+  if (rel.includes("nouvelle_mesure")) out.push("Proposition arrivée avec une mise à jour récente du programme.");
+  if (rel.includes("confiance_basse")) out.push("Au moins une réponse sur le sens de la mesure est peu sûre : le modèle s’est déclaré peu confiant (moins de 0,5 sur 1).");
   return out;
 }
-// Ce que les modèles ont fait de la ou des questions qui produisent une pastille.
+// Ce que les modèles ont fait de la ou des questions qui produisent une caractéristique.
 function parasQuestion(p, qs) {
   const l = lectureDe(p), out = [];
   const debat = qs.filter(k => (l.lit || []).includes(k)), douteux = qs.filter(k => (l.sig || []).includes(k));
@@ -87,12 +84,18 @@ function parasQuestion(p, qs) {
   if (conf != null) out.push(`Confiance déclarée : ${confWord(conf)}.`);
   return out;
 }
-// Statut de publication (export : p.badge). Pas de badge ne veut pas dire « relue » : aucune vérification n'est en attente.
+// Statut de publication (export : p.badge). Ces mentions disent ce qui est enregistré, pas ce qui a eu lieu : une fiche peut avoir
+// été relue sans que l'export le sache, et une fiche sans badge peut attendre une vérification (motifs sans badge dans la file).
+// Il porte sur le résumé et les positions sur les axes, jamais sur le classement par sujet, fait à part.
 const STATUTS = {
-  non_relue: ["non relue", "Publiée avant toute relecture humaine : la proposition et ses positions viennent seulement des modèles. Une erreur ? « Signaler une erreur », en bas de la fiche."],
-  en_revision: ["en révision", "Le document du candidat a changé. Cette fiche montre encore l’ancienne version de la proposition, jusqu’à ce qu’un relecteur valide la nouvelle."],
-  non_reprise: ["non reprise", "Absente de la dernière version du document du candidat : retirée ou reformulée. Elle reste affichée, signalée, en attendant une vérification."],
+  non_relue: ["Non relue", "Publiée sans attendre de relecture : aucune validation humaine du résumé ni des positions n’est enregistrée pour cette version."],
+  en_revision: ["En révision", "Le document du candidat a changé. Cette fiche montre encore l’ancienne version de la proposition, jusqu’à ce qu’un relecteur valide la nouvelle."],
+  non_reprise: ["Non reprise", "Absente de la dernière version du document du candidat : retirée ou reformulée. Elle reste affichée, signalée, en attendant une vérification."],
 };
+const SANS_BADGE = ["Pas de relecture enregistrée", "Aucune validation humaine du résumé ni des positions n’est enregistrée pour cette version."];
+// lec.val : date de la décision « validation » prise sur la version du texte. Le tableau de bord la pose aussi pour dire seulement
+// « mesure distincte », et une nouvelle lecture change les positions sans l'effacer : elle ne dit pas ce qui a été vérifié.
+const validationEnregistree = (date, signale) => ["Validation humaine enregistrée", `Décision du ${dateFr(date)} sur cette version du texte. L’enregistrement ne dit pas ce qui a été vérifié (résumé, positions ou un seul point), ni si les positions ont changé depuis.${signale ? " Un point signalé après cette décision attend une vérification." : ""}`];
 const COST_LABELS = { sans_impact_notable: "sans impact notable", cout_faible: "coût < 0,1 Md€/an", cout_modere: "coût 0,1–1 Md€/an",
   cout_important: "coût 1–10 Md€/an", cout_massif: "coût > 10 Md€/an", gain_faible: "gain < 0,1 Md€/an", gain_modere: "gain 0,1–1 Md€/an",
   gain_important: "gain 1–10 Md€/an", gain_massif: "gain > 10 Md€/an", indeterminable: "indéterminable" };
@@ -111,8 +114,8 @@ function autresAxes(box, autres) {
   if (!autres.childNodes.length) return;
   box.append(creer("h4", "fiche-groupe", "Autres axes"), autres);
 }
-// Axe sans note (« sans rapport ») : par défaut seulement nommé, replié en bas de la fiche ; avec le réglage
-// « Montrer les axes sans rapport », à sa place parmi les curseurs, piste hachurée et sans repère.
+// Axe sans note : par défaut seulement nommé, replié en bas de la fiche ; avec le réglage
+// « Montrer les axes sans note », à sa place parmi les curseurs, piste hachurée et sans repère.
 function sansNote(zone, k, vides, p) {
   if (state.axesVides) zone.append(sliderVide(k, p)); else vides.push(k);
 }
@@ -120,7 +123,7 @@ function sliderVide(k, p) {
   const u = uiOf(k), wrap = creer("div", "slider sl-vide"), head = creer("div", "sl-head"), poles = creer("div", "sl-poles");
   const avant = p?.rev?.jev?.[k];
   head.append(creer("span", "", u.title), creer("span", "sl-meta", avant == null ? "" : `1re lecture : ${qual(k, avant)}`));
-  poles.append(creer("span", "", u.poles[0] || ""), creer("span", "sl-val", "sans rapport"), creer("span", "", u.poles[1] || ""));
+  poles.append(creer("span", "", u.poles[0] || ""), creer("span", "sl-val", "sans note"), creer("span", "", u.poles[1] || ""));
   wrap.append(head, creer("div", "sl-track"), poles);
   wrap.setAttribute("role", "img");
   wrap.setAttribute("aria-label", `${u.title} : sans note, le texte ne s’applique pas à cet axe ou ne permet pas de trancher`);
@@ -133,7 +136,7 @@ function axesSansNote(box, axes, p) {
     const nom = uiOf(k).title, avant = p?.rev?.jev?.[k];
     return avant == null ? nom : `${nom} (1re lecture : ${qual(k, avant)})`;
   });
-  const d = replie("axes-sans-note", axes.length === 1 ? "Un axe sans rapport" : `${axes.length} axes sans rapport`,
+  const d = replie("axes-sans-note", axes.length === 1 ? "Un axe sans note" : `${axes.length} axes sans note`,
     creer("p", "", noms.join(" · ")));
   d.classList.add("axes-vides");
   const note = creer("p", "muted", "Une note absente n’est pas une position neutre : le texte ne s’applique pas à l’axe ou ne permet pas de trancher. ");
@@ -382,7 +385,9 @@ function markSelectedCand() {
 // étoile, qui est signalée), le thème (son étoile signalée) ; s'il est sorti de la vue, la caméra va le chercher.
 // × : fermer la fiche (vue d'ensemble).
 function enteteFiche(box, { c, t, st, titre }) {
-  const fil = document.createElement("h3"); fil.className = "fil-titre" + (titre ? " fil-haut" : "");
+  // Proposition : son titre est le seul titre de la fiche, le chemin passe au-dessus, en retrait.
+  const fil = creer(titre ? "nav" : "h3", "fil-titre" + (titre ? " fil-haut" : ""));
+  if (titre) fil.setAttribute("aria-label", "Candidat, thème et sujet de la proposition");
   const niveau = (contenu, aller, survol, tt) => {
     const e = document.createElement(aller ? "button" : "span");
     e.className = "fil-niveau" + (aller ? " fil-lien" : "");
@@ -411,7 +416,7 @@ function enteteFiche(box, { c, t, st, titre }) {
     if (st) fil.append(Object.assign(sep.cloneNode(true)), niveau([nomSujet(st)], () => ouvrirSujet(st, c), on => signalerSujet(on ? st : null), "Comparer tous les candidats sur ce sujet"));
   }
   box.head.append(fil);
-  if (titre) { const h = document.createElement("h3"); h.className = "fiche-titre"; h.textContent = titre; box.head.append(h); }
+  if (titre) box.head.append(creer("h3", "fiche-titre", titre));
   const x = document.createElement("button"); x.type = "button"; x.className = "guide-fermer fiche-fermer"; x.textContent = "×";
   x.setAttribute("aria-label", "Fermer la fiche"); x.title = "Fermer la fiche (Échap)";
   x.addEventListener("click", () => { if (UNE_COLONNE.matches) retourVue(); if (themeCommun()) remonter(); else versEnsemble(); });
@@ -875,9 +880,11 @@ function flashProp(id, on, starKey, survol = false) {
 }
 const fmt = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v));
 function fmtAxis(k, v) { return AXES[k] && AXES[k].signed ? fmt(v) : String(Math.round(v)); }
-function addRow(table, cells) {
+// Une propriété de la mesure : son nom, sa valeur en mots, et dessous ce qu'elle veut dire et comment elle a été lue.
+function addRow(table, cells, paras = []) {
   const tr = document.createElement("tr");
-  cells.forEach((c, i) => { const td = document.createElement("td"); td.textContent = c; if (i === 2) td.className = "num"; tr.append(td); });
+  cells.forEach((c, i) => { const td = creer(i ? "td" : "th", i === 2 ? "num" : "", c); if (!i) td.scope = "row"; tr.append(td); });
+  for (const t of paras) tr.children[1].append(creer("p", "muted", t));
   table.append(tr);
 }
 function maskText(text) {
@@ -888,83 +895,151 @@ function maskText(text) {
   }
   return out;
 }
+// Fiche d'une proposition : des voix à ne pas confondre, de haut en bas. Ce qu'elle propose (résumé) ; ce que dit le document
+// (extrait, source, contexte) ; ce qu'une personne en a vérifié ; ce que l'Atlas en déduit (axes affichés, classement sur le
+// sujet). Le détail de l'analyse vient après, replié : rien n'est retiré, tout n'est pas au même niveau.
 function propDetail(box, p) {
   enteteFiche(box, { c: p.c, t: p.t, st: sujets().has(p.st) ? p.st : "", titre: maskText(p.title) || p.id });
   couleurFiche(box, p.c);
-  // Ordre de lecture : ce que propose la mesure, la citation qui l'atteste et sa source ; comment elle a été lue (pastilles) ;
-  // ses positions sur les axes affichés ; son sujet ; puis le détail (autres axes, cadre juridique, signalement).
+  resumeDetail(box, p);
+  extraitDetail(box, p);
+  rattacheesDetail(box, p);
+  statutDetail(box, p);
+  const actifs = axesAffiches(), axes = axesProposition(p, actifs);
+  if (axes.ici.childNodes.length) box.append(creer("h4", "fiche-groupe", actifs.length > 1 ? "Sur les axes affichés" : "Sur l’axe affiché"), axes.ici);
+  voisinsDetail(box, p);
+  if (!state.masked && p.votes && p.votes.length) votesDetail(box, p);  // le groupe et le lien officiel révéleraient le candidat
+  box.append(creer("h4", "fiche-groupe", "Détail de l’analyse"));
+  caracteristiquesDetail(box, p);
+  autresAxesDetail(box, p, axes);
+  lectureDetail(box, p);
+  signalerDetail(box, p);
+}
+const texteNu = t => (t || "").trim().replace(/,?\s+/g, " ").replace(/[.;:]$/, "");
+const memeTexte = (a, b) => texteNu(a) === texteNu(b);
+// Le résumé n'est pas toujours d'un modèle : pour une fiche détaillée, c'est celui de la campagne (fiches_2027.py). L'export ne
+// le dit pas : le libellé reste vrai dans les deux cas.
+function resumeDetail(box, p) {
   // Si le résumé reprend la citation à la ponctuation finale près, garder la citation, jamais l'inverse.
-  const texte = t => (t || "").trim().replace(/,?\s+/g, " ").replace(/[.;:]$/, "");
-  if (p.desc && ![p.title, p.quote].some(t => texte(t) === texte(p.desc))) box.append(creer("p", "fiche-texte", maskText(p.desc)));
-  let boutonContexte = null;
-  if (p.quote) {   // la citation dans son point du programme (ctx : [avant, après]), le contexte en retrait
-    const q = document.createElement("blockquote"), [av, ap] = p.ctx || [];
-    const ctx = t => { const e = document.createElement("span"); e.className = "ctx"; e.textContent = maskText(t); return e; };
-    const cit = document.createElement("span"); cit.className = "cit"; cit.textContent = "« " + maskText(p.quote) + " »";
-    if (av) q.append(ctx(av), " ");
-    q.append(cit);
-    if (ap) q.append(" ", ctx(ap));
-    if (av || ap) {
-      boutonContexte = bouton("", () => montrer(!q.classList.contains("avec-contexte")), "linkbtn contexte");
+  if (!p.desc || [p.title, p.quote].some(t => memeTexte(t, p.desc))) return;
+  box.append(voix("Résumé", "pas une citation"), creer("p", "fiche-texte", maskText(p.desc)));
+}
+// Qui parle dans le bloc qui suit.
+function voix(titre, precision) {
+  const h = creer("h4", "fiche-voix", titre);
+  if (precision) h.append(creer("span", "", ` · ${precision}`));
+  return h;
+}
+// L'extrait et ce qui l'entoure dans son point du programme (p.ctx : [avant, après]). Un guillemet ouvert dans l'extrait et
+// refermé juste après appartient au document : il est rendu à l'extrait. Une suite sans lettre ni chiffre n'est pas à lire.
+function passageDe(p) {
+  let extrait = (p.quote || "").trim(), [avant, apres] = (p.ctx || []).map(t => (t || "").trim());
+  for (const [ouvrant, fermant] of [["«", "»"], ["“", "”"]]) {
+    if (extrait.split(ouvrant).length <= extrait.split(fermant).length || !apres?.startsWith(fermant)) continue;
+    extrait += (fermant === "»" ? "\u00a0" : "") + fermant; apres = apres.slice(1).trim();
+  }
+  const lisible = t => (/[\p{L}\d]/u.test(t || "") ? t : "");
+  return { extrait, avant: lisible(avant), apres: lisible(apres) };
+}
+function extraitDetail(box, p) {
+  if (p.quote) {
+    // Pas de guillemets ajoutés : le bloc et son titre disent que c'est un extrait, ceux qu'on y lit sont ceux du document.
+    const { extrait, avant, apres } = passageDe(p), q = creer("blockquote", "extrait"), cle = "passage|" + p.id;
+    if (avant) q.append(creer("span", "ctx", maskText(avant)), " ");
+    q.append(creer("span", "cit", maskText(extrait)));
+    if (apres) q.append(" ", creer("span", "ctx", maskText(apres)));
+    box.append(voix("Extrait du document source"), q);
+    // Contexte relevé ailleurs dans le document (p.cx), sauf s'il est déjà dans l'extrait ou son passage.
+    const contexte = p.cx && !texteNu(`${avant} ${extrait} ${apres}`).includes(texteNu(p.cx)) ? creer("div", "fiche-cx") : null;
+    if (contexte) contexte.append(voix("Contexte", "autre extrait du même document"), creer("blockquote", "", maskText(p.cx)));
+    if (avant || apres || contexte) {
+      const passage = avant || apres, b = bouton("", () => montrer(!DEPLIES.has(cle)), "linkbtn contexte"), l = creer("div", "fiche-passage");
       const montrer = ouvert => {
-        q.classList.toggle("avec-contexte", ouvert);
-        boutonContexte.setAttribute("aria-expanded", String(ouvert));
-        boutonContexte.textContent = ouvert ? "Réduire le passage" : "Lire le passage entier";
+        if (ouvert) DEPLIES.add(cle); else DEPLIES.delete(cle);
+        q.classList.toggle("avec-contexte", ouvert && !!passage);  // l'extrait ressort de ce qui l'entoure
+        if (contexte) contexte.hidden = !ouvert;
+        b.setAttribute("aria-expanded", String(ouvert));
+        b.textContent = ouvert ? "Réduire à l’extrait" : passage ? "Lire le passage complet" : "Lire le contexte";
       };
-      montrer(false);
+      montrer(DEPLIES.has(cle));
+      l.append(b);
+      box.append(...[contexte, l].filter(Boolean));
     }
-    box.append(q);
-    // le passage entier se déplie depuis le bas de la citation, avant la source
-    if (boutonContexte) { const l = creer("div", "fiche-passage"); l.append(boutonContexte); box.append(l); }
   }
-  // Une ligne sous la citation : le document et sa page.
+  box.append(sourceDe(p));
+}
+// Le document, sa page et sa date quand on les connaît.
+function sourceDe(p) {
   const src = creer("div", "fiche-source");
-  if (state.masked) src.append("Source masquée pour préserver l’anonymat.");
-  else if (p.url) {
-    const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener";
-    a.textContent = (p.src || "Document source") + (p.page ? ", p. " + p.page : ""); src.append(a);
-  } else src.append(`${p.src || "Document source"}${p.page ? ", p. " + p.page : ""} · sans lien public`);
-  box.append(src);
-  if (p.cx && texte(p.cx) !== texte(p.quote)) box.append(creer("p", "fiche-cx", `Contexte : « ${maskText(p.cx)} »`));
-  // Comment elle a été lue, en une rangée de pastilles : statut de publication, lecture par les modèles, place dans le
-  // programme (si ce n'est pas déjà un axe affiché), précision et repères calculés, sélection d'affichage. Chaque pastille
-  // a une infobulle détaillée : ce qu'elle veut dire, et ce que les modèles ont répondu à la question qui la produit.
-  const pastilles = [], lec = lectureDe(p), actifs = axesAffiches(), place = importance(p);
-  if (lec.val) pastilles.push(["sig statut relue", "relue", [`Relue et validée par une personne le ${dateFr(lec.val)}.`, ...parasLecture(p)]]);
-  else if (STATUTS[p.badge]) pastilles.push(["sig statut " + p.badge, STATUTS[p.badge][0], parasStatut(p)]);
-  if (lec.m) pastilles.push(["sig", lec.arb ? "arbitrée par un 3e modèle" : lec.m.length > 1 ? "2 modèles d’accord" : "lue par un modèle", parasLecture(p)]);
-  if (place != null && !actifs.includes("importance")) pastilles.push(["sig", "place " + qual("importance", place).toLowerCase(),
-    [`Place dans le programme : ${qual("importance", place).toLowerCase()} (${Math.round(place)} sur 100).`, uiOf("importance").aide].filter(Boolean)]);
-  const avecQuestion = (aide, ...qs) => [aide, ...parasQuestion(p, qs)];
-  if (p.prec === "chiffre") pastilles.push(["sig", CHIFFREE[0], avecQuestion(CHIFFREE[1], "chiffree")]);
-  if (FINANCEMENT[p.cat.financement]) pastilles.push(["sig", FINANCEMENT[p.cat.financement][0], avecQuestion(FINANCEMENT[p.cat.financement][1], "financement", "cout")]);
-  for (const t of p.tags || []) {
-    const cle = t.split(" ")[0], [mot, aide] = SIG_LIBELLES[cle] || [t.replace(/^\S+\s/, ""), ""];
-    pastilles.push(["sig", mot, aide ? avecQuestion(aide, ...(SIG_QUESTIONS[cle] || [])) : []]);
+  if (state.masked) { src.append("Source masquée pour préserver l’anonymat."); return src; }
+  const titre = p.src || "Document source", ou = [p.page && `p. ${p.page}`, p.date && dateFr(p.date)].filter(Boolean).join(", ");
+  src.append("Source\u00a0: ");
+  if (p.url) { const a = creer("a", "", titre); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; src.append(a); }
+  else src.append(titre);
+  if (ou) src.append(", " + ou);
+  if (!p.url) src.append(" · sans lien public");
+  return src;
+}
+// Ce qu'une personne a vérifié, en toutes lettres : la version affichée, puis la relecture.
+function statutDetail(box, p) {
+  const val = lectureDe(p).val, badge = STATUTS[p.badge], lignes = [];
+  if (badge && !(val && p.badge === "non_relue")) lignes.push([p.badge, ...badge]);
+  if (val) lignes.push(["validee", ...validationEnregistree(val, p.badge === "non_relue")]);
+  else if (!badge) lignes.push(["", ...SANS_BADGE]);
+  for (const [cls, mot, texte] of lignes) {
+    const d = creer("p", ("fiche-statut " + cls).trim()); d.append(creer("b", "", mot + "."), " " + texte); box.append(d);
   }
-  if (p.prec && !pastilles.some(([, mot]) => mot === lab(p.prec))) pastilles.push(["sig", lab(p.prec), []]);
-  if (p.v.rights_income == null && p.meth.rights_income === "questionnaire-q2") pastilles.push(["sig", SANS_PUBLIC,
-    ["La mesure ne s’adresse directement ni aux ménages, ni aux entreprises, ni à l’environnement. Sa portée n’est pas évaluée."]]);
-  if (p.sel === "theme_complet") pastilles.push(["sig", "hors sélection",
-    ["Elle n’est pas parmi les 8 propositions les plus importantes de son thème chez ce candidat, les seules comptées dans les positions avec le réglage « 8 par thème et candidat »."]]);
-  if (pastilles.length) {
-    const sg = document.createElement("div"); sg.className = "sigs";
-    for (const [cls, mot, paras] of pastilles) {
-      const x = document.createElement("span"); x.className = cls; x.textContent = mot;
-      if (paras.length) {
-        const tip = { title: mot[0].toUpperCase() + mot.slice(1), paras, gauche: true };
-        x.tabIndex = 0; x.setAttribute("aria-label", `${mot} : ${paras.join(" ")}`);
-        x.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, tip));
-        x.addEventListener("pointerleave", leaveTip);
-        x.addEventListener("click", e => { if (LAST_TYPE === "touch") showTip(e.clientX, e.clientY, tip); });
-        x.addEventListener("focus", () => { if (LAST_TYPE !== "touch") { const r = x.getBoundingClientRect(); showTip(r.left, r.bottom, tip); } });
-        x.addEventListener("blur", hideTip);
-      }
-      sg.append(x);
-    }
-    box.append(sg);
+}
+// Un repli du détail : son titre, un aperçu en mots, puis le contenu. Ouvert, il le reste d'une fiche à l'autre.
+function repliAnalyse(cle, titre, apercu, ...contenu) {
+  const corps = creer("div", "fiche-repli-corps"); corps.append(...contenu);
+  const d = replie("fiche|" + cle, titre, corps);
+  d.classList.add("fiche-repli");
+  if (apercu) d.querySelector("summary").append(" ", creer("span", "fiche-apercu", apercu));
+  return d;
+}
+// Ce que demande la mesure, en couples nom : valeur, chacun avec son explication et ce que les modèles ont répondu à la question
+// qui le produit. Une valeur inconnue est dite inconnue, jamais nulle.
+function caracteristiquesDetail(box, p) {
+  const t = creer("table", "vals"), apercu = [], place = importance(p);
+  const tags = new Map((p.tags || []).map(x => [x.split(" ")[0], SIG_LIBELLES[x.split(" ")[0]] || [x.replace(/^\S+\s/, ""), ""]]));
+  const avecQuestion = (aide, ...qs) => [aide, ...parasQuestion(p, qs)].filter(Boolean);
+  const paras = cle => avecQuestion(tags.get(cle)[1], ...(SIG_QUESTIONS[cle] || []));
+  // précision, et l'orientation générale qui peut s'y ajouter
+  const precision = [], dePrecision = [];
+  if (p.prec === "chiffre") { precision.push(CHIFFREE[0]); dePrecision.push(...avecQuestion(CHIFFREE[1], "chiffree")); }
+  else if (p.prec) precision.push(lab(p.prec));
+  if (tags.has("📢")) { if (p.prec !== "orientation_generale") precision.push(tags.get("📢")[0]); dePrecision.push(...paras("📢")); }
+  if (precision.length) { apercu.push(...precision); addRow(t, ["Précision", precision.join(", ")], dePrecision); }
+  if (place != null) {
+    const mot = qual("importance", place).toLowerCase(); apercu.push("place " + mot);
+    addRow(t, ["Place dans le programme", `${mot} (${Math.round(place)} sur 100)`], [uiOf("importance").aide].filter(Boolean));
   }
-  const dis = new Set((p.rev && p.rev.dis) || []), ici = document.createDocumentFragment(), autres = document.createDocumentFragment(), vides = [];
+  if (tags.has("🎯")) { apercu.push(tags.get("🎯")[0]); addRow(t, ["Public touché", "très restreint"], paras("🎯")); }
+  else if (p.v.rights_income == null && p.meth.rights_income === "questionnaire-q2") addRow(t, ["Public touché", SANS_PUBLIC],
+    ["Le nombre de personnes touchées n’est estimé que pour une mesure qui s’adresse directement à des ménages, à des entreprises ou à l’environnement. Cela ne veut pas dire qu’elle ne touche personne."]);
+  // Horizon : retiré du questionnaire (décision du 2026-11-06), toujours vide en q2 ; la ligne n'apparaît que s'il est renseigné.
+  if (tags.has("🦄")) apercu.push(tags.get("🦄")[0]);
+  addRow(t, ["Instrument juridique", lab(p.cat.legal_instrument)], tags.has("🦄") ? paras("🦄") : p.cat.legal_instrument != null ? parasQuestion(p, ["instrument"]) : []);
+  if (p.cat.horizon != null) addRow(t, ["Horizon (indicatif)", lab(p.cat.horizon)]);
+  // Ordre de grandeur estimé : jamais un montant publié, jamais additionné (inconnu ≠ zéro).
+  const budget = p.v.budget_net_bn_year != null ? `publié : ${String(p.v.budget_net_bn_year).replace(".", ",")} Md€/an` : "non chiffré";
+  const est = p.cat.cost_estimate != null ? ` · estimé : ${COST_LABELS[p.cat.cost_estimate] || lab(p.cat.cost_estimate)}` : "";
+  if (tags.has("💸")) apercu.push(tags.get("💸")[0]);
+  addRow(t, ["Budget (indicatif)", budget + est], tags.has("💸") ? paras("💸") : p.cat.cost_estimate != null ? parasQuestion(p, ["cout"]) : []);
+  if (p.cat.financement != null) {
+    const [mot, aide] = FINANCEMENT[p.cat.financement] || [];
+    if (mot) apercu.push(mot);
+    addRow(t, ["Financement", FIN_LABELS[p.cat.financement] || lab(p.cat.financement)], avecQuestion(aide, "financement", "cout"));
+  }
+  for (const [cle, [mot]] of tags) if (!["📢", "🦄", "💸", "🎯"].includes(cle)) { apercu.push(mot); addRow(t, ["Repère", mot], paras(cle)); }
+  if (p.sel === "theme_complet") addRow(t, ["Sélection", "hors des 8 premières"],
+    ["Elle n’est pas parmi les 8 propositions les plus importantes de son thème chez ce candidat, les seules comptées dans les positions avec le réglage « 8 par thème et candidat »."]);
+  box.append(repliAnalyse("caracteristiques", "Caractéristiques de la mesure", apercu.join(" · "), t));
+}
+// Les axes de la proposition : ceux de la vue (ici), les autres, et ceux où elle n'a pas de note.
+function axesProposition(p, actifs) {
+  const dis = new Set((p.rev && p.rev.dis) || []), ici = document.createDocumentFragment(), autres = document.createDocumentFragment(), vides = [], mots = [];
   for (const k of axesFiche()) {
     const val = AXES[k].get(p);
     if (val == null) { sansNote(actifs.includes(k) ? ici : autres, k, vides, p); continue; }
@@ -973,35 +1048,37 @@ function propDetail(box, p) {
     badge.className = "badge" + (dis.has(k) ? " dis" : meth === "revision" || meth === "relecture" ? " rev" : "");
     badge.textContent = dis.has(k) ? "lectures divergentes" : meth in METH ? METH[meth] : meth || "";
     const conf = document.createElement("span");
-    conf.textContent = confWord(p.conf[k]);
-    if (p.conf[k] != null) conf.title = "Confiance déclarée : " + p.conf[k].toFixed(2).replace(".", ",");
+    if (p.conf[k] != null) {
+      conf.textContent = `confiance du modèle : ${confWord(p.conf[k])}`;
+      conf.title = "Confiance déclarée par le modèle : " + p.conf[k].toFixed(2).replace(".", ",") + " sur 1. Ce n’est pas une probabilité mesurée.";
+    }
     const jev = p.rev && p.rev.jev && k in p.rev.jev ? p.rev.jev[k] : null;
     const expl = (p.expl || {})[k];
     const tip = { title: AXES[k].label, rows: [{ k, v: val }],
       foot: (expl ? `Lecture : ${expl}. ` : "") + (p.conf[k] != null ? `Confiance déclarée : ${confWord(p.conf[k])} (${p.conf[k].toFixed(2).replace(".", ",")}).` : aideAxe(k)) };
     // Méthode courante (questionnaire) : pas de pastille du tout (une pastille vide laissait un petit trait à côté de la confiance).
-    (actifs.includes(k) ? ici : autres).append(slider(k, { value: val, jev, meta: badge.textContent ? [conf, badge] : [conf], tip }));
+    const zone = actifs.includes(k) ? ici : autres;
+    zone.append(slider(k, { value: val, jev, meta: badge.textContent ? [conf, badge] : [conf], tip }));
+    if (jev != null) zone.append(creer("div", "muted", "Anneau gris : note de première lecture."));
+    if (zone === autres) mots.push(`${uiOf(k).title} : ${qual(k, val).toLowerCase()}`);
   }
-  if (ici.childNodes.length) box.append(creer("h4", "fiche-groupe", actifs.length > 1 ? "Sur les axes affichés" : "Sur l’axe affiché"), ici);
-  rattacheesDetail(box, p);
-  voisinsDetail(box, p);
-  autresAxes(box, autres);
-  axesSansNote(box, vides, p);
-  const t = document.createElement("table"); t.className = "vals";
-  t.append(creer("caption", "", "Cadre juridique et budget"));
-  // Horizon : retiré du questionnaire (décision du 2026-11-06), toujours vide en q2 ; la ligne n'apparaît que s'il est renseigné.
-  for (const k of ["legal_instrument", "horizon"]) if (k !== "horizon" || p.cat.horizon != null) addRow(t, [k === "legal_instrument" ? "Instrument juridique" : "Horizon (indicatif)", lab(p.cat[k]), p.cat[k] != null ? confWord(p.conf[k]) : ""]);
-  // Ordre de grandeur estimé : jamais un montant publié, jamais additionné (inconnu ≠ zéro).
-  const budget = p.v.budget_net_bn_year != null ? `publié : ${String(p.v.budget_net_bn_year).replace(".", ",")} Md€/an` : "non chiffré";
-  const est = p.cat.cost_estimate != null ? ` · estimé : ${COST_LABELS[p.cat.cost_estimate] || lab(p.cat.cost_estimate)}` : "";
-  addRow(t, ["Budget (indicatif)", budget + est, confWord(p.conf.cost_estimate)]);
-  if (p.cat.financement != null) addRow(t, ["Financement", FIN_LABELS[p.cat.financement] || lab(p.cat.financement), confWord(p.conf.financement)]);
-  box.append(t);
-  if (p.rev && p.rev.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = "Note d’audit (seconde lecture) : " + maskText(p.rev.note) + (p.rev.note.length >= 219 ? "…" : ""); box.append(n); }
-  if (p.rel && p.rel.note) { const n = document.createElement("div"); n.className = "note"; n.textContent = "Note d’audit (relecture ciblée) : " + maskText(p.rel.note) + (p.rel.note.length >= 219 ? "…" : ""); box.append(n); }
-  if (box.querySelector(".sl-jev")) box.append(creer("div", "muted", "Anneau gris : note de première lecture."));
-  if (!state.masked && p.votes && p.votes.length) votesDetail(box, p);  // le groupe et le lien officiel révéleraient le candidat
-  signalerDetail(box, p);
+  return { ici, autres, vides, mots };
+}
+function autresAxesDetail(box, p, { autres, vides, mots }) {
+  if (!autres.childNodes.length && !vides.length) return;
+  const corps = creer("div"); corps.append(autres);
+  axesSansNote(corps, vides, p);
+  box.append(repliAnalyse("axes", "Autres axes", mots.join(" · ") || "aucune note", corps));
+}
+// Comment elle a été lue. L'accord des modèles n'est ni une relecture humaine, ni un avis sur le classement par sujet.
+function lectureDetail(box, p) {
+  const l = lectureDe(p), m = l.m || [], contenu = [...parasLecture(p), ...parasStatut(p)].map(t => creer("p", "", t));
+  if (m.length) contenu.push(creer("p", "", (m.length > 1 && !l.arb ? "Leur accord n’est pas une vérification : deux modèles peuvent se tromper de la même façon. " : "Ce n’est pas une vérification par une personne. ")
+    + "Le classement par sujet est fait à part et n’est pas concerné."));
+  for (const [nom, note] of [["seconde lecture", p.rev && p.rev.note], ["relecture ciblée", p.rel && p.rel.note]])
+    if (note) contenu.push(creer("p", "note", `Note d’audit (${nom}) : ${maskText(note)}${note.length >= 219 ? "…" : ""}`));
+  box.append(repliAnalyse("lecture", "Lecture par les modèles",
+    !m.length ? "détail non disponible" : l.arb ? "désaccord arbitré par un 3e modèle" : m.length > 1 ? "2 modèles d’accord" : "lue par un modèle", ...contenu));
 }
 // Autres passages du même candidat comptés avec cette proposition : la même mesure ailleurs, ou une partie de celle-ci.
 function rattacheesDetail(box, p) {

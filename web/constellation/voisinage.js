@@ -35,7 +35,7 @@ function ecarterVoisin(pt, poses) {
   poses.push(pt);
 }
 // Seules les réponses se relient : un arc, bombé vers le haut pour que les traits ne se confondent pas quand les points sont
-// alignés dans une marge ; barré au bout : réponse opposée. Sans question (même sujet seulement), les points suffisent.
+// alignés dans une marge ; barré au bout : catégorie opposée. Sans question (même sujet seulement), les points suffisent.
 function lierVoisin(couche, a, b, rel) {
   if (rel !== "meme" && rel !== "oppose") return;
   const long = Math.hypot(b.x - a.x, b.y - a.y) || 1;
@@ -47,7 +47,7 @@ function lierVoisin(couche, a, b, rel) {
   el("path", { class: "sj-lien " + rel, d: `M${a.x} ${a.y}Q${cx} ${cy} ${x} ${y}` }, couche);
   if (rel === "oppose") el("line", { class: "sj-lien oppose barre", x1: x - uy * 6, y1: y + ux * 6, x2: x + uy * 6, y2: y - ux * 6 }, couche);
 }
-// Sujet à question : un trait au plus par candidat pour « même réponse » et un pour « opposée », vers la mesure la plus
+// Sujet à question : un trait au plus par candidat pour « même catégorie » et un pour « opposée », vers la mesure la plus
 // proche par le sens, sinon la plus importante. Les autres points restent, sans trait. Sans question : aucun trait.
 function traitsUtiles(p, pts) {
   if (!questionsDe(p.st)) return new Set();

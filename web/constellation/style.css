@@ -563,20 +563,37 @@ optgroup option { font-weight: 400; color: var(--text-primary); }
 .detail:focus { outline: none; }
 .detail p { margin: 9px 0; }
 .detail h3 { font-size: 15px; margin: 0 0 4px; line-height: 1.3; }
-/* Fiche d'une proposition : trois tailles de texte seulement. Le texte et la citation (14 et 13,5 px, poids normal), les
-   indications (12 px, en retrait : source, contexte, notes), les libellés de groupe (.fiche-groupe). */
-.detail .fiche-texte { margin: 10px 0 8px; font-size: 14px; line-height: 1.5; color: var(--text-primary); }
+/* Fiche d'une proposition : le titre, puis trois tailles de texte. Le résumé et l'extrait (15 et 14 px), les indications
+   (12,5 px : qui parle, source, statut), les libellés de groupe (.fiche-groupe). Le détail de l'analyse est replié. */
+.detail .fiche-voix { margin: 14px 0 3px; font: 400 12.5px/1.4 var(--font-ui); color: var(--text-secondary); }
+#detailCorps > .fiche-voix:first-child { margin-top: 8px; }
+.detail .fiche-voix span { color: var(--text-muted); }
+.detail .fiche-texte { margin: 0 0 4px; font-size: 15px; line-height: 1.5; color: var(--text-primary); }
+.detail blockquote.extrait { margin-top: 0; font-size: 14px; }
+.detail .avec-contexte .cit { background: var(--surface-1); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 1px 3px; border-radius: 3px; }
+.detail .fiche-statut { margin: 12px 0 4px; font-size: 12.5px; line-height: 1.45; color: var(--text-secondary); }
+.detail .fiche-statut b { color: var(--text-primary); }
 .detail blockquote { margin: 8px 0 4px; padding: 8px 12px; border-left: 3px solid var(--cand, var(--line)); background: var(--surface-2);
   border-radius: 0 10px 10px 0; color: var(--text-secondary); font-size: 13.5px; line-height: 1.5; }
 .detail blockquote .cit { color: var(--text-primary); }
 .detail blockquote.avec-contexte .cit { font-weight: 400; }
 .detail blockquote:not(.avec-contexte) .ctx { display: none; }
-.detail .fiche-source, .detail .fiche-cx { margin: 4px 0; font-size: 12px; line-height: 1.45; color: var(--text-muted); }
-.detail .fiche-source a { color: var(--text-secondary); }
+.detail .fiche-source { margin: 4px 0; font-size: 12.5px; line-height: 1.45; color: var(--text-secondary); }
+.detail .fiche-cx blockquote { margin: 0 0 4px; font-size: 13px; border-left-color: var(--line); }
+.detail .fiche-source a { color: var(--text-primary); }
 .detail .fiche-source .linkbtn { font-size: inherit; }
-.detail .fiche-passage { margin: 2px 0 6px; font-size: 12px; line-height: 1.45; }
-.detail .fiche-passage .linkbtn { font-size: inherit; }
-.detail .sigs { margin: 10px 0 2px; }
+.detail .fiche-passage { margin: 2px 0 4px; font-size: 12.5px; line-height: 1.6; }
+.detail .fiche-passage .linkbtn { font-size: inherit; min-height: 24px; }
+/* Replis de l'analyse : un titre et un aperçu en mots, sur deux lignes. */
+.detail .fiche-repli { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--grid); }
+.detail .fiche-repli > summary { margin: 0; color: var(--text-primary); }
+.detail .fiche-apercu { display: block; padding-left: 1.15em; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
+.detail .fiche-repli[open] > summary .fiche-apercu { display: none; }
+.detail .fiche-repli-corps { margin-top: 4px; }
+.detail .fiche-repli-corps > p { margin: 6px 0; line-height: 1.45; color: var(--text-secondary); }
+.detail .fiche-repli + .report { margin-top: 0; border-top: 0; }
+.vals th[scope="row"] { width: 34%; font-weight: 400; color: var(--text-secondary); }
+.vals td .muted { margin: 3px 0; line-height: 1.4; }
 .detail .voisins-props { border-top: 0; padding-top: 0; }
 .detail .sj-reponse b { font-size: 13.5px; font-weight: 560; }
 /* Fiches candidat et pastille : mêmes repères. Une ligne d'indications sous l'en-tête ; les listes de propositions en lignes
@@ -650,15 +667,8 @@ a[target="_blank"]::after { content: " ↗"; font-size: .85em; white-space: nowr
 .sl-vide .sl-val { color: var(--text-muted); font-weight: 500; font-style: italic; }
 .axes-vides summary { font-weight: 400; }
 .slider { cursor: help; }
-.sigs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 4px; }
-.sig { font-size: 11.5px; border: var(--separateur); border-radius: 999px; padding: 2px 8px; color: var(--text-secondary); background: var(--surface-2); }
-.sig[tabindex] { cursor: help; }
-/* Statut de publication : même forme que les repères, mais fond transparent et texte appuyé, pour ne pas les confondre. */
 .tt-para { margin: 4px 0 0; font-size: 12px; line-height: 1.4; }
 .tt-para.tt-cite { font-style: italic; color: var(--text-secondary); }
-.sig:focus-visible { outline: 2px solid var(--focus); }
-.sig.statut { background: transparent; font-weight: 400; border-color: var(--text-muted); }
-.sig.statut.en_revision, .sig.statut.non_reprise { border-color: var(--accent); color: var(--accent); }
 .badge[hidden] { display: none; }
 .badge { display: inline-block; font-size: 10px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--line); color: var(--text-secondary); }
 .badge.rev { border-color: var(--accent); color: var(--accent); }
@@ -718,7 +728,9 @@ circle.onde + circle.onde { animation-delay: .65s; }
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
 .fil-lien:hover, .fil-lien:focus-visible { background: var(--surface-2); text-decoration-color: currentColor; }
 .fil-lien:focus-visible { outline: 2px solid var(--focus); }
-.detail h3.fil-haut { font-size: 13.5px; margin-bottom: 2px; }
+/* Fiche d'une proposition : le chemin en retrait, le titre au premier plan. Liens soulignés au survol et au clavier seulement. */
+.fil-haut { font-size: 12.5px; line-height: 1.4; color: var(--text-secondary); margin-bottom: 3px; }
+.fil-haut .fil-lien { text-decoration-color: transparent; min-height: 24px; align-items: center; }
 .fiche-fermer { top: 6px; right: 8px; }
 .backchart { display: none; margin: 0 16px 6px 0; }
 @media (max-width: 1000px) { .backchart { display: inline-block; } }
@@ -959,7 +971,7 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 :root[data-habillage] .side h2, :root[data-habillage] .guide .guide-titre, :root[data-habillage] .detail h3 { font-family: var(--font-titre); font-weight: 600; letter-spacing: 0; }
 :root[data-habillage] .side h2 { font-size: 16.5px; }
 :root[data-habillage] .guide .guide-titre, :root[data-habillage] .detail h3 { font-size: 18px; }
-:root[data-habillage] .detail h3.fil-haut { font-size: 15px; }
+:root[data-habillage] .detail h3.fiche-titre { font-size: 20px; line-height: 1.25; text-wrap: balance; }
 :root[data-habillage] .chip { padding: 4px 11px 4px 8px; background: var(--surface-2); border-color: transparent; }
 :root[data-habillage] .chip:hover { border-color: var(--line); }
 :root[data-habillage] .chip[aria-pressed="true"] { background: var(--surface-2); color: var(--text-primary); border-color: transparent; }

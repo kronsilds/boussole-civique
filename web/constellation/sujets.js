@@ -51,7 +51,7 @@ function choisirSujets(ids, garder) {
 }
 
 // ---------- lien vers la page du sujet, et retour ----------
-function lienPage(s, ancre, texte = "Lire les citations →") {
+function lienPage(s, ancre, texte = "Toutes les citations du sujet →") {
   if (!s.page || state.masked) return null;
   const a = creer("a", "sj-btn", texte);
   a.href = `/themes/${s.t}/${s.id}` + (ancre ? "#" + ancre : "");

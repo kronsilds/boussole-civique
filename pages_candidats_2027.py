@@ -24,7 +24,8 @@ PAR_CANDIDAT = 3  # propositions montrees par candidat sur la page d'un theme
 PAR_THEME = 5  # propositions montrees par theme sur la page d'un candidat
 SCRIPT_SUJET = "/web/constellation/pages_sujet.js"
 # Rapprochement des reponses a la question d'un sujet (export : `q` et `rp`), avec les regles de web/constellation/reponses.js.
-RELATIONS = (("meme", "=", "Même réponse"), ("oppose", "≠", "Réponse opposée"), ("categorie", "≈", "Même catégorie"), ("autre", "·", "Autre réponse"))
+RELATIONS = (("meme", "=", "Même catégorie de réponse"), ("oppose", "≠", "Catégorie de réponse opposée"),
+             ("categorie", "≈", "Même catégorie descriptive"), ("autre", "·", "Autre catégorie"))  # mêmes mots que reponses.js
 BADGES = {"non_relue": "non relue", "en_revision": "en révision", "non_reprise": "non reprise dans la dernière lecture"}
 MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
 
@@ -627,10 +628,10 @@ def reponses_question(corpus: Corpus, p: dict, s: str, question: dict, indice: i
             lignes += (f'<li data-c="{e(cid)}" {teinte(c)}>{etoile()}<div><span>{e(c["name"])}</span>'
                        f'<a class="titre" href="{e(page)}#{e(q.get("id"))}">{e(q.get("title"))}</a>{plus}</div></li>')
         corps += f'<h4>{signe} {titre} · {pluriel(len(g), "candidat")}</h4><ul>{lignes}</ul>'
-    regles = (f'<p class="rep-regle">Les réponses opposées sont {e(camps_en_mots(question))}.</p>'
+    regles = (f'<p class="rep-regle">Les catégories opposées sont {e(camps_en_mots(question))}.</p>'
               if len(question.get("camps") or []) >= 2 else "")
     if groupes["categorie"]:
-        regles += '<p class="rep-regle">Une catégorie commune ne suffit pas à établir un accord.</p>'
+        regles += '<p class="rep-regle">Une même catégorie ne suffit pas à établir un accord.</p>'
     return (f'<div class="rep">{haut}' + repli(sommaire, f'{corps}{regles}'
             '<p class="rep-regle">Codage par un modèle, non vérifié : la citation et le document font foi.</p>'
             f'<p class="rep-regle"><a href="{vue}">Voir qui répond quoi, colonne par colonne →</a></p>') + '</div>')

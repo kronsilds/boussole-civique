@@ -426,7 +426,7 @@ function legendeCarte() {
   if (AXES[state.x].get(p) == null && AXES[state.y].get(p) == null) {
     message.textContent = "Proposition hors carte : aucune note sur les deux axes affichés.";
   } else if (comparable(p)) {
-    message.replaceChildren(creer("span", "trait-reponse", "Même réponse"), creer("span", "trait-reponse oppose", "Réponse opposée"),
+    message.replaceChildren(creer("span", "trait-reponse", RELATIONS[0][1]), creer("span", "trait-reponse oppose", RELATIONS[1][1]),
       creer("span", "muted", "Classement automatique, non vérifié par une personne."));
   } else {
     message.textContent = v.autres.some(q => q.t !== p.t)

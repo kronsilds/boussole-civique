@@ -71,14 +71,18 @@ body.affichage-sujet #viewToggle { display: none; }
   border-radius: 8px; background: var(--surface-2); border: 0; cursor: pointer; font-variant-numeric: tabular-nums; }
 .voisins-props .sj-ligne button.sj-plus:hover, .sj-suite:hover { color: var(--surface-1); background: var(--text-primary); }
 .voisins-props .sj-ligne ul { grid-column: 2 / -1; margin: 0 0 6px; }
-/* Dans la fiche, les listes « Même réponse », « Réponse opposée », « Autre réponse » partagent les colonnes du bloc :
+/* Dans la fiche, les listes de chaque rapprochement (même catégorie, catégorie opposée…) partagent les colonnes du bloc :
    leurs titres commencent tous au même endroit (le reste du bloc occupe toute la largeur). */
 .detail .voisins-props.sj-bloc { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; }
 .detail .voisins-props.sj-bloc > * { grid-column: 1 / -1; min-width: 0; }
 .detail .voisins-props.sj-bloc > ul.sj-lignes { grid-template-columns: subgrid; }
 .sj-du-theme { margin: 8px 0 12px; }
-.sj-reponse { margin: 4px 0 8px; font-size: 12.5px; }
-.sj-reponse b { display: block; font-size: 14px; }
+.sj-reponse { margin: 8px 0; font-size: 12.5px; color: var(--text-secondary); }
+.sj-reponse b { display: block; font-size: 14px; color: var(--text-primary); }
+.sj-reponse > span { display: block; text-wrap: pretty; }
+/* Une question sans réponse tient en une ligne discrète ; ses questions exactes se déplient. */
+.detail .sj-silence { margin: 6px 0; }
+.detail .sj-silence > summary { margin: 0; padding: 3px 0; color: var(--text-secondary); }
 .voisins-props h5.sj-rel { margin: 12px 0 2px; font-size: 12.5px; }
 .sj-regle { font-size: 11.5px; }
 
