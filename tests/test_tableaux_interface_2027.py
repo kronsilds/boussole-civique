@@ -88,9 +88,9 @@ class TableauxFicheTests(unittest.TestCase):
         self.assertEqual(f.locator(".tab").count(), 0)
         self.assertIn("n’a pas pu relire les colonnes", f.inner_text())
 
-    def test_petits_ecrans(self):
+    def test_largeurs(self):
         self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
-        for largeur in (390, 320):
+        for largeur in (1440, 1280, 1024, 768, 390, 320):   # a 1024 px, la colonne de droite est plus etroite qu'un telephone
             self.page.set_viewport_size({"width": largeur, "height": 800})
             with self.subTest(largeur):
                 f = self.fiche("prose")

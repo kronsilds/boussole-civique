@@ -21,16 +21,20 @@
 .detail blockquote.avec-contexte .tab-replie { display: none; }
 .detail .avec-contexte .tab.cit { background: none; padding: 0; }
 .detail .fiche-tab[hidden] { display: none; }
-@media (max-width: 400px) {
-  .detail .tab { font-size: 11.5px; }
+/* Resserré d'après la largeur du tableau, pas de la fenêtre : la colonne de droite est étroite sur un petit écran d'ordinateur aussi. */
+.detail .tab { container: tableau / inline-size; }
+@container tableau (max-width: 330px) {
+  .tab table, .tab figcaption { font-size: 11.5px; }
   .tab th, .tab td { padding: 4px 3px; }
   .tab thead th, .tab thead td { font-size: 10.5px; }
   .tab tbody th { min-width: 84px; }
 }
-@media (max-width: 350px) {
-  .detail blockquote.avec-contexte:has(.tab), .detail blockquote:has(.tab.cit) { padding-inline: 8px 6px; }
-  .detail .tab { font-size: 11px; }
+@container tableau (max-width: 295px) {
+  .tab table, .tab figcaption { font-size: 11px; }
   .tab th, .tab td { padding-inline: 1px; }
   .tab thead th, .tab thead td { font-size: 10px; }
   .tab tbody th { min-width: 70px; overflow-wrap: anywhere; hyphens: auto; }
+}
+@media (max-width: 350px) {
+  .detail blockquote.avec-contexte:has(.tab), .detail blockquote:has(.tab.cit) { padding-inline: 8px 6px; }
 }
