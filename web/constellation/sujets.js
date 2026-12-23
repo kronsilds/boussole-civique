@@ -62,6 +62,13 @@ function lienPage(s, ancre, texte = "Toutes les citations du sujet →") {
   return a;
 }
 
+// Le reste d'une liste de la fiche, à déplier.
+function boutonReste(cle, texte, classe) {
+  const ouvert = DEPLIES.has(cle);
+  const b = bouton(ouvert ? "Replier" : texte, () => { ouvert ? DEPLIES.delete(cle) : DEPLIES.add(cle); renderDetail(); }, classe);
+  b.setAttribute("aria-expanded", String(ouvert)); return b;
+}
+
 // ---------- listes par candidat ----------
 const nomFamille = c => CANDS.get(c).last_name || CANDS.get(c).name || c;
 const nomCourtListe = c => (state.masked ? candName(c) : nomFamille(c)) + (estRetire(c) ? " (retrait)" : "");
@@ -88,8 +95,7 @@ function groupeCandidat(c, liste, montre, cle) {
   for (const p of ordre.slice(0, ouvert ? ordre.length : montre.length)) ul.append(ligneProp(p));
   g.append(h, ul);
   const reste = ordre.length - montre.length;
-  if (reste > 0) g.append(bouton(ouvert ? "Replier" : reste > 1 ? `+ ${reste} autres` : "+ 1 autre",
-    () => { ouvert ? DEPLIES.delete(cle) : DEPLIES.add(cle); renderDetail(); }));
+  if (reste > 0) g.append(boutonReste(cle, reste > 1 ? `+ ${reste} autres` : "+ 1 autre"));
   return g;
 }
 // Version serrée, pour que les curseurs de la fiche restent à portée : une ligne par candidat (sa proposition la plus proche).

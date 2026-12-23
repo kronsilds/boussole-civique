@@ -410,6 +410,17 @@ class FicheTests(unittest.TestCase):
                 haut = self.page.locator("#reponsesView button.sel").evaluate_all("es => es.map(e => e.getBoundingClientRect().top)")
                 self.assertTrue(any(60 < y < 420 for y in haut), haut)
 
+    def test_montrer_la_ligne_ne_pousse_pas_la_fiche_hors_de_l_ecran(self):
+        self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+        self.page.set_viewport_size({"width": 1440, "height": 430})
+        self.fiche("mixte")
+        self.assertFalse(self.page.locator('#reponsesView button[data-id="autre-aspect"]').first.is_visible())  # dans une liste repliée
+        self.page.evaluate("scrollTo(0, 0); goToProp({ key: 'a|securite' }, propositionId('autre-aspect'))")
+        self.page.wait_for_timeout(500)
+        ligne, titre = (self.page.locator(s).first.bounding_box() for s in ("#reponsesView button.sel", "#detail .fiche-titre"))
+        self.assertTrue(ligne and 60 < ligne["y"] < 420, ligne)
+        self.assertTrue(titre and 60 < titre["y"] < 420, titre)
+
     def cadre(self):
         return self.page.evaluate("['x0', 'x1', 'y0', 'y1'].map(k => Math.round(CAM[k] * 100) / 100)")
 
@@ -571,6 +582,68 @@ class FicheTests(unittest.TestCase):
                     self.fermer("Enter")
                 self.fermer("Enter")
                 self.assert_focus('.nv-sujet[data-sujet="mineurs"]')
+
+    # ---------- au clavier : dans la fiche, chaque commande la redessine ----------
+    def activer(self, selecteur, **filtre):
+        cible = self.page.locator(selecteur, **filtre).first
+        cible.focus()
+        cible.press("Enter")
+        self.laisser_dessiner()
+
+    def test_une_autre_fiche_se_lit_depuis_son_titre(self):
+        for largeur in (1440, 600):
+            self.page.set_viewport_size({"width": largeur, "height": 1000})
+            self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+            with self.subTest(largeur=largeur):
+                self.fiche("b1")
+                self.page.locator("#detail .sj-rel > summary", has_text="Delta").click()
+                self.activer("#detail .sj-ligne button", has_text="Garder l’excuse")
+                self.assert_focus("#detail .fiche-titre")
+                self.assertEqual(self.page.locator("#detail .fiche-titre").inner_text(), "Garder l’excuse")
+                self.assertEqual(self.page.locator("#detail").get_attribute("aria-live"), "off")  # sinon toute la fiche est relue
+                self.page.keyboard.press("Tab")
+                self.assert_focus("#detail *")  # la suite de la fiche, pas le haut de la page
+                self.activer("#detail .fil-qui button")
+                self.assert_focus("#detail h3.fil-titre")
+                self.assertIn("Dan Delta", self.page.locator("#detail h3.fil-titre").inner_text())
+
+    def test_deplier_trier_ou_filtrer_garde_la_commande(self):
+        self.vue("affichage=rangees&x=soc&sujet=mineurs", "#detail .sj-groupe")
+        plus = '#detail .sj-groupe:has([data-item="c:a"]) > button'
+        for attendu in ("Replier", "+ 6 autres"):
+            self.activer(plus)
+            self.assert_focus(plus)
+            self.assertEqual(self.page.evaluate("document.activeElement.textContent"), attendu)
+        puce = '#detail .sj-chip[data-item="c:b"]'
+        self.activer(puce)
+        self.assert_focus(puce + '[aria-pressed="true"]')
+        # « Tout afficher » disparaît en servant : le titre, pas la commande voisine
+        self.activer("#detail .sj-chips > button", has_text="Tout afficher")
+        self.assert_focus("#detail h3.fil-titre")
+        self.vue("affichage=rangees&x=soc&fiche=a", "#detail .seg button")
+        self.activer("#detail .seg button >> nth=1")
+        self.assert_focus("#detail .seg button:nth-child(2)")
+
+    def test_changer_de_vue_depuis_la_fiche_mene_a_la_proposition(self):
+        self.fiche("b1", "rangees")
+        self.activer("#detail .sj-btn", has_text="Comparer les candidats")
+        self.assert_focus('.sj-question button[data-id="b1"]')
+        self.activer("#detail .sj-actions button")
+        self.assert_focus('#rangeesView .sj-point[data-id="b1"]')
+        self.assertEqual(self.page.locator("#detail .fiche-titre").inner_text(), "Abaisser l’âge")
+        self.page.set_viewport_size({"width": 600, "height": 1000})
+        self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+        self.activer("#detail .backchart")
+        self.assert_focus('#rangeesView .sj-point[data-id="b1"]')
+
+    def test_a_la_souris_la_fiche_ne_prend_pas_le_focus(self):
+        self.fiche("b1")
+        self.page.locator("#detail .sj-rel > summary", has_text="Delta").click()
+        self.page.locator("#detail .sj-ligne button", has_text="Garder l’excuse").click()
+        self.page.locator("#detail .fiche-titre", has_text="Garder l’excuse").wait_for()
+        self.laisser_dessiner()
+        self.assertFalse(self.page.evaluate("document.activeElement.matches('h3')"))
+        self.assertEqual(self.page.locator("#detail").get_attribute("aria-live"), "polite")
 
     def test_revenir_a_la_liste_sans_ligne_choisie(self):
         self.page.set_viewport_size({"width": 600, "height": 1000})

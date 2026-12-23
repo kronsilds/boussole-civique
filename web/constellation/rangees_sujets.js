@@ -361,8 +361,7 @@ function propositionsParSujet(box, s) {
         ul.append(ligneFicheProp(p, s, [i == null ? "" : qual("importance", i).toLowerCase()]));
       }
       bloc.append(ul);
-      if (ps.length > PROPS_MONTREES) bloc.append(bouton(long ? "Replier" : `Voir les ${ps.length - PROPS_MONTREES} autres`,
-        () => { long ? DEPLIES.delete(plus) : DEPLIES.add(plus); renderDetail(); }, "linkbtn fiche-suite"));
+      if (ps.length > PROPS_MONTREES) bloc.append(boutonReste(plus, `Voir les ${ps.length - PROPS_MONTREES} autres`, "linkbtn fiche-suite"));
     }
     box.append(bloc);
   }

@@ -744,6 +744,7 @@ circle.onde + circle.onde { animation-delay: .65s; }
 /* En-tête des fiches : le fil d'Ariane est le titre (enteteFiche) ; les niveaux au-dessus sont des liens. */
 .fil-titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; padding-right: 30px; }
 .fil-titre .sep { color: var(--text-muted); }
+.detail-head h3.fil-titre { margin-right: 30px; padding-right: 0; }  /* cerclé au clavier : sans la croix */
 .fil-niveau { display: inline-flex; align-items: baseline; min-width: 0; }
 /* Le mot donne la ligne de base, jamais l'étoile ni le signe qui le précède : centrés sur lui, ils ne la déplacent pas. */
 .fil-titre svg, .fil-titre .sg-theme, .fil-titre .sg-sujet { flex: none; align-self: center; }

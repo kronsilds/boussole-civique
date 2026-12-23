@@ -163,8 +163,13 @@ function marquerOuverte(g, on, vif = false) {
   g._repere[1].classList.toggle("vif", vif);
   g.prepend(...g._repere);
 }
-// Ouverte depuis la fiche ou une liste, sa ligne ou sa rangée peut être hors de l'écran : l'y amener. En une colonne, c'est la
-// fiche qu'on vient de demander.
+// Mettre à mi-hauteur, sans pousser la fiche ouverte hors de l'écran : sa colonne n'y reste que jusqu'au bas de la vue.
+function centrerVue(y, behavior = "auto") {
+  const app = $("app"), seule = UNE_COLONNE.matches || app.classList.contains("tiroir-ferme");
+  window.scrollBy({ top: Math.min(y - innerHeight / 2, seule ? Infinity : app.getBoundingClientRect().bottom - innerHeight), behavior });
+}
+// Ouverte depuis la fiche ou une liste, sa ligne ou sa rangée peut être hors de l'écran, ou dans une liste repliée : l'y amener.
+// En une colonne, c'est la fiche qu'on vient de demander.
 let A_AMENER = false;
 function suivreOuverte() {
   if (A_AMENER) { A_AMENER = false; amenerOuverte(); }
@@ -173,9 +178,11 @@ function suivreOuverte() {
 function amenerOuverte() {
   const id = state.selected?.prop;
   if (!id || state.list || UNE_COLONNE.matches || forme() === "carte") return;
-  const marques = [...vueActive().querySelectorAll(`[data-id="${CSS.escape(id)}"]`)];
+  const lire = () => [...vueActive().querySelectorAll(`[data-id="${CSS.escape(id)}"]`)].filter(m => !m.closest("details:not([open])"));
+  let marques = lire();
+  if (!marques.length && forme() === "sujet") { dessinerReponses(); marques = lire(); }  // redessinée, la vue déplie la liste qui la contient
   const visible = m => { const r = m.getBoundingClientRect(), y = r.top + r.height / 2, d = document.elementFromPoint(r.left + r.width / 2, y); return y > 0 && y < innerHeight && !d?.closest(ENTETES_COLLES); };
   if (!marques.length || marques.some(visible)) return;
   const r = marques[0].getBoundingClientRect();
-  window.scrollBy({ top: r.top + r.height / 2 - innerHeight / 2, behavior: reducedMotion() ? "auto" : "smooth" });
+  centrerVue(r.top + r.height / 2, reducedMotion() ? "auto" : "smooth");
 }

@@ -391,22 +391,25 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     SCENE.railProps.push({ g, q, s, onX, v, i, j: ((i % 3) - 1) * 4, anchor, line });
   });
 }
+function defilerFiche() {
+  const dy = $("detail").getBoundingClientRect().top - document.querySelector(".filters").offsetHeight - 8;
+  if (Math.abs(dy) > 2) window.scrollTo({ top: scrollY + dy, behavior: reducedMotion() ? "auto" : "smooth" });
+}
 // Sur une colonne, la fiche peut être plusieurs écrans sous la proposition choisie.
 function revealDetail() {
   if (!UNE_COLONNE.matches) return;
   requestAnimationFrame(() => {
     const d = $("detail");
     if (!state.selected || !d.offsetHeight) return;
-    const dy = d.getBoundingClientRect().top - document.querySelector(".filters").offsetHeight - 8;
-    if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: reducedMotion() ? "auto" : "smooth" });
-    if (LAST_TYPE === "key" && !VISITE) d.focus({ preventScroll: true });
+    defilerFiche();
+    if (LAST_TYPE === "key" && !VISITE && !focusTitre()) d.focus({ preventScroll: true });
   });
 }
 function retourVue() {
   const vue = vueActive(), ligne = vue.querySelector(".sj-rep button.sel, .sj-rang.sel, tr.sel");
-  const cible = ligne || vue;
-  cible.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: ligne ? "center" : "start" });
-  if (LAST_TYPE === "key") (ligne?.querySelector(".sj-rang-nom") || ligne || boutonVue()).focus({ preventScroll: true });
+  const cible = ligne || vue, clavier = LAST_TYPE === "key";
+  cible.scrollIntoView({ behavior: clavier || reducedMotion() ? "auto" : "smooth", block: ligne ? "center" : "start" });
+  if (clavier) { viserVue(state.selected || {}); rendreFocus(); }  // une rangée dépliée dépasse l'écran : viser ce qu'on lisait
 }
 function highlightSelectedProp() {
   for (const { g, line } of [...SCENE.props, ...SCENE.railProps]) {

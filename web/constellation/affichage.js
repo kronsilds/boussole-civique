@@ -180,7 +180,7 @@ function initFil() {
 // Au clavier, fermer rend le focus à la ligne ou à la marque de ce qu'on lisait. Les vues se redessinent en entier : on retient
 // ce qu'un élément représente, jamais l'élément.
 let ORIGINE = null;  // dernière marque activée dans la vue : d'où la fiche a été ouverte
-let RETOUR = null;   // fermeture en cours : ce qui était ouvert, et d'où l'on venait
+let RETOUR = null;   // focus à rendre à la vue : ce qui était ouvert, et d'où l'on venait
 const ENTETES_COLLES = ".filters, .sj-reperes, .sj-question > h3, .sj-col-tete, thead, .detail-head";
 const REPERES = ["id", "key", "sujet", "theme", "c", "t", "q"];
 const ACTIVABLES = "button, a[href], [tabindex]";
@@ -234,7 +234,47 @@ function rendreFocus() {
   // Hors de l'écran ou sous un entête collé : la ramener au milieu. Une rangée qui glisse encore compte à sa place d'arrivée.
   const r = e.getBoundingClientRect(), rang = e.closest(".sj-rang"), glisse = rang ? new DOMMatrix(getComputedStyle(rang).transform).f : 0;
   const y = r.top + r.height / 2 - glisse, dessus = document.elementFromPoint(r.left + r.width / 2, y);
-  if (!dessus || (!e.contains(dessus) && dessus.closest(ENTETES_COLLES))) window.scrollBy(0, y - innerHeight / 2);
+  if (!dessus || (!e.contains(dessus) && dessus.closest(ENTETES_COLLES))) centrerVue(y);
+}
+// ---------- où l'on se retrouve dans la fiche ----------
+// Chaque commande de la fiche la redessine en entier : au clavier, on se retrouverait en haut de la page. Appelée avant de la
+// redessiner, rend de quoi replacer le focus après. Même fiche : la même commande. Autre fiche : son titre. Autre vue
+// (« Comparer les candidats », « Voir ce sujet sur l'axe ») : ce qu'on lisait, dans cette vue.
+const ETATS = ["lie", "proche", "efface", "sel"];
+// Une commande se reconnaît à son nom ; ce qui déplie, à son rang, car son nom change (« + 6 autres », « Replier »).
+const signeDe = e => [e.localName, [...e.classList].find(c => !ETATS.includes(c)),
+  e.hasAttribute("aria-expanded") ? "" : "=" + (e.getAttribute("aria-label") || e.textContent)].join("|");
+const pareilles = signe => [...$("detail").querySelectorAll(signe.split("|")[0])].filter(x => signeDe(x) === signe);
+let VUE_FICHE = "";  // la vue pour laquelle la fiche est dessinée
+function garderFocus() {
+  const e = document.activeElement, vue = forme() + state.list, autreVue = vue !== VUE_FICHE;
+  VUE_FICHE = vue;
+  if (LAST_TYPE !== "key" || VISITE || RETOUR || !$("detail").contains(e)) return null;
+  const signe = signeDe(e), rang = pareilles(signe).indexOf(e), titre = e.localName === "h3";
+  return memeFiche => {
+    if (autreVue) return viserVue(state.selected || {});
+    const cible = !memeFiche || titre ? null : e.isConnected ? e : pareilles(signe)[rang];  // « Tout afficher » disparaît en servant : le titre
+    cible?.focus({ preventScroll: true });
+    if (!(cible && document.activeElement === cible) && !focusTitre()) return viserVue({});  // colonne refermée
+    requestAnimationFrame(montrerFocus);  // sur une colonne, la vue du dessus change encore de hauteur
+  };
+}
+// De la fiche vers la vue : rendreFocus y porte le focus, une fois la vue dessinée.
+function viserVue(sel) { RETOUR = { sel, sujets: [], ici: document.activeElement, rendu: false }; }
+// Le titre de la fiche ouverte, pas celui du guide : lu en premier, et Tab continue dans la fiche.
+function focusTitre() {
+  const h = $("detail").classList.contains("guide") ? null : $("detail").querySelector(".detail-head h3");
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  return !!h && document.activeElement === h;
+}
+// Une liste repliée remonte sa commande : la ramener à l'écran, dans la colonne ou, sur une colonne, dans la page.
+function montrerFocus() {
+  const e = document.activeElement, corps = $("detailCorps");
+  if (!$("detail").contains(e) || e === corps) return;
+  const r = e.getBoundingClientRect(), y = r.top + r.height / 2, dessus = document.elementFromPoint(r.left + r.width / 2, y);
+  if (dessus && (e.contains(dessus) || corps.contains(dessus) && dessus.contains(e))) return;
+  if (UNE_COLONNE.matches) e.localName === "h3" ? defilerFiche() : window.scrollBy(0, y - innerHeight / 2);
+  else if (corps.contains(e)) { const b = corps.getBoundingClientRect(); corps.scrollTop += y - b.top - b.height / 2; }
 }
 function initRetour() {
   const activer = e => { const m = e.target.closest?.(ACTIVABLES); if (m && vueActive().contains(m)) ORIGINE = empreinte(m); };

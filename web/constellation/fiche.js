@@ -168,7 +168,7 @@ function ouvrirGuide() {
 let DETAIL_CLE;
 function renderDetail(stars = LAST_STARS, vueRedessinee = false) {
   const box = $("detail"), corps = $("detailCorps"), hors = $("unrated");
-  const avant = DETAIL_CLE, position = corps.scrollTop;
+  const avant = DETAIL_CLE, position = corps.scrollTop, focus = garderFocus();
   // La pastille d’origine sert uniquement à l’animation, jamais au partage de la comparaison.
   const source = state.selected?.star && !state.selected.prop && themeRangees() ? state.selected.star : null;
   if (source) { RANG_SOURCE = source.split("|")[0]; state.selected = { theme: themeRangees() }; state.zoom = null; }
@@ -180,9 +180,10 @@ function renderDetail(stars = LAST_STARS, vueRedessinee = false) {
   syncTiroir();
   corps.scrollTop = avant === DETAIL_CLE ? position : 0;
   if (avant !== undefined && avant !== DETAIL_CLE && state.selected) entree(corps);
+  if (focus) { box.setAttribute("aria-live", "off"); focus(avant === DETAIL_CLE); }  // on y est : ne pas relire toute la fiche
   margeSelection(); suivreSelection(vueRedessinee, source);
   A_AMENER ||= avant !== undefined && avant !== DETAIL_CLE;
-  if (!vueRedessinee) suivreOuverte();  // sinon render() l'appelle, une fois la vue dessinée
+  if (!vueRedessinee) { rendreFocus(); suivreOuverte(); }  // sinon render() les appelle, une fois la vue dessinée
 }
 // Marge ouverte d'elle-même : thème ouvert rangé dans une marge, ou proposition affichée dans la fiche et rangée dans une
 // marge. La marge se referme quand plus rien ne la retient.
@@ -775,8 +776,7 @@ function propositionsAPlat(box, s) {
     ul.append(ligneFicheProp(p, s, [i == null ? "" : qual("importance", i).toLowerCase()]));
   }
   box.append(creer("h4", "fiche-groupe", s.n === 1 ? "Sa proposition" : `Ses propositions · ${s.n}`), ul);
-  if (tri.length > PROPS_MONTREES) box.append(bouton(ouvert ? "Replier" : `Voir les ${tri.length - PROPS_MONTREES} autres`,
-    () => { ouvert ? DEPLIES.delete(cle) : DEPLIES.add(cle); renderDetail(); }, "linkbtn fiche-suite"));
+  if (tri.length > PROPS_MONTREES) box.append(boutonReste(cle, `Voir les ${tri.length - PROPS_MONTREES} autres`, "linkbtn fiche-suite"));
 }
 // Liste des propositions d'une étoile pour un axe : notées (de la plus basse à la plus haute valeur), puis non concernées.
 // Cliquer ouvre la proposition et, si l'étoile est placée, la fait apparaître sur le graphique ; le survol la repère.

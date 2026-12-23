@@ -84,14 +84,14 @@ Par ordre conseillé ; les deux premiers sont faits.
    - Corrigé au passage : « Revenir à la liste » au clavier, sans ligne choisie, levait une erreur.
    - Contrôles : 7 tests au clavier ; sur l'export réel, animations comprises, les quatre vues à 1440 et 390 px, sans focus
      perdu ni erreur. Pas testé : lecteur d'écran, téléphone réel.
-   - **Reste, à part** : passer d'une fiche à une autre, ou déplier une liste dans la fiche, perd encore le focus (la fiche
-     est redessinée). Sur une colonne, il va à la fiche ; sur deux, à la page.
+   - **D'une fiche à l'autre : fait** (section « Le focus dans la fiche »).
 2. **Jauges : fait** (section suivante). « Obstacle juridique » allait du brun au vert et « Majeur » s'écrivait au milieu alors que
    le point était à gauche. **Reste** : le glisser d'un axe vers la carte n'a pas d'équivalent au clavier dans la fiche ; le choix
    d'axe des titres du graphique existe : y renvoyer.
 3. **Cibles sous 24 px** : `+1` (22), titre de la source et « Comprendre ce classement » (16, liens dans une phrase, donc
    exemptés par WCAG 2.2), « Comment lire les rapprochements ? », « 12 axes sans note » (18), « Les montrer à leur place »,
-   « Revenir à la réponse » (17). À porter à 24, 44 sur téléphone pour les commandes principales.
+   « Revenir à la réponse » (17). À porter à 24, 44 sur téléphone pour les commandes principales. Remesuré après le focus, replis
+   ouverts : 12 genres de commandes sous 24 px à 1440 px, 9 à 390 px, liens dans une phrase compris.
 4. **Pages fixes** (`/themes/<thème>/<sujet>`) : le vocabulaire est aligné, mais les questions restent dans l'ordre du
    questionnaire et la phrase « La citation ne permet pas de trancher. » y est encore.
 5. **Libellé court « Moyen »** (`dette-deficit`) : peu clair seul. « Financement » conviendrait ; le changer ne périme aucune
@@ -177,6 +177,25 @@ Demandé par Olivier le 2026-12-23, sur la version fusionnée. État des lieux m
 - Filet de couleur du candidat, dans « Sujet » (signalé par Olivier sur une capture) : il passait sous le fond du nom choisi et de la
   proposition ouverte, qui débordent de 5 px. Il est maintenant à côté du bloc, dans l'intervalle des colonnes (8 px au moins de 340 à
   1920 px). Un test ajouté (592 en tout). `2c65b58`, fusionné, poussé et publié le même jour.
+
+## Le focus dans la fiche
+
+Au clavier, toute commande de la fiche la redessine, et le focus retombait en haut de la page. Mesuré sur l'export réel, une commande de
+chaque genre, dans 9 vues, à 1440 et 390 px : 22 genres sur 43 le perdaient sur grand écran ; plus aucun.
+
+- **Autre fiche** (proposition, candidat, thème, sujet) : le focus va à son titre, cerclé ; Tab continue dans la fiche. Sur une colonne aussi,
+  où il allait à la fiche entière.
+- **Même fiche** (déplier, trier, filtrer) : la même commande, reconnue à son nom, ou à son rang si elle déplie. Une commande qui disparaît en
+  servant (« Tout afficher ») : le titre, jamais sa voisine.
+- **Autre vue** (« Comparer les candidats sur ce sujet », « Voir ce sujet sur l'axe … », « Revenir à … ») : la proposition qu'on lisait, dans cette
+  vue ; à défaut, le bouton de la vue.
+- À la souris, rien ne change. La fiche n'est plus annoncée en entier quand le focus y est déjà (`aria-live`) ; « + n autres » et « Voir les n
+  autres » disent s'ils sont dépliés (`aria-expanded`).
+- **Trouvé en contrôlant, déjà en ligne, à la souris aussi** : dans « Sujet », ouvrir depuis la fiche une proposition rangée dans une liste repliée
+  en bas de page faisait défiler jusqu'à une ligne invisible, et poussait hors de l'écran la fiche qu'on venait d'ouvrir. La liste se
+  déplie et la fiche reste entière (`survol.js` : `amenerOuverte`, `centrerVue`).
+- Cinq tests ajoutés (598 en tout), dont quatre échouent avec l'ancien code ; le cinquième garde l'usage à la souris. Pas testé : lecteur
+  d'écran, téléphone réel. Sur la branche `ux-fiche-sujet`, à fusionner.
 
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 
