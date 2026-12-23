@@ -350,6 +350,7 @@ class Reponses(Corpus):
             "montant d'une autre annee": self.proposition(cases=((ANS[0], "2"), (ANS[2], "5")), description=d.format("5 milliards d'euros", "2027-2028")),
             "montant d'une autre case": self.proposition(description=d.format("3 milliards d'euros", "2027-2028")),
             "montant non atteste": self.proposition(description=d.format("9 milliards d'euros", "2027-2028")),
+            "montant non atteste ": self.proposition(description=d.format("9Md€", "2027-2028")),   # colle a son unite
             "unite differente": self.proposition(description=d.format("2 millions d'euros", "2027-2028")),
             "annee non attestee": self.proposition(description=d.format("2 milliards d'euros", "2035")),
             "ligne inconnue": self.proposition(table_ref={"table_id": "s00000-t1", "row": "L99", "cells": [], "unit": None}),
@@ -361,7 +362,7 @@ class Reponses(Corpus):
         for motif, p in cas.items():
             with self.subTest(motif):
                 gardees, rejets = self.valider(p)
-                self.assertEqual((gardees, [r["reason"] for r in rejets]), ([], [TX.MOTIF + motif]))
+                self.assertEqual((gardees, [r["reason"] for r in rejets]), ([], [TX.MOTIF + motif.strip()]))
                 with self.assertRaises(ValueError):   # sans file de rejets, tout le morceau est refuse
                     pc.validate_proposals({"proposals": [p]}, self.doc, self.chunks[0], THEMES, None, self.e)
         self.assertEqual(self.valider(self.proposition(unite="En millions d\u2019euros"))[1][0]["reason"], TX.MOTIF + "unite differente")

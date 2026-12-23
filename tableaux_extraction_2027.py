@@ -136,7 +136,7 @@ def pour_cle(envoi: dict[str, Any]) -> dict[str, Any]:
 # --- Ce qui revient ---------------------------------------------------------------------------------------------------
 
 _NOMBRE = re.compile(r"(?<![\w.,])(?P<n>[-−+]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?|[-−+]?\d+(?:[.,]\d+)?)"
-                     r"(?!\s?(?:er|ers|re|res|e|es|eme|ème|èmes|nd|nde)\b)(?![\w])")
+                     r"(?!\s?(?:er|ers|re|res|e|es|eme|ème|èmes|nd|nde)\b)(?=\W|_|$|(?:Mds?|M|k)€|Mds?\b|millions?\b|milliards?\b)")
 _ANNEES = re.compile(r"(?<![\w.,])((?:19|20)\d\d)(?:\s*[-–—/]\s*((?:19|20)\d\d|\d\d))?(?![\w%€])(?!\s*(?:%|€|euros?|millions?|milliards?))")
 _CLASSES = (("milliard", r"milliards?|mds?\b|md€|mds€"), ("million", r"millions?|m€"), ("millier", r"milliers?|k€"),
             ("%", r"%|pour ?cents?|points?\b|pts?\b"), ("euro", r"€|euros?"))
