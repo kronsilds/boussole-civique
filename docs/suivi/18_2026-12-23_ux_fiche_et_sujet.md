@@ -176,7 +176,7 @@ Demandé par Olivier le 2026-12-23, sur la version fusionnée. État des lieux m
 
 - Filet de couleur du candidat, dans « Sujet » (signalé par Olivier sur une capture) : il passait sous le fond du nom choisi et de la
   proposition ouverte, qui débordent de 5 px. Il est maintenant à côté du bloc, dans l'intervalle des colonnes (8 px au moins de 340 à
-  1920 px). Un test ajouté (592 en tout). Sur la branche `ux-fiche-sujet`, à fusionner.
+  1920 px). Un test ajouté (592 en tout). `2c65b58`, fusionné en local le même jour, ni poussé ni publié.
 
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 

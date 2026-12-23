@@ -2,7 +2,7 @@
 
 Fichier central de reprise : à lire en premier pour continuer sans relire l'historique. Le détail daté est découpé en dix-huit sous-fichiers dans [docs/suivi/](docs/suivi/) ; ce fichier garde l'état courant, les décisions durables, ce qui reste à faire et l'index.
 
-Dernière mise à jour le 2026-12-23 — Fiche d'une proposition et classement par sujet refaits d'après huit critiques UX, fusionnés et poussés (`81ea9a5`) ; survols, proposition ouverte cerclée, touche V et ordre thème › sujet › candidat › proposition : fusionnés en local (`b8ffbec`), comme le bouton « Chercher » et la réparation des « Rangées » (`e43abee`), pas poussés ; rien n'est publié sur Atlas ([suivi 18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
+Dernière mise à jour le 2026-12-23 — Fiche d'une proposition et classement par sujet refaits d'après huit critiques UX, fusionnés et poussés (`81ea9a5`) ; survols, proposition ouverte cerclée, touche V et ordre thème › sujet › candidat › proposition : fusionnés en local (`b8ffbec`), comme le bouton « Chercher » et la réparation des « Rangées » (`e43abee`) et du filet de « Sujet » (`2c65b58`), pas poussés ; rien n'est publié sur Atlas ([suivi 18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 
 Le 2026-12-22 — Un seul classement, celui des sujets, et sujets dans les « Rangées » et les fiches ; nettoyage des textes, réponses par sujet ; publié sur Atlas le jour même ([suivi 17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 
