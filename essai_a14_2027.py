@@ -1,0 +1,188 @@
+"""Essai A14 (spec q2 v8) : une aide recentree n'augmente ni ne reduit la depense (`eco_depense` « inchange », `cout`
+« sans_impact_notable »). Les 27 fiches etalons (donnees/etalons_q2_a14_2027.json, relues a l'aveugle le 24 decembre)
+sont lues par les deux lecteurs de production avec la redaction actuelle (v8, `Q2.QUESTIONS`) puis avec la redaction A14
+(textes du fichier d'etalons), sur les deux questions seulement, sans condition de bloc. Rien n'est applique a la base :
+cache `donnees/cache_essai_a14_2027.json`, rapport `runs/essai_a14_2027.md`. L'arbitre n'est pas essaye.
+
+    python essai_a14_2027.py --racine <dossier> [--max-cost X]     (plan sans --max-cost : aucun appel)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import types
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+import annotation_2027 as A
+import base_2027 as B
+import boussole_2027 as BO
+import comparer_modeles_2027 as CM
+import contexte_2027 as CX
+import decisions_2027 as DX
+import pipeline_scoring_2027 as ps
+import questionnaire_q2_2027 as Q2
+from commun_2027 import blind_names
+from scoring_context_2027 import digest
+
+METHODE = "essai-a14-1"
+CLES = ("eco_depense", "cout")
+VARIANTES = ("v8", "a14")
+ETALONS = Path(__file__).with_name("donnees") / "etalons_q2_a14_2027.json"
+# Cout estime par fiche, variante et lecteur (un appel de deux questions) ; le cout reel du journal prime.
+COUTS = {"ci/drex-max-v2": .0001, "ci/pplx-decider-v1.2": .00005}
+COUT_INCONNU = .0005
+
+
+def questions_variante(variante: str, etalons: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Les deux questions (texte et options) de la redaction actuelle ou de la redaction A14."""
+    if variante == "v8":
+        return {k: {"question": Q2.QUESTIONS[k]["question"], "options": dict(Q2.QUESTIONS[k]["options"])} for k in CLES}
+    return {k: {"question": etalons["questions"][k]["question"], "options": dict(etalons["questions"][k]["options"])}
+            for k in CLES}
+
+
+def methode(variante: str, etalons: dict[str, Any]) -> types.SimpleNamespace:
+    import essai_q2_2027 as E
+    qs = questions_variante(variante, etalons)
+    specs = {k: {"type": "score", "criteria": list(q["options"].values()),
+                 "instructions": E.PREFIXE + q["question"] + (E.RAPPEL_SENS if k in Q2.QUESTIONS_SENS else "")}
+             for k, q in qs.items()}
+
+    def lire(reponse: dict[str, Any]) -> dict[str, Any]:
+        brut = DX._answers(reponse)
+        out = {}
+        for k in CLES:
+            val, conf = E._option(brut.get(k), k, qs[k])
+            out[k] = {"value": val, "confidence": round(conf, 2)}
+        return out
+
+    return types.SimpleNamespace(
+        requetes=lambda modele, it: [{"model": modele, "state": E.etat(it), "questions": specs}], lire=lire,
+        ETAPE="essai_a14",
+        cle=lambda modele, it: digest({"methode": METHODE, "variante": variante, "modele": modele, "item": it,
+                                       "regles": E.REGLES, "questions": specs}))
+
+
+def analyser(etalons: dict[str, Any], lectures: dict[str, dict[str, dict[str, dict[str, Any]]]]) -> dict[str, Any]:
+    """lectures : variante -> uid -> lecteur -> {question: {value, confidence}}. Compte, par variante, lecteur et question,
+    les reponses egales a l'etalon (`attendu`, liste de reponses admises) ; l'accord des lecteurs ; les fiches qui changent."""
+    res: dict[str, Any] = {"justes": {}, "accord": {}, "changent": []}
+    for v in VARIANTES:
+        for uid, par_lecteur in lectures.get(v, {}).items():
+            att = etalons["etalons"][uid]["attendu"]
+            for lecteur, r in par_lecteur.items():
+                for k in att:
+                    c = res["justes"].setdefault((v, lecteur, k), [0, 0])
+                    c[1] += 1
+                    c[0] += r[k]["value"] in att[k]
+            if len(par_lecteur) == 2:
+                for k in att:
+                    c = res["accord"].setdefault((v, k), [0, 0])
+                    c[1] += 1
+                    c[0] += len({r[k]["value"] for r in par_lecteur.values()}) == 1
+    for uid in etalons["etalons"]:
+        a, b = lectures.get("v8", {}).get(uid, {}), lectures.get("a14", {}).get(uid, {})
+        for lecteur in a.keys() & b.keys():
+            for k in etalons["etalons"][uid]["attendu"]:
+                if a[lecteur][k]["value"] != b[lecteur][k]["value"]:
+                    res["changent"].append({"uid": uid, "lecteur": lecteur, "question": k,
+                                            "v8": a[lecteur][k]["value"], "a14": b[lecteur][k]["value"]})
+    return res
+
+
+def rapport(etalons: dict[str, Any], res: dict[str, Any]) -> str:
+    md = ["# Essai A14 : une aide recentrée", "",
+          "Étalons relus le 24 décembre, deux lecteurs de production, deux questions, redaction actuelle (v8) contre redaction A14. "
+          "Rien n'est appliqué.", "", "## Réponses égales à l'étalon", "", "| Lecteur | Question | v8 | A14 |", "|---|---|---|---|"]
+    for lecteur, k in sorted({(x[1], x[2]) for x in res["justes"]}):
+        a, b = res["justes"].get(("v8", lecteur, k), [0, 0]), res["justes"].get(("a14", lecteur, k), [0, 0])
+        md.append(f"| {lecteur} | {k} | {a[0]}/{a[1]} | {b[0]}/{b[1]} |")
+    md += ["", "## Accord des deux lecteurs (sans arbitre)", "", "| Question | v8 | A14 |", "|---|---|---|"]
+    for k in CLES:
+        a, b = res["accord"].get(("v8", k), [0, 0]), res["accord"].get(("a14", k), [0, 0])
+        md.append(f"| {k} | {a[0]}/{a[1]} | {b[0]}/{b[1]} |")
+    md += ["", f"## Lectures qui changent avec la rédaction A14 ({len(res['changent'])})", "",
+           "| Fiche | Lecteur | Question | v8 | A14 | Étalon |", "|---|---|---|---|---|---|"]
+    for x in res["changent"]:
+        e = etalons["etalons"][x["uid"]]
+        md.append(f"| {e['titre']} | {x['lecteur']} | {x['question']} | {x['v8']} | {x['a14']} | {', '.join(e['attendu'][x['question']])} |")
+    return "\n".join(md) + "\n"
+
+
+def executer(racine: Path, max_cost: float = 0.0, appel=None, sortie: Path | None = None) -> dict[str, Any]:
+    c = BO.chemins(types.SimpleNamespace(racine=str(racine)))
+    ps.load_env_file(racine / ".env")   # avant l'import des lecteurs : leurs modeles viennent du .env
+    import lecture_q2_2027 as L
+    import essai_q2_2027 as E
+    etalons = json.loads(ETALONS.read_text(encoding="utf-8"))
+    base, decisions = BO.charger_base(c), B.lire_json(c["decisions"], [])
+    par = {m["uid"]: m for m in base["mesures"]}
+    noms = blind_names(base.get("candidates") or [])
+    lexique, masque = B.lire_json(c["lexique"], {}), CX.masqueur(noms)
+    items = {u: L.item_lu(CX.item(par[u], noms, c["corpus"] / "texts", lexique, masque, A.reprises(par[u], decisions)))
+             for u in etalons["etalons"] if u in par}
+    fichier = (sortie or c["donnees"]) / "cache_essai_a14_2027.json"
+    cache: dict[str, Any] = B.lire_json(fichier, {})
+    ms = {v: methode(v, etalons) for v in VARIANTES}
+    cout = lambda m: COUTS.get(m, COUT_INCONNU)   # noqa: E731
+    a_lire = {(v, m): [it for it in items.values() if ms[v].cle(m, it) not in cache] for v in VARIANTES for m in L.LECTEURS}
+    estimation = sum(len(x) * cout(m) for (v, m), x in a_lire.items())
+    print(f"{len(items)} fiches etalons sur {len(etalons['etalons'])}.")
+    for (v, m), x in a_lire.items():
+        print(f"  {v} {m} : {len(items) - len(x)} en cache, {len(x)} a lire, {len(x) * cout(m):.4f} $ environ.")
+    print(f"Estimation : {estimation:.4f} $ (plafond {max_cost} $).")
+
+    def ecrire(tmp: dict[str, Any]) -> None:
+        cache.update(tmp)
+        B.ecrire_json(fichier, cache)
+
+    if max_cost <= 0:
+        print("Aucun appel (--max-cost pour lancer) ; rapport sur les lectures deja en cache.")
+    else:
+        from llm_logging_2027 import LLMJournal
+        reste = max_cost
+        for (v, m), x in a_lire.items():
+            if not x or reste <= 0:
+                continue
+            cle_api = os.getenv(DX.variable_cle(m), "").strip() if appel is None else "essai"
+            if not cle_api:
+                raise SystemExit(f"{DX.variable_cle(m)} manque ; aucun appel pour {m}.")
+            journal = None if appel else LLMJournal(secrets=(cle_api,))
+            try:
+                stats = DX.lire_direct(x, m, cle_api, journal, reste, ecrire, cout_estime=cout(m), methode=ms[v],
+                                       appel=appel or E.appel_patient(E.PAUSE.get(m, 0.0)))
+            finally:
+                if journal is not None:
+                    journal.close()
+            if journal is not None:
+                depense = CM.usage(journal.path).get("cout", 0.0)
+                reste -= depense
+                print(f"  {v} {m} : {stats}, cout reel {depense:.4f} $")
+    noms_courts = {m: m.split("/")[-1] for m in L.LECTEURS}
+    lectures = {v: {u: {noms_courts[m]: cache[k] for m in L.LECTEURS if (k := ms[v].cle(m, it)) in cache}
+                    for u, it in items.items()} for v in VARIANTES}
+    lectures = {v: {u: x for u, x in d.items() if x} for v, d in lectures.items()}
+    res = analyser(etalons, lectures)
+    dossier = sortie or c["runs"]
+    dossier.mkdir(parents=True, exist_ok=True)
+    if res["justes"]:
+        (dossier / "essai_a14_2027.md").write_text(rapport(etalons, res), encoding="utf-8")
+        print(f"Rapport : {dossier / 'essai_a14_2027.md'}")
+    return {"fiches": len(items), "estimation": estimation, "res": res}
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--racine", default=".")
+    p.add_argument("--max-cost", type=float, default=0.0, help="plafond total de ce run ; 0 = plan, aucun appel")
+    args = p.parse_args()
+    executer(Path(args.racine), args.max_cost)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
