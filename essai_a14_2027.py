@@ -2,7 +2,8 @@
 « sans_impact_notable »). Les 27 fiches etalons (donnees/etalons_q2_a14_2027.json, relues a l'aveugle le 24 decembre)
 sont lues par les deux lecteurs de production avec la redaction actuelle (v8, `Q2.QUESTIONS`) puis avec la redaction A14
 (textes du fichier d'etalons), sur les deux questions seulement, sans condition de bloc. Rien n'est applique a la base :
-cache `donnees/cache_essai_a14_2027.json`, rapport `runs/essai_a14_2027.md`. L'arbitre n'est pas essaye.
+cache `donnees/cache_essai_a14_2027.json`, rapport `runs/essai_a14_2027.md`. L'arbitre (celui de l'essai de la destination,
+`essai_destination_2027.methode_arbitre`) tranche les desaccords des deux lecteurs, question par question.
 
     python essai_a14_2027.py --racine <dossier> [--max-cost X]     (plan sans --max-cost : aucun appel)
 """
@@ -38,6 +39,8 @@ ETALONS = Path(__file__).with_name("donnees") / "etalons_q2_a14_2027.json"
 # Cout estime par fiche, variante et lecteur (un appel de deux questions) ; le cout reel du journal prime.
 COUTS = {"ci/drex-max-v2": .0001, "ci/pplx-decider-v1.2": .00005}
 COUT_INCONNU = .0005
+COUT_ARBITRE = .0015   # borne prudente par fiche (journaux du 22 decembre) ; le cout reel du journal prime
+TAILLE_LOT = 20
 
 
 def questions_variante(variante: str, etalons: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -102,7 +105,35 @@ def analyser(etalons: dict[str, Any], lectures: dict[str, dict[str, dict[str, di
     return res
 
 
-def rapport(etalons: dict[str, Any], res: dict[str, Any]) -> str:
+def retenues(etalons: dict[str, Any], lectures: dict[str, Any], arbitres: dict[str, Any],
+             fausses: list[tuple[str, str, str, str]] | None = None) -> dict[tuple[str, str], list[int]]:
+    """Reponse retenue (accord des lecteurs ou, a defaut, arbitre) contre l'etalon : (variante, question) -> [justes, retenues,
+    arbitrees, desaccords sans arbitrage]. `arbitres` : variante -> question -> uid -> valeur. `fausses` recoit
+    (variante, question, uid, valeur retenue) des reponses retenues differentes de l'etalon."""
+    out: dict[tuple[str, str], list[int]] = {}
+    for v in VARIANTES:
+        for uid, par_lecteur in lectures.get(v, {}).items():
+            if len(par_lecteur) < 2:
+                continue
+            for k, attendu in etalons["etalons"][uid]["attendu"].items():
+                valeurs = {r[k]["value"] for r in par_lecteur.values()}
+                c = out.setdefault((v, k), [0, 0, 0, 0])
+                if len(valeurs) == 1:
+                    val = next(iter(valeurs))
+                elif (val := arbitres.get(v, {}).get(k, {}).get(uid)) is None:
+                    c[3] += 1
+                    continue
+                else:
+                    c[2] += 1
+                c[1] += 1
+                c[0] += val in attendu
+                if val not in attendu and fausses is not None:
+                    fausses.append((v, k, uid, val))
+    return out
+
+
+def rapport(etalons: dict[str, Any], res: dict[str, Any], ret: dict[tuple[str, str], list[int]] | None = None,
+            fausses: list[tuple[str, str, str, str]] | None = None) -> dict[str, Any] | str:
     md = ["# Essai A14 : une aide recentrée", "",
           "Étalons relus le 24 décembre, deux lecteurs de production, deux questions, redaction actuelle (v8) contre redaction A14. "
           "Rien n'est appliqué.", "", "## Réponses égales à l'étalon", "", "| Lecteur | Question | v8 | A14 | A14b |", "|---|---|---|---|---|"]
@@ -113,6 +144,16 @@ def rapport(etalons: dict[str, Any], res: dict[str, Any]) -> str:
     for k in CLES:
         x = [res["accord"].get((v, k), [0, 0]) for v in VARIANTES]
         md.append(f"| {k} | " + " | ".join(f"{a[0]}/{a[1]}" for a in x) + " |")
+    if ret:
+        md += ["", "## Réponse retenue (accord des lecteurs, sinon arbitre) contre l'étalon", "",
+               "| Question | v8 | A14 | A14b |", "|---|---|---|---|"]
+        for k in CLES:
+            x = [ret.get((v, k), [0, 0, 0, 0]) for v in VARIANTES]
+            md.append(f"| {k} | " + " | ".join(f"{a[0]}/{a[1]} ({a[2]} arbitrées)" for a in x) + " |")
+        if fausses:
+            md += ["", "Réponses retenues différentes de l'étalon, rédaction A14b :", "", "| Fiche | Question | Retenu | Étalon |", "|---|---|---|---|"]
+            md += [f"| {etalons['etalons'][u]['titre']} | {k} | {val} | {', '.join(etalons['etalons'][u]['attendu'][k])} |"
+                   for v, k, u, val in fausses if v == "a14b"]
     md += ["", f"## Lectures qui changent avec la rédaction A14 ({len(res['changent'])})", "",
            "| Fiche | Lecteur | Question | v8 | A14 | Étalon |", "|---|---|---|---|---|---|"]
     for x in res["changent"]:
@@ -153,11 +194,11 @@ def executer(racine: Path, max_cost: float = 0.0, appel=None, sortie: Path | Non
         cache.update(tmp)
         B.ecrire_json(fichier, cache)
 
+    from llm_logging_2027 import LLMJournal
+    reste = max_cost
     if max_cost <= 0:
         print("Aucun appel (--max-cost pour lancer) ; rapport sur les lectures deja en cache.")
     else:
-        from llm_logging_2027 import LLMJournal
-        reste = max_cost
         for (v, m), x in a_lire.items():
             if not x or reste <= 0:
                 continue
@@ -175,6 +216,50 @@ def executer(racine: Path, max_cost: float = 0.0, appel=None, sortie: Path | Non
                 depense = CM.usage(journal.path).get("cout", 0.0)
                 reste -= depense
                 print(f"  {v} {m} : {stats}, cout reel {depense:.4f} $")
+    import essai_destination_2027 as ED
+    qs = {v: questions_variante(v, etalons) for v in VARIANTES}
+    arb = {(v, k): ED.methode_arbitre(qs[v][k]) for v in VARIANTES for k in CLES}
+
+    def desaccords() -> dict[tuple[str, str], list[dict[str, Any]]]:
+        out: dict[tuple[str, str], list[dict[str, Any]]] = {}
+        for v in VARIANTES:
+            for u, it in items.items():
+                keys = [ms[v].cle(m, it) for m in L.LECTEURS]
+                if not all(k in cache for k in keys):
+                    continue
+                for k in CLES:
+                    r1, r2 = (cache[x][k]["value"] for x in keys)
+                    if r1 != r2:
+                        out.setdefault((v, k), []).append(ED.item_arbitre(it, r1, r2))
+        return out
+
+    file = {vk: [it for it in lots if arb[vk].cle(L.ARBITRE, it, L.EFFORT_ARBITRE) not in cache]
+            for vk, lots in desaccords().items()}
+    a_arbitrer = sum(len(x) for x in file.values())
+    print(f"Arbitre {L.ARBITRE} ({L.EFFORT_ARBITRE}) : {a_arbitrer} desaccords a trancher, {a_arbitrer * COUT_ARBITRE:.4f} $ au plus.")
+    if max_cost > 0 and a_arbitrer and reste > 0:
+        cle_api = os.getenv(DX.variable_cle(L.ARBITRE), "").strip() if appel is None else "essai"
+        if not cle_api:
+            raise SystemExit(f"{DX.variable_cle(L.ARBITRE)} manque ; aucun arbitrage.")
+        journal = None if appel else LLMJournal(secrets=(cle_api,))
+        try:
+            for vk, lots in file.items():
+                if not lots or reste <= 0:
+                    continue
+                CX.relire_direct([lots[i:i + TAILLE_LOT] for i in range(0, len(lots), TAILLE_LOT)], L.ARBITRE, L.EFFORT_ARBITRE,
+                                 cle_api, journal, cache, reste,
+                                 ecrire=lambda _: ecrire({}), appel=appel, cout_estime=COUT_ARBITRE, methode=arb[vk])
+        finally:
+            if journal is not None:
+                journal.close()
+        if journal is not None:
+            print(f"  arbitre : cout reel {CM.usage(journal.path).get('cout', 0.0):.4f} $")
+    uid_de = {it["id"]: u for u, it in items.items()}
+    arbitres: dict[str, Any] = {}
+    for (v, k), lots in desaccords().items():
+        for it in lots:
+            if (jugement := cache.get(arb[(v, k)].cle(L.ARBITRE, it, L.EFFORT_ARBITRE))):
+                arbitres.setdefault(v, {}).setdefault(k, {})[uid_de[it["id"]]] = jugement["value"]
     noms_courts = {m: m.split("/")[-1] for m in L.LECTEURS}
     lectures = {v: {u: {noms_courts[m]: cache[k] for m in L.LECTEURS if (k := ms[v].cle(m, it)) in cache}
                     for u, it in items.items()} for v in VARIANTES}
@@ -183,7 +268,9 @@ def executer(racine: Path, max_cost: float = 0.0, appel=None, sortie: Path | Non
     dossier = sortie or c["runs"]
     dossier.mkdir(parents=True, exist_ok=True)
     if res["justes"]:
-        (dossier / "essai_a14_2027.md").write_text(rapport(etalons, res), encoding="utf-8")
+        fausses: list[tuple[str, str, str, str]] = []
+        ret = retenues(etalons, lectures, arbitres, fausses)
+        (dossier / "essai_a14_2027.md").write_text(rapport(etalons, res, ret, fausses), encoding="utf-8")
         print(f"Rapport : {dossier / 'essai_a14_2027.md'}")
     return {"fiches": len(items), "estimation": estimation, "res": res}
 
