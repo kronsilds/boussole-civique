@@ -1,6 +1,6 @@
 {
  "format": 1,
- "decision": "Relectures validées par l’utilisateur le 2026-12-22 (docs/notes/audit_grille_2027).",
+ "decision": "Relectures validées par l’utilisateur le 2026-12-22 (docs/notes/audit_grille_2027) ; Textes et rattachements validés par l’utilisateur le 2026-12-24.",
  "roles": {
   "m-arthaud-0007": {
    "role": "sans_mesure",
@@ -1150,14 +1150,14 @@
    "role": "sans_mesure",
    "vers": [],
    "textes": {
-    "m-philippe-0001": "a12aea62f1f829dc"
+    "m-philippe-0001": "238972603a46cc1e"
    }
   },
   "m-philippe-0002": {
    "role": "sans_mesure",
    "vers": [],
    "textes": {
-    "m-philippe-0002": "8cd89087b8e1abb6"
+    "m-philippe-0002": "a72c92c10457cdf6"
    }
   },
   "m-philippe-0003": {
@@ -1850,10 +1850,13 @@
    }
   },
   "m-roussel-0150": {
-   "role": "sans_mesure",
-   "vers": [],
+   "role": "reprise",
+   "vers": [
+    "m-roussel-0469"
+   ],
    "textes": {
-    "m-roussel-0150": "57d5ea43110281ad"
+    "m-roussel-0150": "7650862ee69ed031",
+    "m-roussel-0469": "2030a80b5f85d894"
    }
   },
   "m-roussel-0152": {
@@ -3920,7 +3923,7 @@
    "role": "sans_mesure",
    "vers": [],
    "textes": {
-    "m-philippe-0169": "de3a6eefd6278afb"
+    "m-philippe-0169": "d13a8c4123b71461"
    }
   },
   "m-philippe-0172": {
@@ -7881,10 +7884,13 @@
    }
   },
   "m-villepin-0675": {
-   "role": "sans_mesure",
-   "vers": [],
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0900"
+   ],
    "textes": {
-    "m-villepin-0675": "eb334c613afefd8b"
+    "m-villepin-0675": "64912421801d1c99",
+    "m-villepin-0900": "d581a7280514643f"
    }
   },
   "m-villepin-0684": {
@@ -7913,7 +7919,7 @@
     "m-villepin-0926"
    ],
    "textes": {
-    "m-villepin-0700": "2ead4141f5133133",
+    "m-villepin-0700": "430978d672e12192",
     "m-villepin-0926": "cfa1bcf84190fcf2"
    }
   },
@@ -8004,7 +8010,7 @@
     "m-villepin-0980"
    ],
    "textes": {
-    "m-villepin-0766": "e9e8f3c46d84502c",
+    "m-villepin-0766": "0f40b8d13dfc60b7",
     "m-villepin-0980": "407669183a1fbe4d"
    }
   },
@@ -10460,6 +10466,56 @@
    "textes": {
     "m-ruffin-0849": "8ae9ec79d1908d83",
     "m-ruffin-0009": "34537181b63a013e"
+   }
+  },
+  "m-villepin-0720": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0943"
+   ],
+   "textes": {
+    "m-villepin-0720": "dda07964321915e2",
+    "m-villepin-0943": "63bf0b39e14a4409"
+   }
+  },
+  "m-villepin-0752": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0330"
+   ],
+   "textes": {
+    "m-villepin-0752": "f650a86c5f9a91df",
+    "m-villepin-0330": "062c62345b2fa431"
+   }
+  },
+  "m-villepin-0805": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-1012"
+   ],
+   "textes": {
+    "m-villepin-0805": "8b27ef45fae4cead",
+    "m-villepin-1012": "ee6b197661aa36ae"
+   }
+  },
+  "m-villepin-1076": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0942"
+   ],
+   "textes": {
+    "m-villepin-1076": "d1b410053546ea1a",
+    "m-villepin-0942": "fa2405da9ced8087"
+   }
+  },
+  "m-villepin-1149": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0943"
+   ],
+   "textes": {
+    "m-villepin-1149": "dda07964321915e2",
+    "m-villepin-0943": "63bf0b39e14a4409"
    }
   }
  }

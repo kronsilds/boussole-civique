@@ -10,6 +10,8 @@ Le 2026-12-24 aussi, fusionné, poussé et publié sur Atlas (12 h 04, `91d1596`
 
 Le 2026-12-24 aussi, fusionné, poussé et publié sur Atlas (17 h 14, `6e44bff`) — Phrases coupées par un changement de page de PDF, complétées à l'export : 59 fiches ([suivi 23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
 
+Le 2026-12-24 aussi, appliqué en local, pas encore fusionné ni publié — Douze résumés qui parlaient de l'outil réécrits, sept fiches rattachées à leur version complète ([suivi 23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
+
 Le 2026-12-23 aussi, poussés et publiés sur Atlas (22 h 49, `a7d2c90`) — Tableaux des documents affichés dans les fiches ([suivi 19](docs/suivi/19_2026-12-23_tableaux_des_documents.md)) ; page et lien de 78 fiches corrigés à l'export : leur citation était cachée à la page indiquée ([suivi 20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 
 Le 2026-12-22 — Un seul classement, celui des sujets, et sujets dans les « Rangées » et les fiches ; nettoyage des textes, réponses par sujet ; publié sur Atlas le jour même ([suivi 17](docs/suivi/17_2026-12-22_migration_sujets.md)).
@@ -89,7 +91,7 @@ Décisions datées depuis le 2026-11-05 :
 - **Espace presse** (2026-12-24, publié) : vérifier la vidéo sur un vrai iPhone et dans Firefox, et l'aperçu des partages ([22](docs/suivi/22_2026-12-24_espace_presse_video.md)).
 - **Mesure d'audience** (2026-12-24, ouverte en ligne, correctif de l'écriture publié) : vérifier un envoi réel depuis Safari et Firefox ([21](docs/suivi/21_2026-12-24_mesure_audience.md)).
 - **Pages des citations** (2026-12-23) : 78 fiches corrigées, `m-lisnard-0550` comprise ; publié, rien à faire tant que `plan` ne signale pas de PDF à comparer ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
-- **Phrases coupées** (2026-12-24, publié) : douze résumés publiés parlent de l'outil (« texte tronqué… »), à réécrire ([23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
+- **Résumés réécrits** (2026-12-24, en local) : fusionner et publier ; compléter l'index de la recherche « Sens » (douze fiches, sous plafond) ; juger les 76 fiches du sommaire de Villepin qui comptent en même temps qu'une fiche de chapitre ([23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
 
 - **Dépôts** — Surveiller les prochains envois réels et la mémoire du service après le correctif. Un signalement de notation sans axe est accepté localement. Le lien entre le 502 et l’arrêt par manque de mémoire reste à confirmer ([suivi 16](docs/suivi/16_2026-12-18_trois_affichages.md)).
 
