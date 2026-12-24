@@ -67,13 +67,12 @@ d'activé en production.
   provenance directe), rien d'autre ; ces quelques unités du 24 décembre sont donc un essai.
 - Défaut trouvé à cette occasion : l'écriture n'avait lieu qu'au premier envoi suivant l'intervalle, pas toutes les 60 s ; sur
   un site calme, un arrêt brutal (manque de mémoire) aurait perdu les totaux. Corrigé (fil d'écriture, `Compteur.demarrer`),
-  à publier.
+  publié à 11 h 09 (`14138c7`) ; `--mesure` gardé par l'installateur.
 - Retour arrière : `cp /root/boussole-constellation.service.avant-mesure /etc/systemd/system/boussole-constellation.service`,
   `daemon-reload`, redémarrage.
 
 ## Reste à faire
 
-- Publier le correctif de l'écriture périodique.
 - Vérifier un envoi réel depuis Safari iOS et Firefox (envoi à la fermeture d'onglet, navigateurs intégrés des applications) ;
   vérifier l'absence de journaux de flux côté IONOS.
 - Ajuster après quelques semaines les listes de domaines (presse, assistants) si « autre site » pèse lourd.
