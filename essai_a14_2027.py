@@ -31,8 +31,15 @@ from scoring_context_2027 import digest
 
 METHODE = "essai-a14-1"
 CLES = ("eco_depense", "cout")
-VARIANTES = ("v8", "a14", "a14b")
+VARIANTES = ("v8", "a14", "a14b", "a14c")
+NOMS = {"v8": "v8", "a14": "A14", "a14b": "A14b", "a14c": "A14c"}
 # A14b : la clause de `cout` ne depend plus de l'absence de montant (elle contredisait « sans montant cite, estime »).
+# A14c : en plus, `eco_depense` compare le total avant et apres (enveloppe constante) et nomme ce qui fait quand meme bouger le total.
+CLAUSE_A14C = {
+    "inchange": "aide ou avantage redirigé vers d'autres bénéficiaires ou d'autres usages à enveloppe constante : le texte ne dit "
+                "pas que le total baisse ou augmente",
+    "augmente": "aide ciblée qui s'ajoute à l'existant, ou exonération retirée à certains",
+    "reduit": "aide ou exonération réduite, plafonnée ou supprimée pour certains, avec une économie annoncée"}
 CLAUSE_A14B = ("aide ou avantage recentré ou redirigé vers d'autres bénéficiaires à enveloppe constante : le texte ne dit ni "
                "qu'il économise ni qu'il dépense davantage")
 ETALONS = Path(__file__).with_name("donnees") / "etalons_q2_a14_2027.json"
@@ -49,9 +56,14 @@ def questions_variante(variante: str, etalons: dict[str, Any]) -> dict[str, dict
         return {k: {"question": Q2.QUESTIONS[k]["question"], "options": dict(Q2.QUESTIONS[k]["options"])} for k in CLES}
     qs = {k: {"question": etalons["questions"][k]["question"], "options": dict(etalons["questions"][k]["options"])}
           for k in CLES}
-    if variante == "a14b":
+    if variante in ("a14b", "a14c"):
         o = qs["cout"]["options"]
         o["sans_impact_notable"] = o["sans_impact_notable"].split(" ; aide ou avantage")[0] + " ; " + CLAUSE_A14B
+    if variante == "a14c":
+        o = qs["eco_depense"]["options"]
+        o["inchange"] = o["inchange"].split(" ; aide ou avantage")[0] + " ; " + CLAUSE_A14C["inchange"]
+        o["augmente"] += " ; " + CLAUSE_A14C["augmente"]
+        o["reduit"] += " ; " + CLAUSE_A14C["reduit"]
     return qs
 
 
@@ -80,7 +92,7 @@ def methode(variante: str, etalons: dict[str, Any]) -> types.SimpleNamespace:
 def analyser(etalons: dict[str, Any], lectures: dict[str, dict[str, dict[str, dict[str, Any]]]]) -> dict[str, Any]:
     """lectures : variante -> uid -> lecteur -> {question: {value, confidence}}. Compte, par variante, lecteur et question,
     les reponses egales a l'etalon (`attendu`, liste de reponses admises) ; l'accord des lecteurs ; les fiches qui changent."""
-    res: dict[str, Any] = {"justes": {}, "accord": {}, "changent": [], "changent_b": []}
+    res: dict[str, Any] = {"justes": {}, "accord": {}, "changent": [], "changent_b": [], "changent_c": []}
     for v in VARIANTES:
         for uid, par_lecteur in lectures.get(v, {}).items():
             att = etalons["etalons"][uid]["attendu"]
@@ -94,7 +106,7 @@ def analyser(etalons: dict[str, Any], lectures: dict[str, dict[str, dict[str, di
                     c = res["accord"].setdefault((v, k), [0, 0])
                     c[1] += 1
                     c[0] += len({r[k]["value"] for r in par_lecteur.values()}) == 1
-    for cle, (va, vb) in (("changent", ("v8", "a14")), ("changent_b", ("a14", "a14b"))):
+    for cle, (va, vb) in (("changent", ("v8", "a14")), ("changent_b", ("a14", "a14b")), ("changent_c", ("a14b", "a14c"))):
         for uid in etalons["etalons"]:
             a, b = lectures.get(va, {}).get(uid, {}), lectures.get(vb, {}).get(uid, {})
             for lecteur in a.keys() & b.keys():
@@ -136,24 +148,24 @@ def rapport(etalons: dict[str, Any], res: dict[str, Any], ret: dict[tuple[str, s
             fausses: list[tuple[str, str, str, str]] | None = None) -> dict[str, Any] | str:
     md = ["# Essai A14 : une aide recentrée", "",
           "Étalons relus le 24 décembre, deux lecteurs de production, deux questions, redaction actuelle (v8) contre redaction A14. "
-          "Rien n'est appliqué.", "", "## Réponses égales à l'étalon", "", "| Lecteur | Question | v8 | A14 | A14b |", "|---|---|---|---|---|"]
+          "Rien n'est appliqué.", "", "## Réponses égales à l'étalon", "", "| Lecteur | Question | " + " | ".join(NOMS.values()) + " |", "|---|---|" + "---|" * len(VARIANTES)]
     for lecteur, k in sorted({(x[1], x[2]) for x in res["justes"]}):
         x = [res["justes"].get((v, lecteur, k), [0, 0]) for v in VARIANTES]
         md.append(f"| {lecteur} | {k} | " + " | ".join(f"{a[0]}/{a[1]}" for a in x) + " |")
-    md += ["", "## Accord des deux lecteurs (sans arbitre)", "", "| Question | v8 | A14 | A14b |", "|---|---|---|---|"]
+    md += ["", "## Accord des deux lecteurs (sans arbitre)", "", "| Question | " + " | ".join(NOMS.values()) + " |", "|---|" + "---|" * len(VARIANTES)]
     for k in CLES:
         x = [res["accord"].get((v, k), [0, 0]) for v in VARIANTES]
         md.append(f"| {k} | " + " | ".join(f"{a[0]}/{a[1]}" for a in x) + " |")
     if ret:
         md += ["", "## Réponse retenue (accord des lecteurs, sinon arbitre) contre l'étalon", "",
-               "| Question | v8 | A14 | A14b |", "|---|---|---|---|"]
+               "| Question | " + " | ".join(NOMS.values()) + " |", "|---|" + "---|" * len(VARIANTES)]
         for k in CLES:
             x = [ret.get((v, k), [0, 0, 0, 0]) for v in VARIANTES]
             md.append(f"| {k} | " + " | ".join(f"{a[0]}/{a[1]} ({a[2]} arbitrées)" for a in x) + " |")
         if fausses:
-            md += ["", "Réponses retenues différentes de l'étalon, rédaction A14b :", "", "| Fiche | Question | Retenu | Étalon |", "|---|---|---|---|"]
+            md += ["", "Réponses retenues différentes de l'étalon, rédaction A14c :", "", "| Fiche | Question | Retenu | Étalon |", "|---|---|---|---|"]
             md += [f"| {etalons['etalons'][u]['titre']} | {k} | {val} | {', '.join(etalons['etalons'][u]['attendu'][k])} |"
-                   for v, k, u, val in fausses if v == "a14b"]
+                   for v, k, u, val in fausses if v == VARIANTES[-1]]
     md += ["", f"## Lectures qui changent avec la rédaction A14 ({len(res['changent'])})", "",
            "| Fiche | Lecteur | Question | v8 | A14 | Étalon |", "|---|---|---|---|---|---|"]
     for x in res["changent"]:
@@ -164,6 +176,11 @@ def rapport(etalons: dict[str, Any], res: dict[str, Any], ret: dict[tuple[str, s
     for x in res["changent_b"]:
         e = etalons["etalons"][x["uid"]]
         md.append(f"| {e['titre']} | {x['lecteur']} | {x['question']} | {x['a14']} | {x['a14b']} | {', '.join(e['attendu'][x['question']])} |")
+    md += ["", f"## Lectures qui changent entre A14b et A14c ({len(res['changent_c'])})", "",
+           "| Fiche | Lecteur | Question | A14b | A14c | Étalon |", "|---|---|---|---|---|---|"]
+    for x in res["changent_c"]:
+        e = etalons["etalons"][x["uid"]]
+        md.append(f"| {e['titre']} | {x['lecteur']} | {x['question']} | {x['a14b']} | {x['a14c']} | {', '.join(e['attendu'][x['question']])} |")
     return "\n".join(md) + "\n"
 
 
