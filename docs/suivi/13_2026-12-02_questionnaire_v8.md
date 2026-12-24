@@ -397,3 +397,4 @@ Les trois lecteurs répondent pareil sur 98 questions sur 187 (52 %).
 
 Plan de la renotation sur la base du jour : 15 193 mesures à relire par les deux lecteurs. Prix des lecteurs corrigés dans `lecture_q2_2027.py` d'après les montants facturés (plan : 13,67 $ au lieu de 31,91 $). Arbitre : le plan suppose 42 % de mesures en litige et affiche des bornes prudentes (31,91 $ en direct, 15,95 $ en batch) ; la base actuelle en a 52 %, ce qui donne environ 10 à 14 $ en batch et 20 à 28 $ en direct. Dépense attendue : 23 à 27 $ avec l'arbitre en batch.
 
+**Fusion dans `pipeline-unifie` (24 décembre, en local).** Ni poussé, ni publié. Le dossier principal lit désormais en v8 : tant que la renotation n'est pas faite, un `mise-a-jour --complet` plafonné commencerait à relire les mesures en v8 jusqu'à son plafond. La renotation reste à lancer sur décision, avec les plafonds proposés : 16 $ pour les lecteurs, puis 22 $ pour l'arbitre en batch (dépense attendue : 23 à 27 $).
