@@ -33,7 +33,9 @@ EFFORT = "low"
 TAILLE_LOT = 10
 # Cout estime par mesure arbitree, en direct (le batch coute la moitie ; seul le nom du modele change). Hydrogen, 1,5 / 7,5 $ par
 # million de jetons : un raisonnement plus long peut l'alourdir ; le cout reel du journal prime.
-COUTS = {"openai/gpt-6.1-terra": .0036, "google/gemini-4-hydrogen": .0060, "meta/muse-ember-1.1": .0005}
+COUTS = {"openai/gpt-6.1-terra": .0036, "google/gemini-4-hydrogen": .0060, "meta/muse-ember-1.1": .0005,
+         # 2 / 10 $ par million de jetons (OpenRouter, direct), le double de Terra : meme nombre de jetons que Terra (0,0024 $ reel) = 0,0048
+         "openai/gpt-6.2-sol": .0048}
 COUT_INCONNU = .006
 SORTIE = RL.SORTIE
 

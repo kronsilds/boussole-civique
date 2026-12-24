@@ -366,3 +366,7 @@ Les trois lecteurs répondent pareil sur 98 questions sur 187 (52 %).
 - **Sur les revenus, aucun arbitre ne fait mieux que les lecteurs** (Terra 3 sur 10, lecteurs 7 sur 10), comme le bilan du 16 novembre (arbitre 22 sur 48, drex-max 24, pplx 30). Avec 6 litiges de revenus sur 53 fiches, l'économie de ne pas arbitrer les revenus est faible ; à confirmer sur plus de fiches.
 - **Limites** : 58 questions (21 de sens) ne départagent pas deux arbitres proches ; seulement 6 réponses où les humains s'accordent ; une seule relectrice pour la référence. Muse Ember 1.1 non essayé.
 - **Avis** : garder Terra, pas de remplacement par Hydrogen.
+
+**GPT-6.2 Sol ajouté à l'essai de l'arbitre (24 décembre, 0,2836 $ sur un plafond de 0,40 $, mêmes 53 fiches, même effort bas).** Prix OpenRouter en direct : 2 / 10 $ le million de jetons, le double de Terra (1 / 5) et plus que Hydrogen (1,5 / 7,5) ; coût réel 0,0054 $ par fiche contre 0,0024 $ pour Terra.
+- **Réponses justes** (Terra, Hydrogen, Sol) : tout 34, 34, **29** sur 58 ; sens 10, 10, 11 sur 21 ; degré 11, 10, 8 sur 15 ; nouveautés v8 10, 8, 8 sur 12 ; revenus 3, 6, 2 sur 10. Humains d'accord : 5, 5, 4 sur 6.
+- **Sol arbitre moins bien que les deux autres** (il fait à peine mieux que les lecteurs seuls, 27 sur 58) pour deux fois le prix de Terra. Il choisit un des lecteurs dans 73 cas sur 84, comme Terra (74). Pas de raison de le préférer ; Terra reste l'arbitre.
