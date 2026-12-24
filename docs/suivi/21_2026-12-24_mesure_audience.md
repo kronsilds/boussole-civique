@@ -3,7 +3,7 @@
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
 > [20](20_2026-12-23_pages_des_citations.md).
 
-**Fait sur la branche `worktree-atlas-analytics`, partie de `pipeline-unifie` (`e7aa21d`), en commit local, ni fusionné, ni poussé,
+**Fait sur la branche `worktree-atlas-analytics`, partie de `pipeline-unifie` (`e7aa21d`), puis fusionné en local dans `pipeline-unifie` (avance rapide), ni poussé,
 ni publié ; aucun service souscrit ni installé, aucun appel payant.** Rapport complet (options comparées, cadre CNIL, dictionnaire
 des événements, ouverture et retour arrière, validé et à faire) : [mesure_audience_2027.md](../notes/mesure_audience_2027.md).
 
