@@ -285,7 +285,8 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
   rapide depuis `34b7651`. Poussés et publiés le même jour.
 - Focus dans la fiche (`9f05837`, `7a8bb99`) : fusionné en local le 2026-12-24, en avance rapide depuis `be360d4`, sans fichier en commun
   avec les changements non commités. Ni poussé, ni publié.
-- Nom du thème au survol (`86def0b`) et cibles, formulations, choix d'un axe : sur la branche `ux-fiche-sujet`, pas encore fusionnés.
+- Nom du thème au survol (`86def0b`) et cibles, formulations, choix d'un axe (`43bdcb8`) : fusionnés en local le 2026-12-24, en avance rapide
+  depuis `a19f92a`, sans fichier en commun avec les changements non commités ; 666 tests passent. Ni poussés, ni publiés.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.
