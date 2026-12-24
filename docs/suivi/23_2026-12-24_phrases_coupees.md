@@ -45,7 +45,7 @@ citation doit tenir dans une page. La phrase finit en haut de la page 31 (« con
 - **Publication** : hors des douze fiches, seuls des rapprochements (« même sujet ») changent par rapport à l'export en ligne. Contrôlé sur le site : textes validés en place, plus
   aucune trace de l'outil dans les pages de Villepin, recherche « Sens » et mesure d'audience ouvertes, réponses des relecteurs intactes.
 
-## Sommaire et chapitres de Villepin (de 18 h 10 à 19 h 21, en local, pas publié)
+## Sommaire et chapitres de Villepin (publié à 22 h 24, `067f304`)
 
 - **67 fiches rattachées**, validées par l'utilisateur ([note, tableau et script](../notes/sommaire_villepin_2027/)) : 65 des 76 fiches du sommaire et deux cas inverses, où la fiche
   du chapitre est contenue dans celle du sommaire. Onze restent comptées : le chapitre publié n'en reprend qu'une partie. Aucun numéro mal apparié.
@@ -57,9 +57,13 @@ citation doit tenir dans une page. La phrase finit en haut de la page 31 (« con
 - **24 fiches de chapitre** contenues dans une autre du même numéro, rattachées à 19 h 21, validées aussi : 914 propositions comptées. Libertés et ordre passe de −2 à +3,5,
   l'accueil des étrangers de +20 à +18, l'axe société de la carte de +9 à +10, le reste bouge de 0,4 point au plus ; toujours 8e sur 22.
 - **Titre corrigé** : `m-villepin-1144` disait « confié aux communes », le programme dit « aux régions » (`resumes_reecrits_2027/appliquer.py --textes`, validé).
+- **Publication** : `q2-v8` venait d'être fusionnée dans `pipeline-unifie` et une collecte tournait ; le paquet a donc été fait dans une copie figée (`git archive 067f304`, export et
+  index de 19 h 33), sans le code v8. Par rapport à l'export en ligne, seuls changent les 98 rattachements, le titre, et ce qui en découle (sujets, 56 rapprochements, totaux).
+  Code identique. Contrôlé sur le site : 914 propositions, titre juste, recherche « Sens » et mesure d'audience ouvertes, réponses des relecteurs intactes.
 
 ## Reste à faire
 
-- Publier ces 98 rattachements et ce titre.
+- La page modifiée par `q2-v8` (`fiche.js`, `pages.js`, Méthode) n'est pas en ligne : publier depuis le dossier principal l'enverrait.
+- `m-villepin-0163` : sa version en attente répète `m-villepin-0832`, à trancher dans la file de validation.
 - Recherche « Sens » : les douze fiches réécrites et `m-villepin-1144` n'ont plus de vecteur tant que l'index n'est pas complété (`recherche_semantique_2027.py index --max-cost X`, payant, moins d'un
   centime attendu). Leurs fiches complètes y sont toujours.

@@ -1,6 +1,6 @@
 # Fiches de Villepin en double entre le sommaire et les chapitres
 
-24 décembre 2026. **Les 98 rattachements sont validés par l’utilisateur et appliqués en local, en trois lots, pas publiés** : 67 (18 h 10), 7 dans la même situation (19 h 17), 24 fiches de chapitre en double (19 h 21). Aucun appel payant. Suite du [suivi 23](../../suivi/23_2026-12-24_phrases_coupees.md).
+24 décembre 2026. **Les 98 rattachements sont validés par l’utilisateur et appliqués en trois lots, puis publiés sur Atlas à 22 h 24** : 67 (18 h 10), 7 dans la même situation (19 h 17), 24 fiches de chapitre en double (19 h 21). Aucun appel payant. Suite du [suivi 23](../../suivi/23_2026-12-24_phrases_coupees.md).
 
 **98 fiches comptaient en trop. Villepin passe de 1 012 à 914 propositions comptées** (945, puis 938, puis 914). Son rang gauche – droite ne change pas (8e sur 22), mais sa position sur l’accueil des étrangers passe de +10 à +18.
 
