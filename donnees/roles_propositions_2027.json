@@ -1,6 +1,6 @@
 {
  "format": 1,
- "decision": "Relectures validées par l’utilisateur le 2026-12-22 (docs/notes/audit_grille_2027) ; Textes et rattachements validés par l’utilisateur le 2026-12-24 ; Fiches du sommaire de Villepin (sommaire, inverse) validées par l’utilisateur le 2026-12-24.",
+ "decision": "Relectures validées par l’utilisateur le 2026-12-22 (docs/notes/audit_grille_2027) ; Textes et rattachements validés par l’utilisateur le 2026-12-24 ; Fiches du sommaire de Villepin (sommaire, inverse) validées par l’utilisateur le 2026-12-24 ; Fiches du sommaire de Villepin (hors_liste) validées par l’utilisateur le 2026-12-24.",
  "roles": {
   "m-arthaud-0007": {
    "role": "sans_mesure",
@@ -11206,6 +11206,76 @@
    "textes": {
     "m-villepin-0762": "9dc97c14dfd758f7",
     "m-villepin-0761": "477817cfb8c1209d"
+   }
+  },
+  "m-villepin-0728": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0953"
+   ],
+   "textes": {
+    "m-villepin-0728": "db57ff1e3031d4d5",
+    "m-villepin-0953": "b7907a007a02358a"
+   }
+  },
+  "m-villepin-0746": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0295"
+   ],
+   "textes": {
+    "m-villepin-0746": "cca53ea42323032c",
+    "m-villepin-0295": "35abfc2cc6a393e7"
+   }
+  },
+  "m-villepin-0975": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0308"
+   ],
+   "textes": {
+    "m-villepin-0975": "4ea187c47a124495",
+    "m-villepin-0308": "e2803f38215faee8"
+   }
+  },
+  "m-villepin-0976": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0324"
+   ],
+   "textes": {
+    "m-villepin-0976": "0123d8a85b5aa818",
+    "m-villepin-0324": "1c1b55c60c1d9003"
+   }
+  },
+  "m-villepin-0768": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0983"
+   ],
+   "textes": {
+    "m-villepin-0768": "76a41a69f86d045c",
+    "m-villepin-0983": "6a996519e3f542e6"
+   }
+  },
+  "m-villepin-0772": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0988"
+   ],
+   "textes": {
+    "m-villepin-0772": "86852bac9badfc1f",
+    "m-villepin-0988": "4e22bafcb6933b67"
+   }
+  },
+  "m-villepin-0785": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0996"
+   ],
+   "textes": {
+    "m-villepin-0785": "a488a79a6c301c18",
+    "m-villepin-0996": "fbc7a592467aa32b"
    }
   }
  }

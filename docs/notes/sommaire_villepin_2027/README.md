@@ -1,10 +1,10 @@
 # Fiches de Villepin en double entre le sommaire et les chapitres
 
-24 décembre 2026. **Les 67 rattachements sont validés par l’utilisateur et appliqués en local à 18 h 10, pas publiés.** Aucun appel payant. Suite du [suivi 23](../../suivi/23_2026-12-24_phrases_coupees.md).
+24 décembre 2026. **Les 67 rattachements proposés, puis 7 autres dans la même situation, sont validés par l’utilisateur et appliqués en local (18 h 10 et 19 h 17), pas publiés.** Aucun appel payant. Suite du [suivi 23](../../suivi/23_2026-12-24_phrases_coupees.md).
 
-**67 fiches comptaient en trop. Villepin passe de 1 012 à 945 propositions comptées.** Son rang gauche – droite ne change pas (8e sur 22), mais sa position sur l’accueil des étrangers passe de +10 à +20.
+**74 fiches comptaient en trop. Villepin passe de 1 012 à 938 propositions comptées** (945 après les 67 premières). Son rang gauche – droite ne change pas (8e sur 22), mais sa position sur l’accueil des étrangers passe de +10 à +20.
 
-Contrôle après application : positions identiques à la simulation, seules ces 67 fiches changent de rôle, aucune autre position ne bouge, 202 pages de sujet comme avant, 717 tests passés.
+Contrôle après application : positions identiques à la simulation, seules ces 74 fiches changent de rôle, aucune autre position ne bouge, 202 pages de sujet comme avant, 717 tests passés.
 
 Chaque titre du sommaire est, mot pour mot, le début de la proposition du chapitre. Les 102 paires ont été relues avec le texte entier du chapitre.
 
@@ -26,14 +26,13 @@ S’y ajoutent deux cas inverses : la fiche du chapitre (1087, 0762) est contenu
 
 ## Reste à décider
 
-1. **Les 7 fiches hors liste** (plus bas) : même situation, je propose de les rattacher aussi. Villepin passerait à 938.
-2. **Les 24 fiches de chapitre en double** (plus bas) : à valider à part. Villepin passerait à 914.
+**Les 24 fiches de chapitre en double** (plus bas) : à valider à part. Villepin passerait à 914.
 
 ## Effet sur les positions
 
 Mesuré dans la page, sur une copie des données. Le témoin sans changement redonne l’export en place.
 
-| | Avant | Appliqué | Sans les titres généraux | Avec les 7 hors liste | Avec aussi les 24 du chapitre |
+| | Avant | Les 67 | Sans les titres généraux | Appliqué : avec les 7 hors liste | Avec aussi les 24 du chapitre |
 |---|---:|---:|---:|---:|---:|
 | **Propositions comptées** | **1 012** | **945** | **972** | **938** | **914** |
 | Économie | −27,7 | −28,2 | −27,6 | −28,5 | −28,5 |
@@ -223,10 +222,10 @@ Laissées de côté :
 
 ## Appliquer la suite
 
-Les lots `sommaire` et `inverse` sont faits. Pour les deux autres, `hors_liste` et `chapitre`, [appliquer.py](appliquer.py) montre d’abord ce qui changerait et n’écrit qu’avec `--ecrire --validee-le`. Pour écarter une fiche, remplacer sa décision par « inchangée » dans [decisions.csv](decisions.csv).
+Les lots `sommaire`, `inverse` et `hors_liste` sont faits. Pour le dernier, `chapitre`, [appliquer.py](appliquer.py) montre d’abord ce qui changerait et n’écrit qu’avec `--ecrire --validee-le`. Pour écarter une fiche, remplacer sa décision par « inchangée » dans [decisions.csv](decisions.csv).
 
 ```powershell
-python -B docs\notes\sommaire_villepin_2027\appliquer.py --racine . --lots hors_liste
+python -B docs\notes\sommaire_villepin_2027\appliquer.py --racine . --lots chapitre
 ```
 
 Ensuite, `python .\boussole_2027.py mise-a-jour` refait l’export, sans appel payant.
