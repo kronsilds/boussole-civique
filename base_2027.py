@@ -374,6 +374,7 @@ def appliquer_q2(p: dict[str, Any], a: dict[str, Any], corrections: dict[str, An
     q["axes"]["horizon"] = None
     portee = Q2.PORTEE.get(Q2.portee(reponses))
     indicateurs = [k for k in ("probite", "antidiscrimination") if valeurs.get(k) is True]
+    indicateurs += [k for k, i in Q2.INDICATEURS_INSTRUMENT.items() if valeurs.get("legal_instrument") == i]
     for k in Q2.INDICATEURS_V8:   # « -k » : mesure comptee en moins
         indicateurs += [k] if (valeurs.get(k) or 0) > 0 else [f"-{k}"] if (valeurs.get(k) or 0) < 0 else []
     if valeurs.get("democratie_directe") in _INDICATEUR_Q2:   # une mesure qui retire de la decision directe compte en moins

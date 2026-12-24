@@ -735,6 +735,11 @@ INDICATEURS = {"democratie_directe": "Démocratie directe : procédure durable d
                "probite": "Probité : transparence, conflits d'intérêts, lutte contre la corruption, lobbying",
                "antidiscrimination": "Protection contre les discriminations ou les violences liées à ce que sont les "
                                      "personnes (racisme, sexisme, homophobie, handicap, religion)"}
+# Indicateur « Constitution ou accord international » (A11), en deux parts parce que les obstacles different beaucoup :
+# cle -> reponse `instrument` comptee. Les lois organiques n'y entrent pas. `instrument` n'est pas arbitre. Ce n'est pas
+# une note : proposer de changer les regles est un choix politique.
+INDICATEURS_INSTRUMENT = {"revision_constitution": "revision_constitutionnelle",
+                          "accord_international": "traite_europeen_ou_international"}
 
 
 def sens(k: str, valeur: str) -> float:
@@ -868,9 +873,10 @@ def frequences(valeurs: list[dict[str, Any]], n_mesures: int) -> dict[str, float
     `calculer` de ses mesures ; `n_mesures` : toutes ses mesures, notees ou non). Une mesure qui retire de la decision
     directe compte en moins."""
     if not n_mesures:
-        return dict.fromkeys((*INDICATEURS, *INDICATEURS_V8))
+        return dict.fromkeys((*INDICATEURS, *INDICATEURS_V8, *INDICATEURS_INSTRUMENT))
     compte = {"democratie_directe": sum({"etend": 1, "recule": -1}.get(v.get("democratie_directe"), 0) for v in valeurs),
               **{k: sum(v.get(k) is True for v in valeurs) for k in ("probite", "antidiscrimination")}}
+    compte.update({k: sum(v.get("legal_instrument") == i for v in valeurs) for k, i in INDICATEURS_INSTRUMENT.items()})
     out = {k: round(1000 * n / n_mesures, 1) for k, n in compte.items()}
     for k in INDICATEURS_V8:
         lus = [v[k] for v in valeurs if v.get(k) is not None]

@@ -144,9 +144,13 @@ class QuestionnaireTests(unittest.TestCase):
         valeurs = [{"democratie_directe": "etend", "probite": False}, {"democratie_directe": "etend", "probite": None},
                    {"democratie_directe": "recule", "probite": None}, {"democratie_directe": None, "probite": True}]
         valeurs[0]["antidiscrimination"] = True
+        valeurs[0]["legal_instrument"] = "revision_constitutionnelle"
+        valeurs[1]["legal_instrument"] = valeurs[2]["legal_instrument"] = "traite_europeen_ou_international"
+        valeurs[3]["legal_instrument"] = "loi_organique"   # ni l'une ni l'autre part
         self.assertEqual(Q2.frequences(valeurs, 500), {"democratie_directe": 2.0, "probite": 2.0, "antidiscrimination": 2.0,
+                                                      "revision_constitution": 2.0, "accord_international": 4.0,
                                                       **dict.fromkeys(Q2.INDICATEURS_V8)})   # pour 1 000 mesures
-        self.assertEqual(Q2.frequences([], 0), dict.fromkeys((*Q2.INDICATEURS, *Q2.INDICATEURS_V8)))
+        self.assertEqual(Q2.frequences([], 0), dict.fromkeys((*Q2.INDICATEURS, *Q2.INDICATEURS_V8, *Q2.INDICATEURS_INSTRUMENT)))
 
 class TexteTests(unittest.TestCase):
     def lot(self, conditions=None, valeurs=None, sans=None):

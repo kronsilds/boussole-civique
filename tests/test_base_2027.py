@@ -388,7 +388,7 @@ class Q2ExportTests(unittest.TestCase):
         # contre-pouvoirs renforces (pole -100), democratie directe comptee, pas de public : portee vide
         r2 = rows[u2]
         self.assertLess(r2["v"]["inst"], 0)
-        self.assertEqual(r2["ind"], ["democratie_directe"])
+        self.assertEqual(r2["ind"], ["democratie_directe", "revision_constitution"])
         self.assertIsNone(r2["v"]["rights_income"])
         self.assertEqual(r2["v"]["feasibility"], 0)            # revision constitutionnelle
         self.assertIn("calculée", r2["expl"]["feasibility"])

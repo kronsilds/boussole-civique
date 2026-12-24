@@ -596,6 +596,12 @@ const INDICATEURS = {
   mode_scrutin: ["Élections et mode de scrutin", "Propositions sur les élections et les mandats : mode de scrutin, proportionnelle, cumul, vote. Fréquence dans tout le programme, pas une position."],
   protection_commerciale: ["Protection commerciale", "Propositions sur le commerce qui ramènent la décision vers la nation, moins celles qui la portent vers l’Europe ou l’international. Fréquence dans tout le programme, pas une position."],
 };
+// « Constitution ou accord international » : deux parts, parce que les deux obstacles diffèrent beaucoup. Pas une note.
+const INDICATEURS_INSTRUMENT = {
+  revision_constitution: ["Révision de la Constitution", "Propositions qui supposent de réviser la Constitution. Les lois organiques n’y entrent pas. Fréquence dans tout le programme, pas une position."],
+  accord_international: ["Traité, Union européenne ou accord international", "Propositions qui supposent un traité, une règle ou un budget de l’Union européenne, ou l’accord d’autres pays. Fréquence dans tout le programme, pas une position."],
+};
+const LIMITES_INSTRUMENT = "Proposer de changer les règles est un choix politique, pas un défaut. Le texte nécessaire est la réponse d’un seul modèle, sans arbitrage ; les parts d’un petit programme sont fragiles.";
 // ---------- Réponses descriptives (questionnaire v8, export p.d) : des décomptes, jamais des positions ----------
 // Chaque tableau : clé du champ -> [titre, libellés courts, sens lu sur un axe (axe, mot si > 0, mot si < 0)].
 const PROFILS = {
@@ -726,13 +732,18 @@ function frequenceCand(id) {
       "Sur cet axe, presque toutes les propositions vont dans le même sens : beaucoup de candidats ont presque le même centre. La fréquence nette compte les propositions qui vont dans ce sens, moins celles qui vont dans l’autre, pour 1 000 propositions du programme. Elle mesure la place du sujet dans le programme, pas une position ; elle dépend aussi du découpage des propositions.");
   }
   const par = frequences(), f = par.get(id) || { n: 0 }, dec = x => x.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
-  for (const [k, [label, aide]] of Object.entries(INDICATEURS)) {
-    if (!par.vus.has(k)) continue;
+  const ligne = ([k, [label, aide]]) => {
     const taux = f.n ? 1000 * (f[k] || 0) / f.n : null;
     const tous = [...par.values()].filter(x => x.n).map(x => 1000 * (x[k] || 0) / x.n);
     const moy = tous.length ? tous.reduce((a, b) => a + b, 0) / tous.length : null;
     chiffre(box, label, taux == null ? "—" : `${dec(taux)} pour 1 000`,
       `${f[k] || 0} sur ${nbFr(f.n)}${moy == null ? "" : ` · moyenne des candidats : ${dec(moy)}`}`, aide);
+  };
+  Object.entries(INDICATEURS).filter(([k]) => par.vus.has(k)).forEach(ligne);
+  if (Object.keys(INDICATEURS_INSTRUMENT).some(k => par.vus.has(k))) {
+    box.append(creer("h5", "ch-groupe", "Constitution ou accord international"));
+    Object.entries(INDICATEURS_INSTRUMENT).forEach(ligne);
+    box.append(creer("p", "ch-note", LIMITES_INSTRUMENT));
   }
   return box.childElementCount > 1 ? box : null;
 }
