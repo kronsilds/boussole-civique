@@ -1,7 +1,7 @@
 # Suivi : espace presse actualisé et démonstration filmée (2026-12-24)
 
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
-> [21](21_2026-12-24_mesure_audience.md).
+> [21](21_2026-12-24_mesure_audience.md). Suivant : [23](23_2026-12-24_phrases_coupees.md).
 
 **Fusionné dans `pipeline-unifie` (avance rapide), poussé et publié sur Atlas le 2026-12-24 à 12 h 04 (`91d1596`), à la demande
 d'Olivier.** Aucun appel payant ; données et pages du site inchangées (même empreinte de corpus qu'en ligne, `2026-12-23-fb9173d3095c`).

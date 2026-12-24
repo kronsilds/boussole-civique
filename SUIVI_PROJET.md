@@ -1,12 +1,14 @@
 # Suivi du projet (journal de reprise)
 
-Fichier central de reprise : à lire en premier pour continuer sans relire l'historique. Le détail daté est découpé en vingt-deux sous-fichiers dans [docs/suivi/](docs/suivi/) ; ce fichier garde l'état courant, les décisions durables, ce qui reste à faire et l'index.
+Fichier central de reprise : à lire en premier pour continuer sans relire l'historique. Le détail daté est découpé en vingt-trois sous-fichiers dans [docs/suivi/](docs/suivi/) ; ce fichier garde l'état courant, les décisions durables, ce qui reste à faire et l'index.
 
 Dernière mise à jour le 2026-12-23 — Fiche d'une proposition et classement par sujet refaits d'après huit critiques UX, fusionnés et poussés (`81ea9a5`) ; survols, proposition ouverte cerclée, touche V et ordre thème › sujet › candidat › proposition : fusionnés et poussés (`b8ffbec`), comme le bouton « Chercher » et la réparation des « Rangées » (`e43abee`) et du filet de « Sujet » (`2c65b58`) ; tout est publié sur Atlas (18 h 09, `16fc897`) ([suivi 18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 
 Le 2026-12-24, fusionné, poussé, publié sur Atlas (10 h 56, `3603ee5`) et **ouvert en ligne** (10 h 59, `--mesure` ajouté au service du VPS) — Mesure d'audience sans cookie ni identifiant, fermée par défaut dans le code (`--mesure`) : compteurs d'une liste fermée, jamais de choix politique, d'adresse ni de texte ; DNT, GPC et refus respectés ; totaux par jour gardés 13 mois ; tableau de bord privé aux nombres exacts, dans l'onglet « Audience » du tableau de bord général ; ouverture à décider ([suivi 21](docs/suivi/21_2026-12-24_mesure_audience.md), [rapport](docs/notes/mesure_audience_2027.md)).
 
 Le 2026-12-24 aussi, fusionné, poussé et publié sur Atlas (12 h 04, `91d1596`) — Espace presse actualisé : visuels de l'interface actuelle, démonstration filmée dans le site (87 s, 1080p, sans son) à la place du montage de captures, lue dans la page ; le serveur envoie la vidéo par tranches ([suivi 22](docs/suivi/22_2026-12-24_espace_presse_video.md)).
+
+Le 2026-12-24 aussi, sur la branche `citations-pages`, ni fusionné ni publié — Phrases coupées par un changement de page de PDF, complétées à l'export : 59 fiches ([suivi 23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
 
 Le 2026-12-23 aussi, poussés et publiés sur Atlas (22 h 49, `a7d2c90`) — Tableaux des documents affichés dans les fiches ([suivi 19](docs/suivi/19_2026-12-23_tableaux_des_documents.md)) ; page et lien de 78 fiches corrigés à l'export : leur citation était cachée à la page indiquée ([suivi 20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 
@@ -69,6 +71,7 @@ Décisions datées depuis le 2026-11-05 :
 - **2026-12-23** : la fiche garde le langage de la carte : sur une jauge, le rond est la proposition et l'étoile le candidat, tous thèmes réunis ; un graphique compte chaque candidat une seule fois et n'est jamais sans ses noms ; un pictogramme n'est jamais sans ses mots ; aucune échelle ne va de l'ocre au vert, qui jugeraient la mesure ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 - **2026-12-23** : partout le même ordre, thème › sujet › candidat › proposition, avec un mot et un signe par niveau (le picto d'un thème ne sert jamais à un sujet) ; survoler un élément le fait ressortir partout où il est, sans rien effacer dans un texte ; la proposition ouverte porte un anneau qui respire lentement, jamais une lueur ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 - **2026-12-23** : un tableau n'est affiché ou envoyé à un modèle que si ses cases redonnent exactement le texte collecté ; sinon il va au contrôle. Rien n'est deviné ni recalculé, et le texte, les offsets et les identifiants ne changent pas ([19](docs/suivi/19_2026-12-23_tableaux_des_documents.md)).
+- **2026-12-24** : une phrase coupée par un changement de page est montrée entière, avec ses deux pages ; la suite est jointe à part à l'export et relue avant d'être enregistrée, la citation de la base ne change pas ([23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
 - **2026-12-23** : une fiche renvoie à la page où sa citation se voit ; la correction se fait à l'export, la base garde la page collectée ; une citation visible nulle part est listée pour une personne, qui peut choisir la page (`choix`), jamais retirée ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 - **2026-12-22** : un seul classement, celui des sujets ; le thème affiché est la catégorie du sujet, l'ancien thème ne sert plus qu'à l'historique. Une reprise, une fiche incluse ou un texte sans mesure ne pèse pas et reste lisible avec sa source. Entre deux versions, la source la plus récente l'emporte, sauf si elle dit seulement moins ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 - **2026-12-19** : en « Rangées » et sur la « Carte », un thème ouvert se compare chez tous les candidats ; seule une proposition désigne un auteur ([16](docs/suivi/16_2026-12-18_trois_affichages.md)).
@@ -86,6 +89,7 @@ Décisions datées depuis le 2026-11-05 :
 - **Espace presse** (2026-12-24, publié) : vérifier la vidéo sur un vrai iPhone et dans Firefox, et l'aperçu des partages ([22](docs/suivi/22_2026-12-24_espace_presse_video.md)).
 - **Mesure d'audience** (2026-12-24, ouverte en ligne, correctif de l'écriture publié) : vérifier un envoi réel depuis Safari et Firefox ([21](docs/suivi/21_2026-12-24_mesure_audience.md)).
 - **Pages des citations** (2026-12-23) : 78 fiches corrigées, `m-lisnard-0550` comprise ; publié, rien à faire tant que `plan` ne signale pas de PDF à comparer ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
+- **Phrases coupées** (2026-12-24, branche `citations-pages`) : à fusionner et publier sur demande ; douze résumés publiés parlent de l'outil (« texte tronqué… »), à réécrire ([23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
 
 - **Dépôts** — Surveiller les prochains envois réels et la mémoire du service après le correctif. Un signalement de notation sans axe est accepté localement. Le lien entre le 502 et l’arrêt par manque de mémoire reste à confirmer ([suivi 16](docs/suivi/16_2026-12-18_trois_affichages.md)).
 
@@ -192,6 +196,7 @@ Décisions datées depuis le 2026-11-05 :
 | [20](docs/suivi/20_2026-12-23_pages_des_citations.md) | 2026-12-23 | Citations cachées dans les PDF : contrôle de la page visible, 78 fiches corrigées à l'export |
 | [21](docs/suivi/21_2026-12-24_mesure_audience.md) | 2026-12-24 | Mesure d'audience sans identifiant : options comparées, cadre CNIL, compteur agrégé fermé par défaut, notice et refus, tableau de bord privé, tests réseau |
 | [22](docs/suivi/22_2026-12-24_espace_presse_video.md) | 2026-12-24 | Espace presse : visuels refaits, démonstration filmée dans le site, vidéo lue dans la page, prise reproductible |
+| [23](docs/suivi/23_2026-12-24_phrases_coupees.md) | 2026-12-24 | Phrases coupées par un changement de page : 59 fiches complétées à l'export, pages de relecture |
 
 ## Journal (démarrage)
 

@@ -641,6 +641,25 @@ retirée. Pour lui donner une page, ajouter à la main une entrée dans `choix` 
 {"contenu": "<content_hash du PDF>", "page": 2, "texte": "<citation exacte de la base>", "visible": 4, "motif": "<fiche et raison>", "date": "2026-12-23"}
 ```
 
+### Phrases coupées par un changement de page (`suites_citations_2027.py`)
+
+Le texte d'un PDF est rangé page par page : une phrase qui continue sur la page suivante perd sa fin, ou son début. Ce contrôle gratuit la retrouve, sans
+les en-têtes ni les pieds de page, en une vingtaine de secondes.
+
+```powershell
+python .\suites_citations_2027.py             # rapport dans runs/suites_citations_<date>.md, rien d'autre n'est écrit
+python .\suites_citations_2027.py --ecrire    # enregistre donnees/suites_citations_2027.json, lu par le prochain export
+python .\boussole_2027.py mise-a-jour
+```
+
+À relancer quand `boussole_2027.py plan` annonce des PDF à contrôler, puis relire les suites nouvelles (`git diff` du fichier, ou le rapport). Une suite
+fausse va dans `refus`, une suite que la règle ne voit pas dans `ajouts` ; `--ecrire` garde les deux :
+
+```json
+"refus": [{"contenu": "<content_hash>", "segment": "s00029", "citation": "<empreinte>", "motif": "<raison>"}],
+"ajouts": [{"contenu": "<content_hash>", "segment": "s00089", "citation": "<empreinte>", "fin": {"texte": "<texte exact>", "page": 91}}]
+```
+
 ### Tableau de bord local
 
 ```powershell
