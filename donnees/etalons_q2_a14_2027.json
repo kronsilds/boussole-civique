@@ -1,6 +1,6 @@
 {
- "valide_le": null,
- "statut": "à valider à l'aveugle (A14, 2026-12-23)",
+ "valide_le": "2026-12-24",
+ "statut": "valide par la relecture a l'aveugle du 24 decembre 2026 (27 fiches) ; 'propose' garde l'attendu avant relecture quand il a change",
  "questions": {
   "eco_depense": {
    "libelle": "Budget public",
@@ -73,11 +73,22 @@
    "origine": "recentrage net : CIR sur les TPE-PME",
    "attendu": {
     "eco_depense": [
+     "reduit"
+    ],
+    "cout": [
+     "gain_important"
+    ]
+   },
+   "propose": {
+    "eco_depense": [
      "inchange"
     ],
     "cout": [
      "sans_impact_notable"
     ]
+   },
+   "commentaires": {
+    "eco_depense": "le point du programme où se trouve la proposition cite \"La modification des seuils pour cibler l’efficacité du CIR sur les TPE PME rapporterait 3 Md€ d’économies (CAE, « Renforcer l’impact du CIR », 2022)\""
    }
   },
   "m-ruffin-0735": {
@@ -85,11 +96,23 @@
    "origine": "recentrage net : ciblage du CIR",
    "attendu": {
     "eco_depense": [
+     "reduit"
+    ],
+    "cout": [
+     "gain_important"
+    ]
+   },
+   "propose": {
+    "eco_depense": [
      "inchange"
     ],
     "cout": [
      "sans_impact_notable"
     ]
+   },
+   "commentaires": {
+    "cout": "le résumé parle de 3 Md€",
+    "eco_depense": "Le résumé et la citation parle de baisse des dépenses. Cibler les TPE-PME, diminue effectivement le Credit d'Impôt Recherche"
    }
   },
   "m-ruffin-0838": {
@@ -157,6 +180,14 @@
    "origine": "limite : indemnisation conditionnee (releve « recentrage » le 23 decembre)",
    "attendu": {
     "eco_depense": [
+     "inchange"
+    ],
+    "cout": [
+     "sans_impact_notable"
+    ]
+   },
+   "propose": {
+    "eco_depense": [
      "inchange",
      "reduit"
     ],
@@ -171,6 +202,11 @@
    "origine": "limite : mix batteries pour reduire la CSPE (releve « recentrage » le 23 decembre)",
    "attendu": {
     "eco_depense": [
+     "reduit"
+    ]
+   },
+   "propose": {
+    "eco_depense": [
      "inchange",
      "reduit"
     ]
@@ -180,6 +216,14 @@
    "titre": "Recentrage des exonérations de cotisations sociales",
    "origine": "limite : exonerations recentrees sur les salaires jusqu'a 2 SMIC",
    "attendu": {
+    "eco_depense": [
+     "augmente"
+    ],
+    "cout": [
+     "gain_important"
+    ]
+   },
+   "propose": {
     "eco_depense": [
      "inchange",
      "augmente"
@@ -194,6 +238,14 @@
    "titre": "Rationalisation et verdissement du Crédit Impôt Recherche",
    "origine": "limite : CIR recentre avec plafond reduit (economie chiffree)",
    "attendu": {
+    "eco_depense": [
+     "reduit"
+    ],
+    "cout": [
+     "gain_important"
+    ]
+   },
+   "propose": {
     "eco_depense": [
      "reduit"
     ],
@@ -213,12 +265,24 @@
     "cout": [
      "sans_impact_notable"
     ]
+   },
+   "commentaires": {
+    "cout": "Les effets indirects sur le financement de la dette publique et du logement social ne sont pas chiffrés dans le document, mais sont potentiellement importants",
+    "eco_depense": "Si l'incitation fiscale sur les fonds propres devait être financée par la seule suppression d'autres niches d'épargne (assurance-vie, PEA, épargne logement), le solde resterait proche de zéro ; l'ampleur exacte n'est pas documentée."
    }
   },
   "m-retailleau-0195": {
    "titre": "Abondement ciblé du CPF pour publics sans employeur",
    "origine": "limite : abondement CPF finance par des economies de reforme",
    "attendu": {
+    "eco_depense": [
+     "augmente"
+    ],
+    "cout": [
+     "cout_modere"
+    ]
+   },
+   "propose": {
     "eco_depense": [
      "augmente",
      "inchange"
@@ -227,12 +291,23 @@
      "cout_modere",
      "cout_important"
     ]
+   },
+   "commentaires": {
+    "cout": "montant annuel ambigu dans le texte ; public cible (demandeurs d'emploi en reconversion + salariés de TPE) vaste et mal borné ; le coût horaire réel dépendra des formations choisies (formations à l'IA généralement plus chères que la moyenne) ; on ne compte ici ni les effets d'aubaine ni les économies de la réforme qui financent la mesure."
    }
   },
   "m-roussel-0934": {
    "titre": "Arrêter les aides publiques sans critères aux grandes entreprises",
    "origine": "limite : aides retirees pour degager des moyens publics",
    "attendu": {
+    "eco_depense": [
+     "reduit"
+    ],
+    "cout": [
+     "gain_massif"
+    ]
+   },
+   "propose": {
     "eco_depense": [
      "inchange",
      "reduit"
@@ -274,6 +349,14 @@
      "reduit"
     ],
     "cout": [
+     "gain_important"
+    ]
+   },
+   "propose": {
+    "eco_depense": [
+     "reduit"
+    ],
+    "cout": [
      "gain_important",
      "gain_modere"
     ]
@@ -289,6 +372,9 @@
     "cout": [
      "gain_massif"
     ]
+   },
+   "commentaires": {
+    "cout": "10Md€ par an parait trop élevé pour être réaliste, mais c'est un jugement"
    }
   },
   "m-le-pen-0100": {
@@ -361,6 +447,14 @@
    "titre": "Abondement ciblé du CPF",
    "origine": "temoin : abondement cible du CPF",
    "attendu": {
+    "eco_depense": [
+     "augmente"
+    ],
+    "cout": [
+     "cout_modere"
+    ]
+   },
+   "propose": {
     "eco_depense": [
      "augmente"
     ],
