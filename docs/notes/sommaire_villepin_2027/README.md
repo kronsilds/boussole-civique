@@ -1,10 +1,10 @@
 # Fiches de Villepin en double entre le sommaire et les chapitres
 
-24 décembre 2026. **Les 67 rattachements proposés, puis 7 autres dans la même situation, sont validés par l’utilisateur et appliqués en local (18 h 10 et 19 h 17), pas publiés.** Aucun appel payant. Suite du [suivi 23](../../suivi/23_2026-12-24_phrases_coupees.md).
+24 décembre 2026. **Les 98 rattachements sont validés par l’utilisateur et appliqués en local, en trois lots, pas publiés** : 67 (18 h 10), 7 dans la même situation (19 h 17), 24 fiches de chapitre en double (19 h 21). Aucun appel payant. Suite du [suivi 23](../../suivi/23_2026-12-24_phrases_coupees.md).
 
-**74 fiches comptaient en trop. Villepin passe de 1 012 à 938 propositions comptées** (945 après les 67 premières). Son rang gauche – droite ne change pas (8e sur 22), mais sa position sur l’accueil des étrangers passe de +10 à +20.
+**98 fiches comptaient en trop. Villepin passe de 1 012 à 914 propositions comptées** (945, puis 938, puis 914). Son rang gauche – droite ne change pas (8e sur 22), mais sa position sur l’accueil des étrangers passe de +10 à +18.
 
-Contrôle après application : positions identiques à la simulation, seules ces 74 fiches changent de rôle, aucune autre position ne bouge, 202 pages de sujet comme avant, 717 tests passés.
+Contrôle après application : positions identiques à la simulation, seules ces 98 fiches changent de rôle, aucune autre position ne bouge, 202 pages de sujet comme avant, 717 tests passés.
 
 Chaque titre du sommaire est, mot pour mot, le début de la proposition du chapitre. Les 102 paires ont été relues avec le texte entier du chapitre.
 
@@ -24,15 +24,13 @@ S’y ajoutent deux cas inverses : la fiche du chapitre (1087, 0762) est contenu
 
 **Les 27 titres généraux sont rattachés.** Le registre du 22 décembre fait compter les deux fiches quand l’une est un « cadre » et l’autre une « application ». Cette règle ne s’applique pas ici : ces titres sont l’en-tête de la même proposition, et 24 des 27 sont redits dans le résumé de la fiche du chapitre. La paire 0794 et 1004, classée ainsi nommément, est concernée.
 
-## Reste à décider
-
-**Les 24 fiches de chapitre en double** (plus bas) : à valider à part. Villepin passerait à 914.
+**Les 24 fiches de chapitre en double sont rattachées, y compris les trois signalées à relire.** Conséquences connues : la note d’économie de 0760 (−28) ne compte plus, la transparence des salaires (0966) suit la note de 0744 (−28 au lieu de −64), et le financement des chambres d’artistes (1006) ne se lit plus que dans les passages rattachés à 0795.
 
 ## Effet sur les positions
 
 Mesuré dans la page, sur une copie des données. Le témoin sans changement redonne l’export en place.
 
-| | Avant | Les 67 | Sans les titres généraux | Appliqué : avec les 7 hors liste | Avec aussi les 24 du chapitre |
+| | Avant | Les 67 | Sans les titres généraux | Avec les 7 hors liste | Appliqué : avec aussi les 24 du chapitre |
 |---|---:|---:|---:|---:|---:|
 | **Propositions comptées** | **1 012** | **945** | **972** | **938** | **914** |
 | Économie | −27,7 | −28,2 | −27,6 | −28,5 | −28,5 |
@@ -55,7 +53,7 @@ Mesuré dans la page, sur une copie des données. Le témoin sans changement red
 | 0656, pacte de souveraineté européen | Europe 0, Alliances 0 | 0883 : −66 et −57 |
 | 1137, domaine réservé du Président | Contre-pouvoirs +51 | 0585 : +66 |
 
-L’axe sur les étrangers reste fragile : 12 fiches notées avant, 10 maintenant. Une ou deux fiches suffisent à le déplacer.
+L’axe sur les étrangers reste fragile : 12 fiches notées avant, 9 maintenant. Une ou deux fiches suffisent à le déplacer.
 
 Trois des 67 fiches portent une note que leur fiche de référence n’a pas : 1140 (Économie −32), 0732 (libertés et ordre −33) et 0609 (libertés et ordre 0). Elle ne compte plus.
 
@@ -94,7 +92,7 @@ Pour huit d’entre elles, la version complète tirée du chapitre existe déjà
 | 35 | 1139 | Commission des sages contre l’antisémitisme | 0606 | Même commission ; l’intitulé est coupé avant le racisme et l’islamophobie. |
 | 54 | 1142 | Spécialisation des centres de rétention | 0624 | Intitulé coupé : 0624 dit pour qui (OQTF, trouble à l’ordre public) et dans quelles conditions. |
 | 74 | 0643 | Référendum citoyen | 1084 | Même référendum citoyen ; le chapitre donne la procédure. |
-| 80 | 1144 | Aménagement du territoire confié aux communes | 0649 | Intitulé coupé avant « aux régions ». Le titre publié dit « confié aux communes », ce qui est faux. |
+| 80 | 1144 | Aménagement du territoire confié aux régions | 0649 | Intitulé coupé avant « aux régions ». Le titre publié disait « confié aux communes » : corrigé. |
 | 82 | 0651 | Loi-programme de développement économique outre-mer | 0880 | Même loi programme ; l’intitulé est coupé avant « pour les outre-mer d’une durée de 15 ans ». |
 | 87 | 0656 | Pacte de souveraineté européen | 0883 | Même pacte ; le chapitre en donne le contenu. |
 | 88 | 0657 | Réforme de l’OTAN | 0884 | Même réforme de l’OTAN ; le chapitre dit laquelle (pilier européen). |
@@ -217,15 +215,9 @@ Laissées de côté :
 
 ## Trouvé en route
 
-- **1144 publie un titre faux** : « Aménagement du territoire confié aux communes ». Le texte dit « aux régions ». Il ne pèse plus, mais reste visible dans la fiche 0649, sous « Autres passages » : à corriger.
+- **1144 publiait un titre faux**, « Aménagement du territoire confié aux communes », alors que le texte dit « aux régions ». Titre corrigé le 24 décembre à 19 h 33 ([texte](titre_1144.json)), validé par l’utilisateur ; l’ancien reste dans l’historique de la base.
 - **0697 parle encore de l’outil** : « le texte s’interrompt avant de préciser son contenu ». Ce résumé ne s’affiche plus depuis le rattachement.
 
-## Appliquer la suite
+## Script
 
-Les lots `sommaire`, `inverse` et `hors_liste` sont faits. Pour le dernier, `chapitre`, [appliquer.py](appliquer.py) montre d’abord ce qui changerait et n’écrit qu’avec `--ecrire --validee-le`. Pour écarter une fiche, remplacer sa décision par « inchangée » dans [decisions.csv](decisions.csv).
-
-```powershell
-python -B docs\notes\sommaire_villepin_2027\appliquer.py --racine . --lots chapitre
-```
-
-Ensuite, `python .\boussole_2027.py mise-a-jour` refait l’export, sans appel payant.
+[appliquer.py](appliquer.py) a appliqué les quatre lots de [decisions.csv](decisions.csv). Le relancer ne fait rien, sauf si un rattachement a été retiré de `roles_propositions_2027.json`. Il s’arrête si un texte a changé depuis la lecture.

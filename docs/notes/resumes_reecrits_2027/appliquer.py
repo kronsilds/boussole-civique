@@ -1,6 +1,6 @@
 """Applique des résumés réécrits à la main et validés (textes.json, à côté) : une version « precisee » par fiche, son rôle et son sujet.
 
-    python -B docs/notes/resumes_reecrits_2027/appliquer.py --racine DOSSIER [--ecrire]
+    python -B docs/notes/resumes_reecrits_2027/appliquer.py --racine DOSSIER [--textes FICHIER.json] [--ecrire]
 
 Sans --ecrire : montre ce qui changerait, n'écrit rien. Aucun appel. L'ancienne version et les sources restent dans la base, et une
 relecture du même document ne remet pas l'ancien texte (`complete`, base_2027.texte_connu). Écrit la base (avec sa copie dans
@@ -48,13 +48,14 @@ def appliquer(base, roles, sujets, textes, date):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--racine", required=True)
+    ap.add_argument("--textes", type=Path, default=ICI / "textes.json")
     ap.add_argument("--ecrire", action="store_true")
     args = ap.parse_args()
     c = chemins(args)
     base = charger_base(c)
     f_roles, f_sujets = c["donnees"] / RO.FICHIER, c["donnees"] / "classement_sous_themes_2027.json"
     roles, sujets = (json.loads(f.read_text(encoding="utf-8")) for f in (f_roles, f_sujets))
-    textes = json.loads((ICI / "textes.json").read_text(encoding="utf-8"))
+    textes = json.loads(args.textes.read_text(encoding="utf-8"))
     faites = appliquer(base, roles, sujets, textes, B.maintenant())
     for uid in faites:
         print(uid, "|", roles["roles"][uid]["role"], *roles["roles"][uid]["vers"], "|", sujets[uid][0], "|", textes["fiches"][uid]["description"])
