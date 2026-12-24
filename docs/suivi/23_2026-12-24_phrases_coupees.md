@@ -3,7 +3,7 @@
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
 > [22](22_2026-12-24_espace_presse_video.md).
 
-**Fait sur la branche `citations-pages`, à partir de `d8253e3`, en commits locaux ; ni fusionné, ni poussé, ni publié. Aucun appel payant.**
+**Fusionné dans `pipeline-unifie` (avance rapide), poussé et publié sur Atlas le 2026-12-24 à 17 h 14 (`6e44bff`), à la demande d'Olivier. Aucun appel payant.**
 
 ## Constat
 
@@ -21,6 +21,11 @@ citation doit tenir dans une page. La phrase finit en haut de la page 31 (« con
 - **Pages de relecture** : la suite s'affiche en gris après la citation, avec sa raison, sans entrer dans ce que lisent les modèles.
 - `boussole_2027.py plan` signale les PDF à contrôler.
 
+## Publication
+
+- Export local comparé à celui en ligne avant l'envoi : 14 840 propositions, seuls `qs` (38) et `qd` (21) changent. 717 tests passés.
+- En ligne : export identique à celui du PC, fiches et page fixe de Roussel contrôlées, recherche « Sens » et mesure d'audience toujours ouvertes, réponses des relecteurs intactes.
+
 ## Trouvé en route
 
 - La validation v8 montre souvent un ancien texte : 23 de ses 42 fiches gardent le résumé d'avant la réextraction du 9 décembre, dont la fiche 1, où « (suite du texte non
@@ -30,5 +35,4 @@ citation doit tenir dans une page. La phrase finit en haut de la page 31 (« con
 
 ## Reste à faire
 
-- Fusionner, refaire l'export, publier : sur demande.
 - Réécrire ces douze résumés (corrections à la main dans le tableau de bord).

@@ -8,7 +8,7 @@ Le 2026-12-24, fusionné, poussé, publié sur Atlas (10 h 56, `3603ee5`) et **o
 
 Le 2026-12-24 aussi, fusionné, poussé et publié sur Atlas (12 h 04, `91d1596`) — Espace presse actualisé : visuels de l'interface actuelle, démonstration filmée dans le site (87 s, 1080p, sans son) à la place du montage de captures, lue dans la page ; le serveur envoie la vidéo par tranches ([suivi 22](docs/suivi/22_2026-12-24_espace_presse_video.md)).
 
-Le 2026-12-24 aussi, sur la branche `citations-pages`, ni fusionné ni publié — Phrases coupées par un changement de page de PDF, complétées à l'export : 59 fiches ([suivi 23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
+Le 2026-12-24 aussi, fusionné, poussé et publié sur Atlas (17 h 14, `6e44bff`) — Phrases coupées par un changement de page de PDF, complétées à l'export : 59 fiches ([suivi 23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
 
 Le 2026-12-23 aussi, poussés et publiés sur Atlas (22 h 49, `a7d2c90`) — Tableaux des documents affichés dans les fiches ([suivi 19](docs/suivi/19_2026-12-23_tableaux_des_documents.md)) ; page et lien de 78 fiches corrigés à l'export : leur citation était cachée à la page indiquée ([suivi 20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 
@@ -26,7 +26,7 @@ Historique des mises à jour — 2026-12-21 (corrections de la carte et des form
 - **Corpus** : 14 840 fiches de 20 candidats et 2 candidatures retirées, 462 documents. 13 743 comptent : les reprises, les fiches incluses et les textes sans mesure restent lisibles sans peser ([17](docs/suivi/17_2026-12-22_migration_sujets.md)). En ligne : export du 2026-12-22. Mises à jour par la chaîne `mise-a-jour --complet` ; les propositions nouvelles ou modifiées reçoivent aussi leur sous-thème et leurs réponses (étape 4b), sous le même plafond.
 - **Classement** : un seul classement, 213 sujets rangés dans 20 catégories ; questions à réponses fermées sur 25 sujets, 1 696 propositions codées par un modèle, **non vérifiées** par une personne ([16](docs/suivi/16_2026-12-18_trois_affichages.md)) ; 1 803 affichées, quatre sujets ayant été reformulés ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 - **Notation** : questionnaire q2, positions par axe ([09](docs/suivi/09_2026-11-10_11_questionnaire_q2.md), [13](docs/suivi/13_2026-12-02_questionnaire_v8.md), [15](docs/suivi/15_2026-12-07_mise_a_jour_et_modeles_dans_env.md)).
-- **Site** (https://atlasdesprogrammes.fr, dernière publication le 2026-12-23) : affichages « Sujet », « Rangées » et « Carte », un seul défilement de page ; pages fixes /candidats/ et /themes/ sous le même bandeau, thème clair ou sombre gardé d'une page à l'autre ; recherche par les mots et par le sens ; pages Avertissement, Méthode, Coulisses, Journal, Sources et Contribuer ; seconde lecture humaine.
+- **Site** (https://atlasdesprogrammes.fr, dernière publication le 2026-12-24) : affichages « Sujet », « Rangées » et « Carte », un seul défilement de page ; pages fixes /candidats/ et /themes/ sous le même bandeau, thème clair ou sombre gardé d'une page à l'autre ; recherche par les mots et par le sens ; pages Avertissement, Méthode, Coulisses, Journal, Sources et Contribuer ; seconde lecture humaine.
 - **Sur le PC** : tableau de bord (`boussole_2027.py tableau-de-bord`), registre local des candidats et veille de leurs sites ([10](docs/suivi/10_2026-11-20_veille_independante.md)).
 
 ## État au 2026-11-11 (ancien, remplacé ci-dessus)
@@ -89,7 +89,7 @@ Décisions datées depuis le 2026-11-05 :
 - **Espace presse** (2026-12-24, publié) : vérifier la vidéo sur un vrai iPhone et dans Firefox, et l'aperçu des partages ([22](docs/suivi/22_2026-12-24_espace_presse_video.md)).
 - **Mesure d'audience** (2026-12-24, ouverte en ligne, correctif de l'écriture publié) : vérifier un envoi réel depuis Safari et Firefox ([21](docs/suivi/21_2026-12-24_mesure_audience.md)).
 - **Pages des citations** (2026-12-23) : 78 fiches corrigées, `m-lisnard-0550` comprise ; publié, rien à faire tant que `plan` ne signale pas de PDF à comparer ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
-- **Phrases coupées** (2026-12-24, branche `citations-pages`) : à fusionner et publier sur demande ; douze résumés publiés parlent de l'outil (« texte tronqué… »), à réécrire ([23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
+- **Phrases coupées** (2026-12-24, publié) : douze résumés publiés parlent de l'outil (« texte tronqué… »), à réécrire ([23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
 
 - **Dépôts** — Surveiller les prochains envois réels et la mémoire du service après le correctif. Un signalement de notation sans axe est accepté localement. Le lien entre le 502 et l’arrêt par manque de mémoire reste à confirmer ([suivi 16](docs/suivi/16_2026-12-18_trois_affichages.md)).
 
