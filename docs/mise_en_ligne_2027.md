@@ -89,7 +89,7 @@ python .\relecture_site_2027.py liens                       # nombre de fiches r
 Le paquet contient `mesure_2027.py`, mais rien n'est compté tant que le service n'est pas lancé avec `--mesure` : sans l'option, la page garde « ne mesure pas l'audience » et `/api/mesure` répond 404. Ce qui est compté, ce qui ne l'est jamais, le cadre CNIL et les limites : [notes/mesure_audience_2027.md](notes/mesure_audience_2027.md).
 
 - **Ouvrir** (sur décision) : ajouter `--mesure` à `ExecStart` dans `/etc/systemd/system/boussole-constellation.service` (jamais `--mesure-hote` ni `--mesure-automates` en ligne), puis `systemctl daemon-reload && systemctl restart boussole-constellation`. Vérifier la balise `atlas-mesure` dans la page, la notice et le bouton dans les Mentions légales, puis, après une visite et une minute, `donnees/mesure_2027.json` (des jours et des totaux, rien d'autre) ; vérifier qu'aucun journal (Caddy, service, hébergeur) ne garde d'adresse.
-- **Lire** : `.\deploiement\synchroniser.ps1 -Hote atlas` rapporte les totaux sur le PC, puis `python .\rapport_mesure_2027.py` écrit le tableau de bord privé dans `runs/` (`--demo` : données fictives).
+- **Lire** : `.\deploiement\synchroniser.ps1 -Hote atlas` rapporte les totaux sur le PC, puis l'onglet « Audience » du tableau de bord (`boussole_2027.py tableau-de-bord`) les montre ; `python .\rapport_mesure_2027.py` écrit la même page dans `runs/` (`--demo` : données fictives).
 - **Revenir en arrière** : retirer `--mesure`, `daemon-reload`, `restart`. Pour effacer les totaux : `donnees/mesure_2027.json` sur le VPS et sur le PC. Un paquet ne remplace jamais ce fichier (l'installateur le refuse).
 
 ## Recherche par le sens

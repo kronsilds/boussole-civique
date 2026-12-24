@@ -4,10 +4,11 @@
   python .\\rapport_mesure_2027.py --jours 7              # periode plus courte (28 jours par defaut)
   python .\\rapport_mesure_2027.py --demo                 # meme page sur des donnees FICTIVES, pour voir le tableau de bord
 
-Ecrit runs/mesure_audience_<date>.html (runs/ est ignore par git) et imprime un resume. Comme le recommande la CNIL pour des
-statistiques anonymes, tout nombre affiche est arrondi a la dizaine la plus proche (de 1 a 4 : « < 5 »), barres comprises.
-Ces nombres comptent des chargements de pages et des gestes, jamais des personnes : ni visiteurs uniques, ni sessions, ni
-parcours (docs/notes/mesure_audience_2027.md, « Ce que les chiffres ne disent pas »). Aucun appel reseau.
+Ecrit runs/mesure_audience_<date>.html (runs/ est ignore par git) et imprime un resume. La meme page s'ouvre dans l'onglet
+« Audience » du tableau de bord general (tableau_de_bord_2027.py, adresse /audience). Nombres exacts (decision du
+2026-12-24 : pas d'arrondi a la dizaine, la page reste privee). Ces nombres comptent des chargements de pages et des
+gestes, jamais des personnes : ni visiteurs uniques, ni sessions, ni parcours
+(docs/notes/mesure_audience_2027.md, « Ce que les chiffres ne disent pas »). Aucun appel reseau.
 """
 from __future__ import annotations
 
@@ -58,18 +59,12 @@ MOIS = ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sep
 JOURS = ("lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim.")
 
 
-def arrondi(n: float) -> int:
-    """Dizaine la plus proche (5 -> 10)."""
-    return int(math.floor(n / 10 + 0.5) * 10)
+SEUIL_TAUX = 100  # en dessous, une proportion ne veut rien dire : « — »
 
 
 def montrer(n: int, espace: str = "\u202f") -> str:
-    """Nombre arrondi pour l'affichage ; la console Windows (cp1252) veut une espace ordinaire."""
-    if n <= 0:
-        return "0"
-    if n < 5:
-        return "< 5"
-    return f"{arrondi(n):,}".replace(",", espace)
+    """Nombre exact, milliers separes ; la console Windows (cp1252) veut une espace ordinaire."""
+    return f"{max(0, int(n)):,}".replace(",", espace)
 
 
 def court(j: str) -> str:
@@ -140,14 +135,14 @@ def demo(fin: date | None = None, jours: int = 70, graine: int = 2027) -> dict:
 
 
 def liste(titre: str, valeurs: list[tuple[str, int]], base: int | None = None, suite: str = "") -> str:
-    """Une barre par valeur, la plus grande d'abord, longueur et nombre arrondis ; « pour 100 » si `base` est donnee."""
-    maxi = max([arrondi(n) for _, n in valeurs] + [10])
+    """Une barre par valeur, la plus grande d'abord ; « pour 100 » si `base` est donnee."""
+    maxi = max([n for _, n in valeurs] + [1])
     lignes = []
     for libelle, n in sorted(valeurs, key=lambda x: -x[1]):
-        taux = f"{100 * n / base:.0f}" if base and arrondi(base) >= 100 and n else "—"
+        taux = f"{100 * n / base:.0f}" if base and base >= SEUIL_TAUX and n else "—"
         info = f"{libelle} : {montrer(n)}" + (f", {taux} pour 100 chargements de la carte" if taux != "—" else "")
         lignes.append(f'<li title="{html.escape(info)}"><span class="lib">{html.escape(libelle)}</span>'
-                      f'<span class="piste"><span class="barre" style="width:{100 * arrondi(n) / maxi:.1f}%"></span></span>'
+                      f'<span class="piste"><span class="barre" style="width:{100 * n / maxi:.1f}%"></span></span>'
                       f'<span class="val">{montrer(n)}</span>' + (f'<span class="taux">{taux}</span>' if base is not None else "") + "</li>")
     entete = '<li class="tete"><span></span><span></span><span class="val">nombre</span><span class="taux">pour 100</span></li>' if base is not None else ""
     return f'<section class="carte"><h2>{html.escape(titre)}</h2><ol class="barres">{entete}{"".join(lignes)}</ol>{suite}</section>'
@@ -166,7 +161,7 @@ def evolution(data: dict, jours: list[str]) -> str:
     """Chargements de pages par jour : une barre par jour, une infobulle, et le tableau des jours dans un repli."""
     valeurs = [(j, somme(totaux(data, [j]), "vue")) for j in jours]
     larg, haut, gauche, bas = 760, 190, 44, 24
-    maxi = max([arrondi(n) for _, n in valeurs] + [10])
+    maxi = max([n for _, n in valeurs] + [4])
     ordre = 10 ** math.floor(math.log10(maxi / 3))
     pas = next(m * ordre for m in (1, 2, 5, 10) if maxi / (m * ordre) <= 4)  # graduations rondes, quatre au plus
     haut_axe = math.ceil(maxi / pas) * pas
@@ -178,11 +173,11 @@ def evolution(data: dict, jours: list[str]) -> str:
         svg.append(f'<line class="grille" x1="{gauche}" x2="{larg}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
                    f'<text class="axe" x="{gauche - 6}" y="{y(v) + 4:.1f}" text-anchor="end">{montrer(int(v)) if v else 0}</text>')
     for i, (j, n) in enumerate(valeurs):
-        x, h = gauche + i * w + 1, max(0.0, y(0) - y(arrondi(n)))
+        x, h = gauche + i * w + 1, max(0.0, y(0) - y(n))
         parts = ", ".join(f"{nom.lower()} {montrer(somme(totaux(data, [j]), 'vue', None, a))}" for a, nom in APPAREILS.items())
         info = f"{long(j)} : {montrer(n)} chargements ({parts})"
         svg.append(f'<g class="jour" data-info="{html.escape(info)}"><rect class="cible" x="{x - 1:.1f}" y="0" width="{w:.1f}" height="{haut - bas}"/>'
-                   f'<rect class="colonne" x="{x:.1f}" y="{y(arrondi(n)):.1f}" width="{max(1.0, w - 2):.1f}" height="{h:.1f}" rx="1.5"/></g>')
+                   f'<rect class="colonne" x="{x:.1f}" y="{y(n):.1f}" width="{max(1.0, w - 2):.1f}" height="{h:.1f}" rx="1.5"/></g>')
         if date.fromisoformat(j).weekday() == 0 or i == 0:
             svg.append(f'<text class="axe" x="{x:.1f}" y="{haut - 6}">{court(j)}</text>')
     svg.append("</svg>")
@@ -196,14 +191,15 @@ def tuile(titre: str, valeur: str, note: str = "") -> str:
     return f'<div class="tuile"><span class="t">{html.escape(titre)}</span><b>{valeur}</b><span class="n">{html.escape(note)}</span></div>'
 
 
-def page(data: dict, jours: int, genere: datetime) -> str:
+def page(data: dict, jours: int, genere: datetime, theme: str | None = None, integre: bool = False) -> str:
+    """Page complete. `theme` (light, dark) force le theme ; `integre` : sans titre ni marges, pour l'onglet du tableau de bord."""
     ici = periode(data, jours)
     avant = periode(data, jours, (date.fromisoformat(ici[0]) - timedelta(days=1)).isoformat())
     t, t0 = totaux(data, ici), totaux(data, avant)
     vues, vues0 = somme(t, "vue"), somme(t0, "vue")
     carte = sum(somme(t, "vue", v) for v in CARTE)
     mobile = somme(t, "vue", None, "mobile")
-    part_mobile = f"{100 * mobile / vues:.0f} %" if arrondi(vues) >= 100 else "—"
+    part_mobile = f"{100 * mobile / vues:.0f} %" if vues >= SEUIL_TAUX else "—"
     tuiles = [
         tuile("Chargements de pages", montrer(vues), f"période précédente : {montrer(vues0)}" if vues0 else "pas de période précédente"),
         tuile("Par jour, en moyenne", montrer(round(vues / jours)), f"sur {jours} jours"),
@@ -220,14 +216,19 @@ def page(data: dict, jours: int, genere: datetime) -> str:
               if data.get("fictif") else "")
     jours_connus = sorted(data["jours"])
     etendue = f"{long(jours_connus[0])} au {long(jours_connus[-1])}" if jours_connus else "aucune donnée"
+    attr = f' data-theme="{theme}"' if theme in ("light", "dark") else ""
+    titre = "" if integre else "<h1>Mesure d’audience · Atlas des programmes</h1>\n"
     return f"""<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="fr"{attr}{' class="integre"' if integre else ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>Mesure d’audience · Atlas des programmes (privé)</title>
 <style>
-:root {{ color-scheme: light dark; --fond:#f2eee4; --carte:#fbf9f3; --piste:#ebe6d9; --ligne:#d6cebd; --encre:#1d1b17; --encre2:#4f4b43;
+:root {{ color-scheme: light; --fond:#f2eee4; --carte:#fbf9f3; --piste:#ebe6d9; --ligne:#d6cebd; --encre:#1d1b17; --encre2:#4f4b43;
   --pale:#6b655a; --barre:#4f4b43; --alerte:#7a3b12; }}
-@media (prefers-color-scheme: dark) {{ :root {{ --fond:#161412; --carte:#1e1b18; --piste:#29251f; --ligne:#3b3630; --encre:#efe9dd;
-  --encre2:#c5bdae; --pale:#978f81; --barre:#c5bdae; --alerte:#e8b38c; }} }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ color-scheme: dark; --fond:#161412; --carte:#1e1b18; --piste:#29251f;
+  --ligne:#3b3630; --encre:#efe9dd; --encre2:#c5bdae; --pale:#978f81; --barre:#c5bdae; --alerte:#e8b38c; }} }}
+:root[data-theme="dark"] {{ color-scheme: dark; --fond:#161412; --carte:#1e1b18; --piste:#29251f; --ligne:#3b3630; --encre:#efe9dd;
+  --encre2:#c5bdae; --pale:#978f81; --barre:#c5bdae; --alerte:#e8b38c; }}
+.integre body {{ background:transparent; }} .integre main {{ padding:0 0 8px; max-width:none; }}
 * {{ box-sizing: border-box; }}
 body {{ margin:0; background:var(--fond); color:var(--encre); font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }}
 main {{ max-width:1180px; margin:0 auto; padding:24px 20px 48px; }}
@@ -255,9 +256,8 @@ svg .colonne {{ fill:var(--barre); }} svg .cible {{ fill:transparent; }} svg .jo
   max-width:300px; transform:translate(-50%,-110%); }}
 .limites {{ color:var(--encre2); }} .limites li {{ margin:4px 0; }}
 </style></head><body><main>
-<h1>Mesure d’audience · Atlas des programmes</h1>
-<p class="sous">Privé, sur ce PC. Période : {long(ici[0])} au {long(ici[-1])} ({jours} jours). Données conservées : {etendue}.
-Nombres arrondis à la dizaine (de 1 à 4 : « &lt; 5 »). Généré le {genere:%d/%m/%Y à %H h %M}.</p>
+{titre}<p class="sous">Privé, sur ce PC. Période : {long(ici[0])} au {long(ici[-1])} ({jours} jours). Données conservées : {etendue}.
+Généré le {genere:%d/%m/%Y à %H h %M}.</p>
 {fictif}
 <div class="tuiles">{"".join(tuiles)}</div>
 <div class="grille-cartes">
@@ -289,10 +289,21 @@ Nombres arrondis à la dizaine (de 1 à 4 : « &lt; 5 »). Généré le {genere:
 """
 
 
+def absent(fichier: Path, integre: bool = False) -> str:
+    """Page affichee quand aucun total n'a encore ete rapporte du VPS."""
+    return ('<!doctype html><html lang="fr"' + (' class="integre"' if integre else "") + '><head><meta charset="utf-8">'
+            '<meta name="robots" content="noindex, nofollow"><title>Mesure d’audience (privé)</title>'
+            '<style>body{margin:0;font:14px/1.5 system-ui,sans-serif;color:#4f4b43}p{margin:12px 0}'
+            '@media (prefers-color-scheme: dark){body{color:#c5bdae}}.integre body{background:transparent}</style></head><body>'
+            f'<p>Aucun total dans <code>{html.escape(str(fichier))}</code> : la mesure n’a encore rien compté, '
+            'ou <code>deploiement\\synchroniser.ps1</code> ne l’a pas rapporté sur ce PC. '
+            'Cocher « Données fictives » pour voir le tableau de bord.</p></body></html>')
+
+
 def resume(data: dict, jours: int) -> list[str]:
     t = totaux(data, periode(data, jours))
     lignes = [f"Mesure d'audience, {jours} derniers jours{' (DONNEES FICTIVES)' if data.get('fictif') else ''} : "
-              f"{montrer(somme(t, 'vue'), ' ')} chargements de pages (arrondi a la dizaine)."]
+              f"{montrer(somme(t, 'vue'), ' ')} chargements de pages."]
     for e in ("provenance", "affichage", "fiche", "recherche"):
         meilleurs = sorted(MS.EVENEMENTS[e], key=lambda v: -somme(t, e, v))[:3]
         lignes.append(f"  {e} : " + ", ".join(f"{v} {montrer(somme(t, e, v), ' ')}" for v in meilleurs))

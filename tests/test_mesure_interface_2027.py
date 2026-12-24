@@ -98,7 +98,7 @@ class MesureNavigateurTests(unittest.TestCase):
 
     def ouvrir(self, page, chemin="/", referent=None):
         page.goto(self.base + chemin, referer=referent)
-        page.wait_for_function("typeof D !== 'undefined' && D && D.proposals")
+        page.wait_for_function("() => typeof D !== 'undefined' && D && D.proposals")
         return page
 
     def envoyer(self, page):
@@ -184,7 +184,7 @@ class MesureNavigateurTests(unittest.TestCase):
         page.locator("#modeSens").click()
         page.locator("#search").fill("retraite à 60 ans")
         page.locator("#search").press("Enter")                         # par le sens : le texte part à /api/recherche, pas à la mesure
-        page.wait_for_function("!SENS_ATTENTE")
+        page.wait_for_function("() => !SENS_ATTENTE")
         envois = self.envoyer(page)
         self.assertTrue(envois)
         self.verifier_reseau()
@@ -266,9 +266,9 @@ class MesureNavigateurTests(unittest.TestCase):
         self.assertEqual(page.evaluate("localStorage.getItem('atlas-mesure')"), "refus")
         self.assertIn("ne compte rien", page.locator("#mesureEtat").inner_text())
         page.goto(self.base + "/#carte?affichage=sujet")
-        page.wait_for_function("typeof D !== 'undefined' && D && D.proposals")
+        page.wait_for_function("() => typeof D !== 'undefined' && D && D.proposals")
         page.reload()
-        page.wait_for_function("typeof D !== 'undefined' && D && D.proposals")
+        page.wait_for_function("() => typeof D !== 'undefined' && D && D.proposals")
         page.locator('#niveauChoix button[data-vue="carte"]').click()
         page.evaluate("mesureEnvoyer()")
         page.wait_for_timeout(200)
@@ -313,14 +313,14 @@ class MesureNavigateurTests(unittest.TestCase):
         self.serveur()
         page = self.page()
         page.goto(self.base + "/candidats/a", referer="https://www.qwant.com/")
-        page.wait_for_function("typeof mesureEnvoyer === 'function'")
+        page.wait_for_function("() => typeof mesureEnvoyer === 'function'")
         self.garder_les_liens_sortants(page)
         page.locator("article .source a").first.click()
         page.locator("details:has(form.chercher) > summary").first.click()
         page.locator("form.chercher #chercher").fill("retraite")
         with page.expect_navigation():
             page.locator("form.chercher #chercher").press("Enter")     # vers la constellation filtrée : une recherche, une vue précise
-        page.wait_for_function("typeof D !== 'undefined' && D && D.proposals")
+        page.wait_for_function("() => typeof D !== 'undefined' && D && D.proposals")
         self.envoyer(page)
         self.verifier_reseau()
         self.assertEqual(self.totaux(), {"vue.candidat.ordinateur": 1, "provenance.moteur.ordinateur": 1, "source.document.ordinateur": 1,

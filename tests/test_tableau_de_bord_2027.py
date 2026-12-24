@@ -47,6 +47,24 @@ class DashboardTests(unittest.TestCase):
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read())
 
+    def page(self, path):
+        with urllib.request.urlopen(self.url + path) as r:
+            return r.headers, r.read().decode("utf-8")
+
+    def test_onglet_audience(self):
+        import mesure_2027 as MS
+        entetes, texte = self.page("/audience?integre=1")
+        self.assertIn("Aucun total", texte)
+        self.assertEqual(entetes["Cache-Control"], "no-store")
+        self.assertIn("DONNÉES FICTIVES", self.page("/audience?integre=1&demo=1&jours=7&theme=dark")[1])
+        MS.ecrire(self.dir / MS.FICHIER, {**MS.vide(), "jours": {"2026-12-24": {"vue.accueil.mobile": 1237, "fiche.proposition.ordinateur": 3}}})
+        texte = self.page("/audience?integre=1&jours=9999")[1]
+        self.assertIn("1\u202f237", texte)
+        self.assertNotIn("FICTIVES", texte)
+        self.assertIn('class="integre"', texte)
+        with urllib.request.urlopen(self.url + "/") as r:
+            self.assertIn('data-vue="audience"', r.read().decode("utf-8"))
+
     def test_page_state_and_queue(self):
         with urllib.request.urlopen(self.url + "/") as r:
             self.assertIn("Boussole", r.read().decode("utf-8"))

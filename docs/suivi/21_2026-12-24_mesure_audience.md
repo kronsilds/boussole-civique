@@ -45,8 +45,9 @@ d'activé en production.
 - Page : notice « avec mesure » dans l'Avertissement et les Mentions légales (ce qui est compté, ce qui ne l'est jamais, 13 mois,
   DNT et GPC, bouton « Ne pas compter mes visites », refus gardé en stockage local) ; servie seulement quand la mesure est
   ouverte, sinon la phrase actuelle reste.
-- [rapport_mesure_2027.py](../../rapport_mesure_2027.py) : tableau de bord privé (page HTML dans `runs/`), tout arrondi à la
-  dizaine, chiffres clés, chargements par jour, entrées, provenance, appareils, usages avec taux pour 100 chargements de la carte,
+- [rapport_mesure_2027.py](../../rapport_mesure_2027.py) : tableau de bord privé, dans l'onglet « Audience » du tableau de bord
+  général (`/audience`) ou en page HTML dans `runs/` ; nombres exacts (Olivier, 2026-12-24 : pas d'arrondi à la dizaine,
+  critère de l'outil CNIL donc non suivi, la page restant privée) ; chiffres clés, chargements par jour, entrées, provenance, appareils, usages avec taux pour 100 chargements de la carte,
   limites ; `--demo` sur des données fictives. Regardé en clair, en sombre et sur téléphone.
 - Paquet et déploiement : `mesure_2027.py` dans le paquet et les fichiers essentiels de l'installateur, qui refuse un paquet
   contenant les totaux ; `synchroniser.ps1` rapporte les totaux sur le PC. Le service en ligne reste sans `--mesure`.

@@ -48,7 +48,7 @@ Pages lues : [Mesurer la fréquentation de vos sites web et de vos applications]
 | Pas d'UTM ni d'identifiant de campagne ; référent limité au domaine | Le référent n'est jamais envoyé : le navigateur réduit son nom d'hôte à une famille (moteur, LinkedIn, presse…). |
 | Pas d'identifiant multi-sites ; IP tronquée si elle sert à localiser ; empreinte limitée dans le temps | Aucun identifiant, aucune empreinte, aucune localisation. L'IP ne sert qu'à limiter le débit, en mémoire. |
 | Pas de mesure de couverture unifiée, pas de rejeu de session, pas de suivi individuel | Aucun : les compteurs partent par paquets sans ordre ni heure et sont aussitôt fondus dans des totaux par jour. |
-| Rapports anonymes, présentés à la dizaine la plus proche ; aucune combinaison de critères ne doit isoler quelqu'un | Le tableau de bord arrondit tout à la dizaine (« < 5 » de 1 à 4). Les seuls croisements gardés sont un compteur × l'appareil. |
+| Rapports anonymes, présentés à la dizaine la plus proche ; aucune combinaison de critères ne doit isoler quelqu'un | **Non suivi pour l'arrondi** : le tableau de bord donne les nombres exacts (choix d'Olivier du 2026-12-24 ; il reste privé, sur le PC, et rien n'est publié). Les seuls croisements gardés sont un compteur × l'appareil, sans heure ni ordre : un nombre exact ne permet pas d'isoler une personne. Si les chiffres devaient être montrés hors de l'équipe, les arrondir. |
 | Opposition par un bouton dans la politique de confidentialité, refus gardé dans la durée | Bouton dans les Mentions légales (« Ne pas compter mes visites »), refus gardé dans le stockage local du navigateur. DNT et GPC valent refus. |
 | Durées : traceurs 13 mois, données 25 mois au plus (recommandations) | Aucun traceur de mesure ; totaux effacés après 13 mois (395 jours). |
 | Sous-traitance (DPA, pas de réutilisation) | Sans objet : aucun prestataire ; l'hébergeur ne reçoit que ce qu'il héberge déjà. |
@@ -121,14 +121,18 @@ caddy` et `journalctl -u boussole-constellation` ne contiennent aucune adresse, 
 
 ```powershell
 .\deploiement\synchroniser.ps1 -Hote atlas      # rapporte donnees/mesure_2027.json
-python .\rapport_mesure_2027.py                 # runs/mesure_audience_<date>.html (28 derniers jours ; --jours N)
+python .\boussole_2027.py tableau-de-bord       # onglet « Audience » (http://127.0.0.1:8765) : période, données fictives
+python .\rapport_mesure_2027.py                 # la même page en fichier : runs/mesure_audience_<date>.html (--jours N)
 python .\rapport_mesure_2027.py --demo          # même page sur des données FICTIVES, bandeau en tête
 ```
 
-Page HTML autonome, sur le PC (runs/ est ignoré par git), en clair ou sombre selon le système : chiffres clés et comparaison avec
+La page est dans l'onglet « Audience » du tableau de bord général (adresse `/audience`, recalculée à chaque ouverture, même
+accès que le reste du tableau de bord : l'ordinateur, ou le lien à jeton du téléphone), avec le choix de la période (7, 28,
+90 jours ou 13 mois), une case « Données fictives » et le thème clair ou sombre du tableau de bord. `rapport_mesure_2027.py`
+écrit la même page en fichier, sur le PC (runs/ est ignoré par git), en clair ou sombre selon le système : chiffres clés et comparaison avec
 la période précédente, chargements par jour (infobulle et tableau des jours), entrées, provenance, appareils, puis chaque usage
 avec son nombre et son taux « pour 100 chargements de la carte » (seulement au-delà d'une centaine de chargements), chacun
-détaillable par appareil. Tous les nombres et toutes les longueurs de barre sont arrondis à la dizaine. Un encadré rappelle
+détaillable par appareil. Les nombres sont exacts (pas d'arrondi, voir § 3). Un encadré rappelle
 ce que les chiffres ne disent pas.
 
 **Ce que les chiffres ne disent pas** : ni visiteurs uniques, ni sessions, ni durée, ni taux de rebond ou de retour, ni
@@ -149,7 +153,7 @@ Ouvrir, après décision d'Olivier :
 3. Vérifier : `curl -s https://atlasdesprogrammes.fr/ | grep atlas-mesure` montre la balise ; la page Mentions légales montre la
    notice et le bouton ; après une visite et une minute, `donnees/mesure_2027.json` existe et ne contient que des jours et des
    totaux ; les journaux de Caddy et du service ne contiennent aucune adresse.
-4. Le lendemain : `synchroniser.ps1`, puis `rapport_mesure_2027.py`.
+4. Le lendemain : `synchroniser.ps1`, puis l'onglet « Audience » du tableau de bord.
 
 Revenir en arrière : retirer `--mesure` de `ExecStart`, `daemon-reload`, `restart`. La page revient aussitôt à « ne mesure pas
 l'audience », la balise et le bouton disparaissent, `/api/mesure` répond 404. Pour effacer aussi les totaux :
@@ -170,7 +174,7 @@ Validé ici, sans appel réseau extérieur :
 - `tests/test_mesure_2027.py` (19 tests) : liste fermée et refus de tout le reste (identifiants, adresses, textes, nombres
   invalides), concordance des listes serveur et navigateur, totaux par jour sans donnée brute, conservation de 13 mois, fichier
   illisible non écrasé, notice servie dans une seule version, route fermée par défaut (404, ni balise ni script), DNT et GPC non
-  comptés côté serveur, limite de débit et oubli des adresses, arrondi du tableau de bord, module dans le paquet et protégé par l'installateur, service
+  comptés côté serveur, limite de débit et oubli des adresses, nombres et modes (thème, onglet) du tableau de bord, module dans le paquet et protégé par l'installateur, service
   en ligne sans `--mesure`.
 - `tests/test_mesure_interface_2027.py` (8 tests, Chromium, vrai serveur sur une copie temporaire du site, toutes les requêtes
   interceptées et toute adresse extérieure coupée) : un parcours complet (porte de l'accueil, affichages, liste, recherche par les
@@ -181,7 +185,9 @@ Validé ici, sans appel réseau extérieur :
   gestes suivants comptent), depuis un navigateur piloté ou sur un autre hôte ; téléphone et provenances ; pages fixes (entrée,
   document source, recherche vers la carte). Aucune erreur JavaScript.
 - La suite complète du dépôt passe (les 44 tests navigateur de la fiche compris, `mesure.js` chargé et inerte).
-- Le tableau de bord a été regardé en clair, en sombre et sur un écran de téléphone, sur les données fictives.
+- Le tableau de bord a été regardé en clair, en sombre et sur un écran de téléphone, sur les données fictives ; l'onglet
+  « Audience » du tableau de bord général dans le navigateur intégré (période, bascule du thème, hauteur du cadre qui suit les
+  replis, aucune erreur de console). `tests/test_tableau_de_bord_2027.py` couvre la route `/audience`.
 
 Pas vérifié :
 

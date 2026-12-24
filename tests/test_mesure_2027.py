@@ -208,20 +208,24 @@ class ServeurMesureTests(unittest.TestCase):
 
 
 class TableauDeBordTests(unittest.TestCase):
-    def test_nombres_arrondis_a_la_dizaine(self):
-        self.assertEqual([RM.montrer(n, " ") for n in (0, 1, 4, 5, 14, 15, 1234)], ["0", "< 5", "< 5", "10", "10", "20", "1 230"])
+    def test_nombres_exacts(self):
+        self.assertEqual([RM.montrer(n, " ") for n in (0, 1, 4, 15, 1234)], ["0", "1", "4", "15", "1 234"])
 
-    def test_page_sans_nombre_exact_ni_donnee_brute(self):
+    def test_page_nombres_exacts_theme_et_mode_integre(self):
         j = MS.jour(MIDI)
         data = {**MS.vide(), "jours": {j: {"vue.accueil.mobile": 3, "vue.candidat.ordinateur": 1237, "fiche.proposition.mobile": 47,
                                             "provenance.linkedin.tablette": 2}}}
         html = RM.page(data, 7, RM.datetime(2026, 12, 24, 10, 0))
-        for exact in ("1237", "1 237", "1\u202f237", ">47<", ">3<", ">2<"):
-            self.assertNotIn(exact, html)
-        self.assertIn("1\u202f240", html)
-        self.assertIn("&lt; 5", html)
+        for exact in ("1\u202f240", ">47<", ">2<"):
+            self.assertIn(exact, html)
+        self.assertIn("<h1>", html)
+        self.assertNotIn("data-theme", html.split("<head>")[0])
         self.assertNotIn("FICTIVES", html)
         self.assertIn("FICTIVES", RM.page(RM.demo(), 28, RM.datetime(2026, 12, 24, 10, 0)))
+        integre = RM.page(data, 7, RM.datetime(2026, 12, 24, 10, 0), "dark", True)
+        self.assertIn('<html lang="fr" data-theme="dark" class="integre">', integre)
+        self.assertNotIn("<h1>", integre)
+        self.assertNotIn('data-theme="x"', RM.page(data, 7, RM.datetime(2026, 12, 24, 10, 0), 'x"><script>', True))
 
     def test_libelles_pour_toute_la_liste(self):
         self.assertEqual({e: set(v[1]) for e, v in RM.SECTIONS.items()}, {e: set(v) for e, v in MS.EVENEMENTS.items()})
