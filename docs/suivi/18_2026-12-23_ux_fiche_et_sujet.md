@@ -196,7 +196,7 @@ chaque genre, dans 9 vues, à 1440 et 390 px : 22 genres sur 43 le perdaient sur
   il y est ramené.
 - Six tests ajoutés, dont cinq échouent avec l'ancien code ; le sixième garde l'usage à la souris. Pas testé : lecteur d'écran, téléphone réel.
 - `pipeline-unifie` (tableaux et pages des citations, `be360d4`) est repris dans la branche : 662 tests passent, focus remesuré avec une fiche à
-  tableau. Fusionné en local le 2026-12-24, ni poussé ni publié.
+  tableau. Fusionné en local, poussé et publié le 2026-12-24.
 
 ## Le nom du thème au survol, sur la carte (2026-12-24)
 
@@ -259,6 +259,13 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
   large) ; sans sujet, il fonctionnait. V va maintenant toujours à toute l'étendue des deux axes. Un test ajouté (593 en tout). Republié à
   18 h 09 : seul `survol.js` change ; V vérifié en ligne dans quatre cas, dont un sujet ouvert.
 
+## Publication du 2026-12-24 (1 h 20, `a334ad8`)
+
+- Contenu : focus dans la fiche et ses deux corrections d'affichage, nom du thème au survol, cibles, formulations, choix d'un axe. Export et
+  index inchangés ; avant l'envoi, les 14 fichiers qui différaient du site étaient exactement ceux du chantier.
+- Contrôlé en ligne : fichiers identiques au paquet, pages en 200, « Attal · Emploi » au survol, axe choisi au clavier, aucune commande de la
+  fiche sous 24 px à 1440 et 390 px, « Sens » présent, aucune erreur. Aucune relecture en cours, fichiers des volontaires intacts.
+
 ## P2 : qualité du classement (chantier à part)
 
 À ne pas mêler à l'interface ni à la renotation v8 : la v8 change les axes, pas les réponses par sujet.
@@ -284,9 +291,9 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
 - « Sens » dans l'aperçu, bouton « Chercher » et « Rangées » (`7f15210`, `bad4495`, `e43abee`) : fusionnés en local le même jour, en avance
   rapide depuis `34b7651`. Poussés et publiés le même jour.
 - Focus dans la fiche (`9f05837`, `7a8bb99`) : fusionné en local le 2026-12-24, en avance rapide depuis `be360d4`, sans fichier en commun
-  avec les changements non commités. Ni poussé, ni publié.
+  avec les changements non commités. Poussé et publié le même jour.
 - Nom du thème au survol (`86def0b`) et cibles, formulations, choix d'un axe (`43bdcb8`) : fusionnés en local le 2026-12-24, en avance rapide
-  depuis `a19f92a`, sans fichier en commun avec les changements non commités ; 666 tests passent. Ni poussés, ni publiés.
+  depuis `a19f92a`, sans fichier en commun avec les changements non commités ; 666 tests passent. Poussés et publiés le même jour.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.
