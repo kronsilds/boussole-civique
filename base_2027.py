@@ -336,7 +336,7 @@ PUBLIC_Q2 = ("portee", *Q2.TAILLES)   # reponses dont sort la portee : `portee` 
 AXES_Q2 = (*(k for k in AXES_Q1), "inst", "inter", "defense", "financement")
 REPONSES_PAR_AXE_Q2 = {
     **{axe: (*qs, "levier", "degre", *(PUBLIC_Q2 if axe in Q2.AXES_PORTEE else ()))
-       for axe, qs in {"eco": tuple(Q2.POIDS_ECO), "soc": ("soc_autorite", "soc_libertes", "soc_egalite"),
+       for axe, qs in {"eco": (*Q2.POIDS_ECO, "eco_destination"), "soc": ("soc_autorite", "soc_libertes", "soc_egalite"),
                        "sov": ("sov_niveau",), "ouverture": ("ouv_sens", "droits_statut"), "ecolo": ("env_sens",),
                        "inst": ("inst_objet", "inst_controle"), "inter": ("int_alliances",), "defense": ("def_effort",)}.items()},
     "rupture": ("degre",), "legal_instrument": ("instrument",), "cost_estimate": ("cout",), "financement": ("financement",),

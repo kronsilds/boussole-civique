@@ -9,7 +9,8 @@ Etapes, dans l'ordre :
    extraction des documents nouveaux ou modifies (update_corpus_2027.run) ;
 2. integration : seules les propositions des documents nouveaux ou modifies depuis la derniere integration
    (base.meta.documents_integres) sont rapprochees et integrees ; au premier passage, le corpus actuel sert d'amorce ;
-3. annotation q1 des mesures nouvelles ou modifiees (base passee en q2 : lecture q2, lecture_q2_2027.py, et pas d'etape 4) ;
+3. annotation q1 des mesures nouvelles ou modifiees (base passee en q2 : lecture q2, lecture_q2_2027.py, puis la destination
+   de l'argent des mesures dont le budget public augmente ou reduit, destination_q2_2027.py, et pas d'etape 4) ;
 4. complements, dans cet ordre : soc_finalite, degre_rupture puis niveau_revenu ;
    puis sous-theme des mesures nouvelles ou modifiees (sous_themes_2027.completer_classement) ;
    (--sans-annotation : pas d'etapes 3 et 4, par exemple avant une renotation complete) ;
@@ -219,6 +220,10 @@ def chaine(c: dict[str, Path], args: argparse.Namespace, BO: Any) -> int:
             BO.cmd_annoter(c, argparse.Namespace(**commun, complement=None, q2=True, appliquer=False,
                                                  max_cost=restant() if payant else 0.0))
             etapes.append("lecture_q2")
+            print("== 3b. Destination de l'argent (A12) des mesures dont le budget public augmente ou reduit")
+            BO.cmd_annoter(c, argparse.Namespace(**commun, complement=None, q2=True, destination=True, appliquer=False,
+                                                 max_cost=restant() if payant else 0.0))
+            etapes.append("destination_q2")
         else:
             print("== 3. Annotation avec le contexte (passage du document et lexique)")
             BO.cmd_annoter(c, argparse.Namespace(**commun, complement=None, contexte=True, tous=True,

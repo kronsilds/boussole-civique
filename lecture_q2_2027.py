@@ -182,11 +182,17 @@ def appliquer(m: dict[str, Any], resultat: dict[str, Any], date: str) -> None:
         m.setdefault("historique", {}).setdefault("annotations_precedentes", []).append(
             {k: a.get(k) for k in ("version", "methode", "modele", "date", "reponses", "confiances", "note")})
     lecteurs = [*LECTEURS, *([ARBITRE] if resultat["arbitrage"] else [])]
+    destination = (a.get("destination") or {}) if a.get("version_mesure") == len(m["versions"]) else {}
     m["annotation"] = {"version": Q2.VERSION, "methode": METHODE, "modele": " + ".join(x.split("/")[-1] for x in lecteurs),
                        "lecteurs": lecteurs, "date": date, "version_mesure": len(m["versions"]),
-                       "reponses": resultat["reponses"], "confiances": resultat["confiances"],
+                       "reponses": dict(resultat["reponses"]), "confiances": dict(resultat["confiances"]),
                        "arbitrage": resultat["arbitrage"], "divergences": resultat["divergences"],
                        "arbitrages": resultat.get("arbitrages") or {}, "note": resultat.get("note")}
+    k = "eco_destination"   # passe ciblee A12 (destination_q2_2027.py) : gardee tant que le texte de la mesure est le meme
+    if (a.get("reponses") or {}).get(k) and destination.get("methode") == Q2.METHODE_DESTINATION:
+        m["annotation"]["reponses"][k] = a["reponses"][k]
+        m["annotation"]["confiances"][k] = (a.get("confiances") or {}).get(k)
+        m["annotation"]["destination"] = destination
     m["a_annoter"] = False
 
 

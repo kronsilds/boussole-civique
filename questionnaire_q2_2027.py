@@ -650,6 +650,37 @@ QUESTIONS.update({
                   "tous": "Tous les ménages, sans statut particulier (consommateurs, contribuables)"}, "a_menages"),
 })
 
+# Complements : questions posees apres coup, hors QUESTIONS (les trois appels de 16 questions sont pleins et leurs cles de
+# cache ne changent pas). Lus seuls, par destination_q2_2027.py, sur les mesures dont le budget public augmente ou reduit ;
+# la reponse est rangee dans les reponses de la mesure (`eco_destination`) et lue par `calculer`.
+COMPLEMENTS: dict[str, dict[str, Any]] = {
+    "eco_destination": _q("Destination de l'argent", "choix", "vise",
+        "Quand la mesure fait dépenser plus ou moins, ou rentrer plus ou moins d'impôts : sur quoi porte d'abord cet argent ? Si plusieurs réponses conviennent, choisir qui reçoit en premier l'argent ou le service.",
+        {
+        "services_personnes": "Services publics, recherche publique, équipements collectifs, prestations ou aides aux personnes : santé, école, logement, transports, retraites, pouvoir d'achat",
+        "entreprises_filieres": "Entreprises et filières : aide, subvention, commande ou investissement pour une activité économique (industrie, énergie, agriculture, recherche menée pour développer une filière)",
+        "regalien": "Sécurité, justice, défense ou contrôle des frontières",
+        "prelevement": "Un impôt ou une cotisation (hausse, baisse, exonération), et non une dépense",
+        "autre": "Autre, ou le texte ne permet pas de le dire",
+        }, "a_eco"),
+}
+# A12 (regle A, decision du 2026-12-21) : une depense ou une recette dont le premier beneficiaire est une entreprise ou une
+# fonction regalienne ne dit pas si la mesure est de gauche ou de droite : `eco_depense` compte alors comme « inchange » ;
+# le sens vient des autres questions (qui gagne, regles et propriete, ecologie).
+DESTINATIONS_SANS_SENS = ("entreprises_filieres", "regalien")
+# Methode de la lecture de la destination (son nom entre dans la cle des lectures payees ; changer le texte de la question
+# ou de ses options demande d'en changer, comme pour les autres lectures). Egale a essai_destination_2027.METHODE.
+METHODE_DESTINATION = "essai-destination-1"
+
+
+def regle_destination(r: dict[str, Any]) -> dict[str, Any]:
+    """Reponses lues par `calculer` : `eco_depense` devient « inchange » si l'argent va d'abord aux entreprises ou au regalien.
+    Une destination non lue ou sans effet ne change rien."""
+    if r.get("eco_destination") in DESTINATIONS_SANS_SENS and r.get("eco_depense") in ("augmente", "reduit"):
+        return {**r, "eco_depense": "inchange"}
+    return r
+
+
 QUESTIONS_SENS = ("eco_depense", "eco_marche", "eco_transfert", "soc_autorite", "soc_libertes", "sov_niveau", "ouv_sens", "droits_statut",
                   "env_sens", "inst_direct", "inst_controle", "int_alliances", "def_effort")
 # Questions d'aspect : le niveau du milieu y veut dire « la mesure ne touche pas cet aspect » (pas de note).
@@ -762,6 +793,8 @@ def faisabilite(r: dict[str, Any]) -> int | None:
 
 def calculer(r: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
     """Reponses q2 -> valeurs de toutes les dimensions et explications en mots. Une reponse absente ou null = axe non note."""
+    neutralisee = regle_destination(r) is not r
+    r = regle_destination(r)
     cout = r.get("cout")
     v: dict[str, Any] = {"rupture": DEGRE.get(r.get("degre")), "precision": precision(r), "levier": levier(r),
                          "legal_instrument": r.get("instrument"), "cost_estimate": cout,
@@ -790,6 +823,8 @@ def calculer(r: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
         s_eco = sum(p * sens(q, r[q]) for q, p in POIDS_ECO.items())
         if any(sens(q, r[q]) for q in POIDS_ECO):   # trois fois le niveau du milieu : la mesure ne prend pas de direction
             poser("eco", s_eco, *(q for q in POIDS_ECO if sens(q, r[q])))
+            if neutralisee:
+                expl["eco"] += " · dépense vers " + COMPLEMENTS["eco_destination"]["options"][r["eco_destination"]].split(" :")[0].split(" (")[0].lower() + " : ne compte pas dans le budget public"
     if r.get("soc_autorite") and r.get("soc_libertes"):
         a, lib = sens("soc_autorite", r["soc_autorite"]), sens("soc_libertes", r["soc_libertes"])
         if r.get("soc_egalite") != OUI:

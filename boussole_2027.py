@@ -74,6 +74,8 @@ def chemins(args: argparse.Namespace) -> dict[str, Path]:
             "cache_lecture_q2": d / "cache_lecture_q2_2027.json", "batch_lecture_q2": d / "lecture_q2_batch_2027.json",
             "batch_arbitrage_q2": d / "arbitrage_q2_batch_2027.json",
             "cache_essai_q2": d / "cache_essai_q2_2027.json",
+            "cache_destination_q2": d / "cache_destination_q2_2027.json",
+            "cache_essai_destination": d / "cache_essai_destination_2027.json",
             "lexique": d / "lexique_2027.json",
             "relecture_aleatoire": d / "relecture_aleatoire_q2_2027.json",
             "runs": racine / "runs", "sauvegardes": racine / "sauvegardes", "logs": racine / "logs",
@@ -374,7 +376,7 @@ def cmd_annoter(c: dict[str, Path], args: argparse.Namespace) -> int:
     """Questionnaire q1 : plan gratuit ; appel direct (--max-cost) ou batch (--batch-submit / --batch-collect).
     --q2 : lecture du questionnaire q2 (lecture_q2_2027.py). Une base passee en q2 refuse les lectures q1."""
     if getattr(args, "q2", False):
-        return cmd_lecture_q2(c, args)
+        return cmd_destination_q2(c, args) if getattr(args, "destination", False) else cmd_lecture_q2(c, args)
     base_q2 = ((B.lire_json(c["base"], {}) or {}).get("meta") or {}).get("questionnaire") == "q2"
     if base_q2 and not getattr(args, "comparer", None):
         print("Base passee au questionnaire q2 : les lectures q1 (annotation, contexte, complements) sont arretees. "
@@ -693,6 +695,66 @@ def cmd_lecture_q2(c: dict[str, Path], args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_destination_q2(c: dict[str, Path], args: argparse.Namespace) -> int:
+    """Passe ciblee A12 (destination_q2_2027.py) : la destination de l'argent, lue seule sur les mesures dont le budget
+    public augmente ou reduit. Plan gratuit sans option ; --appliquer range sans appel les lectures deja en cache (celles
+    de l'essai comprises) ; --max-cost X lit (lecteurs puis arbitre, en direct) et applique."""
+    import os
+
+    import destination_q2_2027 as DE
+    import lecture_q2_2027 as L
+    import modeles_2027 as M
+    import pipeline_scoring_2027 as ps
+    from llm_logging_2027 import LLMJournal
+    from update_corpus_2027 import journal_cost
+    with Verrou(c["verrou"], args.force_verrou):
+        base = charger_base(c)
+        decisions = B.lire_json(c["decisions"], [])
+        uids = set(args.uid or [])
+        if getattr(args, "uids", None):
+            uids |= {x.strip() for x in Path(args.uids).read_text(encoding="utf-8").splitlines() if x.strip()}
+        mesures = DE.a_lire(base, decisions, uids or None)[:args.limit or None]
+        its = DE.items(c, base, decisions, mesures)
+        cache = B.lire_json(c["cache_destination_q2"], {})
+        caches = [cache, B.lire_json(c["cache_essai_destination"], {})]   # lectures de l'essai reprises, jamais reecrites
+        lecteurs, arbitre, effort = L.LECTEURS, L.ARBITRE, L.EFFORT_ARBITRE
+        et = DE.etat(its, caches, lecteurs, arbitre, effort)
+        print(f"Plan destination A12 ({DE.METHODE}) : {json.dumps(DE.plan(its, et, lecteurs, arbitre), ensure_ascii=False)}")
+        print(f"  lecteurs : {', '.join(lecteurs)} ; arbitre : {arbitre} ({effort}) sur les litiges.")
+        cout = 0.0
+        if its and args.max_cost > 0:
+            ps.load_env_file(Path(__file__).with_name(".env"))
+            cles = {x: M.cle(x) for x in (*lecteurs, arbitre)}
+            journal = LLMJournal(secrets=tuple({v for v in cles.values() if v}))
+            ecrire = EcritureEspacee(cache, lambda: B.ecrire_json(c["cache_destination_q2"], cache))
+            try:
+                stats = DE.lire(its, caches, ecrire, lambda x: cles[x], journal, args.max_cost, lecteurs, arbitre, effort)
+                for modele, s in stats.items():
+                    print(f"  {modele} : {json.dumps(s)}")
+                cout = journal_cost(journal.path)
+            finally:
+                ecrire.vider()   # erreur ou interruption comprise : aucune lecture payee perdue
+                journal.close()
+            et = DE.etat(its, caches, lecteurs, arbitre, effort)
+        elif its:
+            print("Aucun appel lance. --max-cost <dollars> pour lire, --appliquer pour ranger les lectures deja en cache.")
+        if not (args.max_cost > 0 or getattr(args, "appliquer", False)):
+            return 0
+        date, appliquees = B.maintenant(), 0
+        for m, it in zip(mesures, its):
+            if it["id"] in et["finales"]:
+                DE.appliquer(m, et["finales"][it["id"]], lecteurs, arbitre, date)
+                appliquees += 1
+        if not appliquees:
+            return 0
+        B.ecrire_json(c["base"], base, c["sauvegardes"])
+        print(f"Destinations appliquees : {appliquees} (en attente : {len(its) - appliquees}) ; cout {cout:.4f} $ ; "
+              f"base : {json.dumps(DE.resume(base), ensure_ascii=False)}")
+        print(json.dumps(executer(c, list(ETAPES_GRATUITES), {"destination_q2": appliquees, "cout": round(cout, 4)},
+                                  changement_methode=True), ensure_ascii=False, indent=1))
+    return 0
+
+
 def cmd_mise_a_jour(c: dict[str, Path], args: argparse.Namespace) -> int:
     if args.complet:  # chaine complete : sources -> extraction -> integration -> annotation -> complements -> calculs
         import chaine_2027
@@ -841,6 +903,9 @@ def main() -> int:
                    help="Avec --q2 --max-cost : lecteurs 1 et 2 seulement (l'arbitre ensuite en batch, moitie prix)")
     p.add_argument("--q2", action="store_true",
                    help="Questionnaire q2 : drex-max et pplx-decider lisent, Terra arbitre les litiges (lecture_q2_2027.py)")
+    p.add_argument("--destination", action="store_true",
+                   help="Avec --q2 : passe ciblee A12, la destination de l'argent des mesures dont le budget public augmente "
+                        "ou reduit (destination_q2_2027.py)")
     p.add_argument("--uids", metavar="FICHIER",
                    help="Avec --q2 : seulement les mesures de ce fichier (un uid par ligne), par exemple celles d'une relecture")
     p.add_argument("--complement", choices=["soc_finalite", "degre_rupture", "niveau_revenu"],

@@ -715,6 +715,9 @@ python .\boussole_2027.py annoter --q2 --lecteurs-seuls --max-cost 12 # lecteurs
 python .\boussole_2027.py annoter --q2 --batch-submit --max-cost 10   # arbitre en batch, une fois les lecteurs lus
 python .\boussole_2027.py annoter --q2 --batch-collect                # récupération, application
 python .\boussole_2027.py annoter --q2 --appliquer                    # applique sans appel les lectures complètes en cache
+python .\boussole_2027.py annoter --q2 --destination                  # A12, destination de l'argent (budget public qui augmente ou réduit) : plan gratuit
+python .\boussole_2027.py annoter --q2 --destination --appliquer      # range sans appel les lectures déjà en cache (essai compris)
+python .\boussole_2027.py annoter --q2 --destination --max-cost 0.5   # lit (deux lecteurs, arbitre Terra) puis applique
 python .\relecture_q2_2027.py evaluer                                # lectures et arbitre comparés à la relecture humaine (gratuit)
 ```
 
