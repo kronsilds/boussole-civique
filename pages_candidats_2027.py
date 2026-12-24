@@ -672,13 +672,27 @@ def tableau(t: dict, cites: list[str], seules: bool = False) -> str:
             f'<div class="tab-cadre" tabindex="0" role="region" aria-label="{titre}"><table>{tete}<tbody>{lignes}</tbody></table></div></figure>')
 
 
+def phrase(p: dict) -> str:
+    """La citation, avec le debut (`qd`) ou la fin (`qs`) de sa phrase quand un changement de page la coupe."""
+    texte = ""
+    for bout in ((p.get("qd") or [""])[0], p.get("quote") or "", (p.get("qs") or [""])[0]):
+        bout = bout.strip()
+        texte += (" " if texte and bout and bout[0] not in ",.…)" else "") + bout
+    return texte
+
+
+def pages_de(p: dict) -> str:
+    n = [x for x in ((p.get("qd") or [0, 0])[1], p.get("page"), (p.get("qs") or [0, 0])[1]) if x]
+    return "" if not p.get("page") else f", p. {e(n[0])}" + (f"-{e(n[-1])}" if len(n) > 1 else "")
+
+
 def citer(corpus: Corpus, p: dict) -> str:
     """La citation ; prise dans un tableau : ses lignes, avec colonnes et unite, et le tableau entier a deplier."""
     if not p.get("quote"):
         return ""
     ref = next((x for x in p.get("tb") or [] if x["r"] == "citation" and x.get("l") and x["t"] in corpus.tableaux), None)
     if ref is None:
-        return f"<blockquote>{e(p['quote'])}</blockquote>"
+        return f"<blockquote>{e(phrase(p))}</blockquote>"
     t = corpus.tableaux[ref["t"]]
     if len(ref["l"]) >= len(t["r"]):
         return tableau(t, ref["l"])
@@ -688,7 +702,7 @@ def citer(corpus: Corpus, p: dict) -> str:
 
 def passage(corpus: Corpus, p: dict) -> str:
     """Une fiche qui ne compte pas seule : titre, citation, document. Son ancienne adresse (#identifiant) y mene encore."""
-    page, jour = f", p. {e(p['page'])}" if p.get("page") else "", e(date_fr(p.get("date")) or "")
+    page, jour = pages_de(p), e(date_fr(p.get("date")) or "")
     citation = citer(corpus, p)
     return (f'<li id="{e(p.get("id"))}"><b>{e(p.get("title"))}</b>{citation}'
             f'<span class="muted">{lien(p.get("url"), e(p.get("src") or "Source"))}{page}{f", {jour}" if jour else ""}</span></li>')
@@ -711,7 +725,7 @@ def fiche(corpus: Corpus, p: dict, sujet: bool = True, sur: str | None = None) -
     """`sur` : sous-theme de la page qui montre la fiche, pour que « Voir sur la carte » garde ce sujet."""
     badge = BADGES.get(p.get("badge"))
     source = lien(p.get("url"), e(p.get("src") or "Source"))
-    page = f", p. {e(p['page'])}" if p.get("page") else ""
+    page = pages_de(p)
     jour = date_fr(p.get("date"))
     marque = f'<span class="badge">{e(badge)}</span>' if badge else ""
     details = f"{source}{page}{f', {e(jour)}' if jour else ''}{marque}"

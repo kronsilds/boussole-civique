@@ -971,10 +971,15 @@ function voix(titre, precision) {
   if (precision) h.append(creer("span", "", ` · ${precision}`));
   return h;
 }
+// Une phrase coupée par un changement de page : son début (p.qd) ou sa fin (p.qs) sur la page voisine, [texte, page].
+const citationDe = p => [p.qd?.[0], p.quote, p.qs?.[0]].reduce((t, bout) => { bout = (bout || "").trim(); return !t || !bout ? t || bout : t + (/^[,.…)]/.test(bout) ? "" : " ") + bout; }, "");
+const pagesDe = p => p.page && `p. ${[p.qd?.[1], p.page, p.qs?.[1]].filter(Boolean).filter((n, i, l) => !i || i === l.length - 1).join("-")}`;
 // L'extrait et ce qui l'entoure dans son point du programme (p.ctx : [avant, après]). Un guillemet ouvert dans l'extrait et
 // refermé juste après appartient au document : il est rendu à l'extrait. Une suite sans lettre ni chiffre n'est pas à lire.
 function passageDe(p) {
-  let extrait = (p.quote || "").trim(), [avant, apres] = (p.ctx || []).map(t => (t || "").trim());
+  let extrait = citationDe(p), [avant, apres] = (p.ctx || []).map(t => (t || "").trim());
+  if (p.qd) avant = "";   // déjà dans le début de la phrase, ou dans sa fin
+  if (p.qs) apres = "";
   for (const [ouvrant, fermant] of [["«", "»"], ["“", "”"]]) {
     if (extrait.split(ouvrant).length <= extrait.split(fermant).length || !apres?.startsWith(fermant)) continue;
     extrait += (fermant === "»" ? "\u00a0" : "") + fermant; apres = apres.slice(1).trim();
@@ -1020,7 +1025,7 @@ function extraitDetail(box, p) {
 function sourceDe(p) {
   const src = creer("div", "fiche-source avec-picto"); src.append(pictoMot("source"));
   if (state.masked) { src.append("Source masquée pour préserver l’anonymat."); return src; }
-  const titre = p.src || "Document source", ou = [p.page && `p. ${p.page}`, p.date && dateFr(p.date)].filter(Boolean).join(", ");
+  const titre = p.src || "Document source", ou = [pagesDe(p), p.date && dateFr(p.date)].filter(Boolean).join(", ");
   src.append("Source\u00a0: ");
   if (p.url) { const a = creer("a", "", titre); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; src.append(a); }
   else src.append(titre);
@@ -1152,8 +1157,8 @@ function rattacheesDetail(box, p) {
     const ul = creer("ul");
     for (const q of liste) {
       const li = creer("li"); li.append(creer("b", "", maskText(q.title) || q.id));
-      if (q.quote) li.append(creer("blockquote", "", `« ${maskText(q.quote)} »`));
-      const src = creer("div", "fiche-source"), ou = (q.src || "Document source") + (q.page ? ", p. " + q.page : "");
+      if (q.quote) li.append(creer("blockquote", "", `« ${maskText(citationDe(q))} »`));
+      const src = creer("div", "fiche-source"), ou = (q.src || "Document source") + (q.page ? ", " + pagesDe(q) : "");
       if (state.masked) src.append("Source masquée.");
       else if (q.url) { const a = creer("a", "", ou); a.href = q.url; a.target = "_blank"; a.rel = "noopener"; src.append(a); }
       else src.append(ou);

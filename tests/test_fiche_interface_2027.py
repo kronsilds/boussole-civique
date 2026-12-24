@@ -97,6 +97,27 @@ class FicheTests(unittest.TestCase):
     def textes(self, fiche, selecteur):
         return [t.replace("\xa0", " ") for t in fiche.locator(selecteur).all_inner_texts()]
 
+    def test_phrase_coupee_par_un_changement_de_page(self):
+        """La fiche montre la phrase entière et ses deux pages ; le reste de la page n'est pas écrit une seconde fois."""
+        ajoutees = [
+            proposition("coupee", "a", "Phrase coupée par la page", quote="Une police placée sous", page=30, badge=None,
+                        qs=["contrôle exclusif d’Ada Alpha.", 31], ctx=["Avant l’extrait.", "Reste de la page."]),
+            proposition("coupee-avant", "a", "Début page précédente", quote=", et une justice proche", page=31, badge=None,
+                        qd=["Garantir une police", 30], ctx=["Reste de la page.", "Après l’extrait."])]
+        EXPORT["proposals"] += ajoutees   # le temps de ce test : les autres comptent les propositions
+        self.addCleanup(lambda: EXPORT["proposals"].__delitem__(slice(-len(ajoutees), None)))
+        f = self.fiche("coupee")
+        self.assertEqual(self.textes(f, ".extrait .cit"), ["Une police placée sous contrôle exclusif d’Ada Alpha."])
+        self.assertNotIn("Reste de la page", f.locator(".extrait").text_content())
+        self.assertIn("Avant l’extrait.", f.locator(".extrait").text_content())
+        self.assertIn("p. 30-31", f.locator(".fiche-source").first.inner_text())
+        self.assertTrue(self.page.evaluate("matchesWords(propositionDe('coupee'), [foldText('contrôle exclusif')])"))
+        f = self.fiche("coupee-avant")
+        self.assertEqual(self.textes(f, ".extrait .cit"), ["Garantir une police, et une justice proche"])
+        self.assertNotIn("Reste de la page", f.locator(".extrait").text_content())
+        self.assertIn("p. 30-31", f.locator(".fiche-source").first.inner_text())
+        self.assertIn("p. 4,", self.fiche("passage").locator(".fiche-source").first.inner_text())
+
     def test_la_categorie_passe_avant_la_question_sans_reponse(self):
         f = self.fiche("mixte")
         ordre = f.locator(".sj-bloc > *").evaluate_all("es => es.map(e => e.className)")

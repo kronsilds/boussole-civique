@@ -26,7 +26,7 @@ function matchesSearch(p, words) {
 function matchesWords(p, words) {
   if (SEARCH_MASKED !== state.masked) { SEARCH_TEXT = new Map(); SEARCH_MASKED = state.masked; }
   let t = SEARCH_TEXT.get(p.id);
-  if (t === undefined) { t = foldText([p, ...(RATTACHEES.get(p.id) || [])].map(q => maskText(q.title) + " " + maskText(q.quote)).join(" \n ")); SEARCH_TEXT.set(p.id, t); }
+  if (t === undefined) { t = foldText([p, ...(RATTACHEES.get(p.id) || [])].map(q => maskText(q.title) + " " + maskText(citationDe(q))).join(" \n ")); SEARCH_TEXT.set(p.id, t); }
   return words.every(w => t.includes(w));
 }
 function stats(values) {

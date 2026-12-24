@@ -1,0 +1,993 @@
+{
+ "format": 1,
+ "note": "Ecrit par suites_citations_2027.py --ecrire, sauf `refus` et `ajouts` (ecrits a la main, gardes) ; lu a l'export seulement. `citation` : empreinte du texte cite.",
+ "ajouts": [
+  {
+   "contenu": "2fafd160291ff6677207c57ce1504ae6e62608cd19d8310e01a522b95beb50fc",
+   "segment": "s00089",
+   "citation": "cd4378c7e6891ce2",
+   "extrait": "Augmenter le nombre d’heures hebdomadaires d’Éducation",
+   "fin": {
+    "texte": "Physique et Sportive (EPS) pour passer à 4h au collège et 3h au lycée.",
+    "page": 91
+   }
+  },
+  {
+   "contenu": "6c96e249cd3b988e80cef214c16a264265e14604b902fdc4a93ab4926bda0375",
+   "segment": "s00027",
+   "citation": "8e9ce3067f5bf155",
+   "extrait": "l’architecture des systèmes d’information, la normalisation",
+   "fin": {
+    "texte": "des achats, la doctrine de souveraineté et l’exécution des grands programmes.",
+    "page": 29
+   }
+  }
+ ],
+ "documents": {
+  "00f95d1a6ddf294a6c4a3955906b4fabdfb6581d0e9b2aa7c0385a89bb0f8529": {
+   "lues": "708ccf7349d61d42",
+   "suites": [
+    {
+     "segment": "s00012",
+     "citation": "9377b04d6abc4686",
+     "extrait": "un grand marché, mais celle d’un immense projet, portant une",
+     "fin": {
+      "texte": "volonté commune, des engagements concrets et des investissements d’avenir.",
+      "page": 14
+     }
+    },
+    {
+     "segment": "s00023",
+     "citation": "51b50e0d23a32ab2",
+     "extrait": "il faut reprendre la question patiemment, avec les partenair",
+     "debut": {
+      "texte": "Mais nul ne peut l’imposer contre le sentiment de justice ni en dépit des réalités du travail, de la pénibilité, des fins de carrière difficiles :",
+      "page": 23
+     }
+    },
+    {
+     "segment": "s00023",
+     "citation": "610f579554988187",
+     "extrait": "ives, des sanctions contre les discriminations à l’embauche,",
+     "fin": {
+      "texte": "de l’accompagnement des transitions professionnelles.",
+      "page": 25
+     }
+    },
+    {
+     "segment": "s00078",
+     "citation": "6c38169db6d640e9",
+     "extrait": "ablie (postures contraignantes, port de charges, vibrations,",
+     "fin": {
+      "texte": "risques chimiques), ouvrant droit au départ anticipé ;",
+      "page": 80
+     }
+    },
+    {
+     "segment": "s00079",
+     "citation": "54b1ae810d934fc0",
+     "extrait": "risques chimiques), ouvrant droit au départ anticipé",
+     "debut": {
+      "texte": "pénibilité rétablie (postures contraignantes, port de charges, vibrations,",
+      "page": 79
+     }
+    },
+    {
+     "segment": "s00084",
+     "citation": "a2d468b5201eb9c0",
+     "extrait": "de calcul, en s’appuyant sur nos chercheurs et notre électri",
+     "debut": {
+      "texte": "Conduire le progrès de l’IA, trois engagements : restaurer les conditions du retour de l’épargne européenne vers la puissance",
+      "page": 84
+     }
+    }
+   ]
+  },
+  "016e4dd4aca08c92a1fb51dcdb8493d508a656db9b3fd36b3ec9723b9e161854": {
+   "lues": "50cb6dc5cadfbe43"
+  },
+  "11e7d69800a6ac5afc97c624bdd1feec94b5c33d41784b42b3efd0f9fbe916f9": {
+   "lues": "256b6e48dcebad25"
+  },
+  "12d4960813fe48773c018509552e59b3d4acd65d627afae15e0000cc313f40ae": {
+   "lues": "1ed72c3e42fb72bf"
+  },
+  "13e7e84e24bfd9b136825fbdb4510d711982f0a6933fb1c04301988a869c9000": {
+   "lues": "54e6ad00466b7b30"
+  },
+  "1598aaa5c0a2bf15a17cd60f5019822cd9fb1a19d42d51fd4a0a2d5fd41ad737": {
+   "lues": "e95b9642e5f4186f"
+  },
+  "174a161451e8f99ec1e527a630574e72556703cb4983d1721e5e05c4658564f2": {
+   "lues": "765edd609ddae84d"
+  },
+  "1874607da09b1197de3e73cfa4ded8b38ece092db4333b98727a4982e533602f": {
+   "lues": "ffccdde3f7a3c182"
+  },
+  "1fce6c0756f33488c76cd16a1dd42ed474788897265583f5991763841f1800e8": {
+   "lues": "9858408d28030aba",
+   "suites": [
+    {
+     "segment": "s00040",
+     "citation": "90fecfc0e59a45eb",
+     "extrait": "des six réacteurs EPR2 : ces six réacteurs permettront surto",
+     "debut": {
+      "texte": "Nous poursuivrons aussi la construction",
+      "page": 40
+     }
+    },
+    {
+     "segment": "s00040",
+     "citation": "bdcfff50d3ba01cc",
+     "extrait": "des six réacteurs EPR2 : ces six réacteurs permettront surto",
+     "debut": {
+      "texte": "Nous poursuivrons aussi la construction",
+      "page": 40
+     }
+    }
+   ]
+  },
+  "25cca095eb5e094fde51810d4f187981b3821df8029fba16bdd0603224796ccd": {
+   "lues": "7e31f688d7a5c5c0"
+  },
+  "26f207316997be53349ab9c4f32fc265217676c1c05e13f80ce224185ef99ace": {
+   "lues": "d6d72d52b947d715"
+  },
+  "27100a7800dcf40f0e8e51f904c3e01e0dfbcce83d79dc1c38c19b4c023dd579": {
+   "lues": "14342760086cc9d6"
+  },
+  "2a9634a96dcbd06498a3e15cb758cb1a22c54f7ef88a530a8a0b3691ef46d2db": {
+   "lues": "3aeb61d0bc760806"
+  },
+  "2f479bb61070d97336b801c1f4b7697a4ab1fc1243ae92f0668b9cb92aaf0126": {
+   "lues": "2a493bbff0e915f8"
+  },
+  "2fafd160291ff6677207c57ce1504ae6e62608cd19d8310e01a522b95beb50fc": {
+   "lues": "2fa85566f67bc607",
+   "suites": [
+    {
+     "segment": "s00007",
+     "citation": "823c1770a37259bb",
+     "extrait": " car il ne s'agit pas de travailler plus, mais de travailler",
+     "fin": {
+      "texte": "mieux ;",
+      "page": 9
+     }
+    },
+    {
+     "segment": "s00065",
+     "citation": "e92517c9685855a4",
+     "extrait": "her le malus poids à 1300kg pour les véhicules thermiques et",
+     "fin": {
+      "texte": "1600kg pour les véhicules électriques (hors familles nombreuses).",
+      "page": 67
+     }
+    },
+    {
+     "segment": "s00072",
+     "citation": "146943ba062a4992",
+     "extrait": "gisements pour éviter la captation par des acteurs dominants",
+     "fin": {
+      "texte": "et préserver l’accès aux entreprises de l’Économie Sociale et Solidaire.",
+      "page": 74
+     }
+    },
+    {
+     "segment": "s00073",
+     "citation": "a23000a97767ebfe",
+     "extrait": "préserver l’accès aux entreprises de l’Économie Sociale et S",
+     "debut": {
+      "texte": "Garantir un accès équitable aux gisements pour éviter la captation par des acteurs dominants et",
+      "page": 73
+     }
+    },
+    {
+     "segment": "s00089",
+     "citation": "a108227ca534f0ea",
+     "extrait": "redonner à l’Éducation nationale les moyens d’accomplir sa m",
+     "debut": {
+      "texte": "Cette promesse n’est pas possible sans",
+      "page": 89
+     }
+    },
+    {
+     "segment": "s00098",
+     "citation": "fa4574dbf3793ec6",
+     "extrait": "Créer des infrastructures et des lieux de résidences",
+     "fin": {
+      "texte": "d’artistes dans les établissements scolaires, les établissements de soin.",
+      "page": 100
+     }
+    },
+    {
+     "segment": "s00118",
+     "citation": "f1ae3af877488d26",
+     "extrait": "Développer l’intermédiation locative,",
+     "fin": {
+      "texte": "les résidences sociales et l’accueil de jour.",
+      "page": 120
+     }
+    },
+    {
+     "segment": "s00119",
+     "citation": "23843af40b714dd5",
+     "extrait": "les résidences sociales et l’accueil de jour.",
+     "debut": {
+      "texte": "Développer l’intermédiation locative,",
+      "page": 119
+     }
+    },
+    {
+     "segment": "s00192",
+     "citation": "eebe88fb3fc857d9",
+     "extrait": "ationale de l’Énergie Atomique (AIEA) sur les démantèlements",
+     "fin": {
+      "texte": ", et un recours à la Cour internationale de justice en cas de manquement.",
+      "page": 194
+     }
+    },
+    {
+     "segment": "s00193",
+     "citation": "f538ef37bdb025f3",
+     "extrait": "la Cour internationale de justice en cas de manquement",
+     "debut": {
+      "texte": "Prévoir l’interdiction de l’enrichissement de matières fissiles, la fixation de plafonds d’ogives par pays, une réduction annuelle proportionnelle des arsenaux, un contrôle régulier de l’Agence Internationale de l’Énergie Atomique (AIEA) sur les démantèlements, et un recours à",
+      "page": 193
+     }
+    }
+   ]
+  },
+  "31cda7a451cebaa6ab4aa8011898cf090c2e380361e4233547d8114b4b35a055": {
+   "lues": "2478d4c5f66a7849"
+  },
+  "3898722a862a3ecef7d5481f7fc04ad7c329cd7e4070ed6f8de7a57cef4b1e7e": {
+   "lues": "0f17658ddb332c10"
+  },
+  "39c0f0e8207a9aebc966cdfa9cbac99ed6e0217c987e13f59c24798474fd7874": {
+   "lues": "63dca3d6abf44988"
+  },
+  "45222b5f7da8dc192132fcb74c93a43b38bc81d7f7581040c895f87049a47fc5": {
+   "lues": "1b4babb6108654e3"
+  },
+  "4aaba2ee46b1e5345ede89c028b45436fa9f80d5776cbe31296ecd92ff8dc27d": {
+   "lues": "83ada41071949e85"
+  },
+  "4ba753e497f13851a0f14ee088e9da3fa212e461430cfa1aa461e56ca582928d": {
+   "lues": "ff9b84c24f66a53c"
+  },
+  "4c7e682b029cf31c721b458d92f00984942119af26a9d2e36ed1e592a8c3cef0": {
+   "lues": "72d204acb9d69f65"
+  },
+  "5c67433e4bbdcfbe8bd32b49c082138031c9f88763b810e3690990627ed21950": {
+   "lues": "73cf11db757d4bc5"
+  },
+  "5d386999f86677578f5432d9bb13e25bdaefacfff17b870597234ab230703beb": {
+   "lues": "71dc2b1f982c2b3c"
+  },
+  "5f91de5833b8792af4c18b5241e8ae7cde031cff0e427be95da19cdece4f6bef": {
+   "lues": "9a88a39c20379d78"
+  },
+  "635de4d569eb16b10da96e64b8d6940898d58d845294e7d472849cfb762c0980": {
+   "lues": "dd68c472fb2a4fcf",
+   "suites": [
+    {
+     "segment": "s00015",
+     "citation": "60637c001a02bd6d",
+     "extrait": "e, qui permettrait de réagir plus rapidement, plus fortement",
+     "fin": {
+      "texte": "et d’imposer aux Continents-puissances notre vision du commerce international.",
+      "page": 17
+     }
+    }
+   ]
+  },
+  "67559d1e958f9277b9bf46c429e717b5a2019d0fd4230d0259306a42044e50a5": {
+   "lues": "af6db07a2681751f"
+  },
+  "69b699932cf06455b88644ae3db9a14c002d233d70cd768ec48885416e538934": {
+   "lues": "d9e9244208b44cb1"
+  },
+  "6c41e7e876b3728f3ce252a1025b972a25cc0e43dbd41623acaffcc84ab310b5": {
+   "lues": "f2486f9ec5aeb12b",
+   "suites": [
+    {
+     "segment": "s00037",
+     "citation": "1108c5d637694baf",
+     "extrait": "Élargir la responsabilité des producteurs (REP) et créer des",
+     "fin": {
+      "texte": "redevances pour faire payer les coûts de dépollution par les entreprises concernées.",
+      "page": 39
+     }
+    },
+    {
+     "segment": "s00038",
+     "citation": "d4b7ecf3424f7c2b",
+     "extrait": "redevances pour faire payer les coûts de dépollution par les",
+     "debut": {
+      "texte": "Élargir la responsabilité des producteurs (REP) et créer des",
+      "page": 38
+     }
+    }
+   ]
+  },
+  "6c96e249cd3b988e80cef214c16a264265e14604b902fdc4a93ab4926bda0375": {
+   "lues": "973908f35abc78d4"
+  },
+  "6d03dc178d1d921a7e1361bd45bee19979617679cb4f097cb7137d718a6e6529": {
+   "lues": "d9a9a694b7a857a6"
+  },
+  "6d065601b6c0e277599fc4c85ab89415a144579f62ce61bd1a19cda7aaed9a7d": {
+   "lues": "3d28d47c7b17168f"
+  },
+  "6db2e324d447c428bab87da609d53ab631b578a2feab3fa292d751e90bcc34ef": {
+   "lues": "83fea4790b1525f6"
+  },
+  "72ed473f01aee192f999b50e054884013e09e80c978bdb233eaf5219f13b4f4c": {
+   "lues": "5150bb7f15bd4882"
+  },
+  "75a354b5348f6bcd3b36391fabc022c5e1dd1b9b63a3e8325bea4652e718e1a1": {
+   "lues": "a820641aa16c3b6a"
+  },
+  "776968529c796180ca87c58b6372425bfd7c701959a208d415fb981cf26ec1b1": {
+   "lues": "d021a12ca925c54a"
+  },
+  "796b2e7a7a3d26e6812498c7ad5e0589134fdb0429918e40975dfa22a67563e7": {
+   "lues": "956677b6d2aa3cac",
+   "suites": [
+    {
+     "segment": "s00011",
+     "citation": "c3a456e0860e9ace",
+     "extrait": "en refusant la désindexation des pensions",
+     "debut": {
+      "texte": "Comme évoqué précédemment, il faudra protéger le pouvoir d’achat",
+      "page": 11
+     }
+    },
+    {
+     "segment": "s00012",
+     "citation": "2319b31f02e7225f",
+     "extrait": "rsonnes possédant plus de 100 millions d’euros de patrimoine",
+     "fin": {
+      "texte": "(15 milliards d’euros de recettes) et par une réforme des droits de succession (20 milliards d’euros la première année).",
+      "page": 14
+     }
+    },
+    {
+     "segment": "s00012",
+     "citation": "cbcf60a2c997addb",
+     "extrait": "rsonnes possédant plus de 100 millions d’euros de patrimoine",
+     "fin": {
+      "texte": "(15 milliards d’euros de recettes) et par une réforme des droits de succession (20 milliards d’euros la première année).",
+      "page": 14
+     }
+    },
+    {
+     "segment": "s00013",
+     "citation": "504ae3e9e973e77b",
+     "extrait": "et par une réforme des droits de succession (20 milliards d’",
+     "debut": {
+      "texte": "Cela passera par exemple par l’instauration de la taxe Zucman pour les personnes possédant plus de 100 millions d’euros de patrimoine (15 milliards d’euros de recettes)",
+      "page": 13
+     }
+    },
+    {
+     "segment": "s00013",
+     "citation": "ff167ce5a4724ebd",
+     "extrait": "une réforme des droits de succession (20 milliards d’euros l",
+     "debut": {
+      "texte": "Cela passera par exemple par l’instauration de la taxe Zucman pour les personnes possédant plus de 100 millions d’euros de patrimoine (15 milliards d’euros de recettes) et par",
+      "page": 13
+     }
+    }
+   ]
+  },
+  "7a30614079448ae69fbb5ef3120f3c7a485937324ee1181e911f530c267387d3": {
+   "lues": "a9d499cda0af6041",
+   "suites": [
+    {
+     "segment": "s00008",
+     "citation": "3c37be00589a54d4",
+     "extrait": " abonnements par les employeurs, comme cela se pratique déjà",
+     "fin": {
+      "texte": "parfois, à 75% du coût.",
+      "page": 10
+     }
+    }
+   ]
+  },
+  "7a8260a072d50c9ae1d70cd1d48304bda701f9885d06a4e85165be25dae68afd": {
+   "lues": "7067208c6da3b6f4",
+   "suites": [
+    {
+     "segment": "s00015",
+     "citation": "2dbfae30882e0efe",
+     "extrait": "à l’IVG, à l’AMP et aux soins gynécologiques et obstétricaux",
+     "fin": {
+      "texte": "lors des événements climatiques extrêmes.",
+      "page": 17
+     }
+    },
+    {
+     "segment": "s00015",
+     "citation": "ab607521d5074980",
+     "extrait": "à l’IVG, à l’AMP et aux soins gynécologiques et obstétricaux",
+     "fin": {
+      "texte": "lors des événements climatiques extrêmes.",
+      "page": 17
+     }
+    },
+    {
+     "segment": "s00019",
+     "citation": "507fd9dddd1440d7",
+     "extrait": "decins, sages-femmes, infirmier·ères, psychologues et autres",
+     "fin": {
+      "texte": "professionnel·les compétent·es.",
+      "page": 21
+     }
+    },
+    {
+     "segment": "s00035",
+     "citation": "97a19d99ae53d837",
+     "extrait": "personnes exposées au travail et la recherche sur les risque",
+     "debut": {
+      "texte": "Renforcer la protection des",
+      "page": 35
+     }
+    },
+    {
+     "segment": "s00038",
+     "citation": "02457eea9bca62c0",
+     "extrait": "concentrer les moyens supplémentaires là où les risques sont",
+     "fin": {
+      "texte": "les plus élevés, notamment en Outre-mer, dans les territoires ruraux et auprès des personnes en situation de précarité ou de handicap.",
+      "page": 40
+     }
+    },
+    {
+     "segment": "s00047",
+     "citation": "6153dadfb1166e21",
+     "extrait": " Fixer des objectifs de réduction des écarts avec l’Hexagone",
+     "fin": {
+      "texte": "et consacrer des moyens humains et financiers dédiés à la santé maternelle et périnatale, à l’IVG, à l’AMP, au dépistage et à l’accès aux spécialistes.",
+      "page": 49
+     }
+    },
+    {
+     "segment": "s00048",
+     "citation": "c427aa7538f1e77f",
+     "extrait": "et consacrer des moyens humains et financiers dédiés à la sa",
+     "debut": {
+      "texte": "Fixer des objectifs de réduction des écarts avec l’Hexagone",
+      "page": 48
+     }
+    }
+   ]
+  },
+  "7d4d73c6d3ee089808c74790b9df0daf48b07c8a8dad21d8b0ba703da0e7a930": {
+   "lues": "8ca04017739d6f55"
+  },
+  "7d93b0ff07781e75fad722f92f99513358e608405663fcfb7d7d6d044d65720d": {
+   "lues": "ee97aaebe0d67907"
+  },
+  "8483582560c71129346ae6db536c6f56f0f917ac0b1f7cf561374e0043c4a341": {
+   "lues": "0c34450cfc2baf7d"
+  },
+  "84fcdf9546e870b286a36a0103fc8e90d5870eac1fa5b2f31cc8123ae2f3becd": {
+   "lues": "30becd7b8e4eb25f"
+  },
+  "8ab7e3cd52457e0ece4ad6d85ddc1fb00b12b8bf961368f1004aac29a9870eef": {
+   "lues": "b21c573866ec30cf",
+   "suites": [
+    {
+     "segment": "s00012",
+     "citation": "c48bf603ae675f65",
+     "extrait": "à recruter, à faire évoluer les travailleurs après 50 ans, p",
+     "debut": {
+      "texte": "On doit continuer à former,",
+      "page": 12
+     }
+    }
+   ]
+  },
+  "8bc4d891a6011ab2f219bfefbdbd2b9eb75e2c47f8182a74ab64faf09b7e8ed4": {
+   "lues": "1776c738bb6b5aba"
+  },
+  "90d0748445644a433b594864cf553a03245739e07cb65672f01c1c0b49be6f83": {
+   "lues": "73b356a0f925c581"
+  },
+  "91ee32bf0982d4f4823560a8ad3fb68e0c25d49cf96df732b59ce6a54557f38a": {
+   "lues": "5d999447661616cf"
+  },
+  "92dc7c32d38567cc51af402401c19c723a5eade987b3f93afca91960020c22ef": {
+   "lues": "3eae9760fd9d8836"
+  },
+  "96e566cc7c3f00a4bdbbac8a0d7caf42aabb5372ce1272ab9f6511bbbe81da29": {
+   "lues": "83c1546a8a66dcef",
+   "suites": [
+    {
+     "segment": "s00019",
+     "citation": "d1c07a653e3554ae",
+     "extrait": "miliale. Viser un objectif de 3 à 6 mois par un renforcement",
+     "fin": {
+      "texte": "des moyens dédiés.",
+      "page": 21
+     }
+    },
+    {
+     "segment": "s00021",
+     "citation": "e9edbc0fa7c7bdda",
+     "extrait": "Améliorer l’accueil des victimes dans les commissariats et",
+     "fin": {
+      "texte": "les gendarmeries en formant les personnels.",
+      "page": 23
+     }
+    },
+    {
+     "segment": "s00027",
+     "citation": "4608a1838f55ff52",
+     "extrait": "Porter l’EPS à 4 heures par semaine pour tou·tes les",
+     "fin": {
+      "texte": "collégien·nes et à 3 heures au lycée.",
+      "page": 29
+     }
+    },
+    {
+     "segment": "s00028",
+     "citation": "816c21d444046ed9",
+     "extrait": "végétalisées et d’îlots de fraîcheur ; de rues ombragées, de",
+     "fin": {
+      "texte": "points d’eau accessibles et des aménagements permettant de faire face aux épisodes de fortes chaleurs.",
+      "page": 30
+     }
+    },
+    {
+     "segment": "s00029",
+     "citation": "d84ad91da71f19ef",
+     "extrait": "points d’eau accessibles et des aménagements permettant de f",
+     "debut": {
+      "texte": "de rues ombragées, de",
+      "page": 29
+     }
+    },
+    {
+     "segment": "s00031",
+     "citation": "8dbafb3809984491",
+     "extrait": "tenariats avec les lycées et collèges, en créant des équipes",
+     "fin": {
+      "texte": "mobiles comme l’AdoBus dans l’Aude et en s’appuyant sur le réseau des 250 “points accueil écoute jeunes” de la Caisse nationale des allocations familiales.",
+      "page": 33
+     }
+    },
+    {
+     "segment": "s00035",
+     "citation": "a5a7e9309ba4bbaa",
+     "extrait": "nt dans le périscolaire et assurer la juste rémunération des",
+     "fin": {
+      "texte": "professionnel·les.",
+      "page": 37
+     }
+    }
+   ]
+  },
+  "96fb38e3e4d647a402db1bba41c065f1768f2bcaa4da6b5079e4e7e84a716bd2": {
+   "lues": "d5c460a286420444"
+  },
+  "9b875e118f8791265592a25e70c4597a0bca7b054e4f1f4977c992f1e95bd005": {
+   "lues": "00d631c0d85f0abf"
+  },
+  "a074a50031da9bef4650560bf6d9881ea35864609a896b274586e6ded24b00ca": {
+   "lues": "0bd75abf6c732b13"
+  },
+  "a54cc24b8819f2d8d41bbfa5d23e861e8cc7629801d805fe7632069ab096eae0": {
+   "lues": "1517059e887ddfff"
+  },
+  "a806871c4452095474adeb4ca24821076d5df944cf6580bb9a217f05dc53936a": {
+   "lues": "4b7a7cdf5239c0c4"
+  },
+  "b764647449b7777d549d38e68741f84370d3f082f61ee6d92f7624cb4d0f4bba": {
+   "lues": "de9096498bd11d02"
+  },
+  "b9af8c8b7d344e48e8ce76e6abe483bc12fb5ee542f315c8b8c0f0826ebee3e2": {
+   "lues": "c3602bb8f2c1667b",
+   "suites": [
+    {
+     "segment": "s00005",
+     "citation": "54a24aa0c5a30153",
+     "extrait": "ce aujourd’hui un appel à sou- tenir tous nos agents publics",
+     "fin": {
+      "texte": ", tous les fonctionnaires en première ligne, que ce soit pendant le Covid ou pendant la canicule, pour 1 500 € net par mois, envoyés au front et traités de fainéants et de privilégiés.",
+      "page": 7
+     }
+    },
+    {
+     "segment": "s00009",
+     "citation": "8d086867d7fda34c",
+     "extrait": "omme nous le faisons dans les communes et les agglomérations",
+     "fin": {
+      "texte": "où les communistes élus jouent un rôle important.",
+      "page": 11
+     }
+    },
+    {
+     "segment": "s00029",
+     "citation": "a2b73c948a2a2f88",
+     "extrait": "et d’un outil de défense nationale et populaire indépendante",
+     "fin": {
+      "texte": ", placée sous contrôle exclusif du Parlement et du peuple.",
+      "page": 31
+     }
+    },
+    {
+     "segment": "s00029",
+     "citation": "f21eef4a0f3d818f",
+     "extrait": " de défense nationale et populaire indépendante, placée sous",
+     "fin": {
+      "texte": "contrôle exclusif du Parlement et du peuple.",
+      "page": 31
+     }
+    },
+    {
+     "segment": "s00032",
+     "citation": "c2c995e3eb0fd7b9",
+     "extrait": "défendre les droits des journalistes",
+     "fin": {
+      "texte": "et de garantir le développement d’un service public de l’information et de l’audiovisuel fort, indépendant et accessible à toutes et tous.",
+      "page": 34
+     }
+    },
+    {
+     "segment": "s00033",
+     "citation": "43d5513056857d94",
+     "extrait": "le développement d’un service public de l’information et de ",
+     "debut": {
+      "texte": "C’est promouvoir le pluralisme des idées et de la culture, garantir l’indépendance des médias et des rédactions face aux entreprises de concentration à l’œuvre, ce qui suppose de défendre les droits des journalistes et de garantir",
+      "page": 33
+     }
+    },
+    {
+     "segment": "s00037",
+     "citation": "811d325cba1fc796",
+     "extrait": "fondée sur la prévention, l’égalité d’accès aux droits, le r",
+     "debut": {
+      "texte": "Dans un contexte marqué par l’aggravation des inégalités sociales, les violences intra-familiales et sexuelles, la prostitution des mineures et mineurs, les conséquences des guerres et la fragilisation des services publics, le PCF défend une politique ambitieuse de protection de l’enfance",
+      "page": 37
+     }
+    },
+    {
+     "segment": "s00037",
+     "citation": "e109360cd7e721c7",
+     "extrait": "fondée sur la prévention, l’égalité d’accès aux droits, le r",
+     "debut": {
+      "texte": "Dans un contexte marqué par l’aggravation des inégalités sociales, les violences intra-familiales et sexuelles, la prostitution des mineures et mineurs, les conséquences des guerres et la fragilisation des services publics, le PCF défend une politique ambitieuse de protection de l’enfance",
+      "page": 37
+     }
+    },
+    {
+     "segment": "s00041",
+     "citation": "0e525c65cebab33c",
+     "extrait": "enouer avec un dévelop- pement continu, soutenable et rapide",
+     "fin": {
+      "texte": "des forces productives.",
+      "page": 43
+     }
+    },
+    {
+     "segment": "s00043",
+     "citation": "ab233f6a5336940c",
+     "extrait": "u pacte national pour une nouvelle industrialisation motrice",
+     "fin": {
+      "texte": "de développement économique, social et écologique.",
+      "page": 45
+     }
+    },
+    {
+     "segment": "s00043",
+     "citation": "e7ceec11c7b23410",
+     "extrait": "ur une nouvelle industrialisation motrice de dévelop- pement",
+     "fin": {
+      "texte": "économique, social et écologique.",
+      "page": 45
+     }
+    },
+    {
+     "segment": "s00043",
+     "citation": "ec65cb6d17e879ef",
+     "extrait": "engager la décolonisation numérique en reconstruisant une so",
+     "debut": {
+      "texte": "Elles contribueront à",
+      "page": 43
+     }
+    },
+    {
+     "segment": "s00044",
+     "citation": "a78b0893caccf426",
+     "extrait": "nissant travailleuses et travailleurs, élus et élues locales",
+     "fin": {
+      "texte": ", et parlementaires.",
+      "page": 46
+     }
+    },
+    {
+     "segment": "s00059",
+     "citation": "3e871e3373ec2099",
+     "extrait": "peut, sans attendre une décision de l’UE, prendre toutes les",
+     "fin": {
+      "texte": "mesures possibles, notamment en mettant un terme aux relations commerciales et à la vente d’armes.",
+      "page": 61
+     }
+    },
+    {
+     "segment": "s00060",
+     "citation": "7169f366a6de50d0",
+     "extrait": "mesures possibles, notamment en mettant un terme aux relatio",
+     "debut": {
+      "texte": "La France peut, sans attendre une décision de l’UE, prendre toutes les",
+      "page": 60
+     }
+    }
+   ]
+  },
+  "c1cef6ee7a6e4dfdb76e3ecab65de489f07f15f76d08dcbc925746a92124b735": {
+   "lues": "e2649aa7ad3c0717",
+   "suites": [
+    {
+     "segment": "s00032",
+     "citation": "5388886e2f47c632",
+     "extrait": "compenser le dumping réalisé par nos concurrents via des sub",
+     "debut": {
+      "texte": "Son objectif premier sera de",
+      "page": 32
+     }
+    },
+    {
+     "segment": "s00045",
+     "citation": "cc48520437379e56",
+     "extrait": "’État, présent au conseil d’administration de ces structures",
+     "fin": {
+      "texte": "en qualité d’actionnaire, plutôt que des schémas de subventions plus ou moins déguisés vers des startups et des grands groupes.",
+      "page": 47
+     }
+    },
+    {
+     "segment": "s00052",
+     "citation": "d179e15e9f1be9ec",
+     "extrait": "inant isolation, pompes à chaleur et bois/réseaux de chaleur",
+     "fin": {
+      "texte": "permet à la fois de réduire fortement les factures sur l’ensemble de l’année et de limiter les pointes de consommation et donc les coûts de production de l’électricité.",
+      "page": 54
+     }
+    },
+    {
+     "segment": "s00059",
+     "citation": "309f1ec51173b265",
+     "extrait": "moyennes entreprises, celles qui sont pourvoyeuses d’emploi,",
+     "fin": {
+      "texte": "plutôt que vers les grands groupes qui encaissent tout en délocalisant.",
+      "page": 61
+     }
+    }
+   ]
+  },
+  "c3a9050d820982d8a14d8ca9fd35f9391f67aa77930598474f98477a2a295e22": {
+   "lues": "ad21866870c3c4f4"
+  },
+  "c5d720a8cd9e06d7ba7a1229edd6f93294c41ae61c28b70e4f9b52c55052a190": {
+   "lues": "e490838bec266ee6"
+  },
+  "c5f5e1248396e0c68b242f94ae5f9d891f0c24d3221bd414035134f9f10e60d1": {
+   "lues": "aef3297708106e3d"
+  },
+  "c65a6622b7c1ecb5c0e065f1a66ddb4c8d49704002f26ae7f2cfaba3a8d8416d": {
+   "lues": "74b1572b3c4e970b",
+   "suites": [
+    {
+     "segment": "s00020",
+     "citation": "072ae9fe2e6f3e1b",
+     "extrait": "llaboratifs accessibles aux indépendants, offrant coworking,",
+     "fin": {
+      "texte": "accompagnement administratif, réseau professionnel et activités collectives.",
+      "page": 22
+     }
+    }
+   ]
+  },
+  "c965f6cec631529adcb22d024862d7e7218f3a4358801ff692df984ef918c8e9": {
+   "lues": "3f16d0adfa169d3b"
+  },
+  "c97c3dbd8a49e04f18a23c73cf04d49fb14b4fd3083563abc6e83aa92177441c": {
+   "lues": "a82db0d3f07d4587",
+   "suites": [
+    {
+     "segment": "s00017",
+     "citation": "03ed5b1792fe5ef3",
+     "extrait": "L’État sécurisera la montée en puissance des projets",
+     "fin": {
+      "texte": "aujourd’hui engagés de production de batteries en France, comme ACC et Verkor, qui se heurtent à des difficultés techniques, industrielles et à la pro - pension des constructeurs à se tourner vers les fournisseurs étrangers.",
+      "page": 19
+     }
+    },
+    {
+     "segment": "s00020",
+     "citation": "701a83e7ad844680",
+     "extrait": "ns d’euros par an dans la recherche et développement et dans",
+     "fin": {
+      "texte": "la structuration de la filière en France.",
+      "page": 22
+     }
+    },
+    {
+     "segment": "s00021",
+     "citation": "a25f2e853d661b23",
+     "extrait": "la structuration de la filière en France.",
+     "debut": {
+      "texte": "Nous investi - rons 50 millions d’euros par an dans la recherche et développement et dans",
+      "page": 21
+     }
+    }
+   ]
+  },
+  "cb05e1c817ee69aea55ed77a741251f3966d8a2000950bab9981abf3410b8694": {
+   "lues": "ca9b78cdbc608645",
+   "suites": [
+    {
+     "segment": "s00011",
+     "citation": "fdeffa7033a43171",
+     "extrait": "les Balkans de l’Ouest, la Moldavie, l’Ukraine et la Géorgie",
+     "fin": {
+      "texte": "qui sont sous une menace accrue et durable.",
+      "page": 13
+     }
+    },
+    {
+     "segment": "s00014",
+     "citation": "6ce8a123398312f2",
+     "extrait": " défendre notre capacité d’accéder à une information fiable,",
+     "fin": {
+      "texte": "indépendante et développer la formation des citoyen·ne·s aux enjeux et à la préparation aux différents types de crises (climatiques, industrielles, de santé ou de sécurité).",
+      "page": 16
+     }
+    },
+    {
+     "segment": "s00015",
+     "citation": "02eca558391342e7",
+     "extrait": "développer la formation des citoyen·ne·s aux enjeux et à la ",
+     "debut": {
+      "texte": "Nous devons défendre notre capacité d’accéder à une information fiable, indépendante et",
+      "page": 15
+     }
+    },
+    {
+     "segment": "s00026",
+     "citation": "f94574ecfd55882d",
+     "extrait": "d’opposition démocratiques en Asie, en Afrique, en Amérique ",
+     "debut": {
+      "texte": "Il convient donc d’aider et de soutenir les forces",
+      "page": 26
+     }
+    },
+    {
+     "segment": "s00027",
+     "citation": "0e540aa26cc23b85",
+     "extrait": "onvention de Genève de 1951, doit être défendu et élargi aux",
+     "fin": {
+      "texte": "réfugiés climatiques.",
+      "page": 29
+     }
+    }
+   ]
+  },
+  "cbfb15f26ec221635d3197c151c20209d49c014411a5c61c98574c2d4d35d607": {
+   "lues": "dc5841c2cfc19607"
+  },
+  "d2f09814c6557e9df8cd91e8f870c2c0c4cfd641ec6f3eca3a7e27c9ea6c6e09": {
+   "lues": "d9b896d6abb46267"
+  },
+  "d6a0a1dffa9db07b36a7fa0abd2594ea5e1bac22c89e6d6549e317eb6fbff1b4": {
+   "lues": "071fac89b2a9a5ac"
+  },
+  "d8ca9c4af92be12b9ee9a1876742c9e0d578dfc2134b4bf63ce126624dd3fe80": {
+   "lues": "bf6ac7d5499d306c"
+  },
+  "d96b754eafce4809bc487cc8dd1628a47c8477f28fc27605b2456420cc1c2337": {
+   "lues": "ed030ce309de9816",
+   "suites": [
+    {
+     "segment": "s00057",
+     "citation": "ece4a1941f7557e1",
+     "extrait": "Le PCF rejette toute association avec l’arme",
+     "fin": {
+      "texte": "nucléaire britannique, qui est dépendante des États-Unis, toute européanisation de la doctrine et tout déploiement hors du territoire national.",
+      "page": 59
+     }
+    }
+   ]
+  },
+  "e1ca022a6c73f0419b99ee06b2a071c5d186400eff068a4e731ffa25db65a21f": {
+   "lues": "bf1fb79e67c1c3ed"
+  },
+  "e6dd6fbd6c4315fbee86c2fcf4d7d008dfd2783d5a5ec1052fd0240c217a6cd3": {
+   "lues": "98bd9c799f11fe7b",
+   "suites": [
+    {
+     "segment": "s00016",
+     "citation": "966f67c97f8d9f54",
+     "extrait": " pénitentiaire et judiciaire de réaliser sa mission en toute",
+     "fin": {
+      "texte": "sécurité",
+      "page": 18
+     }
+    },
+    {
+     "segment": "s00022",
+     "citation": "ce57ab8d2948eab2",
+     "extrait": "les pollutions pour indemniser et assurer la prise en charge",
+     "fin": {
+      "texte": "médicale des victimes du chlordécone et des sargasses et investir dans la dépollution et la décontamination des sols et des eaux (chlordécone et glyphosate aux Antilles, mercure en Guyane, essais nucléaires en Polynésie…)",
+      "page": 24
+     }
+    }
+   ]
+  },
+  "e8120daaaa6d6f85f5bec3f81300043f1b044b301c9aecbfb41cbf94c242a06c": {
+   "lues": "1d53db713cf4a504",
+   "suites": [
+    {
+     "segment": "s00002",
+     "citation": "bf10951701d92ae4",
+     "extrait": "les associations. De les rassurer, les stabiliser, leur donn",
+     "debut": {
+      "texte": "Le premier rôle d’une politique de gauche, c’est de renforcer",
+      "page": 2
+     }
+    }
+   ]
+  },
+  "e8568e89702e842076972ad0f6c05f4f3a2d118331ec4e224569e3feadaed372": {
+   "lues": "1896f244366f6d24",
+   "suites": [
+    {
+     "segment": "s00044",
+     "citation": "5e66417090d66eee",
+     "extrait": "ivement. Cet effort pourra notamment être financé par la fin",
+     "fin": {
+      "texte": "des avantages fiscaux aux multipropriétaires , en particulier l’abattement sur les plus-values immobilières.",
+      "page": 46
+     }
+    },
+    {
+     "segment": "s00047",
+     "citation": "502d536caf2c999e",
+     "extrait": "il faut poursuivre le développement des offres",
+     "fin": {
+      "texte": "locales d’ingénierie en urbanisme-architecture, en particulier pour les territoires ruraux et périurbains, tout en promouvant certaines solutions permettant de dégager des marges de manœuvre (auto-promotion accompagnée, réduction de la charge foncière liée aux espaces de stationnement obligatoires, etc.).",
+      "page": 49
+     }
+    },
+    {
+     "segment": "s00048",
+     "citation": "5f0334c7616a19f2",
+     "extrait": "locales d’ingénierie en urbanisme-architecture, en particuli",
+     "debut": {
+      "texte": "De ce point de vue, il faut poursuivre le développement des offres",
+      "page": 48
+     }
+    }
+   ]
+  },
+  "ebe5d25c30081796195a10dd636252478b4ba347028d20f44bc16fc65ec57592": {
+   "lues": "548f7fe95e6a07f8"
+  },
+  "ec3ca5281c585919116742b5735fae18bc6ff1b7246afe33d94b46be2acea1dc": {
+   "lues": "2bbc0aa68c17344c"
+  },
+  "ecb04bc64576f7b7108851fefcd050ec94e486888e5e4cb1d3a05cb1ad1e4b0a": {
+   "lues": "c190553299392b7a"
+  },
+  "f9a099a12269704212568d7a866aeaeec9dcbd20f55cbf270ec831cd9123b250": {
+   "lues": "d5bc76720ffec0cb"
+  },
+  "fc26406e5c4e9a4a7abc43de2730b98d962aee3cb4544f90cf65c3745578e404": {
+   "lues": "8670a81c0756b240"
+  }
+ }
+}

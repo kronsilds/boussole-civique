@@ -32,6 +32,7 @@ from typing import Any
 
 import base_2027 as B
 import pages_visibles_2027 as PV
+import suites_citations_2027 as SC
 
 ETAPES_GRATUITES = ("calculs", "file", "export", "controle", "bilan")
 A_VENIR = {"sources et extraction": "mise-a-jour --complet (sources ajoutees au tableau de bord comprises)",
@@ -137,6 +138,7 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         import tableaux_affichage_2027 as TA   # tableaux des passages publies ; reglage « affichage » eteint au depart
         import tableaux_corpus_2027 as TC
         tables = TA.completer_export(export, base, c["corpus"], TC.charger(c["tableaux"]))
+        SC.completer_export(export, base, c["donnees"])   # apres les tableaux : une citation de tableau n'est pas une phrase
         nouv = B.nouveautes(precedent, export)
         B.ecrire_json(c["export"], export, compact=True)
         B.ecrire_json(c["nouveautes"], nouv)
@@ -239,6 +241,9 @@ def cmd_plan(c: dict[str, Path], args: argparse.Namespace) -> int:
     pdf = PV.a_controler(base, c["donnees"])
     if pdf:
         print(f"Pages des citations : {pdf} PDF a comparer (gratuit : pages_visibles_2027.py --ecrire).")
+    pdf = SC.a_controler(base, c["donnees"])
+    if pdf:
+        print(f"Phrases coupees par un changement de page : {pdf} PDF a controler (gratuit : suites_citations_2027.py --ecrire).")
     print("Etapes gratuites (mise-a-jour) : " + " -> ".join(ETAPES_GRATUITES) + ". Cout : 0 $.")
     for etape, quand in A_VENIR.items():
         print(f"  {etape} : {quand}")

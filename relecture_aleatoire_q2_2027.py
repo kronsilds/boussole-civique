@@ -73,6 +73,7 @@ import questionnaire_2027 as Q1
 import questionnaire_q2_2027 as Q2
 from commun_2027 import masquer_alias
 from point_programme_2027 import point as point_du_passage
+from suites_citations_2027 import dans_passage
 
 DOSSIER = Path("runs") / "relecture_q2_2027" / "aleatoire"
 PAGE = Path("web") / "relecture_aleatoire_q2_2027.html"
@@ -342,7 +343,12 @@ def ajouter_points(donnees: dict[str, Any]) -> int:
     """Ajoute (ou rafraichit) `point` aux mesures d'un donnees.json deja tire, depuis leur passage et leur citation."""
     n = 0
     for m in donnees.get("mesures", {}).values():
-        p = point_du_passage(m.get("passage"), m.get("citation"))
+        suite = _propre(dans_passage(m.get("passage"), m.get("citation")))
+        if suite:   # phrase coupee par un changement de page : montree apres la citation, jamais envoyee aux modeles
+            m["suite"] = suite
+        p = _point(m.get("passage"), m.get("citation"))
+        if p and suite:   # le reste de la page (pied de page compris) n'est pas la suite du point
+            p["apres"] = ""
         if p:
             m["point"], n = p, n + 1
         else:
