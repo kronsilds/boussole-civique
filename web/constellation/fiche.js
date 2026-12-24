@@ -17,11 +17,18 @@ const SANS_PUBLIC = "aucun public direct";
 const SIG_LIBELLES = {
   "📢": ["orientation générale", "Le texte donne un objectif ou une intention, sans dire par quel moyen l’atteindre (loi, budget, organisme…)."],
   "🦄": ["Constitution ou accord international", "Pour aboutir, la mesure suppose de réviser la Constitution ou d’obtenir l’accord d’autres pays : un traité, une règle ou un budget de l’Union européenne, un accord international."],
-  "💸": ["plus de 10 Md€ par an", "Coût estimé à plus de 10 milliards d’euros par an. C’est un ordre de grandeur estimé par le modèle, pas un montant publié par le candidat."],
+  "💸": ["plus de 10 Md€ par an (estimation)", "Coût estimé à plus de 10 milliards d’euros par an. C’est un ordre de grandeur estimé par le modèle, pas un montant publié par le candidat."],
   "🎯": ["public très restreint", "La mesure ne concerne qu’un cas précis ou un très petit nombre de personnes."],
   "⚖️": ["question constitutionnelle", "La mesure pourrait être jugée contraire à la Constitution."],
   "🤝": ["soutenue au-delà de son camp", "Une proposition proche existe chez des candidats d’autres familles politiques."],
 };
+// « Public très restreint » (portée au plus bas) se dit par les publics, quand leurs tailles sont lues (v8) : une mention
+// par public touché. Une lecture d'avant la v8 n'a que la portée, et garde la mention générale.
+function publicsRestreints(p) {
+  const d = p.d || {};
+  return [d.tp === "petit_groupe" && "moins de 10 000 personnes", d.tr === "quelques_acteurs" && "une ou quelques organisations"].filter(Boolean);
+}
+const AIDE_RESTREINT = "Le public touché est dans la plus petite taille du questionnaire. C’est une estimation du modèle.";
 // Précision « chiffrée » (p.prec) et financement (p.cat.financement, posé seulement pour une mesure qui coûte).
 const CHIFFREE = ["chiffrée", "La mesure s’engage sur un chiffre : un montant, un nombre, un taux, un seuil, une durée ou une échéance."];
 const FINANCEMENT = {
@@ -1023,7 +1030,8 @@ function propDetail(box, p) {
   if (FINANCEMENT[p.cat.financement]) pastilles.push(["sig", FINANCEMENT[p.cat.financement][0], avecQuestion(FINANCEMENT[p.cat.financement][1], "financement", "cout")]);
   for (const t of p.tags || []) {
     const cle = t.split(" ")[0], [mot, aide] = SIG_LIBELLES[cle] || [t.replace(/^\S+\s/, ""), ""];
-    pastilles.push(["sig", mot, aide ? avecQuestion(aide, ...(SIG_QUESTIONS[cle] || [])) : []]);
+    const publics = cle === "🎯" ? publicsRestreints(p) : [], texte = publics.length ? AIDE_RESTREINT : aide;
+    for (const m of publics.length ? publics : [mot]) pastilles.push(["sig", m, texte ? avecQuestion(texte, ...(SIG_QUESTIONS[cle] || [])) : []]);
   }
   if (p.prec && !pastilles.some(([, mot]) => mot === lab(p.prec))) pastilles.push(["sig", lab(p.prec), []]);
   if (p.v.rights_income == null && p.meth.rights_income === "questionnaire-q2") pastilles.push(["sig", SANS_PUBLIC,
