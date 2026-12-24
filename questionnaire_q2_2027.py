@@ -358,7 +358,9 @@ QUESTIONS: dict[str, dict[str, Any]] = {
                 "gain_faible": "Recette ou économie de moins de 0,1 Md€ par an : suppression d'un organisme ou d'une "
                                "petite dépense",
                 "sans_impact_notable": "Ni dépense ni recette publique nouvelle : norme, interdiction, droit, peine, "
-                                       "réorganisation, position diplomatique",
+                                       "réorganisation, position diplomatique ; aide ou avantage recentré ou redirigé vers "
+                                       "d'autres bénéficiaires à enveloppe constante : le texte ne dit ni qu'il économise ni "
+                                       "qu'il dépense davantage",
                 "cout_faible": "Coût de moins de 0,1 Md€ par an : organisme, étude, expérimentation, aide à quelques "
                                "milliers de personnes",
                 "cout_modere": "Coût de 0,1 à 1 Md€ par an : prestation ciblée, quelques milliers de recrutements, plan "
@@ -383,7 +385,9 @@ QUESTIONS: dict[str, dict[str, Any]] = {
                       {"augmente": "Plus de dépenses, de services, d'agents publics ou de prestations ; ou plus d'impôts et "
                                    "de cotisations (y compris la fin d'une exonération)",
                        "inchange": "Pas d'effet sur le volume des dépenses ni des prélèvements : règle sans coût, charge "
-                                   f"déplacée d'un public à un autre, {_COMPENSE}",
+                                   f"déplacée d'un public à un autre, {_COMPENSE} ; aide ou avantage recentré, ciblé ou "
+                                   "redirigé vers d'autres bénéficiaires ou d'autres usages, sans que le total baisse ou "
+                                   "augmente",
                        "reduit": "Moins de dépenses, de services, d'agents publics ou de prestations ; ou moins d'impôts et "
                                  "de cotisations (y compris une nouvelle exonération)"}, "a_eco"),
     "eco_marche": _q("Règles et propriété", "echelle", "vise",

@@ -61,7 +61,7 @@ Décisions datées depuis le 2026-11-05 :
 
 ## À faire (état au 2026-12-19)
 
-- **v8, A12** : essai fait (0,37 $) ; règle A retenue le 21 décembre (la dépense vers les entreprises compte 0, les autres axes portent le sens), reste à la coder avec la v8. **A14** (aide recentrée, `eco_depense` et `cout`) inscrit le 23 : étalons et essai à faire. **A13** : compter les mesures touchées avant une passe ciblée ([13](docs/suivi/13_2026-12-02_questionnaire_v8.md)).
+- **v8, A12** : essai fait (0,37 $) ; règle A retenue le 21 décembre (la dépense vers les entreprises compte 0, les autres axes portent le sens), reste à la coder avec la v8. **A14** (aide recentrée, `eco_depense` et `cout`) inscrit le 23, testé et codé le 24 dans `questionnaire_q2_2027.py` (étalons validés, essais avec arbitre, contrôle sur 14 fiches jamais vues) ; reste à compter les mesures touchées pour la passe ciblée. **A13** : compter les mesures touchées avant une passe ciblée ([13](docs/suivi/13_2026-12-02_questionnaire_v8.md)).
 
 - **Visite guidée** : sa dernière étape désigne le bouton « Aide » de la barre en parlant du « ? » de la carte ([16](docs/suivi/16_2026-12-18_trois_affichages.md)).
 
