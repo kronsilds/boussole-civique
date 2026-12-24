@@ -1,7 +1,106 @@
 {
- "statut": "a relire a l'aveugle (controle A14, 2026-12-24) : fiches jamais vues, aucun attendu ; la relecture humaine est la reference",
+ "statut": "relu a l'aveugle le 24 decembre 2026 (14 fiches) ; reponses_humaines = reference de l'essai A14",
  "redactions": "eco_depense : redaction A14 ; cout : clause « a enveloppe constante » (A14b)",
- "reponses_humaines": null,
+ "reponses_humaines": {
+  "m-glucksmann-0035": {
+   "reponses": {
+    "cout": "sans_impact_notable",
+    "eco_depense": "inchange"
+   },
+   "commentaires": {}
+  },
+  "m-lisnard-0554": {
+   "reponses": {
+    "cout": "sans_impact_notable",
+    "eco_depense": "inchange"
+   },
+   "commentaires": {}
+  },
+  "m-markovic-0179": {
+   "reponses": {
+    "cout": "sans_impact_notable",
+    "eco_depense": "inchange"
+   },
+   "commentaires": {}
+  },
+  "m-retailleau-0315": {
+   "reponses": {
+    "cout": "gain_modere",
+    "eco_depense": "reduit"
+   },
+   "commentaires": {}
+  },
+  "m-retailleau-0422": {
+   "reponses": {
+    "cout": "sans_impact_notable",
+    "eco_depense": "inchange"
+   },
+   "commentaires": {}
+  },
+  "m-retailleau-0570": {
+   "reponses": {
+    "cout": "sans_impact_notable",
+    "eco_depense": "inchange"
+   },
+   "commentaires": {}
+  },
+  "m-retailleau-0974": {
+   "reponses": {
+    "cout": "sans_impact_notable",
+    "eco_depense": "inchange"
+   },
+   "commentaires": {}
+  },
+  "m-ruffin-0399": {
+   "reponses": {
+    "cout": "sans_impact_notable",
+    "eco_depense": "inchange"
+   },
+   "commentaires": {}
+  },
+  "m-ruffin-0628": {
+   "reponses": {
+    "cout": "sans_impact_notable",
+    "eco_depense": "inchange"
+   },
+   "commentaires": {}
+  },
+  "m-ruffin-0630": {
+   "reponses": {
+    "cout": "sans_impact_notable",
+    "eco_depense": "inchange"
+   },
+   "commentaires": {}
+  },
+  "m-tondelier-0870": {
+   "reponses": {
+    "cout": "gain_important",
+    "eco_depense": "augmente"
+   },
+   "commentaires": {}
+  },
+  "m-tondelier-1349": {
+   "reponses": {
+    "cout": "gain_modere",
+    "eco_depense": "reduit"
+   },
+   "commentaires": {}
+  },
+  "m-villepin-1102": {
+   "reponses": {
+    "cout": "gain_modere",
+    "eco_depense": "reduit"
+   },
+   "commentaires": {}
+  },
+  "m-villepin-1115": {
+   "reponses": {
+    "cout": "sans_impact_notable",
+    "eco_depense": "inchange"
+   },
+   "commentaires": {}
+  }
+ },
  "fiches": {
   "m-retailleau-0570": "Réserver le PTZ aux primo-accédants",
   "m-retailleau-0974": "Recentrer l'accès au logement social",

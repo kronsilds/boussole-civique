@@ -43,11 +43,24 @@ CLAUSE_A14C = {
 CLAUSE_A14B = ("aide ou avantage recentré ou redirigé vers d'autres bénéficiaires à enveloppe constante : le texte ne dit ni "
                "qu'il économise ni qu'il dépense davantage")
 ETALONS = Path(__file__).with_name("donnees") / "etalons_q2_a14_2027.json"
+CONTROLE = Path(__file__).with_name("donnees") / "controle_q2_a14_2027.json"   # 14 fiches jamais vues, relues a l'aveugle
 # Cout estime par fiche, variante et lecteur (un appel de deux questions) ; le cout reel du journal prime.
 COUTS = {"ci/drex-max-v2": .0001, "ci/pplx-decider-v1.2": .00005}
 COUT_INCONNU = .0005
 COUT_ARBITRE = .0015   # borne prudente par fiche (journaux du 22 decembre) ; le cout reel du journal prime
 TAILLE_LOT = 20
+
+
+def charger(controle: bool = False) -> dict[str, Any]:
+    """Etalons valides, ou fiches du controle (jamais vues) dont la relecture humaine tient lieu d'attendu."""
+    etalons = json.loads(ETALONS.read_text(encoding="utf-8"))
+    if not controle:
+        return etalons
+    c = json.loads(CONTROLE.read_text(encoding="utf-8"))
+    humaines = c.get("reponses_humaines") or {}
+    return {"questions": etalons["questions"], "etalons": {
+        u: {"titre": titre, "attendu": {k: [v] for k, v in (humaines.get(u) or {}).get("reponses", {}).items()
+                                        if k in CLES and not str(v).startswith("__")}} for u, titre in c["fiches"].items()}}
 
 
 def questions_variante(variante: str, etalons: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -184,12 +197,12 @@ def rapport(etalons: dict[str, Any], res: dict[str, Any], ret: dict[tuple[str, s
     return "\n".join(md) + "\n"
 
 
-def executer(racine: Path, max_cost: float = 0.0, appel=None, sortie: Path | None = None) -> dict[str, Any]:
+def executer(racine: Path, max_cost: float = 0.0, appel=None, sortie: Path | None = None, controle: bool = False) -> dict[str, Any]:
     c = BO.chemins(types.SimpleNamespace(racine=str(racine)))
     ps.load_env_file(racine / ".env")   # avant l'import des lecteurs : leurs modeles viennent du .env
     import lecture_q2_2027 as L
     import essai_q2_2027 as E
-    etalons = json.loads(ETALONS.read_text(encoding="utf-8"))
+    etalons = charger(controle)
     base, decisions = BO.charger_base(c), B.lire_json(c["decisions"], [])
     par = {m["uid"]: m for m in base["mesures"]}
     noms = blind_names(base.get("candidates") or [])
@@ -287,8 +300,8 @@ def executer(racine: Path, max_cost: float = 0.0, appel=None, sortie: Path | Non
     if res["justes"]:
         fausses: list[tuple[str, str, str, str]] = []
         ret = retenues(etalons, lectures, arbitres, fausses)
-        (dossier / "essai_a14_2027.md").write_text(rapport(etalons, res, ret, fausses), encoding="utf-8")
-        print(f"Rapport : {dossier / 'essai_a14_2027.md'}")
+        (dossier / ("essai_a14_controle_2027.md" if controle else "essai_a14_2027.md")).write_text(rapport(etalons, res, ret, fausses), encoding="utf-8")
+        print(f"Rapport : {dossier / ('essai_a14_controle_2027.md' if controle else 'essai_a14_2027.md')}")
     return {"fiches": len(items), "estimation": estimation, "res": res}
 
 
@@ -296,8 +309,9 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--racine", default=".")
     p.add_argument("--max-cost", type=float, default=0.0, help="plafond total de ce run ; 0 = plan, aucun appel")
+    p.add_argument("--controle", action="store_true", help="les 14 fiches du controle (relecture humaine) au lieu des 27 etalons")
     args = p.parse_args()
-    executer(Path(args.racine), args.max_cost)
+    executer(Path(args.racine), args.max_cost, controle=args.controle)
     return 0
 
 
