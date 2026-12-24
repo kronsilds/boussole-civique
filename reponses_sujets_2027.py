@@ -1,14 +1,13 @@
 """Reponses des propositions aux questions des sujets.
 
-Pour un sujet (sous-theme), une ou deux questions a reponses fermees (donnees/questions_sujets_2027.json, avec des regles de
+Pour un sujet (sous-theme), des questions a reponses fermees (donnees/questions_sujets_2027.json, avec des regles de
 codage par sujet). Chaque proposition du sujet porte un code par question : une lettre d'option, « X » (autre aspect du
 sujet) ou « N » (ne tranche pas). Deux sources :
   - donnees/reponses_sujets_2027.json : codage initial et corrections de relecture (versionne, jamais reecrit par la chaine) ;
   - donnees/cache_reponses_sujets_2027.json : lectures des propositions nouvelles ou modifiees, faites par le modele de
     notation du .env, a l'aveugle (noms et partis masques, jamais l'identifiant de la mesure).
-Une reponse n'est posee que si le sujet et le texte (titre, citation) de la proposition sont ceux qui ont ete lus : sinon la
-proposition est « pas encore lue », ce qui n'est pas « ne repond pas ». Aucune n'est verifiee par une personne, sauf
-correction : {"corrections": {"<uid>": {"codes": ["B"], "pourquoi": "..."}}} dans le fichier versionne.
+Une reponse exige le meme sujet, texte, questionnaire et consignes. Une lecture obsolete est a refaire.
+Pour une correction, utiliser correction_de sur la version relue et ranger le resultat sous son uid dans « corrections ».
 
     python reponses_sujets_2027.py                                # plan : couverture, reste a lire, cout estime (gratuit)
     python reponses_sujets_2027.py --max-cost 0.2                 # lit les propositions pas encore lues (appel payant)
@@ -46,6 +45,7 @@ REPONSES = "reponses_sujets_2027.json"
 CACHE = "cache_reponses_sujets_2027.json"
 CACHE_ESSAI = "cache_essai_reponses_sujets_2027.json"  # relectures d'essai : jamais posees sur l'export
 METHODE = "reponses-v1"
+MASQUAGE = "blind_item-600+alias-v1"
 HORS_OPTIONS = ("X", "N")
 TAILLE_LOT = 20
 JETONS_SORTIE_PAR_PROPOSITION = 24
@@ -69,6 +69,8 @@ class Lu(NamedTuple):
     initial: dict[str, dict[str, Any]]      # codage initial versionne
     corrections: dict[str, dict[str, Any]]
     modele: dict[str, dict[str, Any]]       # lectures payees par la chaine (cache)
+    noms: set[str] | None = None
+    libelles: dict[str, str] | None = None
 
 
 class Lot(NamedTuple):
@@ -78,15 +80,21 @@ class Lot(NamedTuple):
     items: list[dict[str, Any]]
 
 
-def lire_tout(donnees: Path) -> Lu | None:
+def avec_contexte(lu: Lu, export: dict[str, Any]) -> Lu:
+    return lu._replace(noms=blind_names(export.get("candidates") or []),
+                       libelles={s["id"]: s.get("label") or s["id"] for s in export.get("sous_themes") or []})
+
+
+def lire_tout(donnees: Path, export: dict[str, Any] | None = None) -> Lu | None:
     """None sans fichier de questions : le site ne montre alors aucune reponse."""
     fq = donnees / QUESTIONS
     if not fq.exists():
         return None
     q = json.loads(fq.read_text(encoding="utf-8"))
     brut = B.lire_json(donnees / REPONSES, {}) or {}
-    return Lu(q["questions"], q.get("regles") or {}, brut.get("reponses") or {}, brut.get("corrections") or {},
-              B.lire_json(donnees / CACHE, {}) or {})
+    lu = Lu(q["questions"], q.get("regles") or {}, brut.get("reponses") or {}, brut.get("corrections") or {},
+            B.lire_json(donnees / CACHE, {}) or {})
+    return avec_contexte(lu, export) if export is not None else lu
 
 
 def empreinte_texte(row: dict[str, Any]) -> str:
@@ -94,42 +102,67 @@ def empreinte_texte(row: dict[str, Any]) -> str:
     return digest([original(row, "title"), original(row, "quote")])[:16]
 
 
-def empreinte_questions(qs: list[dict[str, Any]]) -> str:
-    """Change quand une question ou ses options changent (pas ses camps ni ses regles) : les lectures sont alors a refaire."""
-    return digest([[q["cle"], q["question"], q["options"]] for q in qs])[:16]
+def consigne(qs: list[dict[str, Any]]) -> str:
+    if len(qs) <= 2:
+        return CONSIGNE
+    return CONSIGNE.replace("une ou deux questions", "plusieurs questions").replace(
+        "Lorsqu'il y a deux questions, réponds", "Réponds")
+
+
+def empreinte_questions(qs: list[dict[str, Any]], regle: str | None = None) -> str:
+    """Version de lecture. L'ordre des options compte, les camps et libellés d'affichage restent indépendants."""
+    questions = [[q["cle"], q["question"], list(q["options"].items())] for q in qs]
+    return digest([METHODE, MASQUAGE, consigne(qs), HORS_OPTIONS, regle or "", questions])[:16]
+
+
+def signature(row: dict[str, Any], lu: Lu) -> dict[str, str]:
+    st = row["st"]
+    return {"st": st, "texte": empreinte_texte(row), "q": empreinte_questions(lu.questions[st], lu.regles.get(st))}
+
+
+def contenu_lu(row: dict[str, Any], lu: Lu) -> str:
+    st = row["st"]
+    return digest([(lu.libelles or {}).get(st, st), lecture(item(row, lu.noms or set()))])[:16]
+
+
+def correction_de(row: dict[str, Any], lu: Lu, codes: list[str], pourquoi: str) -> dict[str, Any]:
+    if not valides(codes, lu.questions[row["st"]]) or not pourquoi.strip():
+        raise ValueError("Codes invalides ou justification absente.")
+    return {**signature(row, lu), "codes": codes, "pourquoi": pourquoi.strip()}
 
 
 def valides(codes: Any, qs: list[dict[str, Any]]) -> bool:
     return (isinstance(codes, list) and len(codes) == len(qs)
-            and all(x in q["options"] or x in HORS_OPTIONS for x, q in zip(codes, qs)))
+            and all(isinstance(x, str) and (x in q["options"] or x in HORS_OPTIONS) for x, q in zip(codes, qs)))
 
 
 def codes_de(row: dict[str, Any], lu: Lu) -> list[str] | None:
-    """Codes de la proposition, ou None si elle n'est pas lue. Ordre : codage initial, puis lecture du modele ; une correction
-    remplace les codes de la lecture retenue."""
+    """Chaque source doit correspondre à la version lue, y compris les corrections. Aucune migration à la volée."""
     st, uid = row.get("st"), row.get("id")
     qs = lu.questions.get(st)
     if not qs:
         return None
-    texte = empreinte_texte(row)
-    for source, marque in ((lu.initial, None), (lu.modele, empreinte_questions(qs))):
+    attendu = signature(row, lu)
+    for source in (lu.corrections, lu.initial, lu.modele):
         e = source.get(uid)
-        if e and e.get("st") == st and e.get("texte") == texte and (marque is None or e.get("q") == marque):
-            codes = (lu.corrections.get(uid) or {}).get("codes") or e.get("codes")
-            if valides(codes, qs):
-                return codes
+        if not isinstance(e, dict) or any(e.get(k) != v for k, v in attendu.items()):
+            continue
+        if source is lu.modele and (e.get("methode") != METHODE or e.get("vu") != contenu_lu(row, lu)):
+            continue
+        if valides(e.get("codes"), qs):
+            return e["codes"]
     return None
 
 
 def completer_export(export: dict[str, Any], donnees: Path) -> int:
-    """Pose `q` et `rp`, apres sous_themes_2027.completer_export. Sans questions, l'export ne change pas. Renvoie le nombre
+    """Recalcule `q` et `rp`, après sous_themes_2027.completer_export. Efface les valeurs périmées. Renvoie le nombre
     de propositions qui ont recu leurs codes."""
     rows, sujets = export.get("proposals") or [], export.get("sous_themes") or []
     for r in rows:
         r.pop("rp", None)
     for s in sujets:
         s.pop("q", None)
-    lu = lire_tout(donnees)
+    lu = lire_tout(donnees, export)
     if lu is None:
         return 0
     poses: Counter[str] = Counter()
@@ -145,8 +178,10 @@ def completer_export(export: dict[str, Any], donnees: Path) -> int:
 
 
 def a_lire(export: dict[str, Any], lu: Lu) -> list[dict[str, Any]]:
-    """Propositions d'un sujet a question, pas encore lues pour leur texte actuel."""
-    return [r for r in export.get("proposals") or [] if r.get("st") in lu.questions and codes_de(r, lu) is None]
+    """Propositions d'un sujet a question, pas encore lues pour leur texte actuel. Celles qui ne pesent pas (`ro`,
+    roles_2027) ne sont pas lues : leur fiche de reference l'est."""
+    lu = avec_contexte(lu, export)
+    return [r for r in export.get("proposals") or [] if not r.get("ro") and r.get("st") in lu.questions and codes_de(r, lu) is None]
 
 
 # ---------- la lecture par le modele ----------
@@ -174,23 +209,27 @@ def requete(modele: str, effort: str, sujet: str, qs: list[dict[str, Any]], regl
     corps["propositions"] = lecture(items)
     return {"model": modele, "max_tokens": {"low": 6000, "medium": 10000}.get(effort, 16000), "reasoning": {"effort": effort},
             "response_format": {"type": "json_schema", "json_schema": {"name": "reponses", "strict": True, "schema": schema(qs)}},
-            "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps(corps, ensure_ascii=False)}]}
+            "messages": [{"role": "user", "content": consigne(qs) + "\n" + json.dumps(corps, ensure_ascii=False)}]}
 
 
 def lire(reponse: dict[str, Any], items: list[dict[str, Any]], qs: list[dict[str, Any]]) -> dict[str, list[str]]:
-    """Reponse chat -> {id court: codes}. Une entree inconnue ou incomplete est ecartee."""
+    """Valider le lot entier avant toute écriture, sans accepter de doublon ou de sous-ensemble."""
     choix = (reponse.get("choices") or [{}])[0]
     if choix.get("finish_reason") != "stop":
         raise ValueError("Reponse interrompue.")
     recus = pc.parse_json_object((choix.get("message") or {}).get("content"), "Reponses").get("reponses")
     attendus, out = {x["id"] for x in items}, {}
-    for r in recus if isinstance(recus, list) else []:
-        if isinstance(r, dict) and r.get("id") in attendus and r["id"] not in out:
-            codes = [r.get(q["cle"]) for q in qs]
-            if valides(codes, qs):
-                out[r["id"]] = codes
-    if not out:
-        raise ValueError("Aucune reponse valide.")
+    if not isinstance(recus, list) or not attendus or len(attendus) != len(items) or len(recus) != len(items):
+        raise ValueError("Lot incomplet ou identifiants en double.")
+    cles = ["id", *(q["cle"] for q in qs)]
+    for r in recus:
+        if (not isinstance(r, dict) or set(r) != set(cles) or not isinstance(r.get("id"), str)
+                or r["id"] not in attendus or r["id"] in out):
+            raise ValueError("Identifiant ou champs invalides.")
+        codes = [r[q["cle"]] for q in qs]
+        if not valides(codes, qs):
+            raise ValueError("Code de réponse invalide.")
+        out[r["id"]] = codes
     return out
 
 
@@ -247,7 +286,7 @@ def lire_direct(paquets: list[Lot], lu: Lu, modele: str, effort: str, cle_api: s
             continue
         for row, it in zip(lot.rows, lot.items):
             if it["id"] in res:
-                ranger(row["id"], {"st": lot.st, "texte": empreinte_texte(row), "q": empreinte_questions(qs),
+                ranger(row["id"], {**signature(row, lu), "vu": digest([lot.libelle, it])[:16],
                                    "codes": res[it["id"]], "modele": modele, "effort": effort, "methode": METHODE,
                                    "date": date})
                 stats["lues"] += 1
@@ -261,8 +300,8 @@ def mots(question: dict[str, Any], code: str) -> str:
 def feuille(rows: list[dict[str, Any]], lu: Lu, nouvelles: dict[str, dict[str, Any]]) -> str:
     """Feuille de relecture des nouvelles lectures, une ligne par proposition."""
     texte = ["# Réponses lues par le modèle, à vérifier", "",
-             f"{len(nouvelles)} propositions. Une réponse fausse se corrige dans donnees/{REPONSES}, rubrique `corrections` : "
-             "{\"<uid>\": {\"codes\": [\"B\"], \"pourquoi\": \"...\"}}, puis « mise-a-jour ».", ""]
+             f"{len(nouvelles)} propositions. Dans donnees/{REPONSES}, sous `corrections`, associer à l’identifiant "
+             "le résultat de `correction_de(row, lu, codes, pourquoi)` sur le texte et les règles relus.", ""]
     for r in sorted((r for r in rows if r["id"] in nouvelles), key=lambda r: (r["st"], r["id"])):
         rep = " · ".join(f"{q['cle']}={c} ({mots(q, c)})" for q, c in zip(lu.questions[r["st"]], nouvelles[r["id"]]["codes"]))
         texte.append(f"- `{r['id']}` [{r['st']}] **{r.get('title')}** → {rep}")
@@ -281,7 +320,7 @@ def completer_reponses(export: dict[str, Any], racine: Path, max_cost: float = 0
     Sans plafond : aucun appel, seulement le compte. L'export doit porter `st` (sous_themes_2027.completer_export). None sans
     fichier de questions."""
     donnees = racine / "donnees"
-    lu = lire_tout(donnees)
+    lu = lire_tout(donnees, export)
     if lu is None:
         return None
     rows = a_lire(export, lu)
@@ -321,7 +360,7 @@ def essai(export: dict[str, Any], racine: Path, n: int, graine: int, max_cost: f
     """Relit n propositions du codage initial avec le modele de notation et compare, question par question. Rien n'est pose
     sur l'export. Sert a juger le modele avant de lui laisser lire les nouveautes."""
     donnees = racine / "donnees"
-    tout = lire_tout(donnees)
+    tout = lire_tout(donnees, export)
     if tout is None:
         raise ValueError(f"{QUESTIONS} absent.")
     lu = tout._replace(modele={})  # la reference est le codage initial (et ses corrections), rien d'autre
@@ -332,9 +371,9 @@ def essai(export: dict[str, Any], racine: Path, n: int, graine: int, max_cost: f
     cache = B.lire_json(donnees / CACHE_ESSAI, {}) or {}
 
     def cle_de(r: dict[str, Any]) -> str:
-        return digest([METHODE, modele, effort, CONSIGNE, item(r, set()), lu.questions[r["st"]], lu.regles.get(r["st"])])
+        return digest([modele, effort, signature(r, lu), contenu_lu(r, lu)])
 
-    reste = [r for r in echantillon if cle_de(r) not in cache]
+    reste = [r for r in echantillon if not valides(cache.get(cle_de(r)), lu.questions[r["st"]])]
     paquets = lots(export, reste, blind_names(export.get("candidates") or []))
     print(f"Essai : {len(echantillon)} propositions, {len(echantillon) - len(reste)} deja relues ; modele {modele} "
           f"(effort {effort}) ; estimation {estimation(paquets, lu, modele, effort) if paquets else 0.0} $.")
@@ -356,7 +395,10 @@ def essai(export: dict[str, Any], racine: Path, n: int, graine: int, max_cost: f
         print("Plan seulement : aucun appel (ajouter --max-cost X).")
     total, accord, opposes, ecarts = 0, 0, 0, []
     for r in echantillon:
-        for q, a, b in zip(lu.questions[r["st"]], codes_de(r, lu), cache.get(cle_de(r)) or []):
+        lecture = cache.get(cle_de(r))
+        if not valides(lecture, lu.questions[r["st"]]):
+            continue
+        for q, a, b in zip(lu.questions[r["st"]], codes_de(r, lu), lecture):
             total += 1
             if a == b:
                 accord += 1

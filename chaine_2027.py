@@ -171,7 +171,7 @@ def chaine(c: dict[str, Path], args: argparse.Namespace, BO: Any) -> int:
         print(f"   Modele de notation : {modele_notation}, effort {effort_notation} ({M.valeur('notation')[1]})")
         ns = argparse.Namespace(repo_dir=c["amont"], candidats=c["candidats"], themes=c["themes"],
                                 veille_amont=c["veille_amont"], corpus_dir=c["corpus"],
-                                sources_file=c["surcharges"], out=c["propositions"],
+                                sources_file=c["surcharges"], tableaux_file=c["tableaux"], out=c["propositions"],
                                 candidate=args.candidate or [], model=args.modele_extraction, changer_modele=bool(args.modele_extraction),
                                 max_cost=restant() if payant else 0.0,
                                 cost_per_call=uc.DEFAULT_COST_PER_CALL, retries=3, retry_wait=15.0, max_tokens=32768,

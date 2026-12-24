@@ -11,6 +11,7 @@ Aucun appel reseau. Les etapes payantes (sources, extraction, rapprochement, ann
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import original, presenter
 import hashlib
 import json
 import os
@@ -23,7 +24,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+import dates_2027 as DA
 import export_interface_2027 as ei
+import pages_visibles_2027 as PV
 import pipeline_scoring_2027 as ps
 import point_programme_2027 as PP
 import questionnaire_2027 as Q
@@ -55,6 +58,13 @@ def maintenant() -> str:
 def empreinte(title: Any, description: Any) -> str:
     texte = " ".join(f"{title or ''} || {description or ''}".split()).casefold()
     return hashlib.sha256(texte.encode("utf-8")).hexdigest()[:16]
+
+
+def texte_connu(version: dict[str, Any], texte: str) -> bool:
+    """Le texte recu (son empreinte) est-il celui de cette version, ou celui qu'elle complete ? Une version « precisee » a la
+    main (`complete` : empreinte du texte de depart) ajoute un detail lu dans un autre document : le meme texte de
+    depart, relu dans sa source, ne l'efface pas."""
+    return texte in (version["empreinte"], version.get("complete") or version["empreinte"])
 
 
 # --- Fichiers ---------------------------------------------------------------------------------------------------
@@ -129,7 +139,7 @@ def migrer(data: dict[str, Any], marqueurs: dict[str, dict[str, Any]] | None = N
             m["statut"] = "active"
             rapport["reprises"] += 1
         fiche = bool(m["versions"] and a_une_fiche(m))   # le texte d'une fiche detaillee ne se remplace pas
-        if not fiche and (not m["versions"] or m["versions"][-1]["empreinte"] != texte):
+        if not fiche and (not m["versions"] or not texte_connu(m["versions"][-1], texte)):
             if m["versions"]:
                 rapport["nouvelles_versions"] += 1
                 m["a_annoter"] = True  # notes de l'ancienne version gardees jusqu'a la reannotation
@@ -137,7 +147,8 @@ def migrer(data: dict[str, Any], marqueurs: dict[str, dict[str, Any]] | None = N
                                   "description": p.get("description"), "empreinte": texte,
                                   "sources": p.get("source_evidence") or []})
         m["theme_id"] = p.get("theme_id")
-        m["proposition"] = m["proposition"] if fiche else proposition
+        m["proposition"] = m["proposition"] if fiche else {
+            **proposition, **{k: m["versions"][-1][k] for k in ("title", "description")}}
         m.setdefault("annotation", None)  # l'annotation q1 n'est jamais ecrasee par une migration
         m["affichage"] = {"selection": marque.get("selection") or p.get("selection") or "n8",
                           "precision": marque.get("precision") or p.get("precision"),
@@ -497,6 +508,22 @@ def lien_public(url: Any) -> str | None:
     return url if isinstance(url, str) and url.startswith(("http://", "https://")) else None
 
 
+def aligner_source(row: dict[str, Any], m: dict[str, Any]) -> None:
+    """Lien, titre du document, page et date : ceux de la source d'ou vient la citation affichee. Une mesure reprise dans
+    plusieurs documents pouvait montrer la citation de l'un avec le lien de l'autre. Sans source sure et publique, rien ne change."""
+    quote, sans = original(row, "quote"), DA.sans_ancre
+    if not quote:
+        return
+    sources = [s for v in reversed(m["versions"]) for s in v.get("sources") or []
+               if lien_public(s.get("source_url")) and ei.short(s.get("quote"), 500) == quote]
+    memes = [s for s in sources if sans(s["source_url"]) == sans(row.get("url"))]
+    if not sources or not row.get("url") or any(str(s.get("page") or "") == str(row.get("page") or "") for s in memes):
+        return
+    s = (memes or sources)[0]
+    row.update(url=s["source_url"], src=ei.short(s.get("source_title"), 140) or row.get("src"), page=s.get("page"),
+               date=s.get("source_date"))
+
+
 def recap_sources(base: dict[str, Any], publiees: set[str], manifeste: dict[str, Any] | None,
                   ajouts: list[dict[str, Any]] | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Documents du corpus avec, par candidat, le nombre de propositions qui en sont tirees, et sources en attente.
@@ -671,7 +698,7 @@ def _meme_mesure(m: dict[str, Any], ligne: dict[str, Any] | None) -> bool:
     mesure), la garder jusqu'a validation republierait sans fin le texte et la note d'une autre (incident du 2026-12-09)."""
     if not ligne:
         return False
-    titre = empreinte(ligne.get("title"), None)
+    titre = empreinte(original(ligne, "title"), None)
     return any(empreinte(v.get("title"), None) == titre for v in m["versions"])
 
 
@@ -682,8 +709,11 @@ def _cle_texte(candidat: Any, titre: Any, citation: Any) -> tuple[Any, str]:
 def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[str, Any]]],
              precedent: dict[str, dict[str, Any]], votes: dict[str, list[dict[str, Any]]] | None = None,
              manifeste: dict[str, Any] | None = None, ajouts: list[dict[str, Any]] | None = None,
-             textes: Path | None = None) -> dict[str, Any]:
-    """`textes` (corpus_programmes/texts) : sert a joindre a chaque ligne `ctx`, le point du programme qui entoure la
+             textes: Path | None = None, registre: dict[str, Any] | None = None,
+             pages: dict[tuple[str, int, str], int] | None = None) -> dict[str, Any]:
+    """`registre` (candidats_2027.json) : corrige les dates recopiees du programme principal (dates_2027).
+    `pages` (pages_visibles_2027.charger) : corrige la page d'une citation cachee hors du cadre de la sienne.
+    `textes` (corpus_programmes/texts) : sert a joindre a chaque ligne `ctx`, le point du programme qui entoure la
     citation (point_programme_2027) ; sans lui, pas de `ctx`. `votes` : liens vote-mesure a jour par uid (votes_2027.Donnees.pour_export), joints a chaque ligne publiee.
     `manifeste` (corpus_programmes/manifest.json) et `ajouts` (sources_2027.json) : recapitulatif des sources publie."""
     rows = []
@@ -694,7 +724,7 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
                if {f["motif"] for f in m.get("file") or []} & BLOQUANTS and _meme_mesure(m, precedent.get(m["uid"]))}
     courants = {m["uid"]: _cle_texte(m["candidate_id"], p.get("title"), ((p.get("source_evidence") or [{}])[0]).get("quote"))
                 for m in publiables for p in [vues[m["uid"]][0]]}
-    anciens = {u: _cle_texte(r.get("c"), r.get("title"), r.get("quote")) for u, r in gardees.items()}
+    anciens = {u: _cle_texte(r.get("c"), original(r, "title"), original(r, "quote")) for u, r in gardees.items()}
     while True:
         portes = {k for u, k in courants.items() if u not in gardees or anciens[u] == k}
         doubles = [u for u in gardees if anciens[u] != courants[u] and anciens[u] in portes]
@@ -730,10 +760,12 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
                 row["expl"] = m["calculs"]["explications"]
         row["maj"] = m["versions"][-1]["date"][:10]
         row["url"] = lien_public(row.get("url"))
+        aligner_source(row, m)
+        PV.corriger(row, m, pages or {})
         row.pop("votes", None)  # toujours les liens du moment, jamais ceux d'un export precedent
         if votes and votes.get(m["uid"]):
             row["votes"] = votes[m["uid"]]
-        rows.append(row)
+        rows.append(presenter(row))
     shell = ei.export({**base, "proposals": []}, None)
     shell["meta"].update(base=VERSION_BASE, genere_le=maintenant(), proposals=len(rows),
                          note="Valeurs inconnues = null (jamais 0). Badge non_relue : mesure publiee avant relecture.")
@@ -768,6 +800,9 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
         shell["sources"], shell["sources_en_attente"] = recap_sources(base, {r["id"] for r in rows}, manifeste, ajouts)
         extraction = Counter((d.get("extraction") or {}).get("model") for d in (manifeste.get("documents") or {}).values())
         shell["meta"]["modeles"]["extraction"] = {k: v for k, v in extraction.items() if k}
+    if registre is not None:
+        DA.corriger_export(shell, registre, {DA.sans_ancre(s.get("source_url")): s["source_title"] for m in publiables
+                                             for s in m["versions"][-1]["sources"] if s.get("source_title")})
     return shell
 
 
@@ -788,6 +823,8 @@ def nouveautes(precedent: dict[str, dict[str, Any]], export: dict[str, Any], dat
     def etoiles(rows):
         groupes: dict[tuple[str, str, str], list[int]] = {}
         for r in rows.values():
+            if r.get("ro"):   # reprise, incluse, sans mesure ou sans sujet : ne pese pas (roles_2027)
+                continue
             for k in AXES_SUIVIS:
                 v = (r.get("v") or {}).get(k)
                 if v is not None:

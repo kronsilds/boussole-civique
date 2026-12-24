@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Constellation 2027 · Les deux lectures du pilote</title>
+<style>
+:root{color-scheme:light;--text:#172f39;--muted:#47636c;--teal:#086054;--paper:#f6f5f0;--line:#cbd6d3;--orange:#914016}
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:24px;color:var(--text);background:var(--paper);font:16px/1.49 system-ui,sans-serif}
+header{border-top:5px solid var(--teal);padding:23px 0 8px}h1,h2{font-family:Georgia,serif;line-height:1.13}
+h1{font-size:clamp(30px,5vw,50px);margin:14px 0}h2{font-size:24px}p{margin:8px 0}small,.sub{color:var(--muted)}
+.kicker{font-weight:bold;letter-spacing:.1em;font-size:13px;color:var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:17px 0}
+.grid div{padding:14px;background:#e1ede8;border-radius:8px}.grid b{display:block;color:var(--teal);font-size:27px}
+nav,.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.line{justify-content:space-between}button,input,select{background:white;border:1px solid #93aca9;border-radius:6px;padding:9px;font:inherit;color:inherit;max-width:100%}input{flex:1;min-width:180px}
+button,summary,select{cursor:pointer}button.active{background:var(--teal);color:white}button:hover{border-color:var(--teal)}
+details{padding:13px 15px;background:white;border-radius:7px;border:1px solid var(--line);margin:9px 0;overflow-wrap:anywhere}
+summary{font-weight:600}summary>div{margin:6px 0 0 18px;font-weight:400}.flag{color:var(--orange);font-size:14px;font-weight:600}
+blockquote{background:#f9f6ec;padding:12px 16px;margin:15px 0;border-left:3px solid #c38a47}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cols div{border:1px solid var(--line);border-radius:8px;padding:13px}.cols b{color:var(--teal)}
+.tip{padding:12px;background:#e6f0ed;border-radius:7px;margin:10px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;border-bottom:1px solid var(--line);padding:6px}th:first-child,td:first-child{text-align:left}
+a{color:var(--teal)}footer{margin-top:24px;border-top:1px solid var(--line);padding:14px 0}
+@media(max-width:700px){body{padding:12px}.grid{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}summary>div{margin-left:0}details{padding:11px}}
+</style></head>
+<body><header><span class="kicker">CONSTELLATION 2027　/　PILOTE DE 300 TEXTES</span>
+<h1>Où les deux lectures divergent-elles ?</h1>
+<p>Le sujet principal détermine le thème. Si le lecteur s’abstient, le thème publié sert de repli. Les liens secondaires ne pèsent jamais dans la bulle.</p>
+<div id="stats" class="grid"></div><small>La seconde lecture a été menée par un agent sans historique, à partir de textes masqués et mélangés. Les deux avis sont figés. Les recommandations éditoriales sont postérieures à la comparaison.</small></header>
+<details><summary>Accords par strate et méthode</summary><div id="strates" class="scroll"></div>
+<p>L’accord sur le principal inclut les doubles abstentions. L’accord complet exige aussi le même ensemble de secondaires, sans tenir compte de l’ordre. Le seuil proposé pour le principal est de 85 %. Le pilote privilégie les frontières difficiles et ne mesure pas un taux d’erreur général.</p>
+<p id="secondaires"></p></details>
+<nav id="modes"></nav>
+<nav><select id="type" aria-label="Nature de la divergence"></select><select id="strate" aria-label="Strate"></select><input id="q" type="search" placeholder="N°, nom, identifiant ou sujet…" aria-label="Rechercher dans la sélection"></nav>
+<div class="line"><strong id="nb"></strong><button id="ouvrir">Ouvrir les fiches</button></div><main></main>
+<footer><small>Les numéros sont ceux du pilote initial. Les fiches montrent les citations de l’export avant masquage. Aucune proposition ni réponse n’a été modifiée. Les liens externes s’ouvrent uniquement sur clic.</small></footer>
+<script>
+const {rows,bilan,mesures,notes}=/*DONNEES*/;
+const el=s=>document.querySelector(s),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const pct=(n,total)=>Number(100*n/total).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %',t=bilan[0];
+el('#stats').innerHTML=[[pct(t.accord_principal,t.effectif),'d’accord sur le principal'],[300-t.accord_principal,'principaux à arbitrer'],[t.themes_differents,'bulles différentes'],[t.liens_seuls,'écarts de liens seuls']].map(([n,s])=>'<div><b>'+n+'</b>'+s+'</div>').join('');
+el('#strates').innerHTML='<table><tr><th>Strate</th><th>Textes</th><th>Même principal</th><th>Dont doubles abstentions</th><th>Autre bulle</th><th>Liens seuls</th></tr>'+bilan.map(b=>'<tr><td>'+esc(b.strate)+'</td><td>'+b.effectif+'</td><td>'+b.accord_principal+' ('+pct(b.accord_principal,b.effectif)+')</td><td>'+b.double_abstention+'</td><td>'+b.themes_differents+'</td><td>'+b.liens_seuls+'</td></tr>').join('')+'</table>';
+el('#secondaires').textContent=mesures.communs+' liens secondaires identiques sur '+mesures.lecture1+' proposés en première lecture et '+mesures.lecture2+' en seconde. Leur pertinence reste à arbitrer.';
+const modes={'Principal':r=>r.x!==r.y,'Bulle différente':r=>r.t1!==r.t2,'Liens seuls':r=>r.type==='Liens seuls','Double abstention':r=>!r.x&&!r.y,'Réponse à vérifier':r=>r.rp&&r.x!==r.y,'Tout':()=>true};
+let mode='Principal',all=false;
+const typ=el('#type'),strate=el('#strate'),q=el('#q');
+function reset(k){mode=k;typ.value=strate.value=q.value='';show()}
+for(const [k,f] of Object.entries(modes)){const b=document.createElement('button');b.textContent=k+' · '+rows.filter(f).length;b.onclick=()=>reset(k);el('#modes').append(b)}
+for(const [sel,key,label] of [[typ,'type','Tous les types'],[strate,'strate','Toutes les strates']]){
+ sel.add(new Option(label,''));for(const k of [...new Set(rows.map(r=>r[key]))].sort())sel.add(new Option(k,k));
+ sel.onchange=()=>{if(sel===typ)mode='Tout';show()}
+}
+function col(i,p,t,l,m){return '<div><small>Lecture '+i+'　/　'+esc(t)+'</small><p><b>'+esc(p)+'</b></p><p>'+esc(m)+'</p><small>Liens proposés　'+esc(l||'Aucun')+'</small></div>'}
+function show(){
+ const term=norm(q.value.trim());
+ const list=rows.filter(r=>modes[mode](r)&&(!typ.value||r.type===typ.value)&&(!strate.value||r.strate===strate.value)&&(!term||(/^\d+$/.test(term)?+term===r.n:norm(Object.values(r).join(' ')).includes(term))));
+ el('#modes').querySelectorAll('button').forEach((b,i)=>b.className=Object.keys(modes)[i]===mode?'active':'');
+ el('#nb').textContent=list.length+' / 300 fiches';el('#ouvrir').textContent=all?'Fermer les fiches':'Ouvrir les fiches';
+ el('main').innerHTML=list.map(r=>'<details '+(all?'open':'')+'><summary>'+r.n+' · '+esc(r.nom)+'　'+esc(r.titre)+'<div>'+esc(r.hypothese)+(r.x!==r.y?'　↔　'+esc(r.sujet2):'')+'</div><div class="flag">'+esc(r.type)+(r.t1!==r.t2?'　·　'+esc(r.t1)+' ↔ '+esc(r.t2):'')+(r.version?'　·　'+esc(r.version):'')+'</div></summary><blockquote>'+esc(r.texte)+'</blockquote><p class="sub">Description de l’export　'+esc(r.description)+'</p><div class="cols">'+col(1,r.hypothese,r.t1,r.liens,r.motif)+col(2,r.sujet2,r.t2,r.liens2,r.motif2)+'</div>'+(notes[r.n]?'<div class="tip"><b>Avis proposé pour l’arbitrage</b>　'+esc(notes[r.n])+'</div>':'')+'<small>'+esc(r.id)+' · Lecture masquée n° '+r.aveugle+' · '+esc(r.strate)+' · Thème publié　'+esc(r.origine)+(r.rp?' · Réponse existante':'')+' · '+esc(r.source)+(r.page?' p. '+esc(r.page):'')+(/^https?:\/\//i.test(r.url)?' · <a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">Source</a>':'')+'</small></details>').join('')
+}
+q.oninput=show;el('#ouvrir').onclick=()=>{all=!all;show()};show()
+</script></body></html>

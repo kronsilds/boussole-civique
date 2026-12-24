@@ -1,0 +1,72 @@
+215|R|ecole-privee-mixite|La liberté de choix motive 0088, le délai de trois ans précise 0563. Retenir la suppression de sectorisation. Revoir si le choix de l’établissement modifie une liberté individuelle au sens de Q2. Je privilégie une règle d’affectation scolaire, sans reprendre automatiquement −100.
+287|R|sortie-traites|Les deux fiches donnent +100 en souveraineté. Les économies sont une justification de la sortie. Laisser Économie vide pour la décision institutionnelle, conserver l’argument financier à part. Même principe en G270.
+8|T|niches-fiscales|Le pilote 260 a déjà retenu cette niche ciblée par profession ou mandat. Le chiffrage de 0079 complète 0112. Garder −30.
+34|R|tpe-pme-artisans|L’outil aide les PME à candidater sans modifier les règles européennes. La ligne de coût complète 0699. Réexaminer la qualification d’aide aux entreprises. Ni libéralisation explicite ni preuve que le coût seul détermine le sens.
+198|R|remboursement|Le panier de soins est l’objet. Même condition de droits sur les trois textes (+29 en ouverture). Privilégier 0553 comme pièce de chiffrage en plus de 0057. Vérifier la réduction de couverture et l’économie annoncée avant de retenir +28.
+2|N|transition-agricole|Même cible 2030 et mêmes aménagements agricoles. Le volet écologique reste documenté.
+3|N|pollutions-moratoires|Mesure du bruit intérieur. Les cantines et crèches sont des lieux d’observation.
+6|V|dette-deficit|Le référendum est le moyen. Vérifier le contexte budgétaire de cette règle d’or avant de décider si elle contraint la dépense. Ne pas étendre à la paire 1.
+7|R|logement-social|Conserver le paquet HLM. Isoler dans la justification la fin d’exonération foncière. La hausse de recette est commune, le gain imputé aux entreprises sur 0361 paraît injustifié. Revoir le sens redistributif.
+9|N|democratie-entreprise|Le label est volontaire. Aucun taux de participation obligatoire ou transfert de revenu établi.
+11|T|privatisations-entreprises-publiques|Suivre le pilote sur 0409. L’objet est le monopole de production et distribution d’EDF, sans rachat inféré. Garder −100.
+12|N|decentralisation|Le contexte de 0009 confirme les centres de données. Le droit créé est un veto des communes.
+13|R|vehicules-electriques|Le soutien à l’occasion ne précise ni prime ni dépense. Laisser Économie vide sauf preuve d’un dispositif financier.
+15|F|-|La Charte de l’environnement ne précise ni norme agricole ni responsabilité nouvelle. Conserver Agriculture par repli.
+16|R|protection-enfants|Présomption de minorité et hébergement durant le recours. Le texte ne règle pas explicitement le séjour. Revoir le −57 en ouverture.
+17|T|exonerations-credits|Exonération plafonnée chez le parent bénéficiaire, sans création d’allocation. Retenir +30.
+18|N|justice-environnementale|Responsabilité en remplacement de la précaution. Aucune procédure référendaire annoncée.
+19|F|-|Conserver le repli Outre-mer du pilote. Le passage ne donne ni mission ni type de flotte.
+22|R|haute-fonction-publique|Le préfet passe du contrôle préalable au contrôle a posteriori. Vérifier le champ économique. Rien ne chiffre une baisse des dépenses justifiant la lecture de 0383.
+23|V|financement-investissement|Vérifier si le livret réoriente effectivement le financement ou introduit un avantage. Ne pas présumer un crédit fiscal.
+26|R|vehicules-electriques|Même million de véhicules et mêmes bornes. Retenir le parc social, mais l’accès annoncé à tous ne suffit pas à coder un ciblage des plus modestes.
+27|N|pollutions-moratoires|Même appui aux cartes et plans de prévention du bruit. Vérifier séparément la couverture de l’axe écologique.
+28|R|gouvernance-sante|Même baisse de 10 % en cinq ans. Retenir la réduction d’effectifs hospitaliers et harmoniser son ampleur. Écarter le ratio cible de la paire 164.
+30|T|exonerations-credits|Impôt nul pendant trois ans, sans prestation nouvelle. Garder la référence 0535 à +34, écart de quatre points.
+31|N|tech-europeenne|Objectif de dix géants européens. Garder la durée de dix ans de 0260, sans inventer d’aide.
+33|R|action-logement|Conserver le sujet du pilote. Les 25 points sont réaffectés aux salariés. La qualification de transfert vers les plus aisés n’est pas établie.
+35|N|violences-victimes|Deux moyens de protection communs. Ne pas confondre la mise à disposition de bracelets avec une nouvelle peine.
+36|R|ia-usages|Conserver durée et déclaration préalable de 0161. Revoir séparément l’avantage économique, le contrôle ministériel et la protection des données. Zéro en Société est une vraie note.
+43|R|logement-social|Le réexamen quinquennal n’entraîne pas mécaniquement une économie ou une exclusion. Laisser Économie vide en l’absence d’effet établi.
+47|N|plateformes-reseaux|Même interdiction du défilement infini visant la protection des enfants. Règle imposée aux plateformes.
+48|N|sante-reproductive|Même programme de recherche, sans montant annoncé. Garder les précisions de 2502.
+51|N|violences-victimes|Spécialisation juridictionnelle contre les violences de genre. Distinguer les moyens de G098.
+59|F|-|Objectif de départ en vacances sans instrument. Les thèmes divergent et la grille ne fournit pas de sujet précis. Garder les deux poids en attente.
+62|R|formation-reconversion|Former, recruter et accompagner après 50 ans. Pas de financement explicite. Revoir le −5 fondé sur la dépense.
+67|R|decentralisation|Même ensemble institutionnel. Conserver la cible explicite de dix milliards à trois ans et revoir le codage du volume de dépenses, distinct de la décentralisation.
+71|R|logement-social|Priorité aux actifs. Vérifier la portée sur les bénéficiaires avant de déduire un gain redistributif pour les modestes.
+73|V|prevention-sante-publique|Descriptions limitées aux cantines. La citation 2384 ajoute la publicité télévisée. Maintenir le groupe seulement pour la composante cantine et contrôler la segmentation.
+81|V|adaptation-climat|Vérifier que soutien communal et plan de création couvrent le même service, notamment l’accueil nocturne. Ne pas confondre avec la climatisation de tous les lieux fragiles.
+82|R|minima-sociaux|AAH portée au SMIC. Même bénéficiaire et même cible. Harmoniser le degré de changement à partir de la même base de comparaison.
+86|N|securite-civile|Canadairs nationaux de lutte contre les incendies. La fabrication en France est une modalité.
+89|R|statuts-metiers|Le statut est commun. Vérifier le plan de 0247 avant d’imputer un contrôle des rémunérations ou une dépense à l’appel général de 0248.
+93|N|magistrats-justice|Commission de rédaction en cent jours. Aucun pouvoir de police ou peine nouvelle dans cette décision.
+94|N|securite-civile|Prévention et anticipation par les pompiers, sans effectifs ni financement précisés.
+96|R|prix-electricite|Le texte vise le prix de production du parc entier. Retenir la régulation tarifaire pour les industriels. Revoir la libéralisation imputée à 0999.
+97|R|souverainete-alimentaire|Préférence pour les produits locaux et durables dans les achats agricoles. Vérifier si une contrainte opposable est prévue avant de coder un encadrement.
+98|N|violences-victimes|Les moyens et affectations volontaires concernent les juridictions spécialisées. Décision distincte de leur création en G051.
+101|V|politique-culturelle|Le fonds est européen. Contrôler ses missions et sa dotation avant de conclure à une absence de choix économique.
+108|T|arrets-maladie-fraude|Deux formules identiques sur les arrêts maladie. Retenir +12 sans déduire une sanction spécifique.
+113|N|adaptation-climat|Le contexte de 0491 relie explicitement la levée de règles et les arbres à l’adaptation à la chaleur.
+127|N|adaptation-climat|Les restrictions littorales visent le risque côtier et l’érosion. La norme de construction sert l’adaptation.
+128|N|magistrats-justice|Instructions individuelles du ministre au parquet. Garder la précision écrite et traçable des descriptions.
+133|N|magistrats-justice|Le dialogue porte sur le fonctionnement de la justice familiale. Aucun changement de filiation annoncé.
+139|N|adaptation-climat|Les deux passages partagent le même contexte. Limiter le groupe à la préparation des crues et incendies.
+142|N|lieux-culturels|Même maillage des Maisons des Arts. Exclure les maisons scolaires pluridisciplinaires de la paire 58.
+144|V|renovation-energetique|Même seuil annuel de 700 000 isolations. Vérifier la première citation coupée et l’écart de 34 points en écologie.
+146|R|proche-orient|Suspension diplomatique conditionnée aux droits humains. Aucun choix de dépense explicite. Revoir la présence de −33.
+157|V|mobilites-quotidien|Vélo et marche, hors fret. Conserver le montant écrit de 0,5 M€ sans correction d’unité. Vérifier sa portée budgétaire et l’écart en écologie.
+162|N|nucleaire|Même durée d’exploitation de 80 ans du parc existant. Ne pas inférer une mesure tarifaire.
+170|R|industrie|Soutien aux low tech sans instrument financier précisé. Vérifier le contexte industriel et écarter la dépense supposée si elle reste sans preuve.
+171|N|pollutions-moratoires|Moratoire sur les méga-bassines. Conserver l’objet eau et contrôler indépendamment les notes écologiques.
+189|V|autonomie-etablissements|Le statut commun est explicité par les horaires et méthodes. Vérifier si l’autonomie change le niveau du service scolaire.
+190|R|aide-developpement|La cible de 0,7 % du RNB fixe un volume de dépense. Privilégier la lecture budgétaire plutôt que la simple déclaration, sans inférer une hausse par rapport à une base inconnue.
+194|N|engagement-civique|La réserve nationale repose sur un volontariat organisé au service des collectivités. Le secours fait partie des missions.
+196|R|fiscalite-ecologique|Suppression d’exemptions fossiles ou minières. Retenir le changement fiscal. Revoir les effets réglementaires et redistributifs ajoutés dans 3124.
+197|R|simplification-entreprises|Objectif de suppression sans liste de normes. Distinguer une orientation déclarée et un allègement directement applicable.
+212|R|logement-social|Même priorité de nationalité et de métier dans les descriptions. La priorité ne signifie pas une réservation exclusive aux nationaux. Revoir le +62 en ouverture.
+213|R|accession-propriete|Augmenter la part du prêt à taux zéro modifie un financement aidé. Harmoniser le type d’instrument, sans déduire le coût de la seule hausse de quotité.
+227|V|securite-civile|Même réserve civile climatique. Contrôler si statut, formation et équipement de 0674 ajoutent des mesures autonomes.
+232|R|engagement-civique|Carte de reconnaissance et avantages aux bénévoles. L’absence de salaire ne démontre pas une réduction du budget public. Revoir +28.
+235|F|-|L’État providence climatique reste un objectif sans prestation définie. Repli Écologie. Vérifier à part la couverture écologique.
+250|R|tech-europeenne|Le consortium est commun. Vérifier la dotation et les prises de participation de 0847 avant d’attribuer une intervention financière au groupe.
+270|R|sortie-traites|Comme G287, distinguer la sortie de l’UE et l’économie annoncée de 15 milliards. Ne pas généraliser +42. Contrôler aussi les deux notes de souveraineté.

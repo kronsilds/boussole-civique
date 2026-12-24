@@ -7,6 +7,7 @@ compatible OpenAI, nécessite une clé fournie par l'utilisateur et doit être r
 Le bundle public du comparateur est la source par défaut; les photos restent des URL d’origine et ne sont pas téléchargées localement.
 """
 from __future__ import annotations
+from texte_lecture_2027 import nettoyer
 import argparse, hashlib, html.parser, json, os, re, sys, urllib.request, urllib.error
 from pathlib import Path
 from typing import Any
@@ -991,16 +992,16 @@ def blind_state(proposal: dict[str,Any]) -> dict[str,Any]:
     state={k:proposal[k] for k in BLIND_STATE_KEYS if proposal.get(k) is not None}
     for key in ('title','description'):
         if key in state:
-            state[key]=blind_text(state[key])
+            state[key]=blind_text(nettoyer(state[key]))
     context=proposal.get('scoring_context')
     if isinstance(context,dict):
         evidence=[]
         for item in context.get('evidence') or []:
             kept={k:item[k] for k in ('id','proposal_id','theme_id','dimensions','text','values','source_date','page','heading','source_kind')
                   if item.get(k) is not None}
-            kept['text']=blind_text(kept.get('text'))
+            kept['text']=blind_text(nettoyer(kept.get('text')))
             if 'heading' in kept:
-                kept['heading']=blind_text(kept['heading'])
+                kept['heading']=blind_text(nettoyer(kept['heading']))
             evidence.append(kept)
         corpus=context.get('programme_corpus') or {}
         state['scoring_context']={

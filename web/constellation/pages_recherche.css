@@ -1,6 +1,6 @@
 /* Les résultats prennent la place du programme, la recherche reste accessible. */
 main.en-recherche > :not(.recherche-site, .resultats, .note) { display: none; }
 .chercher p:empty, .chercher [hidden] { display: none; }
-.chercher p.etat { font-weight: 600; }
+.chercher p.etat { font-weight: 520; }
 .resultats .theme { margin: 18px 0 -8px; }
 .resultats h2 a { text-decoration: none; }

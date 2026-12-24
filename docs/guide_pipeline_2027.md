@@ -579,6 +579,30 @@ python .\boussole_2027.py decision --uid m-roussel-0412 --type fusion --cible m-
 - Contrôle de la base (étape `controle`, [controle_2027.py](../controle_2027.py)), sans appel ni modification : signale les mesures dont le texte n'a presque plus de mot commun avec leur première version (ou leur dernière réparation), les citations sans mot commun avec leur mesure et les mesures actives à la description identique chez un même candidat. Le bilan donne le nombre de cas et liste les nouveaux depuis le dernier passage (`donnees/controle_base_2027.json`) ; tous sont dans `runs/controle_<date>.md`. Ce sont des signalements à relire : une reformulation légitime peut y figurer. Au premier passage, tous les cas sont nouveaux.
 - Un verrou (`.boussole.lock`) empêche deux runs simultanés ; `--force-verrou` seulement si un run précédent a planté.
 
+### Tableaux des documents
+
+Tout est gratuit et sans réseau. Il faut pdfplumber (`python -m pip install -r requirements.txt`) ; sans lui, la chaîne continue et signale les PDF non lus. Rapport : [tableaux_2027.md](notes/tableaux_2027.md).
+
+```powershell
+python .\boussole_2027.py tableaux plan                                  # réglages, documents pas encore lus, morceaux d'extraction concernés
+python .\boussole_2027.py tableaux migrer [--ecrire] [--forcer]          # lit les documents déjà collectés ; à blanc sans --ecrire
+python .\boussole_2027.py tableaux controle [--rapport .\runs\tableaux.md]   # tableaux et pages à vérifier, propositions écartées et leur motif
+python .\boussole_2027.py tableaux valider DOCUMENT TABLEAU --decision valide|ecarte [--titre "..."] --par NOM   # après comparaison avec la page
+python .\boussole_2027.py tableaux payload DOCUMENT --sortie .\runs\requete.json   # requête d'extraction avant et après, sans envoi
+python .\boussole_2027.py tableaux audit --images .\docs\notes\audit_tableaux_2027_images.json --sortie .\docs\notes\audit_tableaux_2027.json
+python .\boussole_2027.py tableaux echantillon --sortie .\runs\echantillon_tableaux.json   # essai apparié des lecteurs q2, préparé seulement
+```
+
+Réglages dans `donnees/tableaux_2027.json`, tous éteints au départ :
+
+| Réglage | Valeurs | Effet |
+| --- | --- | --- |
+| `collecte` | `false`, `true` | lit les tableaux des documents nouveaux ou modifiés, entre la collecte et l'extraction |
+| `extraction` | `non`, `nouveaux`, `tous` | envoie les tableaux sûrs en colonnes et vérifie les réponses ; `nouveaux` ne refait aucun morceau déjà payé, `tous` refait ceux qui ont un tableau (payant, sous plafond) ; demande `collecte` |
+| `affichage` | `false`, `true` | met les tableaux dans l'export ; éteindre rend l'export d'avant |
+
+Les vérifications humaines (`verifications`) sont liées au contenu exact du tableau : si la lecture change, elles ne s'appliquent plus et sont signalées.
+
 ### Sauvegarde des données non versionnées
 
 Git ne garde que les entrées saisies à la main. La base, les caches des lectures payées, le corpus (extractions et OCR payés), les contributions et signalements du public n'existent que sur ce PC ; `sauvegardes/` (5 copies de la base) est sur le même disque. `sauvegarde_2027.py` les archive ailleurs :
@@ -599,6 +623,43 @@ python .\boussole_2027.py sauvegarder --verifier E:\Sauvegardes\boussole\boussol
 - **Fin de chaîne** : `mise-a-jour --complet` sauvegarde automatiquement à la fin (étape 6) si des destinations sont mémorisées ; `--sans-sauvegarde` pour s'en passer. Un échec, même d'une seule copie, est affiché (« SAUVEGARDE ECHOUEE », « COPIE ECHOUEE ») et donne le code de sortie 4 si le run était sinon réussi ; le travail du run n'est pas touché. Le disque E: doit être branché.
 - Restauration : extraire l'archive à la racine du projet (explorateur Windows, ou `python -m zipfile -e archive.zip dossier` puis copier), après avoir mis de côté les fichiers présents.
 
+### Pages des citations de PDF (`pages_visibles_2027.py`)
+
+Une page de PDF peut contenir du texte qu'elle ne montre pas. Ce contrôle gratuit compare chaque citation au texte visible de chaque page, en une minute
+environ. Il demande pdfplumber (`python -m pip install -r requirements.txt`) ; l'export, lui, n'en a pas besoin.
+
+```powershell
+python .\pages_visibles_2027.py             # rapport dans runs/pages_visibles_<date>.md, rien d'autre n'est écrit
+python .\pages_visibles_2027.py --ecrire    # enregistre donnees/pages_visibles_2027.json, lu par le prochain export
+python .\boussole_2027.py mise-a-jour
+```
+
+À relancer quand `boussole_2027.py plan` annonce des PDF à comparer. Une citation visible nulle part est listée, jamais corrigée d'office ni
+retirée. Pour lui donner une page, ajouter à la main une entrée dans `choix` du même fichier, que `--ecrire` garde :
+
+```json
+{"contenu": "<content_hash du PDF>", "page": 2, "texte": "<citation exacte de la base>", "visible": 4, "motif": "<fiche et raison>", "date": "2026-12-23"}
+```
+
+### Phrases coupées par un changement de page (`suites_citations_2027.py`)
+
+Le texte d'un PDF est rangé page par page : une phrase qui continue sur la page suivante perd sa fin, ou son début. Ce contrôle gratuit la retrouve, sans
+les en-têtes ni les pieds de page, en une vingtaine de secondes.
+
+```powershell
+python .\suites_citations_2027.py             # rapport dans runs/suites_citations_<date>.md, rien d'autre n'est écrit
+python .\suites_citations_2027.py --ecrire    # enregistre donnees/suites_citations_2027.json, lu par le prochain export
+python .\boussole_2027.py mise-a-jour
+```
+
+À relancer quand `boussole_2027.py plan` annonce des PDF à contrôler, puis relire les suites nouvelles (`git diff` du fichier, ou le rapport). Une suite
+fausse va dans `refus`, une suite que la règle ne voit pas dans `ajouts` ; `--ecrire` garde les deux :
+
+```json
+"refus": [{"contenu": "<content_hash>", "segment": "s00029", "citation": "<empreinte>", "motif": "<raison>"}],
+"ajouts": [{"contenu": "<content_hash>", "segment": "s00089", "citation": "<empreinte>", "fin": {"texte": "<texte exact>", "page": 91}}]
+```
+
 ### Tableau de bord local
 
 ```powershell
@@ -613,6 +674,7 @@ python .\tableau_de_bord_2027.py --port 8766        # équivalent, autre port
 - **Signalements** : erreurs signalées par le public sur une proposition (extraction, notation ou autre, avec une motivation), aussi affichées en haut de la fiche de la mesure concernée, et une carte sur l'accueil. Corriger la mesure avec les outils habituels, puis **Corrigé** (note facultative) ou **Écarter** avec un motif ; la fiche signale une mesure modifiée depuis le signalement. Rien n'est modifié automatiquement.
 - **Sources proposées par le public** (même onglet, et une carte sur l'accueil) : liens déposés depuis la page « Contribuer » de la constellation. **Reprendre** remplit le formulaire « Ajouter un document » (vérifier candidat, type, parcours, puis enregistrer : la contribution passe « acceptée » et l'ajout garde son identifiant dans `contribution`) ; **Refuser** demande un motif.
 - **Runs** : historique des bilans.
+- **Audience** : mesure d'audience du site, si elle est ouverte en ligne (`--mesure`) et rapportée par `deploiement\synchroniser.ps1` (`donnees/mesure_2027.json`) : chargements par jour, entrées, provenance, appareils et usage des fonctions, en nombres exacts, sur 7, 28, 90 jours ou 13 mois ; la case « Données fictives » montre la page avant toute collecte. Des chargements et des gestes, jamais des personnes ni des choix politiques ([note](notes/mesure_audience_2027.md)). Même page en fichier : `python .\rapport_mesure_2027.py`.
 - Sécurité : écoute seulement sur 127.0.0.1, refuse un autre hôte, exige un en-tête propre à la page pour toute écriture, refuse d'écrire pendant un run. Ne lit jamais `.env`. Aucun appel payant n'est possible depuis la page.
 
 ### Pages de la constellation et contributions du public

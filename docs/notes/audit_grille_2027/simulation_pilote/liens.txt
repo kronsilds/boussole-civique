@@ -1,0 +1,125 @@
+1 122 Exclusion de la culture des accords de libre-échange
+2 87 Diffusion du sport féminin et accès aux équipements
+2 95 Exonération de charges sur le premier contrat professionnel
+4 121 Exigences de transparence imposées aux fédérations
+7 87 Mixité et lutte contre les discriminations dans la pratique sportive
+18 173 Déclaration obligatoire des revenus extérieurs des médecins
+22 173 Création d’une formation d’infirmières scolaires
+22 92 Détection des violences sexuelles et intrafamiliales à l’école
+23 180 Pénalisation accrue et interdictions d’exercice pour les organisateurs
+25 167 Robotique spécifiquement conçue pour l’assistance au handicap
+29 93 Développement de la francophonie sportive
+31 150 Critères du label intégrés aux documents d’urbanisme
+33 186 Financement du terrorisme comme condition de la sanction
+34 1 Interdiction fondée sur le gavage
+35 1 Condition de conformité des élevages
+36 110 Protection des animaux vivants lors des exportations
+38 168 Condition d’entrée fondée sur les essais sur animaux
+39 110 Clause de protection visant les impacts directs et indirects sur les animaux
+41 129 Exigence introduite dans les relations diplomatiques
+42 129 Demande diplomatique adressée au Japon
+43 19 Interdiction ciblée sur les trophées de chasse
+45 61 Parcours de reconversion des athlètes
+46 92 Consignation des revenus sportifs des mineurs
+48 81 Droit de veto national sur les accords négociés par l’Union
+52 134 Contexte explicite des sanctions contre Israël
+52 29 Interruption des échanges commerciaux comme instrument de sanction
+55 82 Instrument européen commun de riposte commerciale
+56 29 Modification des méthodes de contrôle en plus des clauses
+61 81 Réforme de la politique commerciale de l’Union
+65 154 Déploiement d’outils d’IA soumis à délibération
+66 154 Encadrement des usages de l’IA par cycle scolaire
+67 154 Intégration de l’IA à la pédagogie
+68 185 Usage autorisé pour la détection des incendies et les secours
+68 186 Usage autorisé pour la lutte antiterroriste
+69 154 Contrôle humain des décisions algorithmiques
+70 154 Gains de productivité explicitement attribués à l’IA
+75 154 Attribution du ministère à la politique d’IA
+76 132 Charte sous l’égide de l’ONU
+76 112 Garanties des libertés fondamentales dans la charte
+77 154 Interdiction de l’IA dans l’école
+78 112 Droit à une explication et à un recours humain
+79 154 Accompagnement de la transformation par l’IA dans le texte publié
+80 154 Tri algorithmique des dossiers et alertes automatiques
+82 154 Interdiction des diagnostics automatisés non supervisés
+90 33 Condition de débouché industriel pour la recherche
+92 48 Création d’un statut spécifique à la licence universitaire
+93 42 Autonomie de chaque université pour fixer sa sélection
+94 52 Valorisation des travaux de chercheurs et doctorants par création d’entreprise
+99 48 Statut et emploi précaire propres à l’enseignement universitaire
+100 48 Partenariats et chaires associant les universités
+100 154 Laboratoires communs avec les entreprises d’IA
+102 20 Missions de débroussaillage et d’entretien des forêts
+105 136 Option militaire d’une année
+112 16 Missions d’adaptation aux crises climatiques
+112 136 Formation militaire initiale avec objection possible
+115 50 Droit à un accompagnement d’orientation
+115 136 Remplacement du service militaire volontaire, sans déduire une incorporation
+116 157 Places supplémentaires prévues au plan de rattrapage ultramarin
+118 136 Lien organisé avec les réserves opérationnelles
+129 39 Hausse du salaire net par réduction de charges
+130 95 Compensation obligatoire des exonérations de cotisations
+131 107 Régime de cotisation spécifique au recrutement étranger
+134 94 Maintien du taux du forfait social sur la participation obligatoire
+135 172 Budget pluriannuel réservé à la prévention
+136 192 Trajectoire des cotisations de l’employeur public territorial
+137 62 Transfert du contrôle de Total aux travailleurs
+138 195 Rétablissement d’un monopole ferroviaire
+140 62 Participation des salariés à la gestion du service de l’énergie
+140 111 Association des usagers aux décisions du service
+142 62 Contrôle de Total confié aux travailleurs
+142 38 Plafonnement du prix de l’énergie
+146 29 Fin de la concurrence dans la distribution d’électricité
+149 73 Division par deux du prix de l’électricité visée dès la première année
+152 67 Arrêt de la privatisation des barrages
+152 29 Annulation de la libéralisation du marché du gaz et de l’électricité
+154 29 Exclusion de la concurrence dans le transport public
+164 118 Référendum prévu en cas de maintien dans l’opposition
+168 24 Réemploi des invendus alimentaires
+169 83 Suppression du titre constitutionnel rattachant la France à l’Union
+171 83 Primauté constitutionnelle face aux normes européennes
+176 158 Première consultation en Nouvelle-Calédonie
+209 165 Pension minimale attribuée par répartition
+209 35 Complément de minimum vieillesse chiffré
+210 159 Projet de statut et de nationalité propres à l’archipel
+212 144 Révision du contingent d’attributions sociales
+214 159 Indépendance de la Kanaky
+215 141 Suppression de réservations DALO
+216 62 Participation des salariés à la gouvernance d’Action Logement
+218 78 Retour du Royaume-Uni dans l’Union dans le périmètre de la description publiée
+219 144 Réaffectation du parc de logements sociaux
+222 35 Durée de cotisation exigée pour le minimum vieillesse
+228 111 Demande citoyenne comme déclencheur du référendum
+236 164 Procédure réservée aux réformes des retraites selon le contexte
+238 148 Travaux réalisés dans le parc de logements existant
+241 92 Rémunération spécifique des personnels de la petite enfance
+242 110 Transformation des zoos en refuges et sanctuaires
+245 38 Fixation des prix transférée aux travailleurs
+247 171 Investissements de santé soumis au référendum
+248 194 TER et réouverture de dessertes du quotidien
+250 13 Partenariat artistique avec les conservatoires
+251 87 Suppression des obstacles de carrière propres aux femmes
+252 178 Réduction du délai judiciaire à moins de trois mois
+254 169 Suppression d’un dispositif d’accès aux soins
+256 154 Formation portant sur l’IA
+257 16 Déblocage de l’épargne en cas d’aléa climatique
+258 48 Accords universitaires régionaux
+259 65 Décision sur le temps consacré à la production
+263 106 Libre circulation et installation en plus de la régularisation
+267 122 Accord Mercosur identifié dans le tract et la description
+269 152 Localisation du stockage des données
+270 172 Dépistage précoce des troubles
+272 106 Suppression des obstacles aux frontières
+275 24 Taux réservé aux entreprises de seconde vie
+276 114 Simplification des procédures du mécénat
+277 39 Garantie de maintien intégral du salaire
+278 4 Exclusion des pêches destructrices en zone protégée
+284 172 Restrictions spécifiques aux mesures sanitaires
+286 9 Changement de statut de l’audiovisuel public
+289 164 Régime universel remplaçant les dispositifs existants
+290 1 Sortie de l’élevage intensif et industriel
+291 52 Investissement prévu au titre des grands projets de recherche
+292 190 Construction d’une piste d’aéroport
+298 148 Rénovation ciblée du parc existant
+299 39 Garantie de salaire
+299 59 Réduction explicite de la charge de travail

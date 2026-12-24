@@ -8,7 +8,8 @@ function visibleProps({ sujets = true } = {}) {
 }
 // La carte est filtrée (recherche ou sujet) : toutes les pastilles sont montrées, et les points quand ils restent lisibles.
 const filtreActif = () => searchWords().length > 0 || state.sujets.length > 0;
-// Recherche par mots, commune aux deux vues : tous les mots doivent figurer dans le titre ou la citation (sans tenir compte des accents ni de la casse).
+// Recherche par mots, commune aux deux vues : tous les mots doivent figurer dans le titre ou la citation (sans tenir compte des accents ni de la casse),
+// les siens ou ceux de ses autres formulations.
 // Le texte cherché est celui qu'on voit : avec les noms masqués, un nom de candidat ne permet pas de retrouver une proposition.
 const foldText = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 let SEARCH_KEY = null, SEARCH_WORDS = [];
@@ -25,7 +26,7 @@ function matchesSearch(p, words) {
 function matchesWords(p, words) {
   if (SEARCH_MASKED !== state.masked) { SEARCH_TEXT = new Map(); SEARCH_MASKED = state.masked; }
   let t = SEARCH_TEXT.get(p.id);
-  if (t === undefined) { t = foldText(maskText(p.title) + " " + maskText(p.quote)); SEARCH_TEXT.set(p.id, t); }
+  if (t === undefined) { t = foldText([p, ...(RATTACHEES.get(p.id) || [])].map(q => maskText(q.title) + " " + maskText(citationDe(q))).join(" \n ")); SEARCH_TEXT.set(p.id, t); }
   return words.every(w => t.includes(w));
 }
 function stats(values) {
@@ -148,6 +149,8 @@ function render() {
   espaceDefilement();
   placerMenus();
   planUrl();
+  rendreFocus();
+  suivreOuverte();
 }
 
 // Les listes du panneau (choix.js) : une puce choisie est cerclée ; rien de choisi, elles sont toutes pleines.
@@ -175,7 +178,7 @@ function renderLegend() {
     b.append(sw, t); compte(b, nCands.get(id));
     b.title = (estRetire(id) ? retraitTexte(id) + " " : "") + AIDE_PUCE("ce candidat seul");
     b.addEventListener("click", e => { poserCands(basculer(choisisCands(), id, e.ctrlKey || e.metaKey)); render(); });
-    hoverable(b, { c: id }); apercuChoix(b, { c: id });
+    designe(b, "c:" + id); apercuChoix(b, { c: id });
     leg.append(b);
   }
   if (focC) { const f = leg.querySelector(`[data-cand="${focC}"]`); if (f) f.focus({ preventScroll: true }); }
@@ -188,7 +191,7 @@ function renderLegend() {
     b.append(t.short || t.label); compte(b, nThemes.get(id));
     b.title = AIDE_PUCE("ce thème seul");
     b.addEventListener("click", e => { poserThemes(basculer(choisisThemes(), id, e.ctrlKey || e.metaKey)); render(); });
-    hoverable(b, { t: id }); apercuChoix(b, { t: id });
+    designe(b, "t:" + id); apercuChoix(b, { t: id });
     tl.append(b);
   }
   if (focT) { const f = tl.querySelector(`[data-theme="${focT}"]`); if (f) f.focus({ preventScroll: true }); }
@@ -239,28 +242,31 @@ function finApercu() {
   animate(CAM, cible, pe, pe, null, 500);
 }
 // Mise en avant d'un candidat (liens vers son centre) ou d'un thème (noms des candidats sur ses étoiles).
-const HL = { c: null, t: null, prop: null, star: false };  // star : mise en avant venue d'une étoile ou d'un centre du graphique (et non d'une liste)
-function hoverable(node, sel) {
-  const on = () => { HL.c = sel.c || null; HL.t = sel.t || null; HL.star = false; applyHighlight(); };
-  const off = () => { HL.c = null; HL.t = null; HL.star = false; applyHighlight(); };
-  node.addEventListener("mouseenter", on); node.addEventListener("mouseleave", off);
-  node.addEventListener("focus", on); node.addEventListener("blur", off);
-}
+const HL = { c: null, t: null, prop: null, star: false, sur: "" };  // star : mise en avant venue d'une étoile ou d'un centre du graphique (et non d'une liste)
+const itemHL = () => HL.prop ? "p:" + HL.prop : HL.c && HL.t ? `e:${HL.c}|${HL.t}` : HL.c ? "c:" + HL.c : HL.t ? "t:" + HL.t : "";
 // Survol d'une étoile (ou du centre) d'un candidat : même effet que le survol de son nom dans la liste « Candidats ».
-function hoverCand(c) { clearTimeout(REPLI); if (HL.star && HL.c === c && HL.t == null) return; HL.c = c; HL.t = null; HL.star = true; applyHighlight(); }
-function hoverTheme(s) {
-  if (state.zoom || themeCommun()) hoverStar(s);
+// `sur` : la pastille sous la souris ; son nom est toujours placé, même dans un endroit chargé (placerEtiquettes).
+function hoverCand(c, sur = "") {
+  if (surseoir()) return;
+  clearTimeout(REPLI);
+  if (HL.star && HL.c === c && HL.t == null) { if (HL.sur !== sur) { HL.sur = sur; placerEtiquettes(); } return; }
+  Object.assign(HL, { c, t: null, star: true, sur });
+  applyHighlight();
+}
+function hoverTheme(s, g) {
+  if (state.zoom || themeCommun()) hoverStar(s, null, g);
   else {
-    hoverCand(s.c);
-    voirDansLaVue({ star: s.key });
+    hoverCand(s.c, s.key);
+    voirDansLaVue({ star: s.key, g });
   }
 }
 // Relier seulement la proposition visée à son thème, puis au centre du candidat.
-function hoverStar(s, prop = null) {
-  voirDansLaVue({ star: s.c + "|" + s.t, prop });
+function hoverStar(s, prop = null, g = null) {
+  if (surseoir()) return;
+  voirDansLaVue({ star: s.c + "|" + s.t, prop, g });
   clearTimeout(REPLI);
   if (HL.star && HL.c === s.c && HL.t === s.t && HL.prop === prop) return;
-  Object.assign(HL, { c: s.c, t: s.t, prop, star: true });
+  Object.assign(HL, { c: s.c, t: s.t, prop, star: true, sur: s.c + "|" + s.t });
   applyHighlight();
 }
 // ---------- le survol selon l'élan de la souris ----------
@@ -319,6 +325,7 @@ function survolSelonElan(hit, on, off, patience = () => 0) {
 const REPLI_DELAI = 450, REPLI_MAX = 1600;
 let REPLI = 0;
 function unhoverCand(e) {
+  if (surseoir()) return;  // vue d'ensemble : la carte bouge sous la souris, ce qu'on survolait reste montré
   // Le déplacement de la marque sous un pointeur immobile déclenche aussi pointerleave.
   // Garder le trajet lisible jusqu’au prochain geste intentionnel.
   if (e && (SCENE?.cadrage || SCENE?.railOpen) && CIBLE_VUE && $("chart").contains(e.relatedTarget)) {
@@ -345,8 +352,8 @@ function unhoverCand(e) {
 function hlLabel(s) {
   const { c, t } = HL;
   if ((c == null && t == null) || (c != null && s.c !== c) || (t != null && s.t !== t)) return null;
-  if (c && t && themeCommun()) return candShort(s.c);
-  if (c && t && state.zoom) return candShort(s.c) + " · " + themeName(s.t);
+  // la pastille reliée à ce qu'on survole dit son thème, même quand un thème ouvert chez tous ne laisse que les noms des candidats
+  if (c && t && (state.zoom || themeCommun())) return candShort(s.c) + " · " + themeName(s.t);
   return c != null ? themeName(s.t) : candShort(s.c);
 }
 function applyHighlight() {
@@ -373,6 +380,7 @@ function applyHighlight() {
   }
   placerEtiquettes();
   relierVoisin();
+  mettreEnValeur(itemHL(), "carte");
 }
 
 function el(tag, attrs, parent) {
@@ -386,9 +394,11 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function actualiserNombre(props) {
-  const n = `${props.length.toLocaleString("fr-FR")} proposition${props.length > 1 ? "s" : ""}`;
   // Toujours affiché, à droite du fil d'Ariane : combien de propositions la vue montre (ou ce que la recherche a trouvé).
-  $("searchCount").textContent = state.sens && SENS_ATTENTE ? "Recherche…" : !searchWords().length ? (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n
-    : (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + n + (state.sens ? ` proche${props.length > 1 ? "s" : ""} du sujet` + (SENS.faible ? " · correspondance faible : le sujet est peut-être absent des programmes" : "") : ` trouvée${props.length > 1 ? "s" : ""}`)
+  const compteur = $("searchCount");
+  if (state.sens && SENS_ATTENTE) { compteur.textContent = "Recherche…"; return; }
+  if (sensActif()) return compteurSens(compteur, props.length);
+  const n = (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + `${props.length.toLocaleString("fr-FR")} proposition${props.length > 1 ? "s" : ""}`;
+  compteur.textContent = !searchWords().length ? n : n + ` trouvée${props.length > 1 ? "s" : ""}`
     + (props.length > SEARCH_MAX_POINTS && !state.list && forme() !== "sujet" ? " · Précisez la recherche pour afficher les points." : "");
 }

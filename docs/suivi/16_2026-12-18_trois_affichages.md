@@ -1,6 +1,6 @@
 # Suivi : questions par sujet, trois affichages et navigation (2026-12-18)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [15](15_2026-12-07_mise_a_jour_et_modeles_dans_env.md).
+> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [15](15_2026-12-07_mise_a_jour_et_modeles_dans_env.md) · Suivant : [17](17_2026-12-22_migration_sujets.md).
 
 Commité (`642057f`, branche `pipeline-unifie`) et **publié le 2026-12-18** : 14 840 propositions en ligne. Vérifié ensuite sur
 atlasdesprogrammes.fr : les trois affichages, les titres des marges, le fil d'Ariane et les pages de thèmes, sans erreur. La
@@ -125,6 +125,28 @@ erreur.
 - **Spec v8** : section A11 ([spec](../spec_q2_v8_2027.md)), libellés des repères et indicateur en deux parts.
 - Poussé et **publié le 2026-12-19**. Export en ligne identique au local avant publication (14 840 propositions) ; les
   29 scripts et feuilles servis sont identiques aux fichiers locaux, et le nouveau libellé s'affiche en ligne.
+
+## 2026-12-21 — Survol, marges et formulaires
+
+Correctif `4503141` poussé sur `pipeline-unifie` et publié sur [Atlas](https://atlasdesprogrammes.fr/).
+L’export public de 14 840 propositions et le classement sont inchangés. Le paquet a conservé les
+changements de recherche déjà en ligne. L’étude de migration des thèmes et sujets reste séparée.
+
+- **Carte.** Le zoom animé garde la marque survolée au même endroit, y compris dans les marges.
+  Si l’axe atteint sa limite, la cible reste prioritaire. Les repères de la grille se prolongent dans
+  les deux marges et la capture du pointeur pendant un glissement ne les replie plus.
+- **Sujets transversaux.** La légende et l’infobulle distinguent le thème de la proposition et le sujet
+  partagé. Cas vérifié avec la proposition `m-glucksmann-0155` et le point `m-asselineau-0226`.
+- **Formulaires.** Un envoi sans confirmation conserve le texte saisi. Le serveur réutilise les lignes
+  de l’export déjà chargées au premier dépôt et renvoie une erreur explicite en cas d’échec d’écriture.
+  Sur le même corpus de test, le pic mémoire local passe de 555 à 391 Mio.
+- **Incident.** Le journal du service signale un arrêt par manque de mémoire le 21 décembre à 10 h 28 UTC.
+  Le plafond de 700 Mio a été atteint. Le 502 rapporté lors d’un signalement sans axe n’a pas été
+  reproduit localement et sa cause précise reste ouverte. L’axe reste facultatif.
+- **Vérifications.** 50 tests automatisés réussis. Dans Chrome sur copie temporaire, essais des deux
+  marges, des deux formulaires, d’une erreur 502 simulée et d’un nouvel envoi. Après installation,
+  service actif, 15 empreintes vérifiées, réponse HTTPS 200, huit ressources UX identiques au paquet
+  et deux formulaires accessibles. Aucun dépôt de test sur le site public.
 
 ## Ouvert
 

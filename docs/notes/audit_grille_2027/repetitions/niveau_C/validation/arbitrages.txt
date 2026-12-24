@@ -1,0 +1,54 @@
+# groupe|sort|theme de calcul|eco|societe|motif. « = » garde la valeur de la fiche de référence. Sorts : retenu, condition, absence, sans note, ouvert, deja
+C001|retenu|=|=|=|Même brochure, +68 partout. Thème concordant, donc conservé (Emploi).
+C013|retenu|=|=|=|Même suppression, +64 partout.
+G087|retenu|=|=|=|Extension 0561. Texte noté avec 400 000 gestes en plus, écart d'un point. Thème conservé (Logement).
+G152|retenu|=|=|=|Extension 0091, +5 partout.
+C043|retenu|=|=|=|+57 partout.
+C052|retenu|=|=|=|−34 partout.
+C071|retenu|=|=|=|Thème conservé (Santé), conforme à la frontière IA du pilote qui fait primer le secteur.
+C072|retenu|=|=|=|−20 et −23.
+C094|retenu|=|=|=|Orientation sans instrument. Zéro en ouverture conservé comme vraie note.
+G203|retenu|=|=|=|Extension 1676, neuf points d'écart, sous le seuil.
+C123|retenu|=|=|=|−34 partout. Thème conservé (Économie).
+C129|retenu|=|=|=|−6 partout.
+C134|retenu|=|=|=|+6 partout.
+C136|retenu|=|=|=|−42 et −33, neuf points d'écart, sous le seuil.
+C048|retenu|=|=|=|Sujet harmonisé, même thème, −64 partout.
+C064|retenu|=|=|=|Sujet harmonisé, même thème, −29 partout.
+C084|retenu|fiscalite|=|=|TVA, −15 et −17.
+C113|retenu|fiscalite|=|=|Délai fiscal de dix ans, +53 et +60.
+C003|retenu|=|28|=|La ligne budgétaire (0,150) étaye l'économie. Aucun transfert vers les entreprises n'est établi (précédent G007).
+C006|retenu|=|-48|=|Le texte précise « à coût constant », donc pas de dépense nouvelle.
+C026|retenu|=|-6|=|Le −56 de 0649 a été lu avec le rétablissement des cantines à un euro, absent du texte publié.
+C028|retenu|=|-25|=|Créer 26 000 postes augmente la dépense. La case vide de 0729 contredit son propre coût important.
+C042|retenu|=|-29|=|Budget de dépense explicite, levier oublié dans 0545.
+C077|retenu|=|32|=|Lecture arbitrée sur la fiche complète, sans transfert identifié.
+C083|retenu|fiscalite|68|=|Le +17 a été lu sans la part patronale. Le corpus confirme le même régime dans les deux pages.
+C017|condition|=|=|62|Passage de 18 à 24 mois jugé notable sur le texte courant. Sinon +48.
+C029|condition|=|=|66|Le régime des terroristes restreint les aménagements. Sinon +52.
+C054|condition|=|-28|=|Obligation faite aux banques, sans transfert établi (précédent G096). Valeur calculée, absente des deux fiches.
+C117|condition|economie|32|57|Critère d'éligibilité à des prestations. Thème et périmètre à trancher.
+G198|condition|sante|28|29|Extension 0557. Les 1,100 Md€ de la ligne budgétaire étayent l'économie annoncée.
+G043|absence|=|=|=|Extension 0979, elle aussi lue sans note. Confirme l'avis précédent.
+C022|absence|=|=|=|Guichet sans financement précisé (précédents G013 et G170).
+G101|absence|=|=|=|Fonds européen sans dotation. Deux lectures sur trois sans note.
+C108|absence|=|=|=|Autonomie contractuelle de facultés publiques, sans choix économique établi (précédent G022).
+C061|ouvert|=|=|=|Contenu de la loi-cadre non précisé. Le −8 a été lu sur un autre texte, le −52 sur une citation tronquée.
+C018|sans note|=|=|=|Poids maintenus.
+C041|sans note|=|=|=|Poids maintenus.
+C044|sans note|=|=|=|Poids maintenus.
+C050|sans note|=|=|=|Poids maintenus.
+C069|sans note|=|=|=|Poids maintenus. Appartenance à revoir : 0051 ajoute l'extension des libertés et l'exclusion des statuts d'exception.
+C088|sans note|=|=|=|Poids maintenus.
+C111|sans note|=|=|=|Poids maintenus.
+C165|sans note|=|=|=|Poids maintenus.
+G079|deja|=|=|=|Rien à ajouter.
+# Validé le 2026-12-22 : lignes ci-dessus inchangées, conditions hors calcul, G030 (niveau B) suspendu, réserves ci-dessous rouvertes sauf C151.
+# Réserves d'Astra que je propose de rouvrir : paire|référence|thème|motif
+C068+|m-roussel-0212|=|Même cahier, même contribution sur les revenus financiers. Son extinction progressive figure dans les deux textes.
+C075+|m-roussel-0247|=|Même cahier, dix milliards par an pendant vingt ans. La montée en charge est une précision compatible, comme pour G087.
+C095+|m-retailleau-0021|=|Même brochure, même plafond de 70 % du SMIC net par adulte.
+C104+|m-retailleau-0635|fiscalite|Même document, 100 % sur trois ans. Bénéficiaires à confirmer.
+C128+|m-ruffin-0699|=|Même transformation des CEE en contribution au budget de l'Anah.
+C131+|m-ruffin-0018|=|Même livret, le principe page 14 et son mécanisme page 20.
+C151+|m-le-pen-0107|=|Même document, même ligne. Aussi vague que C094, pourtant classé reprise.

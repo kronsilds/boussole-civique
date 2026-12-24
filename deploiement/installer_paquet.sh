@@ -1,12 +1,12 @@
 #!/bin/sh
 # Installe un paquet sur le VPS (root) : verifie les empreintes, remplace les fichiers, redemarre, revient en arriere si le
-# service ne repond pas. Les contributions, signalements et relectures recus dans donnees/ ne sont jamais touches.
+# service ne repond pas. Les contributions, signalements, relectures et totaux d'audience de donnees/ ne sont jamais touches.
 set -eu
 
 ARCHIVE=${1:?Usage : boussole-installer paquet.tgz}
 RACINE=/srv/boussole
 SERVICE=boussole-constellation
-ESSENTIELS="serveur_constellation_2027.py contributions_2027.py relecture_site_2027.py pages_candidats_2027.py recherche_semantique_2027.py web/constellation_2027.html donnees/donnees_interface_2027.json"
+ESSENTIELS="serveur_constellation_2027.py contributions_2027.py relecture_site_2027.py pages_candidats_2027.py recherche_semantique_2027.py mesure_2027.py web/constellation_2027.html donnees/donnees_interface_2027.json"
 
 ARRIVEE=$(mktemp -d "$RACINE/.arrivee.XXXXXX")
 PRECEDENT=$(mktemp -d "$RACINE/.precedent.XXXXXX")
@@ -19,7 +19,7 @@ tar -xzf "$ARCHIVE" -C "$ARRIVEE" --no-same-owner --warning=no-timestamp
 FICHIERS=$(cut -d' ' -f3- "$ARRIVEE/SHA256SUMS")
 for f in $FICHIERS; do
   case "$f" in
-    /*|*..*|donnees/contributions_2027.json|donnees/signalements_2027.json|donnees/relectures/*)
+    /*|*..*|donnees/contributions_2027.json|donnees/signalements_2027.json|donnees/relectures/*|donnees/mesure_2027.json)
       echo "Fichier refuse dans le paquet : $f" >&2; exit 2 ;;
   esac
 done

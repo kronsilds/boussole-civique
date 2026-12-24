@@ -67,6 +67,7 @@ blockquote { margin: 0; padding: 8px 14px; border-left: 3px solid var(--rule); f
 details.point summary { cursor: pointer; font-size: 13px; color: var(--pen); }
 details.point p { font: 14px/1.55 var(--f-quote); margin: 8px 0 0; max-width: 68ch; }
 details.point mark { background: none; color: inherit; font-weight: 600; box-shadow: inset 0 -.4em 0 var(--pen-soft); }
+blockquote .suite { opacity: .72; }
 details.passage summary, details.def summary { cursor: pointer; font-size: 13px; color: var(--pen); }
 details.passage pre { white-space: pre-wrap; font: 14px/1.55 var(--f-quote); margin: 8px 0 0; max-width: 68ch; }
 .lex { font-size: 13px; color: var(--muted); margin: 0; }
@@ -372,7 +373,8 @@ function fiche(f, l) {
         !faite ? "À relire" : aCompleter ? "À compléter" : !MOI || !faite.relecteur ? "Relue" : faite.relecteur === MOI ? "Relue par vous" : "Relue par l’autre relecteur"),
       el("span", {}, `Fiche ${idx + 1} sur ${l.length} (n° ${D.fiches.indexOf(f) + 1})`), m.theme ? el("span", {}, `Thème : ${m.theme}`) : null),
     el("h2", {}, m.titre || "(sans titre)"), m.description ? el("p", { class: "desc" }, m.description) : null,
-    m.citation ? el("blockquote", {}, m.citation) : null);
+    m.citation ? el("blockquote", {}, m.citation, m.suite ? el("span", { class: "suite" }, " " + m.suite) : null) : null,
+    m.citation && m.suite ? el("p", { class: "lex" }, "La phrase est coupée par un changement de page : la fin, en gris, se lit en haut de la page suivante du document.") : null);
   s.append(head);   // titre, résumé et citation : collés en haut pendant les questions
   // Passage et lexique sous l'en-tête, sans le suivre (le passage déplié prendrait tout l'écran)
   const plus = el("div", { class: "sheet-plus" });

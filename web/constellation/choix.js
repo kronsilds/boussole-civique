@@ -60,7 +60,7 @@ function bandeauChoix(c) {
     const puce = creer("span", "chip"), sw = etoileEl(id);
     const x = bouton("×", () => { poserCands(choisisCands().filter(k => k !== id)); render(); }, "cmp-retirer");
     x.title = `Retirer ${candName(id)}`; x.setAttribute("aria-label", x.title);
-    puce.append(sw, creer("span", "", candShort(id)), x); hoverable(puce, { c: id }); box.append(puce);
+    puce.append(sw, creer("span", "", candShort(id)), x); designe(puce, "c:" + id); box.append(puce);
   }
   box.append(bouton("+ Ajouter", () => { if (CHOIX !== "cands") ouvrirChoix("cands"); }));
   if (state.colorMode === "compare") {

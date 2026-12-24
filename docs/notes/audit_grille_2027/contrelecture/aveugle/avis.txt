@@ -1,0 +1,300 @@
+1|37|156|Expropriation des entreprises de télécommunications
+2|29|110|Protection animale exigée pour les importations
+3|139|62|Gestion d’Action Logement ouverte aux salariés
+4|163||Augmentation ciblée des petites pensions
+5|37||Expropriation d’une entreprise pétrolière nommée
+6|158||Recherche de consensus en Nouvelle-Calédonie
+7|93|180|Sanctions contre les réseaux de dopage sportif
+8|48|44|Frais d’inscription dans l’enseignement supérieur
+9|94||Rééquilibrage explicite des cotisations sociales
+10|88||Mission citoyenne à vocation écologique
+11|93||Programmation législative consacrée au sport
+12|163|35|Condition de cotisation pour le minimum vieillesse
+13|192|30|Réduction des effectifs des agents publics
+14|83|36,133|Dénonciation des traités et retrait de l’Union
+15|0||Expropriation et dossier médical sans priorité claire
+16|139|144|Quota préfectoral dans le parc Action Logement
+17|0||Construction et rénovation financées sans priorité explicite
+18|29||Mesures de sauvegarde commerciale en agriculture
+19|154|112|Droit de contestation des décisions algorithmiques
+20|54||Rééquilibrage des disciplines au programme
+21|33|153,52|Production nationale de composants électroniques
+22|37||Contrôle public de la production électrique
+23|37||Retour des autoroutes sous propriété publique
+24|28|32|Épargne assurantielle contre les intempéries agricoles
+25|154|185,186|Autorisation transversale de la vision par ordinateur
+26|48|44|Tarification des inscriptions dans le supérieur
+27|77|83|Révision des normes européennes conservées après sortie
+28|29|81,33|Réforme de la politique commerciale européenne
+29|21||Priorité à l’entretien du réseau routier
+30|94||Annulation d’une hausse de contribution sociale
+31|35||Accès conditionnel aux prestations de solidarité
+32|93|88|Pouvoir des licenciés dans les fédérations sportives
+33|108||Pénalisation du séjour irrégulier
+34|62|38|Décision des travailleurs sur production et prix
+35|188|154|Réexamen humain des refus administratifs automatisés
+36|39|65|Garantie salariale lors de la réduction horaire
+37|64|92,39|Revalorisation des métiers de la petite enfance
+38|65|87|Réduction horaire liée au partage du travail domestique
+39|139|144|Parc social des entreprises réaffecté aux salariés
+40|88||Assouplissement du calendrier du service civique
+41|93|87,94|Soutien au sport féminin et au parasport
+42|0||Deux parcours associant missions civiles et militaires
+43|48|44|Fin des études gratuites pour certains étudiants
+44|142|178|Accélération judiciaire des expulsions de logements
+45|158|157|Plan de réparation propre à l’archipel calédonien
+46|52|33|Financement de recherche conditionné aux débouchés industriels
+47|172|173,92|Dépistage précoce par la médecine scolaire
+48|37|73|Monopole de production et distribution pour EDF
+49|180||Rétablissement de sanctions pénales minimales
+50|118||Limitation constitutionnelle des transferts de souveraineté
+51|1|110|Interdiction du transport maritime d’animaux vivants
+52|0||Changement global de système sans mesure précise
+53|111||Contrôle des mandats par les travailleurs
+54|0||Multiples droits énumérés sans priorité explicite
+55|94|164,169|Affectation de recettes supplémentaires à la Sécurité sociale
+56|195|194|Entretien du réseau et renforcement des TER
+57|35||Limitation de la durée du RSA
+58|129|160,48|Coopération universitaire et économique avec les voisins
+59|158|159|Refus d’un État calédonien distinct
+60|136||Suppression du service militaire volontaire
+61|52||Soutien à la recherche en oncologie pédiatrique
+62|35|188|Unification des minima sociaux et des conditions d’accès
+63|94|192|Hausse des cotisations des employeurs territoriaux
+64|94||Simplification des assiettes de cotisations agricoles
+65|122|29|Défense des intérêts nationaux face aux accords commerciaux
+66|29||Introduction possible de quotas et de droits douaniers
+67|102||Suppression d’un avantage fiscal professionnel ciblé
+68|48||Suppression des établissements formant les journalistes
+69|111|158|Consultation des populations ultramarines dès la première année
+70|94||Compensation des exonérations de cotisations sociales
+71|0||Indépendance technologique agricole sans mesure précise
+72|54|154|Intégration pédagogique de l’intelligence artificielle à l’école
+73|52|184|Protection des organismes de recherche contre le pillage
+74|93|87|Accès inclusif à la pratique sportive
+75|17|22|Protection du vivant dans les décisions publiques
+76|54|11|Enseignement artistique régulier au primaire
+77|154||Encadrement énergétique de la conception des algorithmes
+78|0||Abandon du capitalisme sans dispositif environnemental défini
+79|35|30|Durée maximale du RSA fixée à trois ans
+80|164|162|Orientations générales de réforme des retraites
+81|179||Interception maritime du trafic de drogue
+82|139|141|Réaffectation des attributions DALO dans Action Logement
+83|37||Réunification des activités électriques au sein d’EDF
+84|41|154|Accompagnement technologique des petites et moyennes entreprises
+85|109||Suppression d’une agence de l’État
+86|141||Accès au logement digne comme objectif
+87|167|86|Accueil des aidants retraités d’enfants handicapés
+88|188|154|Priorisation des dossiers administratifs urgents par algorithme
+89|154||Encadrement des décisions des systèmes autonomes
+90|0||Réserves civiles et militaires sans mission dominante
+91|85||Sensibilisation aux hypertypes des animaux domestiques
+92|37|29|Organisation des transports en entreprises publiques intégrées
+93|90||Liberté d’action renforcée des associations
+94|94||Cotisation sociale prélevée sur les profits
+95|122|29|Exclusion agricole des accords de libre-échange
+96|62|65|Maîtrise des choix productifs par les travailleurs
+97|94|39|Modulation des cotisations selon la masse salariale
+98|58||Insertion professionnelle des jeunes sans diplôme
+99|90||Suppression ciblée des subventions associatives
+100|0||Plusieurs politiques ultramarines sans mesure commune précise
+101|35|108|Condition de résidence pour les prestations non contributives
+102|117|111|Rémunération et révocabilité des élus
+103|37|195|Rétablissement de monopoles publics ferroviaires et énergétiques
+104|19|110|Réhabilitation de la faune sauvage captive
+105|6|122|Protection alimentaire nationale face à un accord commercial
+106|93||Développement du service public sportif
+107|83|118|Clauses de retrait des engagements européens rejetés
+108|25|109|Contrôle indépendant des décisions menaçant l’environnement
+109|94||Suppression de la contribution sociale sur le travail
+110|93||Financement du sport amateur par taxes dédiées
+111|0||Protection des pensions et changement du critère de départ
+112|29|1|Importations conditionnées aux normes européennes d’élevage
+113|154|132,112|Charte mondiale de régulation de l’intelligence artificielle
+114|163||Augmentation ciblée des petites retraites
+115|69||Réduction de la dépendance aux énergies fossiles
+116|93|61|Accompagnement des carrières et reconversions des athlètes
+117|19|129|Abandon de la chasse aux dauphins par voie diplomatique
+118|169|167,172|Offre de soins psychiques adaptée au handicap
+119|122|29|Suppression explicite des accords de libre-échange
+120|180|61|Travail ou formation obligatoire en détention
+121|94|107|Cotisations patronales spécifiques pour les travailleurs étrangers
+122|35||Prestations non contributives conditionnées au travail antérieur
+123|83|118|Sortie de l’Union par révision constitutionnelle
+124|33|167|Développement d’une filière industrielle de robotique d’assistance
+125|90||Avance financière ponctuelle destinée aux jeunes
+126|37|9,30|Transfert au privé de l’audiovisuel public
+127|77||Arrêt de la surtransposition des normes agricoles
+128|93||Montant et périmètre du Pass’Sport élargis
+129|19||Arrêt de la chasse aux globicéphales
+130|29|19|Interdiction d’importer des trophées de chasse
+131|122|81|Veto national sur les accords commerciaux européens
+132|132|118|Remise en cause des contraintes des traités internationaux
+133|106||Disparition des frontières comme objectif
+134|154|155|Encadrement européen de l’intelligence artificielle pour les mineurs
+135|78||Opposition à de nouvelles adhésions européennes
+136|91|24,90|Distribution solidaire des invendus alimentaires
+137|12|114|Facilitation du mécénat pour restaurer le patrimoine
+138|172|111,112|Proportionnalité et contrôle des mesures sanitaires
+139|29|82|Riposte commerciale européenne face aux attaques extérieures
+140|47|48|Création d’un statut enseignant permanent à l’université
+141|52||Politique publique spécifiquement consacrée à la recherche
+142|135|186|Sanctions multilatérales contre les États finançant le terrorisme
+143|159||Négociation des statuts des territoires ultramarins
+144|93|30|Augmentation des ressources publiques consacrées au sport
+145|135|134,29|Rupture commerciale ciblée contre Israël
+146|37|62,38|Expropriation sous contrôle salarié pour plafonner les prix
+147|122|129|Traités encadrant commerce et investissements internationaux
+148|122|29|Insertion de clauses de réciprocité commerciale
+149|0||Recherche et enseignement agricoles renforcés sans priorité
+150|118|171|Référendum sur les grands investissements sanitaires
+151|54|154|Exclusion de l’intelligence artificielle des apprentissages scolaires
+152|0||Procédure et incarcération contestées à égalité
+153|118|81|Primauté constitutionnelle française sur les normes européennes
+154|40|114|Statut unifié pour simplifier les activités des exploitations
+155|88||Lien civique entre école et réserves
+156|121||Publication des influences et bénéficiaires des politiques migratoires
+157|61|154|Formation des salariés à l’intelligence artificielle
+158|88|90|Service national axé sur le civisme des jeunes
+159|164|38|Indexation annuelle de toutes les pensions sur l’inflation
+160|157||Égalité territoriale entre outre-mer et métropole
+161|0||Baisse du coût sans levier précisé
+162|122|29|Réciprocité normative inscrite aux accords commerciaux
+163|143|108|Accès à l’hébergement conditionné au séjour régulier
+164|88|90|Mois civique consacré à la collectivité
+165|35||Réduction des effectifs du RSA par accompagnement
+166|0||Trafic, captivité et recherche sans priorité explicite
+167|118|164|Référendum systématique sur les principales réformes des retraites
+168|93|111|Concertation nationale sur la gouvernance sportive
+169|54|154,49|Progression pédagogique par niveau scolaire pour l’intelligence artificielle
+170|94|95|Modification des assiettes exonérées du forfait social
+171|65|58|Réduction et répartition de la durée du travail
+172|59|13|Conditions d’emploi dans les établissements culturels
+173|30|154|Économies budgétaires attendues de l’intelligence artificielle
+174|83|118|Déclenchement immédiat du retrait de l’Union
+175|158||Reprise du dialogue politique en Nouvelle-Calédonie
+176|37|62,111|Gestion publique participative du secteur énergétique
+177|88|50,136|Service citoyen rémunéré axé sur l’orientation
+178|1|3,61|Reconversion accompagnée à la sortie de l’élevage intensif
+179|96||Extension de la taxation des transactions spéculatives
+180|0||Territorialité des droits et exclusion commerciale juxtaposées
+181|59|172|Reconnaissance des cancérogènes comme risques professionnels
+182|190||Création de structures partageant des équipements éducatifs
+183|0||Type et mission des navires non précisés
+184|93||Maîtrise patrimoniale liée au statut de jeune sportif
+185|150|12|Respect de l’identité locale dans l’aménagement
+186|171|154,173|Supervision médicale obligatoire des diagnostics automatisés
+187|159||Maintien du rattachement territorial selon la volonté locale
+188|117||Plafonnement de la rémunération des élus
+189|121|115,173|Publication des déclarations d’intérêts des médecins
+190|136|157|Augmentation des places du service militaire adapté
+191|17|4|Protection des espaces marins contre les pêches destructrices
+192|123|93|Développement de la francophonie par le sport
+193|37||Renationalisation ou arrêt des privatisations de grandes entreprises
+194|52||Réorientation d’un organisme de recherche agricole
+195|52||Priorité à la recherche agronomique appliquée
+196|37|29|Nationalisation de la distribution électrique
+197|108|106|Régularisation et liberté d’installation des personnes
+198|93|90|Prélèvement sur les transferts pour financer le sport
+199|0||Habitat partagé et modulable sans dispositif précis
+200|74|148|Rénovation ciblée pour réduire les consommations de chauffage
+201|139||Recentrage d’Action Logement sur les familles salariées
+202|0||Construction, rénovation et formation sans axe dominant
+203|93||Interdiction d’une discipline hippique professionnelle
+204|156|152|Stockage européen pour préserver la souveraineté des données
+205|67||Augmentation de capacité des barrages hydroélectriques
+206|59|87|Obstacles à la progression professionnelle des femmes
+207|171|172|Programmation du financement des soins et de la prévention
+208|94||Étalement des hausses de cotisations sociales
+209|0||Construction et rénovation associées sans priorité
+210|0||Planification multisectorielle sans champ d’application dominant
+211|151|61|Accès territorial aux formations numériques
+212|62||Contrôle de l’entreprise confié aux travailleurs
+213|151|154|Création d’un service numérique public éducatif
+214|37||Expropriation explicite des grands groupes économiques
+215|48|42|Sélection universitaire et réorganisation des filières
+216|118|111|Référendum migratoire déclenché à la demande des citoyens
+217|29|110|Interdiction d’exporter des animaux vivants
+218|154||Autodiagnostic algorithmique de sécurité du domicile
+219|120|109|Pilotage territorial concerté entre élus et préfets
+220|111||Contrôle citoyen des décisions de politique énergétique
+221|136|88|Service visant le rapprochement des jeunes avec l’armée
+222|50||Coordination des lycées professionnels et centres d’apprentissage
+223|37||Nationalisation explicite du groupe Total
+224|62|154|Délibération collective sur les outils déployés en entreprise
+225|174|169,30|Suppression du dispositif d’aide médicale d’État
+226|74|148|Rénovation thermique visant la réduction des consommations
+227|52|48,34|Valorisation entrepreneuriale des recherches avec participation universitaire
+228|83||Négociation du retrait de l’Union européenne
+229|25||Renforcement des autorités de contrôle environnemental
+230|22||Élaboration de scénarios de développement durable
+231|13||Transmission culturelle par l’école et les médias
+232|115|180|Sanctions pénales des conflits d’intérêts avec les laboratoires
+233|25|121|Expertise indépendante des conséquences environnementales des décisions
+234|109|154|Création d’un ministère chargé de l’intelligence artificielle
+235|103|24|TVA réduite pour les entreprises de réemploi
+236|128|59|Conditions d’exercice et reconnaissance des militaires
+237|161|164|Durée de cotisation substituée à l’âge légal
+238|150||Exigences environnementales pour les constructions neuves
+239|37|62|Expropriation du groupe sous contrôle des travailleurs
+240|94|39|Réduction des cotisations pour augmenter le salaire net
+241|0||Confrontation politique sans mesure sectorielle définie
+242|29|1|Interdiction d’importer des produits du gavage
+243|19|129|Démarche diplomatique contre la chasse aux baleines
+244|0||Évaluation migratoire globale sans domaine précisé
+245|78|76,81|Réadhésion britannique facilitée par des coalitions européennes
+246|88|90|Missions d’intérêt général proposées aux jeunes
+247|30||Réduction des dépenses publiques pour alléger les impôts
+248|93|92|Consignation des revenus sportifs des mineurs
+249|88|90|Service national consacré aux missions de service public
+250|35||Fusion de prestations de solidarité cumulables avec un salaire
+251|37|67,29|Création d’un pôle public et renationalisation d’Engie
+252|0||Catalogue de droits sans mesure dominante
+253|0||Objet des traités transcontinentaux non indiqué
+254|0||Santé, monopole public et dépénalisation sans priorité
+255|93|121|Nouveaux pouvoirs et obligations des fédérations sportives
+256|30||Équilibre pluriannuel des comptes sociaux
+257|105|106|Fin des expulsions et des barrières frontalières
+258|65|59,39|Réduction du temps de travail à salaire maintenu
+259|122|29|Réciprocité obligatoire dans les accords commerciaux
+260|88|90|Service civique de trois mois pour les jeunes
+261|121||Publicité des comptes par levée du secret commercial
+262|122||Rupture immédiate de plusieurs accords commerciaux
+263|29|168|Interdiction d’importer des produits testés sur animaux
+264|88|20|Missions environnementales du service national des jeunes
+265|94||Assiette des cotisations fondée sur les revenus réels
+266|39||Revalorisation chiffrée du salaire minimum
+267|122|6|Rejet explicite de l’accord du Mercosur
+268|122|29|Abandon d’un accord pour protéger les agriculteurs
+269|10||Limitation légale de la concentration des médias
+270|0||Organisation d’un mouvement sans réforme sectorielle identifiable
+271|88|136|Rite civique de majorité remplaçant le service militaire
+272|93|43|Cours sportifs hors enseignement dans les installations scolaires
+273|88|16,136|Conscription principalement consacrée aux secours et à l’adaptation
+274|37||Transfert des autoroutes à la propriété publique
+275|157|190|Construction d’une nouvelle piste aéroportuaire à Mayotte
+276|122||Opposition aux accords commerciaux jugés inéquitables
+277|158|159|Revendication d’indépendance spécifique à la Kanaky
+278|52||Investissement public consacré à la recherche
+279|110||Refuges pour les animaux retirés des cirques
+280|37|109|Tutelle étatique des établissements publics industriels et commerciaux
+281|52||Réinvestissement dans la recherche publique en santé
+282|93|91|Gratuité sportive prioritaire pour les personnes pauvres
+283|79||Projet d’États-Unis socialistes à l’échelle européenne
+284|0||Recensement, construction et rénovation sans priorité explicite
+285|47|48|Statut permanent pour les enseignants de licence
+286|0||Stratégie de mobilisation sans modification du droit
+287|93|34|Interdiction de la multipropriété dans le sport professionnel
+288|93||Renforcement territorial des conseillers techniques sportifs
+289|22|129|Évaluation globale des politiques de protection environnementale
+290|93|150,194|Nouveaux critères d’attribution d’un label sportif municipal
+291|15|93|Interdiction de la publicité pour les paris sportifs
+292|44|30|Contrôle de l’aide au logement des étudiants
+293|94||Hausse de la contribution au financement social
+294|163|165,35|Pension minimale assortie d’un minimum vieillesse chiffré
+295|38||Prix du carburant limité au coût
+296|52|48,154|Partenariats de recherche industrielle en intelligence artificielle
+297|164||Maintien du système général de retraite
+298|165||Préservation du principe de retraite par répartition
+299|122|29|Suspension de nouvelles négociations de libre-échange
+300|35|84|Individualisation du revenu issu de la fusion des aides

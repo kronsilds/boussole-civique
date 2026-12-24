@@ -35,7 +35,18 @@ L'image d'aperçu (`web/partage_2027.png`, 1200 × 630, balises Open Graph et Tw
 
 Lancer `python3.14 -X utf8 -B presse_2027.py` pour préparer l’aperçu local `diffusion-atlas/apercu.html` et le ZIP de travail daté. Le ZIP contient aussi les [brouillons data.gouv.fr et les contrôles de relecture](data-gouv/publication.md). Garder une copie de l’archive avant la relecture.
 
-Le paquet reconstruit automatiquement `/presse`, le CSV, le JSON, le dictionnaire et le manifeste depuis sa propre copie de l’export public. Il embarque uniquement les trois médias explicitement listés dans `visuels-presse/`. Les captures et la vidéo restent datées et nécessitent une actualisation manuelle si l’interface change. Le ZIP et les brouillons restent sur le PC.
+Le paquet reconstruit automatiquement `/presse`, le CSV, le JSON, le dictionnaire et le manifeste depuis sa propre copie de l’export public. Il embarque uniquement les médias listés dans `RESSOURCES_PRESSE` du serveur, pris dans `visuels-presse/`. Le ZIP et les brouillons restent sur le PC.
+
+Les captures et la vidéo ne changent pas avec le corpus. Si l’interface ou ses résultats changent, les refaire :
+
+```powershell
+python .\captures_presse_2027.py visuels --recherche-de "D:\Temp\presid\boussole civique"
+python .\captures_presse_2027.py video --recherche-de "D:\Temp\presid\boussole civique"
+```
+
+Le script démarre le site sur ce PC (mesure d’audience fermée), s’en sert dans un Chromium sans fenêtre et filme cette seule page : vraie navigation à la souris et au clavier, sans coupe ni accélération, légendes dans un bandeau ajouté dessous. Il écrit aussi `visuels-presse/captures.json`, d’où la page tire la date des captures, le corpus montré, la durée et le texte de la vidéo. Il faut Playwright, un Chromium et ffmpeg. `--brouillon FICHIER` fait un essai rapide sans toucher aux médias ; le parcours se change dans `scenario()`. Regarder la vidéo en entier avant de la publier.
+
+Le serveur envoie la vidéo par tranches (`Range`), sans quoi Safari ne la lit pas, et n’autorise les médias que sur `/presse`.
 
 ## Référencement
 
@@ -83,6 +94,14 @@ python .\relecture_site_2027.py liens                       # nombre de fiches r
 - Compression gzip en mémoire (l'export passe de 23,6 à 2,1 Mo) et revalidation par `ETag` : un visiteur qui revient ne retélécharge pas un export inchangé.
 - Connexions inactives coupées après 30 secondes ; en-têtes de sécurité (CSP, `nosniff`, pas de référent).
 - Aucun journal d'accès, ni dans le serveur ni dans Caddy, conformément à la page Avertissement. Vérifier aussi les journaux éventuels de l'hébergeur.
+
+## Mesure d'audience (fermée par défaut, ouverte sur Atlas depuis le 2026-12-24)
+
+Le paquet contient `mesure_2027.py`, mais rien n'est compté tant que le service n'est pas lancé avec `--mesure` : sans l'option, la page garde « ne mesure pas l'audience » et `/api/mesure` répond 404. Ce qui est compté, ce qui ne l'est jamais, le cadre CNIL et les limites : [notes/mesure_audience_2027.md](notes/mesure_audience_2027.md).
+
+- **Ouvrir** (sur décision) : ajouter `--mesure` à `ExecStart` dans `/etc/systemd/system/boussole-constellation.service` (jamais `--mesure-hote` ni `--mesure-automates` en ligne), puis `systemctl daemon-reload && systemctl restart boussole-constellation`. Vérifier la balise `atlas-mesure` dans la page, la notice et le bouton dans les Mentions légales, puis, après une visite et une minute, `donnees/mesure_2027.json` (des jours et des totaux, rien d'autre) ; vérifier qu'aucun journal (Caddy, service, hébergeur) ne garde d'adresse.
+- **Lire** : `.\deploiement\synchroniser.ps1 -Hote atlas` rapporte les totaux sur le PC, puis l'onglet « Audience » du tableau de bord (`boussole_2027.py tableau-de-bord`) les montre ; `python .\rapport_mesure_2027.py` écrit la même page dans `runs/` (`--demo` : données fictives).
+- **Revenir en arrière** : retirer `--mesure`, `daemon-reload`, `restart`. Pour effacer les totaux : `donnees/mesure_2027.json` sur le VPS et sur le PC. Un paquet ne remplace jamais ce fichier (l'installateur le refuse).
 
 ## Recherche par le sens
 

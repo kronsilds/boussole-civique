@@ -151,6 +151,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
     <button data-vue="sources">Sources</button>
     <button data-vue="signalements">Signalements</button>
     <button data-vue="runs">Runs</button>
+    <button data-vue="audience">Audience</button>
     <button data-vue="aide">Aide</button>
   </nav>
   <span class="spacer"></span>
@@ -627,6 +628,29 @@ async function vueRuns() {
   $("#vue").innerHTML = `<section class="card"><h2>Runs</h2>${runs.length ? runs.map(r => `<details><summary>${esc(r.nom.replace("_", " "))} · ${esc((r.etapes || []).join(", "))} · ${(r.cout || 0).toFixed(3)} $</summary><pre>${esc(r.md)}</pre></details>`).join("") : "<p class='muted'>Aucun run.</p>"}</section>`;
 }
 
+// --- Audience du site (mesure d'audience, page de rapport_mesure_2027.py) ----------------------------------
+const AUDIENCE = { jours: "28", demo: false };
+function vueAudience() {
+  const t = document.documentElement.dataset.theme;
+  const adresse = `/audience?integre=1&jours=${AUDIENCE.jours}${AUDIENCE.demo ? "&demo=1" : ""}${t ? "&theme=" + t : ""}`;
+  $("#vue").innerHTML = `<section class="card"><h2>Audience du site</h2>
+    <p class="small muted">Totaux par jour de la mesure d'audience (<code>donnees/mesure_2027.json</code>, rapportés du VPS par <code>deploiement\\synchroniser.ps1</code>) : des chargements de pages et des gestes, jamais des personnes ni des choix politiques. La mesure n'est ouverte en ligne qu'avec <code>--mesure</code> (docs/notes/mesure_audience_2027.md).</p>
+    <div class="row" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0 12px">
+      <label>Période <select id="audJours">${options({ "7": "7 jours", "28": "28 jours", "90": "90 jours", "395": "13 mois" }, AUDIENCE.jours)}</select></label>
+      <label><input type="checkbox" id="audDemo"${AUDIENCE.demo ? " checked" : ""}> Données fictives</label>
+      <a class="small" href="${esc(adresse.replace("integre=1&", ""))}" target="_blank" rel="noopener">Ouvrir à part</a>
+    </div>
+    <iframe id="audCadre" title="Audience du site" src="${esc(adresse)}" style="width:100%;border:0;display:block;min-height:320px"></iframe></section>`;
+  $("#audJours").onchange = e => { AUDIENCE.jours = e.target.value; vueAudience(); };
+  $("#audDemo").onchange = e => { AUDIENCE.demo = e.target.checked; vueAudience(); };
+  const cadre = $("#audCadre");
+  cadre.onload = () => {   // même origine : la hauteur suit le contenu (replis ouverts compris)
+    const d = cadre.contentDocument, ajuster = () => { cadre.style.height = d.documentElement.scrollHeight + "px"; };
+    ajuster();
+    new cadre.contentWindow.ResizeObserver(ajuster).observe(d.body);
+  };
+}
+
 // --- Votes à l'Assemblée -------------------------------------------------------------------------------------
 const LIB_REL = { conforme: "Le texte voté reprend la mesure", partielle: "Il la reprend en partie", contraire: "Il va à l'encontre de la mesure", sans_rapport: "Sans rapport (écarter)" };
 const LIB_REL_COURT = { conforme: "reprend", partielle: "reprend en partie", contraire: "contraire", sans_rapport: "sans rapport" };
@@ -870,13 +894,14 @@ async function aller(vue) {
   const j = ++JETON;
   ETAT = await api("/api/etat");
   if (j !== JETON) return;
-  ({ accueil: vueAccueil, valider: () => vueListe("valider"), mesures: () => vueListe("mesures"), votes: vueVotes, sources: vueSources, signalements: vueSignalements, runs: vueRuns, aide: vueAide })[vue]();
+  ({ accueil: vueAccueil, valider: () => vueListe("valider"), mesures: () => vueListe("mesures"), votes: vueVotes, sources: vueSources, signalements: vueSignalements, runs: vueRuns, audience: vueAudience, aide: vueAide })[vue]();
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => aller(b.dataset.vue));
 $("#theme").onclick = () => {
   const dark = matchMedia("(prefers-color-scheme: dark)").matches, cur = document.documentElement.dataset.theme;
   const next = (cur ? cur === "dark" : dark) ? "light" : "dark";
   document.documentElement.dataset.theme = next; try { localStorage.setItem("boussole-theme", next); } catch (e) {}
+  if (VUE === "audience") vueAudience();
 };
 (async () => {
   try { const t = localStorage.getItem("boussole-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}

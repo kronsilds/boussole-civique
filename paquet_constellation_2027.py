@@ -22,7 +22,7 @@ from serveur_constellation_2027 import ANNEXES, ANNEXES_PAGES
 
 FICHIERS = ("serveur_constellation_2027.py", "contributions_2027.py", "web/constellation_2027.html",
             "donnees/donnees_interface_2027.json", "web/partage_2027.png", "relecture_site_2027.py",
-            "pages_candidats_2027.py", "recherche_semantique_2027.py", *ANNEXES, *ANNEXES_PAGES)
+            "pages_candidats_2027.py", "recherche_semantique_2027.py", "mesure_2027.py", *ANNEXES, *ANNEXES_PAGES)
 # Index 8 bits de la recherche par le sens (63 Mo) : les deux fichiers ou aucun ; omis quand le serveur a deja le meme.
 INDEX_RECHERCHE = ("donnees/recherche_sens_2027.npy", "donnees/recherche_sens_2027.json")
 # Seconde lecture humaine (relecture_site_2027.py preparer) : les deux fichiers ou aucun. Les liens des volontaires restent sur

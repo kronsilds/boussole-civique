@@ -1,0 +1,53 @@
+# 25 paires de versions et 24 paires ambiguës, relues dans les documents collectés le 22 décembre 2026. AVIS VALIDÉS PAR L'UTILISATEUR, reportés dans les décisions des niveaux D et E.
+# Codes : R même mesure ; I incluse ; P cadre et application ; C chevauchement ; D distincte.
+# Paire | avis | certitude | fiche de référence (R) ou incluse (I) | ce que montre la source
+D330|R|moyenne|m-asselineau-0100|Même point du programme de 2022, intitulé « +30 000 lits » : 265 000 est la capacité visée après réouverture.
+E643|R|moyenne|m-attal-0343|Même plan de formation. Les 10 millions viennent des conventions Renaissance de juillet 2025, les 20 millions du programme présidentiel.
+E380|R|moyenne|m-attal-0343|Voir E643 : « tous les salariés » est l'intitulé de la mesure des 20 millions.
+E24|R|moyenne|m-attal-0343|Voir E643 : 20 millions en trois ans au meeting du 10 octobre 2026.
+D311|D|forte||Deux listes complémentaires du même document : 30 cotisations et 20 impôts d'un côté, 267 taxes de l'autre.
+E361|I|forte|m-branco-0006|0852 en est le total : 30 + 20 + 267 = 317, soit « plus de 300 taxes, cotisations et impôts ».
+S21|I|forte|m-branco-0335|Hors des 49 paires. Voir E361 : 0335 entre dans le même total.
+D657|I|moyenne|m-branco-0365|0868 couvre toute vente ou fermeture, au profit de l'État ou des salariés. La forme coopérative obligatoire n'est que dans 0365.
+D480|I|moyenne|m-branco-0484|La suppression des écoles de journalisme emporte la fin de leur financement public.
+E621|I|moyenne|m-dupont-aignan-0137|Le livret et le cahier du 12 novembre 2026 conditionnent les aides. La page Immigration, non datée, les supprime.
+E56|R|moyenne|m-dupont-aignan-0016|Même ligne d'économies (5 milliards) dans deux documents du 12 novembre 2026. Résidence ou travail légal : la source ne tranche pas.
+E600|R|faible|m-dupont-aignan-0048|Même loi, même but : la liberté des communes. Deux pages non datées, l'une abroge, l'autre revoit.
+D520|R|faible|m-dupont-aignan-0102|Même page : suspension dans l'introduction, limitation stricte dans la liste des mesures.
+E427|P|moyenne||80 % ne vise que l'agriculture et les cantines, 75 % toute la commande publique.
+E73|R|forte|m-dupont-aignan-1046|La page Retraites de 2024 (0327) décrit le même congé optionnel sur trois ans à 75 % du SMIC. Le cahier du 12 novembre 2026 le remplace par 360 jours à 50 % du salaire. Rouvre la paire 136, jugée distincte.
+E709|R|forte|m-dupont-aignan-1046|Voir E73.
+D84|C|forte||Même section et même seuil de 50 %, mais deux leviers : médicaments très remboursés, ou liste de principes actifs.
+E337|R|faible|m-dupont-aignan-0524|Même hausse de la TASCOM. Deux pages non datées lui donnent deux affectations.
+D506|P|forte||0582 est la première ligne de la liste ouverte par 0581 (« Cela implique : »).
+E104|R|faible|m-dupont-aignan-1047|Même allocation. 100 euros dans le cahier chiffré du 12 novembre 2026, 300 euros pour le handicap lourd dans une page non datée. Les deux pourraient aussi se cumuler.
+D326|R|forte|m-kazib-0001|Même article. La citation de 0022 est le slogan de cette mesure.
+D383|R|forte|m-kazib-0001|Voir D326.
+E222|R|forte|m-le-pen-0350|Programme et livret de 2024, puis contre-budget d'octobre 2026, qui ajoute le plafond de 4 SMIC.
+E662|R|forte|m-le-pen-0113|Même baisse par un prix fondé sur les coûts français. 30 à 40 % aux européennes de juin 2024, 30 % dans le livret de septembre 2024.
+D193|D|forte||Deux votes successifs dans le texte : consultation sur le projet, puis (« ensuite ») référendum sur la loi organique.
+E422|R|forte|m-le-pen-0349|Suspension en cas d'inflation en 2024, suppression chiffrée à 3,5 milliards dans le contre-budget d'octobre 2026.
+E429|R|forte|m-le-pen-0349|Voir E422.
+E626|R|forte|m-lisnard-0511|0088 est un exemple donné en résumé, 0511 la mesure détaillée.
+D364|C|moyenne||Deux points successifs : vendre le carbone économisé, forêt comprise, et payer le stockage des sols plutôt que taxer les engrais.
+D555|R|forte|m-melenchon-0313|Même paragraphe : 0314 l'annonce, 0313 précise la protection du marché.
+E566|R|forte|m-melenchon-1593|1 600 euros dans le contrat du Nouveau Front populaire de 2024, 1 700 dans les orientations d'octobre 2026.
+E266|R|forte|m-philippe-0306|Même but, l'autorité du ministre sur le parquet. Le programme en ligne dit « abroger » et détaille les instructions individuelles.
+D236|P|forte||0432 pose la priorité, 0290 en est la mesure. Même lecture que pour E599.
+E551|R|forte|m-retailleau-0969|Même document : p. 3 résume, p. 21 précise qu'il s'agit du volet électricité.
+E310|R|forte|m-retailleau-0680|Même mesure. 7,5 milliards pour la masse salariale, 15 avec les achats et la fraude (p. 51).
+D394|C|moyenne||Même passage, deux étapes menées « simultanément » : déconnecter l'existant, interdire la gestion à distance.
+E416|R|moyenne|m-retailleau-0917|Les deux chiffres figurent dans le même tableau (p. 9) : rythme annuel visé et gain sur cinq ans.
+D160|I|forte|m-retailleau-0610|Même paragraphe : 0607 crée les contrats, 0610 en est le volet pour les zones tendues.
+E315|R|forte|m-retailleau-1022|Même livret : « zéro écran » au primaire est écrit p. 7 et p. 33, la page 19 en donne une forme plus vague.
+E596|R|forte|m-roussel-0616|Pages 25 et 26 du même cahier : 10 milliards garantis par l'État permettent d'en mobiliser 20.
+E472|R|forte|m-tondelier-0676|Même dossier de presse, même réunion demandée p. 6 et p. 15.
+E4|R|forte|m-tondelier-2932|Arrêt dans le plan de septembre 2025, moratoire dans le programme.
+D183|C|moyenne||Même page, deux points : réorienter les aides destructrices, et partager les subventions en deux moitiés.
+E475|R|forte|m-tondelier-2992|2 SMIC dans le plan de septembre 2025, 1,6 dans le programme.
+D218|I|forte|m-tondelier-2611|Même paragraphe : le coefficient est une autre façon d'obtenir la même hausse.
+D366|C|moyenne||Mêmes équipements, mais deux points du programme et deux instruments : certificats d'énergie, aides à l'achat.
+D547|C|forte||Deux phrases successives : l'accès à Internet, puis le matériel.
+E313|R|forte|m-tondelier-3167|Même charte : à la demande dans le livret de mai 2026, obligatoire dans le programme.
+E415|R|forte|m-villepin-0585|Même document : 0815 l'annonce dans l'introduction, 0585 est la proposition 13.
+D178|D|forte||Deux lois : la proposition 167 porte sur l'engagement et les associations, la 174 sur le sport.

@@ -1,0 +1,2457 @@
+diff --git a/texte_lecture_2027.py b/texte_lecture_2027.py
+new file mode 100644
+--- /dev/null
++++ b/texte_lecture_2027.py
+@@ -0,0 +1,84 @@
++"""Présentation des extraits. Les preuves, les offsets et les clés de lecture restent sur le texte source."""
++from functools import lru_cache
++from pathlib import Path
++import re
++
++# Une seule fin de ligne, jamais un changement de paragraphe, un nombre ou un tiret de liste.
++_MOT = r"[a-zà-öø-ÿœæ]+"
++COUPURE = re.compile(rf"\b({_MOT})(?:[-‐][ \t\u00a0\u202f]*\r?\n[ \t]*|[-‐][ \t\u00a0\u202f]+|\xad[ \t]*(?:\r?\n[ \t]*)?)({_MOT})\b", re.I)
++_LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl", "ﬅ": "st", "ﬆ": "st",
++                            "\ufeff": "", "\u200b": "", "\u2060": ""})
++
++
++@lru_cache(maxsize=1)
++def graphies():
++    return frozenset(Path(__file__).with_name("donnees").joinpath("graphies_lecture_2027.txt")
++                     .read_text(encoding="utf-8").split())
++
++
++def raccorder(m):
++    gauche, droite = m.groups()
++    compose = gauche + "-" + droite
++    if compose.lower() in graphies():
++        return compose
++    mot = gauche + droite
++    if mot.lower() in graphies():
++        return mot
++    return m[0]
++
++
++def nettoyer(texte):
++    """Ne pas deviner un raccord inconnu, ni supprimer les traits d'union déjà en place."""
++    if not isinstance(texte, str) or not texte:
++        return texte
++    if not texte.isascii():
++        texte = texte.translate(_LIGATURES).replace("-\xad", "-")
++        texte = re.sub(r"·e-[ \t]+soignant·e\b", "·e-soignant·e", texte)
++    if any(c in texte for c in ("-", "‐", "\xad")):
++        while True:
++            suite = COUPURE.sub(raccorder, texte)
++            if texte == suite:
++                break
++            texte = suite
++    return texte
++
++
++def lecture(obj):
++    """Copie des seuls champs rédactionnels, juste avant envoi. Les identifiants restent opaques."""
++    if isinstance(obj, list):
++        return [lecture(v) for v in obj]
++    if not isinstance(obj, dict):
++        return obj
++    resultat = dict(obj)
++    for k in ("title", "titre", "description", "quote", "passage", "texte", "text", "heading", "context", "citation"):
++        if k in obj:
++            resultat[k] = nettoyer(obj[k])
++    for k in ("existante", "nouvelle", "segments"):
++        if k in obj:
++            resultat[k] = lecture(obj[k])
++    if isinstance(obj.get("lexique"), dict):
++        resultat["lexique"] = {k: [nettoyer(x) for x in v] if isinstance(v, list) else nettoyer(v)
++                               for k, v in obj["lexique"].items()}
++    return resultat
++
++
++def presenter(row):
++    """L'export reste exploitable par les lecteurs existants. Seuls les champs modifiés sont doublés."""
++    for k in ("title", "quote", "desc", "cx"):
++        avant = row.get(k)
++        apres = nettoyer(avant)
++        if avant != apres:
++            row.setdefault("original", {})[k] = avant
++            row[k] = apres
++    if row.get("ctx"):
++        ctx = [nettoyer(t) for t in row["ctx"]]
++        if ctx != row["ctx"]:
++            row.setdefault("original", {})["ctx"] = row["ctx"]
++            row["ctx"] = ctx
++    return row
++
++
++def original(row, k):
++    """Une modification éditoriale réelle doit toujours invalider les réponses liées à l'ancien texte."""
++    brut = (row.get("original") or {}).get(k)
++    return brut if isinstance(brut, str) and nettoyer(brut) == row.get(k) else row.get(k)
+diff --git a/donnees/graphies_lecture_2027.txt b/donnees/graphies_lecture_2027.txt
+new file mode 100644
+--- /dev/null
++++ b/donnees/graphies_lecture_2027.txt
+@@ -0,0 +1,2042 @@
++abandon
++abandonnant
++abandonner
++abandonnés
++abordable
++aboutissement
++absolue
++absolument
++abstention
++abîmées
++académiques
++accablant
++accaparer
++accentués
++accessibilité
++accessible
++accessibles
++accession
++accompagnant
++accompagnement
++accompagnent
++accompagnera
++accompagnerons
++accompagnée
++accroître
++accumulation
++accumulent
++accès
++accélère
++accélération
++accélérer
++accéléré
++achèvent
++acquises
++acteurs
++action
++actionnaires
++actionnariat
++activement
++activité
++actuel
++actuellement
++actuels
++adaptation
++adapter
++adaptés
++adhérentes
++adhérents
++adhésion
++administratifs
++administration
++administrations
++adolescents
++adossées
++adéquation
++affaibli
++affaiblissement
++affirmation
++affranchissement
++affranchit
++affrontement
++afghanistan
++aggravation
++aggraver
++agirait
++agricole
++agricoles
++agriculteur
++agriculteurs
++agricultrice
++agriculture
++agro-business
++agro-écologiques
++agronomique
++aide-soignant
++aide-soignante
++aides-soignants
++ailleurs
++ainsi
++aisés
++ajustements
++ajuster
++algorithmique
++alimentaire
++alimentation
++alimentent
++allemagne
++alliance
++allocation
++alternative
++amateure
++amateurs
++ambitieuse
++ambition
++amendement
++amendements
++améliorée
++aménagement
++analyse
++anglo
++annonciatrices
++année
++anti
++anti-absorption
++anti-redistributif
++anticipation
++anticipe
++antimissile
++antispéculation
++antisquat
++antisémites
++antisémitisme
++apartheid
++appartient
++appauvrissement
++application
++appliquent
++appliquée
++appliquées
++apporter
++apprentissage
++approbation
++approcherait
++appropriation
++approvisionnement
++appuie
++appuyant
++appuyer
++appuyée
++après-guerre
++arc-en
++argent
++armement
++armée
++arracher
++arriver
++arrête
++article
++articulant
++articulé
++articulée
++artificialisation
++artificielle
++aspects
++asphyxier
++aspiration
++aspirations
++assemblée
++assemblées
++asseoir
++asservissement
++assiette
++assigner
++association
++associations
++associative
++associatives
++associé
++assujettissement
++assumer
++assurance-chômage
++assurance-maladie
++assurances
++assurant
++assurer
++assureurs
++assurés
++atlantique
++atteindra
++atteindre
++attirer
++attractivité
++attribution
++au-delà
++au-dessus
++audiovisuel
++augmentant
++augmentation
++augmentations
++augmenter
++augmenterons
++augmenteront
++augmenté
++aujourd
++auquel
++aurait
++aussi
++austérité
++autant
++auto-évaluation
++autocars
++autodétermination
++autofourniture
++autogestion
++automatique
++automne
++autonomes
++autonomie
++autopartage
++autoritaire
++autoritarisme
++autorités
++autoroutières
++autrement
++autres
++avancer
++avancées
++avantage
++avantages
++avenir
++avoisinant
++avoisinantes
++avènement
++balivernes
++banquiers
++barrage
++barrières
++basculement
++basculements
++battra
++battrons
++beaucoup
++berlin
++besoins
++bibliobus
++bien-traitance
++bien-être
++biocombustibles
++biodiversité
++bonheur
++bonus-malus
++bouclage
++boulogne-billancourt
++bourgeois
++bourgeoisie
++boussole
++brasseurs
++brevets
++brésilienne
++budgets
++bureaucratique
++bureaucratiques
++bureaux
++bâtiments
++bâtisseurs
++bénéficient
++bénéficier
++cabinet
++cadencement
++camions-citernes
++campagne
++campagnes
++campings
++candidat
++candidats
++candidature
++candidatures
++capable
++capacitaires
++capacité
++capacités
++capital
++capitalisme
++capitaliste
++capitalistes
++captant
++caractère
++caractéristiques
++carbone
++carcérale
++carence
++carences
++carsat
++cassation
++catastrophe
++catastrophes
++catastrophique
++catégorie
++catégories
++celle-ci
++cellules
++celui
++celui-ci
++centaines
++centrale
++centre
++centres
++centres-bourgs
++centres-villes
++cependant
++certainement
++certaines
++certains
++chacun
++chacune
++changement
++changements
++changer
++chauffage
++cherchent
++choisissent
++chômage
++circonscriptions
++circuits
++circulaire
++cisjordanie
++citoyen
++citoyens
++citoyens-codeurs
++cités
++civilisationnelle
++climat
++climatique
++climatiques
++co-construiront
++codéveloppement
++cofondatrice
++collaboration
++collectifs
++collective
++collectivement
++collectivités
++collusion
++colonialisme
++colonisation
++combat
++combats
++combattent
++commandement
++commence
++commencer
++commencera
++comment
++commerce
++commercial
++commerciale
++commerciales
++commerçants
++commettent
++commis
++commissariat
++commission
++commissions
++commun
++communautaristes
++communaux
++commune
++communes
++communication
++communisme
++communiste
++communistes
++communs
++compagnies
++comparables
++comparaison
++compatible
++complexes
++compliquée
++complotisme
++complémentaire
++complémentarité
++composition
++comprend
++compréhensible
++comptant
++compétence
++compétences
++concentration
++conception
++concernées
++concertations
++concrètement
++concrétisation
++concurrence
++condamnant
++condition
++conditions
++conformément
++confrontation
++conférence
++congolais
++connaissent
++conservation
++conservatoires
++considérablement
++considérables
++considérant
++considérés
++consommation
++consommatrices
++constamment
++constitue
++constituent
++constituer
++constituerait
++constitutionnel
++constitutionnellement
++construction
++constructions
++constructive
++construisant
++conséquences
++contemporain
++contester
++continent
++continue
++continuent
++continuera
++continuité
++contournement
++contournent
++contradictions
++contradictoire
++contrairement
++contre-pouvoirs
++contre-révolution
++contribuables
++contribuant
++contribuer
++contribuera
++contribution
++contributions
++contribué
++convaincu
++convention
++conventionnement
++conversion
++convertir
++coopératif
++coopération
++coopérations
++coopératives
++coordination
++coordonner
++correspondant
++correspondantes
++corrompue
++cotisation
++cotisations
++couch-surfing
++coupable
++court-terme
++coûteuses
++creuser
++critère
++croissances
++croissantes
++cruciale
++cryptomonnaies
++créatifs
++création
++créations
++créatrices
++crédibilité
++crédible
++créerons
++créeront
++culture
++culturelles
++culturels
++cultures
++cumul-emploi
++cyber-criminalité
++cyberespace
++cyberharcèlement
++côtés
++danemark
++dangereuse
++davantage
++demain
++demande
++demandions
++demi-million
++depuis
++derrière
++destinées
++destruction
++deuxième
++devant
++devenus
++devienne
++devons
++devons-nous
++difficulté
++difficultés
++différence
++différencient
++différentes
++différents
++dignement
++dimension
++dimensionné
++diminue
++diminuer
++diminution
++diplomatique
++directement
++direction
++directions
++directive-cadre
++dirigeants
++diriger
++discours
++discriminants
++discrimination
++discriminations
++discussions
++discuter
++disparition
++dispersent
++disponibilités
++disponibles
++disposant
++dispositif
++dispositifs
++disposition
++dispositions
++dissolution
++distribuer
++distributeurs
++distribution
++diversité
++divise
++divisions
++dix-huit
++dix-neuf
++dix-sept
++document
++doit-elle
++doivent
++domaine
++domaines
++domicile
++domicile-travail
++dominant
++dominante
++domination
++dominations
++donnant
++donner
++dotation
++dotées
++doublement
++doubler
++dramatiques
++drastiquement
++durabilité
++durable
++durablement
++durant
++durée
++dynamique
++débattre
++débitumage
++décarbonation
++décarboné
++décarbonée
++décarbonés
++décennie
++décennies
++décentralisée
++déchetteries
++décideurs
++décidé
++décidément
++décision
++décisionnelle
++décisions
++déclassement
++déclenchant
++déclenchée
++déconnectée
++déconstruction
++décotes
++découlant
++découlent
++décrédibilisent
++défavorisés
++défendue
++défense
++défenseurs
++déficientes
++définissant
++définit
++définitivement
++dégager
++dégradations
++dégradée
++dégradés
++délocalisation
++délocalisations
++délégations
++démanteler
++démantèlement
++démarches
++démocratie
++démocratique
++démocratiquement
++démocratiques
++démocratiser
++démolissent
++démontre
++démontré
++départementale
++départementaux
++dépassement
++dépendance
++dépendantes
++dépendrait
++dépenses
++déplacements
++déployant
++député
++dépôts
++dérèglement
++dérégulation
++désarmé
++désastreuses
++désengagement
++désespoir
++désindustrialisation
++désindustrialisations
++désire
++désocialisation
++désormais
++déstabilisé
++détermine
++détriment
++détroit
++dévalorisation
++dévastatrice
++développant
++développement
++développent
++développer
++développé
++développées
++développés
++déversées
++dézonage
++effectuer
++efficacité
++effondrement
++elle-même
++elles-mêmes
++emballages
++embauche
++emmanuel
++empiler
++emploi
++emploie
++emplois
++employeurs
++empreinte
++empêcher
++encadrées
++encore
++encourage
++encourager
++enfants
++engagement
++engagements
++enquêter
++enregistre
++enrichir
++enseignement
++enseignements
++ensemble
++entendons
++entendue
++entendues
++entités
++entraient
++entrainant
++entraînement
++entraîné
++entre
++entrepreneuriat
++entrepreneurs
++entreprise
++entreprises
++environ
++environnement
++environnemental
++environnementale
++environnementales
++environnementaux
++erdogan
++escalade
++esclavagisme
++espoir
++espérant
++essentielle
++essentiellement
++estimations
++estimés
++etats-unis
++ethnique
++européen
++européenne
++européennes
++européens
++euros
++eux-mêmes
++examiner
++excellence
++excellente
++exception
++exceptionnelle
++exceptionnels
++exclure
++exclusivement
++exemple
++exercée
++exigences
++exigent
++existence
++existences
++exonérations
++expansionnisme
++expansive
++exploitation
++exploitations
++export
++exportateur
++exposition
++expriment
++expérience
++expériences
++expérimentation
++expérimenter
++extra-atmosphérique
++extracommunautaires
++extraire
++extraterritorial
++extrémisme
++extrême
++extérieure
++extérieures
++extérieurs
++exécutif
++fabriquer
++facilement
++faciliter
++facture
++faiblement
++fainéants
++faisons
++familiariser
++famille
++fast-fashion
++fatalité
++faudrait
++faut-il
++favorable
++favorisant
++favorise
++favoriser
++façade
++femmes-hommes
++ferment
++fermetures
++ferroviaire
++ferroviaires
++festivités
++financement
++financements
++financer
++financiarisation
++financier
++financiers
++financière
++financièrement
++financières
++fiscale
++fiscalité
++fièrement
++flirtant
++fonctionnement
++fonctions
++fondamental
++fondamentale
++fondamentales
++fondamentalistes
++fondamentaux
++fondation
++fondé
++fondée
++forestière
++forestières
++formation
++formations
++former
++formés
++fortement
++fortune
++fossile
++fossiles
++fournisseurs
++fracassés
++fraction
++fragilise
++fragmentent
++franco-allemande
++français
++française
++françaises
++françois
++fraternité
++freinent
++frissons
++frontières
++fréquentent
++fusionné
++fédéralisme
++fédérations
++fédéraux
++féminisation
++féminisme
++féministe
++gafam
++garantie
++garantir
++garantis
++garantissant
++garantissent
++general
++gestion
++gisements
++global
++globale
++gouvernement
++gouvernements
++grand-parent
++gratuitement
++gratuité
++gravement
++groupements
++génèrent
++général
++généralisation
++généralisé
++généralisée
++génération
++génératives
++généreuse
++géographique
++géothermie
++gérera
++habitantes
++habitants
++habitat
++habitat-emploi
++handicap
++handicapées
++harmonie
++harmonisation
++harmoniser
++hauteur
++hebdomadaires
++heureusement
++heureux
++hexagonale
++histoire
++historique
++historiquement
++hors-sol
++hostilité
++humaine
++humanité
++hydrocarbures
++hydrogène
++hydroélectricité
++hydroélectriques
++hébergement
++héritage
++hôpital
++hôpitaux
++identifiés
++identitaires
++idéologique
++idéologiques
++igf-igas
++ignorance
++illustrée
++imagination
++immigration
++immobilier
++immédiatement
++implantation
++implantations
++implanter
++implication
++implicite
++impliquent
++importance
++important
++importante
++importantes
++importateur
++importée
++importées
++imposition
++impossible
++impression
++impréparation
++impulsion
++impératif
++impérialisme
++impérialistes
++impôt
++incarner
++incitation
++incohérentes
++incompatible
++inconditionnelle
++incontestable
++incontrôlée
++inconvénients
++indemnisation
++indignité
++indirects
++indispensable
++indispensables
++individuel
++individuels
++indivisible
++indopacifique
++industrialisation
++industrie
++industrielle
++industriels
++industries
++indépendamment
++indépendance
++indépendante
++indépendantes
++indépendants
++indûment
++inefficace
++inefficacité
++inflation
++inflation-linked
++influence
++influencées
++information
++informationnelle
++informations
++infractions
++infrastructures
++infructueuse
++inférieur
++inférieurs
++initiative
++initiatives
++initiera
++injonctions
++innovation
++innovations
++inquiétude
++inscrit
++inscrivez
++insoumis
++installation
++institutionnelle
++institutionnelles
++institutions
++instructions
++instrument
++instrumentalisées
++instruments
++insuffisance
++insupportable
++insécurité
++intellectuels
++intensification
++intensifient
++interagissent
++intercommunales
++interdit
++intermodalité
++intermédiaires
++international
++internationale
++internationales
++internationalisme
++internationaliste
++internationaux
++interprofessionnelle
++intersyndicale
++intervenants
++intervention
++interventionnisme
++intervenue
++intimement
++intra-familiales
++intra-journalières
++intrinsèques
++intérêt
++intérêts
++inutilement
++inventées
++inverse
++investies
++investisse
++investissement
++investissements
++invisibilisé
++inégalités
++irlandaises
++isolement
++japon
++jeunesse
++journée
++judiciaires
++juillet
++juridictions
++justice
++kilométriques
++laissant
++laisser-faire
++lancer
++lancerons
++lanceur
++laquelle
++largement
++lecture
++lendemain
++lentement
++lesquelles
++lesquels
++levier
++liban
++libanais
++liberté
++libre-échange
++libérales
++libérer
++libérerait
++licoornes
++limiter
++linguistique
++linguistiques
++local
++locales
++localisation
++locataires
++locatives
++locuteurs
++logement
++logements
++lorsqu
++lucratif
++ludiques
++lui-même
++lutter
++légitimité
++macronie
++magnifique
++maintenant
++maintenir
++maintiennent
++maison
++maisons
++majeur
++majoritaire
++majorité
++mal-logement
++mal-logés
++mal-travail
++maltraités
++management
++mangeons
++manifestations
++manifestent
++manquement
++manuels
++marchandisation
++marchandises
++marché
++marginalisation
++maritimes
++marqué
++marseillaise
++massification
++massive
++massivement
++maternité
++matière
++matières
++matériel
++matériellement
++maximisation
++maîtrisant
++maîtrise
++menacées
++menées
++mercosur
++mettant
++mettrait
++mettre
++meurtrière
++mi-décembre
++militaire
++militaires
++militante
++militantes
++militants
++militarisation
++milliards
++milliers
++million
++millions
++mini
++minimum
++ministre
++ministères
++mobilisation
++mobilisations
++moderne
++modernisation
++modeste
++modestes
++modifiant
++modification
++modifiées
++moitié
++mondiale
++mondiales
++mondialisation
++monnaie
++monoparentales
++monopoles
++monsieur
++montpellier
++montrant
++montée
++monétaire
++monétisation
++moratoire
++motif
++mouvement
++multi-accueils
++multi-gigawatts
++multilatérale
++multilatéralisme
++multinationales
++multiplication
++multiplier
++multipolaire
++municipales
++municipalités
++musculo-squelettiques
++mènerait
++mécanique
++mécanismes
++méconnaissent
++méconnaît
++méconnus
++médiations
++médicaments
++médico-psychologiques
++médico-social
++médico-sociale
++médico-sociaux
++méga-bassines
++méga-constellations
++mégalomane
++ménages
++métallurgie
++méthodiquement
++méticuleusement
++métier
++métiers
++métropoles
++métropolisation
++nantes-lyon
++nation
++national
++nationale
++nationales
++nationalisation
++nationalisations
++nationaliser
++nationalité
++nations
++neutralité
++nicolas
++niveau
++nombreuses
++nombreux
++non-connexion
++non-contributives
++non-prolifération
++non-respect
++non-traitement
++norvégien
++notamment
++nourrissent
++nouveau
++nouveaux
++nouvel
++nouvelle
++nouvelle-zélande
++nouvelles
++nucléaire
++nullement
++numérique
++numériques
++nécessaire
++nécessairement
++nécessaires
++nécessite
++nécessité
++négociation
++négociations
++négocié
++néo-libérales
++néolibérale
++néolibéraux
++objectif
++objectifs
++objectivement
++obligation
++obligations
++obligatoire
++obligeant
++observées
++obsession
++obsolescence
++obtenir
++occasion
++occidental
++occidentales
++occupation
++offrant
++oligarques
++opportunité
++opposable
++oppose
++opposer
++opposition
++opposés
++optimale
++optimisant
++optimisation
++opération
++ordonnances
++organisation
++organisationnel
++organisationnels
++organisations
++organiser
++organisées
++orientation
++orientations
++orientée
++originalité
++origine
++oublions
++oubliées
++ouest-africaine
++outil
++outils
++outre-atlantique
++outre-mer
++ouverture
++ouvrirons
++palestinien
++palestiniens
++panafricaines
++paraguay
++paramètres
++parapatronales
++parfois
++parlement
++parlementaire
++parlements
++parrains
++part-pairing
++partage
++partant
++partenaires
++participant
++participatifs
++participation
++participatives
++participe
++participer
++particulier
++particulière
++particulièrement
++partie
++partis
++partout
++parvenait
++parvenir
++passage
++patients
++patrimoine
++patrimoniale
++patrimoniales
++patronales
++pauvres
++pays-bas
++paysan
++paysans
++pendant
++performance
++permanent
++permanente
++permanentes
++permanents
++permet
++permettant
++permettent
++permettra
++permettrait
++permettre
++permettront
++permis
++personnalisée
++personne
++personnels
++personnes
++perspective
++perspectives
++pesticides
++peuple
++peuples
++peuvent
++pharmaceutiques
++phosphatés
++pilotage
++pisanimahfouz
++piétinent
++plafonnant
++planchers
++planification
++planétaires
++plateaux
++plateforme
++plateformes
++pleinement
++plus-value
++plusieurs
++plutôt
++plénière
++pme-eti
++pme-tpe
++politiciens
++politico-judiciaires
++politique
++politiquement
++politiques
++politisation
++pollueur-payeur
++pollution
++pollutions
++poly-pathologies
++ponctionnant
++ponctuellement
++populaire
++populaires
++population
++populations
++pornographique
++portant
++porte-parole
++portugal
++portées
++position
++positionner
++possibilité
++possibilités
++possible
++possède
++potentialités
++poubelles
++pourra
++pourraient
++pourrait
++pourrons
++pourront
++poursuivront
++pourtant
++pouvait
++pouvoir
++pouvoirs
++pouvons
++pratique
++pratiquer
++pratiques
++premier
++premiers
++premium
++première
++premières
++pressions
++prestations
++primo-accédants
++primordial
++principal
++principales
++prioritairement
++prioritaires
++priorité
++priorités
++prisonniers
++privant
++privatisation
++privilégier
++privées
++privés
++pro-frexit
++probation
++problème
++problèmes
++probusiness
++processus
++prochain
++prochaines
++procédures-bâillons
++producteurs
++productif
++production
++productions
++productives
++productivité
++produisent
++produit
++produits
++professionnel
++professionnelle
++professionnelles
++profil
++profitera
++profits
++profonde
++profondes
++profondément
++programmation
++programmatique
++progresser
++progressif
++progression
++progressistes
++progressive
++progressivement
++progrès
++projection
++projets
++promesses
++promotion
++promouvoir
++proportionnelle
++proposant
++proposition
++propositions
++proposons
++propres
++prostitution
++protection
++protectionnisme
++protectrices
++protéger
++protégées
++provoque
++préalable
++précaire
++précaires
++précarité
++préconise
++précédent
++précédente
++précédents
++préférence
++prélèvement
++prélèvements
++préparation
++préparer
++préparons
++présence
++présentant
++présenté
++préservation
++préserver
++président
++présidentialisme
++présidentiel
++présidentielle
++présidentielles
++prévenir
++prévention
++prévoit
++pseudo-accords
++psr-ue
++publicité
++publics
++publiques
++publiée
++puissance
++puissances
++puissants
++pâtissent
++pénalisent
++pénaliser
++pénalisées
++pénibilité
++péniblement
++pénurie
++pétro-gazières
++pétroliers-poubelles
++qualité
++quartier
++quasiment
++quatre-vingts
++quelquefois
++quelques-uns
++question
++quinquennats
++rachetées
++radicale
++raison
++raisonnables
++ralliement
++rapidement
++rapport
++rapprochant
++rapprochement
++rapprocherons
++rassemblement
++rassemblements
++rassembleuse
++ratio
++recentrées
++recomposition
++recompositions
++reconditionnement
++reconnaissance
++reconnaître
++reconquête
++reconstruction
++reconstruire
++recours
++recrutement
++redonner
++reflète
++refondé
++refuse
++refuserons
++regroupant
++regroupées
++rejoignez-nous
++relations
++relevant
++relever
++religieuses
++religieux
++relocalisation
++remboursement
++remobilisation
++remplacer
++remplacerons
++renaissance
++rendement
++rendez-vous
++renforcement
++renforcent
++renforcer
++renforcerons
++renforcé
++renforcée
++renforcés
++renommée
++renoncement
++renouer
++renouveau
++renouvelables
++renouveler
++renouvellement
++renouvelé
++rentrée
++renversement
++repenser
++reprendre
++reproductif
++reproduction
++représentants
++représentation
++représente
++représentent
++représenteront
++respect
++respecte
++respecter
++responsabilisation
++responsabilité
++responsabilités
++responsable
++responsables
++ressentiment
++ressources
++restauration
++rester
++resterons
++restreindre
++retombée
++retombées
++retour
++retournement
++retraite
++retraites
++retraité
++revalorisation
++revaloriser
++revenant
++revendiquent
++revenir
++revenus
++reversement
++reviendrons
++revitalisation
++rojava
++rompant
++royaume-uni
++ruptures
++ruralités
++russie
++règlement
++réactionnaires
++réaffirment
++réalisation
++réalise
++réalisent
++réaliser
++réalité
++réautorisation
++récession
++réchauffement
++réconciliation
++récupérer
++récupérées
++réduction
++réduisant
++réduite
++réemploie
++réforme
++réformer
++réformes
++référendum
++régime
++région
++régionaux
++régions
++réglementaires
++réglementation
++régulation
++réguliers
++régulièrement
++régulières
++régénérative
++réhabilitation
++réimplanter
++réindustrialisation
++réindustrialiser
++réinvestis
++rénovation
++rénovations
++réorganisation
++réparateurs
++réparation
++répartis
++répartition
++répondant
++répondre
++réprimer
++républicain
++républicaine
++république
++réquisition
++réseau
++réseaux
++réservés
++résidence
++résistance
++résolution
++résorber
++résoudre
++résultat
++résultats
++rétablissant
++rétro-pantouflage
++réunissant
++réussissant
++révision
++révolution
++révolutionnaire
++révolutions
++révélateur
++rééquilibrées
++saisonnier
++salaire
++salaires
++salarié
++salariés
++sanctionner
++sanctions
++sanctuarisation
++sanctuarisés
++sanitaires
++santé
++santé-environnement
++sapeurs-pompiers
++sarkozy
++satisfaction
++saurait
++savoir-faire
++scientifique
++scientifiques
++scolaire
++scolaires
++scolarisation
++scolarisés
++scrupuleusement
++scénario
++secondaires
++seconde
++secrétaires
++secrétariat
++secteur
++sections
++semestres
++semi-conducteurs
++sentiment
++septembre
++septième
++seront
++service
++services
++servilité
++seulement
++simplement
++simplicité
++simplification
++simplifier
++simplifié
++singularité
++singulièrement
++sinistres
++sino-étatsunienne
++situation
++slogan
++sociabilité
++social
++social-démocrate
++sociale
++socialement
++sociales
++socialisation
++socialisme
++socialiste
++sociaux
++sociologie
++sociétale
++société
++sociétés
++soi-même
++solaires
++solidaire
++solidarité
++solidarités
++solution
++solutions
++soubresauts
++soudanais
++souffle
++souffrance
++souffrances
++souffrant
++sous-dimensionnés
++sous-traitance
++sous-traitante
++sous-traitants
++sous-traite
++soutenabilité
++soutenir
++soutenue
++soutenues
++soutenus
++soutien
++soutiendrons
++soutient
++souvent
++souveraineté
++souverains
++souviennent
++spacieuses
++spectacle
++sport-santé
++spécialisé
++spécificité
++spécifique
++spécifiques
++spéculatif
++spéculatives
++stigmatisation
++stockage
++stratégie
++stratégique
++stratégiques
++strictement
++structuration
++structurellement
++structurer
++structures
++structurés
++stérile
++substituer
++subventionné
++subventions
++successifs
++suffira
++suffisamment
++suffisant
++suffoquent
++suivantes
++sunnite
++supplémentaire
++supplémentaires
++suppression
++suppressions
++supérieur
++suraccumulation
++surface
++surmonter
++sursaut
++surtranspositions
++surtransposées
++symbolique
++sympathisants
++symptomatique
++syndical
++syndicales
++syndicats
++système
++systématique
++systématiquement
++systématiques
++systématisée
++sécurisant
++sécurisation
++sécuriser
++sécurité
++sécurité-emploi
++sélection
++séparatisme
++sûrement
++taxation
++techniciennes
++techniciens
++techniques
++technologie
++technologies
++technologique
++technologiques
++technopolice
++tellement
++tensions
++tentations
++tenues
++terrain
++territoire
++territoires
++territorial
++territoriale
++territoriales
++territoriaux
++tertiaire
++thermique
++théories
++tolérance
++totalité
++toujours
++tout-numérique
++tpe-pme
++tracer
++traitement
++traité
++trajets
++transfert
++transformation
++transformations
++transforme
++transforment
++transformer
++transférés
++transition
++transmission
++transports
++travail
++travaillant
++travaille
++travaillent
++travailler
++travailleur
++travailleurs
++travailleuses
++travaux
++travers
++traverse
++traversée
++tremblements
++trouver
++trump
++trumpisme
++trumpiste
++télétravaillables
++télétravailleurs
++témoigne
++ubérisation
++ultra-marins
++ultra-riches
++ultra-subventionné
++uniquement
++unité
++universalisme
++universaliste
++universalité
++universel
++universelle
++universités
++urbanisation
++urbanisme
++urgence
++usagers
++utilisation
++va-t
++vacances
++valeur
++valeurs
++validation
++validiste
++valorisés
++vassalité
++velléités
++venezuela
++venue
++versées
++verticales
++vertueuses
++veulent
++vice-présidente
++victime
++victimes
++victoires
++vidéosurveillance
++vie-publique
++vieillissement
++villages
++vingt-dix
++vingt-quatre
++violence
++violences
++violette
++visibles
++visée
++vivre-ensemble
++voiture
++vouloir
++voulons
++vraiment
++vulnérable
++végétalisation
++véhicule
++véritablement
++à-vis
++éco-continent
++éco-contributions
++éco-organismes
++éco-prêt
++éco-prêts
++écologie
++écologique
++écologiquement
++écologiques
++économie
++économies
++économique
++économiques
++écosystèmes
++écraser
++éducation
++également
++égalité
++élections
++électoral
++électorales
++électricité
++électro-intensives
++électroménager
++élevé
++élimination
++élément
++éléments
++émancipateur
++émancipation
++émancipatrice
++émanciper
++émigration
++émiratis
++émission
++énergétique
++énergétiques
++éolienne
++épanouissement
++épidémie
++épuisement
++équipementiers
++équipements
++éradication
++éradiquer
++établir
++établissements
++étalera
++états-nations
++états-unis
++étatsunien
++étatsunienne
++étendant
++étrangers
++étrangère
++étrangères
++étudiants
++étudierons
++évaluation
++évasion
++évasions
++éviter
++évolution
++évolutions
+diff --git a/tests/test_texte_lecture_2027.py b/tests/test_texte_lecture_2027.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_texte_lecture_2027.py
+@@ -0,0 +1,68 @@
++import json
++import unittest
++from copy import deepcopy
++
++import annotation_2027 as annotation
++import contexte_2027 as contexte
++import decisions_2027 as decisions
++import essai_q2_2027 as essai
++import programme_corpus_2027 as corpus
++import reponses_sujets_2027 as sujets
++from texte_lecture_2027 import nettoyer, presenter, lecture
++
++
++class TestTexteLecture(unittest.TestCase):
++    def test_graphies(self):
++        for brut, attendu in [
++            ("sécu- rité, entrepre-\nneurs, hôpi-\r\n taux", "sécurité, entrepreneurs, hôpitaux"),
++            ("libre- échange, non- prolifération, pro- Frexit", "libre-échange, non-prolifération, pro-Frexit"),
++            ("franco­allemande, crypto-­actifs, ﬁscal", "franco-allemande, crypto-actifs, fiscal"),
++            ("ﬁnan- cement, créa- tions", "financement, créations"),
++            ("vingt- dix, sous-do- tées", "vingt-dix, sous-dotées"),
++            ("4 mil- liards → 2 mil- liards", "4 milliards → 2 milliards"),
++        ]:
++            self.assertEqual(nettoyer(brut), attendu)
++            self.assertEqual(nettoyer(attendu), attendu)
++        for brut in [None, "SMIC - 10 %, 2026-2027", "usages- agriculture", "éco- et socio-",
++                     "sé-\n\ncurité", "arc-en-ciel", "terme- inconnu", "1\u202f600 €", "œuvre"]:
++            self.assertEqual(nettoyer(brut), brut)
++
++    def test_source_et_positions(self):
++        brut = "Page 1. Améliorer la sécu- rité des entrepre- neurs. Suite"
++        chunk = {"segments": [{"id": "p1:0", "text": brut, "offset": 0}]}
++        original = deepcopy(chunk)
++        self.assertIn("sécurité", lecture(chunk)["segments"][0]["text"])
++        self.assertEqual(original, chunk)
++        a, b = corpus.locate_quote("Améliorer la sécurité des entrepreneurs", brut)
++        self.assertEqual(brut[a:b], "Améliorer la sécu- rité des entrepre- neurs")
++
++    def test_requetes_et_cles(self):
++        it = {"quote": "sécu- rité", "id": "hôpi- taux", "title": "ﬁscal",
++              "passage": "envi- ronnement", "lexique": {"X": ["créa- tions"]}}
++        avant = deepcopy(it)
++        cle = contexte.cle("test", it, "medium")
++        for module in (annotation, contexte, essai):
++            contenu = module.requete("test", [it], "medium")["messages"][0]["content"]
++            self.assertIn("sécurité", contenu)
++            self.assertNotIn("sécu- rité", contenu)
++        for module in (decisions, essai):
++            etat = module.etat(it)
++            self.assertEqual(etat["passage"], "environnement")
++            self.assertEqual(etat["lexique"]["X"], ["créations"])
++        self.assertEqual(it, avant)
++        self.assertEqual(lecture(it)["id"], it["id"])
++        self.assertEqual(contexte.cle("test", it, "medium"), cle)
++        self.assertNotEqual(contexte.cle("test", lecture(it), "medium"), cle)
++
++    def test_export_reversible(self):
++        r = {"quote": "protec- tion", "title": "Une mesure", "ctx": ["mil- liards", ""]}
++        avant = deepcopy(r)
++        signature = sujets.empreinte_texte(r)
++        presenter(r)
++        self.assertEqual(r["quote"], "protection")
++        self.assertEqual(r["ctx"], ["milliards", ""])
++        self.assertEqual(r["original"]["quote"], avant["quote"])
++        self.assertEqual(signature, sujets.empreinte_texte(r))
++        self.assertEqual(json.dumps(r), json.dumps(presenter(r)))
++        r["quote"] = "Autre mesure"
++        self.assertNotEqual(signature, sujets.empreinte_texte(r))
+diff --git a/essai_q2_2027.py b/essai_q2_2027.py
+--- a/essai_q2_2027.py
++++ b/essai_q2_2027.py
+@@ -27,6 +27,7 @@
+ """
+ from __future__ import annotations
+ 
++from texte_lecture_2027 import lecture
+ import argparse
+ import json
+ import os
+@@ -134,7 +135,7 @@
+     sch = CX.schema_anyof(schema()) if modele.startswith("anthropic/") else schema()
+     return {"model": modele, "max_tokens": max_tokens, "reasoning": {"effort": effort},
+             "response_format": {"type": "json_schema", "json_schema": {"name": "questionnaire_q2", "strict": True, "schema": sch}},
+-            "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps({"rubric": rubrique(), "proposals": lot},
++            "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps({"rubric": rubrique(), "proposals": lecture(lot)},
+                                                                                   ensure_ascii=False)}]}
+ 
+ 
+@@ -254,7 +255,7 @@
+ 
+ 
+ def etat(it: dict[str, Any]) -> dict[str, Any]:
+-    return {"lecture": REGLES, **{k: it[k] for k in DX.CHAMPS_ETAT if it.get(k)}}
++    return {"lecture": REGLES, **lecture({k: it[k] for k in DX.CHAMPS_ETAT if it.get(k)})}
+ 
+ 
+ def _proba(ans: Any, nom: str) -> float:
+diff --git a/essai_destination_2027.py b/essai_destination_2027.py
+--- a/essai_destination_2027.py
++++ b/essai_destination_2027.py
+@@ -10,6 +10,7 @@
+ """
+ from __future__ import annotations
+ 
++from texte_lecture_2027 import lecture
+ import argparse
+ import json
+ import os
+@@ -83,7 +84,7 @@
+         return {"model": modele, "max_tokens": 8000, "reasoning": {"effort": effort},
+                 "response_format": {"type": "json_schema", "json_schema": {"name": "destination", "strict": True, "schema": schema}},
+                 "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps(
+-                    {"question": q["question"], "options": q["options"], "mesures": lot}, ensure_ascii=False)}]}
++                    {"question": q["question"], "options": q["options"], "mesures": lecture(lot)}, ensure_ascii=False)}]}
+ 
+     def lire(reponse: dict[str, Any], lot: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+         choix = (reponse.get("choices") or [{}])[0]
+diff --git a/arbitrage_q2_2027.py b/arbitrage_q2_2027.py
+--- a/arbitrage_q2_2027.py
++++ b/arbitrage_q2_2027.py
+@@ -19,6 +19,7 @@
+ """
+ from __future__ import annotations
+ 
++from texte_lecture_2027 import lecture
+ import hashlib
+ import json
+ from typing import Any
+@@ -159,7 +160,7 @@
+             "reasoning": {"effort": effort},
+             "response_format": {"type": "json_schema", "json_schema": {"name": "arbitrage_q2", "strict": True, "schema": schema()}},
+             "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps(
+-                {"questions": questions(lot), "mesures": lot}, ensure_ascii=False)}]}
++                {"questions": questions(lot), "mesures": lecture(lot)}, ensure_ascii=False)}]}
+ 
+ 
+ def lire(reponse: dict[str, Any], lot: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+diff --git a/decisions_2027.py b/decisions_2027.py
+--- a/decisions_2027.py
++++ b/decisions_2027.py
+@@ -16,6 +16,7 @@
+ """
+ from __future__ import annotations
+ 
++from texte_lecture_2027 import lecture
+ import json
+ import sys
+ import urllib.request
+@@ -167,7 +168,7 @@
+ 
+ def etat(it: dict[str, Any]) -> dict[str, Any]:
+     """Etat envoye : les regles de lecture, puis la mesure aveugle (sans identifiant)."""
+-    return {"regles": REGLES, **{k: it[k] for k in CHAMPS_ETAT if it.get(k)}}
++    return {"regles": REGLES, **lecture({k: it[k] for k in CHAMPS_ETAT if it.get(k)})}
+ 
+ 
+ def lots_questions() -> list[dict[str, dict[str, Any]]]:
+diff --git a/contexte_2027.py b/contexte_2027.py
+--- a/contexte_2027.py
++++ b/contexte_2027.py
+@@ -11,6 +11,7 @@
+ """
+ from __future__ import annotations
+ 
++from texte_lecture_2027 import lecture
+ import json
+ import re
+ import sys
+@@ -96,7 +97,7 @@
+     sch = schema_anyof(schema()) if modele.startswith("anthropic/") else schema()
+     return {"model": modele, "max_tokens": max_tokens, "reasoning": {"effort": effort},
+             "response_format": {"type": "json_schema", "json_schema": {"name": "questionnaire", "strict": True, "schema": sch}},
+-            "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps({"rubric": rubrique(), "proposals": lot},
++            "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps({"rubric": rubrique(), "proposals": lecture(lot)},
+                                                                                   ensure_ascii=False)}]}
+ 
+ 
+diff --git a/relecture_aleatoire_q2_2027.py b/relecture_aleatoire_q2_2027.py
+--- a/relecture_aleatoire_q2_2027.py
++++ b/relecture_aleatoire_q2_2027.py
+@@ -58,6 +58,7 @@
+ """
+ from __future__ import annotations
+ 
++from texte_lecture_2027 import nettoyer
+ import hashlib
+ import json
+ import math
+@@ -330,7 +331,7 @@
+ 
+ 
+ def _propre(t: Any) -> Any:
+-    return masquer_alias(t.replace("\ufffd", "·")) if isinstance(t, str) else t   # puce illisible du PDF
++    return masquer_alias(nettoyer(t).replace("\ufffd", "·")) if isinstance(t, str) else t   # puce illisible du PDF
+ 
+ 
+ def _point(passage: Any, citation: Any) -> dict[str, Any] | None:
+diff --git a/relecture_q2_2027.py b/relecture_q2_2027.py
+--- a/relecture_q2_2027.py
++++ b/relecture_q2_2027.py
+@@ -39,6 +39,7 @@
+ """
+ from __future__ import annotations
+ 
++from texte_lecture_2027 import lecture, nettoyer
+ import argparse
+ import json
+ import random
+@@ -140,11 +141,11 @@
+     mesures = {}
+     for f in fiches:
+         it = CX.item(par_uid[f["uid"]], noms, c["corpus"] / "texts", lexique, masque)
+-        propre = lambda t: t.replace("�", "·") if isinstance(t, str) else t  # noqa: E731  (puce illisible du PDF)
++        propre = lambda t: nettoyer(t).replace("�", "·") if isinstance(t, str) else t  # noqa: E731  (puce illisible du PDF)
+         mesures[f["uid"]] = {"titre": propre(it.get("title")), "description": propre(it.get("description")),
+                              "citation": propre(it.get("quote")), "passage": propre(it.get("passage")),
+                              "point": RA._point(it.get("passage"), it.get("quote")), "theme": it.get("theme"),
+-                             "lexique": it.get("lexique")}
++                             "lexique": lecture(it).get("lexique")}
+     cles = sorted({q["k"] for f in fiches for q in f["questions"]}, key=lambda k: (k not in Q2.CONDITIONS, k))
+     return {"version": 1, "graine": GRAINE, "sans_objet": SANS_OBJET,
+             "modeles": {"terra": "GPT-6.1 Terra (effort bas)", "drex": "drex-max", "pplx": "pplx-decider-v1.2"},
+@@ -196,13 +197,13 @@
+                               "questions": [{"k": k, "modeles": diff[k]} for k in FAMILLES[famille] if k in diff]})
+     hasard.shuffle(nouvelles)
+     par_uid = {m["uid"]: m for m in base["mesures"]}
+-    propre = lambda t: t.replace("�", "·") if isinstance(t, str) else t  # noqa: E731  (puce illisible du PDF)
++    propre = lambda t: nettoyer(t).replace("�", "·") if isinstance(t, str) else t  # noqa: E731  (puce illisible du PDF)
+     for f in nouvelles:
+         it = CX.item(par_uid[f["uid"]], noms, c["corpus"] / "texts", lexique, masque)
+         donnees["mesures"][f["uid"]] = {"titre": propre(it.get("title")), "description": propre(it.get("description")),
+                                         "citation": propre(it.get("quote")), "passage": propre(it.get("passage")),
+                                         "point": RA._point(it.get("passage"), it.get("quote")),
+-                                        "theme": it.get("theme"), "lexique": it.get("lexique")}
++                                        "theme": it.get("theme"), "lexique": lecture(it).get("lexique")}
+     donnees["fiches"] += nouvelles
+     cles = sorted({q["k"] for f in donnees["fiches"] for q in f["questions"]}, key=lambda k: (k not in Q2.CONDITIONS, k))
+     donnees["questions"] = {k: question_page(k) for k in cles}   # redaction actuelle (v7)
+diff --git a/relecture_llm_q2_2027.py b/relecture_llm_q2_2027.py
+--- a/relecture_llm_q2_2027.py
++++ b/relecture_llm_q2_2027.py
+@@ -22,6 +22,7 @@
+ """
+ from __future__ import annotations
+ 
++from texte_lecture_2027 import lecture
+ import json
+ import os
+ import types
+@@ -126,7 +127,7 @@
+ 
+ 
+ def requete(modele: str, lot: list[dict[str, Any]], effort: str, questions: dict[str, Any]) -> dict[str, Any]:
+-    (fiche,) = lot
++    (fiche,) = lecture(lot)
+     return {"model": modele, "max_tokens": {"low": 16000, "medium": 32000}.get(effort, 48000), "reasoning": {"effort": effort},
+             "response_format": {"type": "json_schema", "json_schema": {"name": "relecture", "strict": True, "schema": schema(questions)}},
+             "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps(
+diff --git a/annotation_2027.py b/annotation_2027.py
+--- a/annotation_2027.py
++++ b/annotation_2027.py
+@@ -5,6 +5,7 @@
+ """
+ from __future__ import annotations
+ 
++from texte_lecture_2027 import lecture
+ import json
+ import sys
+ import urllib.request
+@@ -65,7 +66,7 @@
+ 
+ 
+ def requete(modele: str, lot: list[dict[str, Any]], effort: str) -> dict[str, Any]:
+-    corps = {"rubric": rubrique(), "proposals": lot}
++    corps = {"rubric": rubrique(), "proposals": lecture(lot)}
+     # Plafond de sortie par lot de 10 : environ 3 000 tokens mesures en low, 3 600 en medium, davantage en high.
+     # OpenRouter reserve ce plafond pour estimer un batch : un plafond trop haut fait refuser l'envoi.
+     max_tokens = {"low": 10000, "medium": 16000}.get(effort, 32000)
+@@ -280,7 +281,7 @@
+ 
+ 
+ def requete_complement(modele: str, lot: list[dict[str, Any]], effort: str, questions: tuple[str, ...]) -> dict[str, Any]:
+-    corps = {"rubric": rubrique_complement(questions), "proposals": lot}
++    corps = {"rubric": rubrique_complement(questions), "proposals": lecture(lot)}
+     return {"model": modele, "max_tokens": {"low": 4000, "medium": 8000}.get(effort, 16000), "reasoning": {"effort": effort},
+             "response_format": {"type": "json_schema", "json_schema": {"name": "complement", "strict": True,
+                                                                         "schema": schema_complement(questions)}},
+diff --git a/reponses_sujets_2027.py b/reponses_sujets_2027.py
+--- a/reponses_sujets_2027.py
++++ b/reponses_sujets_2027.py
+@@ -21,6 +21,7 @@
+ """
+ from __future__ import annotations
+ 
++from texte_lecture_2027 import lecture, original
+ import argparse
+ import json
+ import os
+@@ -90,7 +91,7 @@
+ 
+ def empreinte_texte(row: dict[str, Any]) -> str:
+     """Ce que le codeur a lu : titre et citation de la ligne d'export."""
+-    return digest([row.get("title"), row.get("quote")])[:16]
++    return digest([original(row, "title"), original(row, "quote")])[:16]
+ 
+ 
+ def empreinte_questions(qs: list[dict[str, Any]]) -> str:
+@@ -170,7 +171,7 @@
+     corps: dict[str, Any] = {"sujet": sujet, "questions": [{k: q[k] for k in ("cle", "question", "options")} for q in qs]}
+     if regle:
+         corps["regles"] = regle
+-    corps["propositions"] = items
++    corps["propositions"] = lecture(items)
+     return {"model": modele, "max_tokens": {"low": 6000, "medium": 10000}.get(effort, 16000), "reasoning": {"effort": effort},
+             "response_format": {"type": "json_schema", "json_schema": {"name": "reponses", "strict": True, "schema": schema(qs)}},
+             "messages": [{"role": "user", "content": CONSIGNE + "\n" + json.dumps(corps, ensure_ascii=False)}]}

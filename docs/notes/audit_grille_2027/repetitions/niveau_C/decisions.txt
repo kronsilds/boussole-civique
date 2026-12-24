@@ -1,0 +1,44 @@
+C001|exonerations-credits|Quatre passages de la même brochure, pages 7, 11, 20 et 21. Privilégier 0013 qui précise les deux parts. Arbitrer le passage d’Emploi à Fiscalité avant simulation.
+C003|assurance-chomage|Le pointage ne réduit pas explicitement les prestations. Vérifier la sanction et le transfert supposé vers les entreprises.
+C006|allocations-familiales|Retenir le montant par enfant et la dégressivité de 0123. Revoir la portée et l’effet budgétaire d’une fusion à coût annoncé constant.
+C013|loyers|Retenir 0591 qui nomme l’encadrement ELAN.
+G043|logement-social|Ajouter 0979 à la lecture seule. Conserver la recommandation sans note du niveau B pour le réexamen des locataires.
+C017|integration-nationalite|Les citations confirment les conditions de logement. Revoir le degré de restriction de séjour et isoler la phrase supplémentaire sur les quotas.
+C018|investissement-rattrapage-outre-mer|Sujet actuel peu précis. Examiner la reconnaissance du risque au titre de l’adaptation climatique avant choix définitif.
+C022|renovation-energetique|Guichet dédié à la rénovation thermique. Vérifier si le service est nouveau avant de retenir la dépense.
+C026|bourses-etudiants|Distinguer l’harmonisation du repas existant et la création d’une aide. Revoir le codage de l’effort public.
+C028|magistrats-justice|Lire +9000 comme 9 000 postes créés. Vérifier la description et coder les effectifs explicites.
+C029|peines-prisons|Les trois formulations visent le même régime. Vérifier le degré de changement et ne pas choisir la note majoritaire par défaut.
+G198|remboursement|Ajouter 0557 au contrôle. La ligne AME indique 1,100 et la suivante 0,900 concerne l’asile. Isoler la première et conserver la suspension économique.
+G087|renovation-energetique|Ajouter 0561. Le contexte distingue moyenne et cible. Arbitrer une évolution commune des trois fiches de Logement vers Énergie.
+G152|petite-enfance-enfance|Ajouter 0091 aux deux passages déjà examinés et conserver 0106 comme référence.
+C041|cyber-drones|Revoir le passage du niveau annuel au cumul quinquennal avant usage budgétaire.
+C042|production-logements|Privilégier le levier de dépense explicite. Contrôler si les quinze milliards désignent un niveau ou une hausse.
+C043|asile|Même procédure annuelle. Retenir la formulation sur la liste des pays sûrs.
+C044|defense-europeenne|Conserver les poids et revoir séparément le transfert de compétence sur l’axe souveraineté.
+C048|mobilites-quotidien|Location de véhicules. Écarter le sujet de mobilité sociale. L’écologie est renseignée sur un seul passage.
+C050|protection-enfants|Les dossiers de mineurs motivent le rappel des magistrats. Vérifier la frontière avec le fonctionnement judiciaire.
+C052|revenu-agriculteurs|Prix minimums interprofessionnels. La césure de garantis ne modifie pas la formule.
+C054|speculation-credit-immobilier|Distinguer l’obligation faite aux banques d’un transfert financier aux ménages.
+C061|violences-victimes|Même mesure 27. Le contexte complète la citation tronquée. Vérifier si la loi-cadre modifie déjà les libertés.
+C064|batiments-scolaires|Travaux urgents dans les lycées. Rattacher la seconde formulation au même sujet.
+C069|statuts-autonomie|Vérifier si l’uniformité de la décentralisation nationale doit primer sur les statuts ultramarins.
+C071|ia-usages|L’entraînement est l’acte décrit. Arbitrer le parent Numérique et IA si aucune mesure de soins autonome n’est retenue.
+C072|industrie|Garder 0579 qui donne les filières du plan des cent produits.
+C077|temps-de-travail|Revoir l’effet sur la rémunération. La suppression du plafond ne garantit pas de revenu supplémentaire.
+C083|exonerations-credits|Les deux passages distinguent 35 heures pour les salariés et 37 pour l’employeur. Vérifier les bénéficiaires de chaque exonération.
+C084|tva|Le taux zéro porte sur cent produits. Retenir Fiscalité.
+C088|lieux-culturels|Même soutien aux initiatives collectives. Vérifier la dominante culturelle des lieux.
+C094|-|Orientation continentale sans instrument précis. Repli Immigration et asile. Le zéro en ouverture est renseigné.
+G101|politique-culturelle|Ajouter 0095 au fonds culturel européen. Vérifier la création d’un financement avant de reprendre −29.
+C108|enseignement-superieur|Autonomie contractuelle des facultés. Revoir la présence de +4, sans baisse budgétaire explicite.
+C111|magistrats-justice|Le renforcement des pôles judiciaires concerne leur organisation. Vérifier la frontière avec la responsabilité environnementale.
+C113|fiscalite-immobiliere|Même délai de dix ans pour le régime des plus-values et prélèvements. Retenir Fiscalité.
+G203|logement-social|Ajouter 1676. Les trois formulations maintiennent le principe des sanctions SRU. Neuf points séparent les deux notes extrêmes.
+C117|droits-sociaux-guichets|Préciser le champ des prestations avant d’étendre le critère de nationalité. Réexaminer séparément économies annoncées et condition d’accès.
+G079|impots-production|La paire 122 relie 0300 et 0555 du triplet déjà confirmé. Ne rien ajouter.
+C123|droits-sociaux-guichets|Simplification des démarches des bénéficiaires. Arbitrer le parent Services publics et territoires.
+C129|classes-prioritaire|Même cible au primaire. La seconde formulation précise les cinq ans.
+C134|dette-deficit|Même objectif final du déficit. Conserver l’horizon de fin du quinquennat.
+C136|plateformes-reseaux|Même principe de démantèlement. Écart de neuf points sous le seuil validé.
+C165|ia-usages|Même ensemble de deux institutions. Garder la formulation complète, sans rapprocher séparément ses composantes.

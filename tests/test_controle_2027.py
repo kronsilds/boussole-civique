@@ -108,7 +108,7 @@ class PassageTests(unittest.TestCase):
         self.assertIn("`m-1`", self.fichier.read_text(encoding="utf-8"))   # les anciens restent dans le rapport
         ms.append(mesure("m-3", SMIC, PRISONS))
         r = self.passer(ms, "2026-12-03T00:00:00+00:00")
-        self.assertEqual(r["cas"], {"derive": 2, "citation": 0, "doublon": 1})
+        self.assertEqual(r["cas"], {"derive": 2, "citation": 0, "doublon": 1, "role": 0})
         self.assertEqual(r["nouveaux"], 2)   # la derive de m-3 et le doublon m-1 / m-3
         ms.append(mesure("m-4", PRISONS))
         r = self.passer(ms, "2026-12-04T00:00:00+00:00")
@@ -145,7 +145,7 @@ class MiseAJourTests(unittest.TestCase):
             self.assertEqual(BO.main(), 0)
         runs = self.dir / "runs"
         bilan = json.loads(sorted(runs.glob("*.json"))[-1].read_text(encoding="utf-8"))
-        self.assertEqual(bilan["controle"], {"cas": {"derive": 0, "citation": 1, "doublon": 1}, "total": 2, "nouveaux": 2})
+        self.assertEqual(bilan["controle"], {"cas": {"derive": 0, "citation": 1, "doublon": 1, "role": 0}, "total": 2, "nouveaux": 2})
         md = sorted(runs.glob("*.json"))[-1].with_suffix(".md").read_text(encoding="utf-8")
         self.assertIn("Contrôle de la base : 2 cas à relire", md)
         self.assertIn("m-roussel-0001", md)

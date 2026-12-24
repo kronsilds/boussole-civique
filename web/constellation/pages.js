@@ -3,17 +3,17 @@
 function renderList(stars, props) {
   $("tabStars").setAttribute("aria-pressed", String(state.tab === "stars"));
   $("tabProps").setAttribute("aria-pressed", String(state.tab === "props"));
-  const table = $("table"); table.replaceChildren();
+  const table = $("table"); table.replaceChildren(); table.dataset.lot = "c t e";
   let cols, rows;
   if (state.tab === "stars") {
     cols = [["cand", "Candidat"], ["theme", "Thème"], ["n", "Propositions", 1], ["mx", uiOf(state.x).title, 1], ["my", uiOf(state.y).title, 1], ["halo", uiOf(state.halo).title, 1]];
-    rows = stars.map(s => ({ c: s.c, t: s.t, key: s.key, cand: candName(s.c), theme: themeFull(s.t), n: s.n, mx: s.sx && s.sx.c,
+    rows = stars.map(s => ({ c: s.c, t: s.t, item: "e:" + s.key, key: s.key, cand: candName(s.c), theme: themeFull(s.t), n: s.n, mx: s.sx && s.sx.c,
       my: s.sy && s.sy.c, halo: s.halo, open: () => montrerFiche({ star: s.key }) }));
   } else {
     cols = [["cand", "Candidat"], ["theme", "Thème"], ["title", "Proposition"], ["vx", uiOf(state.x).title, 1], ["vy", uiOf(state.y).title, 1], ["imp", "Importance", 1], ["prec", "Précision"]];
     // rang de proximité parmi les propositions affichées (candidats ou thèmes masqués : pas de numéros sautés)
     const rangs = new Map(sensActif() ? props.map(p => p.id).sort((a, b) => SENS.rang.get(a) - SENS.rang.get(b)).map((id, i) => [id, i + 1]) : []);
-    rows = props.map(p => ({ c: p.c, t: p.t, key: p.id, cand: candName(p.c), theme: themeFull(p.t), title: maskText(p.title), vx: AXES[state.x].get(p), vy: AXES[state.y].get(p),
+    rows = props.map(p => ({ c: p.c, t: p.t, st: p.st, item: "p:" + p.id, key: p.id, cand: candName(p.c), theme: themeFull(p.t), title: maskText(p.title), vx: AXES[state.x].get(p), vy: AXES[state.y].get(p),
       imp: importance(p), prec: lab(p.prec), prox: rangs.get(p.id), open: () => goToProp({ key: p.c + "|" + p.t }, p) }));
   }
   if (state.tab === "props" && sensActif()) cols.unshift(["prox", "Proximité", 1]);  // rang : 1 = le plus proche du sujet
@@ -38,6 +38,7 @@ function renderList(stars, props) {
   if (index >= state.rows) visibles.unshift(rows[index]);
   for (const r of visibles) {
     const row = document.createElement("tr"); row.className = "clickable"; row.tabIndex = 0; row.dataset.key = r.key;
+    designe(row, r.item, "c:" + r.c, "t:" + r.t, `e:${r.c}|${r.t}`, r.st && "s:" + r.st);
     for (const [k, label, num] of cols) {
       const td = document.createElement("td"); const v = r[k];
       if (num) {
@@ -47,10 +48,10 @@ function renderList(stars, props) {
       } else td.textContent = v == null ? "—" : v;
       td.dataset.label = label; td.dataset.col = k;
       if (k === "cand") {
-        td.prepend(etoileEl(r.c));
+        td.prepend(etoileEl(r.c)); designe(td, "c:" + r.c);
         if (index >= state.rows && r.key === cible) td.prepend(creer("small", "rang-selection", `Sélection · rang ${nbFr(index + 1)}`));
       }
-      if (k === "theme") td.prepend(pictoEl(r.t));
+      if (k === "theme") { td.prepend(pictoEl(r.t)); designe(td, "t:" + r.t); }
       row.append(td);
     }
     row.addEventListener("click", r.open);
@@ -84,7 +85,12 @@ const TYPES_DOC = { programme: "Programme", thematic: "Document thématique", en
 const ETATS_DOC = { error: "inaccessible", unsupported: "non lisible (vidéo sans transcription)", pending: "en attente" };
 const escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nbFr = n => Number(n).toLocaleString("fr-FR");
-const dateFr = s => { const d = s ? new Date(s.length === 10 ? s + "T12:00:00" : s) : null; return d && !isNaN(d) ? d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""; };
+// une date partielle (« 2026-10 », « 2026 ») reste partielle : aucun jour inventé
+const dateFr = s => {
+  if (/^\d{4}$/.test(s || "")) return s;
+  const mois = /^\d{4}-\d\d$/.test(s || ""), d = s ? new Date(mois ? s + "-01T12:00:00" : s.length === 10 ? s + "T12:00:00" : s) : null;
+  return d && !isNaN(d) ? d.toLocaleDateString("fr-FR", { ...(mois ? {} : { day: "numeric" }), month: "long", year: "numeric" }) : "";
+};
 const cleNom = c => foldText((c.last_name || c.name || c.id).replace(/^(de|d’|d')\s+/i, ""));  // tri par nom de famille
 const TITRE_SITE = document.title;
 let DEFILEMENT_VUE = 0;
@@ -181,6 +187,13 @@ function libellerCellules(table) {
     [...ligne.cells].forEach((td, i) => { if (td.colSpan === 1) td.dataset.label = titres[i] || ""; });
 }
 
+// Ce qui est enregistré, rien de plus (voir STATUTS, fiche.js) : une proposition sans la mention « Non relue » n'est pas une
+// proposition relue. « Non relues : 75 % » laissait croire que les autres l'étaient.
+function motValidees(props) {
+  const v = props.filter(p => p.lec && p.lec.val).length, n = nbFr(props.length);
+  return (v ? `une validation humaine est enregistrée pour ${nbFr(v)} des ${n} propositions publiées` : `aucune validation humaine n’est enregistrée pour les ${n} propositions publiées`)
+    + ", dans leur version actuelle";
+}
 function statsPages() {
   if (!D) return;
   const props = D.proposals, n = props.length;
@@ -193,8 +206,8 @@ function statsPages() {
   const docs = D.sources ? new Set(D.sources.filter(s => s.ext > 0).map(s => s.id)).size
     : new Set(props.map(p => (p.url || p.src || "").split("#")[0])).size;
   const textes = {
-    relecture: `Aujourd’hui, ${nbFr(nonRelues)} propositions publiées sur ${nbFr(n)} (${pct(nonRelues)}) n’ont pas encore été relues par un humain.`,
-    relecture2: `${pct(nonRelues)} des propositions publiées portent encore le badge « non relue ».`,
+    relecture: `Aujourd’hui, ${motValidees(props)} ; ${nbFr(nonRelues)} (${pct(nonRelues)}) portent la mention « Non relue ».`,
+    relecture2: `${motValidees(props)} ; ${pct(nonRelues)} portent la mention « Non relue ».`,
     maj: D.meta.genere_le ? `données mises à jour le ${dateFr(D.meta.genere_le)}.` : "la date de mise à jour n’est pas connue.",
     volumes: volumes.length ? `selon le candidat, de ${nbFr(Math.min(...volumes))} à ${nbFr(Math.max(...volumes))} propositions publiées.` : "",
     "modele-extraction": modeles("extraction") || "non renseigné",
@@ -286,7 +299,7 @@ function coulisses() {
   const motifs = {}, sigQ = {};
   for (const p of arb) for (const k of p.lec.lit || []) motifs[k] = (motifs[k] || 0) + 1;
   for (const p of sig) for (const k of p.lec.sig) sigQ[k] = (sigQ[k] || 0) + 1;
-  const valides = P.filter(p => p.lec && p.lec.val).length, nonRelues = P.filter(p => p.badge === "non_relue").length;
+  const nonRelues = P.filter(p => p.badge === "non_relue").length;
   const meth = M.methodes || {}, v5 = meth["essai-q2-v5"] || 0;
   const recent = Object.entries(meth).filter(([k]) => k !== "essai-q2-v5").reduce((a, [, v]) => a + v, 0);
   const Qn = M.questionnaire_q2 || {}, nCond = Object.keys(Qn.conditions || {}).length, nQ = Object.keys(Qn.questions || {}).length;
@@ -337,7 +350,7 @@ function coulisses() {
     zeros: nPos ? `${pctFr(nZero, nPos)} des positions calculées (${nbFr(nZero)} sur ${nbFr(nPos)}) valent exactement 0${zAxes.length ? `, davantage sur ${zAxes.map(([k, [m, z]]) => `l’axe ${uiOf(k).title.toLowerCase()} (${pctFr(z, m)})`).join(" et ")}` : ""}. Sur l’axe économie, une proposition dont les trois aspects sont au milieu n’a pas de position du tout.` : "",
     socmix: socOrdre.length ? `${pctFr(socHors, socOrdre.length)} des positions côté ordre (${nbFr(socHors)} sur ${nbFr(socOrdre.length)}) viennent de propositions hors du thème sécurité.` : "",
     sensunique: sensUnique.length ? `En chiffres : ${sensUnique.map(x => `${uiOf(x.k).title.toLowerCase()}, ${pctFr(x.dom, x.n)} des positions dans le sens « ${x.pole.toLowerCase()} » et ${pctFr(x.opp, x.n)} dans l’autre`).join(" ; ")} (le reste est neutre).` : "",
-    relecture: `${nbFr(valides)} proposition${valides > 1 ? "s" : ""} sur ${nbFr(n)} ${valides > 1 ? "ont été validées" : "a été validée"} par une personne ; ${nbFr(nonRelues)} portent le badge « non relue ».`,
+    relecture: `${motValidees(P).replace(/^./, c => c.toUpperCase())} ; ${nbFr(nonRelues)} portent la mention « Non relue ».`,
     modeles: [ext.length ? `extraction : ${ext.join(", ")}` : "", L.m ? `lecture : ${enListe(L.m)}` : "", L.arb ? `arbitrage : ${L.arb}` : ""].filter(Boolean).join(" ; "),
   };
   document.querySelectorAll("#page-coulisses [data-cl]").forEach(el => { if (textes[el.dataset.cl]) el.textContent = textes[el.dataset.cl]; });
@@ -541,7 +554,7 @@ function renderJournal() {
     for (const g of groupes.values()) {
       const s = g.s, titre = escHtml(s.titre || s.url || "document sans titre");
       const lien = lienSur(s.url) ? `<a href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer">${titre}</a>` : titre;
-      const detail = (g.pages > 1 ? `, ${g.pages} pages` : "") + (s.date ? `, publié le ${escHtml(dateFr(s.date))}` : "");
+      const detail = (g.pages > 1 ? `, ${g.pages} pages` : "") + (s.date ? `, publié ${s.date.length === 10 ? "le" : "en"} ${escHtml(dateFr(s.date))}` : "");
       lignes.push(`<li>${puce(g.c)}<b>${escHtml(nomCand(g.c))}</b> : ${plus(g.n)}, nouveau document ${lien}<span class="muted">${detail}</span></li>`);
     }
     const relus = Object.entries(j.relus).filter(([c]) => garde(c)).sort((a, b) => b[1] - a[1]);
@@ -558,6 +571,16 @@ function renderJournal() {
   try { localStorage.setItem(JOURNAL_VU, dernierJour()); } catch {}
 }
 
+// Seul un accusé de réception valide autorise à effacer le formulaire.
+async function envoyerContribution(route, corps) {
+  const r = await fetch(route, { method: "POST", headers: { "Content-Type": "application/json", "X-Boussole": "1" }, body: JSON.stringify(corps) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || j?.ok !== true) {
+    if (j?.erreur) throw new Error(j.erreur);
+    throw new Error("Envoi non confirmé (HTTP " + r.status + "). Votre saisie est conservée. Réessayez dans un instant.");
+  }
+  return j;
+}
 let CONTRIB_PRET = false;
 function initContrib() {
   const f = $("contribForm"), sel = f.elements.candidate_id;
@@ -580,9 +603,7 @@ function initContrib() {
     }
     $("contribBtn").disabled = true; msg("Envoi…");
     try {
-      const r = await fetch("/api/contribution", { method: "POST", headers: { "Content-Type": "application/json", "X-Boussole": "1" }, body: JSON.stringify(corps) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.erreur || `Erreur ${r.status}`);
+      const j = await envoyerContribution("/api/contribution", corps);
       f.reset();
       msg(`Merci ! Votre proposition est enregistrée${j.id ? ` (${j.id})` : ""}. Elle sera vérifiée avant d’être ajoutée.`, "ok");
     } catch (e) {

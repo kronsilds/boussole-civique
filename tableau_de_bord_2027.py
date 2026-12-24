@@ -14,6 +14,7 @@ cle dediee de .env.recherche et son plafond mensuel (recherche_semantique_2027.p
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import nettoyer
 import argparse
 import base64
 import difflib
@@ -37,6 +38,8 @@ from urllib.parse import parse_qs, unquote, urlparse
 import base_2027 as B
 import boussole_2027 as BO
 import contributions_2027 as CT
+import mesure_2027 as MS
+import rapport_mesure_2027 as RM
 import veille_2027 as VE
 import descripteurs_2027 as D
 import questionnaire_2027 as Q
@@ -85,6 +88,8 @@ class Etat:
     def __init__(self, racine: Path):
         self.racine = racine
         self.c = BO.chemins(argparse.Namespace(racine=str(racine)))
+        for k, f in (("roles", "roles_propositions_2027"), ("classement", "classement_sous_themes_2027"), ("sujets", "sous_themes_2027")):
+            self.c[k] = self.c["donnees"] / f"{f}.json"
         self.c["manifeste"] = self.c["corpus"] / "manifest.json"
         self.c["depots"] = self.c["corpus"] / "depots"
         self.verrou = threading.Lock()
@@ -98,7 +103,7 @@ class Etat:
         self.sens = None  # recherche par le sens (moteurs API puis local), prepares a la premiere recherche
 
     def recharger(self, force: bool = False) -> None:
-        mt = {k: self.c[k].stat().st_mtime if self.c[k].exists() else 0 for k in ("base", "decisions", "export")}
+        mt = {k: self.c[k].stat().st_mtime if self.c[k].exists() else 0 for k in ("base", "decisions", "export", "roles", "classement", "sujets")}
         if not force and mt == self._mtimes:
             return
         self.base = BO.charger_base(self.c)
@@ -107,13 +112,28 @@ class Etat:
         self.par_uid = {m["uid"]: m for m in self.base["mesures"]}
         self.noms = {c["id"]: c.get("name") or c["id"] for c in self.base.get("candidates", [])}
         self.themes = {t["id"]: t.get("label") or t["id"] for t in self.base.get("themes", [])}
+        import roles_2027 as RO
+        self.sujets = RO.pour_tableau_de_bord(self.base, self.c["donnees"])   # None avant la migration vers les sujets
+        # la recherche par le sens filtre sur theme_id : une vue de la base ou il vaut la categorie du sujet
+        self.base_par_sujet = self.base if self.sujets is None else {
+            **self.base, "mesures": [{**m, "theme_id": self.theme_de(m)} for m in self.base["mesures"]]}
         self._mtimes = mt
+
+    def theme_de(self, m: dict[str, Any]) -> str | None:
+        """Categorie du sujet principal ; l'ancien theme seulement avant la migration."""
+        return m["theme_id"] if self.sujets is None else self.sujets[m["uid"]]["t"]
+
+    def theme_affiche(self, m: dict[str, Any]) -> str:
+        t, s = self.theme_de(m), (self.sujets or {}).get(m["uid"]) or {}
+        nom = self.themes.get(t, t) or "sans sujet"
+        roles = {"reprise": f"répète {s.get('vers')}", "incluse": f"incluse dans {s.get('vers')}", "sans_mesure": "sans mesure précise"}
+        return f"{nom} · {roles[s['role']]}" if s.get("role") else nom
 
     # --- lecture ---------------------------------------------------------------------------------------------------
     def resume(self, m: dict[str, Any]) -> dict[str, Any]:
         v = m["versions"][-1]
         return {"uid": m["uid"], "c": m["candidate_id"], "candidat": self.noms.get(m["candidate_id"], m["candidate_id"]),
-                "t": m["theme_id"], "theme": self.themes.get(m["theme_id"], m["theme_id"]), "title": v["title"],
+                "t": self.theme_de(m), "theme": self.theme_affiche(m), "title": v["title"],
                 "statut": m["statut"], "version": v["n"], "file": m.get("file") or [],
                 "eco": (m.get("calculs") or {}).get("axes", {}).get("eco"), "annotee": bool(m.get("annotation"))}
 
@@ -197,7 +217,7 @@ class Etat:
         lignes = []
         for m in self.base["mesures"]:
             entrees = [f for f in m.get("file") or [] if not motif or f["motif"] == motif]
-            if not entrees or (candidat and m["candidate_id"] != candidat) or (theme and m["theme_id"] != theme):
+            if not entrees or (candidat and m["candidate_id"] != candidat) or (theme and self.theme_de(m) != theme):
                 continue
             lignes.append((min(f["priorite"] for f in entrees), min(f["depuis"] for f in entrees), m))
         lignes.sort(key=lambda x: (x[0], x[1], x[2]["uid"]))
@@ -207,7 +227,7 @@ class Etat:
         mots = normal(q).split()
         out = []
         for m in self.base["mesures"]:
-            if (candidat and m["candidate_id"] != candidat) or (theme and m["theme_id"] != theme) or (statut and m["statut"] != statut):
+            if (candidat and m["candidate_id"] != candidat) or (theme and self.theme_de(m) != theme) or (statut and m["statut"] != statut):
                 continue
             v = m["versions"][-1]
             if mots:
@@ -227,12 +247,12 @@ class Etat:
         if self.sens is None:
             self.sens = RS.moteurs(self.racine, self.c["donnees"])
         try:
-            r = RS.chercher_avec_secours(self.sens, self.base, q, candidat=candidat, theme=theme, limite=limit)
+            r = RS.chercher_avec_secours(self.sens, self.base_par_sujet, q, candidat=candidat, theme=theme, limite=limit)
         except RS.Indisponible as exc:
             raise RuntimeError(str(exc)) from exc
         for g in r["groupes"]:
             for x in g["items"]:
-                x["candidat"], x["theme"] = self.noms.get(x["c"], x["c"]), self.themes.get(x["t"], x["t"])
+                x["candidat"], x["theme"] = self.noms.get(x["c"], x["c"]), self.theme_affiche(self.par_uid[x["uid"]])
                 x["file"] = self.par_uid[x["uid"]].get("file") or []
         return r
 
@@ -263,7 +283,7 @@ class Etat:
         return {
             **self.resume(m), "versions": m["versions"], "affichage": m.get("affichage"),
             "description": m["versions"][-1]["description"],
-            "sources": [{"quote": s.get("quote"), "page": s.get("page"), "url": s.get("source_url") or p.get("source_url"),
+            "sources": [{"quote": nettoyer(s.get("quote")), "page": s.get("page"), "url": s.get("source_url") or p.get("source_url"),
                          "titre": s.get("source_title") or p.get("source_title"), "date": s.get("source_date")}
                         for s in m["versions"][-1]["sources"]] or [{"url": p.get("source_url"), "titre": p.get("source_title")}],
             "annotation": {"reponses": reponses, "confiances": a.get("confiances"), "note": a.get("note"),
@@ -546,6 +566,27 @@ def fabriquer_handler(etat: Etat, page: Path, jeton: str | None = None):
             self.end_headers()
             self.wfile.write(corps)
 
+        def _audience(self, q: dict) -> None:
+            """Onglet « Audience » : la page de rapport_mesure_2027, calculee a chaque ouverture depuis donnees/mesure_2027.json
+            (rapporte du VPS par synchroniser.ps1) ; rien n'est ecrit, aucun appel reseau."""
+            jours = min(max(int(q.get("jours") or 28), 1), MS.CONSERVATION_JOURS)
+            theme, integre = q.get("theme"), q.get("integre") == "1"
+            fichier = etat.racine / MS.FICHIER
+            if q.get("demo") == "1":
+                texte = RM.page(RM.demo(), jours, datetime.now(), theme, integre)
+            elif fichier.is_file():
+                texte = RM.page(MS.lire(fichier), jours, datetime.now(), theme, integre)
+            else:
+                texte = RM.absent(fichier.relative_to(etat.racine), integre)
+            corps = texte.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(corps)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Frame-Options", "SAMEORIGIN")
+            self.end_headers()
+            self.wfile.write(corps)
+
         def _erreur(self, exc: Exception) -> None:
             status = 404 if isinstance(exc, KeyError) else 409 if isinstance(exc, RuntimeError) else 400
             self._json({"erreur": str(exc).strip("'")}, status)
@@ -565,6 +606,8 @@ def fabriquer_handler(etat: Etat, page: Path, jeton: str | None = None):
                     self.send_header("Content-Length", str(len(corps)))
                     self.end_headers()
                     return self.wfile.write(corps)
+                if url.path == "/audience":
+                    return self._audience(q)
                 etat.recharger()
                 if url.path == "/api/etat":
                     e = etat.etat()

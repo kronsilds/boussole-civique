@@ -1,0 +1,68 @@
++aides-logement: 680 685 691 693 701 710 711 717 734 735 741
++amenagement: 686 698 731 732 739 740 995
++tourisme: 690
++fin-de-vie: 777 784 792 799 800
++lien-social: 787 801 815 816 893
++identite-genre: 752 779
++alimentation: 793 820 950 965 978
++consommation: 797
++sport-loisirs: 807 808 824 825 832 887 959 966 967 968
++laicite: 908
++gratuite-ecole: 847 886 949
++groupes-evaluation: 834 836 844 858 864 865 867 868 869 890 911 912 917 922 924 929 930 931 932 952 956 963 981 985
++politique-ecole: 826 833 835 837 841 845 848 851 863 873 874 875 876 877 879 880 888 891 901 904 905 907 910 914 915 916 928 934 937 938 939 940 941 942 943 944 970 971 972 973 979 980 984 991
+-: 702 703 721 754 755 758 759 791 818 871 872 895 935 936 945 946 988
+urbanisme-construction: 673
+production-logements: 674 675 682 684 689 695 696 697 704 708 719 720 725 726 733 742 744
+magistrats-justice: 676 747 748 994
+logement-social: 677 678 681 722
+speculation-credit-immobilier: 679 699 709 718 736
+renovation-logement: 683 729 738
+accession-propriete: 687 743
+decentralisation: 688
+loyers: 692 700 712 724 728 730
+dalo-droit-logement: 694
+financement-investissement: 705
+fonction-publique: 706 707
+equipements-accessibilite: 713 714 715 716
+locations-touristiques: 723 727
+prevention-sante-publique: 745 783 786 804 805 809 813 814 819 821
+professions-medicales: 746 790 803 817
+financement-securite-sociale: 756 761 765 778 782 788 795 798
+hopital-acces-soins: 750 767 785
+gouvernance-sante: 751 763 766 768 769 772 773 774 775 796 822 823
+arrets-maladie-fraude: 753
+autonomie-dependance: 757 781 802
+remboursement: 762 764
+medicaments: 770 771 789
+experimentation-animale: 776
+pauvrete-minima: 794
+adaptation-climat: 806
+justice-environnementale: 810 811
+filiation-bioethique: 812
+savoirs-fondamentaux: 827 828 852 862 870 894 897 898 899 900 921 923 951 953 958 962 964 974 977 982 986 987
+vie-scolaire: 829 831 856 884 885 903 913 919 920 933 955 957 983 989
+ecole-privee-mixite: 853 881 889 927
+formation-orientation: 838 842 882
+ia-usages: 839 906
+dette-deficit: 840 843
+allocations-familiales: 846
+enseignants: 849 854 860 861 878
+parcoursup-examens: 850 948 954
+rythmes-scolaires: 857 902 975
+politique-culturelle: 859
+bourses-etudiants: 866
+autonomie-etablissements: 883 925 926
+investissement-rattrapage-outre-mer: 892 976
+integration-nationalite: 896
+eleves-handicapes: 918
+classes-prioritaire: 947
+racisme-discriminations: 960
+jeunesse-associations: 961
+securite-civile: 969
+lieux-culturels: 990
+recherche-universites: 992
++gouvernance-secu: 749 760 780
++occupations-illicites: 993
++occupations-illicites: 737
++instruction-famille: 830 855 909

@@ -60,6 +60,7 @@ function paramsVue(s = state) {
   if (s.scope === "n8") p.push(["propositions", "8"]);
   if (s.stat !== d.stat) p.push(["stat", VUE_STAT[s.stat]]);
   for (const [nom, k] of VUE_OPTIONS) if (s[k] !== d[k]) p.push([nom, s[k] ? "1" : "0"]);
+  if (s.propsSujets) p.push(["points", "1"]);
   const w = Object.keys(d.w).filter(k => Math.abs(s.w[k] - d.w[k]) > 1e-9);
   if (w.length) p.push(["poids", w.map(k => k + ":" + Math.round(s.w[k] * 1000) / 1000).join(",")]);
   if (s.search) p.push(["recherche", s.search]);
@@ -104,6 +105,7 @@ function lireVue(qs) {
   if (q.get("propositions") === "8") s.scope = "n8";
   const stat = Object.keys(VUE_STAT).find(k => VUE_STAT[k] === q.get("stat")); if (stat) s.stat = stat;
   for (const [nom, k] of VUE_OPTIONS) if (q.get(nom) === "1" || q.get(nom) === "0") s[k] = q.get(nom) === "1";
+  s.propsSujets = q.get("points") === "1";  // rangées, thème ouvert : les propositions de chaque sujet
   for (const paire of String(q.get("poids") || "").split(",")) {
     const [k, v] = paire.split(":"), n = Number(v);
     if (Object.prototype.hasOwnProperty.call(s.w, k) && v !== "" && isFinite(n) && n >= 0 && n <= 3) s.w[k] = n;
@@ -124,7 +126,7 @@ function lireVue(qs) {
   const ouvert = q.get("themeOuvert");
   if (s.affichage !== "sujet" && !s.list && !s.sujets.length && THEMES.has(ouvert)) s.selected = { theme: ouvert };
   if (!s.masked) {
-    const prop = q.get("proposition") ? D.proposals.find(p => p.id === q.get("proposition")) : null;
+    const demandee = PAR_UID.get(q.get("proposition")), prop = porteuse(demandee);  // une reprise ouvre sa fiche de référence
     const [c, t] = String(q.get("etoile") || "").split(":");
     const carte = !s.list && (s.affichage ? s.affichage === "carte" : !s.sujets.length || deuxAxes(s.sujets));
     if (prop) {  // une proposition partagée s'affiche, même si son candidat ou son thème était masqué
@@ -139,6 +141,7 @@ function lireVue(qs) {
       s.selected = { star: key }; s.zoom = carte ? key : null;
       s.hiddenCands.delete(c); s.hiddenThemes.delete(t);
     } else if (CANDS.has(q.get("fiche"))) s.selected = { cand: q.get("fiche") };
+    else if (demandee && CANDS.has(demandee.c)) s.selected = { cand: demandee.c };  // texte sans mesure : hors de la carte
   }
   return s;
 }
@@ -223,6 +226,7 @@ function ecrireUrl() {
   $("vuesNom").textContent = nom;
   $("vuesBtn").title = `Vues et partage · vue affichée : ${nom}`;
   const lien = $("vuesLien"); if (lien) lien.value = location.href;
+  mesureEtat();  // mesure d'audience (mesure.js) : inerte tant que le serveur ne l'ouvre pas
 }
 function lireMesVues() {
   try { const v = JSON.parse(localStorage.getItem(MES_VUES) || "[]"); return Array.isArray(v) ? v.filter(x => x && typeof x.nom === "string" && typeof x.qs === "string") : []; }

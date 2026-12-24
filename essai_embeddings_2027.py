@@ -18,6 +18,7 @@ runs/embeddings_2027/ (ignore par git) : relancer ne repaie rien. Rien n'est ecr
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import nettoyer
 import argparse
 import glob
 import hashlib
@@ -141,7 +142,7 @@ def calculer(modele: str, textes: list[str], cache: Cache, cle_api: str, journal
         if depense + estime > plafond:
             print(f"  plafond atteint ({depense:.4f} $) : {len(manquants) - i} textes restent sans vecteur")
             break
-        req = urllib.request.Request(URL, data=json.dumps({"model": modele, "input": lot}).encode(), headers={
+        req = urllib.request.Request(URL, data=json.dumps({"model": modele, "input": [nettoyer(t) for t in lot]}).encode(), headers={
             "Authorization": "Bearer " + cle_api, "Content-Type": "application/json"})
         rid = journal.start_request(req, "embeddings", [])
         t0 = time.perf_counter()

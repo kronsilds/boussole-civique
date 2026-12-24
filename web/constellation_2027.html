@@ -46,6 +46,7 @@
 <link rel="stylesheet" href="/web/constellation/style.css">
 <link rel="stylesheet" href="/web/constellation/visite.css">
 <link rel="stylesheet" href="/web/constellation/affichages.css">
+<link rel="stylesheet" href="/web/constellation/tableaux.css">
 </head>
 <body>
 <!-- Pictos des thèmes (maquette du relooking) : dessin au trait, viewBox 24, couleur courante. -->
@@ -103,6 +104,8 @@
     <button type="button" data-vue="rangees" aria-controls="rangeesView" title="Rangées : les candidats sur un axe">Rangées</button>
     <button type="button" data-vue="carte" aria-controls="chartView" title="Carte : les candidats sur deux axes">Carte</button>
   </span>
+  <!-- Sur une colonne, le champ est dans « Filtres » : ce bouton y mène, pour que la recherche (mots et sens) reste visible. -->
+  <button type="button" id="chercherBtn" class="reglages-btn chercher-btn" aria-controls="outils" aria-label="Chercher une proposition" title="Chercher une proposition, par les mots ou par le sens"></button>
   <button type="button" id="reglagesBtn" class="reglages-btn" aria-controls="outils" aria-expanded="false" title="Recherche, filtres et réglages">Filtres</button>
   <div id="outils">
   <div class="field recherche">
@@ -154,7 +157,7 @@
       <label class="toggle" title="Au survol d’une pastille : la zone du graphique ne compte que les propositions placées dans le graphique ; celles des marges ont leurs propres zones, dessinées dans la marge."><input type="checkbox" id="zonesMarges"> Zones : graphique et marges à part</label>
     </fieldset>
     <fieldset class="reg-groupe reg-fiches"><legend>Dans les fiches</legend>
-      <label class="toggle" title="Un axe sans note n’est pas une position neutre : le texte ne s’applique pas à cet axe. Décoché, ces axes sont seulement nommés, repliés en bas de la fiche."><input type="checkbox" id="axesVides"> Montrer les axes « sans rapport »</label>
+      <label class="toggle" title="Un axe sans note n’est pas une position neutre : le texte ne s’applique pas à cet axe ou ne permet pas de trancher. Décoché, ces axes sont seulement nommés, repliés en bas de la fiche."><input type="checkbox" id="axesVides"> Montrer les axes sans note</label>
     </fieldset>
   </div>
   <div class="wgrid" id="weights"></div>
@@ -302,9 +305,9 @@
   <h3>Un outil indépendant, pas une consigne de vote</h3>
   <p>Cette constellation est un projet indépendant, sans lien avec un candidat, un parti, un média ou une institution. Elle aide à explorer et à comparer les programmes de l’élection présidentielle de 2027. Elle ne dit pas pour qui voter et ne juge pas la valeur des propositions.</p>
   <h3>Des données produites par des modèles, en grande partie non relues</h3>
-  <p>Les propositions sont tirées automatiquement des documents publiés par les candidats, puis décrites par un modèle de langage. Chaque étape peut se tromper : une proposition mal résumée, rangée dans le mauvais thème, ou dont le sens est mal lu. <span data-stat="relecture"></span> Le badge « non relue » le signale dans chaque fiche.</p>
-  <h3>Même réponse, réponse opposée</h3>
-  <p>Sur certains sujets, un modèle classe les propositions selon leur réponse à une question précise. Ces réponses ne sont pas vérifiées par une personne. Deux propositions dans la même colonne peuvent différer sur d’autres points. <a href="#methode-reponses">Comment les réponses sont rapprochées</a>.</p>
+  <p>Les propositions sont tirées automatiquement des documents publiés par les candidats, puis décrites par un modèle de langage. Chaque étape peut se tromper : une proposition mal résumée, rangée dans le mauvais thème, ou dont le sens est mal lu. <span data-stat="relecture"></span> Chaque fiche dit ce qui est enregistré pour sa proposition.</p>
+  <h3>Même catégorie, catégorie opposée</h3>
+  <p>Sur certains sujets, un modèle classe les propositions selon leur réponse à une question précise. Ce classement n’est pas vérifié par une personne. Une même catégorie n’est pas une même mesure : deux propositions rangées dans la même colonne peuvent être différentes. <a href="#methode-reponses">Comment les réponses sont rapprochées</a>.</p>
   <h3>Des positions qui simplifient</h3>
   <p>Placer une proposition sur un axe « gauche – droite » ou « Europe – Nation » est une convention. Les axes et leurs formules sont des choix de conception, expliqués dans la page <a href="#methode">Méthode</a> ; d’autres choix donneraient d’autres positions. Un programme ne se résume pas à un point : lisez les propositions et leurs citations.</p>
   <h3>Un corpus incomplet et daté</h3>
@@ -312,7 +315,7 @@
   <h3>Toujours remonter à la source</h3>
   <p>Chaque proposition renvoie à la citation qui la fonde et, quand il existe, au lien du document. En cas de doute, c’est le texte du candidat qui fait foi. Une source manque ? <a href="#contribuer">Proposez un lien</a>. Une proposition vous paraît fausse ? Ouvrez-la et cliquez sur « Signaler une erreur », en bas de sa fiche.</p>
   <h3>Données personnelles</h3>
-  <p>Cette page ne dépose aucun cookie et ne mesure pas l’audience. Le formulaire « Contribuer » ne demande ni nom ni adresse électronique ; le serveur ne conserve pas votre adresse IP (elle sert seulement, en mémoire, à limiter le nombre d’envois).</p>
+  <p><span data-mesure="sans">Cette page ne dépose aucun cookie et ne mesure pas l’audience.</span><span data-mesure="avec" hidden>Cette page ne dépose aucun cookie. Elle compte sa fréquentation sans identifiant ni donnée sur vos choix politiques : voir la <a href="#mesure-audience">mesure d’audience</a>, où vous pouvez la refuser.</span> Le formulaire « Contribuer » ne demande ni nom ni adresse électronique ; le serveur ne conserve pas votre adresse IP (elle sert seulement, en mémoire, à limiter le nombre d’envois).</p>
 </article>
 
 <article class="page card hidden" id="page-methode" tabindex="-1" aria-labelledby="h-methode">
@@ -331,7 +334,7 @@
   <p>Les documents viennent de deux origines : les liens recensés par un <a href="https://github.com/coucou123212321232123/presidentielle-2027-comparateur" target="_blank" rel="noopener">comparateur libre des programmes 2027</a> (projet tiers, relu chaque semaine), et des sources ajoutées à la main après vérification, dont celles proposées par les visiteurs. Ce sont des programmes, des livrets thématiques, des tribunes, des débats ou des transcriptions de vidéos. Le texte est lu tel quel ; pour une page scannée, seul le texte reconnu par l’outil de lecture du document est gardé, jamais un texte reformulé par un modèle.</p>
 
   <h3>2. Extraction des propositions</h3>
-  <p>Un modèle de langage (<span data-stat="modele-extraction">anthropic/claude-haiku-5.5</span>) lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition.</p>
+  <p>Un modèle de langage (<span data-stat="modele-extraction">anthropic/claude-haiku-5.5</span>) lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition. <span data-sujets hidden>Un second passage range chaque proposition sous un sujet précis ; le thème affiché est la catégorie de ce sujet. Une mesure répétée dans plusieurs documents ne compte qu’une fois, et un texte sans mesure ne compte pas : tous restent lisibles avec leur source.</span></p>
   <ul>
     <li><b>Citation vérifiée</b> : elle doit se retrouver mot pour mot dans le texte collecté. Sinon, la proposition est écartée.</li>
     <li><b>Doublons</b> : ils sont fusionnés ; une proposition répétée dans plusieurs documents garde toutes ses sources.</li>
@@ -403,14 +406,14 @@
     <li>les rapprochements incertains et les déplacements forts ;</li>
     <li>les erreurs signalées par les visiteurs (« Signaler une erreur », en bas de la fiche d’une proposition).</li>
   </ul>
-  <p>Il peut valider, corriger une réponse ou rejeter. Une réponse corrigée passe par les mêmes formules. Les décisions humaines ne sont jamais écrasées par une nouvelle lecture automatique. Les badges des fiches disent où en est chaque proposition :</p>
+  <p>Il peut valider, corriger une réponse ou rejeter. Une réponse corrigée passe par les mêmes formules. Les décisions humaines ne sont jamais écrasées par une nouvelle lecture automatique. Sous l’extrait, chaque fiche dit où en est la proposition :</p>
   <ul>
-    <li><b>non relue</b> : publiée avant relecture ;</li>
-    <li><b>en révision</b> : l’ancienne version reste affichée jusqu’à validation ;</li>
-    <li><b>non reprise</b> : absente de la dernière version du document.</li>
+    <li><b>Non relue</b> : publiée sans attendre de relecture ; aucune validation humaine du résumé ni des positions n’est enregistrée ;</li>
+    <li><b>En révision</b> : l’ancienne version reste affichée jusqu’à validation ;</li>
+    <li><b>Non reprise</b> : absente de la dernière version du document.</li>
   </ul>
-  <p>Une proposition sans badge n’a aucune vérification en attente ; cela ne veut pas dire qu’une personne l’a relue. Une proposition validée par un relecteur porte le badge <b>relue</b>. Une autre pastille dit comment les modèles l’ont lue (<b>2 modèles d’accord</b> ou <b>arbitrée par un 3e modèle</b>) ; au survol, elle détaille les questions sur lesquelles ils différaient et la raison donnée par l’arbitre.</p>
-  <p>D’autres pastilles, calculées à partir des réponses au questionnaire, décrivent ce que demande la mesure, sans la juger :</p>
+  <p><b>Pas de relecture enregistrée</b> : aucune validation humaine n’est enregistrée pour cette version. <b>Validation humaine enregistrée</b> : une personne a validé cette version du texte à la date indiquée ; l’enregistrement ne dit pas si elle a vérifié le résumé, toutes les positions ou un seul point. Une nouvelle lecture par les modèles peut avoir changé les positions depuis. Ces mentions disent ce qui est enregistré ; elles ne concernent pas le classement par sujet (partie 6).</p>
+  <p>Dans « Détail de l’analyse », « Lecture par les modèles » dit s’ils étaient d’accord ou si un troisième a tranché, sur quelles questions ils différaient et la raison donnée par l’arbitre. Leur accord n’est pas une vérification. « Caractéristiques de la mesure », calculées à partir des réponses au questionnaire, décrivent ce qu’elle demande, sans la juger :</p>
   <ul>
     <li><b>chiffrée</b> : la mesure s’engage sur un chiffre (montant, nombre, taux, seuil, durée ou échéance) ;</li>
     <li><b>financement non précisé</b>, <b>évoqué</b> ou <b>désigné</b> : pour une mesure qui coûte, ce que le texte dit de la façon de la payer ;</li>
@@ -421,12 +424,15 @@
   </ul>
 
   <h3 id="methode-reponses">6. Qui répond quoi sur un sujet</h3>
-  <p>Les propositions sont d’abord rangées par un modèle dans des sujets précis (nucléaire, loyers, âge de départ à la retraite), à partir de leur titre et de leur description, sans le nom du candidat. Pour une partie de ces sujets, une ou deux questions à réponses fermées ont été écrites, par exemple « Que prévoit la mesure pour la fixation des loyers ? ». Un modèle de langage a ensuite choisi la réponse de chaque proposition du sujet à partir de son titre et de sa citation, noms et partis masqués ; les propositions nouvelles ou modifiées sont lues de la même façon à chaque mise à jour.</p>
+  <p>Les propositions sont d’abord rangées par un modèle dans des sujets précis (nucléaire, loyers, âge de départ à la retraite), à partir de leur titre et de leur description, sans le nom du candidat. Pour une partie de ces sujets, des questions à réponses fermées ont été écrites, par exemple « Que prévoit la mesure pour la fixation des loyers ? ». Un modèle de langage a ensuite choisi la réponse de chaque proposition du sujet à partir de son titre et de sa citation, noms et partis masqués. Une modification du texte, de la question ou des consignes impose une nouvelle lecture.</p>
   <ul>
-    <li><b>Même réponse</b> : les deux propositions ont la même réponse à la question.</li>
-    <li><b>Réponse opposée</b> : leurs réponses sont dans des camps opposés. Ces camps, fixés pour chaque question, sont détaillés dans la fiche sous « Comment lire les rapprochements ? ».</li>
-    <li><b>Autre réponse</b> : différentes, sans être opposées.</li>
+    <li><b>Même catégorie de réponse</b> : les deux propositions sont rangées dans la même réponse à cette question. Une réponse peut réunir plusieurs cas (« supprimer l’excuse de minorité ou abaisser la majorité pénale ») : ce n’est pas forcément la même mesure.</li>
+    <li><b>Catégorie de réponse opposée</b> : deux réponses dans des camps différents, précisés dans la fiche pour cette question.</li>
+    <li><b>Même catégorie descriptive</b> : la question décrit un moyen ou un angle, sans camps opposés. Partager une catégorie n’y est pas un accord.</li>
+    <li><b>Autre catégorie</b> : deux réponses différentes sans opposition établie.</li>
   </ul>
+  <p>Une proposition peut rester sans catégorie de trois façons, que la fiche distingue : <b>réponse non déterminée</b> (l’extrait touche à la question sans permettre de choisir une réponse ; le candidat peut l’avoir précisée ailleurs), <b>question à laquelle elle ne touche pas</b> (elle porte sur un autre aspect du sujet) et <b>pas encore classée</b>.</p>
+  <p>La fiche compare chaque question séparément. Deux propositions peuvent se rejoindre sur une question et diverger sur une autre. Dans ce cas, la carte ne les relie par aucun trait.</p>
   <p>Ces réponses ne sont <b>pas encore vérifiées par une personne</b> et peuvent être fausses : la citation et le document font foi. Une proposition qui porte sur un autre aspect du sujet, ou qui ne tranche pas, n’est rapprochée ni opposée à aucune autre. Les réponses ne changent rien aux positions sur les axes. Une absence dans une colonne ne veut pas dire que le candidat n’a pas d’avis : seuls les documents lus comptent.</p>
 
   <h3>En quoi cette méthode évite certains biais</h3>
@@ -454,7 +460,7 @@
     <li><b>Intention et mesure concrète</b> : la précision entre dans l’importance, mais une déclaration d’intention forte peut rester très marquée sur un axe.</li>
     <li><b>Le corpus dépend des documents disponibles</b> : <span data-stat="volumes">le nombre de propositions varie beaucoup d’un candidat à l’autre.</span> Un candidat qui publie peu est décrit par peu de propositions, et ses positions sont plus fragiles.</li>
     <li><b>Obstacle juridique et coût</b> : ce sont des ordres de grandeur lus dans le texte, pas une évaluation d’experts ni un chiffrage. L’obstacle juridique dit quel texte il faut faire adopter, pas si la mesure a des chances d’aboutir.</li>
-    <li><b>Relecture humaine partielle</b> : <span data-stat="relecture2">une partie des propositions n’est pas encore relue.</span> La page <a href="#coulisses">Coulisses</a> détaille les vérifications.</li>
+    <li><b>Relecture humaine partielle</b> : <span data-stat="relecture2">chaque fiche dit si une validation humaine est enregistrée.</span> La page <a href="#coulisses">Coulisses</a> détaille les vérifications.</li>
     <li><b>Votes à l’Assemblée</b> : affichés dans certaines fiches, ils n’entrent pas dans les positions. Ils sont reliés à la main et ne concernent que les candidats qui ont été députés.</li>
     <li><b>Un instantané</b> : les positions reflètent les documents à la date de mise à jour.</li>
   </ul>
@@ -489,7 +495,7 @@
     <li><b>Chaque document est identifié par son contenu.</b> Un document inchangé n’est pas relu ; un document modifié l’est entièrement.</li>
   </ul>
   <h4>2.2 Extraction des propositions</h4>
-  <p><span data-cl="extraction">Un modèle de langage (anthropic/claude-haiku-5.5)</span> lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition.</p>
+  <p><span data-cl="extraction">Un modèle de langage (anthropic/claude-haiku-5.5)</span> lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition. <span data-sujets hidden>Un second passage range chaque proposition sous un sujet précis ; le thème affiché est la catégorie de ce sujet. Une mesure répétée dans plusieurs documents ne compte qu’une fois, et un texte sans mesure ne compte pas : tous restent lisibles avec leur source.</span></p>
   <ul>
     <li><b>La citation doit se retrouver mot pour mot dans le texte collecté.</b> Sinon, la proposition est écartée. C’est la principale protection contre une proposition inventée ou mal attribuée.</li>
     <li><b>Doublons</b> : une proposition reprise dans plusieurs documents est fusionnée et garde toutes ses sources. La répétition entre dans son importance (§ 5).</li>
@@ -721,7 +727,14 @@
   <h3>Police de caractères</h3>
   <p>Les titres sont composés en Spectral, dessinée par Production Type (Copyright 2017 The Spectral Project Authors), sous licence <a href="https://scripts.sil.org/OFL">SIL Open Font License 1.1</a>. La police est intégrée à la page : son affichage ne fait appel à aucun service tiers.</p>
   <h3>Données personnelles</h3>
-  <p>Le site ne dépose aucun cookie et ne mesure pas l’audience. L’adresse IP sert seulement, en mémoire, à limiter le nombre d’envois des formulaires ; elle n’est pas enregistrée. La recherche « Sens » envoie le texte tapé à OpenRouter, qui le transmet au fournisseur du modèle de recherche ; le site ne l’enregistre pas et ne le journalise pas, et n’y joint ni adresse IP ni identifiant. La recherche « Mots » se fait entièrement dans votre navigateur. Les formulaires ne demandent ni nom ni adresse électronique : merci de ne pas écrire de données personnelles dans les champs libres. Les volontaires qui relisent des fiches reçoivent un lien numéroté : le site garde leurs réponses, leurs commentaires et leur date avec ce numéro, sans nom ni adresse, et les efface sur demande. Leur navigateur garde une copie de ces réponses. Pour toute demande sur vos données, écrivez à l’adresse de contact. Vous pouvez aussi saisir la CNIL.</p>
+  <p><span data-mesure="sans">Le site ne dépose aucun cookie et ne mesure pas l’audience.</span><span data-mesure="avec" hidden>Le site ne dépose aucun cookie ; sa mesure d’audience, sans identifiant, est décrite ci-dessous.</span> L’adresse IP sert seulement, en mémoire, à limiter le nombre d’envois des formulaires ; elle n’est pas enregistrée. La recherche « Sens » envoie le texte tapé à OpenRouter, qui le transmet au fournisseur du modèle de recherche ; le site ne l’enregistre pas et ne le journalise pas, et n’y joint ni adresse IP ni identifiant. La recherche « Mots » se fait entièrement dans votre navigateur. Les formulaires ne demandent ni nom ni adresse électronique : merci de ne pas écrire de données personnelles dans les champs libres. Les volontaires qui relisent des fiches reçoivent un lien numéroté : le site garde leurs réponses, leurs commentaires et leur date avec ce numéro, sans nom ni adresse, et les efface sur demande. Leur navigateur garde une copie de ces réponses. Pour toute demande sur vos données, écrivez à l’adresse de contact. Vous pouvez aussi saisir la CNIL.</p>
+  <div id="mesure-audience" class="mesure-audience" data-mesure="avec" hidden>
+    <h4>Mesure d’audience</h4>
+    <p>Pour savoir combien de personnes consultent l’Atlas et quelles fonctions leur servent, le site compte, sans cookie ni identifiant : les pages ouvertes, rangées dans une catégorie générale (accueil, page d’un candidat, page d’un sujet…, sans dire laquelle) ; la provenance, réduite à une famille (moteur de recherche, réseau social, presse, accès direct…) ; le type d’appareil (téléphone, tablette ou ordinateur) ; l’usage de quelques fonctions (affichage choisi, fiche ouverte, document source consulté, recherche lancée, filtre utilisé, lien copié, noms masqués), jamais leur contenu.</p>
+    <p>Ne sont jamais envoyés : le candidat, le parti, le thème, le sujet ou la proposition que vous consultez, le texte que vous tapez, l’adresse des pages, le site d’où vous venez. Chaque envoi est aussitôt ajouté à des totaux par jour : ni l’envoi, ni son heure, ni votre adresse IP ne sont enregistrés (l’adresse sert seulement, en mémoire, à limiter le nombre d’envois). On ne peut donc ni suivre un parcours ni compter des visiteurs. Ces totaux servent seulement à l’éditeur pour améliorer le site, ne sont ni vendus ni transmis, et sont effacés après 13 mois.</p>
+    <p>Rien n’est compté si votre navigateur demande à ne pas être suivi (Do Not Track ou Global Privacy Control), si JavaScript est désactivé, ou si vous le refusez ici. Votre refus est gardé dans ce navigateur, sans identifiant (stockage local).</p>
+    <p class="mesure-choix"><button type="button" id="mesureRefus" class="linkbtn" hidden>Ne pas compter mes visites</button> <span id="mesureEtat" aria-live="polite"></span></p>
+  </div>
 </article>
 </div>
 <div id="tooltip" role="status"></div>
@@ -736,17 +749,21 @@
 <script src="/web/constellation/camera.js"></script>
 <script src="/web/constellation/infobulle.js"></script>
 <script src="/web/constellation/fiche.js"></script>
+<script src="/web/constellation/tableaux.js"></script>
 <script src="/web/constellation/choix.js"></script>
 <script src="/web/constellation/sujets.js"></script>
 <script src="/web/constellation/reponses.js"></script>
 <script src="/web/constellation/rangees.js"></script>
+<script src="/web/constellation/rangees_sujets.js"></script>
 <script src="/web/constellation/voisinage.js"></script>
 <script src="/web/constellation/affichage.js"></script>
+<script src="/web/constellation/survol.js"></script>
 <script src="/web/constellation/sens.js"></script>
 <script src="/web/constellation/accueil.js"></script>
 <script src="/web/constellation/visite.js"></script>
 <script src="/web/constellation/aide.js"></script>
 <script src="/web/constellation/pages.js"></script>
+<script src="/web/constellation/mesure.js"></script>
 <script src="/web/constellation/demarrage.js"></script>
 </body>
 </html>

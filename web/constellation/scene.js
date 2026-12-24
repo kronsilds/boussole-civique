@@ -83,7 +83,7 @@ function renderChart(stars) {
   // Bandes de marge : sous le graphique pour l'axe horizontal seul, à gauche pour l'axe vertical seul.
   const RX = { x: G.M.l, y: G.M.t + G.PH + 3, width: G.PW, height: G.R - 6 }, RY = { x: G.M.l - G.R + 3, y: G.M.t, width: G.R - 6, height: G.PH };
   S.railClip = { x: el("rect", RX, el("clipPath", { id: "railxclip" }, defs)), y: el("rect", RY, el("clipPath", { id: "railyclip" }, defs)) };
-  S.railBg = {}; S.railHelp = {}; S.railTitres = {}; S.railOpen = null;
+  S.railGrid = {}; S.railBg = {}; S.railHelp = {}; S.railTitres = {}; S.railOpen = null;
   S.railX = el("g", { "clip-path": "url(#railxclip)" }, svg);
   S.railY = el("g", { "clip-path": "url(#railyclip)" }, svg);
   // Traits partant d'une marge (étoile vers le centre du candidat, étoile ouverte vers ses propositions) : découpés sur le graphique et ses marges.
@@ -97,6 +97,7 @@ function renderChart(stars) {
   for (const [r, g, k, other, axis] of [[RX, S.railX, state.x, state.y, "x"], [RY, S.railY, state.y, state.x, "y"]]) {
     const bg = el("rect", { ...r, rx: 5, class: "rail" }, g);
     S.railBg[axis] = bg;
+    S.railGrid[axis] = el("g", { "pointer-events": "none", "aria-hidden": "true" }, g);
     S.braceG = S.braceG || {}; S.braceG[axis] = el("g", { "pointer-events": "none" }, g);  // zones de la marge (layoutFocus), sous les marques
     S.railHelp[axis] = { title: axis === "x" ? `Marge du bas : sans rapport avec « ${uiOf(other).title} »` : `Marge de gauche : sans rapport avec « ${uiOf(other).title} »`, rows: [], fixedRail: axis,
       foot: `Ces thèmes n’ont aucune proposition qui touche à « ${uiOf(other).title} » : on ne peut pas les placer ${axis === "x" ? "en hauteur" : "de gauche à droite"}. Ils sont rangés ici, ${axis === "x" ? "de gauche à droite" : "de bas en haut"}, selon leur seule position sur « ${uiOf(k).title} ». Ils comptent quand même dans la position d’ensemble du candidat. Les traits en tirets les relient à leur candidat.` };
@@ -150,7 +151,7 @@ function renderChart(stars) {
       rows: [{ k: R.k, v: R.st.c, range: [R.st.lo, R.st.hi], note: lecture(R.k, R.st) }, { k: R.other, v: null }],
       foot: `${s.n > 1 ? `Aucune de ses ${s.n} propositions ne touche` : "Sa seule proposition ne touche pas"} à « ${uiOf(R.other).title} » : la pastille est rangée dans la marge, à sa place sur « ${uiOf(R.k).title} ». Cliquer pour voir ${s.n > 1 ? "les propositions" : "la proposition"}.` };
     // option « graphique et marges à part » : les zones de l'étoile apparaissent dans sa marge pendant le survol (layoutFocus)
-    const railOn = (x, y) => { showTip(x, y, tip); hoverTheme(s); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
+    const railOn = (x, y) => { showTip(x, y, tip); hoverTheme(s, g); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
     survolSelonElan(hit, railOn, e => {
       leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e);
       if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); }
@@ -322,7 +323,7 @@ function buildStar(layer, s, color, hMax, radialFor, zoomStar) {
   if ((state.labels || peu || zoomStar === s || memeTheme) && !(autre && !nommes(zoomStar).has(s.c))) tl.classList.add("show");
   if (themeCommun()) { tl.textContent = candShort(s.c); tl.classList.add("show"); }
   g._tl = tl; g._lg = lg; tl._def = tl.textContent;  // nom par défaut, remplacé le temps d'un survol (applyHighlight)
-  const tipOn = (x, y) => { showTip(x, y, { ...starTip(s), ancre: hit, eviter: lg }); hoverTheme(s); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
+  const tipOn = (x, y) => { showTip(x, y, { ...starTip(s), ancre: hit, eviter: lg }); hoverTheme(s, g); if (!FOCUS.has(s.key)) { FOCUS.add(s.key); s._hoverFocus = true; layoutFocus(); } };
   const tipOff = e => { hideTip(); unhoverCand(e); if (s._hoverFocus) { s._hoverFocus = false; FOCUS.delete(s.key); layoutFocus(); } };
   g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); zoomIn(s); });
   g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoomIn(s); } });
@@ -357,12 +358,12 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
       stroke: isSel ? "var(--text-primary)" : "var(--surface-1)", "stroke-width": isSel ? 2 : 1.2, class: "core" }, g);
     const hit = el("circle", { r: TOUCH ? 14 : 10, class: "hit" }, g);
     const open = () => goToProp(s, q.p);
-    const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, ancre: hit, rows: [{ k: state.x, v: q.vx }, { k: state.y, v: q.vy }, { k: "importance", v: q.imp }], foot: "Cliquer pour lire la citation et la source." };
+    const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, ancre: hit, rows: [{ k: state.x, v: q.vx }, { k: state.y, v: q.vy }, { k: "importance", v: q.imp }], foot: "Cliquer pour lire la citation et la source." + PIED_ENSEMBLE };
     g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s, q.p.id); } });
+    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, { ...tip, paras: [contexteSujet(q.p)].filter(Boolean) }); hoverStar(s, q.p.id, g); } });
     hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e); });
-    g._pid = q.p.id; line.dataset.prop = q.p.id;
+    g._pid = g.dataset.id = q.p.id; line.dataset.prop = q.p.id;
     SCENE.props.push({ g, line, q, s });
   }
   // Propositions notées sur un seul des deux axes : en marge, à leur valeur sur cet axe.
@@ -380,15 +381,19 @@ function buildProps(s, plinksG, propsG, count = new Map()) {
     const open = () => goToProp(s, q.p);
     const tip = { title: `${candName(s.c)} · ${maskText(q.p.title)}`, c: s.c, outsideRail: onX ? "x" : "y", ancre: hit,
       rows: [{ k, v }, { k: onX ? state.y : state.x, v: null }, ...(q.imp != null ? [{ k: "importance", v: q.imp }] : [])],
-      foot: `Cette proposition ne touche pas à « ${uiOf(onX ? state.y : state.x).title} » : elle est rangée dans la marge, à sa place sur « ${uiOf(k).title} ». Le trait en tirets la relie à sa pastille. Cliquer pour lire la citation et la source.` };
+      foot: `Cette proposition ne touche pas à « ${uiOf(onX ? state.y : state.x).title} » : elle est rangée dans la marge, à sa place sur « ${uiOf(k).title} ». Le trait en tirets la relie à sa pastille. Cliquer pour lire la citation et la source.${PIED_ENSEMBLE}` };
     g.addEventListener("click", e => { if (DRAGGED) return; e.stopPropagation(); hideTip(); open(); });
     g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, tip); hoverStar(s, q.p.id); } });
+    hit.addEventListener("pointermove", e => { if (!PTS.size) { showTip(e.clientX, e.clientY, { ...tip, paras: [contexteSujet(q.p)].filter(Boolean) }); hoverStar(s, q.p.id, g); } });
     hit.addEventListener("pointerleave", e => { leaveTip(e); if (e.pointerType !== "touch") unhoverCand(e); });
-    g._pid = q.p.id; line.dataset.prop = q.p.id;
+    g._pid = g.dataset.id = q.p.id; line.dataset.prop = q.p.id;
     const anchor = el("line", { class: "star-anchor", "data-c": s.c, "data-t": s.t, stroke: color, visibility: "hidden" }, onX ? SCENE.railAnchorG.x : SCENE.railAnchorG.y);
     SCENE.railProps.push({ g, q, s, onX, v, i, j: ((i % 3) - 1) * 4, anchor, line });
   });
+}
+function defilerFiche() {
+  const dy = $("detail").getBoundingClientRect().top - document.querySelector(".filters").offsetHeight - 8;
+  if (Math.abs(dy) > 2) window.scrollTo({ top: scrollY + dy, behavior: reducedMotion() ? "auto" : "smooth" });
 }
 // Sur une colonne, la fiche peut être plusieurs écrans sous la proposition choisie.
 function revealDetail() {
@@ -396,21 +401,23 @@ function revealDetail() {
   requestAnimationFrame(() => {
     const d = $("detail");
     if (!state.selected || !d.offsetHeight) return;
-    const dy = d.getBoundingClientRect().top - document.querySelector(".filters").offsetHeight - 8;
-    if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: reducedMotion() ? "auto" : "smooth" });
-    if (LAST_TYPE === "key" && !VISITE) d.focus({ preventScroll: true });
+    defilerFiche();
+    if (LAST_TYPE === "key" && !VISITE && !focusTitre()) d.focus({ preventScroll: true });
   });
 }
 function retourVue() {
   const vue = vueActive(), ligne = vue.querySelector(".sj-rep button.sel, .sj-rang.sel, tr.sel");
-  const cible = ligne || vue;
-  cible.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: ligne ? "center" : "start" });
-  if (LAST_TYPE === "key") (ligne?.querySelector(".sj-rang-nom") || ligne || $("niveauChoix").querySelector('[aria-pressed="true"]')).focus({ preventScroll: true });
+  const cible = ligne || vue, clavier = LAST_TYPE === "key";
+  cible.scrollIntoView({ behavior: clavier || reducedMotion() ? "auto" : "smooth", block: ligne ? "center" : "start" });
+  if (clavier) { viserVue(state.selected || {}); rendreFocus(); }  // une rangée dépliée dépasse l'écran : viser ce qu'on lisait
 }
 function highlightSelectedProp() {
-  for (const { g } of [...SCENE.props, ...SCENE.railProps]) {
-    const sel = state.selected && state.selected.prop === g._pid, c = g.querySelector(".core");
+  for (const { g, line } of [...SCENE.props, ...SCENE.railProps]) {
+    const sel = !!state.selected?.prop && state.selected.prop === g._pid, c = g.querySelector(".core");
     c.setAttribute("stroke", sel ? "var(--text-primary)" : "var(--surface-1)"); c.setAttribute("stroke-width", sel ? 2 : 1.2);
+    if (sel || g._repere) marquerOuverte(g, sel);
+    line?.classList.toggle("ouverte", !!sel);
+    if (sel && g.nextSibling) g.parentNode.append(g);  // au-dessus des points voisins
   }
 }
 
@@ -451,7 +458,9 @@ function layout(cam, pe = 1) {
     const ouverte = starPos.get(S.zoomStar.key), cx = ouverte ? ouverte.x : m.sx(S.zoomStar.sx.c), cy = ouverte ? ouverte.y : m.sy(S.zoomStar.sy.c);
     const pos = ecarterDeLEtoile(S.props, m, cx, cy);
     S.props.forEach((e, i) => {
-      const x = e.x = lerp(cx, pos[i][0], pe), y = e.y = lerp(cy, pos[i][1], pe);
+      const fixe = S.ancreSurvol?.g === e.g;
+      const x = e.x = fixe ? S.ancreSurvol.x : lerp(cx, pos[i][0], pe);
+      const y = e.y = fixe ? S.ancreSurvol.y : lerp(cy, pos[i][1], pe);
       e.g.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`); opacite(e.g, pe);
       setA(e.line, { x1: cx.toFixed(1), y1: cy.toFixed(1), x2: x.toFixed(1), y2: y.toFixed(1) });
     });

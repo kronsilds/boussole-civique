@@ -35,7 +35,7 @@ function ecarterVoisin(pt, poses) {
   poses.push(pt);
 }
 // Seules les réponses se relient : un arc, bombé vers le haut pour que les traits ne se confondent pas quand les points sont
-// alignés dans une marge ; barré au bout : réponse opposée. Sans question (même sujet seulement), les points suffisent.
+// alignés dans une marge ; barré au bout : catégorie opposée. Sans question (même sujet seulement), les points suffisent.
 function lierVoisin(couche, a, b, rel) {
   if (rel !== "meme" && rel !== "oppose") return;
   const long = Math.hypot(b.x - a.x, b.y - a.y) || 1;
@@ -47,7 +47,7 @@ function lierVoisin(couche, a, b, rel) {
   el("path", { class: "sj-lien " + rel, d: `M${a.x} ${a.y}Q${cx} ${cy} ${x} ${y}` }, couche);
   if (rel === "oppose") el("line", { class: "sj-lien oppose barre", x1: x - uy * 6, y1: y + ux * 6, x2: x + uy * 6, y2: y - ux * 6 }, couche);
 }
-// Sujet à question : un trait au plus par candidat pour « même réponse » et un pour « opposée », vers la mesure la plus
+// Sujet à question : un trait au plus par candidat pour « même catégorie » et un pour « opposée », vers la mesure la plus
 // proche par le sens, sinon la plus importante. Les autres points restent, sans trait. Sans question : aucun trait.
 function traitsUtiles(p, pts) {
   if (!questionsDe(p.st)) return new Set();
@@ -60,12 +60,18 @@ function traitsUtiles(p, pts) {
   }
   return new Set(choisis.values());
 }
+function contexteSujet(q) {
+  const selection = state.selected?.star?.split("|")[1];
+  if (!selection || q.t === selection || !q.st || !state.selected.prop) return "";
+  if (!propsDuSujet(q.st).some(p => p.id === state.selected.prop)) return "";
+  return "Autre thème · " + (THEMES.get(q.t)?.label || themeName(q.t)) + " — Sujet commun · " + nomSujets([q.st]);
+}
 function creerPointVoisin(calque, q) {
   const g = el("g", { class: "sj-point", tabindex: "0", role: "button" }, calque), c = el("circle", {}, g);
   g.dataset.id = q.id;
   const bulle = (cx, cy) => showTip(cx, cy, { title: `${candName(q.c)} : ${maskText(q.title)}`, ancre: c,
     rows: [{ k: state.x, v: AXES[state.x].get(q) }, { k: state.y, v: AXES[state.y].get(q) }],
-    paras: g.classList.contains("bord") ? ["Hors du cadre : ramenée au bord."] : [], foot: "Cliquer pour la fiche" });
+    paras: [contexteSujet(q), g.classList.contains("bord") && "Hors du cadre · ramenée au bord."].filter(Boolean), foot: "Cliquer pour la fiche." + PIED_ENSEMBLE });
   const ouvrir = e => { e.stopPropagation(); hideTip(); goToProp({ key: q.c + "|" + q.t }, q); };
   // Dessiné par-dessus une marge, le point en fait partie : le survoler la garde ouverte, comme ses propres marques.
   let marge = null;
@@ -77,7 +83,7 @@ function creerPointVoisin(calque, q) {
     if (e.pointerType === "touch") return;
     marge = dansMarge();
     if (marge) { clearTimeout(RAIL_CLOSE); openRail(marge); }
-    hoverStar(q, q.id);
+    hoverStar(q, q.id, g);
     bulle(e.clientX, e.clientY);
   });
   g.addEventListener("pointerleave", e => {
@@ -94,9 +100,10 @@ function pointVoisin(calque, deja, q, pt, classes) {
   deja.delete(q.id);
   for (const nom of ["bord", "sans", "ouverte"]) g.classList.toggle(nom, classes.includes(nom));
   g.style.setProperty("--cand", candColor(q.c));
-  g.setAttribute("aria-label", `${candName(q.c)} : ${maskText(q.title) || q.id}`);
+  g.setAttribute("aria-label", [`${candName(q.c)} : ${maskText(q.title) || q.id}`, contexteSujet(q)].filter(Boolean).join(". "));
   for (const c of g.children) { c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y); }  // le point et ses ondes
   g.lastElementChild.setAttribute("r", pt.r);
+  if (classes.includes("ouverte") || g._repere && !ENSEMBLE) marquerOuverte(g, classes.includes("ouverte"), !!ENSEMBLE);
   return g;
 }
 // Appelé à chaque mouvement de la carte, ouverture d'une marge comprise : les points gardent leur élément, pour ne perdre ni
@@ -121,6 +128,12 @@ function dessinerVoisinage() {
   const pts = v.autres.map(q => ({ q, r: rayonPoint(q), ...(places.get(q.id) || placeDe(q, m)) })).filter(pt => pt.x != null);
   for (const [id, pt] of places) if (id !== v.p.id) poses.push(pt);
   for (const pt of [...pts].sort((a, b) => b.r - a.r)) if (!places.has(pt.q.id)) ecarterVoisin(pt, poses);
+  const fixe = SCENE.ancreSurvol;
+  if (fixe && calque.contains(fixe.g)) {
+    const id = fixe.g.dataset.id;
+    const pt = id === v.p.id ? ancre : pts.find(e => e.q.id === id);
+    if (pt) { pt.x = fixe.x; pt.y = fixe.y; }
+  }
   const lies = traitsUtiles(v.p, pts);
   for (const pt of pts) {
     const rel = relation(v.p, pt.q);

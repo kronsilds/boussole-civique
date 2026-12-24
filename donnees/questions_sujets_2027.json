@@ -1,6 +1,6 @@
 {
- "format": 1,
- "decision": "2026-12-18 : une ou deux questions a reponses fermees par sujet ; deux reponses sont opposees quand elles sont dans des camps differents. Choix a confirmer : runs/retours_codage_25_sujets.md.",
+ "format": 2,
+ "decision": "2026-12-20. Comparer les propositions question par question. Une catégorie descriptive ne permet pas de conclure à un accord.",
  "codes_hors_options": {
   "X": "autre aspect du sujet",
   "N": "ne tranche pas"
@@ -154,16 +154,14 @@
   "frontieres-schengen": [
    {
     "cle": "a",
-    "court": "Schengen",
-    "question": "Que prévoit la mesure pour Schengen et l’organisation européenne des frontières ?",
+    "court": "Appartenance à Schengen",
+    "question": "Que propose la mesure pour l’appartenance de la France à l’espace Schengen ?",
     "options": {
-     "A": "Maintenir ou réformer Schengen et l’agence européenne",
-     "B": "Reprendre des contrôles nationaux, sans quitter Schengen",
+     "A": "Rester dans Schengen",
      "C": "Quitter Schengen"
     },
     "echelle": [
      "A",
-     "B",
      "C"
     ],
     "hors": [],
@@ -172,18 +170,17 @@
       "A"
      ],
      [
-      "B",
       "C"
      ]
     ]
    },
    {
     "cle": "b",
-    "court": "Contrôles",
-    "question": "Que fait la mesure des contrôles aux frontières ?",
+    "court": "Contrôles aux frontières intérieures",
+    "question": "Comment la mesure modifie-t-elle les contrôles entre pays de l’espace Schengen ?",
     "options": {
-     "A": "Les desserrer",
-     "B": "Les renforcer"
+     "A": "Les alléger ou les supprimer",
+     "B": "Les instaurer, les rétablir ou les renforcer"
     },
     "echelle": [
      "A",
@@ -198,6 +195,43 @@
       "B"
      ]
     ]
+   },
+   {
+    "cle": "e",
+    "court": "Contrôles aux frontières extérieures",
+    "question": "Comment la mesure modifie-t-elle les contrôles à la frontière extérieure de l’espace Schengen ?",
+    "options": {
+     "A": "Les alléger ou les supprimer",
+     "B": "Les instaurer, les rétablir ou les renforcer"
+    },
+    "echelle": [
+     "A",
+     "B"
+    ],
+    "hors": [],
+    "camps": [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ]
+    ]
+   },
+   {
+    "cle": "g",
+    "court": "Autres frontières",
+    "question": "Quelle évolution des contrôles le texte propose-t-il pour une autre frontière ou sans préciser laquelle ?",
+    "options": {
+     "A": "Les alléger ou les supprimer",
+     "B": "Les instaurer, les rétablir ou les renforcer"
+    },
+    "echelle": [
+     "A",
+     "B"
+    ],
+    "hors": [],
+    "camps": []
    }
   ],
   "succession-patrimoine": [
@@ -297,14 +331,7 @@
     "hors": [
      "C"
     ],
-    "camps": [
-     [
-      "A"
-     ],
-     [
-      "B"
-     ]
-    ]
+    "camps": []
    }
   ],
   "impots-production": [
@@ -419,11 +446,11 @@
    {
     "cle": "a",
     "court": "AME",
-    "question": "Que prévoit la mesure pour l’aide médicale de l’État (soins des étrangers sans titre de séjour) ?",
+    "question": "Que prévoit la mesure pour l’aide médicale de l’État (AME) ?",
     "options": {
-     "A": "La supprimer",
-     "B": "La restreindre ou la limiter aux soins urgents",
-     "C": "La garder ou l’élargir"
+     "A": "La supprimer sans aide de remplacement annoncée",
+     "B": "La restreindre ou la remplacer par une aide d’urgence",
+     "C": "La maintenir ou l’élargir"
     },
     "echelle": [
      "A",
@@ -444,27 +471,21 @@
    {
     "cle": "b",
     "court": "Reste à charge",
-    "question": "Que prévoit la mesure pour la part des soins payée par les patients ?",
+    "question": "Quelle évolution du coût des soins restant à payer par le patient la mesure annonce-t-elle ?",
     "options": {
-     "A": "Moins rembourser ou ajouter des contrôles préalables",
-     "B": "Mieux rembourser certains soins",
-     "C": "Rembourser tous les soins à 100 %"
+     "A": "Augmenter sa part ou réduire le remboursement",
+     "B": "Réduire sa part ou améliorer le remboursement",
+     "C": "Supprimer toute dépense pour les soins visés",
+     "D": "Plafonner la somme restant à payer sans préciser la variation"
     },
     "echelle": [
      "A",
      "B",
-     "C"
+     "C",
+     "D"
     ],
     "hors": [],
-    "camps": [
-     [
-      "A"
-     ],
-     [
-      "B",
-      "C"
-     ]
-    ]
+    "camps": []
    }
   ],
   "repartition-capitalisation": [
@@ -702,14 +723,7 @@
      "B"
     ],
     "hors": [],
-    "camps": [
-     [
-      "A"
-     ],
-     [
-      "B"
-     ]
-    ]
+    "camps": []
    }
   ],
   "integration-nationalite": [
@@ -769,16 +783,14 @@
   "sortie-traites": [
    {
     "cle": "u",
-    "court": "Union européenne",
-    "question": "Que prévoit la mesure pour la place de la France dans l’Union européenne ?",
+    "court": "Appartenance à l’UE",
+    "question": "Quelle position la mesure défend-elle sur l’appartenance de la France à l’Union européenne ?",
     "options": {
-     "A": "Rester et faire évoluer les traités par la négociation",
-     "B": "Rester en écartant des règles européennes",
-     "C": "Quitter l’Union européenne"
+     "A": "Rester dans l’Union",
+     "C": "Quitter l’Union"
     },
     "echelle": [
      "A",
-     "B",
      "C"
     ],
     "hors": [],
@@ -787,21 +799,33 @@
       "A"
      ],
      [
-      "B",
       "C"
      ]
     ]
-   }
-  ],
-  "otan-dissuasion": [
+   },
    {
-    "cle": "o",
-    "court": "OTAN",
-    "question": "Que prévoit la mesure pour la place de la France dans l’OTAN ?",
+    "cle": "p",
+    "court": "Consultation",
+    "question": "Quelle consultation sur l’appartenance à l’Union européenne la mesure prévoit-elle ?",
     "options": {
-     "A": "Quitter l’OTAN",
-     "B": "Quitter le commandement intégré en restant membre",
-     "C": "Rester et réformer, ou renforcer un pilier européen"
+     "A": "Organiser un référendum",
+     "B": "Consulter la population par un autre moyen explicite"
+    },
+    "echelle": [
+     "A",
+     "B"
+    ],
+    "hors": [],
+    "camps": []
+   },
+   {
+    "cle": "r",
+    "court": "Règles européennes",
+    "question": "Quelle démarche la mesure prévoit-elle pour les règles de l’Union européenne ?",
+    "options": {
+     "A": "Négocier leur modification",
+     "B": "Écarter des règles ou faire primer le droit national",
+     "C": "Négocier et prévoir de déroger aux règles"
     },
     "echelle": [
      "A",
@@ -809,10 +833,26 @@
      "C"
     ],
     "hors": [],
+    "camps": []
+   }
+  ],
+  "otan-dissuasion": [
+   {
+    "cle": "o",
+    "court": "Appartenance à l’OTAN",
+    "question": "Quelle position la mesure défend-elle sur l’appartenance de la France à l’OTAN ?",
+    "options": {
+     "A": "Quitter l’Alliance",
+     "C": "En rester membre"
+    },
+    "echelle": [
+     "A",
+     "C"
+    ],
+    "hors": [],
     "camps": [
      [
-      "A",
-      "B"
+      "A"
      ],
      [
       "C"
@@ -822,10 +862,47 @@
    {
     "cle": "d",
     "court": "Dissuasion",
-    "question": "Que prévoit la mesure pour la dissuasion nucléaire française ?",
+    "question": "À qui la mesure veut-elle garantir la protection nucléaire française ?",
     "options": {
-     "A": "La garder pour la seule défense nationale",
-     "B": "Étendre sa protection à d’autres pays européens"
+     "A": "À la France seule",
+     "B": "Aussi à d’autres pays"
+    },
+    "echelle": [
+     "A",
+     "B"
+    ],
+    "hors": [],
+    "camps": [
+     [
+      "A"
+     ],
+     [
+      "B"
+     ]
+    ]
+   },
+   {
+    "cle": "p",
+    "court": "Consultation",
+    "question": "Quelle consultation sur l’appartenance à l’OTAN la mesure prévoit-elle ?",
+    "options": {
+     "A": "Organiser un référendum",
+     "B": "Consulter la population par un autre moyen explicite"
+    },
+    "echelle": [
+     "A",
+     "B"
+    ],
+    "hors": [],
+    "camps": []
+   },
+   {
+    "cle": "c",
+    "court": "Commandement intégré",
+    "question": "Quelle participation de la France au commandement militaire intégré de l’OTAN le texte défend-il ?",
+    "options": {
+     "A": "Quitter le commandement intégré",
+     "B": "Y participer"
     },
     "echelle": [
      "A",
@@ -878,14 +955,7 @@
      "B"
     ],
     "hors": [],
-    "camps": [
-     [
-      "A"
-     ],
-     [
-      "B"
-     ]
-    ]
+    "camps": []
    }
   ],
   "fonction-publique": [
@@ -925,13 +995,13 @@
   "impots-production": "« Supprimer la C3S dans certains territoires » → p=B ; « Rétablir la CVAE », taxe sur les surprofits, impôt minimal → p=D ; « Aligner la nomenclature des comptes publics » → X.",
   "assurance-chomage": "« Indemnisation dès le premier jour », droits en cas de démission → c=A ; « Durée réduite à 12 mois », dégressivité, suppression après refus d'offres, pointage mensuel, « Encadrer les refus d'offres » → c=C ; gouvernance de l'Unédic → X ; régimes particuliers (artistes, frontaliers) sans sens → N.",
   "justice-mineurs": "« Levée de l'excuse de minorité pour le trafic » → a=B ; « Inverser l'excuse de minorité dès 13 ans » → a=C ; « Abroger la loi [nom] », « Conserver la double compétence du juge des enfants » → b=A ; comparution immédiate, places fermées, amendes aux parents → b=B ; moyens de la protection judiciaire de la jeunesse → X ; délit visant les adultes qui recrutent des mineurs → X.",
-  "frontieres-schengen": "« Maîtrise des frontières » → N ; « Renforcer les contrôles aux frontières » → a=B.",
+  "frontieres-schengen": "Le titre situe la proposition. Seule la citation permet de choisir une option. Si le titre est plus affirmatif, coder N pour le point incertain. Coder séparément chaque question. Exiger un choix explicite pour a. Un projet de réforme de Schengen sans choix donne a=N. Des contrôles seuls donnent a=X. Une restriction de la libre circulation ne suffit pas à établir un contrôle. Ne déduire aucun contrôle d’une sortie. Réserver b et e aux périmètres explicitement identifiés. « Renforcer les contrôles aux frontières » sans localisation donne b=X, e=X, g=B. Ne pas compter deux fois le même contrôle. Une simple « maîtrise des frontières » sans moyen ni périmètre donne g=N.",
   "expulsions": "Moratoire, « Arrêt des expulsions locatives » → x=A ; « Interdire les expulsions sans relogement », « Abroger la loi Kasbarian », saisine préalable de la commission de surendettement → x=B ; expulsion par référé, exécution sous trente jours, coupure d'eau des squats, résiliation du bail pour délinquance → x=C.",
   "logement-social": "« Suppression des quotas imposés aux maires » → a=A ; « Adapter la loi SRU », « Ne plus pénaliser les maires qui favorisent le marché » → a=B ; « Relever le seuil à 30 % », « Aggraver les sanctions » → a=D ; « Conditionner les logements sociaux », « Recentrer », mobilité dans le parc → b=A ; changer l'ordre des priorités sans exclure personne → N ; construction, gel des loyers HLM → X.",
   "temps-de-travail": "« Semaine de 4 jours » → N ; « Semaine de 4 jours à 32 heures » → t=A.",
-  "remboursement": "« Remplacement de l'AME par l'AMU » → a=B ; « Réforme de l'AME » sans contenu → N ; « Rétablissement de l'entente préalable » → b=A ; suppression des franchises, soins dentaires, psychologues → b=B ; « Abolition des complémentaires santé » → b=C.",
+  "remboursement": "Le titre situe la proposition. Seule la citation permet de choisir une option. Si le titre est plus affirmatif, coder N pour le point incertain. Coder séparément chaque question. Le remplacement de l’AME par l’aide médicale d’urgence donne a=B. Sa réforme sans contenu donne a=N. L’AME seule donne b=X. Pour b, préciser les soins visés dans la lecture de la citation. Une entente préalable, la suppression des complémentaires ou un changement de payeur sans effet annoncé donnent b=N. Supprimer une franchise donne b=B. Pour b=C, exiger une gratuité explicite ou la couverture de la totalité des frais réels. Un taux de 100 % du tarif de référence ne garantit pas la couverture des dépassements. Sans base explicite ni évolution identifiable, coder b=N. Ne pas déduire une baisse d’une simple limitation de dépassements. Une évolution différente selon les soins sans direction unique donne b=N.",
   "expulsions-retention": "« Mettre fin à la rétention administrative », droits des enfants en rétention → e=A ; double peine, rétention à 24 mois, objectif de 75 % d'expulsions, sanctions contre les pays qui refusent les retours, accords de réadmission → e=B ; retour facilité des étudiants vers leur pays → e=C.",
-  "otan-dissuasion": "« Abandon de l'interopérabilité OTAN » → o=B ; « Référendum sur la sortie de l'OTAN » → o=A ; « Conserver la dissuasion nucléaire » sans autre précision → N ; « Maintenir une dissuasion indépendante » → d=A ; « Dissuasion étendue à l'UE », « Extension de la garantie de dernier recours » → d=B ; réflexion ou discussion sur la doctrine → N.",
+  "otan-dissuasion": "Le titre situe la proposition. Seule la citation permet de choisir une option. Si le titre est plus affirmatif, coder N pour le point incertain. Coder séparément chaque question. Un référendum sur la sortie sans préférence donne o=N et p=A. Quitter par référendum donne o=A et p=A. Une sortie annoncée sans consultation donne p=X. Quitter le seul commandement intégré donne c=A et o=N. Ne déduire ni la sortie du commandement d’un changement d’interopérabilité, ni le maintien dans l’Alliance d’une réforme. Une dissuasion indépendante, renforcée ou conservée sans bénéficiaire explicite donne d=N. Pour une mesure consacrée à la seule dissuasion, les autres questions valent X.",
   "age-depart": "Abroger les 64 ans sans dire quel âge les remplace → r=E. « Reprise de la réforme de 2023 » → r=C ; « reprise des discussions sur la réforme » → N.",
   "transition-agricole": "« Supprimer le pacte vert et les quotas de jachères », « Soutenir le paquet Omnibus », « Autoriser et encadrer les drones agricoles » → p=A ; « Empêcher la réintroduction des néonicotinoïdes », « Refus des OGM et NGT » → p=B ; « Réduction de moitié des phytosanitaires », sortie des pesticides de synthèse → p=C ; aides et rémunérations (services environnementaux, légumineuses, cépages) → X.",
   "nucleaire": "Recherche sur une technologie → X ; construction annoncée → n=D ; « programme de réacteurs » sans précision → N. Le verbe décide, pas la génération du réacteur.",
@@ -943,7 +1013,7 @@
   "succession-patrimoine": "« Exonération des petits héritages » → a=B ; « Droits de succession au-delà de 1 M€ » → a=C ; « Modification du pacte Dutreil » ou « remise à plat » sans sens → N ; « Exclure la résidence principale de l'IFI » → b=A ; taxe Zucman → b=B.",
   "fonction-publique": "« Suppression de 800 000 postes » → f=A ; « Réduction de 100 000 agents sans licenciement », réduire les personnels administratifs → f=B ; « Stabiliser strictement » → f=C ; rattrapage des postes, renforcement des effectifs → f=D ; salaires et point d'indice, redéploiement, formation → X.",
   "minima-sociaux": "« Limitation à trois ans du RSA », « Plafond des aides sociales à 70 % du SMIC net », suspension pour condamnation → m=B ; « Annulation des réformes [nom] sur le RSA », « Extension du RSA aux jeunes », AAH au niveau du SMIC → m=A ; remplacer une prestation par une autre sans dire si elle est plus large → N ; loi-cadre, « chantier pauvreté » → N.",
-  "sortie-traites": "Primauté du droit national, suspension de règles par vote, « négocier et désobéir », « Europe des nations et moratoire » → u=B ; sortie de l'UE ou de l'euro → u=C ; accords de libre-échange (CETA, Mercosur) → X.",
+  "sortie-traites": "Le titre situe la proposition. Seule la citation permet de choisir une option. Si le titre est plus affirmatif, coder N pour le point incertain. Coder séparément chaque question. Un référendum sans préférence donne u=N et p=A. Quitter l’Union par référendum donne u=C et p=A. Une position sans consultation donne p=X. La seule sortie de l’euro ou un accord commercial comme le CETA donnent X sur l’appartenance. Renégocier un traité, désobéir ou faire primer le droit national ne tranche pas l’appartenance. Coder alors u=X si elle n’est pas abordée. Une sortie conditionnelle sans préférence claire donne u=N. Pour r, exiger un lien avec le droit de l’Union. Une critique sans modalité donne r=N.",
   "ecole-privee-mixite": "Abroger la carte scolaire, supprimer la règle des 80-20 → s=A ; inspections, dotations modulées selon la mixité, carte scolaire incluant le privé → s=B ; « Fin du financement public du privé sous contrat », « Interdiction des écoles privées hors contrat » → s=C ; « Fermeture de cent collèges » sans contexte → N."
  }
 }

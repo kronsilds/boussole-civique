@@ -35,8 +35,6 @@ __pycache__/
 /donnees/donnees_interface_2027.json
 /donnees/nouveautes_2027.json
 /donnees/controle_base_2027.json
-# Classement en sous-themes applique (sous_themes_2027.py --appliquer), regenerable depuis son cache
-/donnees/classement_sous_themes_2027.json
 /donnees/propositions_programmes_2027.json
 /donnees/export_nouveautes_2027.json
 /donnees/scrutins_2027.json
@@ -46,6 +44,9 @@ __pycache__/
 # Liens proposes par le public depuis la constellation (non relus) ; une source acceptee rejoint sources_2027.json.
 /donnees/contributions_2027.json
 /donnees/signalements_2027.json
+# Mesure d'audience (serveur --mesure) : totaux par jour, rapportes du VPS par synchroniser.ps1
+/donnees/mesure_2027.json
+/donnees/mesure_2027.json.tmp
 # Seconde lecture sur le site (relecture_site_2027.py) : page et fiches reconstruites, liens des volontaires, reponses recues
 /web/relecture_2027.html
 /donnees/relecture_2027.json

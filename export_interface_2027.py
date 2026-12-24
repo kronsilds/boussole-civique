@@ -6,6 +6,7 @@ Sortie : donnees_interface_2027.json, lu par constellation_2027.html. Aucun appe
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import presenter
 import argparse
 import json
 import sys
@@ -46,7 +47,7 @@ def compact(p: dict[str, Any], marker: dict[str, Any] | None) -> dict[str, Any]:
     row: dict[str, Any] = {
         "id": p["id"], "c": p["candidate_id"], "t": p["theme_id"],
         "sel": (marker or {}).get("selection") or p.get("selection") or "n8",
-        "title": short(p.get("title"), 160), "desc": short(p.get("description"), 500),
+        "title": short(p.get("title"), 160), "desc": short(p.get("description"), 800),
         "quote": short(evidence.get("quote"), 500), "url": p.get("source_url"), "src": short(p.get("source_title"), 140),
         "page": p.get("source_page"), "date": p.get("source_date"),
         "imp": p.get("importance"), "imp_src": p.get("importance_sources"),
@@ -74,7 +75,7 @@ def compact(p: dict[str, Any], marker: dict[str, Any] | None) -> dict[str, Any]:
                       "jev": {k: (details.get(k) or {}).get("jev_value") for k in dict.fromkeys(reread)}}
     if relecture:
         row["rel"] = {"note": relecture.get("note"), "dims": relecture.get("dimensions") or []}
-    return row
+    return presenter(row)
 
 
 def schema_q2() -> dict[str, Any]:

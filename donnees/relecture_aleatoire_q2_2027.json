@@ -1,83 +1,83 @@
 {
  "version": 1,
- "genere_le": "2026-12-09T20:24:25+00:00",
- "publiable": false,
+ "genere_le": "2026-12-20T17:39:05+00:00",
+ "publiable": true,
  "graine": 20271122,
  "fiches": 120,
- "relues": 33,
+ "relues": 120,
  "relecteurs": 2,
  "population": 12046,
  "empreinte_population": "e0689cfa47b99473",
  "global": {
-  "justes": 96,
-  "lues": 147,
-  "taux_pondere": 0.648
+  "justes": 258,
+  "lues": 466,
+  "taux_pondere": 0.55
  },
  "fidelite": {
-  "fideles": 33,
-  "lues": 33,
+  "fideles": 116,
+  "lues": 120,
   "erreurs": {
    "hypothese": 0,
    "conditions": 0,
    "adversaire": 0,
-   "deformation": 0
+   "deformation": 4
   }
  },
  "par_sorte": {
   "bloc_non": {
    "publiee": {
-    "justes": 285,
-    "lues": 293
+    "justes": 1028,
+    "lues": 1083
    },
    "lecteur1": {
-    "justes": 282,
-    "lues": 293
+    "justes": 987,
+    "lues": 1046
    },
    "lecteur2": {
-    "justes": 285,
-    "lues": 293
+    "justes": 994,
+    "lues": 1046
    }
   },
   "bloc_oui": {
    "publiee": {
-    "justes": 24,
-    "lues": 36
+    "justes": 79,
+    "lues": 116
    },
    "lecteur1": {
-    "justes": 24,
-    "lues": 36
+    "justes": 77,
+    "lues": 113
    },
    "lecteur2": {
-    "justes": 23,
-    "lues": 36
+    "justes": 75,
+    "lues": 113
    }
   },
   "degre": {
    "publiee": {
-    "justes": 24,
-    "lues": 33
+    "justes": 73,
+    "lues": 119
    },
    "lecteur1": {
-    "justes": 23,
-    "lues": 33
+    "justes": 68,
+    "lues": 115
    },
    "lecteur2": {
-    "justes": 23,
-    "lues": 33
+    "justes": 66,
+    "lues": 115
    }
   },
   "dispositif": {
    "publiee": {
-    "justes": 28,
-    "lues": 33
+    "justes": 87,
+    "lues": 120
    },
    "lecteur1": {
-    "justes": 28,
-    "lues": 33
+    "justes": 85,
+    "lues": 116
    },
    "lecteur2": {
-    "justes": 29,
-    "lues": 33
+    "justes": 88,
+    "lues": 116
    }
   },
   "portee": {
@@ -96,65 +96,65 @@
   },
   "revenus": {
    "publiee": {
-    "justes": 13,
-    "lues": 19
+    "justes": 50,
+    "lues": 74
    },
    "lecteur1": {
-    "justes": 13,
-    "lues": 19
+    "justes": 53,
+    "lues": 74
    },
    "lecteur2": {
-    "justes": 12,
-    "lues": 19
+    "justes": 50,
+    "lues": 74
    }
   },
   "sens": {
    "publiee": {
-    "justes": 55,
-    "lues": 86
+    "justes": 131,
+    "lues": 264
    },
    "lecteur1": {
-    "justes": 52,
-    "lues": 86
+    "justes": 127,
+    "lues": 262
    },
    "lecteur2": {
-    "justes": 52,
-    "lues": 86
+    "justes": 128,
+    "lues": 262
    }
   }
  },
  "accord_lecteurs": {
   "bloc_non|accord": {
-   "justes": 282,
-   "lues": 290
+   "justes": 984,
+   "lues": 1033
   },
   "bloc_non|desaccord": {
-   "justes": 3,
-   "lues": 3
+   "justes": 10,
+   "lues": 13
   },
   "bloc_oui|accord": {
-   "justes": 22,
-   "lues": 33
+   "justes": 74,
+   "lues": 107
   },
   "bloc_oui|desaccord": {
    "justes": 2,
-   "lues": 3
+   "lues": 6
   },
   "degre|accord": {
-   "justes": 22,
-   "lues": 31
+   "justes": 59,
+   "lues": 98
   },
   "degre|desaccord": {
-   "justes": 2,
-   "lues": 2
+   "justes": 12,
+   "lues": 17
   },
   "dispositif|accord": {
-   "justes": 28,
-   "lues": 32
+   "justes": 84,
+   "lues": 111
   },
   "dispositif|desaccord": {
-   "justes": 0,
-   "lues": 1
+   "justes": 1,
+   "lues": 5
   },
   "portee|accord": {
    "justes": 4,
@@ -165,46 +165,46 @@
    "lues": 1
   },
   "revenus|accord": {
-   "justes": 12,
-   "lues": 18
+   "justes": 46,
+   "lues": 67
   },
   "revenus|desaccord": {
-   "justes": 1,
-   "lues": 1
+   "justes": 4,
+   "lues": 7
   },
   "sens|accord": {
-   "justes": 47,
-   "lues": 74
+   "justes": 118,
+   "lues": 234
   },
   "sens|desaccord": {
-   "justes": 8,
-   "lues": 12
+   "justes": 11,
+   "lues": 28
   }
  },
  "arbitrage": {
   "accord|lecteur1": {
-   "justes": 192,
-   "lues": 234
+   "justes": 629,
+   "lues": 786
   },
   "accord|lecteur2": {
-   "justes": 193,
-   "lues": 234
+   "justes": 630,
+   "lues": 786
   },
   "accord|publiee": {
-   "justes": 192,
-   "lues": 234
+   "justes": 662,
+   "lues": 824
   },
   "arbitree|lecteur1": {
-   "justes": 234,
-   "lues": 275
+   "justes": 772,
+   "lues": 949
   },
   "arbitree|lecteur2": {
-   "justes": 236,
-   "lues": 275
+   "justes": 776,
+   "lues": 949
   },
   "arbitree|publiee": {
-   "justes": 241,
-   "lues": 275
+   "justes": 790,
+   "lues": 961
   }
  }
 }

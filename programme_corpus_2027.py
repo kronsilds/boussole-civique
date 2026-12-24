@@ -1,6 +1,7 @@
 """Collecte des documents, extraction sourcee et export du corpus presidentiel."""
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture, nettoyer
 import argparse
 import base64
 import hashlib
@@ -958,9 +959,49 @@ def document_chunks(document: dict[str, Any]) -> list[dict[str, Any]]:
     return chunks
 
 
-def extraction_key(doc: dict[str, Any], chunk: dict[str, Any], model: str, themes: dict[str, str]) -> str:
-    return digest({"version": EXTRACTION_VERSION, "content_hash": doc["content_hash"], "chunk": chunk,
-                   "model": model, "themes": themes, "bindings": doc["bindings"], "instructions": EXTRACTION_INSTRUCTIONS})
+def extraction_key(doc: dict[str, Any], chunk: dict[str, Any], model: str, themes: dict[str, str],
+                   envoi: dict[str, Any] | None = None) -> str:
+    """`envoi` (tableaux_extraction_2027.preparer) : un morceau qui contient un tableau sur a sa propre cle ; celle de tous
+    les autres reste exactement la meme."""
+    identite = {"version": EXTRACTION_VERSION, "content_hash": doc["content_hash"], "chunk": chunk,
+                "model": model, "themes": themes, "bindings": doc["bindings"], "instructions": EXTRACTION_INSTRUCTIONS}
+    if envoi and envoi["change"]:
+        import tableaux_extraction_2027 as TX
+        identite["tableaux"] = TX.pour_cle(envoi)
+    return digest(identite)
+
+
+def extraction_plan(root: Path, doc: dict[str, Any], chunks: list[dict[str, Any]], model: str, themes: dict[str, str],
+                    tableaux: dict[str, Any] | None = None) -> list[tuple[dict[str, Any], str, dict[str, Any] | None]]:
+    """(morceau, cle de cache, envoi) de chaque morceau du document. `tableaux` : reglages de tableaux_corpus_2027.charger.
+    Au reglage « nouveaux », un morceau deja extrait sans ses tableaux garde sa cle, donc son resultat deja paye."""
+    if not tableaux or tableaux["extraction"] == "non":
+        return [(chunk, extraction_key(doc, chunk, model, themes), None) for chunk in chunks]
+    import tableaux_extraction_2027 as TX
+    envois = TX.envois(root, doc, chunks, tableaux)
+    plan = []
+    for chunk in chunks:
+        envoi = envois.get(chunk["id"])
+        key = extraction_key(doc, chunk, model, themes)
+        if envoi and envoi["change"] and not (
+                tableaux["extraction"] == "nouveaux" and corpus_path(root, str(Path("extractions") / f"{key}.json")).exists()):
+            key = extraction_key(doc, chunk, model, themes, envoi)
+        plan.append((chunk, key, envoi))
+    return plan
+
+
+def extraction_payload(doc: dict[str, Any], chunk: dict[str, Any], model: str, themes: dict[str, str], outline: list[str],
+                       max_tokens: int, envoi: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Requete d'un morceau. Sans tableau sur, elle est identique a ce qu'elle etait avant leur prise en charge."""
+    contenu = {"document_url": doc["url"], "candidates": {b["candidate_id"]: b["candidate_name"] for b in doc["bindings"]},
+               "themes": themes, "document_outline": [nettoyer(t) for t in outline], "chunk": lecture(chunk)}
+    consigne = EXTRACTION_INSTRUCTIONS
+    if envoi and envoi["change"]:
+        import tableaux_extraction_2027 as TX
+        consigne += "\n" + TX.INSTRUCTIONS
+        contenu.update(chunk=lecture(envoi["chunk"]), tables=envoi["tables"])
+    return {"model": model, "temperature": 0, "max_tokens": max_tokens, "response_format": {"type": "json_object"},
+            "messages": [{"role": "user", "content": consigne + "\n" + json.dumps(contenu, ensure_ascii=False)}]}
 
 
 _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "`": "'", "´": "'",
@@ -973,7 +1014,7 @@ def _projection(text: str) -> tuple[str, list[int]]:
     index: list[int] = []
     for i, original in enumerate(text):
         for c in unicodedata.normalize("NFKC", original).translate(_APOSTROPHES):
-            if c.isspace() or c in "-­":
+            if c.isspace() or c in "-­‐\u200b\ufeff\u2060":
                 continue
             for folded in c.casefold():
                 chars.append(folded)
@@ -1051,7 +1092,8 @@ TOLERANT_MIN_QUOTE_CHARS = 15
 
 
 def validate_proposals(result: dict[str, Any], doc: dict[str, Any], chunk: dict[str, Any],
-                       themes: dict[str, str], rejected: list[dict[str, str]] | None = None) -> list[dict[str, Any]]:
+                       themes: dict[str, str], rejected: list[dict[str, str]] | None = None,
+                       envoi: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Valide les propositions. Sans `rejected`, toute anomalie rejette le morceau.
 
     Avec une liste `rejected` (mode tolerant), la citation est cherchee sans tenir compte des artefacts PDF
@@ -1059,6 +1101,10 @@ def validate_proposals(result: dict[str, Any], doc: dict[str, Any], chunk: dict[
     morceau ; la citation conservee est toujours le texte exact de la source, jamais la chaine du modele.
     Une citation introuvable ecarte seulement sa proposition (consignee dans la liste) ; les autres anomalies
     (candidat, theme, champs, score) rejettent toujours tout le morceau.
+
+    `envoi` (tableaux_extraction_2027.preparer) : une proposition tiree d'un tableau nomme sa ligne et ses cases dans
+    `table_ref` ; elles sont verifiees sur la structure lue dans le document, et une valeur non attestee ecarte la
+    proposition avec son motif. La citation gardee est alors la ligne du texte brut.
     """
     proposals = result.get("proposals")
     if not isinstance(proposals, list):
@@ -1066,6 +1112,8 @@ def validate_proposals(result: dict[str, Any], doc: dict[str, Any], chunk: dict[
     candidates = {binding["candidate_id"] for binding in doc["bindings"]}
     segments = {segment["id"]: segment for segment in chunk["segments"]}
     validated = []
+    if envoi:
+        import tableaux_extraction_2027 as TX
     # Le modele ecrit parfois le nom du candidat au lieu de son identifiant : seule une correspondance exacte
     # (casse ignoree) avec un nom connu du manifeste est corrigee ; tout autre nom reste rejete.
     names: dict[str, set[str]] = {}
@@ -1080,7 +1128,7 @@ def validate_proposals(result: dict[str, Any], doc: dict[str, Any], chunk: dict[
         if not isinstance(p, dict):
             raise ValueError("Extraction: candidat/theme inconnu.")
         # `context` est facultatif (absent des extractions de la version 1, et le modele peut l'omettre) ; jamais rejet
-        fields = set(p) - {"context"}
+        fields = set(p) - ({"context", "table_ref"} if envoi else {"context"})
         if p.get("candidate_id") not in candidates or p.get("theme_id") not in themes:
             if rejected is None or fields != expected_fields or not all(isinstance(p[k], str) for k in expected_fields):
                 raise ValueError("Extraction: candidat/theme inconnu.")
@@ -1097,7 +1145,17 @@ def validate_proposals(result: dict[str, Any], doc: dict[str, Any], chunk: dict[
         quote = normalized(p["quote"])
         start = end = -1
         minimum = TOLERANT_MIN_QUOTE_CHARS if rejected is not None else MIN_QUOTE_CHARS
-        if segment is not None and len(quote) >= minimum and quote in segment["text"]:
+        tableau = TX.verifier(p, envoi) if envoi else None
+        if tableau and tableau.get("motif"):
+            _ecarter_tableau(p, tableau, rejected)
+            continue
+        if tableau and tableau["citation"]:
+            z = tableau["citation"]
+            segment = next(s for s in chunk["segments"] if s["id"].split(":")[0] == z["segment_id"]
+                           and s["offset"] <= z["debut"] and z["fin"] <= s["offset"] + len(s["text"]))
+            start, end = z["debut"] - segment["offset"], z["fin"] - segment["offset"]
+            quote = segment["text"][start:end]
+        elif segment is not None and len(quote) >= minimum and quote in segment["text"]:
             start = segment["text"].index(quote)
             end = start + len(quote)
         elif rejected is not None and len(quote) >= minimum:
@@ -1117,6 +1175,11 @@ def validate_proposals(result: dict[str, Any], doc: dict[str, Any], chunk: dict[
                              "quote": normalized(p["quote"]), "reason": "citation non retrouvee"})
             continue
         offset = segment["offset"] + start
+        if envoi and not tableau["citation"]:
+            refus = TX.citation_refusee(segment["id"].split(":")[0], offset, offset + len(quote), quote, envoi, tableau["preuve"])
+            if refus:
+                _ecarter_tableau(p, refus, rejected)
+                continue
         validated.append({key: p[key].strip() for key in ("candidate_id", "theme_id", "title", "description")} | {
             "context": verified_context(p.get("context"), chunk, quote),
             "evidence": {"document_id": doc["id"], "content_hash": doc["content_hash"],
@@ -1125,14 +1188,28 @@ def validate_proposals(result: dict[str, Any], doc: dict[str, Any], chunk: dict[
                          "heading": segment.get("heading"), "quote": quote,
                          "source_method": segment.get("source_method", "local"),
                          "ocr_annotation_hashes": segment.get("ocr_annotation_hashes", []),
-                         "start": offset, "end": offset + len(quote)},
+                         "start": offset, "end": offset + len(quote),
+                         **({"tableau": tableau["preuve"]} if tableau and tableau["preuve"] else {})},
         })
+    if envoi:
+        validated, doubles = TX.sans_double_compte(validated)
+        for p, refus in doubles:
+            _ecarter_tableau({**p, "segment_id": p["evidence"]["segment_id"], "quote": p["evidence"]["quote"]}, refus, rejected)
     return validated
+
+
+def _ecarter_tableau(p: dict[str, Any], refus: dict[str, Any], rejected: list[dict[str, Any]] | None) -> None:
+    """Range une proposition mal attribuee a un tableau avec les ecartees du morceau : `boussole_2027.py tableaux controle`."""
+    if rejected is None:
+        raise ValueError(f"Extraction: {refus['motif']} ({refus['detail']}).")
+    rejected.append({**{k: p[k].strip() for k in ("candidate_id", "theme_id", "title", "description")}, "segment_id": str(p["segment_id"]),
+                     "quote": normalized(p["quote"]), "reason": refus["motif"], "tableau": refus["detail"]})
 
 
 def extract_proposals(root: Path, manifest: dict[str, Any], doc_ids: list[str], themes: dict[str, str],
                       model: str, api_key: str, max_calls: int, journal: LLMJournal,
-                      max_tokens: int = 8192) -> dict[str, int]:
+                      max_tokens: int = 8192, tableaux: dict[str, Any] | None = None) -> dict[str, int]:
+    """`tableaux` : reglages de tableaux_corpus_2027.charger ; absent, rien ne change a l'extraction."""
     counts = {"calls": 0, "reused_chunks": 0, "deferred_chunks": 0, "failed_chunks": 0, "unavailable_documents": 0,
               "rejected_proposals": 0}
     for doc_id in doc_ids:
@@ -1149,8 +1226,7 @@ def extract_proposals(root: Path, manifest: dict[str, Any], doc_ids: list[str], 
         outline = list(dict.fromkeys(s["heading"] for s in document["segments"] if s.get("heading")))[:100]
         doc["extraction"] = {"model": model, "content_hash": doc["content_hash"], "text_hash": doc.get("text_hash"),
                              "bindings_hash": digest(doc["bindings"]), "total_chunks": len(chunks), "chunks": []}
-        for chunk in chunks:
-            key = extraction_key(doc, chunk, model, themes)
+        for chunk, key, envoi in extraction_plan(root, doc, chunks, model, themes, tableaux):
             relative = str(Path("extractions") / f"{key}.json")
             cached = corpus_path(root, relative)
             record = {"id": chunk["id"], "key": key, "path": relative}
@@ -1167,13 +1243,7 @@ def extract_proposals(root: Path, manifest: dict[str, Any], doc_ids: list[str], 
                 record["status"] = "pending"
                 counts["deferred_chunks"] += 1
                 continue
-            candidates = {b["candidate_id"]: b["candidate_name"] for b in doc["bindings"]}
-            payload = {"model": model, "temperature": 0, "max_tokens": max_tokens,
-                       "response_format": {"type": "json_object"},
-                       "messages": [{"role": "user", "content": EXTRACTION_INSTRUCTIONS + "\n" + json.dumps({
-                           "document_url": doc["url"], "candidates": candidates, "themes": themes,
-                           "document_outline": outline, "chunk": chunk,
-                       }, ensure_ascii=False)}]}
+            payload = extraction_payload(doc, chunk, model, themes, outline, max_tokens, envoi)
             request = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions",
                                              data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
                                              headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"})
@@ -1186,7 +1256,7 @@ def extract_proposals(root: Path, manifest: dict[str, Any], doc_ids: list[str], 
                     raise ValueError("Extraction interrompue ou tronquee: aucun resultat accepte.")
                 parsed = parse_json_object((choices[0].get("message") or {}).get("content"), "Extraction")
                 rejected: list[dict[str, str]] = []
-                proposals = validate_proposals(parsed, doc, chunk, themes, rejected)
+                proposals = validate_proposals(parsed, doc, chunk, themes, rejected, envoi)
                 save_json(cached, {"key": key, "model": model, "document_id": doc_id, "chunk_id": chunk["id"],
                                    "content_hash": doc["content_hash"], "proposals": proposals,
                                    "rejected_proposals": rejected, "extracted_at": utc_now().isoformat()})
@@ -1196,8 +1266,10 @@ def extract_proposals(root: Path, manifest: dict[str, Any], doc_ids: list[str], 
                     counts["rejected_proposals"] += len(rejected)
                     journal.write("extraction_rejected_proposals", document_id=doc_id, chunk_id=chunk["id"],
                                   rejected=rejected)
+                    de_tableau = sum(str(r["reason"]).startswith("tableau : ") for r in rejected)
                     print(f"AVERTISSEMENT {doc_id}/{chunk['id']}: {len(rejected)} proposition(s) ecartee(s), "
-                          "citation non retrouvee exactement.", file=sys.stderr)
+                          + (f"dont {de_tableau} pour un tableau (boussole_2027.py tableaux controle)." if de_tableau
+                             else "citation non retrouvee exactement."), file=sys.stderr)
                 journal.write("extraction_result", document_id=doc_id, chunk_id=chunk["id"], proposals=proposals)
             except (OSError, ValueError, KeyError) as exc:
                 record.update(status="error", error=str(exc))
@@ -1508,6 +1580,8 @@ def main() -> int:
                         help="Exclut un document du corpus (sans modifier le depot amont)")
     parser.add_argument("--sources-file", type=Path, default=Path("donnees/sources_surcharges.json"),
                         help="Surcharges des sources (replace_urls, exclude_urls, navigateur) ; lu s'il existe")
+    parser.add_argument("--tableaux-file", type=Path, default=Path("donnees/tableaux_2027.json"),
+                        help="Reglages et verifications des tableaux (tableaux_corpus_2027) ; lu s'il existe")
     parser.add_argument("--model", help="Essai ponctuel. Defaut: BOUSSOLE_MODELE_EXTRACTION du .env, sinon le modele du "
                                         "corpus ; sans outil de recherche")
     parser.add_argument("--changer-modele", action="store_true",
@@ -1578,8 +1652,9 @@ def main() -> int:
             themes = {str(t["id"]): str(t.get("label", t["id"])) for t in data.get("themes", [])}
             if not themes:
                 raise ValueError("Themes normalises manquants dans la source.")
+            import tableaux_corpus_2027 as TC
             counts = extract_proposals(root, manifest, doc_ids, themes, model, key, args.max_calls, journal,
-                                      max_tokens=args.max_tokens)
+                                      max_tokens=args.max_tokens, tableaux=TC.charger(args.tableaux_file))
             journal.write("extraction_summary", **counts)
             print(json.dumps(counts))
             return 2 if counts["failed_chunks"] or counts["deferred_chunks"] or counts["unavailable_documents"] else 0

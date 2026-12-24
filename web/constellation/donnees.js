@@ -2,8 +2,27 @@
 // ---------- Données ----------
 
 let CANDIDATS_PUBLIES;
+// Fiches sans poids propre (`ro`, roles_2027.py) : reprise d'une autre fiche, incluse dans une plus large, sans mesure, ou pas
+// encore classée. Elles sortent de D.proposals, que lisent la carte, les listes et tous les calculs. Une reprise ou une fiche
+// incluse reste lisible, avec sa source, dans la fiche vers laquelle elle renvoie (`rv`).
+let PAR_UID = new Map(), RATTACHEES = new Map(), SANS_MESURE = new Map();
+function porteuse(p) {
+  for (let i = 0; p?.ro && i < 10; i++) p = PAR_UID.get(p.rv);
+  return p && !p.ro ? p : null;
+}
+const propositionDe = id => porteuse(PAR_UID.get(id));  // la proposition qui compte, depuis n'importe quel identifiant publié
+function separerFiches() {
+  PAR_UID = new Map(D.proposals.map(p => [p.id, p])); RATTACHEES = new Map(); SANS_MESURE = new Map();
+  for (const p of D.proposals) if (p.ro) {
+    const vers = porteuse(p);
+    if (vers) (RATTACHEES.get(vers.id) || RATTACHEES.set(vers.id, []).get(vers.id)).push(p);
+    else if (p.ro !== "a_classer") SANS_MESURE.set(p.c, (SANS_MESURE.get(p.c) || 0) + 1);
+  }
+  D.proposals = D.proposals.filter(p => !p.ro);
+}
 function init(data) {
   D = data;
+  separerFiches();
   CANDS = new Map(data.candidates.map(c => [c.id, { ...c, code: codeOf(c) }]));
   CANDIDATS_PUBLIES = [...new Set(D.proposals.map(p => p.c))].filter(c => CANDS.has(c));
   ensureUniqueCodes();
@@ -11,6 +30,7 @@ function init(data) {
   THEMES = new Map(data.themes.map(t => [t.id, t]));
   buildAxes(data.schema);
   $("methodeQ2").hidden = !((data.meta || {}).questionnaires || {}).q2;  // page Méthode : nouveautés de q2 s'il y a des mesures q2
+  for (const x of document.querySelectorAll("[data-sujets]")) x.hidden = !(data.meta || {}).roles;  // un seul classement, par sujet
   buildMask();
   DEPART = copieVue(state);  // réglage de départ : référence des écarts écrits dans l'adresse
   const qs = requeteVue();
@@ -143,6 +163,13 @@ function centreOf(stars, key) {
 // sur un axe combiné, moyenne des fiabilités des composantes selon leurs poids réglés. Une composante notée sur une ou
 // deux mesures ne pèse donc presque rien, au lieu de compter autant qu'une composante bien fournie.
 const PLEIN = 10, SEUIL_FRAGILE = .7;
+// Tout le programme d'un candidat, thème par thème, sans les filtres de la vue : `centreOf` et `fiabilite` en tirent sa
+// position d'ensemble sur n'importe quel axe, la même que celle de son étoile sur la carte au départ.
+function programmeDe(c) {
+  const par = new Map();
+  for (const p of D.proposals) if (p.c === c && (state.scope === "all" || p.sel === "n8")) (par.get(p.t) || par.set(p.t, []).get(p.t)).push(p);
+  return [...par].map(([t, props]) => ({ c, t, props }));
+}
 function nAxe(stars, key) {
   const get = key === "rights_status" ? rsSigned : AXES[key].get; let n = 0;
   for (const s of stars) for (const p of s.props) if (get(p) != null) n++;
@@ -178,10 +205,19 @@ const ICONES = {
   liste: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1" fill="currentColor"/><circle cx="4.6" cy="12" r="1" fill="currentColor"/><circle cx="4.6" cy="17.5" r="1" fill="currentColor"/>',
   constellation: '<path d="M5 18 10 9l5 5 4-9"/><circle cx="5" cy="18" r="1.6" fill="currentColor"/><circle cx="10" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="14" r="1.6" fill="currentColor"/><circle cx="19" cy="5" r="1.6" fill="currentColor"/>',
   contraste: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
+  // Dans une fiche, toujours avec leurs mots. Aucun ne reprend le pictogramme d'un thème (la balance est celui de la sécurité), et
+  // « non relu » n'a pas de coche : il ne doit pas passer pour une validation.
+  source: '<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19M9 12h7M9 16h7"/>',
+  relu: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c0-3.7 2.6-6.2 6.2-6.2 1.2 0 2.3.3 3.2.8"/><path d="m14 18.2 2.5 2.5 5-5.4"/>',
+  nonRelu: '<circle cx="9" cy="8" r="3.4" stroke-dasharray="2.6 2.2"/><path stroke-dasharray="2.6 2.2" d="M2.8 20c0-3.7 2.6-6.2 6.2-6.2s6.2 2.5 6.2 6.2"/>',
+  financement: '<rect x="2.5" y="6.5" width="19" height="11" rx="1.5"/><circle cx="12" cy="12" r="2.7"/><path d="M5.8 10v4M18.2 10v4"/>',
+  public: '<circle cx="12" cy="7.4" r="2.6"/><circle cx="4.9" cy="9.4" r="1.9"/><circle cx="19.1" cy="9.4" r="1.9"/><path d="M7 19c0-3.4 2-5.6 5-5.6s5 2.2 5 5.6M1.8 17.4c0-2.4 1.2-4 3.2-4M22.2 17.4c0-2.4-1.2-4-3.2-4"/>',
+  juridique: '<path d="M16 6.3c-.4-2-2-3.1-4-3.1-2.2 0-3.9 1.2-3.9 3 0 4 8.6 3.6 8.6 7.8 0 1.6-1.4 2.7-3 3"/><path d="M8 17.7c.4 2 2 3.1 4 3.1 2.2 0 3.9-1.2 3.9-3 0-4-8.6-3.6-8.6-7.8 0-1.6 1.4-2.7 3-3"/>',
   partage: '<path d="M12 3.5v11M7.8 7.7 12 3.5l4.2 4.2"/><path d="M5.5 11.5v8h13v-8"/>',
 };
 const dessinIcone = nom => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONES[nom]}</svg>`;
 function icone(btn, nom) { btn.innerHTML = dessinIcone(nom); }
+const pictoMot = nom => { const s = creer("span", "picto-mot"); s.dataset.picto = nom; icone(s, nom); return s; };
 function syncMasque() {
   document.querySelector(".sommaire").hidden = state.masked;
   const b = $("masked"); b.setAttribute("aria-pressed", String(state.masked)); icone(b, state.masked ? "oeilBarre" : "oeil");
@@ -233,6 +269,17 @@ function etoileEl(c) {
   const sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "-14 -14 28 28"); sv.setAttribute("class", "fiche-etoile"); sv.setAttribute("aria-hidden", "true");
   const pa = document.createElementNS(NS, "path"); pa.setAttribute("d", etoileBranches(12.5, 5.3)); pa.setAttribute("fill", candColor(c)); sv.append(pa); return sv;
 }
+// Un signe par niveau, le même que dans les rangées et sur la carte : disque et picto pour un thème, rond et nombre de
+// propositions pour un sujet, étoile pour un candidat, point pour une proposition. Le picto d'un thème ne sert jamais à un sujet.
+function themeEl(t, couleur) {
+  const e = creer("span", "sg-theme"); e.setAttribute("aria-hidden", "true");
+  if (couleur) e.style.setProperty("--c", couleur);
+  e.append(pictoEl(t)); return e;
+}
+function sujetEl(id, n = propsDuSujet(id).filter(p => CANDS.has(p.c) && !state.hiddenCands.has(p.c)).length) {
+  const e = creer("span", "sg-sujet", String(n)); e.setAttribute("aria-hidden", "true"); return e;
+}
+const motNiveau = mot => creer("span", "sg-mot", mot);
 // Fiche d'un candidat, d'un thème ou d'une proposition : un liseré de la couleur du candidat en haut du tiroir.
 function couleurFiche(box, c) { box.classList.add("a-cand"); box.style.setProperty("--cand", candColor(c)); }
 function pictoSvg(g, id, color) {

@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 import shutil
 import zipfile
 from collections import Counter
@@ -17,9 +18,12 @@ import pages_candidats_2027 as PC
 from serveur_constellation_2027 import EXPORT, FICHIERS, PAGE, RESSOURCES_PRESSE
 
 DOSSIER = "diffusion-atlas"
-MEDIAS = ("constellation.png", "sujet.png", "atlas.mp4")
+# Images, versions légères affichées dans la page, vidéo et son image d'attente : refaites par captures_presse_2027.py, avec leur
+# date et le corpus qu'elles montrent.
+MEDIAS = tuple(nom for nom, mime in RESSOURCES_PRESSE.items() if mime.startswith(("image/", "video/")))
 MODELE = "web/presse_2027.html"
-ENTREES = (MODELE, *(f"visuels-presse/{nom}" for nom in MEDIAS))
+CAPTURES = "visuels-presse/captures.json"
+ENTREES = (MODELE, CAPTURES, *(f"visuels-presse/{nom}" for nom in MEDIAS))
 AXES = ("eco", "soc", "sov", "ouverture", "ecolo", "inst", "inter", "defense")
 LICENCE = "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
 CHAMPS = {
@@ -31,16 +35,18 @@ CHAMPS = {
     "mouvement": "Mouvement indiqué dans l’Atlas.",
     "statut_candidature": "declare ou retire à la date du corpus. Pour exclure les retraits, filtrer sur declare.",
     "date_retrait": "Date du retrait, si connue.",
-    "theme_id": "Identifiant du thème de la proposition.",
+    "theme_id": "Identifiant du thème, qui est la catégorie du sujet. Vide pour un passage sans mesure.",
     "theme": "Libellé du thème.",
     "sujet_id": "Identifiant du sujet précis, quand il existe.",
-    "sujet": "Libellé du sujet. Un sujet peut regrouper plusieurs thèmes.",
+    "sujet": "Libellé du sujet.",
+    "role": "principale, reprise, incluse, sans_mesure ou a_classer. Pour compter, filtrer sur principale. Voir ci-dessous.",
+    "compte_avec": "Identifiant de la proposition principale, pour une reprise ou une fiche incluse.",
     "titre": "Titre synthétique de la proposition.",
     "resume": "Résumé de l’Atlas, à vérifier dans le document cité.",
     "source": "Titre du document ou de la prise de parole.",
     "url_source": "Adresse publique de la source, quand elle est disponible.",
     "page_source": "Numéro de page, si connu.",
-    "date_source": "Date associée à la source.",
+    "date_source": "Date associée à la source. Elle peut être partielle, par exemple 2026-10.",
     "url_fiche": "Lien vers la proposition et sa citation dans l’Atlas à la date du corpus.",
     "derniere_version_le": "Date de dernière version connue, y compris si une révision est en attente.",
     "etat_publication": "Badge de la fiche ou sans_badge. Voir les définitions ci-dessous.",
@@ -51,6 +57,13 @@ ETATS = {
     "en_revision": "Version publique précédente conservée pendant la révision.",
     "non_reprise": "Proposition absente de la dernière extraction et conservée dans l’historique public.",
     "sans_badge": "Aucun badge de publication. Cela ne garantit aucune validation humaine.",
+}
+ROLES = {
+    "principale": "Proposition affichée sur la carte et prise en compte dans les chiffres.",
+    "reprise": "La même mesure, répétée ailleurs par le même candidat. Déjà comptée avec compte_avec.",
+    "incluse": "Partie d’une mesure plus large. Déjà comptée avec compte_avec.",
+    "sans_mesure": "Principe, constat ou objectif sans mesure précise. Jamais compté.",
+    "a_classer": "Proposition récente, sans sujet pour l’instant. Pas encore comptée.",
 }
 
 
@@ -71,6 +84,7 @@ def cellule(x):
 
 
 def lignes(d: dict, adresse: str, version: str):
+    corpus = PC.Corpus(d)
     candidats = {c["id"]: c for c in d["candidates"]}
     themes = {t["id"]: t["label"] for t in d["themes"]}
     sujets = {s["id"]: s["label"] for s in d.get("sous_themes", [])}
@@ -83,14 +97,22 @@ def lignes(d: dict, adresse: str, version: str):
         etat = p.get("badge") or "sans_badge"
         if etat not in ETATS or c["status"] not in ("declare", "retire"):
             raise ValueError(f"Statut à documenter pour {p['id']}")
+        role, vers = p.get("ro") or "principale", corpus.porteuse(p["id"])
+        if role not in ROLES:
+            raise ValueError(f"Rôle à documenter pour {p['id']}")
+        if role in ("reprise", "incluse") and not vers:
+            role = "sans_mesure"   # répétition d'un passage sans mesure : rien à quoi la compter, comme sur la page du candidat
+        # une fiche rattachée se lit sous sa proposition principale, un passage sans mesure sur la page du candidat
+        page = f"{vers['c']}/{vers['t']}" if vers else p["c"]
         yield {
             "version": version, "genere_le": d["meta"]["genere_le"], "id": p["id"],
             "candidat_id": p["c"], "candidat": c["name"], "mouvement": c.get("movement"),
             "statut_candidature": c["status"], "date_retrait": (c.get("retrait") or {}).get("date"),
-            "theme_id": p["t"], "theme": themes[p["t"]], "sujet_id": p.get("st"),
-            "sujet": sujets.get(p.get("st")), "titre": p["title"], "resume": p.get("desc"),
+            "theme_id": p.get("t"), "theme": themes[p["t"]] if p.get("t") else None, "sujet_id": p.get("st"),
+            "sujet": sujets.get(p.get("st")), "role": role, "compte_avec": vers["id"] if vers and role != "principale" else None,
+            "titre": p["title"], "resume": p.get("desc"),
             "source": p.get("src"), "url_source": p.get("url"), "page_source": p.get("page"),
-            "date_source": p.get("date"), "url_fiche": f"{adresse}candidats/{p['c']}/{p['t']}#{p['id']}",
+            "date_source": p.get("date"), "url_fiche": f"{adresse}candidats/{page}#{p['id']}",
             "derniere_version_le": p.get("maj"), "etat_publication": etat,
             "date_validation_humaine": (p.get("lec") or {}).get("val") or None,
             **{f"axe_{a}": (p.get("v") or {}).get(a) for a in AXES},
@@ -112,14 +134,16 @@ def guide(meta: dict, champs: dict) -> str:
 
     return f"""ATLAS DES PROGRAMMES  ·  PRÉSIDENTIELLE FRANÇAISE 2027
 Corpus du {meta['genere_le']}  ·  Version {meta['version']}  ·  Schéma {meta['schema']}
-{meta['propositions']} propositions, candidatures retirées incluses
+{meta['propositions']} propositions, candidatures retirées incluses ({meta['lignes']} lignes)
 {meta['site']}presse
 
 Lecture
-Une ligne par proposition publiée. Le CSV est en UTF-8 avec BOM, séparateur point-virgule,
+Une ligne par fiche publiée. Le champ role distingue les propositions principales, seules
+comptées par l’Atlas, des répétitions, des parties d’une mesure plus large et des passages
+sans mesure. Pour compter ou comparer, garder role = principale. Le CSV est en UTF-8 avec BOM, séparateur point-virgule,
 guillemets doubles. Les textes pouvant être interprétés comme des formules sont préfixés
 par une apostrophe dans le CSV. Le JSON conserve le texte d’origine dans propositions,
-avec meta, champs et etats à la racine. Une cellule vide ou null indique une valeur
+avec meta, champs, roles et etats à la racine. Une cellule vide ou null indique une valeur
 inconnue ou sans objet. Zéro est une valeur. Les dates suivent le format ISO 8601.
 Le fichier manifest.json fournit les empreintes SHA-256 des fichiers de cette version.
 
@@ -140,6 +164,9 @@ pas validation humaine. Seule date_validation_humaine indique une validation enr
 Champs
 {liste(champs)}
 
+Rôles
+{liste(ROLES)}
+
 États de publication
 {liste(ETATS)}
 
@@ -152,6 +179,29 @@ Corrections — contact@atlasdesprogrammes.fr
 """
 
 
+def minutes(secondes: float) -> str:
+    m, s = divmod(round(secondes), 60)
+    return " ".join([*([f"{m}\u00a0min"] if m else []), *([f"{s}\u00a0s"] if s or not m else [])])
+
+
+def deroule(captures: dict) -> str:
+    """Ce que montre la vidéo, en texte : ses légendes et leur instant (elle n'a pas de son)."""
+    return "".join(f"<li><span>{int(t) // 60}:{int(t) % 60:02}</span> {PC.e(texte)}</li>"
+                   for t, texte in (captures.get("video") or {}).get("legendes") or [])
+
+
+def relecture_au_hasard(export: dict) -> str:
+    """Résultat de la relecture d'un échantillon tiré au hasard, avec les chiffres et la réserve de la page Coulisses."""
+    r = export["meta"].get("relecture_aleatoire") or {}
+    if not r.get("publiable"):
+        return ""
+    g, f = r["global"], r["fidelite"]
+    return (f"<p>Un échantillon de {PC.nb(r['relues'])} propositions tirées au hasard a aussi été relu à l’aveugle. Le résumé était fidèle "
+            f"à la citation pour {f['fideles']} d’entre elles. Les réponses vérifiées sur le sens, la portée et les effets des mesures "
+            f"étaient justes dans {g['justes']} cas sur {g['lues']} ({round(100 * g['justes'] / g['lues'])}\u00a0%). "
+            f'<a href="/#coulisses">Voir la méthode de relecture</a></p>')
+
+
 def generer(racine: Path, sortie: Path, export: dict, adresse: str) -> dict:
     """Le paquet et le dossier de travail utilisent le même générateur et les mêmes URLs."""
     dossier = sortie / DOSSIER
@@ -161,35 +211,38 @@ def generer(racine: Path, sortie: Path, export: dict, adresse: str) -> dict:
     jour = datetime.fromisoformat(date).date().isoformat()
     champs = dictionnaire(export["schema"])
     # L'empreinte porte sur les valeurs diffusées et leur définition, indépendamment du format.
+    corpus = PC.Corpus(export)
     donnees = list(lignes(export, adresse, ""))
     digest = hashlib.sha256()
-    for objet in (champs, ETATS, *donnees):
+    for objet in (champs, ROLES, ETATS, *donnees):
         digest.update(json.dumps(objet, sort_keys=True, ensure_ascii=False).encode())
     version = jour + "-" + digest.hexdigest()[:12]
     for ligne in donnees:
         ligne["version"] = version
-    corpus = PC.Corpus(export)
+    comptees = [l for l in donnees if l["role"] == "principale"]   # les chiffres publiés, comme sur la carte
+    roles = Counter(l["role"] for l in donnees)
     retraits = sum(c["status"] == "retire" for c in corpus.candidats.values())
-    compte = Counter(l["etat_publication"] for l in donnees)
-    dates = [l["date_source"] for l in donnees if l["date_source"]]
+    compte = Counter(l["etat_publication"] for l in comptees)
+    dates = [l["date_source"] for l in comptees if l["date_source"]]
     meta = {
-        "schema": 1, "version": version, "genere_le": date, "site": adresse,
+        "schema": 2, "version": version, "genere_le": date, "site": adresse,
         "licence": "Licence Ouverte 2.0", "url_licence": LICENCE,
         "credit": f"Atlas des programmes, {adresse.split('://')[1].strip('/')}, données du {PC.date_fr(date)}",
-        "propositions": len(donnees), "candidatures_en_lice": len(corpus.candidats) - retraits,
+        "propositions": len(comptees), "lignes": len(donnees), "fiches_rattachees": roles["reprise"] + roles["incluse"],
+        "fiches_sans_mesure": roles["sans_mesure"], "fiches_a_classer": roles["a_classer"], "candidatures_en_lice": len(corpus.candidats) - retraits,
         "candidatures_retirees": retraits, "themes": len(corpus.themes_traites()), "pages_sujet": len(corpus.par_sous),
         "documents": len({s["id"] for s in corpus.sources if (s.get("ext") or 0) > 0}),
         "etats_publication": {k: compte[k] for k in ETATS},
-        "validations_humaines_datees": sum(bool(l["date_validation_humaine"]) for l in donnees),
-        "sans_url_source": sum(not l["url_source"] for l in donnees),
-        "sans_date_source": len(donnees) - len(dates),
+        "validations_humaines_datees": sum(bool(l["date_validation_humaine"]) for l in comptees),
+        "sans_url_source": sum(not l["url_source"] for l in comptees),
+        "sans_date_source": len(comptees) - len(dates),
         "premiere_date_source": min(dates, default=None), "derniere_date_source": max(dates, default=None),
     }
     with (ressources / "atlas-2027.csv").open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(champs), delimiter=";")
         writer.writeheader()
         writer.writerows({k: cellule(v) for k, v in ligne.items()} for ligne in donnees)
-    ecrire_json(ressources / "atlas-2027.json", {"meta": meta, "champs": champs, "etats": ETATS, "propositions": donnees})
+    ecrire_json(ressources / "atlas-2027.json", {"meta": meta, "champs": champs, "roles": ROLES, "etats": ETATS, "propositions": donnees})
     (ressources / "LISEZ-MOI.txt").write_text(guide(meta, champs), encoding="utf-8", newline="\n")
     for nom in MEDIAS:
         shutil.copyfile(racine / "visuels-presse" / nom, ressources / nom)
@@ -197,12 +250,16 @@ def generer(racine: Path, sortie: Path, export: dict, adresse: str) -> dict:
                       "sha256": empreinte(ressources / nom)}
                 for nom in RESSOURCES_PRESSE if nom != "manifest.json"}
     ecrire_json(ressources / "manifest.json", {"meta": meta, "fichiers": fichiers})
-    taille = {nom.split(".")[-1]: f"{v['octets']/1e6:.1f}".replace(".", ",") for nom, v in fichiers.items()}
+    # taille en Mo de chaque fichier : $atlas_2027_csv, $sujet_png…
+    taille = {re.sub(r"\W", "_", nom): f"{v['octets']/1e6:.1f}".replace(".", ",") for nom, v in fichiers.items()}
+    captures = json.loads((racine / CAPTURES).read_text(encoding="utf-8"))
     page = Template((racine / MODELE).read_text(encoding="utf-8")).substitute(
         adresse=PC.e(adresse), tete=PC.THEME_TETE, bandeau=PC.bandeau("/presse"), style=PC.STYLE,
         date=PC.date_fr(date), version=version, credit=PC.e(meta["credit"]), licence=LICENCE,
         **{k: PC.nb(v).replace(" ", "\u202f") for k, v in meta.items() if isinstance(v, int)},
-        **{k: PC.nb(compte[k]).replace(" ", "\u202f") for k in ETATS}, csv=taille["csv"], json=taille["json"], mp4=taille["mp4"])
+        **{k: PC.nb(compte[k]).replace(" ", "\u202f") for k in ETATS}, **taille, relecture_hasard=relecture_au_hasard(export),
+        captures_le=PC.date_fr(captures["captures_le"]), captures_corpus=PC.date_fr(captures["corpus"]),
+        duree=minutes((captures.get("video") or {}).get("secondes") or 0), deroule=deroule(captures))
     (dossier / "presse.html").write_text(page, encoding="utf-8", newline="\n")
     return meta
 

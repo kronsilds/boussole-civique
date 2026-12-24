@@ -1,0 +1,956 @@
+{
+ "origine": "2026-12-18 : Claude Sonnet (sous-agents), a partir du titre et de la citation de l'export, noms et partis masques, cles neutres. Non verifie par une personne.",
+ "note": "Instantané avant révision du 20 décembre. La consigne est celle de la chaîne à cette date. Le message exact des sous-agents initiaux n’est pas archivé ici.",
+ "methode": "reponses-v1",
+ "consigne": "Tu lis des propositions de programmes politiques sur un même sujet et tu choisis, pour chacune, sa réponse à une ou deux questions à réponses fermées. Tu ne connais pas leur auteur : n'utilise aucune connaissance sur les partis ou les candidats. Utilise uniquement le texte fourni (`title` et `quote`, la citation du programme). Classe ce que la mesure énonce, sans déduire l'intention de son auteur ni un effet probable.\nPour chaque proposition et chaque question de `questions` (désignée par sa `cle`), réponds par la lettre d'une de ses `options`. Si le texte prend position sur un autre aspect du sujet, réponds \"X\". S'il touche à la question sans permettre de choisir une option, réponds \"N\". Lorsqu'il y a deux questions, réponds à chacune séparément. `regles`, quand il est donné, montre comment trancher les cas fréquents.\nRéponds uniquement par l'objet JSON {\"reponses\": [{\"id\": \"...\", \"<cle>\": \"<lettre>\"}]}, une entrée par identifiant reçu, avec une propriété par clé de question.",
+ "masquage": "blind_item-600+alias-v1",
+ "questionnaire": {
+  "format": 1,
+  "decision": "2026-12-18 : une ou deux questions a reponses fermees par sujet ; deux reponses sont opposees quand elles sont dans des camps differents. Choix a confirmer : runs/retours_codage_25_sujets.md.",
+  "codes_hors_options": {
+   "X": "autre aspect du sujet",
+   "N": "ne tranche pas"
+  },
+  "questions": {
+   "nucleaire": [
+    {
+     "cle": "n",
+     "court": "Réacteurs",
+     "question": "Que prévoit la mesure pour les réacteurs nucléaires actuels ou futurs ?",
+     "options": {
+      "A": "Fermer des réacteurs ou écarter de nouveaux projets",
+      "B": "Garder le parc et le prolonger",
+      "D": "Construire de nouveaux réacteurs",
+      "C": "Soutenir le nucléaire, sans préciser le devenir des réacteurs"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "D"
+     ],
+     "hors": [
+      "C"
+     ],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "D"
+      ]
+     ]
+    }
+   ],
+   "loyers": [
+    {
+     "cle": "a",
+     "court": "Loyers",
+     "question": "Que prévoit la mesure pour la fixation des loyers ?",
+     "options": {
+      "A": "Assouplir ou supprimer les limites",
+      "B": "Garder l’encadrement là où il existe",
+      "C": "Étendre l’encadrement, geler ou baisser"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ]
+    },
+    {
+     "cle": "b",
+     "court": "Bailleurs",
+     "question": "Que prévoit la mesure pour les bailleurs et les locataires, hors fixation du loyer ?",
+     "options": {
+      "A": "Moins d’obligations, ou un avantage aux bailleurs",
+      "B": "Plus d’obligations (contrôles, sanctions, droits)",
+      "C": "Assurer les impayés par un dispositif commun"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [
+      "C"
+     ],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "age-depart": [
+    {
+     "cle": "r",
+     "court": "Âge",
+     "question": "Quel âge de départ la mesure fixe-t-elle, ou dans quel sens veut-elle le modifier ?",
+     "options": {
+      "A": "60 ans ou moins",
+      "E": "Plus tôt, sans âge écrit",
+      "B": "Entre 60 et 64 ans",
+      "C": "64 ans",
+      "D": "65 ans ou plus",
+      "F": "Plus tard, sans âge écrit"
+     },
+     "echelle": [
+      "A",
+      "E",
+      "B",
+      "C",
+      "F",
+      "D"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A",
+       "E",
+       "B"
+      ],
+      [
+       "C",
+       "F",
+       "D"
+      ]
+     ]
+    }
+   ],
+   "temps-de-travail": [
+    {
+     "cle": "t",
+     "court": "Durée",
+     "question": "La mesure réduit-elle, maintient-elle ou permet-elle d’augmenter la durée du travail ?",
+     "options": {
+      "A": "La réduire",
+      "B": "Maintenir la durée actuelle, la faire appliquer",
+      "C": "L’augmenter, ou permettre d’y déroger"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "C"
+      ]
+     ]
+    }
+   ],
+   "frontieres-schengen": [
+    {
+     "cle": "a",
+     "court": "Schengen",
+     "question": "Que prévoit la mesure pour Schengen et l’organisation européenne des frontières ?",
+     "options": {
+      "A": "Maintenir ou réformer Schengen et l’agence européenne",
+      "B": "Reprendre des contrôles nationaux, sans quitter Schengen",
+      "C": "Quitter Schengen"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ]
+    },
+    {
+     "cle": "b",
+     "court": "Contrôles",
+     "question": "Que fait la mesure des contrôles aux frontières ?",
+     "options": {
+      "A": "Les desserrer",
+      "B": "Les renforcer"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "succession-patrimoine": [
+    {
+     "cle": "a",
+     "court": "Successions",
+     "question": "Que prévoit la mesure pour l’impôt sur les successions et les donations ?",
+     "options": {
+      "A": "Le supprimer, en tout ou pour la ligne directe",
+      "B": "L’alléger (abattements, exonérations, baisse des taux)",
+      "C": "L’alourdir sur les grosses transmissions, réduire les régimes de faveur",
+      "D": "Alléger les petites transmissions et alourdir les grosses"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [
+      "D"
+     ],
+     "camps": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "C"
+      ]
+     ]
+    },
+    {
+     "cle": "b",
+     "court": "Fortune",
+     "question": "Que prévoit la mesure pour l’impôt sur le patrimoine détenu (fortune, IFI) ?",
+     "options": {
+      "A": "Le réduire ou le supprimer",
+      "B": "Créer ou rétablir un impôt sur la fortune ou les très hauts patrimoines"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "dette-deficit": [
+    {
+     "cle": "a",
+     "court": "Déficit",
+     "question": "Que prévoit la mesure pour le déficit public ?",
+     "options": {
+      "A": "Desserrer les règles de déficit ou renoncer à des plans d’économies",
+      "B": "Réduire le déficit, sans chiffre ni date",
+      "C": "Ramener le déficit sous 3 % du PIB ou suivre un calendrier chiffré",
+      "D": "Interdire le déficit ou le soumettre à un vote spécial"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "C",
+       "D"
+      ]
+     ]
+    },
+    {
+     "cle": "b",
+     "court": "Moyen",
+     "question": "Sur quoi la mesure compte-t-elle pour financer l’État ou réduire le déficit ?",
+     "options": {
+      "A": "Baisser des dépenses publiques",
+      "B": "Augmenter des recettes (impôts, contributions, fraude)",
+      "C": "Les deux à la fois"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [
+      "C"
+     ],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "impots-production": [
+    {
+     "cle": "p",
+     "court": "Impôts des entreprises",
+     "question": "Que prévoit la mesure pour les impôts payés par les entreprises ?",
+     "options": {
+      "A": "Supprimer partout un ou plusieurs impôts de production",
+      "B": "Baisser ou plafonner ces impôts, ou les supprimer localement",
+      "C": "Ne pas augmenter les impôts des entreprises",
+      "D": "Créer ou relever un impôt ou une contribution",
+      "E": "Moduler l’impôt selon l’usage des bénéfices"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "hors": [
+      "E"
+     ],
+     "camps": [
+      [
+       "A",
+       "B",
+       "C"
+      ],
+      [
+       "D"
+      ]
+     ]
+    }
+   ],
+   "assurance-chomage": [
+    {
+     "cle": "c",
+     "court": "Indemnisation",
+     "question": "Que prévoit la mesure pour les droits des chômeurs à l’indemnisation ?",
+     "options": {
+      "A": "Élargir les droits ou abroger des réformes récentes",
+      "B": "Garder les règles actuelles ou appliquer celles déjà décidées",
+      "C": "Réduire la durée ou le montant, durcir les conditions"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ]
+    }
+   ],
+   "code-du-travail": [
+    {
+     "cle": "t",
+     "court": "Règles du travail",
+     "question": "Que fait la mesure des règles fixées par la loi pour protéger les salariés ?",
+     "options": {
+      "A": "Les renforcer ou mieux les faire appliquer",
+      "B": "Donner plus de place aux accords d’entreprise ou les alléger"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "minima-sociaux": [
+    {
+     "cle": "m",
+     "court": "Minima sociaux",
+     "question": "Que prévoit la mesure pour les minima sociaux et les aides (RSA, AAH, aides sociales) ?",
+     "options": {
+      "A": "Élargir l’accès, verser automatiquement ou augmenter le montant",
+      "B": "Ajouter des conditions, limiter la durée, plafonner ou suspendre"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "remboursement": [
+    {
+     "cle": "a",
+     "court": "AME",
+     "question": "Que prévoit la mesure pour l’aide médicale de l’État (soins des étrangers sans titre de séjour) ?",
+     "options": {
+      "A": "La supprimer",
+      "B": "La restreindre ou la limiter aux soins urgents",
+      "C": "La garder ou l’élargir"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "C"
+      ]
+     ]
+    },
+    {
+     "cle": "b",
+     "court": "Reste à charge",
+     "question": "Que prévoit la mesure pour la part des soins payée par les patients ?",
+     "options": {
+      "A": "Moins rembourser ou ajouter des contrôles préalables",
+      "B": "Mieux rembourser certains soins",
+      "C": "Rembourser tous les soins à 100 %"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ]
+    }
+   ],
+   "repartition-capitalisation": [
+    {
+     "cle": "k",
+     "court": "Capitalisation",
+     "question": "Quelle place la mesure donne-t-elle à la capitalisation dans les retraites ?",
+     "options": {
+      "A": "Aucune : répartition seule, fin des avantages à la capitalisation",
+      "B": "Un complément facultatif, encouragé",
+      "C": "Un complément obligatoire pour tous les salariés",
+      "D": "Remplacer tout ou partie de la répartition",
+      "E": "Préserver la répartition, sans parler de capitalisation"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "hors": [
+      "E"
+     ],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "C",
+       "D"
+      ]
+     ]
+    }
+   ],
+   "renouvelables": [
+    {
+     "cle": "e",
+     "court": "Renouvelables",
+     "question": "Que prévoit la mesure pour le développement de l’éolien, du solaire et des autres énergies renouvelables ?",
+     "options": {
+      "A": "Arrêter des soutiens publics, des appels d’offres ou des projets",
+      "B": "Poursuivre en ajoutant des conditions (accord local, plafonds)",
+      "C": "Développer davantage (objectifs, financements, procédures)"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ]
+    }
+   ],
+   "transition-agricole": [
+    {
+     "cle": "p",
+     "court": "Pesticides et normes",
+     "question": "Que prévoit la mesure pour les pesticides, les OGM et les normes environnementales imposées aux agriculteurs ?",
+     "options": {
+      "A": "Assouplir ou supprimer des normes ou des interdictions",
+      "B": "Maintenir une interdiction ou refuser une autorisation",
+      "C": "Réduire l’usage, interdire davantage ou ajouter des exigences"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ]
+    }
+   ],
+   "logement-social": [
+    {
+     "cle": "a",
+     "court": "Quota SRU",
+     "question": "Que prévoit la mesure pour l’obligation faite aux communes d’avoir des logements sociaux (loi SRU) ?",
+     "options": {
+      "A": "La supprimer ou laisser chaque maire décider",
+      "B": "L’assouplir ou l’adapter (calcul, répartition, délais)",
+      "C": "La garder ou mieux la faire appliquer",
+      "D": "Relever le taux exigé ou durcir les sanctions",
+      "E": "Plafonner la part de logements sociaux là où elle est élevée"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "hors": [
+      "E"
+     ],
+     "camps": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "C",
+       "D"
+      ]
+     ]
+    },
+    {
+     "cle": "b",
+     "court": "Accès",
+     "question": "Que prévoit la mesure pour l’accès au logement social et le maintien dans les lieux ?",
+     "options": {
+      "A": "Le restreindre ou le conditionner",
+      "B": "L’élargir ou le garantir"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "expulsions": [
+    {
+     "cle": "x",
+     "court": "Expulsions",
+     "question": "Que prévoit la mesure pour les expulsions de logement (impayés, squats) ?",
+     "options": {
+      "A": "Les suspendre ou les interdire",
+      "B": "Les subordonner à un relogement ou à une prévention",
+      "C": "Les accélérer ou durcir les sanctions"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "C"
+      ]
+     ]
+    }
+   ],
+   "ecole-privee-mixite": [
+    {
+     "cle": "s",
+     "court": "Choix de l’école",
+     "question": "Que prévoit la mesure pour le choix de l’école et l’enseignement privé ?",
+     "options": {
+      "A": "Élargir le libre choix ou l’offre privée",
+      "B": "Contrôler davantage le privé ou imposer la mixité",
+      "C": "Intégrer le privé au public ou cesser de le financer"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ]
+    }
+   ],
+   "justice-mineurs": [
+    {
+     "cle": "a",
+     "court": "Excuse de minorité",
+     "question": "Que prévoit la mesure pour l’excuse de minorité et l’âge de la majorité pénale ?",
+     "options": {
+      "A": "Les garder (excuse de minorité, irresponsabilité avant 13 ans)",
+      "B": "Lever l’excuse pour certaines infractions",
+      "C": "Supprimer l’excuse ou abaisser la majorité pénale à 16 ans"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ]
+    },
+    {
+     "cle": "b",
+     "court": "Réponse pénale",
+     "question": "Quelle réponse la mesure privilégie-t-elle pour les mineurs délinquants ?",
+     "options": {
+      "A": "L’éducatif et la procédure propre aux mineurs",
+      "B": "Des procédures rapides, l’enfermement ou la sanction des parents"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "integration-nationalite": [
+    {
+     "cle": "n",
+     "court": "Séjour et nationalité",
+     "question": "Que fait la mesure des conditions d’accès au séjour, au regroupement familial ou à la nationalité ?",
+     "options": {
+      "A": "Les assouplir",
+      "B": "Les durcir",
+      "C": "Choisir les entrées selon des critères (points, métiers)"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [
+      "C"
+     ],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "expulsions-retention": [
+    {
+     "cle": "e",
+     "court": "Éloignement",
+     "question": "Que prévoit la mesure pour l’éloignement des étrangers en situation irrégulière ou condamnés ?",
+     "options": {
+      "A": "Limiter ou supprimer la rétention et les expulsions",
+      "B": "Faciliter ou multiplier les expulsions, allonger la rétention",
+      "C": "Encourager le retour volontaire"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [
+      "C"
+     ],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "sortie-traites": [
+    {
+     "cle": "u",
+     "court": "Union européenne",
+     "question": "Que prévoit la mesure pour la place de la France dans l’Union européenne ?",
+     "options": {
+      "A": "Rester et faire évoluer les traités par la négociation",
+      "B": "Rester en écartant des règles européennes",
+      "C": "Quitter l’Union européenne"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B",
+       "C"
+      ]
+     ]
+    }
+   ],
+   "otan-dissuasion": [
+    {
+     "cle": "o",
+     "court": "OTAN",
+     "question": "Que prévoit la mesure pour la place de la France dans l’OTAN ?",
+     "options": {
+      "A": "Quitter l’OTAN",
+      "B": "Quitter le commandement intégré en restant membre",
+      "C": "Rester et réformer, ou renforcer un pilier européen"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "C"
+      ]
+     ]
+    },
+    {
+     "cle": "d",
+     "court": "Dissuasion",
+     "question": "Que prévoit la mesure pour la dissuasion nucléaire française ?",
+     "options": {
+      "A": "La garder pour la seule défense nationale",
+      "B": "Étendre sa protection à d’autres pays européens"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "ukraine": [
+    {
+     "cle": "a",
+     "court": "Aide",
+     "question": "Que prévoit la mesure pour l’aide militaire et financière à l’Ukraine ?",
+     "options": {
+      "A": "L’arrêter ou la réduire",
+      "B": "La maintenir ou l’accroître"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    },
+    {
+     "cle": "b",
+     "court": "Statut",
+     "question": "Quel statut de sécurité la mesure prévoit-elle pour l’Ukraine ?",
+     "options": {
+      "A": "Une neutralité garantie par des instances internationales",
+      "B": "Des garanties de sécurité occidentales ou l’entrée dans l’OTAN"
+     },
+     "echelle": [
+      "A",
+      "B"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A"
+      ],
+      [
+       "B"
+      ]
+     ]
+    }
+   ],
+   "fonction-publique": [
+    {
+     "cle": "f",
+     "court": "Effectifs",
+     "question": "Que prévoit la mesure pour le nombre d’agents publics ?",
+     "options": {
+      "A": "Le réduire de plus de 100 000 postes",
+      "B": "Le réduire de 100 000 postes au plus, ou sans chiffre",
+      "C": "Le stabiliser",
+      "D": "L’augmenter"
+     },
+     "echelle": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "hors": [],
+     "camps": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "C",
+       "D"
+      ]
+     ]
+    }
+   ]
+  },
+  "regles": {
+   "dette-deficit": "« Mettre un terme aux plans d'austérité » → a=A ; « Aucun déficit sans accord des électeurs » → a=D ; « Responsabilité budgétaire », « gestion rationnelle » → N ; « Lutte contre les gabegies » → b=A ; « Générer 100 à 150 milliards de ressources » → b=B ; commissions d'enquête ou d'évaluation → X.",
+   "renouvelables": "« Fin des subventions à l'éolien », « Arrêt des appels d'offres photovoltaïque et éolien en mer » → e=A ; « Conditions locales dans les soutiens », « Plafonner la biomasse » → e=B ; « Doubler les subventions à la géoénergie », délais plafonds → e=C ; « Abrogation du volet électricité de la PPE 3 » sans autre précision → N ; gouvernance, investissement citoyen → X ; fiscalité de l'éolien sans sens → N.",
+   "impots-production": "« Supprimer la C3S dans certains territoires » → p=B ; « Rétablir la CVAE », taxe sur les surprofits, impôt minimal → p=D ; « Aligner la nomenclature des comptes publics » → X.",
+   "assurance-chomage": "« Indemnisation dès le premier jour », droits en cas de démission → c=A ; « Durée réduite à 12 mois », dégressivité, suppression après refus d'offres, pointage mensuel, « Encadrer les refus d'offres » → c=C ; gouvernance de l'Unédic → X ; régimes particuliers (artistes, frontaliers) sans sens → N.",
+   "justice-mineurs": "« Levée de l'excuse de minorité pour le trafic » → a=B ; « Inverser l'excuse de minorité dès 13 ans » → a=C ; « Abroger la loi [nom] », « Conserver la double compétence du juge des enfants » → b=A ; comparution immédiate, places fermées, amendes aux parents → b=B ; moyens de la protection judiciaire de la jeunesse → X ; délit visant les adultes qui recrutent des mineurs → X.",
+   "frontieres-schengen": "« Maîtrise des frontières » → N ; « Renforcer les contrôles aux frontières » → a=B.",
+   "expulsions": "Moratoire, « Arrêt des expulsions locatives » → x=A ; « Interdire les expulsions sans relogement », « Abroger la loi Kasbarian », saisine préalable de la commission de surendettement → x=B ; expulsion par référé, exécution sous trente jours, coupure d'eau des squats, résiliation du bail pour délinquance → x=C.",
+   "logement-social": "« Suppression des quotas imposés aux maires » → a=A ; « Adapter la loi SRU », « Ne plus pénaliser les maires qui favorisent le marché » → a=B ; « Relever le seuil à 30 % », « Aggraver les sanctions » → a=D ; « Conditionner les logements sociaux », « Recentrer », mobilité dans le parc → b=A ; changer l'ordre des priorités sans exclure personne → N ; construction, gel des loyers HLM → X.",
+   "temps-de-travail": "« Semaine de 4 jours » → N ; « Semaine de 4 jours à 32 heures » → t=A.",
+   "remboursement": "« Remplacement de l'AME par l'AMU » → a=B ; « Réforme de l'AME » sans contenu → N ; « Rétablissement de l'entente préalable » → b=A ; suppression des franchises, soins dentaires, psychologues → b=B ; « Abolition des complémentaires santé » → b=C.",
+   "expulsions-retention": "« Mettre fin à la rétention administrative », droits des enfants en rétention → e=A ; double peine, rétention à 24 mois, objectif de 75 % d'expulsions, sanctions contre les pays qui refusent les retours, accords de réadmission → e=B ; retour facilité des étudiants vers leur pays → e=C.",
+   "otan-dissuasion": "« Abandon de l'interopérabilité OTAN » → o=B ; « Référendum sur la sortie de l'OTAN » → o=A ; « Conserver la dissuasion nucléaire » sans autre précision → N ; « Maintenir une dissuasion indépendante » → d=A ; « Dissuasion étendue à l'UE », « Extension de la garantie de dernier recours » → d=B ; réflexion ou discussion sur la doctrine → N.",
+   "age-depart": "Abroger les 64 ans sans dire quel âge les remplace → r=E. « Reprise de la réforme de 2023 » → r=C ; « reprise des discussions sur la réforme » → N.",
+   "transition-agricole": "« Supprimer le pacte vert et les quotas de jachères », « Soutenir le paquet Omnibus », « Autoriser et encadrer les drones agricoles » → p=A ; « Empêcher la réintroduction des néonicotinoïdes », « Refus des OGM et NGT » → p=B ; « Réduction de moitié des phytosanitaires », sortie des pesticides de synthèse → p=C ; aides et rémunérations (services environnementaux, légumineuses, cépages) → X.",
+   "nucleaire": "Recherche sur une technologie → X ; construction annoncée → n=D ; « programme de réacteurs » sans précision → N. Le verbe décide, pas la génération du réacteur.",
+   "loyers": "« Statut du bailleur privé » sans contenu → N. Une mesure sur le DPE reste ici quand le titre modifie le droit de louer.",
+   "code-du-travail": "« Abrogation des lois travail », interdiction des licenciements boursiers, contrôles de l'intérim, renfort de l'inspection → t=A ; « Accord collectif prioritaire », « Code recentré sur des principes fondamentaux », « Flexibiliser le droit du travail des cadres » → t=B ; « Priorité aux accords de branche » (la branche au-dessus de l'entreprise) → t=A ; « Contrat de travail unique » sans contenu → N ; signes religieux → X.",
+   "ukraine": "« Arrêt des livraisons d'armes », « Couper les financements européens » → a=A ; livraisons, formation, partage de renseignement, avoirs russes affectés à l'Ukraine → a=B ; sanctions contre la Russie sans affectation → X ; « Cesser la guerre », « Cadre diplomatique » → N.",
+   "repartition-capitalisation": "« Préserver le système par répartition » seul → k=E ; « Suppression des avantages fiscaux de la capitalisation » → k=A ; « Crédit d'impôt pour la capitalisation des foyers modestes », plan d'épargne retraite pour chacun → k=B ; « Capitalisation collective pour tous les salariés » → k=C ; « Passage des autres régimes à la capitalisation » → k=D.",
+   "integration-nationalite": "« Faciliter l'obtention de la nationalité », titre de séjour jusqu'à 25 ans → n=A ; regroupement familial restreint, fin du droit du sol, résidence minimale, déchéance, coût des visas, fin des prestations à l'expiration du titre, dénonciation de l'accord franco-algérien → n=B ; « Réformer le délit d'aide au séjour » sans sens → N ; régime de Mayotte sans sens → N ; cours de français, participation → X ; frontières → X.",
+   "succession-patrimoine": "« Exonération des petits héritages » → a=B ; « Droits de succession au-delà de 1 M€ » → a=C ; « Modification du pacte Dutreil » ou « remise à plat » sans sens → N ; « Exclure la résidence principale de l'IFI » → b=A ; taxe Zucman → b=B.",
+   "fonction-publique": "« Suppression de 800 000 postes » → f=A ; « Réduction de 100 000 agents sans licenciement », réduire les personnels administratifs → f=B ; « Stabiliser strictement » → f=C ; rattrapage des postes, renforcement des effectifs → f=D ; salaires et point d'indice, redéploiement, formation → X.",
+   "minima-sociaux": "« Limitation à trois ans du RSA », « Plafond des aides sociales à 70 % du SMIC net », suspension pour condamnation → m=B ; « Annulation des réformes [nom] sur le RSA », « Extension du RSA aux jeunes », AAH au niveau du SMIC → m=A ; remplacer une prestation par une autre sans dire si elle est plus large → N ; loi-cadre, « chantier pauvreté » → N.",
+   "sortie-traites": "Primauté du droit national, suspension de règles par vote, « négocier et désobéir », « Europe des nations et moratoire » → u=B ; sortie de l'UE ou de l'euro → u=C ; accords de libre-échange (CETA, Mercosur) → X.",
+   "ecole-privee-mixite": "Abroger la carte scolaire, supprimer la règle des 80-20 → s=A ; inspections, dotations modulées selon la mixité, carte scolaire incluant le privé → s=B ; « Fin du financement public du privé sous contrat », « Interdiction des écoles privées hors contrat » → s=C ; « Fermeture de cent collèges » sans contexte → N."
+  }
+ }
+}

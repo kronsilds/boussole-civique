@@ -1,0 +1,100 @@
+{
+ "validee_le": "2026-12-24",
+ "decision": "Textes et rattachements validés par l’utilisateur le 2026-12-24.",
+ "fiches": {
+  "m-philippe-0001": {
+   "avant": "Objectif affiché : faire redevenir la France une grande Nation, libre, prospère et puissante. Aucune mesure concrète n'est détaillée dans ce segment.",
+   "description": "Faire redevenir la France une grande Nation, libre, prospère et puissante : un objectif, sans mesure annoncée à cet endroit du site.",
+   "role": "sans_mesure",
+   "vers": []
+  },
+  "m-philippe-0002": {
+   "avant": "Priorité affichée « Pour une France plus attentive à ses enfants », renvoyée vers une page de détail. Le segment ne contient pas de mesure précise.",
+   "description": "Titre d'une priorité du candidat, sans mesure à cet endroit ; les mesures sont sur la page consacrée à cette priorité.",
+   "role": "sans_mesure",
+   "vers": []
+  },
+  "m-philippe-0169": {
+   "avant": "Priorité affichée « Pour une France plus conquérante », renvoyée vers une page de détail. Le segment ne contient pas de mesure précise.",
+   "description": "Titre d'une priorité du candidat, sans mesure à cet endroit ; les mesures sont sur la page consacrée à cette priorité.",
+   "role": "sans_mesure",
+   "vers": []
+  },
+  "m-roussel-0150": {
+   "avant": "La France peut, sans attendre une décision de l'UE, prendre toutes les mesures nécessaires (texte tronqué dans le segment).",
+   "description": "Sans attendre une décision de l'Union européenne, prendre toutes les mesures possibles, notamment mettre un terme aux relations commerciales et à la vente d'armes avec Israël.",
+   "role": "reprise",
+   "vers": [
+    "m-roussel-0469"
+   ]
+  },
+  "m-villepin-0675": {
+   "avant": "Planifier avec les régions et les communes une montée; le segment ne précise pas l’objet de cette montée.",
+   "description": "Planifier avec les régions et les communes une montée en charge sur le quinquennat, pour produire 500 000 logements par an.",
+   "titre_avant": "Planification avec régions et communes",
+   "titre": "Production de logements avec les régions et les communes",
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0900"
+   ]
+  },
+  "m-villepin-0700": {
+   "avant": "Reconnaître les responsabilités sur les dérives de l’adoption internationale (proposition tronquée dans le texte), dans le cadre des vulnérabilités.",
+   "description": "Reconnaître les responsabilités sur les dérives de l'adoption internationale et mettre en place un dispositif sécurisé pour les personnes en recherche de leurs origines et pour les futurs adoptés.",
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0926"
+   ]
+  },
+  "m-villepin-0720": {
+   "avant": "Instituer un dialogue social technologique et notamment organiser (texte tronqué dans la source).",
+   "description": "Instituer un dialogue social technologique, notamment par un rendez-vous périodique d'information et de consultation dans les Comités sociaux des entreprises de plus de 50 salariés exposées à l'usage de l'intelligence artificielle.",
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0943"
+   ]
+  },
+  "m-villepin-0752": {
+   "avant": "Faire remonter le niveau en mathématiques (formulation tronquée dans le texte).",
+   "description": "Faire remonter le niveau en mathématiques et en compréhension de l'écrit, comme priorité nationale et chantier présidentiel.",
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0330"
+   ]
+  },
+  "m-villepin-0766": {
+   "avant": "Piloter l'aide à l'innovation par une différenciation et un meilleur ciblage du Crédit Impôt (texte tronqué dans la source).",
+   "description": "Piloter l'aide à l'innovation par une différenciation et un meilleur ciblage du Crédit Impôt Recherche.",
+   "titre_avant": "Ciblage du Crédit d'Impôt Innovation",
+   "titre": "Ciblage du Crédit Impôt Recherche",
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0980"
+   ]
+  },
+  "m-villepin-0805": {
+   "avant": "Créer des mécanismes de solidarité territoriale, notamment à travers un versement territorial rémunérant les… (texte tronqué).",
+   "description": "Créer des mécanismes de solidarité territoriale, notamment un versement territorial aux résidents des communes qui accueillent de grands équipements (énergie, calcul).",
+   "role": "reprise",
+   "vers": [
+    "m-villepin-1012"
+   ]
+  },
+  "m-villepin-1076": {
+   "avant": "Mettre en œuvre une véritable sécurité sociale professionnelle (formulation tronquée dans le texte).",
+   "description": "Mettre en œuvre une véritable sécurité sociale professionnelle, avec un revenu de transition et un droit à la requalification adossé au CPF.",
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0942"
+   ]
+  },
+  "m-villepin-1149": {
+   "avant": "Instituer un dialogue social technologique (formulation tronquée dans le texte), dans le cadre de la démocratie du travail.",
+   "description": "Instituer un dialogue social technologique, notamment par un rendez-vous périodique d'information et de consultation dans les Comités sociaux des entreprises de plus de 50 salariés exposées à l'usage de l'intelligence artificielle.",
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0943"
+   ]
+  }
+ }
+}

@@ -47,7 +47,9 @@ ARBITRE, EFFORT_ARBITRE = M.modele("arbitre"), M.modele("effort_arbitre")
 # Couts par mesure, bornes prudentes ; le cout reel du journal prime. Renotation v5 (11 054 mesures, 3 appels chacun) :
 # environ 10,8 $ pour les deux lecteurs. Arbitre : litiges seuls, pas tout le questionnaire. Un modele inconnu prend la borne du lecteur 1 (la plus haute) : l'estimation reste prudente.
 COUT_PAR_MODELE = {"nace-ai/drex-max": .0015, "perplexity/pplx-decider-v1.2": .0006, "openai/gpt-6.1-terra": .005,
-                   "ci/drex-max-v1.1": .0015, "ci/drex-max-v1.2": .0015, "ci/pplx-decider-v1.2": .0006,
+                   # cheaperinference facture les jetons lus : mesure du 2026-12-20 sur 107 mesures, questionnaire entier,
+                   # 0,00056 $ (drex-max-v2) et 0,00028 $ (pplx-decider-v1.2) par mesure.
+                   "ci/drex-max-v1.1": .0015, "ci/drex-max-v1.2": .0015, "ci/drex-max-v2": .0006, "ci/pplx-decider-v1.2": .0003,
                    "ci/pplx-decider-v1.3": .0006}
 COUTS = {LECTEUR1: COUT_PAR_MODELE.get(LECTEUR1, .0015), LECTEUR2: COUT_PAR_MODELE.get(LECTEUR2, .0015),
          ARBITRE: COUT_PAR_MODELE.get(ARBITRE, .005)}

@@ -1,0 +1,569 @@
+﻿reference;candidat;membres;sujet_principal;categorie;secondaire;origine
+m-arthaud-0017;arthaud;m-arthaud-0017 m-arthaud-0036;salaires-smic;economie;;classement existant
+m-asselineau-0121;asselineau;m-asselineau-0025 m-asselineau-0121;pouvoirs-president-parlement;institutions;;classement existant
+m-asselineau-0082;asselineau;m-asselineau-0081 m-asselineau-0082;lieux-culturels;culture;;classement existant
+m-asselineau-0100;asselineau;m-asselineau-0097 m-asselineau-0100;hopital-acces-soins;sante;;classement existant
+m-asselineau-0256;asselineau;m-asselineau-0107 m-asselineau-0256;droits-libertes;institutions;;classement existant
+m-asselineau-0189;asselineau;m-asselineau-0189 m-asselineau-0193;investissement-rattrapage-outre-mer;outre_mer;;classement existant
+m-asselineau-0246;asselineau;m-asselineau-0226 m-asselineau-0246;accords-commerciaux;international;;classement existant
+m-attal-0018;attal;m-attal-0018 m-attal-0471;enseignants;education;;classement existant
+m-attal-0213;attal;m-attal-0024 m-attal-0213;immigration-travail;immigration;integration-nationalite;validé
+m-attal-0348;attal;m-attal-0025 m-attal-0348;souverainete-numerique;numerique;tech-europeenne;validé
+m-attal-0752;attal;m-attal-0050 m-attal-0752;classes-prioritaire;education;;classement existant
+m-attal-0055;attal;m-attal-0055 m-attal-0795;temps-de-travail;emploi;;classement existant
+m-attal-0220;attal;m-attal-0059 m-attal-0220;integration-nationalite;immigration;;classement existant
+m-attal-0097;attal;m-attal-0065 m-attal-0097 m-attal-0760;dette-deficit;economie;;classement existant
+m-attal-0077;attal;m-attal-0077 m-attal-0078;regles-marche-europeen;europe;federalisme-europeen;validé
+m-attal-0810;attal;m-attal-0087 m-attal-0810;tech-europeenne;numerique;;validé
+m-attal-0210;attal;m-attal-0104 m-attal-0210;immigration-travail;immigration;;classement existant
+m-attal-0127;attal;m-attal-0127 m-attal-0188 m-attal-0716;magistrats-justice;securite;;classement existant
+m-attal-0507;attal;m-attal-0150 m-attal-0507;violences-victimes;securite;;classement existant
+m-attal-0772;attal;m-attal-0162 m-attal-0772;peines-prisons;securite;;classement existant
+m-attal-0165;attal;m-attal-0165 m-attal-0799;peines-prisons;securite;expulsions-retention;validé
+m-attal-0191;attal;m-attal-0191 m-attal-0192;violences-victimes;securite;;classement existant
+m-attal-0217;attal;m-attal-0217 m-attal-0824;integration-nationalite;immigration;;classement existant
+m-attal-0246;attal;m-attal-0246 m-attal-0825;temps-de-travail;emploi;;classement existant
+m-attal-0250;attal;m-attal-0249 m-attal-0250;impots-production;fiscalite;;classement existant
+m-attal-0260;attal;m-attal-0260 m-attal-0540;tech-europeenne;numerique;;classement existant
+m-attal-0268;attal;m-attal-0268 m-attal-0269 m-attal-0275;normes-administration;institutions;simplification-entreprises;validé
+m-attal-0297;attal;m-attal-0297 m-attal-0790;transition-agricole;agriculture;;classement existant
+m-attal-0435;attal;m-attal-0320 m-attal-0435;reforme-gouvernance;retraites;;classement existant
+m-attal-0338;attal;m-attal-0338 m-attal-0487;ia-usages;numerique;souverainete-numerique;validé
+m-attal-0769;attal;m-attal-0342 m-attal-0769;vie-scolaire;education;;classement existant
+m-attal-0343;attal;m-attal-0343 m-attal-0568 m-attal-0793 m-attal-0813;formation-reconversion;emploi;;classement existant
+m-attal-0400;attal;m-attal-0377 m-attal-0400;code-du-travail;emploi;;classement existant
+m-attal-0409;attal;m-attal-0409 m-attal-0742;industrie;economie;;classement existant
+m-attal-0710;attal;m-attal-0468 m-attal-0710;otan-dissuasion;international;defense-europeenne;validé
+m-attal-0725;attal;m-attal-0474 m-attal-0725;rythmes-scolaires;education;;classement existant
+m-attal-0475;attal;m-attal-0475 m-attal-0754;formation-orientation;education;creation-emplois-jeunes;validé
+m-attal-0819;attal;m-attal-0497 m-attal-0819;plateformes-reseaux;numerique;;classement existant
+m-attal-0665;attal;m-attal-0531 m-attal-0665;vehicules-electriques;ecologie;;validé
+m-attal-0535;attal;m-attal-0535 m-attal-0805;formation-reconversion;emploi;ia-usages;validé
+m-attal-0784;attal;m-attal-0562 m-attal-0784;commerce-importations;economie;industrie;validé
+m-attal-0666;attal;m-attal-0585 m-attal-0666;vehicules-electriques;ecologie;mobilites-quotidien;validé
+m-branco-0877;branco;m-branco-0005 m-branco-0877;hopital-acces-soins;sante;;classement existant
+m-branco-0053;branco;m-branco-0053 m-branco-0853;otan-dissuasion;international;;classement existant
+m-branco-0284;branco;m-branco-0080 m-branco-0284;service-civique-national;education;;classement existant
+m-branco-0390;branco;m-branco-0390 m-branco-0846;plateformes-reseaux;numerique;souverainete-numerique;validé
+m-branco-0438;branco;m-branco-0438 m-branco-0481;recherche-universites;education;;classement existant
+m-branco-0518;branco;m-branco-0518 m-branco-0888;savoirs-fondamentaux;education;;classement existant
+m-cazeneuve-0156;cazeneuve;m-cazeneuve-0002 m-cazeneuve-0156;;;;validé
+m-cazeneuve-0158;cazeneuve;m-cazeneuve-0011 m-cazeneuve-0158;protection-enfants;securite;magistrats-justice;validé
+m-cazeneuve-0012;cazeneuve;m-cazeneuve-0012 m-cazeneuve-0159;prevention-sante-publique;sante;;classement existant
+m-cazeneuve-0018;cazeneuve;m-cazeneuve-0018 m-cazeneuve-0126;narcotrafic;securite;;classement existant
+m-cazeneuve-0161;cazeneuve;m-cazeneuve-0027 m-cazeneuve-0161;+emploi-seniors;emploi;discriminations-travail;validé
+m-cazeneuve-0129;cazeneuve;m-cazeneuve-0048 m-cazeneuve-0129;fiscalite-capital;fiscalite;;classement existant
+m-cazeneuve-0145;cazeneuve;m-cazeneuve-0050 m-cazeneuve-0145;impots-production;fiscalite;;classement existant
+m-cazeneuve-0069;cazeneuve;m-cazeneuve-0069 m-cazeneuve-0133;enseignants;education;;classement existant
+m-cazeneuve-0083;cazeneuve;m-cazeneuve-0083 m-cazeneuve-0084;petite-enfance-enfance;famille;;classement existant
+m-cazeneuve-0092;cazeneuve;m-cazeneuve-0092 m-cazeneuve-0175;defense-europeenne;international;;classement existant
+m-cazeneuve-0152;cazeneuve;m-cazeneuve-0098 m-cazeneuve-0152;federalisme-europeen;europe;;classement existant
+m-cazeneuve-0099;cazeneuve;m-cazeneuve-0099 m-cazeneuve-0167;frontieres-schengen;immigration;cooperation-europeenne;validé
+m-cazeneuve-0107;cazeneuve;m-cazeneuve-0107 m-cazeneuve-0176;ia-usages;numerique;;classement existant
+m-cazeneuve-0153;cazeneuve;m-cazeneuve-0111 m-cazeneuve-0153;democratie-entreprise;emploi;ia-usages;validé
+m-cazeneuve-0143;cazeneuve;m-cazeneuve-0143 m-cazeneuve-0172;droits-sociaux-guichets;services_publics;;classement existant
+m-dupont-aignan-0014;dupont-aignan;m-dupont-aignan-0014 m-dupont-aignan-0046;sortie-traites;europe;;classement existant
+m-dupont-aignan-0016;dupont-aignan;m-dupont-aignan-0016 m-dupont-aignan-0900;integration-nationalite;immigration;;classement existant
+m-dupont-aignan-0020;dupont-aignan;m-dupont-aignan-0020 m-dupont-aignan-1042;decentralisation;institutions;;classement existant
+m-dupont-aignan-0027;dupont-aignan;m-dupont-aignan-0027 m-dupont-aignan-0106;frontieres-schengen;immigration;;classement existant
+m-dupont-aignan-0340;dupont-aignan;m-dupont-aignan-0048 m-dupont-aignan-0340;decentralisation;institutions;;classement existant
+m-dupont-aignan-0054;dupont-aignan;m-dupont-aignan-0054 m-dupont-aignan-0337;decentralisation;institutions;;classement existant
+m-dupont-aignan-0059;dupont-aignan;m-dupont-aignan-0059 m-dupont-aignan-0062;police;securite;;classement existant
+m-dupont-aignan-0102;dupont-aignan;m-dupont-aignan-0102 m-dupont-aignan-0115 m-dupont-aignan-1006;integration-nationalite;immigration;;classement existant
+m-dupont-aignan-0128;dupont-aignan;m-dupont-aignan-0128 m-dupont-aignan-0212;expulsions-retention;immigration;;classement existant
+m-dupont-aignan-0134;dupont-aignan;m-dupont-aignan-0133 m-dupont-aignan-0134;immigration-travail;immigration;;classement existant
+m-dupont-aignan-0139;dupont-aignan;m-dupont-aignan-0139 m-dupont-aignan-0211;expulsions-retention;immigration;;classement existant
+m-dupont-aignan-0156;dupont-aignan;m-dupont-aignan-0156 m-dupont-aignan-0920;fiscalite-immobiliere;fiscalite;;classement existant
+m-dupont-aignan-0169;dupont-aignan;m-dupont-aignan-0169 m-dupont-aignan-0505;vehicules-electriques;ecologie;industrie;validé
+m-dupont-aignan-0290;dupont-aignan;m-dupont-aignan-0231 m-dupont-aignan-0290 m-dupont-aignan-1045;service-civique-national;education;;classement existant
+m-dupont-aignan-1046;dupont-aignan;m-dupont-aignan-0311 m-dupont-aignan-0327 m-dupont-aignan-0950 m-dupont-aignan-0985 m-dupont-aignan-1046;conges-aidants;famille;;classement existant
+m-dupont-aignan-0403;dupont-aignan;m-dupont-aignan-0403 m-dupont-aignan-0973;lieux-culturels;culture;;classement existant
+m-dupont-aignan-0404;dupont-aignan;m-dupont-aignan-0404 m-dupont-aignan-0974;lieux-culturels;culture;;classement existant
+m-dupont-aignan-0409;dupont-aignan;m-dupont-aignan-0409 m-dupont-aignan-1011;prix-electricite;energie;privatisations-entreprises-publiques;validé
+m-dupont-aignan-0994;dupont-aignan;m-dupont-aignan-0416 m-dupont-aignan-0994;impots-production;fiscalite;;classement existant
+m-dupont-aignan-0433;dupont-aignan;m-dupont-aignan-0433 m-dupont-aignan-0904;monnaie-bce;economie;;classement existant
+m-dupont-aignan-1007;dupont-aignan;m-dupont-aignan-0447 m-dupont-aignan-1007;remboursement;sante;;classement existant
+m-dupont-aignan-1009;dupont-aignan;m-dupont-aignan-0452 m-dupont-aignan-1009;accession-propriete;logement;;classement existant
+m-dupont-aignan-0507;dupont-aignan;m-dupont-aignan-0504 m-dupont-aignan-0507;renovation-logement;logement;financement-investissement;validé
+m-dupont-aignan-1031;dupont-aignan;m-dupont-aignan-0524 m-dupont-aignan-1031;impots-production;fiscalite;;classement existant
+m-dupont-aignan-0562;dupont-aignan;m-dupont-aignan-0562 m-dupont-aignan-0563;aides-entreprises;economie;;classement existant
+m-dupont-aignan-0923;dupont-aignan;m-dupont-aignan-0614 m-dupont-aignan-0923;defense-armees;international;;classement existant
+m-dupont-aignan-1047;dupont-aignan;m-dupont-aignan-0756 m-dupont-aignan-1047;minima-sociaux;economie;autonomie-dependance;validé
+m-dupont-aignan-0878;dupont-aignan;m-dupont-aignan-0864 m-dupont-aignan-0878;savoirs-fondamentaux;education;;classement existant
+m-dupont-aignan-0879;dupont-aignan;m-dupont-aignan-0879 m-dupont-aignan-0975;savoirs-fondamentaux;education;;classement existant
+m-dupont-aignan-0883;dupont-aignan;m-dupont-aignan-0883 m-dupont-aignan-1040;democratie-entreprise;emploi;;classement existant
+m-dupont-aignan-0981;dupont-aignan;m-dupont-aignan-0886 m-dupont-aignan-0981;nucleaire;energie;;classement existant
+m-dupont-aignan-0894;dupont-aignan;m-dupont-aignan-0894 m-dupont-aignan-1044;donnees;numerique;;validé
+m-dupont-aignan-0990;dupont-aignan;m-dupont-aignan-0901 m-dupont-aignan-0990;budget-europeen;europe;;classement existant
+m-dupont-aignan-0915;dupont-aignan;m-dupont-aignan-0914 m-dupont-aignan-0915;recherche-universites;education;;classement existant
+m-egger-0022;egger;m-egger-0009 m-egger-0022;referendum;institutions;sortie-traites;validé
+m-glucksmann-0421;glucksmann;m-glucksmann-0001 m-glucksmann-0421;defense-armees;international;;classement existant
+m-glucksmann-0205;glucksmann;m-glucksmann-0205 m-glucksmann-0347 m-glucksmann-0348;niches-fiscales;fiscalite;;classement existant
+m-glucksmann-0412;glucksmann;m-glucksmann-0277 m-glucksmann-0412;+impot-revenu;fiscalite;succession-patrimoine;validé
+m-kazib-0001;kazib;m-kazib-0001 m-kazib-0006 m-kazib-0022;temps-de-travail;emploi;;classement existant
+m-kazib-0017;kazib;m-kazib-0017 m-kazib-0018 m-kazib-0019;privatisations-entreprises-publiques;economie;;classement existant
+m-le-pen-0546;le-pen;m-le-pen-0006 m-le-pen-0546;professions-medicales;sante;reforme-gouvernance;validé
+m-le-pen-0057;le-pen;m-le-pen-0011 m-le-pen-0057 m-le-pen-0553 m-le-pen-0556 m-le-pen-0557;remboursement;sante;;classement existant
+m-le-pen-0162;le-pen;m-le-pen-0030 m-le-pen-0162;asile;immigration;;classement existant
+m-le-pen-0032;le-pen;m-le-pen-0032 m-le-pen-0056 m-le-pen-0138;minima-sociaux;economie;integration-nationalite;validé
+m-le-pen-0139;le-pen;m-le-pen-0037 m-le-pen-0139;gouvernance-sante;sante;;classement existant
+m-le-pen-0045;le-pen;m-le-pen-0045 m-le-pen-0086;allocations-familiales;famille;;classement existant
+m-le-pen-0350;le-pen;m-le-pen-0051 m-le-pen-0350;exonerations-credits;fiscalite;;validé
+m-le-pen-0137;le-pen;m-le-pen-0058 m-le-pen-0137;allocations-familiales;famille;;classement existant
+m-le-pen-0059;le-pen;m-le-pen-0059 m-le-pen-0107;reforme-gouvernance;retraites;dette-deficit;validé
+m-le-pen-0064;le-pen;m-le-pen-0064 m-le-pen-0088;investissement-rattrapage-outre-mer;outre_mer;;validé
+m-le-pen-0550;le-pen;m-le-pen-0069 m-le-pen-0550;collectivites-finances;services_publics;jeunesse-associations;validé
+m-le-pen-0071;le-pen;m-le-pen-0071 m-le-pen-0098;assurance-chomage;emploi;;classement existant
+m-le-pen-0112;le-pen;m-le-pen-0079 m-le-pen-0112;niches-fiscales;fiscalite;;classement existant
+m-le-pen-0102;le-pen;m-le-pen-0102 m-le-pen-0554;gouvernance-sante;sante;fonction-publique;validé
+m-le-pen-0108;le-pen;m-le-pen-0108 m-le-pen-0199 m-le-pen-0460;budget-europeen;europe;tva;validé
+m-le-pen-0113;le-pen;m-le-pen-0113 m-le-pen-0166;prix-electricite;energie;;classement existant
+m-le-pen-0124;le-pen;m-le-pen-0124 m-le-pen-0286 m-le-pen-0292;succession-patrimoine;fiscalite;;classement existant
+m-le-pen-0127;le-pen;m-le-pen-0127 m-le-pen-0549;salaires-smic;economie;;classement existant
+m-le-pen-0136;le-pen;m-le-pen-0136 m-le-pen-0276;minima-sociaux;economie;integration-nationalite;validé
+m-le-pen-0457;le-pen;m-le-pen-0151 m-le-pen-0457;cooperation-europeenne;europe;industrie;validé
+m-le-pen-0156;le-pen;m-le-pen-0156 m-le-pen-0535;fiscalite-ecologique;fiscalite;commerce-importations;validé
+m-le-pen-0201;le-pen;m-le-pen-0198 m-le-pen-0201;aides-energie;energie;;classement existant
+m-le-pen-0216;le-pen;m-le-pen-0216 m-le-pen-0217;donnees;numerique;;classement existant
+m-le-pen-0299;le-pen;m-le-pen-0243 m-le-pen-0299;tva;fiscalite;;classement existant
+m-le-pen-0467;le-pen;m-le-pen-0247 m-le-pen-0467;defense-europeenne;international;;classement existant
+m-le-pen-0564;le-pen;m-le-pen-0253 m-le-pen-0564;commerce-importations;economie;;classement existant
+m-le-pen-0563;le-pen;m-le-pen-0257 m-le-pen-0563;logement-social;logement;;classement existant
+m-le-pen-0349;le-pen;m-le-pen-0268 m-le-pen-0349 m-le-pen-0552;tva;fiscalite;;classement existant
+m-le-pen-0436;le-pen;m-le-pen-0269 m-le-pen-0436 m-le-pen-0452;monnaie-bce;economie;;classement existant
+m-le-pen-0395;le-pen;m-le-pen-0283 m-le-pen-0395 m-le-pen-0397 m-le-pen-0494;financement-investissement;economie;;classement existant
+m-le-pen-0288;le-pen;m-le-pen-0288 m-le-pen-0361;logement-social;logement;;classement existant
+m-le-pen-0293;le-pen;m-le-pen-0293 m-le-pen-0551;commerce-importations;economie;;classement existant
+m-le-pen-0555;le-pen;m-le-pen-0300 m-le-pen-0346 m-le-pen-0555;impots-production;fiscalite;;classement existant
+m-le-pen-0347;le-pen;m-le-pen-0303 m-le-pen-0347;fiscalite-capital;fiscalite;;classement existant
+m-le-pen-0527;le-pen;m-le-pen-0345 m-le-pen-0527 m-le-pen-0528;impots-production;fiscalite;;classement existant
+m-le-pen-0368;le-pen;m-le-pen-0368 m-le-pen-0560;simplification-entreprises;economie;;validé
+m-le-pen-0427;le-pen;m-le-pen-0387 m-le-pen-0427;impots-production;fiscalite;;classement existant
+m-le-pen-0541;le-pen;m-le-pen-0487 m-le-pen-0541;industrie;economie;;classement existant
+m-lisnard-0558;lisnard;m-lisnard-0016 m-lisnard-0558;revenu-agriculteurs;agriculture;assurance;validé
+m-lisnard-0155;lisnard;m-lisnard-0019 m-lisnard-0155;justice-environnementale;ecologie;referendum;validé
+m-lisnard-0049;lisnard;m-lisnard-0049 m-lisnard-0154;decentralisation;institutions;;classement existant
+m-lisnard-0051;lisnard;m-lisnard-0050 m-lisnard-0051;statuts-autonomie;outre_mer;;classement existant
+m-lisnard-0441;lisnard;m-lisnard-0055 m-lisnard-0441;normes-administration;institutions;;classement existant
+m-lisnard-0440;lisnard;m-lisnard-0057 m-lisnard-0440;normes-administration;institutions;;classement existant
+m-lisnard-0511;lisnard;m-lisnard-0088 m-lisnard-0511 m-lisnard-0563;ecole-privee-mixite;education;;classement existant
+m-lisnard-0093;lisnard;m-lisnard-0093 m-lisnard-0203;remboursement;sante;;classement existant
+m-lisnard-0109;lisnard;m-lisnard-0109 m-lisnard-0128 m-lisnard-0129;normes-administration;institutions;droits-sociaux-guichets;validé
+m-lisnard-0583;lisnard;m-lisnard-0112 m-lisnard-0583;droits-sociaux-guichets;services_publics;acces-numerique;validé
+m-lisnard-0486;lisnard;m-lisnard-0212 m-lisnard-0486;code-du-travail;emploi;;classement existant
+m-lisnard-0561;lisnard;m-lisnard-0259 m-lisnard-0561;decentralisation;institutions;;classement existant
+m-lisnard-0571;lisnard;m-lisnard-0304 m-lisnard-0571;recherche-universites;education;;classement existant
+m-lisnard-0351;lisnard;m-lisnard-0310 m-lisnard-0351;gouvernance-sante;sante;;classement existant
+m-lisnard-0551;lisnard;m-lisnard-0317 m-lisnard-0551;professions-medicales;sante;;classement existant
+m-lisnard-0482;lisnard;m-lisnard-0341 m-lisnard-0482;gouvernance-sante;sante;ia-usages;validé
+m-lisnard-0458;lisnard;m-lisnard-0357 m-lisnard-0458;pac-aides;agriculture;;classement existant
+m-lisnard-0376;lisnard;m-lisnard-0362 m-lisnard-0376;industrie;economie;;classement existant
+m-lisnard-0368;lisnard;m-lisnard-0368 m-lisnard-0465;transition-agricole;agriculture;simplification-entreprises;validé
+m-lisnard-0383;lisnard;m-lisnard-0383 m-lisnard-0578;haute-fonction-publique;institutions;;classement existant
+m-lisnard-0407;lisnard;m-lisnard-0407 m-lisnard-0582;pollutions-moratoires;ecologie;adaptation-climat;validé
+m-lisnard-0570;lisnard;m-lisnard-0410 m-lisnard-0570;professions-medicales;sante;;classement existant
+m-lisnard-0505;lisnard;m-lisnard-0505 m-lisnard-0506;fonction-publique;services_publics;;classement existant
+m-lisnard-0528;lisnard;m-lisnard-0527 m-lisnard-0528;fiscalite-ecologique;fiscalite;;classement existant
+m-markovic-0171;markovic;m-markovic-0018 m-markovic-0171;elevage-animaux;agriculture;;classement existant
+m-markovic-0259;markovic;m-markovic-0110 m-markovic-0259;savoirs-fondamentaux;education;;classement existant
+m-markovic-0263;markovic;m-markovic-0247 m-markovic-0263;elevage-animaux;agriculture;;classement existant
+m-melenchon-0462;melenchon;m-melenchon-0004 m-melenchon-0462 m-melenchon-1691;fonction-publique;services_publics;;classement existant
+m-melenchon-0922;melenchon;m-melenchon-0008 m-melenchon-0922;minima-sociaux;economie;;classement existant
+m-melenchon-0016;melenchon;m-melenchon-0016 m-melenchon-0166;violences-victimes;securite;;classement existant
+m-melenchon-0098;melenchon;m-melenchon-0021 m-melenchon-0098;age-depart;retraites;;classement existant
+m-melenchon-0024;melenchon;m-melenchon-0024 m-melenchon-0851 m-melenchon-1689;assurance-chomage;emploi;;classement existant
+m-melenchon-0772;melenchon;m-melenchon-0025 m-melenchon-0772 m-melenchon-1668;niches-fiscales;fiscalite;;classement existant
+m-melenchon-0766;melenchon;m-melenchon-0027 m-melenchon-0766;impots-production;fiscalite;;classement existant
+m-melenchon-0035;melenchon;m-melenchon-0035 m-melenchon-0037;production-logements;logement;;classement existant
+m-melenchon-0036;melenchon;m-melenchon-0036 m-melenchon-0040 m-melenchon-0389;renovation-logement;logement;;frontière
+m-melenchon-0057;melenchon;m-melenchon-0057 m-melenchon-1601;mobilites-quotidien;services_publics;mobilite-sociale;validé
+m-melenchon-0989;melenchon;m-melenchon-0088 m-melenchon-0989;violences-victimes;securite;;classement existant
+m-melenchon-0723;melenchon;m-melenchon-0100 m-melenchon-0723;revenu-agriculteurs;agriculture;;classement existant
+m-melenchon-0101;melenchon;m-melenchon-0101 m-melenchon-1625;pollutions-moratoires;ecologie;;classement existant
+m-melenchon-0112;melenchon;m-melenchon-0112 m-melenchon-1565;aide-developpement;international;;classement existant
+m-melenchon-0116;melenchon;m-melenchon-0116 m-melenchon-1697;proche-orient;international;;classement existant
+m-melenchon-0126;melenchon;m-melenchon-0126 m-melenchon-0831;minima-sociaux;economie;;classement existant
+m-melenchon-0844;melenchon;m-melenchon-0159 m-melenchon-0844;temps-de-travail;emploi;;classement existant
+m-melenchon-0981;melenchon;m-melenchon-0169 m-melenchon-0981;conges-aidants;famille;;classement existant
+m-melenchon-1741;melenchon;m-melenchon-0173 m-melenchon-1741;droits-libertes;institutions;;classement existant
+m-melenchon-0178;melenchon;m-melenchon-0178 m-melenchon-1716;audiovisuel-public;culture;;classement existant
+m-melenchon-0186;melenchon;m-melenchon-0186 m-melenchon-1639;savoirs-fondamentaux;education;;classement existant
+m-melenchon-1752;melenchon;m-melenchon-0219 m-melenchon-1752;harmonisation;europe;;classement existant
+m-melenchon-0226;melenchon;m-melenchon-0225 m-melenchon-0226 m-melenchon-1669 m-melenchon-1707;financement-investissement;economie;;classement existant
+m-melenchon-0241;melenchon;m-melenchon-0241 m-melenchon-0513;+impot-revenu;fiscalite;;validé
+m-melenchon-0810;melenchon;m-melenchon-0249 m-melenchon-0810;monnaie-bce;economie;dette-deficit;validé
+m-melenchon-0812;melenchon;m-melenchon-0250 m-melenchon-0812;monnaie-bce;economie;;classement existant
+m-melenchon-0270;melenchon;m-melenchon-0252 m-melenchon-0270;accession-propriete;logement;;classement existant
+m-melenchon-0294;melenchon;m-melenchon-0294 m-melenchon-1728;renovation-logement;logement;;classement existant
+m-melenchon-0299;melenchon;m-melenchon-0299 m-melenchon-1693;logements-vacants;logement;;classement existant
+m-melenchon-0313;melenchon;m-melenchon-0313 m-melenchon-0314;commerce-importations;economie;industrie;validé
+m-melenchon-0417;melenchon;m-melenchon-0417 m-melenchon-1685;hopital-acces-soins;sante;;classement existant
+m-melenchon-0426;melenchon;m-melenchon-0426 m-melenchon-1724;ferroviaire-sncf;services_publics;;classement existant
+m-melenchon-0448;melenchon;m-melenchon-0448 m-melenchon-0539;aides-entreprises;economie;;classement existant
+m-melenchon-1593;melenchon;m-melenchon-0461 m-melenchon-1593;salaires-smic;economie;;classement existant
+m-melenchon-0471;melenchon;m-melenchon-0471 m-melenchon-1694;+gratuite-ecole;education;;validé
+m-melenchon-1702;melenchon;m-melenchon-0523 m-melenchon-1702;temps-de-travail;emploi;;classement existant
+m-melenchon-0951;melenchon;m-melenchon-0524 m-melenchon-0951 m-melenchon-1703;eleves-handicapes;education;;classement existant
+m-melenchon-1704;melenchon;m-melenchon-0526 m-melenchon-1704;expulsions;logement;;classement existant
+m-melenchon-0528;melenchon;m-melenchon-0528 m-melenchon-1637;loyers;logement;;classement existant
+m-melenchon-1705;melenchon;m-melenchon-0529 m-melenchon-1676 m-melenchon-1705;logement-social;logement;;classement existant
+m-melenchon-0567;melenchon;m-melenchon-0567 m-melenchon-1719;vie-scolaire;education;;classement existant
+m-melenchon-0573;melenchon;m-melenchon-0573 m-melenchon-1173;justice-environnementale;ecologie;;classement existant
+m-melenchon-0587;melenchon;m-melenchon-0587 m-melenchon-1643;planification-ecologique;ecologie;referendum;validé
+m-melenchon-1307;melenchon;m-melenchon-0612 m-melenchon-1307;sixieme-republique;institutions;;classement existant
+m-melenchon-0675;melenchon;m-melenchon-0674 m-melenchon-0675;acces-services-publics;services_publics;;classement existant
+m-melenchon-0690;melenchon;m-melenchon-0690 m-melenchon-1649;renouvelables;energie;;classement existant
+m-melenchon-0783;melenchon;m-melenchon-0783 m-melenchon-1653;statuts-metiers;emploi;;classement existant
+m-melenchon-0930;melenchon;m-melenchon-0930 m-melenchon-0931;service-civique-national;education;;classement existant
+m-melenchon-0944;melenchon;m-melenchon-0944 m-melenchon-1629;minima-sociaux;economie;;classement existant
+m-melenchon-1066;melenchon;m-melenchon-1066 m-melenchon-1660;savoirs-fondamentaux;education;formation-reconversion;validé
+m-melenchon-1135;melenchon;m-melenchon-1134 m-melenchon-1135;service-civique-national;education;;classement existant
+m-melenchon-1177;melenchon;m-melenchon-1175 m-melenchon-1177;prevention-sante-publique;sante;;classement existant
+m-melenchon-1193;melenchon;m-melenchon-1193 m-melenchon-1196;savoirs-fondamentaux;education;;classement existant
+m-melenchon-1589;melenchon;m-melenchon-1264 m-melenchon-1589;recherche-universites;education;;classement existant
+m-melenchon-1459;melenchon;m-melenchon-1459 m-melenchon-1475;sortie-traites;europe;regles-marche-europeen;validé
+m-melenchon-1729;melenchon;m-melenchon-1670 m-melenchon-1729;renovation-logement;logement;urbanisme-construction;validé
+m-philippe-0140;philippe;m-philippe-0003 m-philippe-0140;peines-prisons;securite;;classement existant
+m-philippe-0141;philippe;m-philippe-0008 m-philippe-0141;magistrats-justice;securite;;classement existant
+m-philippe-0009;philippe;m-philippe-0009 m-philippe-0276 m-philippe-0285 m-philippe-0286;narcotrafic;securite;;classement existant
+m-philippe-0098;philippe;m-philippe-0013 m-philippe-0098 m-philippe-0289;peines-prisons;securite;;classement existant
+m-philippe-0105;philippe;m-philippe-0016 m-philippe-0105;narcotrafic;securite;;classement existant
+m-philippe-0025;philippe;m-philippe-0025 m-philippe-0314;terrorisme-radicalisation;securite;;classement existant
+m-philippe-0030;philippe;m-philippe-0030 m-philippe-0429;asile;immigration;;classement existant
+m-philippe-0035;philippe;m-philippe-0035 m-philippe-0240;defense-armees;international;;classement existant
+m-philippe-0293;philippe;m-philippe-0037 m-philippe-0293;securite-civile;securite;;classement existant
+m-philippe-0259;philippe;m-philippe-0042 m-philippe-0259;protection-enfants;securite;;classement existant
+m-philippe-0550;philippe;m-philippe-0045 m-philippe-0367 m-philippe-0550;internats-soutien;education;;classement existant
+m-philippe-0122;philippe;m-philippe-0051 m-philippe-0122 m-philippe-0321 m-philippe-0534 m-philippe-0535;exonerations-credits;fiscalite;allocations-familiales;validé
+m-philippe-0052;philippe;m-philippe-0052 m-philippe-0496;accession-propriete;logement;allocations-familiales;validé
+m-philippe-0054;philippe;m-philippe-0054 m-philippe-0387;succession-patrimoine;fiscalite;;classement existant
+m-philippe-0055;philippe;m-philippe-0055 m-philippe-0115 m-philippe-0263;impots-production;fiscalite;;classement existant
+m-philippe-0056;philippe;m-philippe-0056 m-philippe-0119;temps-de-travail;emploi;;classement existant
+m-philippe-0060;philippe;m-philippe-0060 m-philippe-0338;justice-environnementale;ecologie;souverainete-alimentaire;validé
+m-philippe-0342;philippe;m-philippe-0065 m-philippe-0342;fonction-publique;services_publics;;classement existant
+m-philippe-0067;philippe;m-philippe-0067 m-philippe-0120;exonerations-credits;fiscalite;;classement existant
+m-philippe-0068;philippe;m-philippe-0068 m-philippe-0227 m-philippe-0233;age-depart;retraites;;classement existant
+m-philippe-0071;philippe;m-philippe-0071 m-philippe-0235 m-philippe-0236 m-philippe-0241 m-philippe-0361;repartition-capitalisation;retraites;;classement existant
+m-philippe-0073;philippe;m-philippe-0073 m-philippe-0365;+emploi-seniors;emploi;formation-reconversion;validé
+m-philippe-0081;philippe;m-philippe-0081 m-philippe-0162;souverainete-numerique;numerique;;classement existant
+m-philippe-0085;philippe;m-philippe-0085 m-philippe-0400;financement-investissement;economie;;classement existant
+m-philippe-0382;philippe;m-philippe-0088 m-philippe-0249 m-philippe-0382;recherche-universites;education;formation-reconversion;validé
+m-philippe-0491;philippe;m-philippe-0092 m-philippe-0491;adaptation-climat;ecologie;urbanisme-construction;validé
+m-philippe-0543;philippe;m-philippe-0104 m-philippe-0543;fonction-publique;services_publics;magistrats-justice;validé
+m-philippe-0114;philippe;m-philippe-0107 m-philippe-0114;narcotrafic;securite;marine;validé
+m-philippe-0123;philippe;m-philippe-0123 m-philippe-0243 m-philippe-0570;allocations-familiales;famille;;classement existant
+m-philippe-0129;philippe;m-philippe-0129 m-philippe-0272;integration-nationalite;immigration;;classement existant
+m-philippe-0306;philippe;m-philippe-0143 m-philippe-0306;magistrats-justice;securite;;classement existant
+m-philippe-0546;philippe;m-philippe-0147 m-philippe-0546;asile;immigration;;classement existant
+m-philippe-0396;philippe;m-philippe-0161 m-philippe-0396;ia-usages;numerique;;classement existant
+m-philippe-0170;philippe;m-philippe-0170 m-philippe-0290;narcotrafic;securite;marine;validé
+m-philippe-0171;philippe;m-philippe-0171 m-philippe-0414;securite-civile;securite;;classement existant
+m-philippe-0525;philippe;m-philippe-0172 m-philippe-0525;protection-enfants;securite;;classement existant
+m-philippe-0186;philippe;m-philippe-0186 m-philippe-0334;dette-deficit;economie;;classement existant
+m-philippe-0195;philippe;m-philippe-0195 m-philippe-0250 m-philippe-0416;vehicules-electriques;ecologie;;classement existant
+m-philippe-0454;philippe;m-philippe-0198 m-philippe-0454;dette-deficit;economie;normes-administration;validé
+m-philippe-0230;philippe;m-philippe-0230 m-philippe-0357;penibilite-carrieres;retraites;;classement existant
+m-philippe-0237;philippe;m-philippe-0237 m-philippe-0359;repartition-capitalisation;retraites;;classement existant
+m-philippe-0254;philippe;m-philippe-0254 m-philippe-0510;integration-nationalite;immigration;investissement-rattrapage-outre-mer;validé
+m-philippe-0257;philippe;m-philippe-0257 m-philippe-0563;simplification-entreprises;economie;surtransposition;validé
+m-philippe-0268;philippe;m-philippe-0261 m-philippe-0268;marine;international;;validé
+m-philippe-0280;philippe;m-philippe-0280 m-philippe-0449;dette-deficit;economie;;classement existant
+m-philippe-0366;philippe;m-philippe-0281 m-philippe-0366;autonomie-etablissements;education;;classement existant
+m-philippe-0282;philippe;m-philippe-0282 m-philippe-0492;peines-prisons;securite;;classement existant
+m-philippe-0320;philippe;m-philippe-0320 m-philippe-0364;salaires-smic;economie;;classement existant
+m-philippe-0349;philippe;m-philippe-0349 m-philippe-0582;arrets-maladie-fraude;sante;;classement existant
+m-philippot-0073;philippot;m-philippot-0025 m-philippot-0073;elevage-animaux;agriculture;;classement existant
+m-philippot-0056;philippot;m-philippot-0055 m-philippot-0056;prevention-sante-publique;sante;;classement existant
+m-philippot-0191;philippot;m-philippot-0100 m-philippot-0191;sortie-traites;europe;;classement existant
+m-retailleau-0093;retailleau;m-retailleau-0004 m-retailleau-0093 m-retailleau-0099;allocations-familiales;famille;;classement existant
+m-retailleau-0106;retailleau;m-retailleau-0006 m-retailleau-0091 m-retailleau-0106;petite-enfance-enfance;famille;;classement existant
+m-retailleau-0114;retailleau;m-retailleau-0007 m-retailleau-0114;souverainete-energetique;energie;;classement existant
+m-retailleau-0680;retailleau;m-retailleau-0009 m-retailleau-0147 m-retailleau-0680;fonction-publique;services_publics;ia-usages;validé
+m-retailleau-0013;retailleau;m-retailleau-0010 m-retailleau-0013 m-retailleau-0017 m-retailleau-0230;exonerations-credits;fiscalite;;classement existant
+m-retailleau-0015;retailleau;m-retailleau-0015 m-retailleau-0311;reforme-gouvernance;retraites;;classement existant
+m-retailleau-0021;retailleau;m-retailleau-0021 m-retailleau-0298 m-retailleau-0956;minima-sociaux;economie;;validé
+m-retailleau-0023;retailleau;m-retailleau-0023 m-retailleau-0304;assurance-chomage;emploi;;classement existant
+m-retailleau-0063;retailleau;m-retailleau-0034 m-retailleau-0035 m-retailleau-0063 m-retailleau-0137;surtransposition;europe;;classement existant
+m-retailleau-0044;retailleau;m-retailleau-0044 m-retailleau-0371;industrie;economie;;classement existant
+m-retailleau-0054;retailleau;m-retailleau-0054 m-retailleau-0966;regles-marche-europeen;europe;;classement existant
+m-retailleau-0404;retailleau;m-retailleau-0072 m-retailleau-0404;jeunesse-associations;famille;;classement existant
+m-retailleau-0100;retailleau;m-retailleau-0100 m-retailleau-0144;action-logement;logement;;classement existant
+m-retailleau-0969;retailleau;m-retailleau-0113 m-retailleau-0969;renouvelables;energie;prix-electricite;validé
+m-retailleau-0255;retailleau;m-retailleau-0116 m-retailleau-0255 m-retailleau-0886;nucleaire;energie;;classement existant
+m-retailleau-0142;retailleau;m-retailleau-0129 m-retailleau-0142;expulsions;logement;;classement existant
+m-retailleau-0135;retailleau;m-retailleau-0135 m-retailleau-0544;collectivites-finances;services_publics;;classement existant
+m-retailleau-0148;retailleau;m-retailleau-0148 m-retailleau-0924;droits-sociaux-guichets;services_publics;;classement existant
+m-retailleau-0149;retailleau;m-retailleau-0149 m-retailleau-0190;ia-usages;numerique;;classement existant
+m-retailleau-0981;retailleau;m-retailleau-0150 m-retailleau-0981;police;securite;;classement existant
+m-retailleau-0188;retailleau;m-retailleau-0152 m-retailleau-0172 m-retailleau-0188;renseignement-cyber;securite;;classement existant
+m-retailleau-0985;retailleau;m-retailleau-0158 m-retailleau-0985;surtransposition;europe;;classement existant
+m-retailleau-0161;retailleau;m-retailleau-0161 m-retailleau-0982;ia-usages;numerique;donnees;validé
+m-retailleau-0191;retailleau;m-retailleau-0171 m-retailleau-0191 m-retailleau-0202;cyber-drones;international;;classement existant
+m-retailleau-0197;retailleau;m-retailleau-0197 m-retailleau-0280;ia-usages;numerique;;classement existant
+m-retailleau-0683;retailleau;m-retailleau-0198 m-retailleau-0683;ia-usages;numerique;;classement existant
+m-retailleau-0770;retailleau;m-retailleau-0204 m-retailleau-0770;enseignants;education;;classement existant
+m-retailleau-0222;retailleau;m-retailleau-0206 m-retailleau-0221 m-retailleau-0222;protection-enfants;securite;;classement existant
+m-retailleau-0216;retailleau;m-retailleau-0216 m-retailleau-0759 m-retailleau-0866;vie-scolaire;education;;classement existant
+m-retailleau-0234;retailleau;m-retailleau-0234 m-retailleau-0951;simplification-entreprises;economie;;classement existant
+m-retailleau-0235;retailleau;m-retailleau-0235 m-retailleau-0975;code-du-travail;emploi;;classement existant
+m-retailleau-0400;retailleau;m-retailleau-0247 m-retailleau-0400;pollutions-moratoires;ecologie;;classement existant
+m-retailleau-0254;retailleau;m-retailleau-0254 m-retailleau-0952;accession-propriete;logement;;classement existant
+m-retailleau-0271;retailleau;m-retailleau-0271 m-retailleau-0915;loyers;logement;;classement existant
+m-retailleau-0974;retailleau;m-retailleau-0273 m-retailleau-0954 m-retailleau-0974;logement-social;logement;;classement existant
+m-retailleau-0722;retailleau;m-retailleau-0278 m-retailleau-0722;ia-usages;numerique;surtransposition;validé
+m-retailleau-0312;retailleau;m-retailleau-0312 m-retailleau-0884;droits-sociaux-guichets;services_publics;minima-sociaux;validé
+m-retailleau-0473;retailleau;m-retailleau-0366 m-retailleau-0473 m-retailleau-0968;simplification-entreprises;economie;;classement existant
+m-retailleau-0531;retailleau;m-retailleau-0416 m-retailleau-0531;urbanisme-construction;logement;;classement existant
+m-retailleau-0482;retailleau;m-retailleau-0482 m-retailleau-0616 m-retailleau-0979;logement-social;logement;;classement existant
+m-retailleau-0484;retailleau;m-retailleau-0484 m-retailleau-0916;fiscalite-immobiliere;fiscalite;;classement existant
+m-retailleau-0486;retailleau;m-retailleau-0486 m-retailleau-0584;speculation-credit-immobilier;logement;;classement existant
+m-retailleau-0515;retailleau;m-retailleau-0515 m-retailleau-0516;prix-electricite;energie;;classement existant
+m-retailleau-0562;retailleau;m-retailleau-0532 m-retailleau-0562 m-retailleau-0563;logements-vacants;logement;urbanisme-construction;validé
+m-retailleau-0591;retailleau;m-retailleau-0533 m-retailleau-0591 m-retailleau-0973;loyers;logement;;classement existant
+m-retailleau-0917;retailleau;m-retailleau-0535 m-retailleau-0917;production-logements;logement;;classement existant
+m-retailleau-0580;retailleau;m-retailleau-0579 m-retailleau-0580;accession-propriete;logement;;classement existant
+m-retailleau-0676;retailleau;m-retailleau-0635 m-retailleau-0676 m-retailleau-1012;exonerations-credits;fiscalite;;classement existant
+m-retailleau-0646;retailleau;m-retailleau-0638 m-retailleau-0646;souverainete-numerique;numerique;;classement existant
+m-retailleau-0666;retailleau;m-retailleau-0640 m-retailleau-0666 m-retailleau-0727;financement-investissement;economie;;classement existant
+m-retailleau-0662;retailleau;m-retailleau-0662 m-retailleau-0719;formation-reconversion;emploi;;classement existant
+m-retailleau-0671;retailleau;m-retailleau-0671 m-retailleau-1011;souverainete-numerique;numerique;financement-investissement;validé
+m-retailleau-0932;retailleau;m-retailleau-0697 m-retailleau-0932;souverainete-numerique;numerique;;classement existant
+m-retailleau-0699;retailleau;m-retailleau-0699 m-retailleau-1014;tpe-pme-artisans;economie;regles-marche-europeen;validé
+m-retailleau-0729;retailleau;m-retailleau-0729 m-retailleau-1003;souverainete-numerique;numerique;;classement existant
+m-retailleau-0752;retailleau;m-retailleau-0752 m-retailleau-0944;parcoursup-examens;education;savoirs-fondamentaux;validé
+m-retailleau-1022;retailleau;m-retailleau-0816 m-retailleau-1022;vie-scolaire;education;ia-usages;validé
+m-rohou-0011;rohou;m-rohou-0011 m-rohou-0033;renovation-energetique;energie;;classement existant
+m-roussel-0279;roussel;m-roussel-0033 m-roussel-0279;cooperation-europeenne;europe;;classement existant
+m-roussel-1009;roussel;m-roussel-0089 m-roussel-0526 m-roussel-0968 m-roussel-1009;securite-emploi-formation;emploi;;classement existant
+m-roussel-0275;roussel;m-roussel-0095 m-roussel-0274 m-roussel-0275 m-roussel-0786;ess;economie;democratie-entreprise;validé
+m-roussel-0115;roussel;m-roussel-0115 m-roussel-0220;remboursement;sante;autonomie-dependance;validé
+m-roussel-0218;roussel;m-roussel-0117 m-roussel-0218;age-depart;retraites;;classement existant
+m-roussel-0431;roussel;m-roussel-0149 m-roussel-0431;financement-securite-sociale;fiscalite;;classement existant
+m-roussel-0202;roussel;m-roussel-0202 m-roussel-1057;penibilite-carrieres;retraites;;classement existant
+m-roussel-0212;roussel;m-roussel-0212 m-roussel-0523 m-roussel-0525;financement-securite-sociale;fiscalite;;classement existant
+m-roussel-0213;roussel;m-roussel-0213 m-roussel-0532;financement-securite-sociale;fiscalite;;classement existant
+m-roussel-0215;roussel;m-roussel-0215 m-roussel-1059;financement-securite-sociale;fiscalite;;classement existant
+m-roussel-0223;roussel;m-roussel-0223 m-roussel-0543;logement-social;logement;;classement existant
+m-roussel-0224;roussel;m-roussel-0224 m-roussel-0545;production-logements;logement;;classement existant
+m-roussel-0616;roussel;m-roussel-0227 m-roussel-0616;renovation-logement;logement;;classement existant
+m-roussel-0263;roussel;m-roussel-0245 m-roussel-0263;mobilites-quotidien;services_publics;;classement existant
+m-roussel-0247;roussel;m-roussel-0247 m-roussel-0254;ferroviaire-sncf;services_publics;;classement existant
+m-roussel-0296;roussel;m-roussel-0296 m-roussel-0301;batiments-scolaires;education;;validé
+m-roussel-0297;roussel;m-roussel-0297 m-roussel-0303;enseignants;education;;classement existant
+m-roussel-0320;roussel;m-roussel-0320 m-roussel-0321;;;;validé
+m-roussel-0964;roussel;m-roussel-0357 m-roussel-0964;monnaie-bce;economie;;classement existant
+m-roussel-0368;roussel;m-roussel-0368 m-roussel-0479;onu-droit-international;international;;validé
+m-roussel-0778;roussel;m-roussel-0445 m-roussel-0778;ess;economie;;classement existant
+m-roussel-0676;roussel;m-roussel-0456 m-roussel-0676;securite-emploi-formation;emploi;;classement existant
+m-roussel-0467;roussel;m-roussel-0467 m-roussel-1081;proche-orient;international;;classement existant
+m-roussel-0541;roussel;m-roussel-0541 m-roussel-1047;dalo-droit-logement;logement;;classement existant
+m-roussel-0590;roussel;m-roussel-0547 m-roussel-0590;action-logement;logement;;classement existant
+m-roussel-0600;roussel;m-roussel-0548 m-roussel-0600;hebergement-urgence;logement;;classement existant
+m-roussel-0559;roussel;m-roussel-0559 m-roussel-1062;loyers;logement;logement-social;validé
+m-roussel-0658;roussel;m-roussel-0564 m-roussel-0658;loyers;logement;;classement existant
+m-roussel-0588;roussel;m-roussel-0587 m-roussel-0588;action-logement;logement;;validé
+m-roussel-0692;roussel;m-roussel-0602 m-roussel-0692;logements-vacants;logement;;classement existant
+m-roussel-0650;roussel;m-roussel-0649 m-roussel-0650;assurance;economie;;classement existant
+m-roussel-0759;roussel;m-roussel-0704 m-roussel-0759;fret-transports;ecologie;;classement existant
+m-roussel-0935;roussel;m-roussel-0816 m-roussel-0935;proche-orient;international;;classement existant
+m-roussel-0826;roussel;m-roussel-0825 m-roussel-0826;desarmement;international;;classement existant
+m-roussel-0836;roussel;m-roussel-0836 m-roussel-1077;diplomatie;international;;classement existant
+m-roussel-0893;roussel;m-roussel-0893 m-roussel-0918;batiments-scolaires;education;;classement existant
+m-roussel-1041;roussel;m-roussel-0900 m-roussel-1041;enseignants;education;;classement existant
+m-roussel-0908;roussel;m-roussel-0904 m-roussel-0908;rythmes-scolaires;education;;classement existant
+m-ruffin-0247;ruffin;m-ruffin-0001 m-ruffin-0247 m-ruffin-0248 m-ruffin-0252;statuts-metiers;emploi;;classement existant
+m-ruffin-0089;ruffin;m-ruffin-0002 m-ruffin-0089;+sport-loisirs;famille;;validé
+m-ruffin-0009;ruffin;m-ruffin-0009 m-ruffin-0218 m-ruffin-0849;decentralisation;institutions;souverainete-numerique;validé
+m-ruffin-0010;ruffin;m-ruffin-0010 m-ruffin-0756;souverainete-numerique;numerique;;classement existant
+m-ruffin-0808;ruffin;m-ruffin-0012 m-ruffin-0808;securite-civile;securite;;classement existant
+m-ruffin-0246;ruffin;m-ruffin-0013 m-ruffin-0246;democratie-entreprise;emploi;;classement existant
+m-ruffin-0018;ruffin;m-ruffin-0018 m-ruffin-0809;penibilite-carrieres;retraites;;classement existant
+m-ruffin-0811;ruffin;m-ruffin-0074 m-ruffin-0811;conflits-interets;institutions;;classement existant
+m-ruffin-0097;ruffin;m-ruffin-0096 m-ruffin-0097;+sport-loisirs;famille;lieux-culturels;validé
+m-ruffin-0767;ruffin;m-ruffin-0119 m-ruffin-0767;lieux-culturels;culture;;classement existant
+m-ruffin-0126;ruffin;m-ruffin-0126 m-ruffin-0204;accords-commerciaux;international;;validé
+m-ruffin-0161;ruffin;m-ruffin-0128 m-ruffin-0161;planification-ecologique;ecologie;;classement existant
+m-ruffin-0139;ruffin;m-ruffin-0139 m-ruffin-0412;renovation-logement;logement;renovation-energetique;validé
+m-ruffin-0149;ruffin;m-ruffin-0149 m-ruffin-0151;fiscalite-ecologique;fiscalite;;classement existant
+m-ruffin-0152;ruffin;m-ruffin-0152 m-ruffin-0153 m-ruffin-0364;revenu-agriculteurs;agriculture;;classement existant
+m-ruffin-0162;ruffin;m-ruffin-0162 m-ruffin-0698;renovation-logement;logement;renovation-energetique;validé
+m-ruffin-0164;ruffin;m-ruffin-0164 m-ruffin-0530;fiscalite-immobiliere;fiscalite;;classement existant
+m-ruffin-0827;ruffin;m-ruffin-0174 m-ruffin-0827;production-logements;logement;;classement existant
+m-ruffin-0175;ruffin;m-ruffin-0175 m-ruffin-0573;acces-services-publics;services_publics;decentralisation;validé
+m-ruffin-0178;ruffin;m-ruffin-0178 m-ruffin-0179;accords-commerciaux;international;;validé
+m-ruffin-0835;ruffin;m-ruffin-0188 m-ruffin-0835;aides-entreprises;economie;;classement existant
+m-ruffin-0192;ruffin;m-ruffin-0192 m-ruffin-0219;souverainete-numerique;numerique;;classement existant
+m-ruffin-0206;ruffin;m-ruffin-0206 m-ruffin-0754;foncier-installation;agriculture;souverainete-numerique;validé
+m-ruffin-0230;ruffin;m-ruffin-0230 m-ruffin-0231;remboursement;sante;;classement existant
+m-ruffin-0579;ruffin;m-ruffin-0236 m-ruffin-0579 m-ruffin-0582;industrie;economie;;classement existant
+m-ruffin-0749;ruffin;m-ruffin-0240 m-ruffin-0749;adaptation-climat;ecologie;;classement existant
+m-ruffin-0242;ruffin;m-ruffin-0242 m-ruffin-0750;succession-patrimoine;fiscalite;;classement existant
+m-ruffin-0277;ruffin;m-ruffin-0277 m-ruffin-0510;statuts-metiers;emploi;formation-reconversion;validé
+m-ruffin-0336;ruffin;m-ruffin-0336 m-ruffin-0494;souverainete-alimentaire;agriculture;aides-entreprises;validé
+m-ruffin-0376;ruffin;m-ruffin-0360 m-ruffin-0376;pollutions-moratoires;ecologie;;classement existant
+m-ruffin-0817;ruffin;m-ruffin-0366 m-ruffin-0817;revenu-agriculteurs;agriculture;;classement existant
+m-ruffin-0776;ruffin;m-ruffin-0382 m-ruffin-0776;statuts-metiers;emploi;discriminations-travail;validé
+m-ruffin-0384;ruffin;m-ruffin-0383 m-ruffin-0384;sortie-fossiles;energie;;classement existant
+m-ruffin-0464;ruffin;m-ruffin-0387 m-ruffin-0464;economie-circulaire;ecologie;;classement existant
+m-ruffin-0699;ruffin;m-ruffin-0416 m-ruffin-0699;aides-energie;energie;;classement existant
+m-ruffin-0417;ruffin;m-ruffin-0417 m-ruffin-0561 m-ruffin-0780;renovation-logement;logement;;classement existant
+m-ruffin-0422;ruffin;m-ruffin-0422 m-ruffin-0703 m-ruffin-0782;renovation-logement;logement;adaptation-climat;validé
+m-ruffin-0705;ruffin;m-ruffin-0424 m-ruffin-0705;adaptation-climat;ecologie;;classement existant
+m-ruffin-0437;ruffin;m-ruffin-0436 m-ruffin-0437 m-ruffin-0729 m-ruffin-0836;vehicules-electriques;ecologie;;classement existant
+m-ruffin-0493;ruffin;m-ruffin-0492 m-ruffin-0493;economie-circulaire;ecologie;;validé
+m-ruffin-0501;ruffin;m-ruffin-0501 m-ruffin-0566;adaptation-climat;ecologie;;classement existant
+m-ruffin-0567;ruffin;m-ruffin-0502 m-ruffin-0567 m-ruffin-0833;adaptation-climat;ecologie;;classement existant
+m-ruffin-0521;ruffin;m-ruffin-0521 m-ruffin-0577;accession-propriete;logement;;classement existant
+m-ruffin-0525;ruffin;m-ruffin-0525 m-ruffin-0553;speculation-credit-immobilier;logement;;classement existant
+m-ruffin-0551;ruffin;m-ruffin-0549 m-ruffin-0551;urbanisme-construction;logement;;classement existant
+m-ruffin-0555;ruffin;m-ruffin-0555 m-ruffin-0820 m-ruffin-0844;collectivites-finances;services_publics;adaptation-climat;validé
+m-ruffin-0558;ruffin;m-ruffin-0558 m-ruffin-0847;renovation-logement;logement;renovation-energetique;validé
+m-ruffin-0560;ruffin;m-ruffin-0560 m-ruffin-0697;renovation-logement;logement;;classement existant
+m-ruffin-0568;ruffin;m-ruffin-0568 m-ruffin-0828;logements-vacants;logement;;classement existant
+m-ruffin-0602;ruffin;m-ruffin-0589 m-ruffin-0602;commerce-importations;economie;;classement existant
+m-ruffin-0619;ruffin;m-ruffin-0619 m-ruffin-0837;exonerations-credits;fiscalite;;classement existant
+m-ruffin-0716;ruffin;m-ruffin-0622 m-ruffin-0716;forets;ecologie;;classement existant
+m-ruffin-0666;ruffin;m-ruffin-0665 m-ruffin-0666;assurance;economie;adaptation-climat;validé
+m-ruffin-0690;ruffin;m-ruffin-0688 m-ruffin-0690;succession-patrimoine;fiscalite;;classement existant
+m-ruffin-0846;ruffin;m-ruffin-0693 m-ruffin-0846;impots-production;fiscalite;;classement existant
+m-ruffin-0701;ruffin;m-ruffin-0701 m-ruffin-0848;renovation-logement;logement;;validé
+m-ruffin-0752;ruffin;m-ruffin-0752 m-ruffin-0758;vehicules-electriques;ecologie;;classement existant
+m-tondelier-0014;tondelier;m-tondelier-0014 m-tondelier-0648;renovation-logement;logement;;frontière
+m-tondelier-0021;tondelier;m-tondelier-0021 m-tondelier-0685;securite-civile;securite;;classement existant
+m-tondelier-0081;tondelier;m-tondelier-0081 m-tondelier-0083;dette-deficit;economie;;classement existant
+m-tondelier-0090;tondelier;m-tondelier-0090 m-tondelier-0870 m-tondelier-3116;exonerations-credits;fiscalite;;classement existant
+m-tondelier-0093;tondelier;m-tondelier-0093 m-tondelier-2331 m-tondelier-3126;exonerations-credits;fiscalite;allocations-familiales;validé
+m-tondelier-0150;tondelier;m-tondelier-0150 m-tondelier-0151;recherche-universites;education;;classement existant
+m-tondelier-0224;tondelier;m-tondelier-0224 m-tondelier-0800;lieux-culturels;culture;;classement existant
+m-tondelier-0751;tondelier;m-tondelier-0241 m-tondelier-0751;petite-enfance-enfance;famille;;classement existant
+m-tondelier-0247;tondelier;m-tondelier-0247 m-tondelier-0715;magistrats-justice;securite;;classement existant
+m-tondelier-0400;tondelier;m-tondelier-0256 m-tondelier-0400;mode-de-scrutin;institutions;;classement existant
+m-tondelier-0272;tondelier;m-tondelier-0272 m-tondelier-0727;violences-victimes;securite;;classement existant
+m-tondelier-0273;tondelier;m-tondelier-0273 m-tondelier-0728;violences-victimes;securite;magistrats-justice;validé
+m-tondelier-0274;tondelier;m-tondelier-0274 m-tondelier-0731;violences-victimes;securite;;classement existant
+m-tondelier-0718;tondelier;m-tondelier-0287 m-tondelier-0718;petite-enfance-enfance;famille;integration-nationalite;validé
+m-tondelier-0288;tondelier;m-tondelier-0288 m-tondelier-0719;protection-enfants;securite;;classement existant
+m-tondelier-0324;tondelier;m-tondelier-0323 m-tondelier-0324;racisme-discriminations;securite;;classement existant
+m-tondelier-2586;tondelier;m-tondelier-0339 m-tondelier-0803 m-tondelier-1928 m-tondelier-2586;acces-services-publics;services_publics;;classement existant
+m-tondelier-0435;tondelier;m-tondelier-0435 m-tondelier-0729;magistrats-justice;securite;;classement existant
+m-tondelier-2053;tondelier;m-tondelier-0596 m-tondelier-2053;desarmement;international;;classement existant
+m-tondelier-0610;tondelier;m-tondelier-0610 m-tondelier-0828 m-tondelier-2817 m-tondelier-3085;diplomatie;international;;classement existant
+m-tondelier-0636;tondelier;m-tondelier-0636 m-tondelier-1329;succession-patrimoine;fiscalite;;classement existant
+m-tondelier-0677;tondelier;m-tondelier-0644 m-tondelier-0677;securite-civile;securite;;classement existant
+m-tondelier-0649;tondelier;m-tondelier-0649 m-tondelier-3171;bourses-etudiants;education;;classement existant
+m-tondelier-0650;tondelier;m-tondelier-0650 m-tondelier-3204;vehicules-electriques;ecologie;;classement existant
+m-tondelier-0654;tondelier;m-tondelier-0654 m-tondelier-0861 m-tondelier-2727;collectivites-finances;services_publics;adaptation-climat;validé
+m-tondelier-0676;tondelier;m-tondelier-0657 m-tondelier-0676;securite-civile;securite;adaptation-climat;validé
+m-tondelier-0688;tondelier;m-tondelier-0666 m-tondelier-0688;securite-civile;securite;;classement existant
+m-tondelier-0674;tondelier;m-tondelier-0674 m-tondelier-2304;securite-civile;securite;;classement existant
+m-tondelier-0699;tondelier;m-tondelier-0699 m-tondelier-3025;protection-enfants;securite;petite-enfance-enfance;validé
+m-tondelier-0805;tondelier;m-tondelier-0746 m-tondelier-0805;vie-scolaire;education;;classement existant
+m-tondelier-1943;tondelier;m-tondelier-0765 m-tondelier-1943;investissement-rattrapage-outre-mer;outre_mer;;classement existant
+m-tondelier-0776;tondelier;m-tondelier-0776 m-tondelier-3190;justice-environnementale;ecologie;;classement existant
+m-tondelier-0798;tondelier;m-tondelier-0797 m-tondelier-0798;jeunesse-associations;famille;pauvrete-minima;validé
+m-tondelier-2883;tondelier;m-tondelier-0859 m-tondelier-2882 m-tondelier-2883;acces-services-publics;services_publics;;classement existant
+m-tondelier-0872;tondelier;m-tondelier-0872 m-tondelier-3261;defense-armees;international;;classement existant
+m-tondelier-0877;tondelier;m-tondelier-0877 m-tondelier-1327 m-tondelier-2184;succession-patrimoine;fiscalite;;classement existant
+m-tondelier-2866;tondelier;m-tondelier-0884 m-tondelier-2866;temps-de-travail;emploi;;validé
+m-tondelier-3124;tondelier;m-tondelier-0904 m-tondelier-3124;niches-fiscales;fiscalite;fiscalite-ecologique;validé
+m-tondelier-2932;tondelier;m-tondelier-0994 m-tondelier-2932;fret-transports;ecologie;;classement existant
+m-tondelier-1044;tondelier;m-tondelier-1044 m-tondelier-3096;urbanisme-construction;logement;adaptation-climat;validé
+m-tondelier-2314;tondelier;m-tondelier-1078 m-tondelier-2314;forets;ecologie;;classement existant
+m-tondelier-1082;tondelier;m-tondelier-1082 m-tondelier-2318;forets;ecologie;;classement existant
+m-tondelier-1132;tondelier;m-tondelier-1132 m-tondelier-3165;acces-services-publics;services_publics;pollutions-moratoires;validé
+m-tondelier-1162;tondelier;m-tondelier-1161 m-tondelier-1162;fiscalite-immobiliere;fiscalite;;classement existant
+m-tondelier-1176;tondelier;m-tondelier-1176 m-tondelier-2384;prevention-sante-publique;sante;;classement existant
+m-tondelier-3115;tondelier;m-tondelier-1220 m-tondelier-3115;faune-sauvage;ecologie;;classement existant
+m-tondelier-1270;tondelier;m-tondelier-1270 m-tondelier-2914;assurance-chomage;emploi;;classement existant
+m-tondelier-1295;tondelier;m-tondelier-1295 m-tondelier-3118;ess;economie;;classement existant
+m-tondelier-1307;tondelier;m-tondelier-1307 m-tondelier-3109 m-tondelier-3120;prix-alimentaires;economie;;classement existant
+m-tondelier-1311;tondelier;m-tondelier-1311 m-tondelier-2986;aides-entreprises;economie;;classement existant
+m-tondelier-3123;tondelier;m-tondelier-1350 m-tondelier-3123;dette-deficit;economie;aides-entreprises;validé
+m-tondelier-1355;tondelier;m-tondelier-1353 m-tondelier-1355;fraude-fiscale;fiscalite;;classement existant
+m-tondelier-2992;tondelier;m-tondelier-1364 m-tondelier-2992;exonerations-credits;fiscalite;;classement existant
+m-tondelier-3127;tondelier;m-tondelier-1375 m-tondelier-3127;fiscalite-immobiliere;fiscalite;;classement existant
+m-tondelier-1387;tondelier;m-tondelier-1387 m-tondelier-2585;impots-production;fiscalite;;classement existant
+m-tondelier-1407;tondelier;m-tondelier-1406 m-tondelier-1407;economie-circulaire;ecologie;;classement existant
+m-tondelier-1426;tondelier;m-tondelier-1426 m-tondelier-1427;economie-circulaire;ecologie;ess;validé
+m-tondelier-1465;tondelier;m-tondelier-1465 m-tondelier-3132;industrie;economie;;classement existant
+m-tondelier-1494;tondelier;m-tondelier-1494 m-tondelier-3135;vie-scolaire;education;;validé
+m-tondelier-1564;tondelier;m-tondelier-1564 m-tondelier-3138;ecole-privee-mixite;education;;classement existant
+m-tondelier-1661;tondelier;m-tondelier-1661 m-tondelier-2421;pollutions-moratoires;ecologie;;classement existant
+m-tondelier-1665;tondelier;m-tondelier-1665 m-tondelier-3147;prevention-sante-publique;sante;;classement existant
+m-tondelier-3229;tondelier;m-tondelier-1686 m-tondelier-3229;pollutions-moratoires;ecologie;;classement existant
+m-tondelier-1687;tondelier;m-tondelier-1687 m-tondelier-3156;pollutions-moratoires;ecologie;;classement existant
+m-tondelier-2588;tondelier;m-tondelier-1783 m-tondelier-2588;prevention-sante-publique;sante;;classement existant
+m-tondelier-1787;tondelier;m-tondelier-1787 m-tondelier-1969;jeunesse-associations;famille;temps-de-travail;validé
+m-tondelier-3167;tondelier;m-tondelier-1790 m-tondelier-3167;code-du-travail;emploi;discriminations-travail;validé
+m-tondelier-1792;tondelier;m-tondelier-1792 m-tondelier-3168;prevention-sante-publique;sante;discriminations-travail;validé
+m-tondelier-1814;tondelier;m-tondelier-1814 m-tondelier-2360;autonomie-dependance;sante;logement-social;validé
+m-tondelier-2576;tondelier;m-tondelier-1910 m-tondelier-2576;professions-medicales;sante;racisme-discriminations;validé
+m-tondelier-3251;tondelier;m-tondelier-2031 m-tondelier-3251;diplomatie;international;elargissement-ue;validé
+m-tondelier-2055;tondelier;m-tondelier-2055 m-tondelier-2795;otan-dissuasion;international;;classement existant
+m-tondelier-3046;tondelier;m-tondelier-2064 m-tondelier-3046;defense-europeenne;international;;classement existant
+m-tondelier-3050;tondelier;m-tondelier-2137 m-tondelier-3050;diplomatie;international;afrique-francophonie;validé
+m-tondelier-2153;tondelier;m-tondelier-2153 m-tondelier-3201;diplomatie;international;;classement existant
+m-tondelier-2178;tondelier;m-tondelier-2178 m-tondelier-2386;tva;fiscalite;;classement existant
+m-tondelier-3203;tondelier;m-tondelier-2189 m-tondelier-3203;mobilites-quotidien;services_publics;;validé
+m-tondelier-2197;tondelier;m-tondelier-2197 m-tondelier-3205;renovation-logement;logement;;classement existant
+m-tondelier-2265;tondelier;m-tondelier-2265 m-tondelier-3213;discriminations-travail;emploi;;classement existant
+m-tondelier-2270;tondelier;m-tondelier-2270 m-tondelier-2302;adaptation-climat;ecologie;;validé
+m-tondelier-2940;tondelier;m-tondelier-2278 m-tondelier-2940;assurance;economie;adaptation-climat;validé
+m-tondelier-3179;tondelier;m-tondelier-2427 m-tondelier-3179;investissement-rattrapage-outre-mer;outre_mer;;classement existant
+m-tondelier-3233;tondelier;m-tondelier-2480 m-tondelier-3233;sante-reproductive;sante;filiation-bioethique;validé
+m-tondelier-3065;tondelier;m-tondelier-2481 m-tondelier-3065;vie-scolaire;education;;classement existant
+m-tondelier-2484;tondelier;m-tondelier-2484 m-tondelier-3236;sante-reproductive;sante;;classement existant
+m-tondelier-2502;tondelier;m-tondelier-2501 m-tondelier-2502;sante-reproductive;sante;;classement existant
+m-tondelier-2515;tondelier;m-tondelier-2515 m-tondelier-3237;sante-reproductive;sante;;classement existant
+m-tondelier-2524;tondelier;m-tondelier-2524 m-tondelier-2530 m-tondelier-3066;sante-reproductive;sante;;classement existant
+m-tondelier-2539;tondelier;m-tondelier-2539 m-tondelier-3068;pollutions-moratoires;ecologie;;classement existant
+m-tondelier-2543;tondelier;m-tondelier-2542 m-tondelier-2543;sante-reproductive;sante;;classement existant
+m-tondelier-2559;tondelier;m-tondelier-2558 m-tondelier-2559;sante-reproductive;sante;;classement existant
+m-tondelier-2580;tondelier;m-tondelier-2578 m-tondelier-2580;sante-reproductive;sante;;classement existant
+m-tondelier-2688;tondelier;m-tondelier-2688 m-tondelier-2689 m-tondelier-3075;recherche-universites;education;;classement existant
+m-tondelier-2847;tondelier;m-tondelier-2847 m-tondelier-2858 m-tondelier-2867;plateformes-reseaux;numerique;commerce-importations;validé
+m-tondelier-2898;tondelier;m-tondelier-2897 m-tondelier-2898;planification-ecologique;ecologie;;classement existant
+m-villepin-0906;villepin;m-villepin-0004 m-villepin-0906;speculation-credit-immobilier;logement;;classement existant
+m-villepin-0850;villepin;m-villepin-0007 m-villepin-0036 m-villepin-0046 m-villepin-0617 m-villepin-0850 m-villepin-1030 m-villepin-1038 m-villepin-1110 m-villepin-1141;niches-fiscales;fiscalite;;classement existant
+m-villepin-0820;villepin;m-villepin-0014 m-villepin-0227 m-villepin-0820;dette-deficit;economie;;classement existant
+m-villepin-0055;villepin;m-villepin-0055 m-villepin-0991;transition-agricole;agriculture;;classement existant
+m-villepin-0073;villepin;m-villepin-0073 m-villepin-0111;droits-libertes;institutions;;classement existant
+m-villepin-0428;villepin;m-villepin-0076 m-villepin-0428 m-villepin-1003;artistes-auteurs;culture;;classement existant
+m-villepin-0828;villepin;m-villepin-0085 m-villepin-0828;ia-usages;numerique;;classement existant
+m-villepin-0818;villepin;m-villepin-0093 m-villepin-0818;pouvoirs-president-parlement;institutions;;classement existant
+m-villepin-1123;villepin;m-villepin-0095 m-villepin-0153 m-villepin-1123;politique-culturelle;culture;budget-europeen;validé
+m-villepin-0670;villepin;m-villepin-0148 m-villepin-0670;politique-culturelle;culture;diplomatie;validé
+m-villepin-1053;villepin;m-villepin-0151 m-villepin-1053;droits-libertes;institutions;;classement existant
+m-villepin-0182;villepin;m-villepin-0177 m-villepin-0182;budget-europeen;europe;;classement existant
+m-villepin-0188;villepin;m-villepin-0188 m-villepin-0225;federalisme-europeen;europe;cooperation-europeenne;validé
+m-villepin-0249;villepin;m-villepin-0249 m-villepin-0689;gouvernance-sante;sante;;classement existant
+m-villepin-1085;villepin;m-villepin-0280 m-villepin-0351 m-villepin-1085;financement-securite-sociale;fiscalite;;classement existant
+m-villepin-0851;villepin;m-villepin-0282 m-villepin-0339 m-villepin-0618 m-villepin-0851;+impot-revenu;fiscalite;impots-production;validé
+m-villepin-0995;villepin;m-villepin-0286 m-villepin-0995;privatisations-entreprises-publiques;economie;;classement existant
+m-villepin-0335;villepin;m-villepin-0335 m-villepin-0754;formation-orientation;education;;classement existant
+m-villepin-0352;villepin;m-villepin-0352 m-villepin-0719;financement-securite-sociale;fiscalite;;classement existant
+m-villepin-0353;villepin;m-villepin-0353 m-villepin-0505;financement-investissement;economie;;classement existant
+m-villepin-0571;villepin;m-villepin-0393 m-villepin-0571;ia-usages;numerique;;classement existant
+m-villepin-1109;villepin;m-villepin-0409 m-villepin-1109;savoirs-fondamentaux;education;;classement existant
+m-villepin-1001;villepin;m-villepin-0430 m-villepin-1001;plateformes-reseaux;numerique;;classement existant
+m-villepin-0488;villepin;m-villepin-0488 m-villepin-1145;fiscalite-ecologique;fiscalite;commerce-importations;validé
+m-villepin-0826;villepin;m-villepin-0581 m-villepin-0826;succession-patrimoine;fiscalite;;classement existant
+m-villepin-0585;villepin;m-villepin-0585 m-villepin-0815;pouvoirs-president-parlement;institutions;;classement existant
+m-villepin-0847;villepin;m-villepin-0610 m-villepin-0847;tech-europeenne;numerique;;classement existant
+m-villepin-0681;villepin;m-villepin-0681 m-villepin-0999;prix-electricite;energie;;classement existant
+m-villepin-0934;villepin;m-villepin-0710 m-villepin-0934;creation-emplois-jeunes;emploi;;classement existant
+m-villepin-0944;villepin;m-villepin-0722 m-villepin-0944;reforme-gouvernance;retraites;;classement existant
+m-villepin-0946;villepin;m-villepin-0723 m-villepin-0946;securite-civile;securite;jeunesse-associations;validé
+m-villepin-0947;villepin;m-villepin-0725 m-villepin-0947;jeunesse-associations;famille;;classement existant
+m-villepin-0747;villepin;m-villepin-0747 m-villepin-1205;ia-usages;numerique;;classement existant
+m-villepin-0751;villepin;m-villepin-0751 m-villepin-1206;savoirs-fondamentaux;education;;classement existant
+m-villepin-0980;villepin;m-villepin-0766 m-villepin-0980;exonerations-credits;fiscalite;;classement existant
+m-villepin-0992;villepin;m-villepin-0777 m-villepin-0992;transition-agricole;agriculture;;classement existant
+m-villepin-0993;villepin;m-villepin-0778 m-villepin-0993;financement-investissement;economie;;classement existant
+m-villepin-0788;villepin;m-villepin-0788 m-villepin-1098;impots-production;fiscalite;;classement existant
+m-villepin-0796;villepin;m-villepin-0796 m-villepin-1078;lieux-culturels;culture;;classement existant
+m-villepin-1120;villepin;m-villepin-1059 m-villepin-1120;ia-usages;numerique;;classement existant
+m-zemmour-0020;zemmour;m-zemmour-0020 m-zemmour-0069;minima-sociaux;economie;;classement existant
+m-zemmour-0047;zemmour;m-zemmour-0036 m-zemmour-0047;audiovisuel-public;culture;;classement existant
+m-zemmour-0043;zemmour;m-zemmour-0043 m-zemmour-0067;aide-developpement;international;;classement existant
+m-zemmour-0044;zemmour;m-zemmour-0044 m-zemmour-0073;renouvelables;energie;;classement existant

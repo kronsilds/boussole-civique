@@ -10,6 +10,8 @@ Quelles mesures les candidats proposent-ils sur le logement, le pouvoir d’acha
 
 Chaque ligne décrit une proposition publiée dans l’Atlas. Elle indique le candidat, son mouvement, le statut de sa candidature, le thème, le sujet lorsqu’il est identifié, un titre et un résumé. Elle fournit aussi la référence du document, son adresse et sa page lorsqu’elles sont connues, ainsi qu’un lien vers la fiche où consulter l’extrait d’origine.
 
+Le champ `role` distingue les propositions principales des répétitions, des parties d’une mesure plus large et des passages sans mesure précise. Seules les lignes `principale` entrent dans les chiffres de l’Atlas. Pour compter ou comparer, filtrer sur cette valeur. Le champ `compte_avec` donne la proposition principale d’une ligne rattachée.
+
 Les candidatures retirées restent accessibles pour les recherches historiques. Pour étudier les seules candidatures en lice, filtrer la colonne `statut_candidature` sur `declare`. Le corpus évolue avec les publications disponibles. Il ne constitue pas la liste officielle des candidats. La quantité de documents et le niveau de détail des textes varient d’une candidature à l’autre.
 
 Certains documents sont antérieurs à la campagne ou sans date. Avant d’attribuer une mesure au programme de 2027, vérifier la citation dans son contexte et rechercher une prise de position récente.
@@ -42,7 +44,7 @@ Contact et corrections — contact@atlasdesprogrammes.fr
 
 | Titre | Format | Description | Adresse |
 |---|---|---|---|
-| Propositions par candidat et par thème | CSV | Une ligne par proposition, UTF-8 avec BOM, séparateur point-virgule. | [CSV](https://atlasdesprogrammes.fr/presse/atlas-2027.csv) |
+| Propositions par candidat et par thème | CSV | Une ligne par fiche, avec son rôle, UTF-8 avec BOM, séparateur point-virgule. | [CSV](https://atlasdesprogrammes.fr/presse/atlas-2027.csv) |
 | Propositions et métadonnées | JSON | Les mêmes lignes, avec définitions, valeurs nulles et compteurs de la version. | [JSON](https://atlasdesprogrammes.fr/presse/atlas-2027.json) |
 | Dictionnaire des champs et précautions d’emploi | TXT | Documentation des statuts, axes, sources et conditions de réutilisation. | [Guide](https://atlasdesprogrammes.fr/presse/LISEZ-MOI.txt) |
 | Manifeste de la version | JSON | Date, effectifs, tailles et empreintes des fichiers. Les visuels sont distincts des données sous licence ouverte. | [Manifeste](https://atlasdesprogrammes.fr/presse/manifest.json) |

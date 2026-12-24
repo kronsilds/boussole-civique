@@ -1,0 +1,24 @@
+# Vérification dans les documents collectés des 21 paires en désaccord (25 liens), 22 décembre 2026. AVIS VALIDÉS PAR L'UTILISATEUR et appliqués par registre/construire.py.
+# Paire antérieure | avis | certitude | fiche de référence | ce que montre la source
+C090|R|moyenne|m-tondelier-0090|0090 et 3116 : même programme, p. 67 (récapitulatif) et p. 55 (détail), mêmes salariés sous 2 000 euros. 0870 est la version du plan de 2025 : salariés au SMIC, hausse après deux ans.
+C016|R|forte|m-villepin-0850|0036, 0046, 1038 et 1110 viennent tous du texte Big Bang : une loi, cinq ans, gains répartis par tiers (11, 11 et 12 milliards). 0850 reprend cette loi : 35 milliards par an, répartis par tiers. Les 12 milliards de 0046 sont le tiers affecté au déficit.
+C027|R|forte|m-melenchon-0036|Même paragraphe, p. 10 : le titre dit « au moins 700 000 », le texte « plus de 700 000 ».
+115|R|forte|m-roussel-0275|0275 et 0786 sont deux phrases consécutives du même paragraphe, p. 8 : la loi demandée est celle du droit de préemption.
+40|R|forte|m-retailleau-0676|Même document : un seul dispositif, ouvert à tous les investissements productifs. L'IA en bénéficie « sans nouveau régime dérogatoire » (p. 20) et la page 47 le dit déjà financé par Produire plus.
+C023|R|moyenne|m-retailleau-0974|Même priorité à ceux qui travaillent et aux familles. Seul le livret logement ajoute « recentré sur les ménages modestes ».
+123|R|forte|m-tondelier-0877|Les trois textes nomment la taxe Zucman. Elle est par définition différentielle : 1327 en est la forme courte.
+C119|R|forte|m-ruffin-0567|Même projet de sanctuaires de fraîcheur dans trois cahiers. 0502 en est la forme courte.
+C019|R|forte|m-philippe-0122|Même annonce : exonération sous 3 000 euros d'impôt, réduction de 3 000 euros au-dessus. 0321 en est le résumé.
+211|R|forte|m-ruffin-0555|Une seule dotation : le cahier 5 l'affecte à la rénovation (p. 32) et aussi à la végétalisation et aux lieux de fraîcheur (p. 63).
+C138|R|moyenne|m-tondelier-1307|Même blocage en cas d'inflation anormale. Le programme écrit « envisager » p. 63, mais parle d'un blocage ferme p. 48, comme le dossier de septembre 2026.
+74|R|forte|m-melenchon-0016|0166 vient du contrat du Nouveau Front populaire de 2024. 0016 est le programme actuel, avec 3 milliards.
+C166|R|forte|m-melenchon-0922|Même garantie, même seuil de 1 337 euros. Le texte budgétaire ajoute le coût.
+C149|R|forte|m-retailleau-0188|Même document : la page 5 résume la page 41. Les tests de résistance figurent aussi p. 5, au point suivant.
+C164|R|forte|m-retailleau-0234|Même document : 0951 est l'intitulé de la proposition 1 (p. 7), 0234 son texte (p. 11).
+145|R|forte|m-ruffin-0464|Même cahier : p. 17 l'annonce, p. 43 le détail du maillage.
+102|R|moyenne|m-tondelier-0805|Même interdiction à l'école avant six ans. 0805 ajoute une prévention dans les familles.
+C107|R|forte|m-tondelier-2898|Même paragraphe, p. 8 : les 9 milliards de 2026 sont la première étape des 34 milliards.
+C030|R|forte|m-tondelier-3065|Même livret. Les groupes séparés, absents de 2481, figurent dans la phrase suivante de sa source (p. 20).
+24|R|forte|m-tondelier-3115|Même phrase dans le livret montagne et dans le programme.
+C112|R|forte|m-villepin-0850|Voir C016 : 1110 est la même loi.
+C103|R|forte|m-villepin-0850|Voir C016. Hors des 25 liens : 0036 et 1110 sont deux passages du même texte, l'exception (TVA réduite, quotient familial) étant précisée dans ses questions fréquentes. Règle aussi D305 et D614.

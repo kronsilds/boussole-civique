@@ -10,6 +10,7 @@ cache propre (donnees/cache_pilote_contexte_2027.json), rapport dans runs/pilote
 """
 from __future__ import annotations
 
+from texte_lecture_2027 import lecture
 import argparse
 import json
 import os
@@ -76,7 +77,7 @@ def schema() -> dict[str, Any]:
 def requete(modele: str, lot: list[dict[str, Any]], effort: str, consigne: str = CONSIGNE) -> dict[str, Any]:
     return {"model": modele, "max_tokens": 12000, "reasoning": {"effort": effort},
             "response_format": {"type": "json_schema", "json_schema": {"name": "questionnaire", "strict": True, "schema": schema()}},
-            "messages": [{"role": "user", "content": consigne + "\n" + json.dumps({"rubric": rubrique(), "proposals": lot},
+            "messages": [{"role": "user", "content": consigne + "\n" + json.dumps({"rubric": rubrique(), "proposals": lecture(lot)},
                                                                                   ensure_ascii=False)}]}
 
 

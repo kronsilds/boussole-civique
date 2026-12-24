@@ -1,6 +1,10 @@
 import hashlib
 import csv
 import json
+import re
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,13 +24,17 @@ def exemple():
                            "v": {"eco": -13, "soc": 0}, "desc": "Santé ; soins", "lec": {"arb": 1}}]}
 
 
+CAPTURES = {"captures_le": "2026-12-24", "corpus": "2026-12-23T21:42:57+00:00",
+            "video": {"secondes": 88, "legendes": [[0.0, "La carte"], [65.4, "Vérifier <la source>"]]}}
+
+
 class PaquetTests(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
-        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"), ("pages_candidats_2027.py", "# p"), ("recherche_semantique_2027.py", "# q"),
+        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"), ("pages_candidats_2027.py", "# p"), ("recherche_semantique_2027.py", "# q"), ("mesure_2027.py", "# m"),
                          ("web/constellation_2027.html", PAGE), ("web/partage_2027.png", "png"),
                          ("donnees/donnees_interface_2027.json", json.dumps(exemple())),
-                         *((f, "exemple") for f in P.presse.ENTREES),
+                         *((f, "exemple") for f in P.presse.ENTREES), (P.presse.CAPTURES, json.dumps(CAPTURES)),
                          ("donnees/sources_2027.json", json.dumps({"ajouts": [{"url": "https://exemple.fr/a", "note": "interne"},
                                                                               {"url": "file:///D:/depot.pdf"}]})),
                          (".env", "SECRET=1"), *((f, "/* a */") for f in P.ANNEXES + P.ANNEXES_PAGES), ("donnees/base_2027.json", "{}"), ("donnees/cache_lecture_q2_2027.json", "{}")):
@@ -47,6 +55,17 @@ class PaquetTests(unittest.TestCase):
         for ligne in lignes:
             empreinte, f = ligne.split("  ")
             self.assertEqual(hashlib.sha256((sortie / f).read_bytes()).hexdigest(), empreinte)
+
+    def test_le_serveur_demarre_avec_les_seuls_modules_du_paquet(self):
+        """Un module du serveur qui en importe un autre, absent du paquet, empecherait le site de demarrer."""
+        racine = Path(P.__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as seul:
+            for f in P.FICHIERS:
+                if f.endswith(".py"):
+                    shutil.copyfile(racine / f, Path(seul) / f)
+            r = subprocess.run([sys.executable, "-B", "-E", "-c", "import serveur_constellation_2027"], cwd=seul,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-600:])
 
     def test_review_files_are_optional_and_go_together(self):
         self.assertNotIn(P.RELECTURE[0], P.construire(self.dir, self.dir / P.SORTIE))
@@ -81,6 +100,23 @@ class PaquetTests(unittest.TestCase):
         plan = (self.dir / P.SORTIE / P.PLAN_SITE).read_text(encoding="utf-8")
         for chemin in ("presse", "candidats/", "candidats/a", "candidats/a/sante", "themes/", "themes/sante"):
             self.assertIn(f"<loc>https://exemple.fr/{chemin}</loc>", plan)
+
+    def test_presse_fiches_sans_poids_propre(self):
+        """Toutes les fiches restent dans les fichiers ouverts, avec leur role ; les chiffres ne comptent que les principales."""
+        d = exemple()
+        d["proposals"] += [{**d["proposals"][0], "id": "r", "ro": "reprise", "rv": "m"},
+                           {**d["proposals"][0], "id": "s", "ro": "sans_mesure", "t": None}]
+        (self.dir / P.FICHIERS[3]).write_text(json.dumps(d), encoding="utf-8")
+        P.construire(self.dir, self.dir / P.SORTIE)
+        js = json.loads((self.dir / P.SORTIE / "diffusion-atlas/presse/atlas-2027.json").read_bytes())
+        self.assertEqual((js["meta"]["propositions"], js["meta"]["lignes"], js["meta"]["fiches_rattachees"],
+                          js["meta"]["fiches_sans_mesure"], sum(js["meta"]["etats_publication"].values())), (1, 3, 1, 1, 1))
+        m, r, s = js["propositions"]
+        self.assertEqual([(x["role"], x["compte_avec"], x["theme"]) for x in (m, r, s)],
+                         [("principale", None, "Santé"), ("reprise", "m", "Santé"), ("sans_mesure", None, None)])
+        self.assertEqual([x["url_fiche"].split("exemple.fr/")[1] for x in (m, r, s)],
+                         ["candidats/a/sante#m", "candidats/a/sante#r", "candidats/a#s"])
+        self.assertLessEqual(set(m), set(js["champs"]))
 
     def test_presse_meme_instantane_et_relecture(self):
         sortie = self.dir / P.SORTIE
@@ -119,6 +155,33 @@ class PaquetTests(unittest.TestCase):
         d["proposals"] *= 2
         with self.assertRaises(ValueError):
             list(P.presse.lignes(d, "https://exemple.fr/", "v"))
+
+    def test_page_presse_reelle(self):
+        """La vraie page, avec ses médias : aucun champ oublié, aucun lien vers un fichier que le serveur ne publie pas."""
+        racine = Path(__file__).resolve().parents[1]
+        shutil.copyfile(racine / P.presse.MODELE, self.dir / P.presse.MODELE)
+        d = exemple()
+        d["meta"]["relecture_aleatoire"] = {"publiable": True, "relues": 120, "global": {"justes": 258, "lues": 466},
+                                            "fidelite": {"fideles": 116, "lues": 120}}
+        (self.dir / P.FICHIERS[3]).write_text(json.dumps(d))
+        P.construire(self.dir, self.dir / P.SORTIE)
+        page = (self.dir / P.SORTIE / "diffusion-atlas/presse.html").read_text(encoding="utf-8")
+        cites = set(re.findall(r'(?:src|href|poster)="presse/([^"]+)"', page)) | set(re.findall(r'/presse/([\w.-]+)"', page))
+        self.assertEqual(cites, set(P.presse.RESSOURCES_PRESSE))
+        self.assertNotRegex(page, r"\$\w")
+        for texte in ("enregistrée le 24 décembre 2026", "données du 23 décembre 2026", "Démonstration, 1\u00a0min 28\u00a0s, sans son",
+                      "<span>1:05</span> Vérifier &lt;la source&gt;", "258 cas sur 466 (55\u00a0%)"):
+            self.assertIn(texte, page, texte)
+        self.assertIn('preload="none"', page)   # la vidéo n'est chargée qu'à la demande
+        d["meta"]["relecture_aleatoire"]["publiable"] = False
+        self.assertEqual(P.presse.relecture_au_hasard(d), "")
+
+    def test_medias_versionnes_et_dates(self):
+        racine = Path(__file__).resolve().parents[1]
+        fiche = json.loads((racine / P.presse.CAPTURES).read_text(encoding="utf-8"))
+        self.assertTrue(all((racine / f).is_file() for f in P.presse.ENTREES))
+        self.assertTrue(P.presse.PC.date_fr(fiche["captures_le"]) and P.presse.PC.date_fr(fiche["corpus"]))
+        self.assertTrue(60 <= fiche["video"]["secondes"] <= 120 and fiche["video"]["legendes"])
 
     def test_canonical_address_is_required_except_for_a_trial(self):
         (self.dir / "web/constellation_2027.html").write_text(PAGE.split(">", 1)[1], encoding="utf-8")

@@ -10,6 +10,7 @@ let VISITE = null;
 const VISITE_DERNIERE = 6;
 function lancerVisite() {
   fermerAide();
+  mesurer("outil", "visite");
   const depart = serialiser(paramsVue());
   porteDepart();
   VISITE = { etape: 0, pas: 0, c: null, depart, y1: state.y };
@@ -294,9 +295,9 @@ const CHAPITRES = [null,
 function saReponse(p) {
   const [r] = p ? repondA(p) : [];
   if (!r) return [];
-  return [{ titre: "Sa réponse", facultatif: true,
+  return [{ titre: "Son classement sur le sujet", facultatif: true,
     cible: () => ensemble([...$("detail").querySelectorAll(".sj-bloc > h4, .sj-bloc .sj-reponse")], 5),
-    texte: `Sur «\u00a0${sujets().get(p.st).label}\u00a0», la question est : «\u00a0${r[0].question}\u00a0» Cette proposition répond : «\u00a0${r[1]}\u00a0». Sa place sur les axes ne le dit pas : deux réponses opposées peuvent se trouver au même endroit.` }];
+    texte: `Sur «\u00a0${sujets().get(p.st).label}\u00a0», la question est : «\u00a0${r[0].question}\u00a0» Un modèle la range dans : «\u00a0${r[1]}\u00a0». Sa place sur les axes ne le dit pas : deux catégories opposées peuvent se trouver au même endroit.` }];
 }
 const MOT_EXEMPLE = "forêt";  // un mot d'usage courant, présent chez plusieurs candidats sans en désigner un
 function texteRecherche() {
@@ -322,7 +323,7 @@ function reglerPas(P) {
 // Commandes de la barre ; sur téléphone elles sont dans la feuille des réglages, désignée par son bouton.
 function commandes(ids) {
   const vues = ids.flatMap(id => ensemble([$(id)], 5)).filter(r => r.y + r.h > 0 && r.y < innerHeight);
-  return vues.length ? vues : ensemble([$("reglagesBtn")], 5);
+  return vues.length ? vues : ensemble([$(ids.includes("search") ? "chercherBtn" : "reglagesBtn")], 5);
 }
 // Les pas du chapitre en cours ; un pas facultatif sans rien à montrer est sauté.
 function pasVisite() {

@@ -3,6 +3,7 @@ import json
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -214,6 +215,30 @@ class ServeurContributionsTests(unittest.TestCase):
         codes = [self.requete(port, "POST", "/api/signalement", {**corps, "motif": f"Motif different {i}"})[0] for i in range(10)]
         self.assertEqual(codes.count(429), 1)
         self.assertEqual(self.requete(port, "POST", "/api/contribution", {"url": "https://exemple.fr/a"})[0], 200)
+
+    def test_premiers_depots_sans_recharger_export(self):
+        port = self.lancer()
+        publication = self.serveurs[-1].RequestHandlerClass.publication
+        publication.prechauffer()
+        with patch.object(CT, "lire_json", wraps=CT.lire_json) as lectures:
+            signal = {"uid": "m-roussel-0001", "categorie": "annotation", "motif": "Le signe est inversé."}
+            self.assertEqual(self.requete(port, "POST", "/api/signalement", signal)[0], 200)
+            self.assertEqual(self.requete(port, "POST", "/api/contribution", {"url": "https://exemple.fr/b"})[0], 200)
+            self.assertNotIn(self.dir / SC.EXPORT, [appel.args[0] for appel in lectures.call_args_list])
+        B.ecrire_json(self.dir / SC.EXPORT, {"proposals": []})
+        self.assertIn("inconnue", self.requete(port, "POST", "/api/signalement", signal)[1]["erreur"])
+
+    def test_echec_ecriture_des_deux_formulaires(self):
+        port = self.lancer()
+        signal = {"uid": "m-roussel-0001", "categorie": "annotation", "motif": "Le signe est inversé."}
+        for route, corps in [("signalement", signal), ("contribution", {"url": "https://exemple.fr/b"})]:
+            with self.subTest(route=route), self.assertLogs(level="ERROR") as journal, \
+                    patch.object(CT, "ecrire_json", side_effect=PermissionError(13, "chemin privé")):
+                status, reponse = self.requete(port, "POST", "/api/" + route, corps)
+                self.assertEqual(status, 503)
+                self.assertNotIn("chemin privé", reponse["erreur"])
+                self.assertNotIn("127.0.0.1", str(journal.output))
+                self.assertNotIn("inversé", str(journal.output))
 
     def test_closed(self):
         port = self.lancer(contributions=False)

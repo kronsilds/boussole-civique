@@ -90,6 +90,46 @@ class RecherchePagesTests(unittest.TestCase):
         self.assertIn("2 candidats", tous["message"])
         self.assertEqual(self.chercher(candidat="zz")[0], 400)
 
+    def test_fiches_sans_poids_propre(self):
+        """Une reprise se lit et se trouve sous la fiche qui la porte ; un texte sans mesure reste sur la page du candidat."""
+        roles = {"m-a-2": {"ro": "reprise", "rv": "m-a-3"}, "m-a-3": {"ro": "incluse", "rv": "m-a-1"},
+                 "m-a-4": {"ro": "sans_mesure", "t": None}, "m-a-5": {"ro": "a_classer", "t": None}}
+        export = {**EXPORT, "proposals": [{**p, **roles.get(p["id"], {})} for p in EXPORT["proposals"] + [
+            {"id": f"m-a-{n}", "c": "a", "t": "sante", "title": f"Fiche {n}", "quote": f"citation {n}"} for n in (3, 4, 5)]]}
+        corpus = SC.PC.Corpus(export)
+        self.assertEqual([p["id"] for p in corpus.rattachees["m-a-1"]], ["m-a-2", "m-a-3"])
+        self.assertEqual(corpus.total("a"), 1)
+        html = SC.PC.pages(export)["/candidats/a"]
+        for n in range(1, 6):
+            self.assertEqual(html.count(f'id="m-a-{n}"'), 1, n)
+        self.assertLess(html.index('id="m-a-1"'), html.index('id="m-a-2"'))
+        self.assertIn('id="sans-mesure"', html)
+        self.assertIn('id="a-classer"', html)
+        trouve = {"resultats": [["m-a-2", .6], ["m-a-1", .5], ["m-a-4", .4]], "faible": False}
+        resultats = SC.resultats_html(corpus, trouve, "a")
+        self.assertEqual(sum(str(v).count("<article") for v in resultats.values()), 1)
+
+    def test_une_adresse_sans_page_mene_a_la_plus_proche(self):
+        export = {**EXPORT, "themes": EXPORT["themes"] + [{"id": "culture", "label": "Culture"}],
+                  "sous_themes": [{"id": "hopital", "t": "sante", "label": "Hôpital", "page": True}],
+                  "proposals": [{**p, "st": "hopital"} for p in EXPORT["proposals"]]}
+        corpus = SC.PC.Corpus(export)
+        for chemin, vers in (("/candidats/a/culture", "/candidats/a"), ("/themes/culture/hopital", "/themes/sante/hopital"),
+                             ("/themes/sante/ancien-sujet", "/themes/sante"), ("/candidats/a/sante", None),
+                             ("/candidats/a/inconnu", None), ("/candidats/zoe/culture", None), ("/themes/culture/ancien", None)):
+            with self.subTest(chemin):
+                self.assertEqual(corpus.redirection(chemin), vers)
+
+    def test_proximite_faible_avec_et_sans_resultat(self):
+        corpus = SC.PC.Corpus(EXPORT)
+        note = "Le lien avec votre recherche peut être indirect."
+        trouve = {"resultats": [["m-a-1", 0.31]], "faible": True}
+        self.assertEqual(SC.resultats_html(corpus, trouve, "a")["message"], "1 proposition trouvée · " + note)
+        self.assertEqual(SC.resultats_html(corpus, trouve, "")["message"],
+                         "Résultats pour 1 candidat · 3 propositions au plus par candidat · " + note)
+        trouve["resultats"] = []
+        self.assertEqual(SC.resultats_html(corpus, trouve, "a")["message"], "Aucune proposition assez proche de ce sujet.")
+
 
 if __name__ == "__main__":
     unittest.main()

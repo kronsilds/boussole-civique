@@ -1,0 +1,61 @@
+{
+  "captures_le": "2026-12-24",
+  "corpus": "2026-12-23T21:42:57+00:00",
+  "video": {
+    "secondes": 87,
+    "legendes": [
+      [
+        0.0,
+        "Chaque étoile est un candidat, placé d’après ses propositions"
+      ],
+      [
+        3.6,
+        "Autour de lui, les thèmes de son programme"
+      ],
+      [
+        7.9,
+        "Les deux axes sont au choix"
+      ],
+      [
+        14.6,
+        "On peut aussi partir d’un sujet précis"
+      ],
+      [
+        22.0,
+        "Les propositions sont rangées par réponse. Ce classement est automatique"
+      ],
+      [
+        27.0,
+        "Chaque fiche montre l’extrait du document et sa source"
+      ],
+      [
+        34.9,
+        "Une fiche par colonne de réponse, lue de la même façon"
+      ],
+      [
+        49.4,
+        "Sur la carte, des traits relient cette proposition aux autres réponses"
+      ],
+      [
+        54.8,
+        "Trait plein : une réponse de même catégorie"
+      ],
+      [
+        57.9,
+        "Trait barré : une réponse de catégorie opposée"
+      ],
+      [
+        61.8,
+        "Les rangées comparent les candidats choisis sur un même axe"
+      ],
+      [
+        75.3,
+        "Les cinq mêmes candidats sur la carte, tous thèmes réunis"
+      ],
+      [
+        82.1,
+        "Analyse automatique, partiellement relue : vérifier la source avant de citer"
+      ]
+    ]
+  }
+}

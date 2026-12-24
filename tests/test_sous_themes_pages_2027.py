@@ -94,13 +94,41 @@ class Reponses(unittest.TestCase):
         for a, b, attendu in (("A", "A", "meme"), ("A", "C", "oppose"), ("B", "C", "autre"), ("A", "X", "sans"), ("N", "N", "sans")):
             self.assertEqual(PC.relation([QUESTION], a, b), attendu, a + b)
 
+    def test_comparaisons_distinctes_et_categorie_sans_camps(self):
+        qs = [QUESTION, {**QUESTION, "cle": "g", "question": "Qui paie ?"}]
+        self.assertEqual(PC.relation(qs, "AA", "AC"), "mixte")
+        export = jeu_repondu([None, None, None])
+        export["sous_themes"][0]["q"] = qs
+        export["proposals"][0]["rp"] = ["A", "A"]
+        export["proposals"][1]["rp"] = ["A", "C"]
+        def extrait():
+            return PC.pages(export)["/themes/sante/hopital"].split('<article id="m-c0-0"')[1].split("</article>")[0]
+        haut, bas = extrait().split("Qui paie ?")
+        self.assertIn("= même catégorie de réponse", haut)
+        self.assertNotIn("≠ catégorie de réponse opposée", haut)
+        self.assertIn("≠ catégorie de réponse opposée", bas)
+        self.assertNotIn("= même catégorie de réponse", bas)
+        export["sous_themes"][0]["q"] = [{**QUESTION, "camps": []}]
+        description = extrait()
+        self.assertIn("même catégorie descriptive", description)
+        self.assertNotIn("même catégorie de réponse", description)
+        self.assertNotIn("opposées", description)
+        export["sous_themes"][0]["q"] = [QUESTION, {**QUESTION, "cle": "g", "camps": []}]
+        export["proposals"][0]["rp"] = ["N", "A"]
+        export["proposals"][1]["rp"] = ["A", "A"]
+        consultation = extrait()
+        self.assertIn("<b>Réponse non déterminée d’après l’extrait</b>", consultation)
+        self.assertLess(consultation.index(f"<b>{QUESTION['options']['A']}</b>"), consultation.index("Réponse non déterminée"))  # la réponse trouvée d'abord
+        self.assertIn("même catégorie descriptive", consultation)
+        self.assertNotIn("catégorie de réponse opposée", consultation)
+
     def test_la_page_classe_les_autres_candidats(self):
         page = PC.pages(jeu_repondu(["C", "C", "A", "B"]))["/themes/sante/hopital"]
         premier = page.split('<article id="m-c0-0"')[1].split("</article>")[0]
         self.assertIn("<b>Ouvrir</b>", premier)
-        self.assertIn("= même réponse : <b>1</b>", premier)
-        self.assertIn("≠ réponse opposée : <b>1</b>", premier)
-        self.assertIn("· autre réponse : <b>1</b>", premier)
+        self.assertIn("= même catégorie de réponse : <b>1</b>", premier)
+        self.assertIn("≠ catégorie de réponse opposée : <b>1</b>", premier)
+        self.assertIn("· autre catégorie : <b>1</b>", premier)
         self.assertIn("non vérifié", page)
         self.assertIn('href="/#carte?sujet=hopital"', page)
         self.assertIn('href="/#carte?sujet=hopital&amp;proposition=m-c0-0"', page)
@@ -137,25 +165,27 @@ class Reponses(unittest.TestCase):
     def test_pas_encore_lue_n_est_pas_sans_reponse(self):
         page = PC.pages(jeu_repondu(["X", None, "A"]))["/themes/sante/hopital"]
         article = lambda uid: page.split(f'<article id="{uid}"')[1].split("</article>")[0]
-        self.assertIn("Ne répond pas à la question", article("m-c0-0"))
-        self.assertNotIn("Ne répond pas", article("m-c1-0"))
+        self.assertIn("Ne touche pas à la question du sujet : la proposition porte sur un autre aspect.", article("m-c0-0"))
+        self.assertNotIn("Ne touche pas", article("m-c1-0"))
         self.assertNotIn('class="rep"', article("m-c1-0"))
 
     def test_sans_question_la_page_n_annonce_aucune_reponse(self):
         export = jeu_repondu(["C", "A", "B"])
         del export["sous_themes"][0]["q"]
         page = PC.pages(export)["/themes/sante/hopital"]
-        self.assertNotIn("même réponse", page)
+        self.assertNotIn("même catégorie", page)
         self.assertNotIn('class="rep', page.split("<main>")[1])
 
     def test_reponses_posees_sur_l_export_si_le_texte_n_a_pas_change(self):
         with tempfile.TemporaryDirectory() as dossier:
             d, export = Path(dossier), jeu_repondu([None, None, None])
             export["sous_themes"][0].pop("q")
-            lues = {row["id"]: {"st": "hopital", "texte": R.empreinte_texte(row), "codes": ["A"]} for row in export["proposals"]}
+            lu = R.Lu({"hopital": [QUESTION]}, {}, {}, {}, {})
+            lues = {row["id"]: {**R.signature(row, lu), "codes": ["A"]} for row in export["proposals"]}
             lues["m-c1-0"]["texte"] = "ancien"
             (d / R.QUESTIONS).write_text(json.dumps({"questions": {"hopital": [QUESTION]}}), encoding="utf-8")
-            (d / R.REPONSES).write_text(json.dumps({"reponses": lues, "corrections": {"m-c2-0": {"codes": ["N"]}}}), encoding="utf-8")
+            corr = R.correction_de(export["proposals"][2], lu, ["N"], "Non établi")
+            (d / R.REPONSES).write_text(json.dumps({"reponses": lues, "corrections": {"m-c2-0": corr}}), encoding="utf-8")
             self.assertEqual(R.completer_export(export, d), 2)
             self.assertEqual([row.get("rp") for row in export["proposals"]], [["A"], None, ["N"]])
             self.assertEqual(export["sous_themes"][0]["q"], [QUESTION])

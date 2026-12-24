@@ -1,0 +1,1280 @@
+[
+ {
+  "id": "elevage-animaux",
+  "categorie": "agriculture",
+  "libelle": "Élevage et bien-être animal",
+  "etat": "existant"
+ },
+ {
+  "id": "peche",
+  "categorie": "agriculture",
+  "libelle": "Pêche et produits de la mer",
+  "etat": "existant"
+ },
+ {
+  "id": "pac-aides",
+  "categorie": "agriculture",
+  "libelle": "PAC et aides agricoles",
+  "etat": "existant"
+ },
+ {
+  "id": "souverainete-alimentaire",
+  "categorie": "agriculture",
+  "libelle": "Souveraineté alimentaire",
+  "etat": "existant"
+ },
+ {
+  "id": "revenu-agriculteurs",
+  "categorie": "agriculture",
+  "libelle": "Revenus et prix des produits agricoles",
+  "etat": "existant"
+ },
+ {
+  "id": "foncier-installation",
+  "categorie": "agriculture",
+  "libelle": "Foncier agricole et installation",
+  "etat": "existant"
+ },
+ {
+  "id": "transition-agricole",
+  "categorie": "agriculture",
+  "libelle": "Transition agricole",
+  "etat": "existant"
+ },
+ {
+  "id": "alimentation",
+  "categorie": "agriculture",
+  "libelle": "Alimentation et restauration collective",
+  "etat": "nouveau"
+ },
+ {
+  "id": "lieux-culturels",
+  "categorie": "culture",
+  "libelle": "Lieux et accès à la culture",
+  "etat": "existant"
+ },
+ {
+  "id": "concentration-medias",
+  "categorie": "culture",
+  "libelle": "Concentration et indépendance des médias",
+  "etat": "existant"
+ },
+ {
+  "id": "audiovisuel-public",
+  "categorie": "culture",
+  "libelle": "Audiovisuel public et financement des médias",
+  "etat": "existant"
+ },
+ {
+  "id": "politique-culturelle",
+  "categorie": "culture",
+  "libelle": "Politique culturelle et francophonie",
+  "etat": "existant"
+ },
+ {
+  "id": "patrimoine",
+  "categorie": "culture",
+  "libelle": "Patrimoine et restitutions",
+  "etat": "existant"
+ },
+ {
+  "id": "artistes-auteurs",
+  "categorie": "culture",
+  "libelle": "Artistes et auteurs",
+  "etat": "existant"
+ },
+ {
+  "id": "publicite-audiovisuel-prive",
+  "categorie": "culture",
+  "libelle": "Publicité et audiovisuel privé",
+  "etat": "existant"
+ },
+ {
+  "id": "presse-lecture",
+  "categorie": "culture",
+  "libelle": "Presse, lecture, jeux vidéo et industries culturelles",
+  "etat": "élargi"
+ },
+ {
+  "id": "memoire",
+  "categorie": "culture",
+  "libelle": "Mémoire, commémorations et symboles de la République",
+  "etat": "nouveau"
+ },
+ {
+  "id": "adaptation-climat",
+  "categorie": "ecologie",
+  "libelle": "Adaptation au changement climatique",
+  "etat": "existant"
+ },
+ {
+  "id": "biodiversite",
+  "categorie": "ecologie",
+  "libelle": "Biodiversité et espaces protégés",
+  "etat": "existant"
+ },
+ {
+  "id": "planification-ecologique",
+  "categorie": "ecologie",
+  "libelle": "Planification écologique",
+  "etat": "existant"
+ },
+ {
+  "id": "pollutions-moratoires",
+  "categorie": "ecologie",
+  "libelle": "Pollutions, plastiques et usages de l'eau",
+  "etat": "existant"
+ },
+ {
+  "id": "economie-circulaire",
+  "categorie": "ecologie",
+  "libelle": "Réemploi, réparation et déchets",
+  "etat": "existant"
+ },
+ {
+  "id": "justice-environnementale",
+  "categorie": "ecologie",
+  "libelle": "Responsabilité environnementale",
+  "etat": "existant"
+ },
+ {
+  "id": "forets",
+  "categorie": "ecologie",
+  "libelle": "Forêts",
+  "etat": "existant"
+ },
+ {
+  "id": "faune-sauvage",
+  "categorie": "ecologie",
+  "libelle": "Faune sauvage et chasse",
+  "etat": "existant"
+ },
+ {
+  "id": "vehicules-electriques",
+  "categorie": "ecologie",
+  "libelle": "Véhicules électriques",
+  "etat": "existant"
+ },
+ {
+  "id": "taxe-carbone",
+  "categorie": "ecologie",
+  "libelle": "Carbone et neutralité climatique",
+  "etat": "existant"
+ },
+ {
+  "id": "fret-transports",
+  "categorie": "ecologie",
+  "libelle": "Fret, rail et mobilités",
+  "etat": "existant"
+ },
+ {
+  "id": "industrie",
+  "categorie": "economie",
+  "libelle": "Industrie et relocalisation",
+  "etat": "existant"
+ },
+ {
+  "id": "financement-investissement",
+  "categorie": "economie",
+  "libelle": "Épargne, banques et investissement",
+  "etat": "existant"
+ },
+ {
+  "id": "commerce-importations",
+  "categorie": "economie",
+  "libelle": "Commerce, importations et concurrence",
+  "etat": "existant"
+ },
+ {
+  "id": "simplification-entreprises",
+  "categorie": "economie",
+  "libelle": "Simplification pour les entreprises",
+  "etat": "existant"
+ },
+ {
+  "id": "aides-entreprises",
+  "categorie": "economie",
+  "libelle": "Aides publiques aux entreprises",
+  "etat": "existant"
+ },
+ {
+  "id": "dette-deficit",
+  "categorie": "economie",
+  "libelle": "Déficit, dette et budget",
+  "etat": "existant"
+ },
+ {
+  "id": "ess",
+  "categorie": "economie",
+  "libelle": "Économie sociale et solidaire",
+  "etat": "existant"
+ },
+ {
+  "id": "salaires-smic",
+  "categorie": "economie",
+  "libelle": "Salaires et SMIC",
+  "etat": "existant"
+ },
+ {
+  "id": "investissements-etrangers",
+  "categorie": "economie",
+  "libelle": "Investissements étrangers et actionnaires",
+  "etat": "existant"
+ },
+ {
+  "id": "prix-alimentaires",
+  "categorie": "economie",
+  "libelle": "Prix, marges et inflation",
+  "etat": "existant"
+ },
+ {
+  "id": "minima-sociaux",
+  "categorie": "economie",
+  "libelle": "Garantie de revenu et pauvreté",
+  "etat": "existant"
+ },
+ {
+  "id": "monnaie-bce",
+  "categorie": "economie",
+  "libelle": "Monnaie, BCE et franc",
+  "etat": "existant"
+ },
+ {
+  "id": "privatisations-entreprises-publiques",
+  "categorie": "economie",
+  "libelle": "Nationalisations, privatisations et entreprises publiques",
+  "etat": "existant"
+ },
+ {
+  "id": "tpe-pme-artisans",
+  "categorie": "economie",
+  "libelle": "TPE, PME et artisans",
+  "etat": "existant"
+ },
+ {
+  "id": "assurance",
+  "categorie": "economie",
+  "libelle": "Assurance",
+  "etat": "existant"
+ },
+ {
+  "id": "modele-economique",
+  "categorie": "economie",
+  "libelle": "Modèle économique et croissance",
+  "etat": "nouveau"
+ },
+ {
+  "id": "tourisme",
+  "categorie": "economie",
+  "libelle": "Tourisme",
+  "etat": "nouveau"
+ },
+ {
+  "id": "consommation",
+  "categorie": "economie",
+  "libelle": "Consommation et publicité",
+  "etat": "nouveau"
+ },
+ {
+  "id": "formation-orientation",
+  "categorie": "education",
+  "libelle": "Orientation et formations professionnelles",
+  "etat": "existant"
+ },
+ {
+  "id": "enseignants",
+  "categorie": "education",
+  "libelle": "Enseignants : recrutement et statut",
+  "etat": "existant"
+ },
+ {
+  "id": "recherche-universites",
+  "categorie": "education",
+  "libelle": "Recherche et universités",
+  "etat": "existant"
+ },
+ {
+  "id": "savoirs-fondamentaux",
+  "categorie": "education",
+  "libelle": "Savoirs fondamentaux et programmes",
+  "etat": "existant"
+ },
+ {
+  "id": "parcoursup-examens",
+  "categorie": "education",
+  "libelle": "Parcoursup, brevet et baccalauréat",
+  "etat": "existant"
+ },
+ {
+  "id": "vie-scolaire",
+  "categorie": "education",
+  "libelle": "Vie scolaire, harcèlement, éducation à la vie affective",
+  "etat": "existant"
+ },
+ {
+  "id": "bourses-etudiants",
+  "categorie": "education",
+  "libelle": "Bourses et vie étudiante",
+  "etat": "existant"
+ },
+ {
+  "id": "autonomie-etablissements",
+  "categorie": "education",
+  "libelle": "Autonomie et évaluation des établissements",
+  "etat": "existant"
+ },
+ {
+  "id": "rythmes-scolaires",
+  "categorie": "education",
+  "libelle": "Rythmes et temps scolaires",
+  "etat": "existant"
+ },
+ {
+  "id": "eleves-handicapes",
+  "categorie": "education",
+  "libelle": "Élèves en situation de handicap",
+  "etat": "existant"
+ },
+ {
+  "id": "batiments-scolaires",
+  "categorie": "education",
+  "libelle": "Bâtiments scolaires",
+  "etat": "existant"
+ },
+ {
+  "id": "classes-prioritaire",
+  "categorie": "education",
+  "libelle": "Taille des classes et éducation prioritaire",
+  "etat": "existant"
+ },
+ {
+  "id": "ecole-privee-mixite",
+  "categorie": "education",
+  "libelle": "École privée, instruction en famille et mixité",
+  "etat": "élargi"
+ },
+ {
+  "id": "service-civique-national",
+  "categorie": "education",
+  "libelle": "Service civique, service national et formation des jeunes",
+  "etat": "existant"
+ },
+ {
+  "id": "internats-soutien",
+  "categorie": "education",
+  "libelle": "Internats et soutien scolaire",
+  "etat": "existant"
+ },
+ {
+  "id": "gratuite-ecole",
+  "categorie": "education",
+  "libelle": "Gratuité de l'école",
+  "etat": "nouveau"
+ },
+ {
+  "id": "politique-ecole",
+  "categorie": "education",
+  "libelle": "Politique scolaire : priorités et moyens",
+  "etat": "nouveau"
+ },
+ {
+  "id": "groupes-evaluation",
+  "categorie": "education",
+  "libelle": "Collège, groupes de niveau et évaluation des élèves",
+  "etat": "nouveau"
+ },
+ {
+  "id": "formation-reconversion",
+  "categorie": "emploi",
+  "libelle": "Formation et reconversion",
+  "etat": "existant"
+ },
+ {
+  "id": "democratie-entreprise",
+  "categorie": "emploi",
+  "libelle": "Pouvoir des salariés dans l'entreprise",
+  "etat": "existant"
+ },
+ {
+  "id": "creation-emplois-jeunes",
+  "categorie": "emploi",
+  "libelle": "Création d'emplois et emploi des jeunes",
+  "etat": "existant"
+ },
+ {
+  "id": "temps-de-travail",
+  "categorie": "emploi",
+  "libelle": "Temps de travail",
+  "etat": "existant"
+ },
+ {
+  "id": "assurance-chomage",
+  "categorie": "emploi",
+  "libelle": "Assurance chômage",
+  "etat": "existant"
+ },
+ {
+  "id": "code-du-travail",
+  "categorie": "emploi",
+  "libelle": "Droit du travail",
+  "etat": "existant"
+ },
+ {
+  "id": "discriminations-travail",
+  "categorie": "emploi",
+  "libelle": "Discriminations et conditions de travail",
+  "etat": "existant"
+ },
+ {
+  "id": "statuts-metiers",
+  "categorie": "emploi",
+  "libelle": "Statuts et revalorisation des métiers",
+  "etat": "existant"
+ },
+ {
+  "id": "securite-emploi-formation",
+  "categorie": "emploi",
+  "libelle": "Sécurité d'emploi et de formation",
+  "etat": "existant"
+ },
+ {
+  "id": "emploi-seniors",
+  "categorie": "emploi",
+  "libelle": "Emploi des seniors",
+  "etat": "nouveau"
+ },
+ {
+  "id": "prix-electricite",
+  "categorie": "energie",
+  "libelle": "Prix de l'électricité",
+  "etat": "existant"
+ },
+ {
+  "id": "renouvelables",
+  "categorie": "energie",
+  "libelle": "Éolien, solaire et énergies renouvelables",
+  "etat": "existant"
+ },
+ {
+  "id": "renovation-energetique",
+  "categorie": "energie",
+  "libelle": "Sobriété et rénovation énergétique",
+  "etat": "élargi"
+ },
+ {
+  "id": "nucleaire",
+  "categorie": "energie",
+  "libelle": "Nucléaire",
+  "etat": "existant"
+ },
+ {
+  "id": "sortie-fossiles",
+  "categorie": "energie",
+  "libelle": "Énergies fossiles et dépendance",
+  "etat": "existant"
+ },
+ {
+  "id": "barrages",
+  "categorie": "energie",
+  "libelle": "Barrages hydroélectriques",
+  "etat": "existant"
+ },
+ {
+  "id": "souverainete-energetique",
+  "categorie": "energie",
+  "libelle": "Indépendance et souveraineté énergétique",
+  "etat": "existant"
+ },
+ {
+  "id": "electricite-decarbonee",
+  "categorie": "energie",
+  "libelle": "Électricité décarbonée et électrification",
+  "etat": "existant"
+ },
+ {
+  "id": "aides-energie",
+  "categorie": "energie",
+  "libelle": "Aides à l'énergie",
+  "etat": "existant"
+ },
+ {
+  "id": "sortie-traites",
+  "categorie": "europe",
+  "libelle": "Traités, sortie de l'UE et libre-échange",
+  "etat": "existant"
+ },
+ {
+  "id": "cooperation-europeenne",
+  "categorie": "europe",
+  "libelle": "Coopération entre États européens",
+  "etat": "existant"
+ },
+ {
+  "id": "regles-marche-europeen",
+  "categorie": "europe",
+  "libelle": "Règles et marché européens",
+  "etat": "existant"
+ },
+ {
+  "id": "budget-europeen",
+  "categorie": "europe",
+  "libelle": "Budget et fonds européens",
+  "etat": "existant"
+ },
+ {
+  "id": "souverainete-europeenne",
+  "categorie": "europe",
+  "libelle": "Souveraineté européenne",
+  "etat": "existant"
+ },
+ {
+  "id": "surtransposition",
+  "categorie": "europe",
+  "libelle": "Directives et surtransposition",
+  "etat": "existant"
+ },
+ {
+  "id": "harmonisation",
+  "categorie": "europe",
+  "libelle": "Harmonisation sociale, fiscale et écologique",
+  "etat": "existant"
+ },
+ {
+  "id": "elargissement-ue",
+  "categorie": "europe",
+  "libelle": "Élargissement de l'Union européenne",
+  "etat": "existant"
+ },
+ {
+  "id": "federalisme-europeen",
+  "categorie": "europe",
+  "libelle": "Fédéralisme européen",
+  "etat": "existant"
+ },
+ {
+  "id": "petite-enfance-enfance",
+  "categorie": "famille",
+  "libelle": "Petite enfance et protection de l'enfance",
+  "etat": "existant"
+ },
+ {
+  "id": "allocations-familiales",
+  "categorie": "famille",
+  "libelle": "Politique familiale, séparations et pensions alimentaires",
+  "etat": "élargi"
+ },
+ {
+  "id": "egalite-femmes-hommes",
+  "categorie": "famille",
+  "libelle": "Égalité femmes-hommes, droits LGBT et lutte contre les discriminations",
+  "etat": "élargi"
+ },
+ {
+  "id": "conges-aidants",
+  "categorie": "famille",
+  "libelle": "Congés parentaux et aidants",
+  "etat": "existant"
+ },
+ {
+  "id": "jeunesse-associations",
+  "categorie": "famille",
+  "libelle": "Jeunesse et vie associative",
+  "etat": "existant"
+ },
+ {
+  "id": "filiation-bioethique",
+  "categorie": "famille",
+  "libelle": "Filiation et bioéthique",
+  "etat": "existant"
+ },
+ {
+  "id": "animaux-compagnie",
+  "categorie": "famille",
+  "libelle": "Animaux de compagnie",
+  "etat": "existant"
+ },
+ {
+  "id": "pauvrete-minima",
+  "categorie": "famille",
+  "libelle": "Pauvreté et minima sociaux",
+  "etat": "existant"
+ },
+ {
+  "id": "sport-loisirs",
+  "categorie": "famille",
+  "libelle": "Sport, loisirs et vacances",
+  "etat": "nouveau"
+ },
+ {
+  "id": "lien-social",
+  "categorie": "famille",
+  "libelle": "Lien social, isolement et deuil",
+  "etat": "nouveau"
+ },
+ {
+  "id": "financement-securite-sociale",
+  "categorie": "fiscalite",
+  "libelle": "Sécurité sociale : financement et gouvernance",
+  "etat": "élargi"
+ },
+ {
+  "id": "succession-patrimoine",
+  "categorie": "fiscalite",
+  "libelle": "Héritage et patrimoine",
+  "etat": "existant"
+ },
+ {
+  "id": "fraude-fiscale",
+  "categorie": "fiscalite",
+  "libelle": "Fraude et évasion fiscales",
+  "etat": "existant"
+ },
+ {
+  "id": "fiscalite-ecologique",
+  "categorie": "fiscalite",
+  "libelle": "Fiscalité écologique et carbone",
+  "etat": "existant"
+ },
+ {
+  "id": "exonerations-credits",
+  "categorie": "fiscalite",
+  "libelle": "Exonérations et crédits d'impôt",
+  "etat": "existant"
+ },
+ {
+  "id": "fiscalite-immobiliere",
+  "categorie": "fiscalite",
+  "libelle": "Fiscalité immobilière",
+  "etat": "existant"
+ },
+ {
+  "id": "tva",
+  "categorie": "fiscalite",
+  "libelle": "TVA et taxes sur la consommation",
+  "etat": "existant"
+ },
+ {
+  "id": "impots-production",
+  "categorie": "fiscalite",
+  "libelle": "Impôts de production et des entreprises",
+  "etat": "existant"
+ },
+ {
+  "id": "niches-fiscales",
+  "categorie": "fiscalite",
+  "libelle": "Niches fiscales",
+  "etat": "existant"
+ },
+ {
+  "id": "fiscalite-capital",
+  "categorie": "fiscalite",
+  "libelle": "Fiscalité du capital",
+  "etat": "existant"
+ },
+ {
+  "id": "impot-revenu",
+  "categorie": "fiscalite",
+  "libelle": "Impôt sur le revenu et réforme fiscale",
+  "etat": "nouveau"
+ },
+ {
+  "id": "integration-nationalite",
+  "categorie": "immigration",
+  "libelle": "Intégration, séjour et nationalité",
+  "etat": "existant"
+ },
+ {
+  "id": "expulsions-retention",
+  "categorie": "immigration",
+  "libelle": "Expulsions et rétention",
+  "etat": "existant"
+ },
+ {
+  "id": "asile",
+  "categorie": "immigration",
+  "libelle": "Droit d'asile",
+  "etat": "existant"
+ },
+ {
+  "id": "frontieres-schengen",
+  "categorie": "immigration",
+  "libelle": "Frontières et Schengen",
+  "etat": "existant"
+ },
+ {
+  "id": "immigration-travail",
+  "categorie": "immigration",
+  "libelle": "Immigration de travail et quotas",
+  "etat": "existant"
+ },
+ {
+  "id": "politique-migratoire",
+  "categorie": "immigration",
+  "libelle": "Politique migratoire d'ensemble",
+  "etat": "nouveau"
+ },
+ {
+  "id": "referendum",
+  "categorie": "institutions",
+  "libelle": "Référendum et Constitution",
+  "etat": "existant"
+ },
+ {
+  "id": "normes-administration",
+  "categorie": "institutions",
+  "libelle": "Normes et simplification administrative",
+  "etat": "existant"
+ },
+ {
+  "id": "decentralisation",
+  "categorie": "institutions",
+  "libelle": "Régions, communes et décentralisation",
+  "etat": "existant"
+ },
+ {
+  "id": "participation-citoyenne",
+  "categorie": "institutions",
+  "libelle": "Démocratie participative",
+  "etat": "existant"
+ },
+ {
+  "id": "droits-libertes",
+  "categorie": "institutions",
+  "libelle": "Droits et libertés, lanceurs d'alerte",
+  "etat": "existant"
+ },
+ {
+  "id": "haute-fonction-publique",
+  "categorie": "institutions",
+  "libelle": "Administration d'État",
+  "etat": "existant"
+ },
+ {
+  "id": "mode-de-scrutin",
+  "categorie": "institutions",
+  "libelle": "Mode de scrutin et vote",
+  "etat": "existant"
+ },
+ {
+  "id": "transparence-lobbying",
+  "categorie": "institutions",
+  "libelle": "Vie politique : financement, transparence et lobbying",
+  "etat": "élargi"
+ },
+ {
+  "id": "conflits-interets",
+  "categorie": "institutions",
+  "libelle": "Pantouflage et conflits d'intérêts",
+  "etat": "existant"
+ },
+ {
+  "id": "pouvoirs-president-parlement",
+  "categorie": "institutions",
+  "libelle": "Président, gouvernement et Parlement",
+  "etat": "existant"
+ },
+ {
+  "id": "sixieme-republique",
+  "categorie": "institutions",
+  "libelle": "Refondation de la République",
+  "etat": "existant"
+ },
+ {
+  "id": "privileges-elus",
+  "categorie": "institutions",
+  "libelle": "Privilèges des élus et statut des anciens présidents",
+  "etat": "existant"
+ },
+ {
+  "id": "protection-animale-droit",
+  "categorie": "institutions",
+  "libelle": "Bien-être et protection des animaux",
+  "etat": "existant"
+ },
+ {
+  "id": "laicite",
+  "categorie": "institutions",
+  "libelle": "Laïcité, cultes et dérives sectaires",
+  "etat": "nouveau"
+ },
+ {
+  "id": "justice-constitutionnelle",
+  "categorie": "institutions",
+  "libelle": "Conseil constitutionnel et contrôle des lois",
+  "etat": "nouveau"
+ },
+ {
+  "id": "proche-orient",
+  "categorie": "international",
+  "libelle": "Palestine, Israël et Proche-Orient",
+  "etat": "existant"
+ },
+ {
+  "id": "defense-armees",
+  "categorie": "international",
+  "libelle": "Défense, armées et budget militaire",
+  "etat": "existant"
+ },
+ {
+  "id": "accords-commerciaux",
+  "categorie": "international",
+  "libelle": "Accords commerciaux et sanctions",
+  "etat": "existant"
+ },
+ {
+  "id": "diplomatie",
+  "categorie": "international",
+  "libelle": "Diplomatie et coopération",
+  "etat": "existant"
+ },
+ {
+  "id": "afrique-francophonie",
+  "categorie": "international",
+  "libelle": "Afrique et francophonie",
+  "etat": "existant"
+ },
+ {
+  "id": "onu-droit-international",
+  "categorie": "international",
+  "libelle": "ONU et droit international",
+  "etat": "existant"
+ },
+ {
+  "id": "defense-europeenne",
+  "categorie": "international",
+  "libelle": "Défense européenne",
+  "etat": "existant"
+ },
+ {
+  "id": "marine",
+  "categorie": "international",
+  "libelle": "Marine et forces navales",
+  "etat": "existant"
+ },
+ {
+  "id": "desarmement",
+  "categorie": "international",
+  "libelle": "Armes nucléaires et désarmement",
+  "etat": "existant"
+ },
+ {
+  "id": "cyber-drones",
+  "categorie": "international",
+  "libelle": "Cyberdéfense, drones et IA militaire",
+  "etat": "existant"
+ },
+ {
+  "id": "otan-dissuasion",
+  "categorie": "international",
+  "libelle": "OTAN et dissuasion nucléaire",
+  "etat": "existant"
+ },
+ {
+  "id": "aide-developpement",
+  "categorie": "international",
+  "libelle": "Aide au développement",
+  "etat": "existant"
+ },
+ {
+  "id": "ukraine",
+  "categorie": "international",
+  "libelle": "Ukraine et Russie",
+  "etat": "existant"
+ },
+ {
+  "id": "espace",
+  "categorie": "international",
+  "libelle": "Espace",
+  "etat": "existant"
+ },
+ {
+  "id": "urbanisme-construction",
+  "categorie": "logement",
+  "libelle": "Urbanisme et procédures de construction",
+  "etat": "existant"
+ },
+ {
+  "id": "logement-social",
+  "categorie": "logement",
+  "libelle": "Logement social",
+  "etat": "existant"
+ },
+ {
+  "id": "renovation-logement",
+  "categorie": "logement",
+  "libelle": "Rénovation des logements",
+  "etat": "existant"
+ },
+ {
+  "id": "hebergement-urgence",
+  "categorie": "logement",
+  "libelle": "Hébergement d'urgence",
+  "etat": "existant"
+ },
+ {
+  "id": "production-logements",
+  "categorie": "logement",
+  "libelle": "Production de logements",
+  "etat": "existant"
+ },
+ {
+  "id": "loyers",
+  "categorie": "logement",
+  "libelle": "Loyers et location",
+  "etat": "existant"
+ },
+ {
+  "id": "accession-propriete",
+  "categorie": "logement",
+  "libelle": "Accession à la propriété",
+  "etat": "existant"
+ },
+ {
+  "id": "locations-touristiques",
+  "categorie": "logement",
+  "libelle": "Meublés touristiques",
+  "etat": "existant"
+ },
+ {
+  "id": "expulsions",
+  "categorie": "logement",
+  "libelle": "Expulsions, squats et occupations illicites",
+  "etat": "élargi"
+ },
+ {
+  "id": "logements-vacants",
+  "categorie": "logement",
+  "libelle": "Bureaux et logements vacants",
+  "etat": "existant"
+ },
+ {
+  "id": "dalo-droit-logement",
+  "categorie": "logement",
+  "libelle": "DALO et droit au logement",
+  "etat": "existant"
+ },
+ {
+  "id": "speculation-credit-immobilier",
+  "categorie": "logement",
+  "libelle": "Spéculation immobilière et crédit",
+  "etat": "existant"
+ },
+ {
+  "id": "action-logement",
+  "categorie": "logement",
+  "libelle": "Action Logement",
+  "etat": "existant"
+ },
+ {
+  "id": "aides-logement",
+  "categorie": "logement",
+  "libelle": "Aides au logement",
+  "etat": "nouveau"
+ },
+ {
+  "id": "acces-numerique",
+  "categorie": "numerique",
+  "libelle": "Accès et services numériques",
+  "etat": "existant"
+ },
+ {
+  "id": "plateformes-reseaux",
+  "categorie": "numerique",
+  "libelle": "Plateformes, réseaux sociaux et mineurs",
+  "etat": "existant"
+ },
+ {
+  "id": "ia-usages",
+  "categorie": "numerique",
+  "libelle": "Intelligence artificielle : usages et encadrement",
+  "etat": "existant"
+ },
+ {
+  "id": "souverainete-numerique",
+  "categorie": "numerique",
+  "libelle": "Souveraineté et infrastructures numériques",
+  "etat": "existant"
+ },
+ {
+  "id": "donnees",
+  "categorie": "numerique",
+  "libelle": "Données et logiciels libres",
+  "etat": "existant"
+ },
+ {
+  "id": "tech-europeenne",
+  "categorie": "numerique",
+  "libelle": "Industrie technologique européenne, quantique",
+  "etat": "existant"
+ },
+ {
+  "id": "place-numerique",
+  "categorie": "numerique",
+  "libelle": "Place et sobriété du numérique",
+  "etat": "nouveau"
+ },
+ {
+  "id": "nouvelle-caledonie",
+  "categorie": "outre_mer",
+  "libelle": "Nouvelle-Calédonie",
+  "etat": "existant"
+ },
+ {
+  "id": "vie-chere-outre-mer",
+  "categorie": "outre_mer",
+  "libelle": "Vie chère et économie des outre-mer",
+  "etat": "existant"
+ },
+ {
+  "id": "statuts-autonomie",
+  "categorie": "outre_mer",
+  "libelle": "Statuts, autonomie et institutions des outre-mer",
+  "etat": "existant"
+ },
+ {
+  "id": "investissement-rattrapage-outre-mer",
+  "categorie": "outre_mer",
+  "libelle": "Investissement et rattrapage des outre-mer",
+  "etat": "existant"
+ },
+ {
+  "id": "age-depart",
+  "categorie": "retraites",
+  "libelle": "Âge de départ et durée de cotisation",
+  "etat": "existant"
+ },
+ {
+  "id": "penibilite-carrieres",
+  "categorie": "retraites",
+  "libelle": "Pénibilité et carrières longues",
+  "etat": "existant"
+ },
+ {
+  "id": "repartition-capitalisation",
+  "categorie": "retraites",
+  "libelle": "Répartition et capitalisation",
+  "etat": "existant"
+ },
+ {
+  "id": "reforme-gouvernance",
+  "categorie": "retraites",
+  "libelle": "Réforme des retraites et gouvernance du système",
+  "etat": "existant"
+ },
+ {
+  "id": "petites-pensions",
+  "categorie": "retraites",
+  "libelle": "Niveau et indexation des pensions",
+  "etat": "élargi"
+ },
+ {
+  "id": "hopital-acces-soins",
+  "categorie": "sante",
+  "libelle": "Hôpital et accès aux soins",
+  "etat": "existant"
+ },
+ {
+  "id": "prevention-sante-publique",
+  "categorie": "sante",
+  "libelle": "Prévention et santé publique",
+  "etat": "existant"
+ },
+ {
+  "id": "professions-medicales",
+  "categorie": "sante",
+  "libelle": "Professions de santé",
+  "etat": "existant"
+ },
+ {
+  "id": "remboursement",
+  "categorie": "sante",
+  "libelle": "Remboursement et reste à charge",
+  "etat": "existant"
+ },
+ {
+  "id": "autonomie-dependance",
+  "categorie": "sante",
+  "libelle": "Autonomie, grand âge et handicap",
+  "etat": "existant"
+ },
+ {
+  "id": "gouvernance-sante",
+  "categorie": "sante",
+  "libelle": "Organisation du système de santé",
+  "etat": "existant"
+ },
+ {
+  "id": "medicaments",
+  "categorie": "sante",
+  "libelle": "Médicaments",
+  "etat": "existant"
+ },
+ {
+  "id": "sante-reproductive",
+  "categorie": "sante",
+  "libelle": "Santé reproductive",
+  "etat": "existant"
+ },
+ {
+  "id": "arrets-maladie-fraude",
+  "categorie": "sante",
+  "libelle": "Arrêts maladie et fraude sociale",
+  "etat": "élargi"
+ },
+ {
+  "id": "experimentation-animale",
+  "categorie": "sante",
+  "libelle": "Expérimentation animale",
+  "etat": "existant"
+ },
+ {
+  "id": "fin-de-vie",
+  "categorie": "sante",
+  "libelle": "Fin de vie",
+  "etat": "nouveau"
+ },
+ {
+  "id": "police",
+  "categorie": "securite",
+  "libelle": "Police et forces de l'ordre",
+  "etat": "existant"
+ },
+ {
+  "id": "narcotrafic",
+  "categorie": "securite",
+  "libelle": "Narcotrafic et criminalité organisée",
+  "etat": "existant"
+ },
+ {
+  "id": "securite-civile",
+  "categorie": "securite",
+  "libelle": "Sécurité civile et pompiers",
+  "etat": "existant"
+ },
+ {
+  "id": "violences-victimes",
+  "categorie": "securite",
+  "libelle": "Violences faites aux femmes et victimes",
+  "etat": "existant"
+ },
+ {
+  "id": "magistrats-justice",
+  "categorie": "securite",
+  "libelle": "Magistrats et fonctionnement de la justice",
+  "etat": "existant"
+ },
+ {
+  "id": "peines-prisons",
+  "categorie": "securite",
+  "libelle": "Peines et prisons",
+  "etat": "existant"
+ },
+ {
+  "id": "terrorisme-radicalisation",
+  "categorie": "securite",
+  "libelle": "Terrorisme et radicalisation",
+  "etat": "existant"
+ },
+ {
+  "id": "racisme-discriminations",
+  "categorie": "securite",
+  "libelle": "Racisme et antisémitisme",
+  "etat": "existant"
+ },
+ {
+  "id": "justice-mineurs",
+  "categorie": "securite",
+  "libelle": "Justice des mineurs",
+  "etat": "existant"
+ },
+ {
+  "id": "protection-enfants",
+  "categorie": "securite",
+  "libelle": "Protection des mineurs et contrôle d'honorabilité",
+  "etat": "existant"
+ },
+ {
+  "id": "libertes-publiques",
+  "categorie": "securite",
+  "libelle": "Libertés publiques et lois contestées",
+  "etat": "existant"
+ },
+ {
+  "id": "renseignement-cyber",
+  "categorie": "securite",
+  "libelle": "Renseignement, cybercriminalité et ingérences",
+  "etat": "existant"
+ },
+ {
+  "id": "delinquance",
+  "categorie": "securite",
+  "libelle": "Délinquance du quotidien, armes et prévention",
+  "etat": "nouveau"
+ },
+ {
+  "id": "prostitution",
+  "categorie": "securite",
+  "libelle": "Prostitution",
+  "etat": "nouveau"
+ },
+ {
+  "id": "securite-routiere",
+  "categorie": "securite",
+  "libelle": "Sécurité routière et permis de conduire",
+  "etat": "nouveau"
+ },
+ {
+  "id": "collectivites-finances",
+  "categorie": "services_publics",
+  "libelle": "Finances des collectivités",
+  "etat": "existant"
+ },
+ {
+  "id": "acces-services-publics",
+  "categorie": "services_publics",
+  "libelle": "Services publics : accès, moyens et organisation",
+  "etat": "élargi"
+ },
+ {
+  "id": "droits-sociaux-guichets",
+  "categorie": "services_publics",
+  "libelle": "Accès aux droits et simplification des démarches",
+  "etat": "existant"
+ },
+ {
+  "id": "fonction-publique",
+  "categorie": "services_publics",
+  "libelle": "Fonctionnaires et agents publics",
+  "etat": "existant"
+ },
+ {
+  "id": "equipements-accessibilite",
+  "categorie": "services_publics",
+  "libelle": "Accessibilité et équipements publics",
+  "etat": "existant"
+ },
+ {
+  "id": "ferroviaire-sncf",
+  "categorie": "services_publics",
+  "libelle": "Rail, SNCF et lignes",
+  "etat": "existant"
+ },
+ {
+  "id": "mobilite-sociale",
+  "categorie": "services_publics",
+  "libelle": "Gratuité et tarifs des transports",
+  "etat": "existant"
+ },
+ {
+  "id": "mobilites-quotidien",
+  "categorie": "services_publics",
+  "libelle": "Mobilités et transports du quotidien",
+  "etat": "existant"
+ },
+ {
+  "id": "amenagement",
+  "categorie": "services_publics",
+  "libelle": "Aménagement du territoire, ruralité et politique de la ville",
+  "etat": "nouveau"
+ }
+]

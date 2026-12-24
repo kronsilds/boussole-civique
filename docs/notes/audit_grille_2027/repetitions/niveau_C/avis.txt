@@ -1,0 +1,166 @@
+C001 a Même brochure, exonération au-delà de 1 623 heures. Le contexte maintient CSG et CRDS et la majoration conventionnelle précise le calcul
+C002 V Cumul des deux travaux ou alternative en 2035
+C003 a Pointage mensuel à France Travail pour percevoir le chômage
+C004 P Interdiction bancaire nationale et extension par traité
+C005 P Moins de trois ans seuls ou interdiction scolaire supplémentaire
+C006 a Allocation unique dégressive de 350 euros dès le premier enfant avec fusion des aides
+C007 P Financement des événements cultuels ajouté
+C008 P Corps préfectoral ajouté
+C009 P Restauration des milieux ajoutée à l’assainissement
+C010 P Victimisation secondaire ajoutée
+C011 P Emploi seul ou extension au logement, aux soins et aux services
+C012 P Aides publiques et étiquetage ajoutés au seuil de 80 %
+C013 b Même suppression de l’encadrement ELAN, justification de marché supplémentaire
+C014 a Réexamen quinquennal du parc social pour rétablir la rotation
+C015 V Filières, calendrier et outils de reconversion différents
+C016 V Exceptions fiscales et affectation des économies à vérifier
+C017 b Les deux citations exigent 24 mois, français, logement et ressources. Isoler la phrase sur les quotas, absente des descriptions
+C018 b Même reconnaissance des échouages massifs de sargasses comme catastrophe naturelle
+C019 V Exonération ou réduction plafonnée à 3 000 euros selon le foyer
+C020 P Lecture présidentielle ajoutée à la publicité des débats
+C021 V Le contexte de la seconde citation précise 2030 contre une application immédiate
+C022 a Guichet public unique de rénovation énergétique des propriétaires
+C023 P Critère de ressources à préciser avant extension du groupe
+C024 P Engagements de recrutement et apprentissage ajoutés aux contrats territoriaux
+C025 D Investissements entrants et sortants, deux sens opposés
+C026 a Même accès au repas étudiant à un euro et mêmes exigences de qualité
+C027 V Au moins ou plus de 700 000 isolations, vérifier période et seuil
+C028 a Les citations indiquent 9 000 magistrats, 10 000 greffiers et 7 000 attachés. Le signe + indique des créations, contrôler la reformulation « plus de »
+C029 b Même régime d’exécution des peines pour grands narcotrafiquants
+C030 P Séances en groupes séparés ajoutées au socle EVARS
+C031 a Même remplacement AME par AMU. Le passage 0557 déborde sur une autre ligne budgétaire relative à l’asile
+C032 D Maisons pluridisciplinaires ou artistiques dans l’export, nouvelle version à contrôler
+C033 P Échelonnement de la rénovation des espaces publics ajouté
+C034 a Même trajectoire, 600 000 en moyenne puis pic à 800 000 en 2032
+C035 b Même réexamen des occupants du parc social à cinq ans
+C036 P Conditions d’indemnisation et de choix du congé à préciser
+C037 P Autonomie de tous les autres établissements ajoutée
+C038 b Même offre privée de garde avant trois ans
+C039 P Vérifier si le partage de la charge constitue un objectif autonome
+C040 P Analyse de l’euploïdie ajoutée à l’autorisation du DPI-A
+C041 b Même objectif de quintuplement de l’IA de défense. Distinguer cible annuelle et surcoût cumulé
+C042 a Même aide à la pierre de quinze milliards par an
+C043 b Même vote annuel du Parlement sur les pays sûrs
+C044 a Même coordination antimissile européenne
+C045 P Taux et seuil de capitalisation ajoutés à l’élargissement de la taxe
+C046 P Extension à d’autres violences physiques et sexuelles
+C047 a Même trajectoire de rénovations, distinction moyenne et cible
+C048 a Même service public de location automobile abordable
+C049 P Vote de défiance ajouté aux pouvoirs en liquidation
+C050 b Même rappel volontaire de magistrats retraités pour les dossiers d’enfants sans suite
+C051 V Priorité réservée aux familles actives ou à toutes les familles avec enfants
+C052 a Même prix plancher agricole et mêmes composantes de calcul
+C053 P Passerelles scolaires ajoutées à l’apprentissage en quatrième
+C054 a Transfert du prêt au nouveau logement avec les conditions initiales
+C055 V Initiative commune ou action unilatérale conditionnelle
+C056 P Remboursement des aides ajouté aux contreparties
+C057 P Label ou interdiction de conversion incluant les surfaces artificialisées
+C058 V Éolien en mer ou ensemble de l’éolien et sort des appels en cours
+C059 P Toutes les missions utiles ou seule répartition des moyens des ARS
+C060 P Éligibilité au PTZ et quotité sont deux paramètres
+C061 b Les deux contextes identifient la mesure 27 de loi-cadre VSS malgré une citation tronquée
+C062 V Abrogation ou simplification de LAS/PASS
+C063 P Dépistage et soins ou organisation du travail et des congés
+C064 a Même enveloppe d’urgence de cinq milliards pour les lycées par loi rectificative
+C065 P Validation des compétences ajoutée au statut des pompiers
+C066 P Transparence des décisions ajoutée à l’ouverture du code
+C067 V Dans l’export, objectif diplomatique et de défense ou obligation ciblée. Dans la base, même citation impérative
+C068 V Vérifier durée transitoire et taux alternatifs avant rapprochement
+C069 b Même égalité des libertés locales y compris outre-mer
+C070 P Accès prioritaire à la formation et au logement ou conditions de carrière
+C071 a Même entraînement des IA médicales françaises sur les données nationales
+C072 b Même plan de relocalisation de cent produits stratégiques
+C073 P Contrôles administratifs ajoutés aux visites
+C074 P Volet sur le travail ou plan d’investissement hospitalier complet
+C075 V Vérifier calendrier de montée en charge et périmètre des infrastructures
+C076 P Cumul partiel et carence en plus des exonérations
+C077 a Même suppression du plafond annuel des heures supplémentaires
+C078 V Aides aux productions animales ou aux seuls aliments du bétail
+C079 D Union européenne et union francophone
+C080 P Inclusion des mineurs et périmètre à confirmer malgré le montant commun
+C081 P Stages et enseignements ajoutés au rétablissement du bac professionnel
+C082 V Récidive et défaillance parentale modifient les conditions de suspension
+C083 a Le contexte de la seconde fiche confirme les deux seuils de 35 heures pour les salariés et 37 heures pour les employeurs
+C084 b TVA nulle sur cent produits de première nécessité
+C085 P Densification et objectifs de construction ajoutés au fonds foncier
+C086 P Extension du label ajoutée à l’étiquetage
+C087 P Autonomie budgétaire ajoutée au renforcement des comités
+C088 a Même soutien aux lieux collectifs et initiatives gratuites ou à prix libre
+C089 P Participation citoyenne ajoutée à la représentation des écosystèmes
+C090 V Conditions de salaire, délai et branches à harmoniser
+C091 P Minima sociaux ajoutés au SMIC à 1 700 euros
+C092 P Armement des entreprises ajouté au contrôle de la production
+C093 D Élevage intensif et pêche industrielle
+C094 a Même politique migratoire continentale, isoler la défense contiguë dans la seconde citation
+C095 V Exceptions au plafond et revue des conditions à vérifier
+C096 P Affectation chiffrée à l’isolation ou redéploiement plus large
+C097 P Conseil des outre-mer ajouté au secrétariat général
+C098 P Deux mesures fiscales précises au-delà du principe de taxation aérienne
+C099 V Conditions de déblocage, extension aux entreprises et champ des crises
+C100 P Reprise d’ancienneté et salaire ajoutés à l’ouverture du recrutement
+C101 P Barèmes, financement et simplification en plus du quadruplement
+C102 a Même fonds de souveraineté culturelle européen
+C103 V Toutes les niches ou maintien explicite de deux exceptions
+C104 V PME et ETI seules ou toutes entreprises, périmètre des équipements
+C105 P Moins de trois ans ou prévention familiale en complément de l’école
+C106 P Duo enseignant et tutorat au-delà de l’objectif général
+C107 P Enveloppe anticipée de 2026 ajoutée à la cible 2030
+C108 b Même autonomie de contractualisation des facultés de médecine
+C109 P Revalorisation ajoutée aux recrutements
+C110 P Pouvoirs et moyens ou liberté d’association des communes
+C111 a Même renforcement des pôles régionaux de justice environnementale
+C112 P Conférence et affectation des paliers ajoutées à l’extinction
+C113 a Même délai immobilier de dix ans pour plus-values et prélèvements
+C114 P Décrets seuls ou abrogation suivie du retour à 60 ans
+C115 V Part prépondérante ou seulement importante du français
+C116 b Même aggravation des sanctions SRU sans abrogation
+C117 a Priorité nationale pour la dépense de prestations sociales
+C118 P Bourses renforcées et licence ajoutées à la présélection
+C119 P Aide sociale ou hébergement nocturne en période chaude
+C120 D France et Union européenne, deux niveaux de décision
+C121 P Assemblée annuelle des maires ajoutée au conseil mensuel
+C122 b Même suppression totale de CVAE, lien interne déjà vérifié
+C123 a Même simplification, unification et automatisation des aides fondamentales
+C124 a Même brochure, la fiche courte répète le seuil de 1 623 heures de la proposition zéro cotisation
+C125 a Même exécution des peines des grands trafiquants sur le modèle terroriste
+C126 P Vérifier le niveau des élus et la hausse en plus des critères de calcul
+C127 V Plafond du compte et conditions de mobilisation à préciser
+C128 P Accompagnement gratuit ou réaffectation chiffrée des CEE
+C129 b Même cible de moins de vingt élèves au primaire par baisse démographique
+C130 b Même exonération au-delà de 1 623 heures avec CSG et CRDS maintenues
+C131 P Remplacement du C3P et ratio de trimestres en plus du principe
+C132 P Adaptation des formations et du recrutement en plus du droit de reconversion
+C133 P Autres exigences alimentaires en plus de la cible bio
+C134 a Même cible de déficit sous 2,5 % de la richesse nationale
+C135 P Opposabilité et adaptation forestière ajoutées à la stratégie incendies
+C136 a Même démantèlement des monopoles et modèles numériques toxiques
+C137 b Même offre privée de garde pour chaque enfant avant trois ans
+C138 V Engagement de blocage ou simple possibilité sur certains produits
+C139 a Même régime de cotisations dans la brochure. Conserver les précisions de majoration et de fiscalité
+C140 V Congé formation ou modulation du capital selon le diplôme
+C141 P Guichets uniques ajoutés à la régulation des installations
+C142 V Vérifier le sens du quota et la compétence des intercommunalités
+C143 P Exception en cas de conflit d’intérêts à confirmer
+C144 P Accessibilité physique ou ensemble du parcours, distinguer l’information
+C145 P Travaux ciblés supplémentaires en plus des trois millions de rénovations
+C146 V Étapes différentes, 65 ans et 45 annuités contre 64 ans et 43
+C147 P Acquisition publique en plus de la gestion des forêts privées
+C148 V Interdiction générale ou dérogation soumise à justification et validation parlementaire dans le contexte
+C149 P Cartographie et tests de résistance en plus de la migration sécurisée
+C150 P Priorité de logement ajoutée à l’amélioration du statut
+C151 P Intention de réparation trop vague pour isoler une décision
+C152 D Plafond et quotité du PTZ, deux paramètres
+C153 P Moyens psychiatriques ajoutés aux sanctions des refus de soins
+C154 P Partage comme objectif politique distinct ou simple finalité de la recherche
+C155 P Biens à double usage ajoutés aux armes
+C156 P Sortie de l’Union ajoutée à la sortie de Schengen
+C157 P Formation tout au long de la vie ajoutée aux transitions professionnelles
+C158 V Pouvoir législatif ou initiative législative à préciser
+C159 V EHPAD inclus ou non et nature des travaux
+C160 P Négociations de postes ajoutées aux indemnités de stage
+C161 P Aménagement des fins de carrière en plus des critères de pénibilité
+C162 D Recherche sur démonstrateur et simplification, deux instruments
+C163 V Plancher ou approximation et périmètre des logements
+C164 V Suppression seule ou recentrage des cinquante règles
+C165 b Même autorité de sûreté issue de l’INESIA et même centre d’études
+C166 V Détachement fiscal et périmètre des jeunes en formation à confirmer
