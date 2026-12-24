@@ -370,10 +370,13 @@ QUESTIONS: dict[str, dict[str, Any]] = {
                 "cout_massif": "Coût de plus de 10 Md€ par an : retraite à 60 ans, baisse massive de cotisations ou de "
                                "TVA, revenu universel"}, "a_dispositif"),
     "financement": _q("Financement", "echelle", "moyen",
-                      "La mesure ou son `passage` disent-ils comment elle serait payée ?",
+                      "La mesure ou son `passage` disent-ils comment elle serait payée ? Un financement nommé plus loin "
+                      "dans le passage, pour d'autres mesures, ne compte pas.",
                       {"non_finance": "Rien n'est dit sur son financement",
                        "evoque": "Un financement est évoqué sans mécanisme vérifiable : croissance attendue, lutte contre "
-                                 "la fraude, « économies » non désignées",
+                                 "la fraude, « économies » non désignées ; ou des recettes nommées dans la même phrase ou le "
+                                 "même paragraphe que la mesure, présentées avec elle comme un seul plan, sans qu'il soit dit "
+                                 "que cette recette la paie",
                        "designe": "Une recette, une économie ou un redéploiement précis est désigné pour la payer"},
                       "a_dispositif"),
     # --- axes : sens, si la condition de l'axe est remplie -------------------------------------------------------------------
