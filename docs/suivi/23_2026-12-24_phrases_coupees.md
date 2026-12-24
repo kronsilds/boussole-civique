@@ -45,9 +45,20 @@ citation doit tenir dans une page. La phrase finit en haut de la page 31 (« con
 - **Publication** : hors des douze fiches, seuls des rapprochements (« même sujet ») changent par rapport à l'export en ligne. Contrôlé sur le site : textes validés en place, plus
   aucune trace de l'outil dans les pages de Villepin, recherche « Sens » et mesure d'audience ouvertes, réponses des relecteurs intactes.
 
+## Sommaire et chapitres de Villepin (18 h 10, en local, pas publié)
+
+- **67 fiches rattachées**, validées par l'utilisateur ([note, tableau et script](../notes/sommaire_villepin_2027/)) : 65 des 76 fiches du sommaire et deux cas inverses, où la fiche
+  du chapitre est contenue dans celle du sommaire. Onze restent comptées : le chapitre publié n'en reprend qu'une partie. Aucun numéro mal apparié.
+- **Décision** : un titre général du sommaire (27 fiches) est rattaché à la fiche du chapitre qui le détaille. La règle « cadre et application, les deux comptent » du 22 décembre
+  ne s'applique pas à l'en-tête d'une même proposition.
+- **Effet**, mesuré dans la page : Villepin passe de 1 012 à 945 propositions comptées, l'accueil des étrangers de +10 à +20, les contre-pouvoirs de −53 à −58, les alliances de
+  −30 à −38, le gauche – droite de −16 à −14 (toujours 8e sur 22). Des titres coupés avaient reçu une note proche de zéro. Aucun autre candidat ne bouge. 717 tests passés.
+
 ## Reste à faire
 
+- Publier ces 67 rattachements.
 - Recherche « Sens » : ces douze fiches n'ont plus de vecteur tant que l'index n'est pas complété (`recherche_semantique_2027.py index --max-cost X`, payant, moins d'un
   centime attendu). Leurs fiches complètes y sont toujours.
-- 76 autres fiches du sommaire de Villepin comptent en même temps qu'une fiche de chapitre du même numéro : vrai doublon, ou titre général que le chapitre détaille, à juger
-  une par une ([liste des 102 paires](../notes/resumes_reecrits_2027/sommaire_villepin.csv)).
+- Villepin, à décider ([note](../notes/sommaire_villepin_2027/README.md)) : 7 fiches dans la même situation, absentes de la liste (938 propositions comptées) ; 24 fiches de chapitre
+  contenues dans une autre du même numéro (914).
+- `m-villepin-1144` publie un titre faux, « confié aux communes » : le programme dit « aux régions ».
