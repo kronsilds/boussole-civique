@@ -62,7 +62,9 @@ RESSOURCES_PRESSE = {
     "atlas-2027.json": "application/json; charset=utf-8",
     "LISEZ-MOI.txt": "text/plain; charset=utf-8",
     "manifest.json": "application/json; charset=utf-8",
-    "constellation.png": "image/png", "sujet.png": "image/png", "atlas.mp4": "video/mp4",
+    **{f"{nom}{suite}": mime for nom in ("constellation", "sujet", "rangees", "rapprochements")
+       for suite, mime in ((".png", "image/png"), ("-apercu.webp", "image/webp"))},  # image HD et version legere de la page
+    "partage.jpg": "image/jpeg", "atlas-attente.jpg": "image/jpeg", "atlas.mp4": "video/mp4",
 }
 FICHIERS = {  # adresse publiee -> (chemin relatif a la racine, type)
     "/presse": ("diffusion-atlas/presse.html", "text/html; charset=utf-8"),
@@ -87,6 +89,7 @@ DELAI = 30           # secondes sans activite avant de couper une connexion
 BLOC = 64 * 1024     # envoi par blocs : le delai s'applique a chaque bloc, un visiteur lent n'est pas coupe
 CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; "
        "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+CSP_PRESSE = CSP + "; media-src 'self'"  # seule page qui montre une video
 
 
 def adresse_client(pair: str, transmise: str | None, proxy: bool) -> str:
@@ -149,6 +152,23 @@ def resultats_html(corpus: PC.Corpus, trouve: dict, candidat: str) -> dict:
     elif trouve["faible"]:
         message += " · Le lien avec votre recherche peut être indirect."
     return {"html": corps, "message": message}
+
+
+def tranche(valeur: str | None, taille: int) -> tuple[int, int] | None:
+    """Intervalle demande par l'en-tete Range (debut, fin exclue), None s'il faut tout envoyer. Une seule tranche : c'est ce que
+    demandent les lecteurs video (Safari n'en lit aucune sans cela). ValueError si elle est hors du fichier."""
+    m = re.fullmatch(r"bytes=(\d{0,15})-(\d{0,15})", (valeur or "").strip())
+    if not m or not any(m.groups()):
+        return None
+    if not m[1]:  # les n derniers octets
+        debut, fin = max(0, taille - int(m[2])), taille
+    else:
+        debut, fin = int(m[1]), min(int(m[2]) + 1, taille) if m[2] else taille
+        if m[2] and int(m[2]) < debut:
+            return None  # ecriture invalide : ignoree, comme le veut la norme
+    if debut >= fin:
+        raise ValueError
+    return debut, fin
 
 
 def accepte_gzip(valeur: str | None) -> bool:
@@ -355,7 +375,7 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                 self.send_response(status)
                 self.send_header("Content-Type", type_)
                 self.send_header("Content-Length", str(len(data)))
-                self.send_header("Cache-Control", "no-cache" if status in (200, 304) else "no-store")
+                self.send_header("Cache-Control", "no-cache" if status in (200, 206, 304) else "no-store")
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("Referrer-Policy", "no-referrer")
                 for nom, valeur in (entetes or {}).items():
@@ -405,11 +425,15 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
             compresse = "gzip" in entree and accepte_gzip(self.headers.get("Accept-Encoding"))
             etag = f'"{entree["etag"]}{"-gz" if compresse else ""}"'
             entetes = {"ETag": etag, "Vary": "Accept-Encoding"}
+            video = type_.startswith("video/")
             if chemin.startswith("/presse/") and not type_.startswith("image/"):
-                entetes["Content-Disposition"] = f'attachment; filename="{chemin.rsplit("/", 1)[1]}"'
+                if not video:  # la video se lit dans la page ; ses liens de telechargement portent l'attribut download
+                    entetes["Content-Disposition"] = f'attachment; filename="{chemin.rsplit("/", 1)[1]}"'
                 entetes["X-Robots-Tag"] = "noindex"
+            if video:
+                entetes["Accept-Ranges"] = "bytes"
             if candidat or chemin in (PAGE, RELECTURE, "/presse"):
-                entetes["Content-Security-Policy"] = CSP
+                entetes["Content-Security-Policy"] = CSP_PRESSE if chemin == "/presse" else CSP
             connus = [e.strip().removeprefix("W/") for e in (self.headers.get("If-None-Match") or "").split(",")]
             if etag in connus:  # export regenere a chaque run : le navigateur revalide, sans tout retelecharger
                 self.send_response(304)
@@ -417,6 +441,15 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                     self.send_header(nom, valeur)
                 self.send_header("Cache-Control", "no-cache")
                 return self.end_headers()
+            if video and corps and self.headers.get("If-Range", etag) == etag:
+                taille = len(entree["brut"])
+                try:
+                    partie = tranche(self.headers.get("Range"), taille)
+                except ValueError:
+                    return self._envoyer(416, b"", type_, True, {"Content-Range": f"bytes */{taille}"})
+                if partie:
+                    entetes["Content-Range"] = f"bytes {partie[0]}-{partie[1] - 1}/{taille}"
+                    return self._envoyer(206, memoryview(entree["brut"])[partie[0]:partie[1]], type_, True, entetes)
             if compresse:
                 entetes["Content-Encoding"] = "gzip"
             self._envoyer(200, entree["gzip" if compresse else "brut"], type_, corps, entetes)

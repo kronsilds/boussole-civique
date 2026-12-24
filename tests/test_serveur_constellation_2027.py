@@ -50,13 +50,37 @@ class ServeurConstellationTests(unittest.TestCase):
         (dossier / "presse/atlas.mp4").write_bytes(b"video")
         (dossier / "presse/brouillon.md").write_bytes(b"prive")
         self.assertEqual(self.get("/presse/")[:2], (301, "/presse"))
-        self.assertEqual(self.reponse("/presse", {})[1]["Content-Security-Policy"], SC.CSP)
+        self.assertEqual(self.reponse("/presse", {})[1]["Content-Security-Policy"], SC.CSP + "; media-src 'self'")
         self.assertEqual(self.get("/presse/brouillon.md")[0], 404)
         status, h, corps = self.reponse("/presse/atlas-2027.csv", {"Accept-Encoding": "gzip"})
         self.assertEqual((status, gzip.decompress(corps)), (200, b"candidat;theme"))
         self.assertEqual(h["Content-Disposition"], 'attachment; filename="atlas-2027.csv"')
         self.assertEqual(h["X-Robots-Tag"], "noindex")
         self.assertEqual(self.reponse("/presse/atlas.mp4", {"Accept-Encoding": "gzip"})[2], b"video")
+
+    def test_video_lue_par_tranches(self):
+        """Safari ne lit une vidéo que si le serveur répond aux demandes partielles ; elle se lit dans la page, sans « attachment »."""
+        dossier = self.dir / "diffusion-atlas/presse"
+        dossier.mkdir(parents=True)
+        (dossier / "atlas.mp4").write_bytes(b"0123456789")
+        (dossier / "atlas-2027.csv").write_bytes(b"candidat;theme")
+        status, h, corps = self.reponse("/presse/atlas.mp4", {})
+        self.assertEqual((status, corps, h["Accept-Ranges"]), (200, b"0123456789", "bytes"))
+        self.assertNotIn("Content-Disposition", h)
+        for demande, attendu, intervalle in (("bytes=0-1", b"01", "0-1"), ("bytes=4-", b"456789", "4-9"), ("bytes=-3", b"789", "7-9"),
+                                             ("bytes=8-99", b"89", "8-9"), ("bytes=-99", b"0123456789", "0-9")):
+            status, p, corps = self.reponse("/presse/atlas.mp4", {"Range": demande})
+            self.assertEqual((status, corps, p["Content-Range"], p["Content-Length"]),
+                             (206, attendu, f"bytes {intervalle}/10", str(len(attendu))), demande)
+        for demande in ("bytes=5-2", "bytes=-", "bytes=0-1,4-5", "octets=0-1", "bytes=a-b"):   # rien à comprendre : tout est envoyé
+            self.assertEqual(self.reponse("/presse/atlas.mp4", {"Range": demande})[::2], (200, b"0123456789"), demande)
+        for demande in ("bytes=10-", "bytes=-0"):
+            status, p, corps = self.reponse("/presse/atlas.mp4", {"Range": demande})
+            self.assertEqual((status, corps, p["Content-Range"]), (416, b"", "bytes */10"), demande)
+        # la vidéo a changé entre deux tranches : on repart du fichier entier, jamais d'un mélange des deux
+        self.assertEqual(self.reponse("/presse/atlas.mp4", {"Range": "bytes=2-3", "If-Range": h["ETag"]})[0], 206)
+        self.assertEqual(self.reponse("/presse/atlas.mp4", {"Range": "bytes=2-3", "If-Range": '"ancienne"'})[0], 200)
+        self.assertEqual(self.reponse("/presse/atlas-2027.csv", {"Range": "bytes=0-1"})[::2], (200, b"candidat;theme"))
 
     def test_sharing_image_is_served_uncompressed(self):
         (self.dir / "web" / "partage_2027.png").write_bytes(b"\x89PNG-image")

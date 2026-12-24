@@ -4,18 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Presse et données ouvertes | Atlas des programmes 2027</title>
-<meta name="description" content="Chiffres, méthode, visuels HD et données CSV et JSON pour couvrir les propositions des candidats à la présidentielle française de 2027.">
+<meta name="description" content="Chiffres, méthode, vidéo de démonstration, visuels HD et données CSV et JSON pour couvrir les propositions des candidats à la présidentielle française de 2027.">
 <link rel="canonical" href="${adresse}presse">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='translate%280 6%29'%3E%3Cpath d='M7 19.5L20 8L33 17.5' fill='none' stroke='%238a8984' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M7.00 13.50L8.47 17.48L12.71 17.65L9.38 20.27L10.53 24.35L7.00 22.00L3.47 24.35L4.62 20.27L1.29 17.65L5.53 17.48Z' fill='%232a4fc4'/%3E%3Cpath d='M20.00 1.00L21.70 5.65L26.66 5.84L22.76 8.90L24.11 13.66L20.00 10.90L15.89 13.66L17.24 8.90L13.34 5.84L18.30 5.65Z' fill='%23ffffff' stroke='%2355544f' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M33.00 11.50L34.47 15.48L38.71 15.65L35.38 18.27L36.53 22.35L33.00 20.00L29.47 22.35L30.62 18.27L27.29 15.65L31.53 15.48Z' fill='%23dc3540'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Atlas des programmes">
+<meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="${adresse}presse">
 <meta property="og:title" content="Espace presse · Atlas des programmes 2027">
-<meta property="og:image" content="${adresse}presse/constellation.png">
+<meta property="og:description" content="Chiffres, méthode, vidéo de démonstration, visuels HD et données ouvertes sur les propositions des candidats à la présidentielle de 2027.">
+<meta property="og:image" content="${adresse}presse/partage.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="La carte de l’Atlas des programmes : une étoile par candidat, selon les axes Économie et Société.">
+<meta name="twitter:card" content="summary_large_image">
 $tete
 <link rel="stylesheet" href="/web/constellation/polices.css">
 <style>
 $style
 .site{border-bottom:1px solid var(--trait)}
 main{max-width:1160px;padding-inline:clamp(18px,4vw,48px);overflow-wrap:anywhere}
-.intro,.duo,.lecture{display:grid;grid-template-columns:1fr 1.08fr;align-items:center;gap:clamp(24px,5vw,68px)}
+.intro,.lecture{display:grid;grid-template-columns:1fr 1.08fr;align-items:center;gap:clamp(24px,5vw,68px)}
 .intro{padding-block:clamp(34px,5vw,74px)}
 .rubrique{color:var(--logo-bleu);font-weight:650;font-size:12px;letter-spacing:.13em;text-transform:uppercase}
 h1{font-size:clamp(40px,5vw,66px);margin:10px 0 14px;letter-spacing:-.04em;line-height:1.04}
@@ -30,22 +40,34 @@ figcaption{font-size:14px;margin-top:12px;color:var(--texte)}
 .actions .plein:hover{background:var(--texte)}
 .chiffres{display:block;margin:0;background:var(--carte);padding:24px clamp(18px,3vw,36px);border:1px solid var(--trait);border-radius:16px}
 .chiffres dl{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0;gap:16px}
-.chiffres dl div{display:flex;flex-direction:column-reverse;justify-content:end}
+.chiffres dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 dd{margin:0;font:600 clamp(30px,3.8vw,46px)/1.1 var(--titre)}
 dt,.chiffres p{color:var(--texte);font-size:15px}.chiffres p{border-top:1px solid var(--trait);padding-top:14px;margin:0}
-.lecture,.duo,.fin{padding-block:clamp(30px,4vw,50px);border-bottom:1px solid var(--trait)}
+.lecture,.fin{padding-block:clamp(30px,4vw,50px);border-bottom:1px solid var(--trait)}
 .lecture{align-items:start}
+.demo{padding-block:clamp(30px,4vw,50px);border-bottom:1px solid var(--trait)}
+.demo>p{max-width:76ch}
+.demo video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#1d1b17;border:1px solid var(--trait);border-radius:12px;box-shadow:var(--ombre)}
+.demo figcaption{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+.demo details{margin-top:14px;font-size:15px}.demo summary{cursor:pointer;padding:4px 0;color:var(--texte)}
+.demo ol{list-style:none;margin:8px 0 0;padding:0;color:var(--texte)}.demo li{display:flex;gap:14px;padding:3px 0}
+.demo li span{flex:0 0 2.6em;font-variant-numeric:tabular-nums}
+.galerie{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.4vw,32px);margin-top:34px}
+.galerie figcaption{display:block}
+.galerie figcaption b{display:block;color:var(--encre);font-weight:600}
+.galerie figcaption a{display:block;width:fit-content;padding-block:4px}
 .etats{list-style:none;padding:0;margin:0}
 .etats li,.fichier{display:flex;gap:16px;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--trait);padding:9px 0}
 .etats b{white-space:nowrap;font-variant-numeric:tabular-nums}
-.lecture small,.fin small{display:block;color:var(--texte);margin-top:12px}
+.lecture small,.fin small,.demo small{display:block;color:var(--texte);margin-top:12px}
 .fichier{font-size:17px;font-weight:600;text-decoration:none}.fichier:hover{text-decoration:underline}
 .fichier span{font-size:14px;white-space:nowrap;font-weight:400;color:var(--texte)}
 .fin{border:0}.fin p{max-width:76ch}.fin .actions{margin-top:26px}
 @media(max-width:780px){
-.intro,.duo,.lecture{grid-template-columns:1fr}
+.intro,.lecture{grid-template-columns:1fr}
 .intro p{font-size:17px}.chiffres dl{grid-template-columns:1fr 1fr}
 .fichier,.etats li{font-size:15px}.actions{font-size:14px}
+.galerie{grid-template-columns:1fr;gap:28px}
 }
 </style>
 </head>
@@ -57,12 +79,12 @@ $bandeau
 <div class="rubrique">Présidentielle française 2027</div>
 <h1>Espace presse</h1>
 <p><strong>L’Atlas des programmes</strong> permet de comparer les propositions des candidats à partir de leurs propres textes. Choisissez un sujet, confrontez les mesures et retrouvez le passage d’origine dans chaque fiche.</p>
-<div class="actions"><a class="plein" href="#donnees">Télécharger les données ↓</a><a href="#visuels">Visuels et vidéo</a></div>
+<div class="actions"><a class="plein" href="#donnees">Télécharger les données ↓</a><a href="#visuels">Vidéo et visuels</a></div>
 <p><a href="mailto:contact@atlasdesprogrammes.fr">contact@atlasdesprogrammes.fr</a></p>
 </div>
 <figure>
-<a href="presse/constellation.png"><img alt="Les étoiles des candidats sur la carte selon les axes Économie et Société" src="presse/constellation.png" width="2880" height="1800"></a>
-<figcaption>La constellation du 18 décembre 2026 · <a href="presse/constellation.png" download>Télécharger le PNG HD</a></figcaption>
+<a href="presse/constellation.png"><img alt="La carte de l’Atlas : une étoile par candidat, selon les axes Économie et Société" src="presse/constellation-apercu.webp" width="1280" height="800"></a>
+<figcaption>La carte, avec les données du $captures_corpus · <a href="presse/constellation.png" download>Télécharger le PNG HD ($constellation_png Mo)</a></figcaption>
 </figure>
 </div>
 <div class="chiffres">
@@ -91,7 +113,35 @@ $bandeau
 <li>Sans badge <b>$sans_badge</b></li>
 </ul>
 <small>Validations humaines datées dans cette version <strong>· $validations_humaines_datees sur $propositions</strong>. Une fiche sans badge peut encore nécessiter une vérification. Les résultats peuvent évoluer lors d’une nouvelle lecture.</small>
+$relecture_hasard
 </div>
+</section>
+<section class="demo" id="visuels">
+<h2>Vidéo et visuels</h2>
+<p>La vidéo suit une navigation sur le site, enregistrée le $captures_le : la carte, un sujet, trois fiches avec leur extrait et leur source, puis une comparaison de cinq candidats. Le sujet montré, le temps de travail, est l’un de ceux où les réponses se partagent le plus également entre les candidats.</p>
+<figure>
+<video controls playsinline preload="none" poster="presse/atlas-attente.jpg" width="1920" height="1080" aria-label="Démonstration de l’Atlas des programmes, sans son">
+<source src="presse/atlas.mp4" type="video/mp4">
+<a href="presse/atlas.mp4" download>Télécharger la vidéo</a>
+</video>
+<figcaption><span>Démonstration, $duree, sans son</span><a href="presse/atlas.mp4" download>Télécharger la vidéo (MP4 1080p, $atlas_mp4 Mo)</a></figcaption>
+</figure>
+<details><summary>Ce que montre la vidéo, en texte</summary><ol>$deroule</ol></details>
+<div class="galerie">
+<figure>
+<a href="presse/sujet.png"><img loading="lazy" src="presse/sujet-apercu.webp" alt="Vue Sujet : les propositions sur le temps de travail en trois colonnes, la réduire, la maintenir, l’augmenter ou y déroger" width="1280" height="800"></a>
+<figcaption><b>Sujet</b> Les propositions sur une même question, rangées par réponse. <a href="presse/sujet.png" download>PNG HD ($sujet_png Mo)</a></figcaption>
+</figure>
+<figure>
+<a href="presse/rangees.png"><img loading="lazy" src="presse/rangees-apercu.webp" alt="Vue Rangées : une ligne par candidat, un point par proposition sur l’axe Économie" width="1280" height="800"></a>
+<figcaption><b>Rangées</b> Une ligne par candidat sur un même axe. <a href="presse/rangees.png" download>PNG HD ($rangees_png Mo)</a></figcaption>
+</figure>
+<figure>
+<a href="presse/rapprochements.png"><img loading="lazy" src="presse/rapprochements-apercu.webp" alt="Une proposition ouverte sur la carte : traits courbes vers les autres propositions du sujet, fiche avec l’extrait et la source" width="1280" height="800"></a>
+<figcaption><b>Rapprochements</b> Une proposition reliée aux réponses de même catégorie et, d’un trait barré, à celles de catégorie opposée. <a href="presse/rapprochements.png" download>PNG HD ($rapprochements_png Mo)</a></figcaption>
+</figure>
+</div>
+<p><small>Images du site avec les données du $captures_corpus, 2 880 × 1 800 px. Le classement des réponses est automatique et n’a pas été vérifié par une personne : une même catégorie, ou deux points proches, ne signifient pas un accord entre candidats.</small></p>
 </section>
 <section class="lecture" id="donnees">
 <div>
@@ -100,24 +150,12 @@ $bandeau
 <small>Version $version<br>Source sans adresse pour $sans_url_source fiches et sans date pour $sans_date_source fiches.</small>
 </div>
 <div>
-<a class="fichier" href="presse/atlas-2027.csv" download>Propositions en CSV <span>$csv Mo ↓</span></a>
-<a class="fichier" href="presse/atlas-2027.json" download>Propositions en JSON <span>$json Mo ↓</span></a>
+<a class="fichier" href="presse/atlas-2027.csv" download>Propositions en CSV <span>$atlas_2027_csv Mo ↓</span></a>
+<a class="fichier" href="presse/atlas-2027.json" download>Propositions en JSON <span>$atlas_2027_json Mo ↓</span></a>
 <a class="fichier" href="presse/LISEZ-MOI.txt" download>Dictionnaire des champs <span>TXT ↓</span></a>
 <a class="fichier" href="presse/manifest.json" download>Version et empreintes SHA-256 <span>JSON ↓</span></a>
 <small>CSV en UTF-8, séparateur point-virgule. Une case vide indique une valeur inconnue ou sans objet.</small>
 </div>
-</section>
-<section id="visuels" class="duo">
-<div>
-<h2>Visuels et vidéo</h2>
-<p>Sur le nucléaire, comment les candidats envisagent-ils l’avenir des réacteurs français ? La vue par sujet rassemble leurs réponses et donne accès aux citations.</p>
-<p>Ces illustrations de décembre 2026 montrent l’interface de l’époque. Pour les chiffres actuels, consultez le corpus daté ci-dessus.</p>
-<div class="actions"><a href="presse/constellation.png" download>Carte HD</a><a href="presse/sujet.png" download>Comparaison HD</a><a href="presse/atlas.mp4" download>Vidéo MP4 · $mp4 Mo</a></div>
-</div>
-<figure>
-<a href="presse/sujet.png"><img loading="lazy" src="presse/sujet.png" alt="Vue Nucléaire avec les propositions regroupées selon l’avenir envisagé pour les réacteurs" width="2880" height="1800"></a>
-<figcaption>Vue par sujet du 18 décembre 2026 · PNG, 2 880 × 1 800 px</figcaption>
-</figure>
 </section>
 <section class="fin">
 <h2>Crédit et contact</h2>

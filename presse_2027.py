@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 import shutil
 import zipfile
 from collections import Counter
@@ -17,9 +18,12 @@ import pages_candidats_2027 as PC
 from serveur_constellation_2027 import EXPORT, FICHIERS, PAGE, RESSOURCES_PRESSE
 
 DOSSIER = "diffusion-atlas"
-MEDIAS = ("constellation.png", "sujet.png", "atlas.mp4")
+# Images, versions légères affichées dans la page, vidéo et son image d'attente : refaites par captures_presse_2027.py, avec leur
+# date et le corpus qu'elles montrent.
+MEDIAS = tuple(nom for nom, mime in RESSOURCES_PRESSE.items() if mime.startswith(("image/", "video/")))
 MODELE = "web/presse_2027.html"
-ENTREES = (MODELE, *(f"visuels-presse/{nom}" for nom in MEDIAS))
+CAPTURES = "visuels-presse/captures.json"
+ENTREES = (MODELE, CAPTURES, *(f"visuels-presse/{nom}" for nom in MEDIAS))
 AXES = ("eco", "soc", "sov", "ouverture", "ecolo", "inst", "inter", "defense")
 LICENCE = "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
 CHAMPS = {
@@ -175,6 +179,29 @@ Corrections — contact@atlasdesprogrammes.fr
 """
 
 
+def minutes(secondes: float) -> str:
+    m, s = divmod(round(secondes), 60)
+    return " ".join([*([f"{m}\u00a0min"] if m else []), *([f"{s}\u00a0s"] if s or not m else [])])
+
+
+def deroule(captures: dict) -> str:
+    """Ce que montre la vidéo, en texte : ses légendes et leur instant (elle n'a pas de son)."""
+    return "".join(f"<li><span>{int(t) // 60}:{int(t) % 60:02}</span> {PC.e(texte)}</li>"
+                   for t, texte in (captures.get("video") or {}).get("legendes") or [])
+
+
+def relecture_au_hasard(export: dict) -> str:
+    """Résultat de la relecture d'un échantillon tiré au hasard, avec les chiffres et la réserve de la page Coulisses."""
+    r = export["meta"].get("relecture_aleatoire") or {}
+    if not r.get("publiable"):
+        return ""
+    g, f = r["global"], r["fidelite"]
+    return (f"<p>Un échantillon de {PC.nb(r['relues'])} propositions tirées au hasard a aussi été relu à l’aveugle. Le résumé était fidèle "
+            f"à la citation pour {f['fideles']} d’entre elles. Les réponses vérifiées sur le sens, la portée et les effets des mesures "
+            f"étaient justes dans {g['justes']} cas sur {g['lues']} ({round(100 * g['justes'] / g['lues'])}\u00a0%). "
+            f'<a href="/#coulisses">Voir la méthode de relecture</a></p>')
+
+
 def generer(racine: Path, sortie: Path, export: dict, adresse: str) -> dict:
     """Le paquet et le dossier de travail utilisent le même générateur et les mêmes URLs."""
     dossier = sortie / DOSSIER
@@ -223,12 +250,16 @@ def generer(racine: Path, sortie: Path, export: dict, adresse: str) -> dict:
                       "sha256": empreinte(ressources / nom)}
                 for nom in RESSOURCES_PRESSE if nom != "manifest.json"}
     ecrire_json(ressources / "manifest.json", {"meta": meta, "fichiers": fichiers})
-    taille = {nom.split(".")[-1]: f"{v['octets']/1e6:.1f}".replace(".", ",") for nom, v in fichiers.items()}
+    # taille en Mo de chaque fichier : $atlas_2027_csv, $sujet_png…
+    taille = {re.sub(r"\W", "_", nom): f"{v['octets']/1e6:.1f}".replace(".", ",") for nom, v in fichiers.items()}
+    captures = json.loads((racine / CAPTURES).read_text(encoding="utf-8"))
     page = Template((racine / MODELE).read_text(encoding="utf-8")).substitute(
         adresse=PC.e(adresse), tete=PC.THEME_TETE, bandeau=PC.bandeau("/presse"), style=PC.STYLE,
         date=PC.date_fr(date), version=version, credit=PC.e(meta["credit"]), licence=LICENCE,
         **{k: PC.nb(v).replace(" ", "\u202f") for k, v in meta.items() if isinstance(v, int)},
-        **{k: PC.nb(compte[k]).replace(" ", "\u202f") for k in ETATS}, csv=taille["csv"], json=taille["json"], mp4=taille["mp4"])
+        **{k: PC.nb(compte[k]).replace(" ", "\u202f") for k in ETATS}, **taille, relecture_hasard=relecture_au_hasard(export),
+        captures_le=PC.date_fr(captures["captures_le"]), captures_corpus=PC.date_fr(captures["corpus"]),
+        duree=minutes((captures.get("video") or {}).get("secondes") or 0), deroule=deroule(captures))
     (dossier / "presse.html").write_text(page, encoding="utf-8", newline="\n")
     return meta
 

@@ -35,7 +35,18 @@ L'image d'aperçu (`web/partage_2027.png`, 1200 × 630, balises Open Graph et Tw
 
 Lancer `python3.14 -X utf8 -B presse_2027.py` pour préparer l’aperçu local `diffusion-atlas/apercu.html` et le ZIP de travail daté. Le ZIP contient aussi les [brouillons data.gouv.fr et les contrôles de relecture](data-gouv/publication.md). Garder une copie de l’archive avant la relecture.
 
-Le paquet reconstruit automatiquement `/presse`, le CSV, le JSON, le dictionnaire et le manifeste depuis sa propre copie de l’export public. Il embarque uniquement les trois médias explicitement listés dans `visuels-presse/`. Les captures et la vidéo restent datées et nécessitent une actualisation manuelle si l’interface change. Le ZIP et les brouillons restent sur le PC.
+Le paquet reconstruit automatiquement `/presse`, le CSV, le JSON, le dictionnaire et le manifeste depuis sa propre copie de l’export public. Il embarque uniquement les médias listés dans `RESSOURCES_PRESSE` du serveur, pris dans `visuels-presse/`. Le ZIP et les brouillons restent sur le PC.
+
+Les captures et la vidéo ne changent pas avec le corpus. Si l’interface ou ses résultats changent, les refaire :
+
+```powershell
+python .\captures_presse_2027.py visuels --recherche-de "D:\Temp\presid\boussole civique"
+python .\captures_presse_2027.py video --recherche-de "D:\Temp\presid\boussole civique"
+```
+
+Le script démarre le site sur ce PC (mesure d’audience fermée), s’en sert dans un Chromium sans fenêtre et filme cette seule page : vraie navigation à la souris et au clavier, sans coupe ni accélération, légendes dans un bandeau ajouté dessous. Il écrit aussi `visuels-presse/captures.json`, d’où la page tire la date des captures, le corpus montré, la durée et le texte de la vidéo. Il faut Playwright, un Chromium et ffmpeg. `--brouillon FICHIER` fait un essai rapide sans toucher aux médias ; le parcours se change dans `scenario()`. Regarder la vidéo en entier avant de la publier.
+
+Le serveur envoie la vidéo par tranches (`Range`), sans quoi Safari ne la lit pas, et n’autorise les médias que sur `/presse`.
 
 ## Référencement
 
