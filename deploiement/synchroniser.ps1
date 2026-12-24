@@ -39,6 +39,15 @@ try {
         }
     }
 
+    # Mesure d'audience (serveur lance avec --mesure) : totaux par jour, rapportes seulement, jamais renvoyes. Ils ne
+    # contiennent ni adresse IP ni identifiant (mesure_2027.py) ; lus par rapport_mesure_2027.py.
+    ssh $Hote "test -f $enLigne/mesure_2027.json"
+    if ($LASTEXITCODE -eq 0) {
+        scp "${Hote}:$enLigne/mesure_2027.json" (Join-Path $racine 'donnees\mesure_2027.json')
+        Verifier 'lecture de la mesure d audience'
+        Write-Output 'Mesure d audience : totaux rapportes (python .\rapport_mesure_2027.py).'
+    }
+
     ssh $Hote "ls $enLigne/relectures/v*.json >/dev/null 2>&1"
     if ($LASTEXITCODE -eq 0) {
         $recues = Join-Path $tmp 'relectures'

@@ -26,7 +26,7 @@ def exemple():
 class PaquetTests(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
-        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"), ("pages_candidats_2027.py", "# p"), ("recherche_semantique_2027.py", "# q"),
+        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"), ("pages_candidats_2027.py", "# p"), ("recherche_semantique_2027.py", "# q"), ("mesure_2027.py", "# m"),
                          ("web/constellation_2027.html", PAGE), ("web/partage_2027.png", "png"),
                          ("donnees/donnees_interface_2027.json", json.dumps(exemple())),
                          *((f, "exemple") for f in P.presse.ENTREES),

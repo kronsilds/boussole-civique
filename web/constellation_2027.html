@@ -315,7 +315,7 @@
   <h3>Toujours remonter à la source</h3>
   <p>Chaque proposition renvoie à la citation qui la fonde et, quand il existe, au lien du document. En cas de doute, c’est le texte du candidat qui fait foi. Une source manque ? <a href="#contribuer">Proposez un lien</a>. Une proposition vous paraît fausse ? Ouvrez-la et cliquez sur « Signaler une erreur », en bas de sa fiche.</p>
   <h3>Données personnelles</h3>
-  <p>Cette page ne dépose aucun cookie et ne mesure pas l’audience. Le formulaire « Contribuer » ne demande ni nom ni adresse électronique ; le serveur ne conserve pas votre adresse IP (elle sert seulement, en mémoire, à limiter le nombre d’envois).</p>
+  <p><span data-mesure="sans">Cette page ne dépose aucun cookie et ne mesure pas l’audience.</span><span data-mesure="avec" hidden>Cette page ne dépose aucun cookie. Elle compte sa fréquentation sans identifiant ni donnée sur vos choix politiques : voir la <a href="#mesure-audience">mesure d’audience</a>, où vous pouvez la refuser.</span> Le formulaire « Contribuer » ne demande ni nom ni adresse électronique ; le serveur ne conserve pas votre adresse IP (elle sert seulement, en mémoire, à limiter le nombre d’envois).</p>
 </article>
 
 <article class="page card hidden" id="page-methode" tabindex="-1" aria-labelledby="h-methode">
@@ -721,7 +721,14 @@
   <h3>Police de caractères</h3>
   <p>Les titres sont composés en Spectral, dessinée par Production Type (Copyright 2017 The Spectral Project Authors), sous licence <a href="https://scripts.sil.org/OFL">SIL Open Font License 1.1</a>. La police est intégrée à la page : son affichage ne fait appel à aucun service tiers.</p>
   <h3>Données personnelles</h3>
-  <p>Le site ne dépose aucun cookie et ne mesure pas l’audience. L’adresse IP sert seulement, en mémoire, à limiter le nombre d’envois des formulaires ; elle n’est pas enregistrée. La recherche « Sens » envoie le texte tapé à OpenRouter, qui le transmet au fournisseur du modèle de recherche ; le site ne l’enregistre pas et ne le journalise pas, et n’y joint ni adresse IP ni identifiant. La recherche « Mots » se fait entièrement dans votre navigateur. Les formulaires ne demandent ni nom ni adresse électronique : merci de ne pas écrire de données personnelles dans les champs libres. Les volontaires qui relisent des fiches reçoivent un lien numéroté : le site garde leurs réponses, leurs commentaires et leur date avec ce numéro, sans nom ni adresse, et les efface sur demande. Leur navigateur garde une copie de ces réponses. Pour toute demande sur vos données, écrivez à l’adresse de contact. Vous pouvez aussi saisir la CNIL.</p>
+  <p><span data-mesure="sans">Le site ne dépose aucun cookie et ne mesure pas l’audience.</span><span data-mesure="avec" hidden>Le site ne dépose aucun cookie ; sa mesure d’audience, sans identifiant, est décrite ci-dessous.</span> L’adresse IP sert seulement, en mémoire, à limiter le nombre d’envois des formulaires ; elle n’est pas enregistrée. La recherche « Sens » envoie le texte tapé à OpenRouter, qui le transmet au fournisseur du modèle de recherche ; le site ne l’enregistre pas et ne le journalise pas, et n’y joint ni adresse IP ni identifiant. La recherche « Mots » se fait entièrement dans votre navigateur. Les formulaires ne demandent ni nom ni adresse électronique : merci de ne pas écrire de données personnelles dans les champs libres. Les volontaires qui relisent des fiches reçoivent un lien numéroté : le site garde leurs réponses, leurs commentaires et leur date avec ce numéro, sans nom ni adresse, et les efface sur demande. Leur navigateur garde une copie de ces réponses. Pour toute demande sur vos données, écrivez à l’adresse de contact. Vous pouvez aussi saisir la CNIL.</p>
+  <div id="mesure-audience" class="mesure-audience" data-mesure="avec" hidden>
+    <h4>Mesure d’audience</h4>
+    <p>Pour savoir combien de personnes consultent l’Atlas et quelles fonctions leur servent, le site compte, sans cookie ni identifiant : les pages ouvertes, rangées dans une catégorie générale (accueil, page d’un candidat, page d’un sujet…, sans dire laquelle) ; la provenance, réduite à une famille (moteur de recherche, réseau social, presse, accès direct…) ; le type d’appareil (téléphone, tablette ou ordinateur) ; l’usage de quelques fonctions (affichage choisi, fiche ouverte, document source consulté, recherche lancée, filtre utilisé, lien copié, noms masqués), jamais leur contenu.</p>
+    <p>Ne sont jamais envoyés : le candidat, le parti, le thème, le sujet ou la proposition que vous consultez, le texte que vous tapez, l’adresse des pages, le site d’où vous venez. Chaque envoi est aussitôt ajouté à des totaux par jour : ni l’envoi, ni son heure, ni votre adresse IP ne sont enregistrés (l’adresse sert seulement, en mémoire, à limiter le nombre d’envois). On ne peut donc ni suivre un parcours ni compter des visiteurs. Ces totaux servent seulement à l’éditeur pour améliorer le site, ne sont ni vendus ni transmis, et sont effacés après 13 mois.</p>
+    <p>Rien n’est compté si votre navigateur demande à ne pas être suivi (Do Not Track ou Global Privacy Control), si JavaScript est désactivé, ou si vous le refusez ici. Votre refus est gardé dans ce navigateur, sans identifiant (stockage local).</p>
+    <p class="mesure-choix"><button type="button" id="mesureRefus" class="linkbtn" hidden>Ne pas compter mes visites</button> <span id="mesureEtat" aria-live="polite"></span></p>
+  </div>
 </article>
 </div>
 <div id="tooltip" role="status"></div>
@@ -750,6 +757,7 @@
 <script src="/web/constellation/visite.js"></script>
 <script src="/web/constellation/aide.js"></script>
 <script src="/web/constellation/pages.js"></script>
+<script src="/web/constellation/mesure.js"></script>
 <script src="/web/constellation/demarrage.js"></script>
 </body>
 </html>

@@ -226,6 +226,7 @@ function ecrireUrl() {
   $("vuesNom").textContent = nom;
   $("vuesBtn").title = `Vues et partage · vue affichée : ${nom}`;
   const lien = $("vuesLien"); if (lien) lien.value = location.href;
+  mesureEtat();  // mesure d'audience (mesure.js) : inerte tant que le serveur ne l'ouvre pas
 }
 function lireMesVues() {
   try { const v = JSON.parse(localStorage.getItem(MES_VUES) || "[]"); return Array.isArray(v) ? v.filter(x => x && typeof x.nom === "string" && typeof x.qs === "string") : []; }

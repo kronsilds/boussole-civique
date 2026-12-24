@@ -84,6 +84,14 @@ python .\relecture_site_2027.py liens                       # nombre de fiches r
 - Connexions inactives coupées après 30 secondes ; en-têtes de sécurité (CSP, `nosniff`, pas de référent).
 - Aucun journal d'accès, ni dans le serveur ni dans Caddy, conformément à la page Avertissement. Vérifier aussi les journaux éventuels de l'hébergeur.
 
+## Mesure d'audience (fermée par défaut)
+
+Le paquet contient `mesure_2027.py`, mais rien n'est compté tant que le service n'est pas lancé avec `--mesure` : sans l'option, la page garde « ne mesure pas l'audience » et `/api/mesure` répond 404. Ce qui est compté, ce qui ne l'est jamais, le cadre CNIL et les limites : [notes/mesure_audience_2027.md](notes/mesure_audience_2027.md).
+
+- **Ouvrir** (sur décision) : ajouter `--mesure` à `ExecStart` dans `/etc/systemd/system/boussole-constellation.service` (jamais `--mesure-hote` ni `--mesure-automates` en ligne), puis `systemctl daemon-reload && systemctl restart boussole-constellation`. Vérifier la balise `atlas-mesure` dans la page, la notice et le bouton dans les Mentions légales, puis, après une visite et une minute, `donnees/mesure_2027.json` (des jours et des totaux, rien d'autre) ; vérifier qu'aucun journal (Caddy, service, hébergeur) ne garde d'adresse.
+- **Lire** : `.\deploiement\synchroniser.ps1 -Hote atlas` rapporte les totaux sur le PC, puis `python .\rapport_mesure_2027.py` écrit le tableau de bord privé dans `runs/` (`--demo` : données fictives).
+- **Revenir en arrière** : retirer `--mesure`, `daemon-reload`, `restart`. Pour effacer les totaux : `donnees/mesure_2027.json` sur le VPS et sur le PC. Un paquet ne remplace jamais ce fichier (l'installateur le refuse).
+
 ## Recherche par le sens
 
 Elle ne s'ouvre que si le serveur a les trois : numpy, l'index (`donnees/recherche_sens_2027.npy` et `.json`, envoyés par `publier.ps1`) et la clé. Sans l'un d'eux, la page garde la seule recherche par mots.

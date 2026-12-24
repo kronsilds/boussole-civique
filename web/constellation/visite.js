@@ -10,6 +10,7 @@ let VISITE = null;
 const VISITE_DERNIERE = 6;
 function lancerVisite() {
   fermerAide();
+  mesurer("outil", "visite");
   const depart = serialiser(paramsVue());
   porteDepart();
   VISITE = { etape: 0, pas: 0, c: null, depart, y1: state.y };

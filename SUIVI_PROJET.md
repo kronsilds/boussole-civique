@@ -1,8 +1,10 @@
 # Suivi du projet (journal de reprise)
 
-Fichier central de reprise : à lire en premier pour continuer sans relire l'historique. Le détail daté est découpé en vingt sous-fichiers dans [docs/suivi/](docs/suivi/) ; ce fichier garde l'état courant, les décisions durables, ce qui reste à faire et l'index.
+Fichier central de reprise : à lire en premier pour continuer sans relire l'historique. Le détail daté est découpé en vingt et un sous-fichiers dans [docs/suivi/](docs/suivi/) ; ce fichier garde l'état courant, les décisions durables, ce qui reste à faire et l'index.
 
 Dernière mise à jour le 2026-12-23 — Fiche d'une proposition et classement par sujet refaits d'après huit critiques UX, fusionnés et poussés (`81ea9a5`) ; survols, proposition ouverte cerclée, touche V et ordre thème › sujet › candidat › proposition : fusionnés et poussés (`b8ffbec`), comme le bouton « Chercher » et la réparation des « Rangées » (`e43abee`) et du filet de « Sujet » (`2c65b58`) ; tout est publié sur Atlas (18 h 09, `16fc897`) ([suivi 18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
+
+Le 2026-12-24, sur la branche `worktree-atlas-analytics` (commit local, ni fusionné ni publié) — Mesure d'audience sans cookie ni identifiant, prête et **fermée par défaut** (`--mesure`) : compteurs d'une liste fermée, jamais de choix politique, d'adresse ni de texte ; DNT, GPC et refus respectés ; totaux par jour gardés 13 mois ; tableau de bord privé arrondi à la dizaine ; ouverture à décider ([suivi 21](docs/suivi/21_2026-12-24_mesure_audience.md), [rapport](docs/notes/mesure_audience_2027.md)).
 
 Le 2026-12-23 aussi, poussés et publiés sur Atlas (22 h 49, `a7d2c90`) — Tableaux des documents affichés dans les fiches ([suivi 19](docs/suivi/19_2026-12-23_tableaux_des_documents.md)) ; page et lien de 78 fiches corrigés à l'export : leur citation était cachée à la page indiquée ([suivi 20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 
@@ -79,6 +81,7 @@ Décisions datées depuis le 2026-11-05 :
 - **Fiche et « Sujet »** (2026-12-23) : fusionné et poussé ; survols, repères, « Chercher » et « Rangées » publiés le 2026-12-23 ; décider de la suite des P1 (focus rendu à la fermeture, jauges, étoile du candidat, candidats par catégorie, pictogrammes et focus dans la fiche : faits, ce dernier publié le 2026-12-24 ; nom du thème au survol, cibles, formulations et choix d'un axe au clavier : publiés le 2026-12-24 (`a334ad8`) ; quatre points attendent un avis : « Moyen », taille des textes de jauge, origine du résumé, essai avec des lecteurs) ; à part, trier les 31 questions à catégories composites ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
 - **Migration vers les sujets** : publiée le 2026-12-22 ; reste la renotation complète, à chiffrer en v8 ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
 - **Travaux locaux non commités** : ajouts au registre et à la veille, audits v8, communication d'Atlas ([17](docs/suivi/17_2026-12-22_migration_sujets.md)).
+- **Mesure d'audience** (2026-12-24, branche `worktree-atlas-analytics`, non fusionnée) : décider de l'ouvrir et valider la notice ; à l'ouverture, vérifier les journaux du VPS et un envoi réel depuis Safari et Firefox ([21](docs/suivi/21_2026-12-24_mesure_audience.md)).
 - **Pages des citations** (2026-12-23) : 78 fiches corrigées, `m-lisnard-0550` comprise ; publié, rien à faire tant que `plan` ne signale pas de PDF à comparer ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 
 - **Dépôts** — Surveiller les prochains envois réels et la mémoire du service après le correctif. Un signalement de notation sans axe est accepté localement. Le lien entre le 502 et l’arrêt par manque de mémoire reste à confirmer ([suivi 16](docs/suivi/16_2026-12-18_trois_affichages.md)).
@@ -184,6 +187,7 @@ Décisions datées depuis le 2026-11-05 :
 | [18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md) | à partir du 2026-12-23 | Fiche d'une proposition et classement par sujet d'après huit critiques UX : résumé, extrait et classement distingués, silences séparés, vocabulaire des catégories ; analyse des P1 (accessibilité) et des P2 (qualité des catégories) |
 | [19](docs/suivi/19_2026-12-23_tableaux_des_documents.md) | 2026-12-23 | Tableaux des documents : lecture d'après le PDF ou le HTML, rangement à côté du texte, affichage, protection de l'extraction, audit du corpus (affichage publié, collecte et extraction éteintes) |
 | [20](docs/suivi/20_2026-12-23_pages_des_citations.md) | 2026-12-23 | Citations cachées dans les PDF : contrôle de la page visible, 78 fiches corrigées à l'export |
+| [21](docs/suivi/21_2026-12-24_mesure_audience.md) | 2026-12-24 | Mesure d'audience sans identifiant : options comparées, cadre CNIL, compteur agrégé fermé par défaut, notice et refus, tableau de bord privé, tests réseau |
 
 ## Journal (démarrage)
 

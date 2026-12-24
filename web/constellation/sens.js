@@ -24,6 +24,7 @@ function syncSens() {
 }
 async function chercherSens(q) {
   SENS_ATTENTE = q; SENS_MESSAGE = "";
+  mesurerGeste("recherche", "sens");  // pas la recherche relancée par un lien au chargement
   let reponse = null, erreur = "";
   try {
     const r = await fetch("/api/recherche", { method: "POST", headers: { "Content-Type": "application/json", "X-Boussole": "1" }, body: JSON.stringify({ q }) });

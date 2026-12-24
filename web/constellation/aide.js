@@ -106,6 +106,7 @@ function ouvrirAide() {
   if (AIDE || !D || pageCourante() || document.querySelector("dialog[open]")) return;
   if (VISITE) finVisite(true);
   hideTip();
+  mesurer("outil", "aide");
   const T = creerCalque("Qu’est-ce que c’est ?");
   T.voile.style.display = T.fleche.style.display = "none";  // rien ne s'assombrit : la carte reste à manipuler
   T.bulle.classList.add("aide-panneau");

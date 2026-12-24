@@ -17,6 +17,8 @@ Seules ecritures (fermees par --sans-contributions) :
 En lecture aussi : les pages fixes /candidats/... construites depuis l'export (pages_candidats_2027.py).
 - POST /api/relecture (page /relecture, seconde lecture humaine) enregistre les reponses d'un volontaire, reconnu au lien
   personnel qu'il a recu, dans donnees/relectures/ ; GET rend ses fiches et ses reponses (relecture_site_2027.py).
+- POST /api/mesure (mesure d'audience, fermee sauf avec --mesure) ajoute des compteurs d'une liste fermee a des totaux par
+  jour, sans rien garder de l'envoi (mesure_2027.py, docs/notes/mesure_audience_2027.md).
 Aucune donnee personnelle gardee (l'adresse IP ne sert qu'a limiter le debit, en memoire).
 """
 from __future__ import annotations
@@ -28,6 +30,7 @@ import ipaddress
 import json
 import logging
 import re
+import signal
 import threading
 import time
 from collections import deque
@@ -36,6 +39,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import contributions_2027 as CT
+import mesure_2027 as MS
 import pages_candidats_2027 as PC
 import recherche_semantique_2027 as RC
 import relecture_site_2027 as RS
@@ -48,7 +52,8 @@ EXPORT = "donnees/donnees_interface_2027.json"
 ANNEXES = tuple(f"web/constellation/{n}" for n in (
     "polices.css", "style.css", "visite.css", "affichages.css", "tableaux.css", "etat.js", "donnees.js", "commandes.js", "adresse-vue.js",
     "rendu.js", "scene.js", "etiquettes.js", "camera.js", "infobulle.js", "fiche.js", "tableaux.js", "choix.js", "sujets.js", "reponses.js",
-    "rangees.js", "rangees_sujets.js", "voisinage.js", "affichage.js", "survol.js", "sens.js", "accueil.js", "visite.js", "aide.js", "pages.js", "demarrage.js"))
+    "rangees.js", "rangees_sujets.js", "voisinage.js", "affichage.js", "survol.js", "sens.js", "accueil.js", "visite.js", "aide.js", "pages.js",
+    "mesure.js", "demarrage.js"))
 ANNEXES_PAGES = ("web/constellation/pages_recherche.css", "web/constellation/pages_recherche.js",  # pages /candidats/
                  "web/constellation/pages_sujet.js")  # pages des sujets precis
 TYPES_ANNEXES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
@@ -76,7 +81,8 @@ SOURCES = "donnees/sources_2027.json"
 TAILLE_MAX = 8 * 1024
 DEBIT = {"source": ((600, 5), (86400, 20)),          # (fenetre en secondes, depots au plus) par adresse
          "signalement": ((600, 10), (86400, 40)),
-         "recherche": ((60, 12), (86400, 200))}
+         "recherche": ((60, 12), (86400, 200)),
+         "mesure": ((60, 60), (3600, 600))}   # adresse oubliee une heure apres son dernier envoi (voir _debit)
 DELAI = 30           # secondes sans activite avant de couper une connexion
 BLOC = 64 * 1024     # envoi par blocs : le delai s'applique a chaque bloc, un visiteur lent n'est pas coupe
 CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; "
@@ -102,6 +108,8 @@ def adresse_client(pair: str, transmise: str | None, proxy: bool) -> str:
 AJOUT_RECHERCHE = ('<link rel="stylesheet" href="/web/constellation/pages_recherche.css">'
                    '<script src="/web/constellation/pages_recherche.js" defer></script>\n</body>')
 PAR_PAGE_CANDIDAT, PAR_CANDIDAT_LISTE = 40, 3  # fiches montrees : sur un candidat, puis par candidat sur la liste
+# Mesure d'audience sur les pages /candidats/... (la constellation charge deja mesure.js, inerte sans la balise meta).
+AJOUT_MESURE = '<script src="/web/constellation/mesure.js" defer></script>\n</body>'
 
 
 def resultats_html(corpus: PC.Corpus, trouve: dict, candidat: str) -> dict:
@@ -163,6 +171,7 @@ class Publication:
         self.corpus: PC.Corpus | None = None
         self.export_depots: dict | None = None
         self.moteur: RC.EnLigne | None = None
+        self.mesure: MS.Reglage | None = None
 
     def lire(self, chemin: str) -> dict | None:
         fichier = self.racine / FICHIERS[chemin][0]
@@ -200,10 +209,15 @@ class Publication:
                 data = CT.lire_json(export, {}) or {}
                 dessins = PC.pictos(source)
                 self.corpus = PC.Corpus(data, dessins)
-                accueil = PC.accueil(source, self.corpus, data, adresse)
-                self.pages = {c: {"brut": (t.replace("</body>", AJOUT_RECHERCHE, 1) if cherche else t).encode("utf-8")}
-                              for c, t in PC.pages(data, adresse, dessins).items()}
-                self.pages[PAGE] = {"brut": accueil.encode("utf-8")}
+                accueil = MS.notice(PC.accueil(source, self.corpus, data, adresse), self.mesure is not None)
+                balise = self.balise_mesure(adresse)
+
+                def finir(t: str) -> str:
+                    t = t.replace("</body>", AJOUT_RECHERCHE, 1) if cherche else t
+                    return MS.ajouter_meta(t, balise).replace("</body>", AJOUT_MESURE, 1) if balise else t
+
+                self.pages = {c: {"brut": finir(t).encode("utf-8")} for c, t in PC.pages(data, adresse, dessins).items()}
+                self.pages[PAGE] = {"brut": (MS.ajouter_meta(accueil, balise) if balise else accueil).encode("utf-8")}
                 # Partager les lignes déjà décodées avec les deux formulaires. Relire le gros JSON au
                 # premier POST crée un second corpus en mémoire en plus des pages et de la recherche.
                 self.export_depots = {k: data.get(k) for k in ("candidates", "sources", "proposals")}
@@ -213,6 +227,13 @@ class Publication:
                 entree.update(gzip=gzip.compress(entree["brut"], 6, mtime=0),
                               etag=hashlib.sha256(entree["brut"]).hexdigest()[:24])
             return entree
+
+    def balise_mesure(self, adresse: str | None) -> str:
+        """Balise qui active mesure.js, ou rien si la mesure est fermee. Hote accepte : celui de l'adresse canonique."""
+        if self.mesure is None:
+            return ""
+        hotes = [*self.mesure.hotes, *([urlparse(adresse).hostname] if adresse and urlparse(adresse).hostname else [])]
+        return MS.meta(hotes, self.mesure.automates)
 
     def prechauffer(self) -> None:
         for chemin in FICHIERS:
@@ -233,6 +254,7 @@ class Contributions:
         self.publication = publication
         self.verrou = threading.Lock()
         self.depots: dict[tuple[str, str], deque[float]] = {}
+        self.nettoye = time.monotonic()
         self._cache: tuple[tuple, set[str], set[str], dict[str, dict]] | None = None
 
     def _connus(self) -> tuple[set[str], set[str], dict[str, dict]]:
@@ -261,8 +283,11 @@ class Contributions:
         return self._cache[1], self._cache[2], self._cache[3]
 
     def limiter_recherche(self, adresse: str) -> None:
+        self.limiter("recherche", adresse)
+
+    def limiter(self, genre: str, adresse: str) -> None:
         with self.verrou:
-            self._debit("recherche", adresse).append(time.monotonic())
+            self._debit(genre, adresse).append(time.monotonic())
 
     def _debit(self, genre: str, adresse: str) -> deque[float]:
         maintenant, regles = time.monotonic(), DEBIT[genre]
@@ -275,6 +300,10 @@ class Contributions:
         if len(self.depots) > 10000:  # memoire bornee : on oublie les adresses inactives
             for a in [a for a, f in self.depots.items() if not f or maintenant - f[-1] > 86400]:
                 del self.depots[a]
+        if maintenant - self.nettoye > 600:  # toutes les 10 min : une adresse est oubliee apres la plus longue fenetre de son genre
+            self.nettoye = maintenant
+            for g, a in [k for k, f in self.depots.items() if k != (genre, adresse) and (not f or maintenant - f[-1] > DEBIT[k[0]][-1][0])]:
+                del self.depots[(g, a)]
         return file
 
     def deposer(self, corps: dict, adresse: str) -> dict:
@@ -299,11 +328,14 @@ class Contributions:
             return {"ok": True, "id": e["id"]}
 
 
-def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = False, recherche: RC.EnLigne | bool = True):
+def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = False, recherche: RC.EnLigne | bool = True,
+                      mesure: MS.Reglage | None = None):
     moteur = RC.EnLigne(racine) if recherche is True else recherche or None
     debits = Contributions(racine)  # limite de debit de la recherche, meme quand les contributions sont fermees
     publication = Publication(racine)
     publication.moteur = moteur
+    publication.mesure = mesure
+    compteur = MS.Compteur(racine, mesure.intervalle) if mesure else None
     depot = Contributions(racine, publication) if contributions else None
     relectures = RS.Relectures(racine) if contributions else None
 
@@ -422,14 +454,36 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
         def do_HEAD(self):
             self._servir(False)
 
+        def _mesure(self) -> None:
+            """Compteurs d'audience : refuses s'ils sortent de la liste fermee ; ni l'envoi ni l'adresse ne sont gardes.
+            Un navigateur qui demande a ne pas etre suivi (DNT, GPC) n'envoie rien ; s'il envoie quand meme, rien n'est compte."""
+            try:
+                taille = int(self.headers.get("Content-Length") or 0)
+                if not 0 < taille <= MS.TAILLE_MAX:
+                    raise ValueError("Envoi invalide.")
+                corps = json.loads(self.rfile.read(taille))
+                if self.headers.get("DNT") != "1" and self.headers.get("Sec-GPC") != "1":
+                    debits.limiter("mesure", adresse_client(self.client_address[0], self.headers.get("X-Forwarded-For"), proxy))
+                    compteur.ajouter(corps)
+            except (ConnectionError, TimeoutError):
+                self.close_connection = True
+                return
+            except DebitDepasse:
+                return self._envoyer(429, b"", "text/plain; charset=utf-8")
+            except (ValueError, UnicodeDecodeError):
+                return self._envoyer(400, b"", "text/plain; charset=utf-8")
+            self._envoyer(204, b"", "text/plain; charset=utf-8")
+
         def do_POST(self):
             chemin = urlparse(self.path).path
-            ferme = moteur is None if chemin == "/api/recherche" else depot is None
-            if chemin not in ("/api/contribution", "/api/signalement", "/api/relecture", "/api/recherche") or ferme:
+            ferme = {"/api/recherche": moteur is None, "/api/mesure": compteur is None}.get(chemin, depot is None)
+            if chemin not in ("/api/contribution", "/api/signalement", "/api/relecture", "/api/recherche", "/api/mesure") or ferme:
                 return self._json({"erreur": "Introuvable."}, 404)
             # En-tete propre a la page et corps JSON : un formulaire d'un autre site ne peut pas deposer a la place du visiteur.
             if self.headers.get("X-Boussole") != "1" or not (self.headers.get("Content-Type") or "").startswith("application/json"):
                 return self._json({"erreur": "Requête refusée."}, 403)
+            if chemin == "/api/mesure":
+                return self._mesure()
             try:
                 taille = int(self.headers.get("Content-Length") or 0)
                 if not 0 < taille <= TAILLE_MAX:
@@ -461,6 +515,7 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                 return self._json({"erreur": str(exc).strip("'")}, 400)
 
     Handler.publication = publication
+    Handler.compteur = compteur
     return Handler
 
 
@@ -481,12 +536,21 @@ def main() -> int:
                         "dossier : pour un apercu depuis une copie de travail, qui ne les a pas")
     parser.add_argument("--proxy", action="store_true",
                         help="Derriere un proxy HTTPS sur cette machine : limite le debit par visiteur (X-Forwarded-For)")
+    parser.add_argument("--mesure", action="store_true", help="Ouvre la mesure d'audience agregee (fermee par defaut ; "
+                        "docs/notes/mesure_audience_2027.md) : la page compte seulement sur l'hote de son adresse canonique")
+    parser.add_argument("--mesure-hote", action="append", default=[], metavar="HOTE",
+                        help="Avec --mesure : autre hote ou la page compte (apercu, essai) ; ne pas utiliser en ligne")
+    parser.add_argument("--mesure-automates", action="store_true",
+                        help="Avec --mesure : compte aussi les navigateurs pilotes (tests seulement, jamais en ligne)")
     args = parser.parse_args()
+    if (args.mesure_hote or args.mesure_automates) and not args.mesure:
+        parser.error("--mesure-hote et --mesure-automates demandent --mesure.")
     if args.proxy and args.reseau:
         parser.error("--proxy et --reseau sont incompatibles : derriere un proxy, le serveur n'ecoute que sur 127.0.0.1.")
     racine = Path(args.racine)
     recherche = None if args.sans_recherche else RC.EnLigne(Path(args.recherche_de or racine))
-    handler = fabriquer_handler(racine, not args.sans_contributions, args.proxy, recherche)
+    mesure = MS.Reglage(tuple(args.mesure_hote), args.mesure_automates) if args.mesure else None
+    handler = fabriquer_handler(racine, not args.sans_contributions, args.proxy, recherche, mesure)
     try:
         serveur = Serveur(("0.0.0.0" if args.reseau else "127.0.0.1", args.port), handler)
     except OSError as exc:
@@ -498,6 +562,11 @@ def main() -> int:
                                  else f"ouvertes, enregistrees dans {CONTRIBUTIONS} et {SIGNALEMENTS}."), flush=True)
     manque = "--sans-recherche" if recherche is None else recherche.manque()
     print("Recherche par le sens : " + (f"FERMEE, le choix « Sens » n'apparait pas ({manque})." if manque else "ouverte."), flush=True)
+    print("Mesure d'audience : " + (f"OUVERTE, totaux par jour dans {MS.FICHIER}." if mesure else "fermee (--mesure pour l'ouvrir)."), flush=True)
+    if mesure:  # systemd arrete le service par SIGTERM : ecrire d'abord les totaux en memoire
+        def arreter(*_):
+            raise KeyboardInterrupt
+        signal.signal(signal.SIGTERM, arreter)
     if args.reseau:
         from tableau_de_bord_2027 import adresses_reseau
         for ip in adresses_reseau():
@@ -508,6 +577,8 @@ def main() -> int:
         pass
     finally:
         serveur.server_close()
+        if handler.compteur:
+            handler.compteur.vider()
     return 0
 
 

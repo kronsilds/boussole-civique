@@ -256,9 +256,10 @@ class AdresseClientTests(unittest.TestCase):
 class ModulesEnLigneTests(unittest.TestCase):
     def test_online_server_needs_no_pipeline_module(self):
         racine = Path(SC.__file__).parent
-        for nom, permis in (("serveur_constellation_2027.py", {"contributions_2027", "relecture_site_2027", "pages_candidats_2027", "recherche_semantique_2027"}),
+        for nom, permis in (("serveur_constellation_2027.py", {"contributions_2027", "relecture_site_2027", "pages_candidats_2027", "recherche_semantique_2027",
+                                                               "mesure_2027"}),
                             ("relecture_site_2027.py", {"contributions_2027"}), ("contributions_2027.py", set()),
-                            ("pages_candidats_2027.py", set())):
+                            ("pages_candidats_2027.py", set()), ("mesure_2027.py", set())):
             arbre = ast.parse((racine / nom).read_text(encoding="utf-8"))
             modules = {a.name for n in arbre.body if isinstance(n, ast.Import) for a in n.names}
             modules |= {n.module for n in arbre.body if isinstance(n, ast.ImportFrom)}

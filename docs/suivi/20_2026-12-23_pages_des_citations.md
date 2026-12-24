@@ -1,7 +1,7 @@
 # Suivi : la bonne page pour chaque citation de PDF (2026-12-23)
 
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
-> [19](19_2026-12-23_tableaux_des_documents.md), d'où vient le constat.
+> [19](19_2026-12-23_tableaux_des_documents.md), d'où vient le constat. Suivant : [21](21_2026-12-24_mesure_audience.md).
 
 **Fait sur la branche `claude/affectionate-mclaren-7a8f5a`, à la suite de `e09f555`, en commits locaux, fusionné en local dans `pipeline-unifie`
 le même jour, export refait, puis poussé et publié sur Atlas (22 h 49, `a7d2c90`) ; aucun appel payant.** Rapport et liste des fiches : [pages_visibles_2027.md](../notes/pages_visibles_2027.md).
