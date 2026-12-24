@@ -3,8 +3,8 @@
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
 > [21](21_2026-12-24_mesure_audience.md).
 
-**Fait sur la branche `presse-video`, partie de `pipeline-unifie` (`87d8168`). Ni poussé, ni fusionné, ni publié : à revoir par
-Olivier.** Aucun appel payant ; données et pages du site inchangées (même empreinte de corpus qu'en ligne, `2026-12-23-fb9173d3095c`).
+**Fusionné dans `pipeline-unifie` (avance rapide), poussé et publié sur Atlas le 2026-12-24 à 12 h 04 (`91d1596`), à la demande
+d'Olivier.** Aucun appel payant ; données et pages du site inchangées (même empreinte de corpus qu'en ligne, `2026-12-23-fb9173d3095c`).
 
 ## Constat
 
@@ -58,10 +58,16 @@ python .\serveur_constellation_2027.py --port 8010 --sans-contributions   # puis
 - Corrigés au passage : chiffres mal alignés quand un libellé passait à deux lignes, icône d'onglet absente (404).
 - Tests : 698 sur 698, ceux de l’interface dans Chromium compris ; paquet de mise en ligne assemblé à blanc (`--essai`).
 
+## Contrôle en ligne, après publication
+
+- Export inchangé (même empreinte avant l'envoi) ; service redémarré une fois, recherche par le sens et mesure d'audience toujours ouvertes.
+- Derrière Caddy : 206 et 416 corrects, `media-src` sur `/presse` et pas sur la carte, les onze médias identiques aux fichiers versionnés.
+- Lecture et saut à 57 s dans Chromium (téléphone et bureau, départ en moins de 0,2 s) et dans WebKit 27.2 sous Windows, le moteur de
+  Safari ; accueil, `/candidats/` et `/themes/` sans erreur. Envois de mesure d'audience bloqués pendant ces visites.
+
 ## Pas vérifié
 
-- Safari et iPhone, Firefox : pas de lecture réelle. Le serveur répond aux tranches qu'ils demandent, et le format est celui qu'ils lisent.
-- La lecture en ligne derrière Caddy, à faire après publication.
+- Un vrai iPhone ou Mac, et Firefox (celui de Playwright installé ici n'est pas de la bonne version).
 - Les aperçus des réseaux sociaux : ils gardent l'ancienne image tant qu'ils n'ont pas relu la page.
 
 ## Laissé en l'état
