@@ -61,9 +61,15 @@ citation doit tenir dans une page. La phrase finit en haut de la page 31 (« con
   index de 19 h 33), sans le code v8. Par rapport à l'export en ligne, seuls changent les 98 rattachements, le titre, et ce qui en découle (sujets, 56 rapprochements, totaux).
   Code identique. Contrôlé sur le site : 914 propositions, titre juste, recherche « Sens » et mesure d'audience ouvertes, réponses des relecteurs intactes.
 
+## Index de la recherche « Sens » complété (22 h 30)
+
+- **Index** : 12 textes nouveaux calculés (6 millionièmes de dollar, plafond de 0,05 $), soit 13 fiches revenues dans la recherche. Aucune proposition comptée n'en est absente.
+- **Publication** depuis une copie de `067f304`, sans le code v8 : par rapport au site de 22 h 24, seuls changent l'index et les liens « même sujet » de 7 fiches. Les 717 tests passent.
+  Contrôlé sur le site : fichiers identiques au paquet, 914 propositions pour Villepin, aucune erreur dans le navigateur, « Sens » proposée (pas de recherche réelle lancée), réponses des
+  relecteurs intactes.
+- **GitHub** : seuls les trois commits de Villepin (`067f304`) sont poussés. La v8 et les commits de suivi écrits par-dessus restent en local.
+
 ## Reste à faire
 
 - La page modifiée par `q2-v8` (`fiche.js`, `pages.js`, Méthode) n'est pas en ligne : publier depuis le dossier principal l'enverrait.
 - `m-villepin-0163` : sa version en attente répète `m-villepin-0832`, à trancher dans la file de validation.
-- Recherche « Sens » : les douze fiches réécrites et `m-villepin-1144` n'ont plus de vecteur tant que l'index n'est pas complété (`recherche_semantique_2027.py index --max-cost X`, payant, moins d'un
-  centime attendu). Leurs fiches complètes y sont toujours.

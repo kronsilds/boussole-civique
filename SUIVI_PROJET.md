@@ -12,7 +12,7 @@ Le 2026-12-24 aussi, fusionné, poussé et publié sur Atlas (17 h 14, `6e44bff`
 
 Le 2026-12-24 aussi, fusionné, poussé et publié sur Atlas (17 h 45, `794831a`) — Douze résumés qui parlaient de l'outil réécrits, sept fiches rattachées à leur version complète ([suivi 23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
 
-Le 2026-12-24 aussi, publié sur Atlas (22 h 24, état de `067f304`, pas encore poussé) — 98 fiches de Villepin comptées en double rattachées (914 propositions comptées au lieu de 1 012) et un titre corrigé ; publié depuis une copie figée, sans le code v8 fusionné entre-temps ([suivi 23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
+Le 2026-12-24 aussi, poussé et publié sur Atlas (22 h 24, puis 22 h 30 avec l'index « Sens » complété, état de `067f304`) — 98 fiches de Villepin comptées en double rattachées (914 propositions comptées au lieu de 1 012) et un titre corrigé ; publié depuis une copie figée, sans le code v8 fusionné entre-temps ([suivi 23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
 
 Le 2026-12-23 aussi, poussés et publiés sur Atlas (22 h 49, `a7d2c90`) — Tableaux des documents affichés dans les fiches ([suivi 19](docs/suivi/19_2026-12-23_tableaux_des_documents.md)) ; page et lien de 78 fiches corrigés à l'export : leur citation était cachée à la page indiquée ([suivi 20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 
@@ -95,7 +95,7 @@ Décisions datées depuis le 2026-11-05 :
 - **Espace presse** (2026-12-24, publié) : vérifier la vidéo sur un vrai iPhone et dans Firefox, et l'aperçu des partages ([22](docs/suivi/22_2026-12-24_espace_presse_video.md)).
 - **Mesure d'audience** (2026-12-24, ouverte en ligne, correctif de l'écriture publié) : vérifier un envoi réel depuis Safari et Firefox ([21](docs/suivi/21_2026-12-24_mesure_audience.md)).
 - **Pages des citations** (2026-12-23) : 78 fiches corrigées, `m-lisnard-0550` comprise ; publié, rien à faire tant que `plan` ne signale pas de PDF à comparer ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
-- **Résumés réécrits** (2026-12-24, publié) : compléter l'index de la recherche « Sens » (douze fiches, sous plafond) ([23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
+- **Résumés réécrits** (2026-12-24, publié, index « Sens » complété) : rien à faire ([23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
 - **Sommaire de Villepin** (2026-12-24, publié) : trancher `m-villepin-0163` dans la file de validation ([note](docs/notes/sommaire_villepin_2027/README.md)).
 
 - **Dépôts** — Surveiller les prochains envois réels et la mémoire du service après le correctif. Un signalement de notation sans axe est accepté localement. Le lien entre le 502 et l’arrêt par manque de mémoire reste à confirmer ([suivi 16](docs/suivi/16_2026-12-18_trois_affichages.md)).
