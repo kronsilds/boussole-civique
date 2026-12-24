@@ -8,6 +8,7 @@ import json
 import re
 import tempfile
 import threading
+import time
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
@@ -68,6 +69,20 @@ class CompteurTests(unittest.TestCase):
         self.h = Horloge()
         self.c = MS.Compteur(self.dir, intervalle=60, horloge=self.h)
         self.fichier = self.dir / MS.FICHIER
+
+    def test_le_fil_ecrit_sans_nouvel_envoi(self):
+        c = MS.Compteur(self.dir, intervalle=0.05)
+        c.ajouter(BON)
+        fil = c.demarrer()
+        for _ in range(100):
+            if self.fichier.exists():
+                break
+            time.sleep(0.02)
+        c.arreter()
+        fil.join(1)
+        self.assertFalse(fil.is_alive())
+        self.assertEqual(sum(next(iter(json.loads(self.fichier.read_text(encoding="utf-8"))["jours"].values())).values()),
+                         sum(BON["e"].values()))
 
     def test_totaux_par_jour_ecrits_apres_l_intervalle_sans_rien_de_l_envoi(self):
         self.c.ajouter(BON)

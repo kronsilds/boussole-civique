@@ -84,7 +84,7 @@ python .\relecture_site_2027.py liens                       # nombre de fiches r
 - Connexions inactives coupées après 30 secondes ; en-têtes de sécurité (CSP, `nosniff`, pas de référent).
 - Aucun journal d'accès, ni dans le serveur ni dans Caddy, conformément à la page Avertissement. Vérifier aussi les journaux éventuels de l'hébergeur.
 
-## Mesure d'audience (fermée par défaut)
+## Mesure d'audience (fermée par défaut, ouverte sur Atlas depuis le 2026-12-24)
 
 Le paquet contient `mesure_2027.py`, mais rien n'est compté tant que le service n'est pas lancé avec `--mesure` : sans l'option, la page garde « ne mesure pas l'audience » et `/api/mesure` répond 404. Ce qui est compté, ce qui ne l'est jamais, le cadre CNIL et les limites : [notes/mesure_audience_2027.md](notes/mesure_audience_2027.md).
 

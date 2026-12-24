@@ -130,7 +130,9 @@ def ecrire(fichier: Path, data: dict) -> None:
 
 
 class Compteur:
-    """Totaux du jour en memoire, ajoutes au fichier toutes les `intervalle` secondes (et a l'arret du serveur)."""
+    """Totaux du jour en memoire, ajoutes au fichier toutes les `intervalle` secondes (et a l'arret du serveur).
+    Le serveur appelle `demarrer` : un fil ecrit a intervalle regulier, meme sans nouvel envoi (un arret brutal ne perd au
+    plus que la derniere minute). Sans lui, l'ecriture n'a lieu qu'au premier envoi qui suit l'intervalle."""
 
     def __init__(self, racine: Path, intervalle: float = INTERVALLE, horloge: Callable[[], float] = time.time,
                  conservation: int = CONSERVATION_JOURS):
@@ -139,6 +141,19 @@ class Compteur:
         self.memoire: Counter[tuple[str, str]] = Counter()
         self.verrou = threading.Lock()
         self.ecrit = horloge()
+        self.arret = threading.Event()
+
+    def demarrer(self) -> threading.Thread:
+        def boucle() -> None:
+            while not self.arret.wait(self.intervalle):
+                self.vider()
+        fil = threading.Thread(target=boucle, name="mesure-ecriture", daemon=True)
+        fil.start()
+        return fil
+
+    def arreter(self) -> None:
+        self.arret.set()
+        self.vider()
 
     def ajouter(self, corps: Any) -> int:
         appareil, items = valider(corps)

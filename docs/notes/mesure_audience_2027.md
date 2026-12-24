@@ -1,8 +1,9 @@
 # Mesure d'audience de l'Atlas : choix, conception, validation (2026-12-24)
 
-Branche `worktree-atlas-analytics`, partie de `pipeline-unifie` (`e7aa21d`). **Rien n'est activé ni publié** : la mesure est
-fermée par défaut et ne s'ouvre qu'avec l'option `--mesure` du serveur, qui n'est pas dans le service en ligne. Aucun service
-externe n'a été souscrit ni installé, et aucun appel payant n'a été fait.
+**Ouverte sur Atlas depuis le 2026-12-24, 10 h 59** (option `--mesure` ajoutée au service du VPS, à la demande d'Olivier ;
+copie de l'ancien fichier : `/root/boussole-constellation.service.avant-mesure`). Le code reste fermé par défaut : le fichier
+`deploiement/boussole-constellation.service` du dépôt n'a pas l'option, et un nouveau `preparer_vps.sh` refermerait donc la
+mesure. Aucun service externe n'a été souscrit ni installé, et aucun appel payant n'a été fait.
 
 ## 1. Ce qui existe aujourd'hui
 
@@ -104,7 +105,7 @@ visite guidée) ne compte pas.
    204 sans rien compter si `DNT: 1` ou `Sec-GPC: 1`, limite le débit à 60 paquets par minute et 600 par heure par adresse (en
    mémoire, comme pour les formulaires ; l'adresse est oubliée une heure après son dernier envoi, dix minutes de plus au pire),
    puis ajoute les nombres aux totaux du jour en mémoire.
-5. Toutes les 60 s, et à l'arrêt du service (SIGTERM), les totaux sont ajoutés à `donnees/mesure_2027.json` par écriture
+5. Toutes les 60 s (un fil dédié, même sans nouvel envoi), et à l'arrêt du service (SIGTERM), les totaux sont ajoutés à `donnees/mesure_2027.json` par écriture
    atomique ; les jours de plus de 395 jours sont effacés. Un fichier illisible n'est jamais écrasé (les totaux restent en
    mémoire et le journal ne dit que le type d'erreur).
 6. `synchroniser.ps1` rapporte ce fichier sur le PC ; `rapport_mesure_2027.py` en tire le tableau de bord. L'installateur refuse

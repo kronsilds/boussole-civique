@@ -56,11 +56,25 @@ d'activé en production.
   une fois ; rien sans `--mesure`, avec DNT, GPC, refus, navigateur piloté ou autre hôte). Tests du paquet et du serveur mis à
   jour. Suite complète au vert.
 
+## Ouverture en ligne (2026-12-24, 10 h 59)
+
+- À la demande d'Olivier : `--mesure` ajouté à `ExecStart` sur le VPS (copie de l'ancien fichier dans
+  `/root/boussole-constellation.service.avant-mesure`), `daemon-reload`, redémarrage. Le fichier du dépôt reste sans l'option.
+- Contrôlé en ligne : balise `atlas-mesure` (hôte `atlasdesprogrammes.fr`) sur la carte et les pages fixes, notice et bouton
+  de refus servis, « ne mesure pas l'audience » retiré ; `/api/mesure` répond 400 hors liste et 204 sans compter avec DNT ;
+  Caddy sans journal d'accès, journaux de Caddy et du service sans aucune adresse ni trace de `/api/mesure`. Une visite depuis
+  le navigateur intégré a écrit `donnees/mesure_2027.json` avec quatre compteurs (accueil, porte « Rangées », affichage carte,
+  provenance directe), rien d'autre ; ces quelques unités du 24 décembre sont donc un essai.
+- Défaut trouvé à cette occasion : l'écriture n'avait lieu qu'au premier envoi suivant l'intervalle, pas toutes les 60 s ; sur
+  un site calme, un arrêt brutal (manque de mémoire) aurait perdu les totaux. Corrigé (fil d'écriture, `Compteur.demarrer`),
+  à publier.
+- Retour arrière : `cp /root/boussole-constellation.service.avant-mesure /etc/systemd/system/boussole-constellation.service`,
+  `daemon-reload`, redémarrage.
+
 ## Reste à faire
 
-- **Décider** (Olivier) : ouvrir la mesure ou non, et valider le texte de la notice. Procédure d'ouverture et de retour arrière :
-  [mesure_audience_2027.md § 7](../notes/mesure_audience_2027.md#7-ouvrir-puis-revenir-en-arrière-non-fait).
-- Au moment d'ouvrir : vérifier sur le VPS qu'aucun journal (Caddy, service, hébergeur) ne garde d'adresse ; vérifier un envoi
-  réel depuis Safari iOS et Firefox (envoi à la fermeture d'onglet, navigateurs intégrés des applications).
+- Publier le correctif de l'écriture périodique.
+- Vérifier un envoi réel depuis Safari iOS et Firefox (envoi à la fermeture d'onglet, navigateurs intégrés des applications) ;
+  vérifier l'absence de journaux de flux côté IONOS.
 - Ajuster après quelques semaines les listes de domaines (presse, assistants) si « autre site » pèse lourd.
 - Relecture juridique facultative du tableau CNIL (§ 3 du rapport).

@@ -336,6 +336,8 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
     publication.moteur = moteur
     publication.mesure = mesure
     compteur = MS.Compteur(racine, mesure.intervalle) if mesure else None
+    if compteur:
+        compteur.demarrer()
     depot = Contributions(racine, publication) if contributions else None
     relectures = RS.Relectures(racine) if contributions else None
 
@@ -578,7 +580,7 @@ def main() -> int:
     finally:
         serveur.server_close()
         if handler.compteur:
-            handler.compteur.vider()
+            handler.compteur.arreter()
     return 0
 
 
