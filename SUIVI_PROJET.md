@@ -94,7 +94,7 @@ Décisions datées depuis le 2026-11-05 :
 - **Mesure d'audience** (2026-12-24, ouverte en ligne, correctif de l'écriture publié) : vérifier un envoi réel depuis Safari et Firefox ([21](docs/suivi/21_2026-12-24_mesure_audience.md)).
 - **Pages des citations** (2026-12-23) : 78 fiches corrigées, `m-lisnard-0550` comprise ; publié, rien à faire tant que `plan` ne signale pas de PDF à comparer ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 - **Résumés réécrits** (2026-12-24, publié) : compléter l'index de la recherche « Sens » (douze fiches, sous plafond) ([23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
-- **Sommaire de Villepin** (2026-12-24, 74 fiches rattachées en local) : publier ; décider pour 24 fiches de chapitre en double ; corriger le titre de `m-villepin-1144` ([note](docs/notes/sommaire_villepin_2027/README.md)).
+- **Sommaire de Villepin** (2026-12-24, 98 fiches rattachées et un titre corrigé, en local) : publier ([note](docs/notes/sommaire_villepin_2027/README.md)).
 
 - **Dépôts** — Surveiller les prochains envois réels et la mémoire du service après le correctif. Un signalement de notation sans axe est accepté localement. Le lien entre le 502 et l’arrêt par manque de mémoire reste à confirmer ([suivi 16](docs/suivi/16_2026-12-18_trois_affichages.md)).
 

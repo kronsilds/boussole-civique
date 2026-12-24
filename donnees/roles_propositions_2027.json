@@ -1,6 +1,6 @@
 {
  "format": 1,
- "decision": "Relectures validées par l’utilisateur le 2026-12-22 (docs/notes/audit_grille_2027) ; Textes et rattachements validés par l’utilisateur le 2026-12-24 ; Fiches du sommaire de Villepin (sommaire, inverse) validées par l’utilisateur le 2026-12-24 ; Fiches du sommaire de Villepin (hors_liste) validées par l’utilisateur le 2026-12-24.",
+ "decision": "Relectures validées par l’utilisateur le 2026-12-22 (docs/notes/audit_grille_2027) ; Textes et rattachements validés par l’utilisateur le 2026-12-24 ; Fiches du sommaire de Villepin (sommaire, inverse) validées par l’utilisateur le 2026-12-24 ; Fiches du sommaire de Villepin (hors_liste) validées par l’utilisateur le 2026-12-24 ; Fiches du sommaire de Villepin (chapitre) validées par l’utilisateur le 2026-12-24 ; Titre de m-villepin-1144 corrigé, validé par l’utilisateur le 2026-12-24.",
  "roles": {
   "m-arthaud-0007": {
    "role": "sans_mesure",
@@ -10734,7 +10734,7 @@
     "m-villepin-0649"
    ],
    "textes": {
-    "m-villepin-1144": "e602c8b96873d863",
+    "m-villepin-1144": "0bc3f82cacf36fcc",
     "m-villepin-0649": "0eac3286505cc34b"
    }
   },
@@ -11276,6 +11276,246 @@
    "textes": {
     "m-villepin-0785": "a488a79a6c301c18",
     "m-villepin-0996": "fbc7a592467aa32b"
+   }
+  },
+  "m-villepin-0833": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0832"
+   ],
+   "textes": {
+    "m-villepin-0833": "6f0b5951e8c2fca0",
+    "m-villepin-0832": "c933a45127ef9685"
+   }
+  },
+  "m-villepin-0840": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0839"
+   ],
+   "textes": {
+    "m-villepin-0840": "980a30d70a78eb75",
+    "m-villepin-0839": "4aed08cd517f1687"
+   }
+  },
+  "m-villepin-0599": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0842"
+   ],
+   "textes": {
+    "m-villepin-0599": "55db305e62f81633",
+    "m-villepin-0842": "8abe414b18bd7073"
+   }
+  },
+  "m-villepin-0843": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0842"
+   ],
+   "textes": {
+    "m-villepin-0843": "7054dc80403aa5f7",
+    "m-villepin-0842": "8abe414b18bd7073"
+   }
+  },
+  "m-villepin-0844": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0842"
+   ],
+   "textes": {
+    "m-villepin-0844": "cc1cbc0a01c135eb",
+    "m-villepin-0842": "8abe414b18bd7073"
+   }
+  },
+  "m-villepin-0856": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0623"
+   ],
+   "textes": {
+    "m-villepin-0856": "b211d95a3e975c6c",
+    "m-villepin-0623": "f2071f88db4f3344"
+   }
+  },
+  "m-villepin-0862": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0863"
+   ],
+   "textes": {
+    "m-villepin-0862": "5421e7bfacbd580f",
+    "m-villepin-0863": "e73e2bb52070bcc1"
+   }
+  },
+  "m-villepin-0873": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0639"
+   ],
+   "textes": {
+    "m-villepin-0873": "3e7121a7f3880b04",
+    "m-villepin-0639": "61c0e61abf581bcf"
+   }
+  },
+  "m-villepin-1190": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0669"
+   ],
+   "textes": {
+    "m-villepin-1190": "b29f8ef5ead881f4",
+    "m-villepin-0669": "f193c00c25e9cab4"
+   }
+  },
+  "m-villepin-1191": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0670"
+   ],
+   "textes": {
+    "m-villepin-1191": "a72fd488b7cf45a1",
+    "m-villepin-0670": "92b3022646e17e37"
+   }
+  },
+  "m-villepin-0896": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0895"
+   ],
+   "textes": {
+    "m-villepin-0896": "a87abd86c5e577ea",
+    "m-villepin-0895": "9567dbf6fede2e5b"
+   }
+  },
+  "m-villepin-0897": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0895"
+   ],
+   "textes": {
+    "m-villepin-0897": "626a9ac5bcb2bae5",
+    "m-villepin-0895": "9567dbf6fede2e5b"
+   }
+  },
+  "m-villepin-0932": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0931"
+   ],
+   "textes": {
+    "m-villepin-0932": "ba5996d0ff1a8ef1",
+    "m-villepin-0931": "2f7cff4bcf1546d0"
+   }
+  },
+  "m-villepin-0936": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0937"
+   ],
+   "textes": {
+    "m-villepin-0936": "04caa053d9b85a6c",
+    "m-villepin-0937": "4d6e31b9ae479383"
+   }
+  },
+  "m-villepin-0951": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0950"
+   ],
+   "textes": {
+    "m-villepin-0951": "98d5fe380492bd02",
+    "m-villepin-0950": "34fa5966cdbbf790"
+   }
+  },
+  "m-villepin-0966": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0744"
+   ],
+   "textes": {
+    "m-villepin-0966": "db67ad1b2229002f",
+    "m-villepin-0744": "8dd1109206e15c28"
+   }
+  },
+  "m-villepin-0760": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0759"
+   ],
+   "textes": {
+    "m-villepin-0760": "8ecd529bc79dfd38",
+    "m-villepin-0759": "043fae735ffe7ebb"
+   }
+  },
+  "m-villepin-0989": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0775"
+   ],
+   "textes": {
+    "m-villepin-0989": "a21b34e9fcdf19b9",
+    "m-villepin-0775": "1c8fd8bbd1ff2cd9"
+   }
+  },
+  "m-villepin-1096": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0786"
+   ],
+   "textes": {
+    "m-villepin-1096": "c49f641819a010fb",
+    "m-villepin-0786": "e8964879fedbd3c3"
+   }
+  },
+  "m-villepin-1006": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0795"
+   ],
+   "textes": {
+    "m-villepin-1006": "25ea127f2c3ea754",
+    "m-villepin-0795": "236ebe8f8b35b56e"
+   }
+  },
+  "m-villepin-1007": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0799"
+   ],
+   "textes": {
+    "m-villepin-1007": "b0af7389820e88da",
+    "m-villepin-0799": "3494996b58645335"
+   }
+  },
+  "m-villepin-1010": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0802"
+   ],
+   "textes": {
+    "m-villepin-1010": "74e331c5d382649c",
+    "m-villepin-0802": "1e949ed001fc6e7b"
+   }
+  },
+  "m-villepin-1011": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0802"
+   ],
+   "textes": {
+    "m-villepin-1011": "c05761f4b6a8f3ab",
+    "m-villepin-0802": "1e949ed001fc6e7b"
+   }
+  },
+  "m-villepin-1013": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0807"
+   ],
+   "textes": {
+    "m-villepin-1013": "7020fc5319de9e9f",
+    "m-villepin-0807": "adee52ef5d931009"
    }
   }
  }

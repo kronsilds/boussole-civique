@@ -1,0 +1,16 @@
+{
+ "validee_le": "2026-12-24",
+ "decision": "Titre de m-villepin-1144 corrigé, validé par l’utilisateur le 2026-12-24.",
+ "fiches": {
+  "m-villepin-1144": {
+   "avant": "Confier l’aménagement du territoire, y compris la délivrance de permis d’installation d’activités.",
+   "description": "Confier l’aménagement du territoire, y compris la délivrance de permis d’installation d’activités.",
+   "titre_avant": "Aménagement du territoire confié aux communes",
+   "titre": "Aménagement du territoire confié aux régions",
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0649"
+   ]
+  }
+ }
+}
