@@ -3,8 +3,8 @@
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
 > [20](20_2026-12-23_pages_des_citations.md).
 
-**Fait sur la branche `worktree-atlas-analytics`, partie de `pipeline-unifie` (`e7aa21d`), puis fusionné dans `pipeline-unifie` et poussé (`cedd419`),
-pas publié ; aucun service souscrit ni installé, aucun appel payant.** Rapport complet (options comparées, cadre CNIL, dictionnaire
+**Fait sur la branche `worktree-atlas-analytics`, partie de `pipeline-unifie` (`e7aa21d`), puis fusionné dans `pipeline-unifie`, poussé et publié sur Atlas
+(2026-12-24, 10 h 56, `3603ee5`) **sans ouvrir la mesure** : service sans `--mesure`, `/api/mesure` en 404, notice d'origine ; aucun service souscrit ni installé, aucun appel payant.** Rapport complet (options comparées, cadre CNIL, dictionnaire
 des événements, ouverture et retour arrière, validé et à faire) : [mesure_audience_2027.md](../notes/mesure_audience_2027.md).
 
 ## Demande
