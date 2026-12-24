@@ -33,7 +33,7 @@ citation doit tenir dans une page. La phrase finit en haut de la page 31 (« con
 - Douze résumés publiés parlent de l'outil : « texte tronqué dans la source », « le segment ne contient pas de mesure précise » (Villepin 8, Philippe 3, `m-roussel-0150`).
   Pour Villepin, c'est le site du candidat qui coupe ses intitulés.
 
-## Résumés qui parlaient de l'outil (17 h 36, en local, pas publié)
+## Résumés qui parlaient de l'outil (publié à 17 h 45, `794831a`)
 
 - **Douze résumés et deux titres réécrits**, validés par l'utilisateur ([textes et script](../notes/resumes_reecrits_2027/)) : une version « precisee » par fiche ;
   l'ancienne version et les sources restent dans la base. Le tableau de bord ne corrige que les réponses, pas les résumés : d'où le script.
@@ -42,10 +42,11 @@ citation doit tenir dans une page. La phrase finit en haut de la page 31 (« con
 - **Effet**, mesuré dans la page sur une copie avec témoin : Villepin passe de 1 017 à 1 012 propositions comptées, ses positions bougent de 0,13 point au plus, aucune autre
   position ni aucun rang gauche – droite ne change. L'adresse d'une fiche rattachée ouvre sa fiche complète. 717 tests passés.
 - **« avec Israël »** (`m-roussel-0150`) vient de la phrase d'avant, qui demande de suspendre l'accord d'association entre l'Union européenne et Israël.
+- **Publication** : hors des douze fiches, seuls des rapprochements (« même sujet ») changent par rapport à l'export en ligne. Contrôlé sur le site : textes validés en place, plus
+  aucune trace de l'outil dans les pages de Villepin, recherche « Sens » et mesure d'audience ouvertes, réponses des relecteurs intactes.
 
 ## Reste à faire
 
-- Fusionner et publier ces douze résumés.
 - Recherche « Sens » : ces douze fiches n'ont plus de vecteur tant que l'index n'est pas complété (`recherche_semantique_2027.py index --max-cost X`, payant, moins d'un
   centime attendu). Leurs fiches complètes y sont toujours.
 - 76 autres fiches du sommaire de Villepin comptent en même temps qu'une fiche de chapitre du même numéro : vrai doublon, ou titre général que le chapitre détaille, à juger
