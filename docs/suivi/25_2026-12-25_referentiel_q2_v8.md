@@ -47,7 +47,7 @@ Suspendus (ci-dessus). Deux dossiers isolés par lot, hors du dépôt. La suite 
 
 ## Reste
 
-1. A15 : décider de l'unique réécriture (« gestion », « conditions d'accès »), puis ouvrir la réserve de 24 fiches aux deux juges avec les mêmes critères ; geler la nouvelle version si elle passe, sinon Olivier choisit.
+1. A15 : réécriture faite et figée, réserve ouverte aux deux juges (`calibration-2a` et `2b`) avec les mêmes critères. Quatre sceaux, puis `calibration_a_eco_2027.py comparer --serie 2` ; geler la nouvelle version si elle passe, sinon Olivier choisit.
 2. Lots de développement, lot difficile et confirmation, refabriqués avec cette version (mêmes fiches, mêmes textes).
 3. Accord écrit sur le devis. L'exécution payante reste à adapter depuis `essai_modeles_q2_v8_2027.py` (branche `essai-modeles-q2-v8`) au format à trois appels.
 
