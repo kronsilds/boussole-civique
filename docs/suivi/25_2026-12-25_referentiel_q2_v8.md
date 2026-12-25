@@ -3,7 +3,7 @@
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
 > [24](24_2026-12-25_mise_a_jour_programmes.md).
 
-**Branche locale `referentiel-q2-v8`, ni fusionnée ni poussée. Aucun appel payant, aucune annotation, base et questionnaire inchangés.**
+**Branche locale `referentiel-q2-v8`, ni fusionnée ni poussée. Aucun appel payant, base et questionnaire inchangés.**
 
 Décision de l'utilisateur : comparer les lecteurs et les arbitres à des jugements documentés de deux juges IA indépendants, Dot (ChatGPT) et Claude Opus 5.6, plutôt qu'à une relecture humaine non experte. Un consensus entre eux n'est pas présenté comme la vérité.
 
@@ -16,6 +16,20 @@ Décision de l'utilisateur : comparer les lecteurs et les arbitres à des jugeme
 - Outils, testés sur des réponses inventées : retour et sceau des juges (`referentiel_retour_2027.py`), confrontation (`referentiel_confrontation_2027.py`), mesures, routage, règle de décision et devis (`referentiel_mesures_2027.py`).
 - [Points à trancher et devis](../notes/referentiel_q2_v8_2027/arbitrages.md) : 1,62 $ attendus, 2,60 $ de plafond proposé en trois phases.
 
+## Pilote clos (25 décembre, midi)
+
+- Les deux retours scellés ont été confrontés en deux tours (41 points, puis 7). Accord initial : 141 réponses sur 158 (89,2 %) hors blocs fermés des deux côtés. Résultat : 265 consensus initiaux, 6 après dialogue, 4 points indéterminés et 5 sous-questions qui en dépendent. 25 accords contrôlés, aucun changé.
+- Limites : session du juge Claude ouverte dans le dépôt, avec `CLAUDE.md` et la mémoire chargés (non utilisés selon Claude, et le journal ne montre que des fichiers partagés ouverts avant le sceau) ; modèle exact de Dot inconnu ; auteur reconnu sur 4 fiches. [Bilan](../notes/referentiel_q2_v8_2027/pilote.md).
+- Le pilote ne sert à aucune décision sur les modèles.
+
+## Gel maintenu avant les 180 fiches
+
+Aucune décision d'Olivier ne change le sens de la v8 depuis A14. La fuite d'anonymat ne touche aucun des 204 textes. Le flou de `a_eco` gêne juges et modèles de la même façon et devient « indéterminé » : il se tranchera une fois les références closes, avant la première lecture payante. Règle d'arrêt : une condition indéterminée sur plus d'une fiche sur dix, à partir de 36 fiches. [Raisons](../notes/referentiel_q2_v8_2027/gel.md).
+
+## Lots de développement
+
+`lot-01` est ouvert pour les deux juges, dans deux dossiers isolés hors du dépôt. La suite se conduit avec une seule commande, `referentiel_organisation_2027.py avancer`. [Mode d'emploi, ordre et quota](../notes/referentiel_q2_v8_2027/organisation.md).
+
 ## Où
 
 - À partager : `runs/referentiel_q2_v8/partage/` (consignes, questionnaire, lot pilote, gabarit vide, vérificateur, manifeste).
@@ -23,8 +37,8 @@ Décision de l'utilisateur : comparer les lecteurs et les arbitres à des jugeme
 
 ## Reste
 
-1. Pilote annoté et scellé par chaque juge, puis confronté. La session Claude s'ouvre hors du dépôt, sur une copie (`copie-juge`), avec l'accord de l'utilisateur.
-2. Consignes ajustées si besoin (mode d'emploi seulement), puis les dix lots de développement et les cinq de confirmation.
+1. `lot-01` à annoter et sceller par chaque juge, puis les neuf autres lots de développement, le lot difficile et les cinq de confirmation.
+2. Décision d'Olivier sur `a_eco` : garder la rédaction, ou en geler une version précisée à part.
 3. Accord écrit sur le devis. L'exécution payante reste à adapter depuis `essai_modeles_q2_v8_2027.py` (branche `essai-modeles-q2-v8`) au format à trois appels.
 
 ## Trouvé en chemin

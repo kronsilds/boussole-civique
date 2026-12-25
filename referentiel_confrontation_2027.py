@@ -123,18 +123,8 @@ def a_discuter(e: dict[str, Any], q: dict[str, Any]) -> list[dict[str, Any]]:
 def avancer(e: dict[str, Any], q: dict[str, Any], lot: dict[str, Any], avis: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """Applique un tour. `avis[juge]` : point -> {reponse, certitude, appui, motif}, une reponse pour chaque point ouvert, meme
     maintenue. Un avis change doit citer la fiche ou dire pourquoi il s'abstient."""
-    ouverts, textes, erreurs = {x["point"] for x in a_discuter(e, q)}, {f["id"]: f["texte"] for f in lot["fiches"]}, []
-    for j in RR.JUGES:
-        if set(avis[j]) != ouverts:
-            erreurs.append(f"{j} : manquent {sorted(ouverts - set(avis[j]))[:5]}, en trop {sorted(set(avis[j]) - ouverts)[:5]}")
-        for cle in ouverts & set(avis[j]):
-            i, k = cle.split("|")
-            options = {RR.OUI, RR.NON} if k in q["conditions"] else set(q["questions"][k]["options"])
-            defaut = {RR.NON} if k in q["conditions"] else set(q["questions"][k]["par_defaut"])
-            x = avis[j][cle]
-            erreurs += [f"{j} · {cle} : {m}" for m in RR._case(x, options, defaut, textes[i], True)]
-            if isinstance(x, dict) and not str(x.get("motif") or "").strip():
-                erreurs.append(f"{j} · {cle} : motif manquant")
+    ouverts = {x["point"] for x in a_discuter(e, q)}
+    erreurs = [f"{j} · {m}" for j in RR.JUGES for m in RR.verifier_avis(avis[j], ouverts, lot, q)]
     if erreurs:
         raise ValueError("\n".join(erreurs[:40]))
     suite = json.loads(json.dumps(e))
@@ -209,6 +199,53 @@ def deposer(dossier: Path, e: dict[str, Any], q: dict[str, Any]) -> str:
     return "Aucun point ouvert : référence écrite."
 
 
+def lire_sceaux(racine: Path, nom: str) -> dict[str, dict[str, Any]]:
+    sceaux = {j: R.lire_json(racine / R.PARTAGE / "sceaux" / f"{nom}.{j}.json") for j in RR.JUGES}
+    if not all(sceaux.values()):
+        raise SystemExit("Les deux sceaux ne sont pas déposés : rien n'est ouvert.")
+    return sceaux
+
+
+def ouvrir_lot(racine: Path, nom: str, fichiers: dict[str, Path]) -> str:
+    """Verifie les deux retours contre leurs sceaux, les garde tels quels et ecrit les points a discuter."""
+    (lot, q, dossier), sceaux, retours = contexte(racine, nom), lire_sceaux(racine, nom), {}
+    if (dossier / "etat-00.json").exists():
+        raise SystemExit("Confrontation déjà ouverte.")
+    for j, f in fichiers.items():
+        r = RR.lire(f)
+        if not RR.conforme(f, sceaux[j]) or r.get("juge") != j:
+            raise SystemExit(f"{f.name} : ne correspond pas au sceau de {j}.")
+        erreurs = RR.verifier(r, lot, q)
+        if erreurs:
+            raise SystemExit("\n".join(erreurs[:20]))
+        retours[j] = r
+    dossier.mkdir(parents=True, exist_ok=True)
+    for j, f in fichiers.items():
+        shutil.copyfile(f, dossier / f"brut-{j}.json")
+    return deposer(dossier, ouvrir(lot, q, retours), q)
+
+
+def dernier_etat(dossier: Path) -> dict[str, Any]:
+    etats = sorted(dossier.glob("etat-*.json"))
+    if not etats:
+        raise SystemExit("Confrontation pas encore ouverte.")
+    return R.lire_json(etats[-1])
+
+
+def avancer_lot(racine: Path, nom: str, fichiers: dict[str, Path]) -> str:
+    lot, q, dossier = contexte(racine, nom)
+    return deposer(dossier, avancer(dernier_etat(dossier), q, lot, {j: RR.lire(f) for j, f in fichiers.items()}), q)
+
+
+def clore_developpement(racine: Path) -> None:
+    jeux = R.lire_json(racine / R.PARTAGE / "manifeste.json")["jeux"]
+    noms = [*jeux["developpement"], *jeux["difficulte"]]
+    manquent = [n for n in noms if not (racine / DOSSIER / n / "reference.json").exists()]
+    if manquent:
+        raise SystemExit(f"Références manquantes : {', '.join(manquent)}")
+    R.ecrire_json(racine / R.SORTIE / "developpement_clos.json", {n: R.sha(racine / DOSSIER / n / "reference.json") for n in noms})
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("action", choices=("ouvrir", "avancer", "source", "clore-developpement"))
@@ -217,44 +254,17 @@ def main() -> int:
     p.add_argument("--racine", required=True, type=Path)
     a = p.parse_args()
     if a.action == "clore-developpement":
-        noms = R.lire_json(a.racine / R.PARTAGE / "manifeste.json")["jeux"]["developpement"]
-        manquent = [n for n in noms if not (a.racine / DOSSIER / n / "reference.json").exists()]
-        if manquent:
-            raise SystemExit(f"Références manquantes : {', '.join(manquent)}")
-        R.ecrire_json(a.racine / R.SORTIE / "developpement_clos.json", {n: R.sha(a.racine / DOSSIER / n / "reference.json") for n in noms})
+        clore_developpement(a.racine)
         print("Développement clos : les lots de confirmation peuvent être publiés.")
         return 0
     if not a.lot or (a.action != "source" and len(a.fichiers) != 2):
         p.error("lot, puis fichier de Dot et fichier de Claude")
-    lot, q, dossier = contexte(a.racine, a.lot)
-    sceaux = {j: R.lire_json(a.racine / R.PARTAGE / "sceaux" / f"{a.lot}.{j}.json") for j in RR.JUGES}
-    if not all(sceaux.values()):
-        raise SystemExit("Les deux sceaux ne sont pas déposés : rien n'est ouvert.")
-    if a.action == "ouvrir":
-        if (dossier / "etat-00.json").exists():
-            raise SystemExit("Confrontation déjà ouverte.")
-        retours = {}
-        for j, f in zip(RR.JUGES, a.fichiers):
-            r = RR.lire(f)
-            if not RR.conforme(f, sceaux[j]) or r.get("juge") != j:
-                raise SystemExit(f"{f.name} : ne correspond pas au sceau de {j}.")
-            erreurs = RR.verifier(r, lot, q)
-            if erreurs:
-                raise SystemExit("\n".join(erreurs[:20]))
-            retours[j] = r
-        dossier.mkdir(parents=True, exist_ok=True)
-        for j, f in zip(RR.JUGES, a.fichiers):
-            shutil.copyfile(f, dossier / f"brut-{j}.json")
-        print(deposer(dossier, ouvrir(lot, q, retours), q))
-        return 0
-    etats = sorted(dossier.glob("etat-*.json"))
-    if not etats:
-        raise SystemExit("Confrontation pas encore ouverte.")
-    e = R.lire_json(etats[-1])
-    if a.action == "avancer":
-        print(deposer(dossier, avancer(e, q, lot, {j: RR.lire(f) for j, f in zip(RR.JUGES, a.fichiers)}), q))
+    if a.action == "source":
+        lire_sceaux(a.racine, a.lot)
+        dossier = a.racine / DOSSIER / a.lot
+        print(f"{source_etendue(a.racine, dernier_etat(dossier), dossier)} extraits étendus : colonne diagnostic, jamais la référence.")
     else:
-        print(f"{source_etendue(a.racine, e, dossier)} extraits étendus : colonne diagnostic, jamais la référence.")
+        print((ouvrir_lot if a.action == "ouvrir" else avancer_lot)(a.racine, a.lot, dict(zip(RR.JUGES, a.fichiers))))
     return 0
 
 

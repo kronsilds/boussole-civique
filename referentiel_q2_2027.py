@@ -575,14 +575,20 @@ def publier(racine: Path, noms: list[str]) -> None:
         ecrire_json(partage / "gabarits" / f"{nom}.vide.json", RR.gabarit(lot, q))
 
 
-def copie_juge(racine: Path, vers: Path) -> Path:
-    """Copie du partage pour la session du juge, hors de tout depot : pas de CLAUDE.md, pas de memoire du projet."""
+def isole(vers: Path) -> Path:
+    """Dossier d'un juge : neuf, hors de tout depot, sans CLAUDE.md au-dessus (sa session le lirait d'office)."""
     vers = vers.resolve()
     for d in (vers, *vers.parents):
         if (d / ".git").exists() or (d / "CLAUDE.md").exists():
             raise SystemExit(f"{vers} : {d} contient un depot ou un CLAUDE.md, la session du juge le lirait.")
     if vers.exists() and any(vers.iterdir()):
         raise SystemExit(f"{vers} n'est pas vide.")
+    return vers
+
+
+def copie_juge(racine: Path, vers: Path) -> Path:
+    """Copie du partage entier (pilote). Les lots suivants ont chacun leur dossier : referentiel_organisation_2027.py."""
+    vers = isole(vers)
     shutil.copytree(racine / PARTAGE, vers, dirs_exist_ok=True)
     return vers
 

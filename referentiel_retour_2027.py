@@ -5,6 +5,7 @@ tel quel dans le dossier partage sous le nom `verifier.py`, a cote de `questionn
     python verifier.py gabarit  lots/pilote-01.json mon-retour.json      # fichier vide a remplir (aucune reponse proposee)
     python verifier.py verifier lots/pilote-01.json mon-retour.json      # controle du format et des appuis ; n'ecrit rien
     python verifier.py sceller  lots/pilote-01.json mon-retour.json      # verifie, puis depose l'empreinte dans sceaux/
+    python verifier.py avis     lots/pilote-01.json mes-avis.json --points a_discuter.json   # apres les deux sceaux
 
 Le retour reste chez le juge. Seul le sceau est depose dans le dossier partage : il ne contient aucune reponse.
 """
@@ -190,6 +191,24 @@ def verifier(retour: dict[str, Any], lot: dict[str, Any], questionnaire: dict[st
 
 
 # --- Sceau ----------------------------------------------------------------------------------------------------------------
+def verifier_avis(avis: Any, points: set[str], lot: dict[str, Any], questionnaire: dict[str, Any]) -> list[str]:
+    """Avis d'un tour de discussion : point « fiche|question » -> case. Une reponse motivee a chaque point ouvert, meme maintenue ;
+    un appui pour toute reponse qui n'est pas l'option par defaut."""
+    if not isinstance(avis, dict):
+        return ["avis : un objet point -> reponse est attendu"]
+    textes, e = {f["id"]: f["texte"] for f in lot["fiches"]}, []
+    if set(avis) != points:
+        e.append(f"manquent {sorted(points - set(avis))[:5]}, en trop {sorted(set(avis) - points)[:5]}")
+    for cle in sorted(points & set(avis)):
+        i, k = cle.split("|")
+        q, x = questionnaire["questions"].get(k), avis[cle]
+        options, defaut = (set(q["options"]), set(q["par_defaut"])) if q else ({OUI, NON}, {NON})
+        e += [f"{cle} : {m}" for m in _case(x, options, defaut, textes[i], True)]
+        if isinstance(x, dict) and not str(x.get("motif") or "").strip() and f"{cle} : motif manquant" not in e:
+            e.append(f"{cle} : motif manquant")
+    return e
+
+
 def sceau(chemin: Path, retour: dict[str, Any]) -> dict[str, Any]:
     octets = chemin.read_bytes()
     return {"lot": retour["lot"], "juge": retour["juge"], "modele": retour["modele"], "fiches": len(retour["fiches"]),
@@ -206,11 +225,12 @@ def main() -> int:
             flux.reconfigure(encoding="utf-8")
     ici = Path(__file__).resolve().parent
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=("gabarit", "verifier", "sceller"))
+    p.add_argument("action", choices=("gabarit", "verifier", "sceller", "avis"))
     p.add_argument("lot", type=Path)
     p.add_argument("retour", type=Path)
     p.add_argument("--questionnaire", type=Path, default=ici / "questionnaire.json")
     p.add_argument("--sceaux", type=Path, default=ici / "sceaux")
+    p.add_argument("--points", type=Path, help="points a discuter (action avis)")
     a = p.parse_args()
     lot, questionnaire = lire(a.lot), lire(a.questionnaire)
     if a.action == "gabarit":
@@ -223,6 +243,12 @@ def main() -> int:
         retour = lire(a.retour)
     except ValueError as exc:
         raise SystemExit(f"JSON illisible : {exc}") from None
+    if a.action == "avis":
+        if not a.points:
+            p.error("--points a_discuter.json")
+        erreurs = verifier_avis(retour, {x["point"] for x in lire(a.points)["points"]}, lot, questionnaire)
+        print("\n".join(erreurs[:200]) if erreurs else f"{len(retour)} avis complets, format et appuis valables.")
+        return 1 if erreurs else 0
     erreurs = verifier(retour, lot, questionnaire)
     if erreurs:
         print("\n".join(erreurs[:200]))
