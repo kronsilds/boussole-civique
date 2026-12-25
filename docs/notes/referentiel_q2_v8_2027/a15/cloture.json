@@ -1,0 +1,288 @@
+{
+ "date": "2026-12-25T22:09:04+00:00",
+ "methode": "essai-q2-v8-a15",
+ "questionnaire": "98b0a26bfe42e93939ec52aa1a5e9db72c15bd48b2f8fbac6ec8a2bf2b4c0d99",
+ "manifeste": "3445c87f7730027c0f1a78efc55129ae3d4c3553fb8b40a718d1ef19f6d87ff7",
+ "references": {
+  "lot-01": "d8835ff4073b2b9970a65577e55fb85654d523f253d82cd1ad383a409c28e8ce",
+  "lot-02": "700aa9d8a03034523d7d61a548802c7c35c44c0811d93cb205ad34ebdc25bbdc",
+  "lot-03": "372ccd0561aa5e337ac90aa9d92d6507416d9444f62fe4e1233302c6ed1e83d3",
+  "lot-04": "fb00d1467ff3f94d9e8aeb1b112272988c8176fcd2808816695109b7b14a3bc8",
+  "lot-05": "ef450b5d1a3670a410704b1f8bc592e8da25f06873de3cbfed0af4a4f3b66970",
+  "lot-06": "f5196a82ee1050f502ea5abfc9210f1fbe31007e7f8add5ce047b7e077605610",
+  "lot-07": "ff011a488721d1a81614c47a9b8f35c5c5c03930a29380914664acc011f89794",
+  "lot-08": "2af5eb73b62dc62a11ba4a3d78acd71a1006d7fca00839219b7fe2579af9fa42",
+  "lot-09": "ea79deb1da9ae38267194086e7b9adfe3e6c536d7a573b5e943d0fc874d77531",
+  "lot-10": "ffef04b55d8b01fb9e42b5bfe9108223384eb69569c82d070daab6182dac36b8",
+  "difficulte-01": "59e4fda1fe969c2edb208b13dae46c963667f723c115b770b16f6022ed4daa63",
+  "lot-11": "80e73a9dba6683e3e880866ee3d356d0fcb5fb1837236287f4576f9d61841fca",
+  "lot-12": "e49aa4ef6480a01e0511476112312d982a420067f1419f04fa3d26ca09d56ab4",
+  "lot-13": "61635430f272cb08305fd980b953f7c94f1ddbac3b015612819f9a417fe90a3c",
+  "lot-14": "11deb5bdd56149b9f762b5ed2dd35b14bf8525b622a000c3cb5d3e96d50c3960",
+  "lot-15": "96dcb0f1e26d9c413f7275f831405419d80e3ecdee0c4864818e610478aed571"
+ },
+ "sceaux": {
+  "lot-01": {
+   "dot": "ad0ecba96f7454955b3252b88f8659cfeabc3f64abefe2aec361af0612abb5b9",
+   "claude": "dd4c0988b7632a0c09abc913d8bb239b9f2345605370a8288151f5646de07cc0"
+  },
+  "lot-02": {
+   "dot": "20c2676537479eb618c3f3999c395faca3c03bfd6de5820e78e696c4948d250d",
+   "claude": "5f3066258a0292d0c4a7caef5bda40ce08221c7ebb153ff6e8adcc8f49eda21d"
+  },
+  "lot-03": {
+   "dot": "edcf285e13a332ec78a2d52c3cf7760fa592359ffddbc8032269fa52b71350b8",
+   "claude": "2c0da5e00af0e288d6551df3870a235be226d688b9264876819e2e5eb2e6f2eb"
+  },
+  "lot-04": {
+   "dot": "e52135b1fd5e676523494f6fd326a3f49f87fe82c7e49df04a6fd50ac81efea6",
+   "claude": "44e9f20a89d0c8bb8f45a3ca5c800bf3d98d747db6c5a6dd49c3df9c00b30a24"
+  },
+  "lot-05": {
+   "dot": "29e6d2ed7cde246c09be74e208159bf9d2a6054a6ca22f8da6167b2810cc7f53",
+   "claude": "ea2398dcc8b3ade95f20909427d0a82dc2c59e71ccef5785c98662f9a9e3cf32"
+  },
+  "lot-06": {
+   "dot": "f3a06fbd2741e1178a96ff48a1b1e64ad14f12c4b7e7434751b23d25c29d8db8",
+   "claude": "b8023e8180425ec9a7f750781b0cbc0edf7083f4d1a84d45beb676d2e61e174e"
+  },
+  "lot-07": {
+   "dot": "bfcbda43208bd841ade182be89ec31e4988dde26e3f8b6427288211c02f7e82d",
+   "claude": "f330e6f197f2a51880345677cec9ec87ffb640330246054274577834ae2cdec6"
+  },
+  "lot-08": {
+   "dot": "dfe2e0570aad8bd8877a854d4f3126a13cfb6cc97ba28e7c0544d53f4145f627",
+   "claude": "3d909347d9fe41a2861f2174b293a3bbe0bfbe18e4dcf523154dce75dbdc21a9"
+  },
+  "lot-09": {
+   "dot": "5034ca6bc003c666caabe4f4d1a49e26ce3ac1ec7f57085854d8383c4988286d",
+   "claude": "1ed0446a887134ec2975d505ac91fd987990bf19df2aa3bd1fd8c47d04dbcddd"
+  },
+  "lot-10": {
+   "dot": "b550aaff775a41622b1fe73e7d4e9ec7642628f3c6b8b886ec9af3ef9df1850c",
+   "claude": "95522cab261be102b821110dacc915f201261b4cba3c5809f040bc32b9a845c5"
+  },
+  "difficulte-01": {
+   "dot": "5e07e9b64c84d3a4890deed51f412e9956073cf29ea952bfeec932c78eb547e1",
+   "claude": "24eaaa1b623d9d41670c75b976efa2f3d24c49168ddb3279764c046f33c49d70"
+  },
+  "lot-11": {
+   "dot": "ed0aeee2335c5eac27ee766cdd10f1aaf5be3d1863dfc1294ed66c74e648ac76",
+   "claude": "8bf8332fa3b9f7b9f4ac97c172c8b6b136bce320035728854b4fbf7f34b482b1"
+  },
+  "lot-12": {
+   "dot": "3dc562ef0c88601c99fe349e072251e7abc5b25c6b9c8c0cce56a54c161eabe5",
+   "claude": "b157ad51914525171dbc5183c81f9e8bb7d6cc5cababc700a72d06c5aa7a0c7a"
+  },
+  "lot-13": {
+   "dot": "ea189c54872fb3d123a201f63d473949cc47470371861f4f358e30369be4781e",
+   "claude": "a56eca94d67a98d6d7855629915e058815a13320caa907432efa279de243ef5e"
+  },
+  "lot-14": {
+   "dot": "d91e49e1050556a6458df53cf1195ba9e0f721581b525315cfc43b4f504e0c7d",
+   "claude": "84b56120462575f5bf0c754b6a7e0592c262b4c16c4184df839b85617a2d66ae"
+  },
+  "lot-15": {
+   "dot": "2bbdf3383bda7ad6ab95f5ff3561e0bbe47a06eb5480a2e3c9f1b1d8a9724d5b",
+   "claude": "121c6ef16c3c380c4ea73527e9e3dd0c4dabe8d1f85b2ac76afb56262d9a2b82"
+  }
+ },
+ "developpement_clos": "9150907d2c016861e240a4ffa302b6e71cd9727e0ff6c7a90551e55a892237f9",
+ "confirmation_ouverte_apres_cloture": true,
+ "code": {
+  "questionnaire_q2_2027.py": "c83a7b215ec7e0da29e898714314b06dd3ccee80d2238c653c29546dbcded87a",
+  "questionnaire_2027.py": "50040c63ba20f1715ad90f7a7f4bbaacf986e97ec6d0b6f1d2c19f73fe8cf042",
+  "descripteurs_2027.py": "96db76c771e65b4705a18e3959a2c7337290cbfaca0f958304371954e8d1d173",
+  "essai_q2_2027.py": "d783a1cba277fdf26d15c85d3cacb34e35dc0fa7aebfae57c2f133089cb8b193",
+  "lecture_q2_2027.py": "a6ca251b16691fb8483fc6f7635ef586320af34e6e95fe959d0bb806d7f9d295",
+  "decisions_2027.py": "e4240dc9e21e644d63b80cfa5e9225277924f05d92c0c6f807e2c6d2b9c28302",
+  "contexte_2027.py": "6088b710314ad56eb98247ab7a02c9f5f9d2f76b99e2818bc875ad3e1c0f4cba",
+  "annotation_2027.py": "7fc70990822d153e4962fa334dfacb6533368423163d8d6e6c53cd5d0c5df7ce",
+  "commun_2027.py": "086239e2ac7c8416e15480da8e9b068ab992faca6d7df29c1ee0f3f51b94bfb3",
+  "texte_lecture_2027.py": "75a9d9be1a50226cdf3d63c1ab2ab9d9aeca5b011e2e10c217f1e00b2654ffed",
+  "pagination_2027.py": "5a4f2a622ceda5369060e1fa22255dfc92545bf4268317b47b3e673683c49ca5",
+  "lexique_2027.py": "6614dcc902ea2fff2e73421ebbad9950a091ffa34aa404d3e90bfb3aaeedeb63",
+  "arbitrage_q2_2027.py": "d3a3eb6796d9c35f41b52a82bf7e432ead2cd80a0280b2f0b5356aa9f342ae76",
+  "destination_q2_2027.py": "9c1c7dbc25a972b2b182b940241113f4ddcd9449bc8259d361f0b86a554ac3fa",
+  "essai_destination_2027.py": "80d505e4720de668fd7aff8fde861a91cb602978f20ac5b74539528e8fccb3ea",
+  "donnees/graphies_lecture_2027.txt": "14e23832f28656dd8e7505a605d5de2cad5d3d2e6edc5f72c34aa0514c936be1",
+  "donnees/reperes_pagination_2027.json": "d4467f4d6c90108f4db5cb4aee85bcddcd99425ef6fa7836ac5fca4564546bfa",
+  "donnees/etalons_q2_a12_2027.json": "d5406dcea6fd838e830f974d79219552413daa0754366852ff7d8661f14b41e6",
+  "donnees/gel_q2_v8_2027.json": "6188a6f507e71f1a1844844b6edb73e821f5375cb3ee1d274a145d02a6723baa"
+ },
+ "bilan": {
+  "developpement": {
+   "lots": 10,
+   "fiches": 120,
+   "composantes": {
+    "E": 48,
+    "P": 72
+   },
+   "familles": {
+    "ouverture": {
+     "accord_initial": 0.869,
+     "indeterminees": 11,
+     "consensus_initial": 1512,
+     "apres_dialogue": 37,
+     "peut_decider": true
+    },
+    "sens": {
+     "accord_initial": 0.802,
+     "indeterminees": 15,
+     "consensus_initial": 245,
+     "apres_dialogue": 16,
+     "peut_decider": true
+    },
+    "portée": {
+     "accord_initial": 0.787,
+     "indeterminees": 7,
+     "consensus_initial": 102,
+     "apres_dialogue": 7,
+     "peut_decider": true
+    },
+    "degré": {
+     "accord_initial": 0.817,
+     "indeterminees": 10,
+     "consensus_initial": 98,
+     "apres_dialogue": 12,
+     "peut_decider": true
+    },
+    "revenus": {
+     "accord_initial": 0.588,
+     "indeterminees": 22,
+     "consensus_initial": 77,
+     "apres_dialogue": 9,
+     "peut_decider": false
+    },
+    "dispositif": {
+     "accord_initial": 0.867,
+     "indeterminees": 25,
+     "consensus_initial": 385,
+     "apres_dialogue": 26,
+     "peut_decider": true
+    },
+    "descriptif": {
+     "accord_initial": 0.89,
+     "indeterminees": 6,
+     "consensus_initial": 279,
+     "apres_dialogue": 5,
+     "peut_decider": true
+    }
+   },
+   "controles": {
+    "tires": 251,
+    "changes": 0
+   },
+   "auteur_reconnu": 37,
+   "extraction_douteuse": 33
+  },
+  "difficulte": {
+   "lots": 1,
+   "fiches": 12,
+   "composantes": {
+    "difficulte": 12
+   },
+   "familles": {
+    "ouverture": {
+     "accord_initial": 0.733,
+     "indeterminees": 4,
+     "consensus_initial": 147,
+     "apres_dialogue": 5
+    },
+    "sens": {
+     "accord_initial": 0.586,
+     "indeterminees": 5,
+     "consensus_initial": 19,
+     "apres_dialogue": 1
+    },
+    "portée": {
+     "accord_initial": 0.4,
+     "indeterminees": 5,
+     "consensus_initial": 4,
+     "apres_dialogue": 0
+    },
+    "degré": {
+     "accord_initial": 0.917,
+     "indeterminees": 0,
+     "consensus_initial": 11,
+     "apres_dialogue": 1
+    },
+    "revenus": {
+     "accord_initial": null,
+     "indeterminees": 0,
+     "consensus_initial": 0,
+     "apres_dialogue": 0
+    },
+    "dispositif": {
+     "accord_initial": 0.864,
+     "indeterminees": 6,
+     "consensus_initial": 38,
+     "apres_dialogue": 0
+    },
+    "descriptif": {
+     "accord_initial": 0.87,
+     "indeterminees": 2,
+     "consensus_initial": 19,
+     "apres_dialogue": 0
+    }
+   },
+   "controles": {
+    "tires": 22,
+    "changes": 0
+   },
+   "auteur_reconnu": 6,
+   "extraction_douteuse": 4
+  },
+  "confirmation_scellee": {
+   "lots": 5,
+   "fiches": 60,
+   "composantes": {
+    "E": 24,
+    "P": 36
+   },
+   "familles": {
+    "ouverture": {
+     "accord_initial": 0.828,
+     "indeterminees": 10,
+     "peut_decider": true
+    },
+    "sens": {
+     "accord_initial": 0.783,
+     "indeterminees": 12,
+     "peut_decider": true
+    },
+    "portée": {
+     "accord_initial": 0.743,
+     "indeterminees": 8,
+     "peut_decider": true
+    },
+    "degré": {
+     "accord_initial": 0.9,
+     "indeterminees": 2,
+     "peut_decider": true
+    },
+    "revenus": {
+     "accord_initial": 0.55,
+     "indeterminees": 8,
+     "peut_decider": false
+    },
+    "dispositif": {
+     "accord_initial": 0.826,
+     "indeterminees": 12,
+     "peut_decider": true
+    },
+    "descriptif": {
+     "accord_initial": 0.881,
+     "indeterminees": 15,
+     "peut_decider": true
+    }
+   },
+   "controles": {
+    "tires": 124,
+    "changes": 0
+   },
+   "auteur_reconnu": 17,
+   "extraction_douteuse": 13
+  }
+ }
+}

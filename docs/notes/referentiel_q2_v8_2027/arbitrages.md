@@ -19,14 +19,14 @@ Limite à garder en tête : les deux juges sont des IA, et les lecteurs aussi. U
 
 ## Devis
 
-Aucun appel n'est autorisé à ce jour. Calcul gratuit : `python referentiel_mesures_2027.py devis --racine DOSSIER`, sur les octets réels des requêtes (17 400 jetons par fiche en trois appels, version avec A15). Prix sans remise relevés le 25 décembre, à relire avant tout accord. Le travail des deux juges n'est pas compté : il ne passe pas par une API facturée au projet.
+Aucun appel n'est autorisé à ce jour. Phase A recalculée le 25 décembre au soir sur les vraies requêtes et les anciennes factures : [conduite et devis du banc](banc.md), commande gratuite `python referentiel_banc_2027.py plan --racine DOSSIER`. Prix relevés le même jour, relus par le programme à chaque lancement. Le travail des deux juges n'est pas compté : il ne passe pas par une API facturée au projet.
 
 | Phase | Contenu | Attendu | Plafond proposé |
 |---|---|---:|---:|
-| A. Lecteurs, développement | 4 lecteurs × 132 fiches (120 et 12 difficiles), et `eco_destination` | 0,29 $ | 0,50 $ |
+| A. Lecteurs, développement | 4 lecteurs × 132 fiches (120 et 12 difficiles), et `eco_destination` | 0,27 $ | 0,50 $ |
 | B. Arbitres, développement | Terra et Muse Ember × 3 paires de lecteurs au plus | 0,80 $ | 1,30 $ |
 | C. Confirmation | 60 fiches, témoin et 2 systèmes au plus | 0,53 $ | 0,80 $ |
-| **Total** | | **1,62 $** | **2,60 $** |
+| **Total** | | **1,60 $** | **2,60 $** |
 
 - Chaque phase demande son propre accord écrit. La phase C ne part qu'une fois les systèmes à confirmer écrits et scellés.
 - Avant chaque appel, son coût maximal est réservé ; un appel qui dépasserait le plafond n'est pas lancé. Chaque requête aux arbitres fixe le fournisseur et un prix maximal (`referentiel_prix_2027.py`), sans quoi cette réservation ne serait pas un maximum. Réserve d'un appel à Terra : 0,11 $ au plus, au lieu de 0,07 $.

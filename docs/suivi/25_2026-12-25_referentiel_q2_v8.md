@@ -42,6 +42,13 @@ Olivier préfère préciser `a_eco` avant d'annoter plutôt que de tout relire e
 
 `lot-01` est prêt pour les deux juges, avec la version gelée. Deux dossiers isolés par lot, hors du dépôt. La suite se conduit avec une seule commande, `referentiel_organisation_2027.py avancer`. [Mode d'emploi, ordre et quota](../notes/referentiel_q2_v8_2027/organisation.md).
 
+## Les 16 lots clos, banc prêt (soir)
+
+- 16 références refaites à l'identique depuis les retours scellés, empreintes engagées : [clôture](../notes/referentiel_q2_v8_2027/a15/cloture.md), `referentiel_cloture_2027.py`. Revenus sous 60 % d'accord initial : descriptifs seulement.
+- Banc en trois appels, par phase, avec réserve, reprise et cache neuf : `referentiel_banc_2027.py` ; faux fournisseurs dans `referentiel_simulation_2027.py`. [Conduite, devis et précisions au protocole](../notes/referentiel_q2_v8_2027/banc.md).
+- Trouvé en préparant le devis : Solon facture parfois deux fois plus de jetons sur le même questionnaire ; sa réserve était trop juste, elle est élargie.
+- Aucun appel payant, base et production inchangées.
+
 ## Où
 
 - Lots en cours : `runs/referentiel_q2_v8_a15/`. Pilote et calibration, en lecture seule : `runs/referentiel_q2_v8/`.
@@ -50,9 +57,9 @@ Olivier préfère préciser `a_eco` avant d'annoter plutôt que de tout relire e
 
 ## Reste
 
-1. `lot-01` clos ; d'après Dot, 113 réponses sur 136 en accord initial et 8 indéterminées. `lot-02` scellé par les deux juges, à confronter. Puis les huit autres lots de développement, le lot difficile et les cinq de confirmation. `avancer --sans-ouvrir` compare un lot sans ouvrir le suivant.
+1. Accord écrit d'Olivier pour la phase 1 du banc (lecteurs, 0,27 $ attendus, plafond 0,50 $), puis pour chaque phase suivante. Commandes : [banc.md](../notes/referentiel_q2_v8_2027/banc.md).
 2. Avant la renotation : essayer A15 avec les lecteurs de production et l'arbitre, sur ses étalons et ceux d'A14 (payant, accord à part), et mettre le nouveau texte dans les pages de relecture et l'annexe de Coulisses.
-3. Accord écrit sur le devis. L'exécution payante reste à adapter depuis `essai_modeles_q2_v8_2027.py` (repris tel quel de la branche `essai-modeles-q2-v8`) au format à trois appels ; les arbitres passent par `referentiel_prix_2027.envoyer`, qui exige un fournisseur fixé et un prix maximal. Le lot difficile se mesure à part, avec `referentiel_mesures_2027.decrire`.
+3. Avant `decider`, verrouiller ou abandonner l'essai du dialogue (branche `dialogue-q2`) : aucune des deux expériences ne doit voir la confirmation tant que l'autre peut changer.
 
 ## Trouvé en chemin
 
