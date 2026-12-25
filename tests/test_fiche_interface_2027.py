@@ -200,7 +200,10 @@ class FicheTests(unittest.TestCase):
         for titre in ("Caractéristiques de la mesure", "Autres axes"):
             f.locator(".fiche-repli > summary", has_text=titre).click()
         self.assertEqual(self.textes(f, ".vals th"), ["Précision", "Place dans le programme", "Public touché", "Instrument juridique", "Budget (indicatif)"])
-        self.assertIn("confiance du modèle : moyenne", f.locator(".slider", has_text="Obstacle juridique").inner_text())
+        conf = f.locator(".slider", has_text="Obstacle juridique").locator(".sl-conf")
+        self.assertEqual((conf.inner_text().strip(), conf.get_attribute("aria-label"), conf.locator("rect:not(.vide)").count(), conf.locator("rect").count()),
+                         ("confiance", "confiance du modèle : moyenne", 2, 4))
+        self.assertTrue(conf.get_attribute("title").startswith("Confiance déclarée par le modèle : moyenne (0,"))
         # l'état ouvert suit le lecteur d'une fiche à l'autre
         self.page.wait_for_function('DEPLIES.has("fiche|axes")')  # « toggle » arrive juste après le clic
         self.page.evaluate('goToProp({ key: "a|securite" }, D.proposals.find(p => p.id === "mixte"))')
@@ -225,7 +228,7 @@ class FicheTests(unittest.TestCase):
         jauge = f.locator(".slider:visible")
         self.assertEqual(self.textes(jauge, ".sl-head > span:first-child"), ["Libertés et ordre : ordre, autorité"])
         self.assertEqual(jauge.get_attribute("aria-label").replace("\xa0", " "), "Libertés et ordre : ordre, autorité, sur une échelle de "
-                         "« Libertés » à « Ordre, autorité ». Ada Alpha, tous thèmes réunis : ordre, autorité")
+                         "« Libertés » à « Ordre, autorité ». Ada Alpha, tous thèmes réunis : ordre, autorité. Confiance du modèle : élevée")
         self.assertEqual((jauge.locator(".sl-etoile").count(), jauge.locator(".sl-borne").count(), jauge.locator(".sl-cran").count()), (1, 4, 0))
         self.assertEqual(self.textes(f, ".sl-cle > span")[0], "cette proposition")
         self.assertTrue(self.textes(f, ".sl-cle > span")[1].startswith("Alpha, tous thèmes réunis"))
@@ -241,6 +244,31 @@ class FicheTests(unittest.TestCase):
           for (const c of centres(buildStars(visibleProps({ sujets: false })))) { const s = programmeDe(c.c);
             o.push([Math.abs(centreOf(s, "eco") - c.x), Math.abs(centreOf(s, y) - c.y)]); } } return o; }""")
         self.assertEqual(ecarts, [[0, 0], [0, 0]])
+
+    def test_l_etoile_reste_sur_la_jauge_meme_sous_le_rond(self):
+        # elle passait au-dessus de la piste quand le rond la couvrait : on croyait à un défaut
+        self.fiche("mixte", "carte")
+        mesures = self.page.evaluate("""() => { const p = D.proposals.find(q => q.id === "mixte"), programme = programmeDe(p.c), c = centreOf(programme, "soc");
+          return [0, 2, 6, 40].map(d => { const s = slider("soc", { value: c - d, p, programme }); $("detailCorps").append(s);
+            const [piste, etoile, rond] = [".sl-track", ".sl-etoile", ".sl-mark"].map(q => s.querySelector(q).getBoundingClientRect()), y = r => r.top + r.height / 2; s.remove();
+            return [Math.abs(y(etoile) - y(piste)), Math.abs(y(rond) - y(piste)), etoile.width - rond.width]; }); }""")
+        for dy_etoile, dy_rond, depasse in mesures:
+            self.assertLess(max(dy_etoile, dy_rond), .6)
+            self.assertGreaterEqual(depasse, 12)  # on voit ses branches autour du rond
+
+    def test_la_confiance_en_barres(self):
+        # quatre niveaux, une barre de plus à chaque fois ; le mot reste dans l'infobulle et pour les lecteurs d'écran
+        f = self.fiche("mixte", "carte")
+        self.assertEqual(self.page.evaluate("""() => [.2, .5, .7, .9].map(v => { const e = confianceEl(v); return [e.getAttribute("aria-label"), e.querySelectorAll("rect:not(.vide)").length]; })"""),
+                         [[f"confiance du modèle : {mot}", i + 1] for i, mot in enumerate(("faible", "moyenne", "élevée", "très élevée"))])
+        # les barres s'alignent d'une jauge à l'autre
+        f.locator(".fiche-repli > summary", has_text="Autres axes").click()
+        droites = self.page.evaluate('[...document.querySelectorAll("#detail .conf-barres")].map(e => Math.round(e.getBoundingClientRect().right))')
+        self.assertGreater(len(droites), 1)
+        self.assertEqual(len(set(droites)), 1)
+        # sans bouton dans la jauge, elle est lue d'un bloc : la confiance y est dite
+        f = self.fiche("mixte")
+        self.assertIn(". Confiance du modèle : ", f.locator(".slider:visible").first.get_attribute("aria-label"))
 
     def test_les_paliers_ne_valent_que_pour_une_proposition(self):
         f = self.fiche("mixte", "rangees")

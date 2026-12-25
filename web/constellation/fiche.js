@@ -362,7 +362,8 @@ function choisirAxe(cote, k) {
 // Curseur : piste colorée du pôle bas au pôle haut ; rond = valeur, dite en mots à côté du nom de l'axe ; zone claire = écart
 // (moitié centrale) ; anneau = 1re lecture ; traits = bornes des bandes, celles des « Rangées ».
 // Dans la fiche d'une proposition (`p`), la grammaire de la carte : le rond est la proposition, de la couleur du candidat, et
-// son étoile est la position de tout son programme (`programme`, voir programmeDe) sur cet axe d'orientation. Un axe à paliers
+// son étoile est la position de tout son programme (`programme`, voir programmeDe) sur cet axe d'orientation. Tous deux restent sur
+// la piste, même au même endroit : l'étoile, plus grande et dessous, dépasse autour du rond. Un axe à paliers
 // montre ses crans ; pas pour un candidat ni un thème, dont la moyenne peut tomber entre deux.
 function slider(k, { value, range, jev, meta, tip, p, programme }) {
   const ax = AXES[k], u = uiOf(k), [lo, hi] = ax.range, pct = v => clamp((v - lo) / (hi - lo) * 100, 0, 100);
@@ -383,7 +384,6 @@ function slider(k, { value, range, jev, meta, tip, p, programme }) {
   if (ensemble != null) {
     const e = etoileEl(p.c); e.setAttribute("class", "sl-etoile"); e.style.left = pct(ensemble) + "%";
     e.classList.toggle("fragile", fiabilite(programme, k) < SEUIL_FRAGILE);
-    e.classList.toggle("haute", Math.abs(pct(ensemble) - pct(value)) < 3.5);  // le rond la couvrirait : elle dépasse au-dessus
     track.append(e);
   }
   const mk = creer("span", "sl-mark" + (p ? " sl-prop" : "")); mk.style.left = pct(value) + "%"; track.append(mk);
@@ -394,7 +394,8 @@ function slider(k, { value, range, jev, meta, tip, p, programme }) {
   const interactif = axe || (meta || []).some(x => x && x.tagName === "BUTTON");  // un bouton dans un role="img" serait inaccessible
   const desc = `${u.title} : ${v.textContent}, sur une échelle de « ${u.poles[0]} » à « ${u.poles[1]} »`
     + (ensemble == null ? "" : `. ${candName(p.c)}, tous thèmes réunis : ${motAxe(k, ensemble)}`);
-  if (interactif) { track.setAttribute("role", "img"); track.setAttribute("aria-label", desc); } else { wrap.setAttribute("role", "img"); wrap.setAttribute("aria-label", desc); }
+  const dits = (meta || []).map(x => x?.getAttribute?.("aria-label") || (x?.textContent ?? x)).filter(Boolean).map(t => ". " + t[0].toUpperCase() + t.slice(1)).join("");  // un role="img" cache ce qu'il contient
+  if (interactif) { track.setAttribute("role", "img"); track.setAttribute("aria-label", desc); } else { wrap.setAttribute("role", "img"); wrap.setAttribute("aria-label", desc + dits); }
   wrap.append(head, ...(axe ? [axe.choix] : []), track, poles);
   const glissable = !TOUCH && !state.list && forme() === "carte" && [...$("axisX").options].some(o => o.value === k);
   if (glissable) {
@@ -409,6 +410,21 @@ function slider(k, { value, range, jev, meta, tip, p, programme }) {
     wrap.addEventListener("click", e => { if (LAST_TYPE === "touch" && !e.target.closest("button")) showTip(e.clientX, e.clientY, { ...tip, gauche: true }); });  // au doigt : un toucher affiche l'infobulle
   }
   return wrap;
+}
+// Confiance déclarée par le modèle : « confiance » et quatre barres, une par niveau de confWord. Le niveau en mots et la valeur sont
+// dans l'infobulle et pour les lecteurs d'écran : écrit seul à côté d'une position (« protection renforcée … faible »), il s'y mêle.
+const NIVEAUX_CONFIANCE = ["faible", "moyenne", "élevée", "très élevée"];
+function barresConfiance(n) {
+  const s = el("svg", { viewBox: "0 0 17 10", class: "conf-barres", "aria-hidden": "true" });
+  NIVEAUX_CONFIANCE.forEach((_, i) => el("rect", { x: i * 4.6, y: 6 - 2 * i, width: 3.2, height: 4 + 2 * i, ...(i < n ? {} : { class: "vide" }) }, s));
+  return s;
+}
+function confianceEl(v) {
+  const e = creer("span", "sl-conf"), mot = confWord(v);
+  e.append("confiance", barresConfiance(NIVEAUX_CONFIANCE.indexOf(mot) + 1));
+  e.setAttribute("role", "img"); e.setAttribute("aria-label", `confiance du modèle : ${mot}`);
+  e.title = `Confiance déclarée par le modèle : ${mot} (${v.toFixed(2).replace(".", ",")} sur 1). Ce n’est pas une probabilité mesurée.`;
+  return e;
 }
 // Fiche d'un candidat : son centre sur les deux axes réglés, puis chaque thème avec son curseur sur ces axes.
 // Le graphique suit : un thème ouvert se referme et la constellation se cadre sur le candidat.
@@ -1224,18 +1240,14 @@ function axesProposition(p, actifs) {
     const badge = document.createElement("span");
     badge.className = "badge" + (dis.has(k) ? " dis" : meth === "revision" || meth === "relecture" ? " rev" : "");
     badge.textContent = dis.has(k) ? "lectures divergentes" : meth in METH ? METH[meth] : meth || "";
-    const conf = document.createElement("span");
-    if (p.conf[k] != null) {
-      conf.textContent = `confiance du modèle : ${confWord(p.conf[k])}`;
-      conf.title = "Confiance déclarée par le modèle : " + p.conf[k].toFixed(2).replace(".", ",") + " sur 1. Ce n’est pas une probabilité mesurée.";
-    }
+    const conf = p.conf[k] == null ? "" : confianceEl(p.conf[k]);
     const jev = p.rev && p.rev.jev && k in p.rev.jev ? p.rev.jev[k] : null;
     const expl = (p.expl || {})[k];
     const tip = { title: AXES[k].label, rows: [{ k, v: val }],
-      foot: (expl ? `Lecture : ${expl}. ` : "") + (p.conf[k] != null ? `Confiance déclarée : ${confWord(p.conf[k])} (${p.conf[k].toFixed(2).replace(".", ",")}).` : aideAxe(k)) };
+      foot: (expl ? `Lecture : ${expl}. ` : "") + (p.conf[k] != null ? `Confiance déclarée par le modèle : ${confWord(p.conf[k])} (${p.conf[k].toFixed(2).replace(".", ",")}).` : aideAxe(k)) };
     // Méthode courante (questionnaire) : pas de pastille du tout (une pastille vide laissait un petit trait à côté de la confiance).
     const zone = actifs.includes(k) ? ici : autres;
-    zone.append(slider(k, { value: val, jev, meta: badge.textContent ? [conf, badge] : [conf], tip, p, programme }));
+    zone.append(slider(k, { value: val, jev, meta: badge.textContent ? [badge, conf] : [conf], tip, p, programme }));
     if (jev != null) zone.append(creer("div", "muted", "Anneau gris : note de première lecture."));
     if (zone === autres) mots.push(`${uiOf(k).title} : ${motAxe(k, val)}`);
   }

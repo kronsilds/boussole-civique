@@ -86,7 +86,7 @@ const AIDE_INTERFACE = [
   [".axes-vides", "Sans note", "Ces axes ne permettent pas de situer le texte. Une absence de note ne signifie pas que la position est neutre."],
   [".slider", e => e.querySelector(".sl-head span").textContent, e =>
     "Le rond situe la position entre les deux pôles." + (e.querySelector(".sl-etoile") ? " L’étoile situe tout le programme du candidat, tous thèmes réunis, comme sur la carte." : "")
-      + (e.querySelector(".sl-cran") ? " Les points sont les paliers de cette note." : "") + (e.querySelector(".sl-range") ? " La bande indique la dispersion des propositions." : "")
+      + (e.querySelector(".sl-cran") ? " Les points sont les paliers de cette note." : "") + (e.querySelector(".sl-conf") ? " À droite, la confiance que le modèle déclare dans sa réponse, de une à quatre barres." : "") + (e.querySelector(".sl-range") ? " La bande indique la dispersion des propositions." : "")
       + (e.querySelector(".sl-axe") ? " Cliquez le nom de l’axe pour l’afficher dans la vue" + (e.draggable ? ", ou glissez cette ligne sur un axe de la carte." : ".") : "")],
   [".a-cand .fil-titre", "Où c’est rangé, et qui le propose", "Le thème et le sujet, puis le candidat, comme dans le chemin en haut de la page. Survolez un nom pour le repérer dans la vue, cliquez pour l’ouvrir."],
   [".fiche-fermer, .backchart", "Retour", e => e.title || e.textContent],

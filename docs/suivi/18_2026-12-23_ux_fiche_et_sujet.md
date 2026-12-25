@@ -231,13 +231,39 @@ chaque genre, dans 9 vues, à 1440 et 390 px : 22 genres sur 43 le perdaient sur
   « sujets » seul sur une ligne ; c'est « 126 prop. · 11 sujets », en entier pour un lecteur d'écran.
 - **Hauteur** à 1440 et 390 px : fiche d'un candidat −11 et −7 % (le décompte tient sur une ligne), proposition +1 et 0 %, thème +1 et +3 %.
 - **Coût** : la confiance du modèle passe plus souvent sous le nom de l'axe, 41 % des jauges d'orientation contre 24 % à 1440 px, 61 % contre
-  48 % à 390 px (11 561 notes mesurées).
+  48 % à 390 px (11 561 notes mesurées). Réglé le jour même, section suivante.
 - **Écarté** : des textes encore plus grands (13,5 et 14 px, 74 % à deux lignes au téléphone) ; une colonne de 432 px au lieu de 403 à 1440 px, qui
   ramènerait ces 41 % à 8 mais prendrait 29 px à la carte.
 - **Contrôles** sur l'export réel : 603 fiches (candidats, thèmes, propositions, neuf paires d'axes) à 1440 et à 360 px, rien sous 12 px, rien de
   coupé, pistes alignées ; clair, sombre, téléphone. Un test ajouté, qui échoue avec l'ancien style. Pas testé : téléphone réel.
 - Restent sous 12 px, hors des jauges : le nombre dans les ronds de sujet (10 et 11), le thème et l'importance sous le titre d'une proposition
   et les deux boutons de tri (11,5).
+
+## L'étoile sur la jauge et la confiance en barres (2026-12-25)
+
+Deux remarques d'Olivier sur l'aperçu : l'étoile qui sort de la jauge « ressemble trop à un bug », et la confiance devrait être abrégée ou dessinée.
+
+- **Étoile** : quand le rond la couvrait (moins de 3,5 % d'écart, soit 24 % des jauges d'économie et d'environnement), elle passait 9 px au-dessus
+  de la piste. Elle y reste maintenant toujours. À l'ancienne taille (17 px sous un rond de 13), elle disparaissait sous le rond ; elle fait
+  22 px, le rond 10 avec un trait de 1,5 : au même endroit, on voit une étoile avec un point au cœur, comme sur la carte. Vérifié dans les
+  couleurs de dix candidats, en clair et en sombre. Écarté : un filet clair autour du rond, qui découpe l'étoile en miettes.
+- **Confiance** : « confiance » et quatre barres croissantes, une par niveau (faible, moyenne, élevée, très élevée), alignées à droite d'une
+  jauge à l'autre (`confianceEl`). Le niveau en mots et la valeur sont dans l'infobulle, au toucher et pour les lecteurs d'écran, qui ne
+  l'entendaient pas dans une jauge sans bouton ; l'aide explique les barres.
+- **Essayé sur les mêmes fiches** (part des jauges d'orientation où la confiance passe à la ligne, à 1440 puis 390 px) :
+
+  | Écriture | 1440 px | 390 px | |
+  |---|---|---|---|
+  | « confiance du modèle : moyenne » (avant) | 40 % | 61 % | |
+  | « confiance moyenne » | 0,2 % | 6,5 % | juste, mais rien ne se compare d'un coup d'œil |
+  | « moyenne » et barres | 0 % | 1,4 % | « protection renforcée … faible » se lit comme une protection faible ; une ligne de légende en plus |
+  | barres seules | 0 % | 0 % | même légende à ajouter |
+  | **« confiance » et barres** | 0 % | 2,7 % | retenu |
+
+- **Coût** : le niveau n'est plus écrit en toutes lettres dans la jauge, ni « du modèle », qui se lisent dans l'infobulle.
+- **Contrôles** : 150 propositions réelles (535 jauges, 124 étoiles) à 1440 et 390 px (en sombre à 1440 px seulement) : aucune étoile hors de la piste, rien ne
+  déborde. Fiche d'une proposition un peu plus courte (−27 px). Deux tests ajoutés, qui échouent avec l'ancien code ; suite complète verte (768).
+  Pas testé : téléphone réel, lecteur d'écran.
 
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 
