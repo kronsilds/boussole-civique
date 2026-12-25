@@ -1,7 +1,7 @@
 # Suivi : mise à jour des programmes et intégration partielle (2026-12-25)
 
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
-> [23](23_2026-12-24_phrases_coupees.md).
+> [23](23_2026-12-24_phrases_coupees.md). Suivant : [25](25_2026-12-25_referentiel_q2_v8.md).
 
 **Commité sur `pipeline-unifie`, ni poussé ni publié. Dépense : 1,15 $, sous les plafonds donnés (1,50 $ puis 0,80 $).**
 
