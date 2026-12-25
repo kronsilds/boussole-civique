@@ -26,13 +26,14 @@ Décision de l'utilisateur : comparer les lecteurs et les arbitres à des jugeme
 
 Aucune décision d'Olivier ne change le sens de la v8 depuis A14. La fuite d'anonymat ne touche aucun des 204 textes. Le flou de `a_eco` gêne juges et modèles de la même façon et devient « indéterminé » : il se tranchera une fois les références closes, avant la première lecture payante. Règle d'arrêt : une condition indéterminée sur plus d'une fiche sur dix, à partir de 36 fiches. [Raisons](../notes/referentiel_q2_v8_2027/gel.md).
 
-## Lots suspendus, amendement A15 proposé (après-midi)
+## Lots suspendus, sens de A15 validé (après-midi)
 
 Olivier préfère préciser `a_eco` avant d'annoter plutôt que de tout relire ensuite : le gel maintenu ce midi est dépassé. Le `lot-01` a été retiré avant qu'un juge l'ouvre, et l'outil refuse tout nouveau lot.
 
 - Principe proposé : ce que le public fournit, paie ou règle ouvre l'économie ; un résultat espéré ne l'ouvre pas. Le domaine ne ferme plus le bloc, ce qui supprime la contradiction avec l'option « régalien » de `eco_destination`.
-- 30 étalons contrastés, quatre décisions de fond à prendre (D1 à D4), plan de calibration sur 24 fiches neuves. [Amendement](../notes/referentiel_q2_v8_2027/a15/amendement.md), textes et étalons dans `a15/proposition.json`, contrôle par `etalons_a_eco_2027.py`.
+- 30 étalons contrastés, quatre décisions de fond (D1 à D4), toutes retenues par Olivier le jour même. [Amendement](../notes/referentiel_q2_v8_2027/a15/amendement.md), textes et étalons dans `a15/proposition.json`, contrôle par `etalons_a_eco_2027.py`.
 - Constat à l'appui : sur 108 fiches relues au hasard, la relecture humaine et la lecture publiée tranchent `a_eco` de la même façon 71 fois, avec le même texte.
+- Calibration prête : 24 fiches neuves et 24 de réserve, tirées après avoir écrit la [règle et les critères](../notes/referentiel_q2_v8_2027/a15/calibration.md) ; outil `calibration_a_eco_2027.py`, ouverture répétée à blanc. Il refuse d'ouvrir tant que `redaction_arretee` vaut `false` dans `proposition.json`.
 - Rien n'est codé ni gelé. Aucun lot principal consulté, aucun appel payant.
 
 ## Lots de développement
@@ -46,7 +47,7 @@ Suspendus (ci-dessus). Deux dossiers isolés par lot, hors du dépôt. La suite 
 
 ## Reste
 
-1. A15 : confronter les propositions de Claude et de Dot, décisions D1 à D4 par Olivier, calibration, puis nouvelle version gelée.
+1. A15 : confronter la rédaction à celle de Dot, l'arrêter, ouvrir la calibration aux deux juges, comparer, puis geler la nouvelle version.
 2. Lots de développement, lot difficile et confirmation, refabriqués avec cette version (mêmes fiches, mêmes textes).
 3. Accord écrit sur le devis. L'exécution payante reste à adapter depuis `essai_modeles_q2_v8_2027.py` (branche `essai-modeles-q2-v8`) au format à trois appels.
 
