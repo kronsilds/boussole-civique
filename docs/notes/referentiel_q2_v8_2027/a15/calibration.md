@@ -1,6 +1,6 @@
 # Calibration du nouveau texte de `a_eco`
 
-> Série 1 lue et comparée le 25 décembre : [résultat](resultats_serie_1.md), non réussie. Le texte a été réécrit une fois, puis la réserve ouverte avec les mêmes critères.
+> Série 1 lue et comparée le 25 décembre : [résultat](resultats_serie_1.md), non réussie. Le texte a été réécrit une fois, puis la réserve lue avec les mêmes critères : [réussie](resultats_serie_2.md).
 
 Règle écrite le 25 décembre 2026, avant le tirage. Tout est gratuit. Outil : `calibration_a_eco_2027.py`.
 
