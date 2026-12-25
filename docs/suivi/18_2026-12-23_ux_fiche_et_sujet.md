@@ -93,8 +93,8 @@ Par ordre conseillé. Les points 1 à 4 et 8 sont faits ; 5, 6, 7 et 9 attendent
    « Revenir à la réponse » (17). À porter à 24, 44 sur téléphone pour les commandes principales. Remesuré après le focus, replis
    ouverts : 12 genres de commandes sous 24 px à 1440 px, 9 à 390 px, liens dans une phrase compris.
 4. **Pages fixes** (`/themes/<thème>/<sujet>`) **: fait** le 2026-12-24. Mêmes mots et même ordre que dans la fiche.
-5. **Libellé court « Moyen »** (`dette-deficit`) : peu clair seul. « Financement » conviendrait ; le changer ne périme aucune
-   réponse, mais demande un nouvel export.
+5. **Libellé court « Moyen »** (`dette-deficit`) **: fait** le 2026-12-25 (section « Le libellé Moyen »), visible au prochain export.
+   « Financement », proposé ici d'abord, ne convenait pas.
 6. **Taille et largeur : fait** le 2026-12-25 (section « La taille des textes de jauge »). Résumé à 15 px, extrait à 14, mais des textes de
    jauge à 11 ou 11,5. Colonne plus large essayée, pas retenue.
 7. **Origine du résumé** : un champ d'export disant « résumé de la campagne » ou « résumé par un modèle » permettrait une
@@ -264,6 +264,19 @@ Deux remarques d'Olivier sur l'aperçu : l'étoile qui sort de la jauge « resse
 - **Contrôles** : 150 propositions réelles (535 jauges, 124 étoiles) à 1440 et 390 px (en sombre à 1440 px seulement) : aucune étoile hors de la piste, rien ne
   déborde. Fiche d'une proposition un peu plus courte (−27 px). Deux tests ajoutés, qui échouent avec l'ancien code ; suite complète verte (768).
   Pas testé : téléphone réel, lecteur d'écran.
+
+## Le libellé « Moyen » (2026-12-25)
+
+- **Où il se lit** : seulement dans la ligne repliée qui nomme les questions sans réponse (« Questions auxquelles elle ne touche pas : déficit,
+  moyen »), sur 90 des 143 fiches affichées du sujet « Déficit, dette et budget ». La question entière est dans le repli.
+- **Retenu** : « Baisse des dépenses ou hausse des recettes ». Il reprend les réponses possibles et reste vrai sur chaque fiche essayée.
+- **Écarté** : « Financement », déjà une autre ligne de la même fiche (comment la mesure est payée), et faux pour « Financement par emprunts »
+  (`m-roussel-0948`), dont on lirait qu'elle n'y touche pas ; « Dépenses ou recettes », faux pour « Revenir sur les coupes budgétaires »
+  (`m-melenchon-0018`) ; « Économies ou recettes nouvelles », où « économies » est moins direct que « baisse des dépenses ».
+- **Effet sur les réponses** : aucun. Les 1 825 réponses posées sont les mêmes avant et après, aucune n'est à relire ; dans l'export, ce seul
+  libellé change. Aucun appel payant.
+- **Contrôles** : les 143 fiches à 1440 et 390 px, deux lignes au plus, sans débordement. Un test : un libellé court n'est ni un mot vague, ni le
+  nom d'une autre ligne de la fiche, ni répété dans son sujet.
 
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 

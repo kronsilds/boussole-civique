@@ -140,6 +140,17 @@ class Sujets(unittest.TestCase):
         lu.corrections[r["id"]] = R.correction_de({**r, "title": "ancien"}, lu, ["A"], "Autre version")
         self.assertEqual(R.codes_de(r, lu), ["B"])
 
+    def test_un_libelle_court_se_lit_seul(self):
+        # la fiche l'écrit sans sa question (« Questions auxquelles elle ne touche pas : déficit, … ») : pas de mot vague,
+        # ni le nom d'une ligne de la même fiche, qui parle d'autre chose
+        questions = json.loads((Path(R.__file__).parent / "donnees" / R.QUESTIONS).read_text(encoding="utf-8"))["questions"]
+        reserves = {"moyen", "financement", "précision", "public touché", "instrument juridique", "budget"}
+        for st, qs in questions.items():
+            courts = [q["court"].lower() for q in qs]
+            with self.subTest(sujet=st):
+                self.assertEqual(len(set(courts)), len(courts))
+                self.assertFalse(reserves & set(courts))
+
     def test_lot_invalide_rejete_en_entier(self):
         a, b = {"id": "1", "a": "A"}, {"id": "2", "a": "X"}
         for lot in ([a], [a, a], [a, {**b, "id": "3"}], [a, {**b, "a": []}], [a, {**b, "b": "A"}]):
