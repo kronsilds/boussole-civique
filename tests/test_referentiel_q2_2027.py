@@ -127,6 +127,11 @@ class Lots(unittest.TestCase):
         mauvais["fiches"][2]["texte"]["title"] = "m-inventee-0001"
         self.assertEqual(len(R.fuites(mauvais, {"Dupont"})["bloquantes"]), 3)
 
+    def test_nom_recolle_apres_le_masquage(self):
+        """Le masquage de production passe avant le nettoyage : un nom coupe en fin de ligne redevient lisible."""
+        t = R.texte_lu({**item(1), "passage": "Le Rassem-\nblement National propose"})
+        self.assertTrue(R.motif_noms({"Rassemblement National"}).search(t["passage"]))
+
     def test_identifiants_sales(self):
         self.assertNotEqual(R.identifiant(SEL, "m-inventee-0001"), R.identifiant("11" * 16, "m-inventee-0001"))
 

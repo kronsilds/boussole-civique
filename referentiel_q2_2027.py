@@ -290,6 +290,10 @@ def grappes(uids: list[str], paires: list[tuple[str, str]]) -> dict[str, str]:
     return {u: tete(u) for u in uids}
 
 
+def motif_noms(noms: Any) -> re.Pattern[str]:
+    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(n) for n in sorted(noms, key=len, reverse=True)) + r")(?!\w)", re.I)
+
+
 def base_de_sondage(racine: Path, d: dict[str, Any]) -> dict[str, Any]:
     """Une ligne par proposition de la population : texte resume par son empreinte, domaine, defauts, grappe, raison d'exclusion."""
     vues = deja_vues(racine)
@@ -301,11 +305,13 @@ def base_de_sondage(racine: Path, d: dict[str, Any]) -> dict[str, Any]:
             anciennes[u] = {"title": v.get("title"), "description": v.get("description"), "quote": ((v.get("sources") or [{}])[0] or {}).get("quote")}
     paires = paires_proches(racine, textes, anciennes)
     voisines_vues = {b if a in vues else a for a, b in paires if (a in vues) != (b in vues)}
-    lignes = {}
+    lignes, nomme = {}, motif_noms(d["noms"])
     for u, m in d["mesures"].items():
+        visible = nomme.search(json.dumps(textes[u], ensure_ascii=False))
         lignes[u] = {"candidat": m["candidat"], "theme": m["item"].get("theme"), "domaine": domaine(textes[u]), "texte": RR.empreinte(textes[u])[:16],
                      "defauts": defauts(textes[u], m["longueur_citation"], m["tableau"], m["signale"]), "lieu": m["lieu"], "exclue": None}
-        lignes[u]["exclue"] = "deja_vue" if u in vues else "proche_d_une_vue" if u in voisines_vues else "defaut_de_texte" if lignes[u]["defauts"] else None
+        lignes[u]["exclue"] = "deja_vue" if u in vues else "proche_d_une_vue" if u in voisines_vues else \
+            "nom_non_masque" if visible else "defaut_de_texte" if lignes[u]["defauts"] else None
     libres = sorted(u for u, x in lignes.items() if x["exclue"] in (None, "defaut_de_texte"))
     tete = grappes(libres, paires)
     membres: dict[str, list[str]] = defaultdict(list)
@@ -466,7 +472,7 @@ def fuites(lot: dict[str, Any], noms: set[str]) -> dict[str, list[str]]:
     bloquantes, residuelles = [], []
     if set(lot) != {"format", "lot", "questionnaire", "fiches", "empreinte"}:
         bloquantes.append(f"cles du lot : {sorted(lot)}")
-    motif = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(n) for n in sorted(noms, key=len, reverse=True)) + r")(?!\w)", re.I)
+    motif = motif_noms(noms)
     for f in lot["fiches"]:
         if set(f) != {"id", "texte"} or not set(f["texte"]) <= CLES_FICHE:
             bloquantes.append(f"{f.get('id')} : cles {sorted(f)} {sorted(f.get('texte') or {})}")

@@ -30,8 +30,9 @@ Unité : une proposition active, publiée, qui compte sur le site (ni reprise, n
 
 1. **déjà vue** : citée dans un essai Q2, un étalon, un contrôle, une relecture humaine ou assistée, l'audit Q2 v8, le pilote de 72 fiches, le pilote de la grille des sujets, une note ou un test du projet ;
 2. **quasi-doublon d'une fiche déjà vue** ;
-3. **défaut de texte repérable par une règle** : tableau aplati, citation coupée à 600 caractères, césure ou caractère parasite, mots collés, passage répété, texte sans rapport avec la citation (contrôle de la base). Ces fiches forment le vivier du lot « difficulté » ;
-4. **quasi-doublons entre elles** : une seule fiche par grappe, tirée au sort.
+3. **nom non masqué** : un nom de candidat ou de mouvement reste lisible dans le texte envoyé aux lecteurs (voir le journal). La fiche n'est plus aveugle, elle n'entre dans aucun lot ;
+4. **défaut de texte repérable par une règle** : tableau aplati, citation coupée à 600 caractères, césure ou caractère parasite, mots collés, passage répété, texte sans rapport avec la citation (contrôle de la base). Ces fiches forment le vivier du lot « difficulté » ;
+5. **quasi-doublons entre elles** : une seule fiche par grappe, tirée au sort.
 
 Quasi-doublon : similarité de sens d'au moins 0,84 dans l'index local déjà calculé (seuil réglé sur des paires réelles, avant tirage : en dessous, ce sont surtout des propositions voisines), ou même citation. Deux fiches tirées ne partagent jamais le même passage : citations à moins de 1 200 caractères dans le même segment. Une fiche qui n'est que voisine d'une fiche déjà vue, dans le même passage, reste éligible : les retirer toutes viderait les programmes courts.
 
@@ -145,3 +146,4 @@ Aucun appel payant sans plafond écrit d'Olivier, une enveloppe par phase, rése
 ## 10. Journal
 
 - **25 décembre 2026** : protocole écrit. Avant cette date, seuls les textes ont été explorés, pour régler les seuils de défaut et de doublon.
+- **25 décembre 2026, premier lancement arrêté** : le contrôle de fuite a trouvé un nom de mouvement dans une fiche. Aucun fichier n'a été écrit et aucune fiche n'a été regardée, sauf l'extrait qui portait le nom. Cause, dans la chaîne de production : le `lexique` n'est jamais masqué, et le nettoyage recolle après le masquage un nom coupé en fin de ligne. Une exclusion par règle est ajoutée (« nom non masqué ») ; la graine ne change pas, la population si, donc le tirage aussi.
