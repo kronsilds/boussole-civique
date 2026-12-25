@@ -9,8 +9,8 @@ from pathlib import Path
 from unittest import mock
 
 import calibration_a_eco_2027 as C
+import essai_q2_2027 as E
 import etalons_a_eco_2027 as A15
-import referentiel_organisation_2027 as O
 import referentiel_q2_2027 as R
 import referentiel_retour_2027 as RR
 import test_referentiel_q2_2027 as T
@@ -56,8 +56,11 @@ class Textes(unittest.TestCase):
         x = A15.lire()
         a, n = C.questionnaire("ancien", x), C.questionnaire("nouveau", x)
         q = R.questionnaire()
-        self.assertEqual(a["conditions"]["a_eco"], q["conditions"]["a_eco"])
-        self.assertEqual({k: q["questions"][k] for k in A15.QUESTIONS}, a["questions"])
+        g = E.gel_v8()
+        self.assertEqual({k: a["conditions"]["a_eco"][k] for k in ("oui", "non")}, {k: g["conditions"]["a_eco"][k] for k in ("oui", "non")})
+        self.assertIn("objectif seulement annoncé", a["conditions"]["a_eco"]["question"])
+        # le questionnaire code est, mot pour mot, celui que les deux juges ont teste
+        self.assertEqual((n["conditions"]["a_eco"], n["questions"]), (q["conditions"]["a_eco"], {k: q["questions"][k] for k in n["questions"]}))
         self.assertNotEqual(a["conditions"], n["conditions"])
         self.assertNotIn("objectif seulement annoncé", n["conditions"]["a_eco"]["question"])
         change = [(k, o) for k in a["questions"] for o, t in a["questions"][k]["options"].items() if n["questions"][k]["options"][o] != t]
@@ -103,7 +106,7 @@ class Parcours(unittest.TestCase):
     def repondre(self, j, p, ouvertes):
         """Remplit le retour comme un juge ; `ouvertes` : nombre de fiches ou a_eco vaut oui."""
         lot = C.nom_lot("1", p)
-        d = O.dossier_juge(self.base, j, lot)
+        d = C.dossier_juge(self.base, j, lot)
         contenu, q = RR.lire(d / "lots" / f"{lot}.json"), RR.lire(d / "questionnaire.json")
         r = RR.gabarit(contenu, q)
         r.update(juge=j, modele="invente")
@@ -155,7 +158,7 @@ class Parcours(unittest.TestCase):
         self.assertEqual(x["versions"]["nouveau"]["ecarts_de_note"], 2)
         self.assertTrue(x["reussi"])
         self.assertNotIn("m-inventee", (self.racine / C.DOSSIER / "comparaison-1.json").read_text(encoding="utf-8"))
-        d = O.dossier_juge(self.base, "dot", "calibration-1a")
+        d = C.dossier_juge(self.base, "dot", "calibration-1a")
         (d / "questionnaire.json").write_text("{}", encoding="utf-8")
         with self.assertRaisesRegex(SystemExit, "a changé"):
             C.comparer(self.racine, self.base, "1")

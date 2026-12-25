@@ -136,6 +136,50 @@ class Lots(unittest.TestCase):
         self.assertNotEqual(R.identifiant(SEL, "m-inventee-0001"), R.identifiant("11" * 16, "m-inventee-0001"))
 
 
+class Refaire(unittest.TestCase):
+    """Version amendee : memes fiches que la v8 d'origine, autre questionnaire, sans le pilote."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.racine = Path(self.tmp.name)
+        for f in R.DONNEES:
+            (self.racine / "donnees").mkdir(exist_ok=True)
+            (self.racine / "donnees" / f).write_text("{}", encoding="utf-8")
+        sondage = sondage_invente()
+        tirage = json.loads(json.dumps(R.tirer(sondage)))
+        items = {u: item(int(u[-4:])) for u in tirage["fiches"]}
+        lots = {n: R.fabriquer_lot(n, us, items, SEL, "ancienne") for n, us in R.repartir(tirage).items()}
+        self.prive = self.racine / R.ORIGINE / "prive_ne_pas_ouvrir"
+        cles = {"sel": SEL, "lots": R.repartir(tirage), "fiches": {R.identifiant(SEL, u): u for u in tirage["fiches"]}, "noms": ["Dupont"]}
+        for nom, x in (("base_de_sondage", sondage), ("tirage", tirage), ("items", items), ("couverture", {}), ("correspondances", cles),
+                       ("gel_v8", {**R.geler(self.racine), "questions": "ancienne"}), *((f"lots/{n}", x) for n, x in lots.items())):
+            R.ecrire_json(self.prive / f"{nom}.json", x)
+        engage = {str(p.relative_to(self.prive)).replace("\\", "/"): R.sha(p) for p in self.prive.rglob("*.json")}
+        R.ecrire_json(self.racine / R.ORIGINE / "partage/manifeste.json", {"fichiers_prives": engage})
+
+    def test_memes_fiches_autre_questionnaire(self):
+        avant = {p: R.sha(p) for p in (self.racine / R.ORIGINE).rglob("*") if p.is_file()}
+        x = R.refaire(self.racine)
+        self.assertEqual((x["lots"], x["fiches"]), (16, 192))
+        for p in (self.racine / R.PRIVE / "lots").glob("*.json"):
+            neuf, vieux = R.lire_json(p), R.lire_json(self.prive / "lots" / p.name)
+            self.assertEqual(neuf["fiches"], vieux["fiches"])
+            self.assertNotEqual((neuf["questionnaire"], neuf["empreinte"]), (vieux["questionnaire"], vieux["empreinte"]))
+        r = R.controler(self.racine, complet=False)
+        self.assertEqual((len(r["lots"]), r["publies"], "pilote-01" in r["lots"]), (16, [], False))
+        self.assertEqual(avant, {p: R.sha(p) for p in (self.racine / R.ORIGINE).rglob("*") if p.is_file()})
+        for action in (R.refaire, R.preparer):   # ni second passage, ni nouveau tirage
+            with self.assertRaises(SystemExit):
+                action(self.racine)
+
+    def test_refuse_une_version_d_origine_modifiee(self):
+        (self.prive / "items.json").write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "modifiee"):
+            R.refaire(self.racine)
+        self.assertFalse((self.racine / R.PRIVE).exists())
+
+
 def remplir(lot, q, ouvertes=(), choix=None, certitude="sure"):
     """Retour complet : blocs `ouvertes` a oui, option par defaut (sinon la premiere) partout."""
     r = RR.gabarit(lot, q)

@@ -30,7 +30,7 @@ import referentiel_organisation_2027 as O
 import referentiel_q2_2027 as R
 import referentiel_retour_2027 as RR
 
-DOSSIER = R.SORTIE / "calibration_a15"
+DOSSIER = R.ORIGINE / "calibration_a15"
 PRIVE = DOSSIER / "prive_ne_pas_ouvrir"
 GRAINE, SERIES, PAR_FAMILLE = 20261226, ("1", "2"), 4
 VERSIONS, PASSES = ("ancien", "nouveau"), ("a", "b")
@@ -127,7 +127,12 @@ def preparer(racine: Path) -> dict[str, Any]:
 
 
 def _sondage(racine: Path) -> tuple[dict[str, Any], set[str]]:
-    return R.lire_json(racine / R.PRIVE / "base_de_sondage.json")["lignes"], set(R.lire_json(racine / R.PRIVE / "tirage.json")["fiches"])
+    prive = racine / R.ORIGINE / "prive_ne_pas_ouvrir"
+    return R.lire_json(prive / "base_de_sondage.json")["lignes"], set(R.lire_json(prive / "tirage.json")["fiches"])
+
+
+def dossier_juge(base: Path, j: str, lot: str) -> Path:
+    return base / f"juge-{j}-q2-v8" / lot
 
 
 def _textes(d: dict[str, Any], lignes: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -166,7 +171,10 @@ def questionnaire(version: str, proposition: dict[str, Any]) -> dict[str, Any]:
     cles = [k for k, x in q["questions"].items() if x["si"] == ["a_eco"]]
     if set(cles) != set(A15.QUESTIONS):
         raise SystemExit(f"Questions ouvertes par a_eco : {cles}")
-    condition, questions = dict(q["conditions"]["a_eco"]), {k: json.loads(json.dumps(q["questions"][k])) for k in cles}
+    g, questions = E.gel_v8(), {k: json.loads(json.dumps(q["questions"][k])) for k in cles}   # ancien texte : v8 d'origine, figee
+    condition = {"question": g["questions_decision"]["a_eco"]["instructions"], "oui": g["conditions"]["a_eco"]["oui"], "non": g["conditions"]["a_eco"]["non"]}
+    for k in Q2.POIDS_ECO:
+        questions[k]["options"] = dict(g["questions"][k]["options"])
     if version == "nouveau":
         t = proposition["textes"]["a_eco"]
         condition = {"question": E.PREFIXE + t["question"] + (E.RAPPEL_CONDITION if t["rappel_general"] else ""), "oui": t["oui"], "non": t["non"]}
@@ -208,7 +216,7 @@ def ouvrir(racine: Path, base: Path, serie: str) -> list[Path]:
     premier = secrets.choice(VERSIONS)
     ordre = {j: (premier, *(v for v in VERSIONS if v != premier))[:: 1 if i == 0 else -1] for i, j in enumerate(RR.JUGES)}
     envoi: dict[str, Any] = {"serie": serie, "questionnaires": qs, "ordre": {j: list(o) for j, o in ordre.items()}, "sels": {}, "envois": {}}
-    dossiers = {(j, p): R.isole(O.dossier_juge(base, j, nom_lot(serie, p))) for j in RR.JUGES for p in PASSES}
+    dossiers = {(j, p): R.isole(dossier_juge(base, j, nom_lot(serie, p))) for j in RR.JUGES for p in PASSES}
     if f := R.fuites(R.fabriquer_lot("controle", list(tirage["series"][serie]), items, "00" * 16, ""), noms)["bloquantes"]:
         raise SystemExit(f"Fuite d'identité : {f}")
     for (j, p), d in dossiers.items():
@@ -256,7 +264,7 @@ def comparer(racine: Path, base: Path, serie: str) -> dict[str, Any]:
     envoi, tirage = R.lire_json(racine / PRIVE / f"envoi-{serie}.json"), R.lire_json(racine / PRIVE / "tirage.json")
     if not envoi:
         raise SystemExit(f"Série {serie} pas encore ouverte.")
-    ou = {(j, p): O.dossier_juge(base, j, nom_lot(serie, p)) for j in RR.JUGES for p in PASSES}
+    ou = {(j, p): dossier_juge(base, j, nom_lot(serie, p)) for j in RR.JUGES for p in PASSES}
     manque = [f"{nom_lot(serie, p)} ({j})" for (j, p), d in ou.items() if not (d / "sceaux" / f"{nom_lot(serie, p)}.{j}.json").exists()]
     if manque:
         raise SystemExit(f"Sceaux attendus : {', '.join(manque)}. Rien n'est lu.")

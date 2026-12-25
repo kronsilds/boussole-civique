@@ -8,7 +8,7 @@
     python referentiel_organisation_2027.py suspendre --racine DOSSIER --motif "..."   # retire les lots que personne n'a commences, n'en ouvre plus
     python referentiel_organisation_2027.py reprendre --racine DOSSIER
 
-Chaque juge a, pour chaque lot, un dossier neuf hors du depot (`juge-<nom>-q2-v8/<lot>/`) : les fiches de ce lot, le
+Chaque juge a, pour chaque lot, un dossier neuf hors du depot (`juge-<nom>-q2-v8-a15/<lot>/`) : les fiches de ce lot, le
 questionnaire, les consignes, le verificateur, et rien d'autre. Aucune commande n'affiche une reponse : elles comptent seulement.
 """
 from __future__ import annotations
@@ -37,7 +37,7 @@ def ordre(racine: Path) -> list[str]:
 
 
 def dossier_juge(base: Path, j: str, lot: str) -> Path:
-    return base / f"juge-{j}-q2-v8" / lot
+    return base / f"juge-{j}-q2-v8-a15" / lot
 
 
 def coller(j: str, lot: str) -> str:

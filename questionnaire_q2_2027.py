@@ -1,6 +1,10 @@
 """Questionnaire q2, redaction v8 (docs/spec_q2_v8_2027.md). La production est en q2 depuis la renotation du
 2026-11-16 ; les textes de la v7 sont figes dans donnees/gel_q2_v7_2027.json.
 
+A15 (2026-12-25, methode essai-q2-v8-a15) : `a_eco` s'ouvre sur un levier (impot, aide, travail, prix, propriete, offre
+publique, argent annonce) et plus sur un domaine ; un resultat sans levier ou un cout que le texte n'annonce pas ne
+l'ouvre pas. Textes de la v8 d'origine figes dans donnees/gel_q2_v8_2027.json.
+
 v8 (A1 a A10) : condition « societe » etendue a la police et a la vie en ligne ; contre-pouvoirs sans les cours
 europeennes ; la portee est calculee depuis deux publics (particuliers, professionnels) et leur taille ; questions
 descriptives, hors axes et non arbitrees : domaines (societe, institutions, Europe, voie de l'ecologie), statut des
@@ -95,17 +99,27 @@ CONDITIONS: dict[str, dict[str, str]] = {
                "particuliers ; ou son effet sur le budget des ménages est indirect ou lointain (croissance, emploi, "
                "construction, qualité d'un service, équipement public ouvert à tous) ; ou elle annonce un objectif sans "
                "qu'on puisse dire quels particuliers paieraient ou recevraient (« une fiscalité plus juste »)."},
-    "a_eco": {
+    "a_eco": {   # amendement A15 : textes testes par deux juges, docs/notes/referentiel_q2_v8_2027/a15/proposition.json
         "question": "La mesure tranche-t-elle un choix de politique économique ou sociale ?",
-        "oui": "Elle change les impôts ou les cotisations, la redistribution des revenus ou du patrimoine, le droit du "
-               "travail, la régulation d'un marché ou des prix, les aides aux entreprises, la propriété publique ou privée "
-               "d'une activité, le niveau d'un service public ou d'une protection sociale (santé, école, retraites, "
-               "logement, transports), le nombre d'agents publics ou le volume de la dépense publique.",
-        "non": "Son objet est ailleurs : sécurité, justice, défense, immigration, institutions, culture, diplomatie, "
-               "mœurs ; ou une règle de sécurité ou de protection des personnes imposée à des entreprises ou à des "
-               "services (contenus en ligne, algorithmes, encadrement des enfants) sans but économique ; ou une norme, "
-               "une interdiction ou un investissement dont l'objet est de protéger l'environnement, sans changer un "
-               "impôt, un prix ni la propriété d'une activité. Le seul fait qu'elle coûte de l'argent ne suffit pas."},
+        "oui": "Quel que soit son domaine, elle change l'un de ces leviers : impôts ou cotisations ; revenus, "
+               "prestations ou aides, y compris aux entreprises ; droit du travail, prix ou règles d'un marché ; "
+               "propriété publique ou privée d'une activité, y compris la création d'une activité publique, ou "
+               "passage de sa gestion du privé au public ou l'inverse ; offre d'un service public ou d'une "
+               "protection sociale (ouverture, fermeture, places, agents, tarif, conditions générales d'accès) ; "
+               "argent public que le texte engage ou retire lui-même (montant, budget, moyens, recrutements, "
+               "programme d'investissement), y compris pour la sécurité, la justice, la défense, la culture ou "
+               "l'environnement. Un objectif sans moyen suffit s'il dit dans quel sens irait l'un de ces leviers (« "
+               "réduire la dépense publique », « sortir du tout-marché », « développer les transports publics »), ou"
+               " s'il reconnaît un droit social à une prestation ou à l'accès à un service, même si les modalités "
+               "restent à préciser (« faire du logement un droit »).",
+        "non": "Elle ne change aucun de ces leviers, ou on ne peut pas dire lequel : un résultat à atteindre, sans "
+               "moyen, droit formulé ni modification directe de l'offre ou de l'accès (« relever le niveau en maths "
+               "», « en finir avec les déserts médicaux », « garantir un médecin à chacun ») ; une règle de "
+               "discipline, de fonctionnement ou de gouvernance, un contrôle, une peine, un organisme, une action de"
+               " formation ou d'information, une réorganisation, dont le coût n'est qu'une conséquence que le texte "
+               "n'annonce pas ; une norme ou une interdiction qui protège l'environnement ou les personnes (contenus"
+               " en ligne, algorithmes, encadrement des enfants), sans changer le droit du travail, un impôt, un "
+               "prix, une aide ni la propriété d'une activité."},
     "a_soc": {
         "question": "La mesure change-t-elle ce que les personnes ont le droit de faire, ou la façon dont l'État les "
                     "contrôle et les sanctionne ?",
@@ -387,9 +401,11 @@ QUESTIONS: dict[str, dict[str, Any]] = {
                       "impôts et cotisations ?",
                       {"augmente": "Plus de dépenses, de services, d'agents publics ou de prestations ; ou plus d'impôts et "
                                    "de cotisations (y compris la fin d'une exonération)",
-                       "inchange": "Pas d'effet sur le volume des dépenses ni des prélèvements : règle sans coût, charge "
-                                   f"déplacée d'un public à un autre, {_COMPENSE} ; aide ou avantage recentré, ciblé ou "
-                                   "redirigé vers d'autres bénéficiaires ou d'autres usages, sans que le total baisse ou "
+                       "inchange": "Pas d'effet sur le volume des dépenses ni des prélèvements : règle sans coût, frais de "
+                                   "mise en œuvre que le texte n'annonce pas, charge déplacée d'un public à un autre, ou "
+                                   "effets qui se compensent ; service existant repris en gestion publique ou confié au "
+                                   "privé, sans changement de volume étayé par le texte ; aide ou avantage recentré, ciblé "
+                                   "ou redirigé vers d'autres bénéficiaires ou d'autres usages, sans que le total baisse ou "
                                    "augmente",
                        "reduit": "Moins de dépenses, de services, d'agents publics ou de prestations ; ou moins d'impôts et "
                                  "de cotisations (y compris une nouvelle exonération)"}, "a_eco"),

@@ -39,13 +39,19 @@ class Proposition(unittest.TestCase):
         for texte in (self.x["textes"]["a_eco"]["oui"], self.x["textes"]["a_eco"]["non"]):
             self.assertIn(texte, note)
 
-    def test_rien_n_est_code(self):
-        """Le questionnaire est toujours celui du gel, et aucun module actif ne lit la proposition."""
+    def test_le_code_est_le_texte_valide(self):
+        """Le questionnaire porte les textes de A15, et rien d'autre n'a bouge depuis la v8 d'origine."""
+        t, g = self.x["textes"], E.gel_v8()
+        self.assertEqual(Q2.CONDITIONS["a_eco"], {k: t["a_eco"][k] for k in ("question", "oui", "non")})
+        self.assertEqual(Q2.QUESTIONS["eco_depense"]["options"]["inchange"], t["eco_depense"]["options"]["inchange"])
+        self.assertIn("a_eco", E.SANS_RAPPEL)
+        avant, apres = g["questions_decision"], json.loads(json.dumps(E.questions_decision()))
+        self.assertEqual([k for k in avant if avant[k] != apres[k]], ["a_eco", "eco_depense"])
+        self.assertEqual((list(avant), g["regles"], g["lots"]), (list(apres), E.REGLES, [list(x) for x in E.LOTS]))
+
+    def test_la_version_d_origine_reste_connue(self):
         gele = json.loads((NOTES / "manifeste.json").read_text(encoding="utf-8"))["questions_v8"]
-        self.assertEqual(RR.empreinte(E.questions_decision()), gele)
-        self.assertNotEqual(Q2.CONDITIONS["a_eco"]["oui"], self.x["textes"]["a_eco"]["oui"])
-        lecteurs = [p.name for p in ICI.glob("*.py") if "a15" in p.read_text(encoding="utf-8")]
-        self.assertEqual(sorted(lecteurs), ["calibration_a_eco_2027.py", "etalons_a_eco_2027.py"])
+        self.assertEqual(RR.empreinte(E.gel_v8()["questions_decision"]), gele)
 
 
 if __name__ == "__main__":

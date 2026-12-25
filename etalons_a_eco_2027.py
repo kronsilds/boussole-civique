@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""A15, proposition d'amendement de `a_eco` (docs/notes/referentiel_q2_v8_2027/a15/) : controle des etalons et de leurs effets. Gratuit.
+"""A15, amendement de `a_eco` (docs/notes/referentiel_q2_v8_2027/a15/) : controle des etalons et de leurs effets. Gratuit.
 
     python etalons_a_eco_2027.py [--racine DOSSIER]    # controle, puis tableau ; --racine verifie aussi que les cas sont hors du tirage
 
-Rien n'est code : ni le questionnaire, ni la production, ni le referentiel ne lisent la proposition.
+Les textes sont ceux du questionnaire (questionnaire_q2_2027.py) ; un test verifie qu'ils restent identiques a ceux de `proposition.json`,
+que les deux juges ont testes. Aucun module ne lit ce fichier pour travailler.
 """
 from __future__ import annotations
 

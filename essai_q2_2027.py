@@ -53,7 +53,9 @@ import questionnaire_q2_2027 as Q2
 from commun_2027 import blind_names
 from scoring_context_2027 import digest, number
 
-METHODE = "essai-q2-v8"   # v8 : docs/spec_q2_v8_2027.md (A1 a A10), 13 conditions et 35 questions
+METHODE = "essai-q2-v8-a15"   # v8 : docs/spec_q2_v8_2027.md (A1 a A15), 13 conditions et 35 questions
+# Textes de la v8 d'origine figes, avant A15 : lectures payees des essais v8, pilote et calibration du referentiel.
+GEL_V8 = Path(__file__).with_name("donnees") / "gel_q2_v8_2027.json"
 # Textes de la v7 figes : cles des lectures payees avant la v8 et questions des pages de relecture d'avant la v8.
 GEL_V7 = Path(__file__).with_name("donnees") / "gel_q2_v7_2027.json"
 # Textes de la v5 figes : cles de cache des lectures payees avant la reecriture (voir cle_v5_decision, cle_v5_chat).
@@ -88,7 +90,8 @@ CONSIGNE = (
     "1. `conditions` : réponds true ou false à chaque condition de `rubric.conditions`, d'après ses définitions `oui` "
     "et `non`. Une condition porte sur l'objet de la mesure, pas sur ses conséquences lointaines : dans le doute, "
     "réponds false. Un objectif seulement annoncé remplit la condition s'il porte clairement sur ce sujet, sauf pour "
-    "`a_dispositif`, qui exige un moyen identifiable.\n"
+    "`a_dispositif`, qui exige un moyen identifiable, et pour `a_eco`, dont les définitions disent quand un objectif "
+    "suffit.\n"
     "2. `assessments` : pour chaque question de `rubric.questions`, choisis exactement une clé de `options`. Si la "
     "question a un champ `si` et que tu as répondu false à cette condition (à toutes, si `si` en liste "
     "plusieurs), réponds null.\n"
@@ -197,6 +200,23 @@ def gel_v7() -> dict[str, Any]:
     return _GEL_V7
 
 
+_GEL_V8: dict[str, Any] = {}
+
+
+def gel_v8() -> dict[str, Any]:
+    """Textes de la v8 d'origine (donnees/gel_q2_v8_2027.json), lus une fois."""
+    if not _GEL_V8:
+        _GEL_V8.update(json.loads(GEL_V8.read_text(encoding="utf-8")))
+    return _GEL_V8
+
+
+def cle_v8_decision(modele: str, it: dict[str, Any], un_appel: bool = False) -> str:
+    """Cle d'une lecture « modele de decision » payee en v8 d'origine, en trois appels ou en un seul."""
+    g = gel_v8()
+    return digest({"methode": g["methode"], "modele": modele, "item": it, "regles": g["regles"], "questions": g["questions_decision"],
+                   **({"lots": "un_appel"} if un_appel else {})})
+
+
 def cle_v7_decision(modele: str, it: dict[str, Any]) -> str:
     """Cle d'une lecture « modele de decision » payee en v7 (lecture complete, trois appels)."""
     g = gel_v7()
@@ -226,7 +246,7 @@ RAPPEL_SENS = (" Juge ce que la mesure vise, même si les moyens ne sont pas pr�
                "effets qui se compensent réellement.")
 RAPPEL_ASPECT = (" Juge ce que la mesure vise, même si les moyens ne sont pas précisés ; le niveau du milieu est la "
                  "bonne réponse si la mesure ne touche pas cet aspect.")
-SANS_RAPPEL = ("a_dispositif", "a_menages")
+SANS_RAPPEL = ("a_dispositif", "a_menages", "a_eco")   # leurs definitions disent elles-memes quand un objectif suffit
 # Trois appels de 16 questions, la limite d'OpenRouter : 48, toutes les places sont prises.
 LOTS = (("a_dispositif", "levier", "chiffree", "instrument", "cout", "financement", "a_menages",
          *Q1.CLASSES_REVENU, "statut_menages", "a_particuliers", "taille_particuliers", "age_vise"),

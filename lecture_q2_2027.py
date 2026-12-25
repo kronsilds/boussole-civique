@@ -15,7 +15,7 @@ Combinaison (`combiner`) : sans motif, la lecture 1 ; avec motif, la reponse de 
 questions de la lecture 1. Un arbitrage peu sur, une reponse qu'aucun lecteur n'avait donnee ou la correction d'une
 reponse commune sont signales (`divergences`, file « lectures divergentes »).
 
-v8 (docs/spec_q2_v8_2027.md, methode essai-q2-v8) : la redaction change pour les trois appels, donc une mesure est lue
+v8 (docs/spec_q2_v8_2027.md, methode essai-q2-v8-a15) : la redaction change pour les trois appels, donc une mesure est lue
 en entier ou pas du tout (renotation complete). Les lectures payees avant restent lisibles par `ancienne` (cles aux
 textes figes donnees/gel_q2_v7_2027.json et gel_q2_v5_2027.json), pour les pages et bilans de relecture.
 Masquage enrichi (commun_2027.masquer_alias) pour toutes les lectures.

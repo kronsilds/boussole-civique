@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Referentiel Q2 v8 a deux juges : gel, tirage, lots aveugles, controles. Gratuit, aucun appel de modele, aucune ecriture
-hors de `runs/referentiel_q2_v8/`. Protocole preenregistre : docs/notes/referentiel_q2_v8_2027.md.
+hors de `runs/referentiel_q2_v8_a15/`. Le tirage et le pilote restent dans `runs/referentiel_q2_v8/` (v8 d'origine), jamais reecrit.
+Protocole preenregistre : docs/notes/referentiel_q2_v8_2027.md.
 
-    python referentiel_q2_2027.py preparer  --racine DOSSIER     # une seule fois : gel, base de sondage, tirage, lots, pilote publie
+    python referentiel_q2_2027.py preparer  --racine DOSSIER     # une seule fois : gel, base de sondage, tirage, lots, pilote publie (fait)
+    python referentiel_q2_2027.py refaire   --racine DOSSIER     # memes fiches et memes textes, avec le questionnaire amende (A15), sans le pilote
     python referentiel_q2_2027.py controler --racine DOSSIER     # completude, fuites, reproductibilite, lectures deja payees
     python referentiel_q2_2027.py publier   --racine DOSSIER lot-01 [lot-02 ...]
     python referentiel_q2_2027.py copie-juge --racine DOSSIER --vers DOSSIER_NEUTRE   # copie du partage hors du depot
@@ -37,7 +39,8 @@ import questionnaire_2027 as Q1
 import questionnaire_q2_2027 as Q2
 import referentiel_retour_2027 as RR
 
-SORTIE = Path("runs") / "referentiel_q2_v8"
+ORIGINE = Path("runs") / "referentiel_q2_v8"        # v8 d'origine : tirage, pilote, calibration de A15 ; lecture seule
+SORTIE = Path("runs") / "referentiel_q2_v8_a15"    # version gelee avec A15
 PARTAGE, PRIVE = SORTIE / "partage", SORTIE / "prive_ne_pas_ouvrir"
 ICI = Path(__file__).resolve().parent
 FORMAT_LOT, FORMAT_QUESTIONNAIRE = "referentiel-q2-v8/lot/1", "referentiel-q2-v8/questionnaire/1"
@@ -51,7 +54,8 @@ PRODUCTION = {"lecteur1": "ci/drex-max-v2", "lecteur2": "ci/pplx-decider-v1.2", 
 CODE = ("questionnaire_q2_2027.py", "questionnaire_2027.py", "descripteurs_2027.py", "essai_q2_2027.py", "lecture_q2_2027.py",
         "decisions_2027.py", "contexte_2027.py", "annotation_2027.py", "commun_2027.py", "texte_lecture_2027.py", "pagination_2027.py",
         "lexique_2027.py", "arbitrage_q2_2027.py", "destination_q2_2027.py", "essai_destination_2027.py",
-        "donnees/graphies_lecture_2027.txt", "donnees/reperes_pagination_2027.json", "donnees/etalons_q2_a12_2027.json")
+        "donnees/graphies_lecture_2027.txt", "donnees/reperes_pagination_2027.json", "donnees/etalons_q2_a12_2027.json",
+        "donnees/gel_q2_v8_2027.json")
 DONNEES = ("base_2027.json", "donnees_interface_2027.json", "lexique_2027.json", "roles_propositions_2027.json",
            "recherche_sens_2027.json", "recherche_sens_2027.npy", "controle_base_2027.json")
 
@@ -523,8 +527,9 @@ def manifeste(gel: dict[str, Any], q: dict[str, Any], lots: dict[str, dict[str, 
     return {"protocole": "docs/notes/referentiel_q2_v8_2027.md", "date": gel["date"], "commit": gel["commit"], "questionnaire": q["empreinte"],
             "methode": gel["methode"], "questions_v8": gel["questions"], "code": gel["code"], "donnees": gel["donnees"],
             "lots": {n: {"fiches": len(x["fiches"]), "empreinte": x["empreinte"]} for n, x in sorted(lots.items())},
-            "jeux": {"pilote": ["pilote-01"], "developpement": [f"lot-{i:02d}" for i in range(1, 11)], "confirmation_scellee": [f"lot-{i:02d}" for i in range(11, 16)],
-                     "difficulte": ["difficulte-01"]}, "fichiers_prives": prives, "fiches": len(tirage["fiches"])}
+            "jeux": {"pilote": ["pilote-01"] if "pilote-01" in lots else [], "developpement": [f"lot-{i:02d}" for i in range(1, 11)],
+                     "confirmation_scellee": [f"lot-{i:02d}" for i in range(11, 16)], "difficulte": ["difficulte-01"]},
+            "fichiers_prives": prives, "fiches": sum(len(x["fiches"]) for x in lots.values())}
 
 
 def sujets_de(d: dict[str, Any]) -> dict[str, str | None]:
@@ -533,7 +538,7 @@ def sujets_de(d: dict[str, Any]) -> dict[str, str | None]:
 
 def preparer(racine: Path) -> dict[str, Any]:
     prive, partage = racine / PRIVE, racine / PARTAGE
-    if (prive / "tirage.json").exists():
+    if (prive / "tirage.json").exists() or (racine / ORIGINE / "prive_ne_pas_ouvrir/tirage.json").exists():
         raise SystemExit("Tirage deja fait : il ne se refait pas. `controler` le verifie.")
     d = charger(racine)
     sondage = base_de_sondage(racine, d)
@@ -546,9 +551,17 @@ def preparer(racine: Path) -> dict[str, Any]:
         raise SystemExit(f"Fuite d'identite, rien n'est ecrit : {json.dumps(pires, ensure_ascii=False)[:1500]}")
     cov = couverture(sondage, tirage, sujets_de(d))
     cles = {"sel": sel, "lots": repartition, "fiches": {identifiant(sel, u): u for u in tirage["fiches"]}, "noms": sorted(d["noms"])}
-    for nom, x in (("gel_v8.json", gel), ("base_de_sondage.json", sondage), ("tirage.json", tirage), ("items.json", items),
-                   ("correspondances.json", cles), ("couverture.json", cov)):
+    for nom, x in (("base_de_sondage.json", sondage), ("tirage.json", tirage), ("items.json", items), ("couverture.json", cov)):
         ecrire_json(prive / nom, x, None if nom == "base_de_sondage.json" else 1)
+    _ecrire(racine, gel, q, cles, lots, tirage)
+    publier(racine, ["pilote-01"])
+    return cov
+
+
+def _ecrire(racine: Path, gel: dict[str, Any], q: dict[str, Any], cles: dict[str, Any], lots: dict[str, dict[str, Any]], tirage: dict[str, Any]) -> None:
+    prive, partage = racine / PRIVE, racine / PARTAGE
+    ecrire_json(prive / "gel_v8.json", gel)
+    ecrire_json(prive / "correspondances.json", cles)
     for nom, lot in lots.items():
         ecrire_json(prive / "lots" / f"{nom}.json", lot)
     prives = {str(p.relative_to(prive)).replace("\\", "/"): sha(p) for p in sorted(prive.rglob("*.json"))}
@@ -557,8 +570,41 @@ def preparer(racine: Path) -> dict[str, Any]:
     shutil.copyfile(ICI / "referentiel_retour_2027.py", partage / "verifier.py")
     shutil.copyfile(ICI / "docs/notes/referentiel_q2_v8_2027/CONSIGNES.md", partage / "CONSIGNES.md")
     (partage / "sceaux").mkdir(exist_ok=True)
-    publier(racine, ["pilote-01"])
-    return cov
+
+
+def refaire(racine: Path) -> dict[str, Any]:
+    """Version amendee : tirage, textes, identifiants et repartition repris a l'octet pres de la v8 d'origine ; seuls le questionnaire
+    et les empreintes changent. Le pilote, deja juge, reste attache a l'ancienne version."""
+    prive, avant = racine / PRIVE, racine / ORIGINE / "prive_ne_pas_ouvrir"
+    if (prive / "tirage.json").exists():
+        raise SystemExit("Deja refait. `controler` le verifie.")
+    engage = lire_json(racine / ORIGINE / "partage/manifeste.json")["fichiers_prives"]
+    if modifies := [n for n, s in engage.items() if sha(avant / n) != s]:
+        raise SystemExit(f"Version d'origine modifiee : {modifies}")
+    tirage, items, anciennes = (lire_json(avant / f"{n}.json") for n in ("tirage", "items", "correspondances"))
+    if tirer(lire_json(avant / "base_de_sondage.json")) != tirage:
+        raise SystemExit("Le tirage d'origine ne se refait pas.")
+    gel, q = geler(racine), questionnaire()
+    if (vieux := lire_json(avant / "gel_v8.json"))["donnees"] != gel["donnees"]:
+        raise SystemExit("La base a change depuis le tirage.")
+    if vieux["questions"] == gel["questions"]:
+        raise SystemExit("Le questionnaire n'a pas change : rien a refaire.")
+    cles = {**anciennes, "lots": sans_pilote(repartir(tirage))}
+    cles["fiches"] = {i: u for i, u in anciennes["fiches"].items() if tirage["fiches"][u]["jeu"] != "pilote"}
+    lots = {n: fabriquer_lot(n, us, items, cles["sel"], q["empreinte"]) for n, us in cles["lots"].items()}
+    if autres := [n for n, x in lots.items() if x["fiches"] != lire_json(avant / "lots" / f"{n}.json")["fiches"]]:
+        raise SystemExit(f"Fiches differentes de la version d'origine : {autres}")
+    if pires := [n for n, x in lots.items() if fuites(x, set(cles["noms"]))["bloquantes"]]:
+        raise SystemExit(f"Fuite d'identite : {pires}")
+    prive.mkdir(parents=True, exist_ok=True)
+    for nom in ("base_de_sondage", "tirage", "items", "couverture"):
+        shutil.copyfile(avant / f"{nom}.json", prive / f"{nom}.json")
+    _ecrire(racine, gel, q, cles, lots, tirage)
+    return {"lots": len(lots), "fiches": sum(len(x["fiches"]) for x in lots.values()), "questionnaire": q["empreinte"]}
+
+
+def sans_pilote(lots: dict[str, list[str]]) -> dict[str, list[str]]:
+    return {n: us for n, us in lots.items() if n != "pilote-01"}
 
 
 def publier(racine: Path, noms: list[str]) -> None:
@@ -604,7 +650,8 @@ def controler(racine: Path, complet: bool = True) -> dict[str, Any]:
         ecarts.append("questionnaire different du gel")
     if tirer(sondage) != tirage:
         ecarts.append("le tirage ne se refait pas depuis la base de sondage")
-    if repartir(tirage) != cles["lots"]:
+    repartition = repartir(tirage) if m["jeux"]["pilote"] else sans_pilote(repartir(tirage))
+    if repartition != cles["lots"]:
         ecarts.append("la repartition en lots ne se refait pas")
     lots, noms = {}, set(cles["noms"])
     for nom, us in cles["lots"].items():
@@ -613,7 +660,7 @@ def controler(racine: Path, complet: bool = True) -> dict[str, Any]:
             ecarts.append(f"{nom} : ne se refait pas a l'identique")
         ecarts += fuites(lots[nom], noms)["bloquantes"]
     vus = [f["id"] for lot in lots.values() for f in lot["fiches"]]
-    if len(vus) != len(set(vus)) or set(vus) != set(cles["fiches"]) or len(vus) != len(tirage["fiches"]):
+    if len(vus) != len(set(vus)) or set(vus) != set(cles["fiches"]) or len(vus) != sum(len(us) for us in repartition.values()):
         ecarts.append("identifiants : doublon ou manque")
     tires = list(tirage["fiches"])
     ecarts += [f"meme passage : {a} / {b}" for i, a in enumerate(tires) for b in tires[i + 1:]
@@ -662,7 +709,7 @@ def lectures_existantes(racine: Path) -> dict[str, int]:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=("preparer", "controler", "publier", "copie-juge"))
+    p.add_argument("action", choices=("preparer", "refaire", "controler", "publier", "copie-juge"))
     p.add_argument("noms", nargs="*", help="lots a publier")
     p.add_argument("--racine", required=True, type=Path, help="dossier principal du projet (base, corpus, runs)")
     p.add_argument("--vers", type=Path)
@@ -671,6 +718,8 @@ def main() -> int:
     if a.action == "preparer":
         cov = preparer(a.racine)
         print(json.dumps({k: cov[k] for k in ("population", "exclusions", "eligibles", "jeux", "remplacees_meme_passage")}, ensure_ascii=False, indent=1))
+    elif a.action == "refaire":
+        print(json.dumps(refaire(a.racine), indent=1))
     elif a.action == "publier":
         publier(a.racine, a.noms)
         print(f"Publies : {', '.join(a.noms)}")

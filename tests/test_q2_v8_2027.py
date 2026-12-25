@@ -11,6 +11,8 @@ from scoring_context_2027 import digest
 
 RACINE = Path(__file__).resolve().parents[1]
 CLE_V7 = "af697cca664ef754cb7fd21ad8da306cc92089c021972b5e56e83ea1812f244b"
+CLE_V8 = "4aa43e0bb63ea8d845608a9fc0317716fe72090d7e153fe56abedd1476e06e15"          # relevees avant A15
+CLE_V8_UN_APPEL = "0b88a11e9bcc237fb537297c2c02b88cf6237183d5980bd84bc807d77747d886"
 ITEM = {"id": "m1", "title": "Le RN propose", "description": "Créer une aide.", "quote": "Nous créerons une aide."}
 
 
@@ -53,6 +55,12 @@ class TextesTests(unittest.TestCase):
         # empreinte relevee avant l'ecriture de la v8 : une lecture payee en v7 reste retrouvable
         self.assertEqual(E.cle_v7_decision("m", {"id": "x", "title": "t"}), CLE_V7)
         self.assertNotEqual(E.methode_decision().cle("m", {"id": "x", "title": "t"}), CLE_V7)
+
+    def test_cles_des_lectures_v8_d_origine_figees(self):
+        it = {"id": "x", "title": "t"}
+        self.assertEqual((E.gel_v8()["methode"], E.cle_v8_decision("m", it), E.cle_v8_decision("m", it, un_appel=True)),
+                         ("essai-q2-v8", CLE_V8, CLE_V8_UN_APPEL))
+        self.assertFalse({CLE_V8, CLE_V8_UN_APPEL} & {E.methode_decision().cle("m", it), E.methode_decision(un_appel=True).cle("m", it)})
 
 
 class CalculTests(unittest.TestCase):
