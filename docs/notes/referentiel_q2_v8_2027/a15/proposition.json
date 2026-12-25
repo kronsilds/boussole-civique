@@ -1,5 +1,5 @@
 {
- "statut": "SENS VALIDÉ par Olivier (D1 à D4). Rédaction à confronter à celle de Dot, puis à tester. Rien n'est codé : le questionnaire gelé et la production ne lisent pas ce fichier.",
+ "statut": "SENS VALIDÉ par Olivier (D1 à D4), RÉDACTION ARRÊTÉE avec Dot. À tester. Rien n'est codé : le questionnaire gelé et la production ne lisent pas ce fichier.",
  "sens_valide": {
   "par": "Olivier",
   "date": "2026-12-25",
@@ -8,20 +8,23 @@
   "D3": "oui, la règle A12 retire la direction pour le régalien et les filières",
   "D4": "non, c'est la propriété qui change ; même règle en miroir pour une privatisation"
  },
- "redaction_arretee": false,
+ "redaction_arretee": {
+  "date": "2026-12-25",
+  "par": "Dot et Claude, sens confirmé par Olivier"
+ },
  "date": "2026-12-25",
  "nom": "A15",
- "auteur": "Claude Opus 5.6, à confronter à la proposition de Dot",
+ "auteur": "Claude Opus 5.6, précisions de Dot",
  "textes": {
   "a_eco": {
    "question": "La mesure tranche-t-elle un choix de politique économique ou sociale ?",
    "rappel_general": false,
-   "oui": "Quel que soit son domaine, elle change l'un de ces leviers : impôts ou cotisations ; revenus, prestations ou aides, y compris aux entreprises ; droit du travail, prix ou règles d'un marché ; propriété ou gestion, publique ou privée, d'une activité ; offre d'un service public ou d'une protection sociale (ouverture, fermeture, places, agents, tarif, conditions d'accès) ; argent public que le texte engage ou retire lui-même (montant, budget, moyens, recrutements, programme d'investissement), y compris pour la sécurité, la justice, la défense, la culture ou l'environnement. Un objectif sans moyen suffit s'il dit dans quel sens irait l'un de ces leviers : « réduire la dépense publique », « sortir du tout-marché », « développer les transports publics », « faire du logement un droit ».",
-   "non": "Elle ne change aucun de ces leviers, ou on ne peut pas dire lequel : un résultat à atteindre (« relever le niveau en maths », « en finir avec les déserts médicaux ») ; une règle, un contrôle, une peine, un organisme, une action de formation ou d'information, une réorganisation, dont le coût n'est qu'une conséquence que le texte n'annonce pas ; une norme ou une interdiction qui protège l'environnement ou les personnes (contenus en ligne, algorithmes, encadrement des enfants), sans changer le droit du travail, un impôt, un prix, une aide ni la propriété d'une activité."
+   "oui": "Quel que soit son domaine, elle change l'un de ces leviers : impôts ou cotisations ; revenus, prestations ou aides, y compris aux entreprises ; droit du travail, prix ou règles d'un marché ; propriété ou gestion, publique ou privée, d'une activité ; offre d'un service public ou d'une protection sociale (ouverture, fermeture, places, agents, tarif, conditions d'accès) ; argent public que le texte engage ou retire lui-même (montant, budget, moyens, recrutements, programme d'investissement), y compris pour la sécurité, la justice, la défense, la culture ou l'environnement. Un objectif sans moyen suffit s'il dit dans quel sens irait l'un de ces leviers (« réduire la dépense publique », « sortir du tout-marché », « développer les transports publics »), ou s'il reconnaît un droit social à une prestation ou à l'accès à un service, même si les modalités restent à préciser (« faire du logement un droit »).",
+   "non": "Elle ne change aucun de ces leviers, ou on ne peut pas dire lequel : un résultat à atteindre, sans moyen, droit formulé ni modification directe de l'offre ou de l'accès (« relever le niveau en maths », « en finir avec les déserts médicaux », « garantir un médecin à chacun ») ; une règle, un contrôle, une peine, un organisme, une action de formation ou d'information, une réorganisation, dont le coût n'est qu'une conséquence que le texte n'annonce pas ; une norme ou une interdiction qui protège l'environnement ou les personnes (contenus en ligne, algorithmes, encadrement des enfants), sans changer le droit du travail, un impôt, un prix, une aide ni la propriété d'une activité."
   },
   "eco_depense": {
    "options": {
-    "inchange": "Pas d'effet sur le volume des dépenses ni des prélèvements : règle sans coût, frais de mise en œuvre que le texte n'annonce pas, charge déplacée d'un public à un autre, ou effets qui se compensent ; service existant repris en gestion publique ou confié au privé, sans que l'offre s'étende ou se réduise ; aide ou avantage recentré, ciblé ou redirigé vers d'autres bénéficiaires ou d'autres usages, sans que le total baisse ou augmente"
+    "inchange": "Pas d'effet sur le volume des dépenses ni des prélèvements : règle sans coût, frais de mise en œuvre que le texte n'annonce pas, charge déplacée d'un public à un autre, ou effets qui se compensent ; service existant repris en gestion publique ou confié au privé, sans changement de volume étayé par le texte ; aide ou avantage recentré, ciblé ou redirigé vers d'autres bénéficiaires ou d'autres usages, sans que le total baisse ou augmente"
    }
   }
  },
@@ -286,7 +289,7 @@
     "eco_transfert": "neutre",
     "eco_destination": "regalien"
    },
-   "pourquoi": "Des moyens sont annoncés, même sans montant.",
+   "pourquoi": "Des moyens sont annoncés, même sans montant. Accueil des plaintes et des victimes par la police ou la justice.",
    "decision": "D3",
    "relecture_humaine": "ouvre"
   },
@@ -415,6 +418,24 @@
    "pourquoi": "Une aide publique, même culturelle et entre collectivités.",
    "decision": "D3",
    "relecture_humaine": "ouvre"
+  },
+  {
+   "id": "B11",
+   "famille": "Argent public annoncé",
+   "titre": "Financer l'aide psychologique et sociale aux victimes",
+   "texte": "Subventionner des associations d'accompagnement, hors de toute procédure.",
+   "source": "fictif",
+   "redaction_actuelle": "flou",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "services_personnes"
+   },
+   "pourquoi": "Un service aux personnes, distinct de la procédure : pendant de B3.",
+   "decision": "D3",
+   "relecture_humaine": null
   },
   {
    "id": "C1",
