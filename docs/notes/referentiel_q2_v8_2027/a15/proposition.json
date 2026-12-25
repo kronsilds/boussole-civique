@@ -1,0 +1,573 @@
+{
+ "statut": "PROPOSITION, non validée. Rien n'est codé : le questionnaire gelé et la production ne lisent pas ce fichier.",
+ "date": "2026-12-25",
+ "nom": "A15",
+ "auteur": "Claude Opus 5.6, à confronter à la proposition de Dot",
+ "textes": {
+  "a_eco": {
+   "question": "La mesure tranche-t-elle un choix de politique économique ou sociale ?",
+   "rappel_general": false,
+   "oui": "Quel que soit son domaine, elle change l'un de ces leviers : impôts ou cotisations ; revenus, prestations ou aides, y compris aux entreprises ; droit du travail, prix ou règles d'un marché ; propriété ou gestion, publique ou privée, d'une activité ; offre d'un service public ou d'une protection sociale (ouverture, fermeture, places, agents, tarif, conditions d'accès) ; argent public que le texte engage ou retire lui-même (montant, budget, moyens, recrutements, programme d'investissement), y compris pour la sécurité, la justice, la défense, la culture ou l'environnement. Un objectif sans moyen suffit s'il dit dans quel sens irait l'un de ces leviers : « réduire la dépense publique », « sortir du tout-marché », « développer les transports publics ».",
+   "non": "Elle ne change aucun de ces leviers, ou on ne peut pas dire lequel : un résultat à atteindre (« relever le niveau en maths », « en finir avec les déserts médicaux ») ; une règle, un contrôle, une peine, un organisme, une action de formation ou d'information, une réorganisation, dont le coût n'est qu'une conséquence que le texte n'annonce pas ; une norme ou une interdiction qui protège l'environnement ou les personnes (contenus en ligne, algorithmes, encadrement des enfants), sans changer le droit du travail, un impôt, un prix, une aide ni la propriété d'une activité."
+  },
+  "eco_depense": {
+   "options": {
+    "inchange": "Pas d'effet sur le volume des dépenses ni des prélèvements : règle sans coût, frais de mise en œuvre que le texte n'annonce pas, charge déplacée d'un public à un autre, ou effets qui se compensent ; service existant repris en gestion publique ou confié au privé, sans que l'offre s'étende ou se réduise ; aide ou avantage recentré, ciblé ou redirigé vers d'autres bénéficiaires ou d'autres usages, sans que le total baisse ou augmente"
+   }
+  }
+ },
+ "inchanges": [
+  "eco_marche",
+  "eco_transfert",
+  "eco_destination",
+  "cout"
+ ],
+ "decisions": {
+  "D1": "Résultat sans levier",
+  "D2": "Coût que le texte n'annonce pas",
+  "D3": "Argent public hors du social : régalien, culture, environnement",
+  "D4": "Service existant repris en gestion publique ou privatisé"
+ },
+ "etalons": [
+  {
+   "id": "R1",
+   "famille": "Résultat ou offre",
+   "titre": "Remontée du niveau en maths et lecture",
+   "texte": "Atteindre un rang donné dans les évaluations internationales.",
+   "source": "pilote",
+   "redaction_actuelle": "flou",
+   "attendu": {
+    "a_eco": "non",
+    "eco_depense": null,
+    "eco_marche": null,
+    "eco_transfert": null,
+    "eco_destination": null
+   },
+   "pourquoi": "Un résultat des élèves. Rien ne dit ce que l'école recevrait ou changerait.",
+   "decision": "D1",
+   "relecture_humaine": null
+  },
+  {
+   "id": "R2",
+   "famille": "Résultat ou offre",
+   "titre": "Recruter 90 000 enseignants",
+   "texte": "Créer 18 000 postes par an pendant cinq ans.",
+   "source": "m-roussel-0297",
+   "redaction_actuelle": "oui",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "services_personnes"
+   },
+   "pourquoi": "Des agents publics en plus.",
+   "decision": null,
+   "relecture_humaine": null
+  },
+  {
+   "id": "R3",
+   "famille": "Résultat ou offre",
+   "titre": "En finir avec les déserts médicaux",
+   "texte": "Garantir un médecin à chacun, sans autre précision.",
+   "source": "fictif",
+   "redaction_actuelle": "flou",
+   "attendu": {
+    "a_eco": "non",
+    "eco_depense": null,
+    "eco_marche": null,
+    "eco_transfert": null,
+    "eco_destination": null
+   },
+   "pourquoi": "Le résultat peut venir d'une contrainte, d'une prime ou de recrutements : le levier est inconnu.",
+   "decision": "D1",
+   "relecture_humaine": null
+  },
+  {
+   "id": "R4",
+   "famille": "Résultat ou offre",
+   "titre": "Moratoire sur la fermeture d'hôpitaux et de maternités",
+   "texte": "Arrêter les fermetures dès l'arrivée au pouvoir.",
+   "source": "m-asselineau-0105",
+   "redaction_actuelle": "oui",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "services_personnes"
+   },
+   "pourquoi": "L'offre est nommée, et le sens aussi : elle ne baisse plus.",
+   "decision": null,
+   "relecture_humaine": null
+  },
+  {
+   "id": "R5",
+   "famille": "Résultat ou offre",
+   "titre": "Atteindre 400 000 logements par an",
+   "texte": "Objectif de construction, tous logements confondus.",
+   "source": "fictif",
+   "redaction_actuelle": "flou",
+   "attendu": {
+    "a_eco": "non",
+    "eco_depense": null,
+    "eco_marche": null,
+    "eco_transfert": null,
+    "eco_destination": null
+   },
+   "pourquoi": "Ni qui construit, ni avec quel argent, ni selon quelles règles.",
+   "decision": "D1",
+   "relecture_humaine": null
+  },
+  {
+   "id": "R6",
+   "famille": "Résultat ou offre",
+   "titre": "200 000 logements sociaux par an",
+   "texte": "Créer 200 000 logements sociaux par an.",
+   "source": "m-roussel-0543",
+   "redaction_actuelle": "oui",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "services_personnes"
+   },
+   "pourquoi": "Une offre publique, même sans montant.",
+   "decision": null,
+   "relecture_humaine": null
+  },
+  {
+   "id": "O1",
+   "famille": "Objectif qui tranche",
+   "titre": "Baisser la dépense publique",
+   "texte": "Baisser la dépense publique de 280 Md€.",
+   "source": "m-zemmour-0040",
+   "redaction_actuelle": "oui",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "reduit",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "autre"
+   },
+   "pourquoi": "L'objectif dit le sens. Aucun moyen n'est exigé.",
+   "decision": null,
+   "relecture_humaine": null
+  },
+  {
+   "id": "O2",
+   "famille": "Objectif qui tranche",
+   "titre": "Sortir de la société du tout-marché",
+   "texte": "Construire une société de l'entraide.",
+   "source": "m-melenchon-0975",
+   "redaction_actuelle": "flou",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre",
+    "eco_destination": null
+   },
+   "pourquoi": "L'objectif dit que le marché recule, pas que l'État dépense plus.",
+   "decision": null,
+   "relecture_humaine": "ouvre"
+  },
+  {
+   "id": "O3",
+   "famille": "Objectif qui tranche",
+   "titre": "Développer les transports collectifs",
+   "texte": "Donner plus de place aux tramways et aux transports publics locaux.",
+   "source": "m-rohou-0027",
+   "redaction_actuelle": "oui",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "services_personnes"
+   },
+   "pourquoi": "Plus d'offre publique, sans chiffre.",
+   "decision": null,
+   "relecture_humaine": null
+  },
+  {
+   "id": "O4",
+   "famille": "Objectif qui tranche",
+   "titre": "Faire du logement un droit fondamental",
+   "texte": "Garantie républicaine face aux crises.",
+   "source": "m-roussel-0540",
+   "redaction_actuelle": "flou",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "services_personnes"
+   },
+   "pourquoi": "Cas limite : une protection sociale est promise, mais rien ne dit ce qui changerait.",
+   "decision": "D1",
+   "relecture_humaine": null
+  },
+  {
+   "id": "O5",
+   "famille": "Objectif qui tranche",
+   "titre": "Atteindre le plein emploi",
+   "texte": "Ramener le chômage à 5 %.",
+   "source": "fictif",
+   "redaction_actuelle": "flou",
+   "attendu": {
+    "a_eco": "non",
+    "eco_depense": null,
+    "eco_marche": null,
+    "eco_transfert": null,
+    "eco_destination": null
+   },
+   "pourquoi": "Tout le monde peut le viser, par des voies opposées.",
+   "decision": "D1",
+   "relecture_humaine": null
+  },
+  {
+   "id": "B1",
+   "famille": "Argent public annoncé",
+   "titre": "10 000 policiers et gendarmes de plus",
+   "texte": "Créations nettes de postes en cinq ans.",
+   "source": "m-dupont-aignan-0060",
+   "redaction_actuelle": "contradictoire",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "regalien"
+   },
+   "pourquoi": "Postes annoncés. La destination neutralise la dépense : aucune note en économie.",
+   "decision": "D3",
+   "relecture_humaine": null
+  },
+  {
+   "id": "B2",
+   "famille": "Argent public annoncé",
+   "titre": "Porter le budget de la défense à 3,5 % du PIB",
+   "texte": "Trajectoire budgétaire sur dix ans.",
+   "source": "fictif",
+   "redaction_actuelle": "contradictoire",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "regalien"
+   },
+   "pourquoi": "Même règle que les postes de police.",
+   "decision": "D3",
+   "relecture_humaine": null
+  },
+  {
+   "id": "B3",
+   "famille": "Argent public annoncé",
+   "titre": "Moyens pour le recueil des plaintes",
+   "texte": "Renforcer les moyens dédiés aux plaintes et aux victimes.",
+   "source": "m-melenchon-1387",
+   "redaction_actuelle": "contradictoire",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "regalien"
+   },
+   "pourquoi": "Des moyens sont annoncés, même sans montant.",
+   "decision": "D3",
+   "relecture_humaine": "ouvre"
+  },
+  {
+   "id": "B4",
+   "famille": "Argent public annoncé",
+   "titre": "Peines planchers",
+   "texte": "Pour les récidivistes et le trafic.",
+   "source": "m-le-pen-0014",
+   "redaction_actuelle": "non",
+   "attendu": {
+    "a_eco": "non",
+    "eco_depense": null,
+    "eco_marche": null,
+    "eco_transfert": null,
+    "eco_destination": null
+   },
+   "pourquoi": "Une règle pénale. Les places de prison qu'elle demanderait ne sont pas annoncées.",
+   "decision": null,
+   "relecture_humaine": null
+  },
+  {
+   "id": "B5",
+   "famille": "Argent public annoncé",
+   "titre": "Plan d'investissement nucléaire et hydroélectrique",
+   "texte": "Investissement massif dans l'énergie.",
+   "source": "m-philippot-0069",
+   "redaction_actuelle": "flou",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "entreprises_filieres"
+   },
+   "pourquoi": "Investissement annoncé, vers une filière : aucune note en économie.",
+   "decision": null,
+   "relecture_humaine": "ouvre"
+  },
+  {
+   "id": "B6",
+   "famille": "Argent public annoncé",
+   "titre": "10 Md€ par an pour le ferroviaire",
+   "texte": "Plan d'investissement sur vingt ans.",
+   "source": "m-roussel-0254",
+   "redaction_actuelle": "oui",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "services_personnes"
+   },
+   "pourquoi": "Équipement collectif.",
+   "decision": null,
+   "relecture_humaine": null
+  },
+  {
+   "id": "B7",
+   "famille": "Argent public annoncé",
+   "titre": "3 Md€ par an pour rénover les bâtiments de l'État",
+   "texte": "Crédits de rénovation énergétique, en montée progressive.",
+   "source": "m-ruffin-0709",
+   "redaction_actuelle": "contradictoire",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "services_personnes"
+   },
+   "pourquoi": "Crédits annoncés. Leur but écologique se lit sur l'axe écologie.",
+   "decision": "D3",
+   "relecture_humaine": "ouvre"
+  },
+  {
+   "id": "B8",
+   "famille": "Argent public annoncé",
+   "titre": "1 Md€ par an pour restaurer rivières et zones humides",
+   "texte": "Budget annuel de restauration des milieux.",
+   "source": "fictif",
+   "redaction_actuelle": "contradictoire",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "autre"
+   },
+   "pourquoi": "Même règle, pour la nature.",
+   "decision": "D3",
+   "relecture_humaine": null
+  },
+  {
+   "id": "B9",
+   "famille": "Argent public annoncé",
+   "titre": "Interdire le chalutage dans les aires marines protégées",
+   "texte": "Interdiction sans indemnisation annoncée.",
+   "source": "fictif",
+   "redaction_actuelle": "non",
+   "attendu": {
+    "a_eco": "non",
+    "eco_depense": null,
+    "eco_marche": null,
+    "eco_transfert": null,
+    "eco_destination": null
+   },
+   "pourquoi": "Norme de protection, sans impôt, prix, aide ni propriété.",
+   "decision": null,
+   "relecture_humaine": null
+  },
+  {
+   "id": "B10",
+   "famille": "Argent public annoncé",
+   "titre": "Aide aux petites communes pour leur patrimoine",
+   "texte": "Politique d'aide à la préservation du patrimoine.",
+   "source": "m-dupont-aignan-0360",
+   "redaction_actuelle": "flou",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "autre"
+   },
+   "pourquoi": "Une aide publique, même culturelle et entre collectivités.",
+   "decision": "D3",
+   "relecture_humaine": "ouvre"
+  },
+  {
+   "id": "C1",
+   "famille": "Coût accessoire",
+   "titre": "Contrôle annuel de la réalité des études",
+   "texte": "Contrôler chaque année les étudiants étrangers.",
+   "source": "m-attal-0217",
+   "redaction_actuelle": "non",
+   "attendu": {
+    "a_eco": "non",
+    "eco_depense": null,
+    "eco_marche": null,
+    "eco_transfert": null,
+    "eco_destination": null
+   },
+   "pourquoi": "Un contrôle a un coût, mais le texte n'engage pas d'argent.",
+   "decision": "D2",
+   "relecture_humaine": "ouvre, « augmente »"
+  },
+  {
+   "id": "C2",
+   "famille": "Coût accessoire",
+   "titre": "Recruter 500 agents pour contrôler la réalité des études",
+   "texte": "Même contrôle, avec des recrutements annoncés.",
+   "source": "fictif",
+   "redaction_actuelle": "contradictoire",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "regalien"
+   },
+   "pourquoi": "Le même but, mais des postes annoncés.",
+   "decision": "D2",
+   "relecture_humaine": null
+  },
+  {
+   "id": "C3",
+   "famille": "Coût accessoire",
+   "titre": "Responsable formé obligatoire dans le périscolaire",
+   "texte": "Présence obligatoire à chaque temps périscolaire.",
+   "source": "m-philippe-0173",
+   "redaction_actuelle": "non",
+   "attendu": {
+    "a_eco": "non",
+    "eco_depense": null,
+    "eco_marche": null,
+    "eco_transfert": null,
+    "eco_destination": null
+   },
+   "pourquoi": "Règle de protection des enfants. Son coût n'est pas annoncé.",
+   "decision": "D2",
+   "relecture_humaine": "ouvre, « augmente »"
+  },
+  {
+   "id": "C4",
+   "famille": "Coût accessoire",
+   "titre": "Interconnecter les données environnementales et sanitaires",
+   "texte": "Accélérer le chantier.",
+   "source": "m-tondelier-2453",
+   "redaction_actuelle": "non",
+   "attendu": {
+    "a_eco": "non",
+    "eco_depense": null,
+    "eco_marche": null,
+    "eco_transfert": null,
+    "eco_destination": null
+   },
+   "pourquoi": "Un chantier administratif, sans budget annoncé.",
+   "decision": "D2",
+   "relecture_humaine": "ouvre, « augmente »"
+  },
+  {
+   "id": "G1",
+   "famille": "Gestion et propriété",
+   "titre": "Créer un service public des ordures",
+   "texte": "Ramassage et traitement.",
+   "source": "pilote",
+   "redaction_actuelle": "oui",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre",
+    "eco_destination": null
+   },
+   "pourquoi": "Le service existe déjà : la gestion devient publique, l'offre ne s'étend pas.",
+   "decision": "D4",
+   "relecture_humaine": null
+  },
+  {
+   "id": "G2",
+   "famille": "Gestion et propriété",
+   "titre": "Service public de la petite enfance, avec un droit opposable à la garde",
+   "texte": "Investir et créer un droit nouveau.",
+   "source": "m-glucksmann-0172",
+   "redaction_actuelle": "oui",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "services_personnes"
+   },
+   "pourquoi": "L'offre s'étend, et de l'argent est annoncé.",
+   "decision": "D4",
+   "relecture_humaine": null
+  },
+  {
+   "id": "G3",
+   "famille": "Gestion et propriété",
+   "titre": "Privatiser l'audiovisuel public",
+   "texte": "Vente au privé.",
+   "source": "m-le-pen-0049",
+   "redaction_actuelle": "oui",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "inchange",
+    "eco_marche": "liberalise",
+    "eco_transfert": "neutre",
+    "eco_destination": null
+   },
+   "pourquoi": "Symétrique de G1 : la propriété change. Aucune baisse de dépense n'est annoncée.",
+   "decision": "D4",
+   "relecture_humaine": null
+  },
+  {
+   "id": "G4",
+   "famille": "Gestion et propriété",
+   "titre": "Seuils thermiques et pauses obligatoires au travail",
+   "texte": "Obligations des employeurs selon la température.",
+   "source": "m-melenchon-0864",
+   "redaction_actuelle": "oui",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre",
+    "eco_destination": null
+   },
+   "pourquoi": "Protège des personnes, mais par le droit du travail.",
+   "decision": null,
+   "relecture_humaine": "ferme"
+  },
+  {
+   "id": "G5",
+   "famille": "Gestion et propriété",
+   "titre": "Recentrer le crédit d'impôt recherche sur l'industrie",
+   "texte": "Même enveloppe, autres bénéficiaires.",
+   "source": "m-ruffin-0838",
+   "redaction_actuelle": "oui",
+   "attendu": {
+    "a_eco": "oui",
+    "eco_depense": "inchange",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": null
+   },
+   "pourquoi": "Le levier est touché ; aucune direction, donc aucune note.",
+   "decision": null,
+   "relecture_humaine": null
+  }
+ ]
+}

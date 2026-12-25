@@ -133,6 +133,23 @@ class Lots(unittest.TestCase):
         R.ecrire_json(self.racine / CF.DOSSIER / "lot-02" / "reference.json", reference(1))
         self.assertIsNone(O.alerte(self.racine))   # 3 sur 36
 
+    def test_suspension(self):
+        O.ouvrir(self.racine, self.base, "lot-01")
+        d = O.dossier_juge(self.base, "dot", "lot-01")
+        (d / "retour" / "lot-01.json").write_text("{}", encoding="utf-8")   # un juge a commence : rien n'est retire
+        with self.assertRaises(SystemExit):
+            O.suspendre(self.racine, self.base, "essai")
+        self.assertTrue((d / "questionnaire.json").exists())
+        (d / "retour" / "lot-01.json").unlink()
+        self.assertEqual(O.suspendre(self.racine, self.base, "essai"), ["lot-01"])
+        self.assertFalse(d.exists() or (self.racine / R.PARTAGE / "lots" / "lot-01.json").exists())
+        self.assertTrue((self.racine / R.PRIVE / "lots" / "lot-01.json").exists())
+        self.assertIn("SUSPENDU", O.avancer(self.racine, self.base)[-1])
+        self.assertIn("SUSPENDU", O.tableau(self.racine, self.base)[0])
+        (self.racine / R.SORTIE / "suspension.json").unlink()
+        O.ouvrir(self.racine, self.base, "lot-01")
+        self.assertEqual(self.etape("lot-01"), "annotation")
+
     def test_etat_sans_reponse(self):
         O.ouvrir(self.racine, self.base, "lot-01")
         for j in RR.JUGES:

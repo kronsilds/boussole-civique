@@ -5,6 +5,8 @@
     python referentiel_organisation_2027.py avancer --racine DOSSIER            # tout ce qui peut l'etre : rapprocher, ouvrir un tour, clore, ouvrir le lot suivant
     python referentiel_organisation_2027.py ouvrir  --racine DOSSIER lot-01     # un lot precis, dans l'ordre
     python referentiel_organisation_2027.py clore   --racine DOSSIER            # fin du developpement : la confirmation peut s'ouvrir
+    python referentiel_organisation_2027.py suspendre --racine DOSSIER --motif "..."   # retire les lots que personne n'a commences, n'en ouvre plus
+    python referentiel_organisation_2027.py reprendre --racine DOSSIER
 
 Chaque juge a, pour chaque lot, un dossier neuf hors du depot (`juge-<nom>-q2-v8/<lot>/`) : les fiches de ce lot, le
 questionnaire, les consignes, le verificateur, et rien d'autre. Aucune commande n'affiche une reponse : elles comptent seulement.
@@ -79,8 +81,34 @@ def alerte(racine: Path) -> str | None:
 
 
 # --- Actions ------------------------------------------------------------------------------------------------------------------
+def suspendre(racine: Path, base: Path, motif: str) -> list[str]:
+    """Retire les lots ouverts dont aucun fichier n'a bouge depuis l'envoi (dossiers des juges et copie partagee ; l'original prive
+    reste) et bloque toute ouverture. Un lot commence par un juge arrete tout : rien n'est retire."""
+    marque = racine / R.SORTIE / "suspension.json"
+    if marque.exists():
+        raise SystemExit("Déjà suspendu.")
+    retires = [n for n in ordre(racine) if situation(racine, base, n)["etape"] not in ("pas ouvert", "clos")]
+    for lot in retires:
+        envoi = R.lire_json(racine / R.SORTIE / "envois" / f"{lot}.json")
+        for j in RR.JUGES:
+            d = dossier_juge(base, j, lot)
+            if {str(p.relative_to(d)).replace("\\", "/"): R.sha(p) for p in d.rglob("*") if p.is_file()} != envoi[j]:
+                raise SystemExit(f"{lot} : le dossier de {j} a changé depuis l'envoi, rien n'est retiré.")
+    for lot in retires:
+        for j in RR.JUGES:
+            shutil.rmtree(dossier_juge(base, j, lot))
+        for p in (racine / R.PARTAGE / "lots" / f"{lot}.json", racine / R.PARTAGE / "gabarits" / f"{lot}.vide.json"):
+            p.unlink(missing_ok=True)
+        envoi = racine / R.SORTIE / "envois" / f"{lot}.json"
+        envoi.replace(envoi.with_name(f"{lot}.retire-{len(list(envoi.parent.glob(f'{lot}.retire-*.json'))) + 1}.json"))
+    R.ecrire_json(marque, {"motif": motif, "lots_retires": retires})
+    return retires
+
+
 def ouvrir(racine: Path, base: Path, lot: str, malgre_pause: bool = False) -> dict[str, Path]:
     tous = ordre(racine)
+    if s := R.lire_json(racine / R.SORTIE / "suspension.json"):
+        raise SystemExit(f"SUSPENDU : {s['motif']}. Aucun lot ne s'ouvre avant `reprendre`.")
     if lot not in tous:
         raise SystemExit(f"Lot inconnu : {lot}. Dans l'ordre : {', '.join(tous)}")
     etapes = {n: situation(racine, base, n)["etape"] for n in tous}
@@ -174,7 +202,8 @@ def avancer(racine: Path, base: Path) -> list[str]:
 
 
 def tableau(racine: Path, base: Path) -> list[str]:
-    out = []
+    s = R.lire_json(racine / R.SORTIE / "suspension.json")
+    out = [f"SUSPENDU : {s['motif']}"] if s else []
     for lot in ordre(racine):
         s = situation(racine, base, lot)
         quoi = {"annotation": "à annoter et sceller par", "discussion": f"tour {s['tour']}, avis attendu de"}.get(s["etape"])
@@ -187,10 +216,11 @@ def tableau(racine: Path, base: Path) -> list[str]:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=("etat", "ouvrir", "avancer", "clore"))
+    p.add_argument("action", choices=("etat", "ouvrir", "avancer", "clore", "suspendre", "reprendre"))
     p.add_argument("lot", nargs="?")
     p.add_argument("--racine", required=True, type=Path)
     p.add_argument("--juges", type=Path, help="dossier qui recoit ceux des juges (defaut : deux niveaux au-dessus de la racine)")
+    p.add_argument("--motif", help="raison de la suspension")
     p.add_argument("--malgre-pause", action="store_true", help="ouvrir malgre la regle d'arret, apres decision d'Olivier")
     a = p.parse_args()
     racine = a.racine.resolve()
@@ -200,6 +230,13 @@ def main() -> int:
             p.error("lot a ouvrir")
         for j, d in ouvrir(racine, base, a.lot, a.malgre_pause).items():
             print(f"{j} : {d}")
+    elif a.action == "suspendre":
+        if not a.motif:
+            p.error("--motif")
+        print(f"Suspendu. Lots retirés : {', '.join(suspendre(racine, base, a.motif)) or 'aucun'}.")
+    elif a.action == "reprendre":
+        (racine / R.SORTIE / "suspension.json").unlink()
+        print("Reprise : `ouvrir` ou `avancer` ouvre le lot suivant.")
     elif a.action == "clore":
         CF.clore_developpement(racine)
         print("Développement clos : la confirmation peut s'ouvrir.")

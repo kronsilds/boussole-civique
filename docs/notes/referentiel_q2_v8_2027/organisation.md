@@ -1,5 +1,7 @@
 # Conduite des 16 lots restants
 
+> **Suspendu le 25 décembre**, le temps de préciser `a_eco` ([A15](a15/amendement.md)). L'outil refuse d'ouvrir un lot ; `reprendre` lève la suspension.
+
 Écrit le 25 décembre 2026. Tout est gratuit et local. **Aucune session du projet n'est nécessaire entre deux lots** : une seule commande fait avancer le travail, sans afficher de réponse.
 
 ## Où sont les choses

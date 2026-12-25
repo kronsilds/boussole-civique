@@ -1,5 +1,7 @@
 # Garder le gel de la v8, ou geler une version corrigée ?
 
+> **Dépassé le 25 décembre, l'après-midi.** Olivier préfère préciser `a_eco` avant les 180 annotations. Le lot 01 a été retiré sans avoir été ouvert. Suite : [amendement A15](a15/amendement.md). Le texte ci-dessous est gardé tel quel.
+
 Écrit le 25 décembre 2026, après le pilote et avant l'ouverture du lot 01. **Conclusion : le gel est maintenu.** Aucune des deux questions n'impose une version corrigée avant les 180 annotations.
 
 ## Olivier a-t-il décidé un changement de sens ?
