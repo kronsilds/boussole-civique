@@ -3,6 +3,7 @@
 
     python referentiel_organisation_2027.py etat    --racine DOSSIER            # ou en est chaque lot, qui doit faire quoi
     python referentiel_organisation_2027.py avancer --racine DOSSIER            # tout ce qui peut l'etre : rapprocher, ouvrir un tour, clore, ouvrir le lot suivant
+    python referentiel_organisation_2027.py avancer --racine DOSSIER --sans-ouvrir   # la meme chose, sans ouvrir de nouveau lot
     python referentiel_organisation_2027.py ouvrir  --racine DOSSIER lot-01     # un lot precis, dans l'ordre
     python referentiel_organisation_2027.py clore   --racine DOSSIER            # fin du developpement : la confirmation peut s'ouvrir
     python referentiel_organisation_2027.py suspendre --racine DOSSIER --motif "..."   # retire les lots que personne n'a commences, n'en ouvre plus
@@ -183,7 +184,8 @@ def tour_suivant(racine: Path, base: Path, lot: str, n: int) -> str:
     return message
 
 
-def avancer(racine: Path, base: Path) -> list[str]:
+def avancer(racine: Path, base: Path, sans_ouvrir: bool = False) -> list[str]:
+    """`sans_ouvrir` : rapproche, prepare les tours et clot, mais le lot suivant reste ferme."""
     out = []
     for lot in ordre(racine):
         s = situation(racine, base, lot)
@@ -192,7 +194,9 @@ def avancer(racine: Path, base: Path) -> list[str]:
         elif s["etape"] == "tour à rapprocher":
             out.append(f"{lot} : {tour_suivant(racine, base, lot, s['tour'])}")
     suivant = next((n for n in ordre(racine) if situation(racine, base, n)["etape"] == "pas ouvert"), None)
-    if suivant:
+    if suivant and sans_ouvrir:
+        out.append(f"{suivant} : laissé fermé.")
+    elif suivant:
         try:
             ouvrir(racine, base, suivant)
             out.append(f"{suivant} : ouvert.")
@@ -221,6 +225,7 @@ def main() -> int:
     p.add_argument("--racine", required=True, type=Path)
     p.add_argument("--juges", type=Path, help="dossier qui recoit ceux des juges (defaut : deux niveaux au-dessus de la racine)")
     p.add_argument("--motif", help="raison de la suspension")
+    p.add_argument("--sans-ouvrir", action="store_true", help="avancer sans ouvrir le lot suivant")
     p.add_argument("--malgre-pause", action="store_true", help="ouvrir malgre la regle d'arret, apres decision d'Olivier")
     a = p.parse_args()
     racine = a.racine.resolve()
@@ -242,7 +247,7 @@ def main() -> int:
         print("Développement clos : la confirmation peut s'ouvrir.")
     else:
         if a.action == "avancer":
-            print("\n".join(avancer(racine, base)) + "\n")
+            print("\n".join(avancer(racine, base, a.sans_ouvrir)) + "\n")
         print("\n".join(tableau(racine, base)))
     return 0
 

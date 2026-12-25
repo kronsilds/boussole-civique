@@ -22,6 +22,7 @@ Un dossier de juge contient les fiches d'un seul lot, le questionnaire, les cons
 
 1. **Annoter.** Chaque juge ouvre une conversation neuve sur son dossier et reçoit le texte de `A_COLLER.md`. Il finit par déposer son sceau. L'ordre entre les deux juges est libre.
 2. **Avancer.** Lancer la commande ci-dessous. Avec un seul sceau, elle ne fait rien. Avec les deux, elle vérifie, compare, prépare le premier tour et ouvre le lot suivant.
+   Pour comparer sans ouvrir le lot suivant, ajouter `--sans-ouvrir` à la fin de la commande. Le lot suivant s'ouvrira au prochain `avancer` sans cette option.
 3. **Discuter.** Chaque juge reçoit le texte de `tour-1\A_COLLER.md` et écrit `avis.json`. Relancer la commande. Deux tours au plus par point.
 4. **Clos.** La référence est écrite quand plus aucun point n'est ouvert.
 

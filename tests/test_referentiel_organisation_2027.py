@@ -133,6 +133,23 @@ class Lots(unittest.TestCase):
         R.ecrire_json(self.racine / CF.DOSSIER / "lot-02" / "reference.json", reference(1))
         self.assertIsNone(O.alerte(self.racine))   # 3 sur 36
 
+    def test_avancer_sans_ouvrir(self):
+        """Le lot scelle est compare et discute jusqu'a sa cloture ; le lot suivant ne s'ouvre a aucun moment."""
+        O.ouvrir(self.racine, self.base, "lot-01")
+        self.annoter("lot-01", "dot")
+        O.avancer(self.racine, self.base, sans_ouvrir=True)
+        self.assertEqual(self.etape("lot-01"), "annotation")   # un seul sceau : rien ne bouge
+        self.annoter("lot-01", "claude", {"eco_depense": "reduit"})
+        self.assertIn("lot-02 : laissé fermé.", O.avancer(self.racine, self.base, sans_ouvrir=True))
+        self.assertEqual(self.etape("lot-01"), "discussion")
+        while self.etape("lot-01") != "clos":
+            self.discuter("lot-01")
+            O.avancer(self.racine, self.base, sans_ouvrir=True)
+        self.assertEqual(self.etape("lot-02"), "pas ouvert")
+        self.assertFalse((self.racine / R.PARTAGE / "lots" / "lot-02.json").exists())
+        O.avancer(self.racine, self.base)   # sans l'option, le lot suivant s'ouvre comme avant
+        self.assertEqual(self.etape("lot-02"), "annotation")
+
     def test_suspension(self):
         O.ouvrir(self.racine, self.base, "lot-01")
         d = O.dossier_juge(self.base, "dot", "lot-01")
