@@ -28,6 +28,7 @@ import referentiel_confrontation_2027 as CF
 import referentiel_q2_2027 as R
 
 TIRAGES, SEUIL_SIGNE = 2000, 15
+HORS_TIRAGE = "difficulte"   # 12 textes defectueux, sans probabilite de tirage : lus et comptes a part (protocole, section 4)
 GAIN_MIN, PERTE_MAX, ACCORD_MIN, REPONSES_MIN, FICHES_MIN = .03, .05, .60, 30, 15
 BLOCS = {c: tuple(k for k, q in {**Q2.QUESTIONS, **Q2.COMPLEMENTS}.items() if c in Q2.conditions_de(q)) for c in Q2.CONDITIONS}
 AXES = {"eco": (*Q2.POIDS_ECO, "eco_destination"), "soc": ("soc_autorite", "soc_libertes", "soc_egalite"), "sov": ("sov_niveau",),
@@ -131,7 +132,17 @@ STATS: dict[str, tuple[tuple[str, ...], Callable[..., float | None]]] = {
 
 
 def comptes(refs: dict[str, dict[str, Any]], s: Systeme, **options: Any) -> dict[str, Compte]:
-    return {i: compter(x["reponses"], s.get(i), **options) for i, x in refs.items()}
+    out = {i: compter(x["reponses"], s.get(i), **options) for i, x in refs.items()}
+    for i, x in refs.items():
+        if x.get("composante") == HORS_TIRAGE:   # la marque suit les comptes : `choisir` ne voit pas les references
+            out[i]["hors_tirage"] = 1
+    return out
+
+
+def du_tirage(refs: dict[str, dict[str, Any]], ids: Any = None) -> None:
+    """Refuse une fiche sans probabilite de tirage la ou l'on choisit, repondere ou decide."""
+    if sans := [i for i in (refs if ids is None else ids) if refs[i].get("composante") == HORS_TIRAGE or not refs[i].get("pi")]:
+        raise ValueError(f"{len(sans)} fiches hors du tirage : `decrire`, jamais un choix, un total repondéré ou une décision.")
 
 
 def contre_un_juge(refs: dict[str, dict[str, Any]], j: str) -> dict[str, dict[str, Any]]:
@@ -191,21 +202,27 @@ def mesurer(a: dict[str, Compte], stat: str, b: dict[str, Compte] | None = None,
 
 
 def references(racine: Path, jeu: str) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
-    """(id aveugle -> reference avec composante, probabilite de tirage et uid, accord initial des juges) d'un jeu entier et clos."""
+    """(id aveugle -> reference avec composante, probabilite de tirage et uid, accord initial des juges) d'un jeu entier et clos.
+    Le lot difficile n'est pas issu du tirage : `pi` y est nul, et seul `decrire` l'accepte."""
     noms, cles = R.lire_json(racine / R.PARTAGE / "manifeste.json")["jeux"][jeu], R.lire_json(racine / R.PRIVE / "correspondances.json")["fiches"]
     tirage, refs, accord = R.lire_json(racine / R.PRIVE / "tirage.json")["fiches"], {}, defaultdict(Counter)
     for n in noms:
         x = R.lire_json(racine / CF.DOSSIER / n / "reference.json")
         if not x:
             raise SystemExit(f"{n} : référence pas encore close, aucune mesure.")
-        refs.update({i: {**f, "uid": cles[i], **{k: tirage[cles[i]][k] for k in ("composante", "domaine", "pi")}} for i, f in x["fiches"].items()})
+        refs.update({i: {**f, "uid": cles[i], **{k: tirage[cles[i]].get(k) for k in ("composante", "domaine", "pi")}} for i, f in x["fiches"].items()})
         for f, c in x["accord_initial"].items():
             accord[f].update({k: c[k] for k in ("utiles", "identiques")})
-    return refs, {f: {**c, "taux": c["identiques"] / c["utiles"]} for f, c in accord.items()}
+    if jeu != HORS_TIRAGE:
+        du_tirage(refs)
+    elif melees := [i for i, x in refs.items() if x["composante"] != HORS_TIRAGE or x["pi"] is not None]:
+        raise ValueError(f"{len(melees)} fiches du tirage dans le lot difficile.")
+    return refs, {f: {**c, "taux": _taux(c["identiques"], c["utiles"])} for f, c in accord.items()}
 
 
 def par_composante(refs: dict[str, dict[str, Any]], a: dict[str, Compte], stat: str, b: dict[str, Compte] | None = None) -> dict[str, Any]:
     """P et E toujours a part ; le total est repondere par l'inverse de la probabilite de tirage."""
+    du_tirage(refs, a)
     out = {c: mesurer({i: x for i, x in a.items() if refs[i]["composante"] == c}, stat, b) for c in ("P", "E")}
     out["total"] = mesurer(a, stat, b, {i: 1 / refs[i]["pi"] for i in a}, {i: refs[i]["composante"] for i in a})
     return out
@@ -213,12 +230,26 @@ def par_composante(refs: dict[str, dict[str, Any]], a: dict[str, Compte], stat: 
 
 def suffisance(refs: dict[str, dict[str, Any]], accord: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """Familles decisives ou seulement descriptives : assez de reponses, assez de fiches, assez d'accord initial des juges."""
+    du_tirage(refs)
     out = {}
     for f, ks in CF.FAMILLES.items():
         bons = [i for i, x in refs.items() for k in ks if x["reponses"][k]["valeur"] == "oui" or (f != "ouverture" and x["reponses"][k]["valeur"] is not None)]
         taux = (accord.get(f) or {}).get("taux")
         out[f] = {"reponses": len(bons), "fiches": len(set(bons)), "accord_initial": taux,
                   "decisive": len(bons) >= REPONSES_MIN and len(set(bons)) >= FICHES_MIN and taux is not None and taux >= ACCORD_MIN}
+    return out
+
+
+def decrire(refs: dict[str, dict[str, Any]], systemes: dict[str, Systeme]) -> dict[str, Any]:
+    """Lot difficile : comptes bruts et taux de chaque systeme, cote a cote. Ni ponderation, ni intervalle, ni ecart, ni probabilite :
+    12 textes choisis pour leurs defauts ne disent rien d'une population et ne departagent rien."""
+    if melees := [i for i, x in refs.items() if x.get("composante") != HORS_TIRAGE]:
+        raise ValueError(f"{len(melees)} fiches du tirage : elles se mesurent avec `par_composante`.")
+    out: dict[str, Any] = {"jeu": HORS_TIRAGE, "fiches": len(refs), "decisif": False, "systemes": {}}
+    for nom, s in systemes.items():
+        t = sum(comptes(refs, s).values(), Counter())
+        out["systemes"][nom] = {k: {"taux": f(*(t[c] for c in cles)), **{c.rsplit(".", 1)[-1]: t[c] for c in cles}} for k, (cles, f) in STATS.items()}
+        out["systemes"][nom]["lectures invalides"] = t["invalides"]
     return out
 
 
@@ -265,6 +296,8 @@ def plis(ids: list[str], n: int = 10) -> list[list[str]]:
 def choisir(candidats: dict[str, dict[str, Compte]], stat: str, ordre: list[str], n: int = 10) -> dict[str, Any]:
     """Source d'une famille par validation croisee. `ordre` : du plus simple au plus complexe ; a moins d'une erreur type du
     meilleur, le plus simple gagne. `hors_echantillon` : score des fiches jugees par un choix fait sans elles."""
+    if any(c["hors_tirage"] for s in candidats.values() for c in s.values()):
+        raise ValueError("Fiches du lot difficile dans un choix : elles se décrivent à part.")
     ids = list(next(iter(candidats.values())))
 
     def meilleur(dans: list[str]) -> str:
@@ -313,7 +346,8 @@ LECTEURS = {"ci/drex-max-v2": .04, "ci/pplx-decider-v1.2": .02, "ci/jev-1.16.0":
 ARBITRES = {"openai/gpt-6.1-terra:low": (1.0, 5.0), "meta/muse-ember-1.1:low": (.07, .35)}
 OCTETS = {"attendu": 4.0, "maximum": 2.5}               # octets par jeton : mesure 4,0 a 4,4 ; reserve avant l'appel
 PART_LITIGES = {"attendu": .75, "maximum": 1.0}         # fiches envoyees a l'arbitre (essais v8 : 53 sur 72)
-ARBITRE_LOT = {"openai/gpt-6.1-terra:low": (.0245, .0725), "meta/muse-ember-1.1:low": (.0023, .0053)}   # par lot de 10 : mesure, reserve
+# Par lot de 10 : cout mesure, puis reserve d'un appel borne par `referentiel_prix_2027` (pire cas simule, toutes les fiches en litige).
+ARBITRE_LOT = {"openai/gpt-6.1-terra:low": (.0245, .111), "meta/muse-ember-1.1:low": (.0023, .0071)}
 
 
 def octets(corps: dict[str, Any]) -> int:

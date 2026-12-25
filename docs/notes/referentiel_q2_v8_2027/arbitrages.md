@@ -29,6 +29,7 @@ Aucun appel n'est autorisé à ce jour. Calcul gratuit : `python referentiel_mes
 | **Total** | | **1,62 $** | **2,60 $** |
 
 - Chaque phase demande son propre accord écrit. La phase C ne part qu'une fois les systèmes à confirmer écrits et scellés.
-- Avant chaque appel, son coût maximal est réservé ; un appel qui dépasserait le plafond n'est pas lancé.
+- Avant chaque appel, son coût maximal est réservé ; un appel qui dépasserait le plafond n'est pas lancé. Chaque requête aux arbitres fixe le fournisseur et un prix maximal (`referentiel_prix_2027.py`), sans quoi cette réservation ne serait pas un maximum. Réserve d'un appel à Terra : 0,11 $ au plus, au lieu de 0,07 $.
+- Simulation gratuite sur les vrais textes, avec des lectures inventées (`python referentiel_prix_2027.py simuler --racine DOSSIER`), pour Terra et une paire de lecteurs : 0,24 $ sur les 132 fiches et 0,11 $ sur la confirmation ; 0,48 $ et 0,22 $ si toutes les fiches étaient en litige. Les montants du tableau ne changent pas.
 - L'arbitrage fait les trois quarts du total, presque tout pour Terra. Se limiter à deux paires ramènerait B à environ 0,54 $.
 - Lire aussi en un seul appel, pour mesurer l'effet du format, coûterait 0,25 $ de plus sur le développement. Pas proposé.

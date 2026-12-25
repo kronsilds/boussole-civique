@@ -225,6 +225,43 @@ class Mesures(unittest.TestCase):
         with self.assertRaises(ValueError):
             M.decider(refs, moyen, {"a": bon, "b": bon, "c": bon}, accord)
 
+    def test_lot_difficile_a_part(self):
+        """Vrais fichiers, reponses inventees : le lot sans probabilite se lit et se decrit, sans jamais entrer dans un choix."""
+        lots = {"developpement": ["lot-01"], "difficulte": ["difficulte-01"], "confirmation_scellee": ["lot-11"]}
+        ids = {"lot-01": [f"A{i:02d}" for i in range(40)], "difficulte-01": [f"D{i:02d}" for i in range(12)], "lot-11": [f"C{i:02d}" for i in range(40)]}
+        tous = [i for v in ids.values() for i in v]
+        with tempfile.TemporaryDirectory() as d:
+            racine = Path(d)
+            R.ecrire_json(racine / R.PARTAGE / "manifeste.json", {"jeux": lots})
+            R.ecrire_json(racine / R.PRIVE / "correspondances.json", {"fiches": {i: f"m-{i}" for i in tous}})
+            R.ecrire_json(racine / R.PRIVE / "tirage.json", {"fiches": {f"m-{i}": {"composante": "difficulte", "domaine": None, "jeu": "difficulte", "defauts": ["x"]} if i[0] == "D" else
+                                                                        {"composante": "PE"[int(i[1:]) % 2], "domaine": None, "pi": .02} for i in tous}})
+            with self.assertRaisesRegex(SystemExit, "pas encore close"):
+                M.references(racine, "difficulte")
+            accord = {"sens": {"utiles": 30, "identiques": 27}, "revenus": {"utiles": 0, "identiques": 0}}
+            for n, v in ids.items():
+                R.ecrire_json(racine / C.DOSSIER / n / "reference.json", {"fiches": {i: {"reponses": ref_de(ECO, ("a_eco",))} for i in v}, "accord_initial": accord})
+            dur, a = M.references(racine, "difficulte")
+            dev, conf = (M.references(racine, j)[0] for j in ("developpement", "confirmation_scellee"))
+            self.assertEqual((len(dur), {x["pi"] for x in dur.values()}, len(dev), len(conf)), (12, {None}, 40, 40))
+            self.assertEqual((a["sens"]["taux"], a["revenus"]["taux"]), (.9, None))
+            R.ecrire_json(racine / R.PRIVE / "tirage.json", {"fiches": {f"m-{i}": {"composante": "P", "domaine": None} for i in tous}})
+            for j in ("developpement", "difficulte"):   # une fiche du tirage sans probabilite, ou rangee au mauvais endroit, arrete tout
+                with self.assertRaises(ValueError):
+                    M.references(racine, j)
+        faux = {**ECO, "eco_depense": "inchange"}
+        x = M.decrire(dur, {"parfait": {i: dict(ECO) for i in dur}, "autre": {i: None if i == "D00" else dict(faux) for i in dur}})
+        self.assertEqual((x["decisif"], x["fiches"], x["systemes"]["parfait"]["sens"]), (False, 12, {"taux": 1.0, "justes": 36, "utiles": 36}))
+        self.assertEqual((x["systemes"]["autre"]["sens"]["justes"], x["systemes"]["autre"]["lectures invalides"]), (22, 1))
+        self.assertFalse({"p", "ic", "erreur_type"} & {k for s in x["systemes"].values() for v in s.values() if isinstance(v, dict) for k in v})
+        melange = {**dev, **dur}
+        bon, moyen = ({i: dict(r) for i in melange} for r in (ECO, faux))
+        for refuse in (lambda: M.par_composante(melange, M.comptes(melange, bon), "sens"), lambda: M.suffisance(melange, {}),
+                       lambda: M.decider(melange, moyen, {"bon": bon}, {}), lambda: M.choisir({"a": M.comptes(melange, bon)}, "sens", ["a"]), lambda: M.decrire(melange, {"bon": bon})):
+            with self.assertRaises(ValueError):
+                refuse()
+        self.assertEqual(M.choisir({"a": M.comptes(dev, bon)}, "sens", ["a"])["choix"], "a")
+
     def test_contre_un_juge(self):
         """Une reponse donnee « si ouvert » dans un bloc que ce juge fermait ne compte pas contre lui."""
         ref = ref_de(ECO, ("a_eco",))

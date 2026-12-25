@@ -52,7 +52,7 @@ Olivier préfère préciser `a_eco` avant d'annoter plutôt que de tout relire e
 
 1. `lot-01` clos ; d'après Dot, 113 réponses sur 136 en accord initial et 8 indéterminées. `lot-02` scellé par les deux juges, à confronter. Puis les huit autres lots de développement, le lot difficile et les cinq de confirmation. `avancer --sans-ouvrir` compare un lot sans ouvrir le suivant.
 2. Avant la renotation : essayer A15 avec les lecteurs de production et l'arbitre, sur ses étalons et ceux d'A14 (payant, accord à part), et mettre le nouveau texte dans les pages de relecture et l'annexe de Coulisses.
-3. Accord écrit sur le devis. L'exécution payante reste à adapter depuis `essai_modeles_q2_v8_2027.py` (branche `essai-modeles-q2-v8`) au format à trois appels.
+3. Accord écrit sur le devis. L'exécution payante reste à adapter depuis `essai_modeles_q2_v8_2027.py` (repris tel quel de la branche `essai-modeles-q2-v8`) au format à trois appels ; les arbitres passent par `referentiel_prix_2027.envoyer`, qui exige un fournisseur fixé et un prix maximal. Le lot difficile se mesure à part, avec `referentiel_mesures_2027.decrire`.
 
 ## Trouvé en chemin
 
