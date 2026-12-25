@@ -1,6 +1,6 @@
-# A15 : préciser `a_eco` (proposition, non validée)
+# A15 : préciser `a_eco` (sens validé, rédaction à tester)
 
-Écrit le 25 décembre 2026 par Claude Opus 5.6, à confronter à la proposition de Dot. **Rien n'est codé, gelé ni appliqué.** Le lot 01 est retiré, sans avoir été ouvert par un juge. Aucun lot principal n'a été consulté : les cas viennent de fiches déjà vues, du pilote, ou sont inventés. Aucun appel payant.
+Écrit le 25 décembre 2026 par Claude Opus 5.6. **Olivier a retenu les quatre propositions D1 à D4 le même jour.** La rédaction reste à confronter à celle de Dot, puis à tester ([calibration](calibration.md)). **Rien n'est codé, gelé ni appliqué.** Le lot 01 est retiré, sans avoir été ouvert par un juge. Aucun lot principal n'a été consulté : les cas viennent de fiches déjà vues, du pilote, ou sont inventés. Aucun appel payant.
 
 ## Ce qui ne va pas dans le texte actuel
 
@@ -23,9 +23,9 @@ Le problème dépasse le pilote. Sur 108 fiches tirées au hasard, la relecture 
 
 ## Le texte proposé
 
-La question ne change pas : « La mesure tranche-t-elle un choix de politique économique ou sociale ? » La phrase générale sur les objectifs est retirée pour cette condition seule, puisque le texte dit lui-même quand un objectif suffit.
+La question ne change pas : « La mesure tranche-t-elle un choix de politique économique ou sociale ? » Depuis la décision, un seul ajout avec la première version : l'exemple « faire du logement un droit », sans lequel le texte ne disait pas aux juges ce que D1 a tranché. La phrase générale sur les objectifs est retirée pour cette condition seule, puisque le texte dit lui-même quand un objectif suffit.
 
-**Oui.** Quel que soit son domaine, elle change l'un de ces leviers : impôts ou cotisations ; revenus, prestations ou aides, y compris aux entreprises ; droit du travail, prix ou règles d'un marché ; propriété ou gestion, publique ou privée, d'une activité ; offre d'un service public ou d'une protection sociale (ouverture, fermeture, places, agents, tarif, conditions d'accès) ; argent public que le texte engage ou retire lui-même (montant, budget, moyens, recrutements, programme d'investissement), y compris pour la sécurité, la justice, la défense, la culture ou l'environnement. Un objectif sans moyen suffit s'il dit dans quel sens irait l'un de ces leviers : « réduire la dépense publique », « sortir du tout-marché », « développer les transports publics ».
+**Oui.** Quel que soit son domaine, elle change l'un de ces leviers : impôts ou cotisations ; revenus, prestations ou aides, y compris aux entreprises ; droit du travail, prix ou règles d'un marché ; propriété ou gestion, publique ou privée, d'une activité ; offre d'un service public ou d'une protection sociale (ouverture, fermeture, places, agents, tarif, conditions d'accès) ; argent public que le texte engage ou retire lui-même (montant, budget, moyens, recrutements, programme d'investissement), y compris pour la sécurité, la justice, la défense, la culture ou l'environnement. Un objectif sans moyen suffit s'il dit dans quel sens irait l'un de ces leviers : « réduire la dépense publique », « sortir du tout-marché », « développer les transports publics », « faire du logement un droit ».
 
 **Non.** Elle ne change aucun de ces leviers, ou on ne peut pas dire lequel : un résultat à atteindre (« relever le niveau en maths », « en finir avec les déserts médicaux ») ; une règle, un contrôle, une peine, un organisme, une action de formation ou d'information, une réorganisation, dont le coût n'est qu'une conséquence que le texte n'annonce pas ; une norme ou une interdiction qui protège l'environnement ou les personnes (contenus en ligne, algorithmes, encadrement des enfants), sans changer le droit du travail, un impôt, un prix, une aide ni la propriété d'une activité.
 
@@ -81,11 +81,13 @@ Tableau produit par `python etalons_a_eco_2027.py`. La dernière colonne appliqu
 
 Aucun de ces cas ne contredit un étalon déjà validé par Olivier.
 
-**Deux frontières resteront fragiles.** B3 : l'accompagnement des victimes peut se lire « services » plutôt que « régalien », et la note change alors. O4 : promettre un droit sans dire ce qui change est à peine plus qu'un résultat.
+**Deux frontières resteront fragiles.** B3 : l'accompagnement des victimes peut se lire « services » plutôt que « régalien », et la note change alors. O4 : tranché par D1, mais promettre un droit sans dire ce qui change reste à peine plus qu'un résultat.
 
-## Ce qu'Olivier doit décider
+## Ce qu'Olivier a décidé le 25 décembre
 
-| | Question | Proposition | Autre choix possible | Ce que cela change |
+La colonne « Retenu » vaut pour les quatre lignes.
+
+| | Question | Retenu | Écarté | Ce que cela change |
 |---|---|---|---|---|
 | **D1** | Un résultat sans levier (niveau en maths, déserts médicaux, plein emploi) situe-t-il en économie ? | Non : tous les camps peuvent le viser. Mais un droit social promis (logement) compte. | Fermer aussi les droits promis sans contenu. | Décide des intentions vagues, les plus nombreuses. |
 | **D2** | Un coût que le texte n'annonce pas compte-t-il ? | Non. | Oui : toute mesure qui coûte est à gauche. | S'écarte de la relecture humaine sur 8 fiches, comme le contrôle des études ou le responsable du périscolaire. |
@@ -101,7 +103,7 @@ Calculés par mots-clés sur les propositions publiées ; les fiches du tirage n
 
 ## Plan de test, sans toucher à la confirmation
 
-1. **Confronter** cette proposition et celle de Dot, cas par cas. Olivier tranche D1 à D4 et valide les étalons.
+1. **Confronter** cette rédaction et celle de Dot, cas par cas. Le sens est tranché (D1 à D4) ; seuls les mots restent ouverts.
 2. **Calibration** : 24 fiches neuves, 4 par famille du tableau et 4 témoins sans rapport, tirées par une règle et une graine écrites d'avance. Elles sont prises hors des 204 fiches du tirage, hors de leurs passages et de leurs quasi-doublons.
 3. Chaque juge répond aux cinq questions du bloc économie, une fois avec le texte actuel et une fois avec le nouveau, dans deux conversations neuves. Les quatre retours sont scellés avant toute comparaison.
 4. **Critères, fixés maintenant** : avec le nouveau texte, au moins 21 accords sur 24 pour `a_eco` et pas moins qu'avec l'ancien ; une fiche indéterminée au plus ; deux écarts au plus qui changent le sens ou la présence d'une note.

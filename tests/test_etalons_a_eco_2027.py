@@ -45,7 +45,7 @@ class Proposition(unittest.TestCase):
         self.assertEqual(RR.empreinte(E.questions_decision()), gele)
         self.assertNotEqual(Q2.CONDITIONS["a_eco"]["oui"], self.x["textes"]["a_eco"]["oui"])
         lecteurs = [p.name for p in ICI.glob("*.py") if "a15" in p.read_text(encoding="utf-8")]
-        self.assertEqual(lecteurs, ["etalons_a_eco_2027.py"])
+        self.assertEqual(sorted(lecteurs), ["calibration_a_eco_2027.py", "etalons_a_eco_2027.py"])
 
 
 if __name__ == "__main__":
