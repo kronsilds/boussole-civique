@@ -26,7 +26,7 @@ Décision de l'utilisateur : comparer les lecteurs et les arbitres à des jugeme
 
 Aucune décision d'Olivier ne change le sens de la v8 depuis A14. La fuite d'anonymat ne touche aucun des 204 textes. Le flou de `a_eco` gêne juges et modèles de la même façon et devient « indéterminé » : il se tranchera une fois les références closes, avant la première lecture payante. Règle d'arrêt : une condition indéterminée sur plus d'une fiche sur dix, à partir de 36 fiches. [Raisons](../notes/referentiel_q2_v8_2027/gel.md).
 
-## Lots suspendus, sens de A15 validé (après-midi)
+## A15 : `a_eco` précisée, testée et gelée (après-midi)
 
 Olivier préfère préciser `a_eco` avant d'annoter plutôt que de tout relire ensuite : le gel maintenu ce midi est dépassé. Le `lot-01` a été retiré avant qu'un juge l'ouvre, et l'outil refuse tout nouveau lot.
 
@@ -34,24 +34,27 @@ Olivier préfère préciser `a_eco` avant d'annoter plutôt que de tout relire e
 - 33 étalons contrastés, quatre décisions de fond (D1 à D4), toutes retenues par Olivier le jour même. [Amendement](../notes/referentiel_q2_v8_2027/a15/amendement.md), textes et étalons dans `a15/proposition.json`, contrôle par `etalons_a_eco_2027.py`.
 - Constat à l'appui : sur 108 fiches relues au hasard, la relecture humaine et la lecture publiée tranchent `a_eco` de la même façon 71 fois, avec le même texte.
 - Calibration prête : 24 fiches neuves et 24 de réserve, tirées après avoir écrit la [règle et les critères](../notes/referentiel_q2_v8_2027/a15/calibration.md) ; outil `calibration_a_eco_2027.py`, ouverture répétée à blanc. Rédaction arrêtée avec Dot le jour même, puis série 1 lue par les deux juges et comparée : **trois critères sur quatre**, donc [non réussie](../notes/referentiel_q2_v8_2027/a15/resultats_serie_1.md). 22 accords avec le nouveau texte, 24 avec l'ancien ; mais les cinq fiches où les deux juges changent d'avis vont toutes dans le sens de D2 et D3.
-- Rien n'est codé ni gelé. Aucun lot principal consulté, aucun appel payant.
+- Une réécriture, puis série 2 [réussie](../notes/referentiel_q2_v8_2027/a15/resultats_serie_2.md). Bilan honnête : A15 n'accorde pas mieux les juges (46 et 47 fiches sur 48), il leur fait appliquer la règle d'Olivier.
+- **Gelé avec l'accord d'Olivier** : commit `7382a96`, méthode `essai-q2-v8-a15`, textes d'avant dans `donnees/gel_q2_v8_2027.json`. Les 16 lots sont refaits avec les mêmes fiches dans `runs/referentiel_q2_v8_a15/`.
+- Aucun lot principal consulté, aucun appel payant, base et production inchangées.
 
 ## Lots de développement
 
-Suspendus (ci-dessus). Deux dossiers isolés par lot, hors du dépôt. La suite se conduit avec une seule commande, `referentiel_organisation_2027.py avancer`. [Mode d'emploi, ordre et quota](../notes/referentiel_q2_v8_2027/organisation.md).
+`lot-01` est prêt pour les deux juges, avec la version gelée. Deux dossiers isolés par lot, hors du dépôt. La suite se conduit avec une seule commande, `referentiel_organisation_2027.py avancer`. [Mode d'emploi, ordre et quota](../notes/referentiel_q2_v8_2027/organisation.md).
 
 ## Où
 
-- À partager : `runs/referentiel_q2_v8/partage/` (consignes, questionnaire, lot pilote, gabarit vide, vérificateur, manifeste).
-- À ne pas ouvrir par un juge : `runs/referentiel_q2_v8/prive_ne_pas_ouvrir/`. Ne jamais montrer à un juge les réponses de l'autre, ni un résultat de modèle, avant les deux sceaux.
+- Lots en cours : `runs/referentiel_q2_v8_a15/`. Pilote et calibration, en lecture seule : `runs/referentiel_q2_v8/`.
+- À partager : `runs/referentiel_q2_v8_a15/partage/` (consignes, questionnaire, vérificateur, manifeste, lots ouverts).
+- À ne pas ouvrir par un juge : `prive_ne_pas_ouvrir/`, dans l'un ou l'autre. Ne jamais montrer à un juge les réponses de l'autre, ni un résultat de modèle, avant les deux sceaux.
 
 ## Reste
 
-1. A15 : réécrit une fois, [réserve réussie](../notes/referentiel_q2_v8_2027/a15/resultats_serie_2.md) (quatre critères sur quatre). Reste à geler la nouvelle version, sur accord d'Olivier.
-2. Lots de développement, lot difficile et confirmation, refabriqués avec cette version (mêmes fiches, mêmes textes).
+1. `lot-01` à annoter et sceller par chaque juge, puis les neuf autres lots de développement, le lot difficile et les cinq de confirmation.
+2. Avant la renotation : essayer A15 avec les lecteurs de production et l'arbitre, sur ses étalons et ceux d'A14 (payant, accord à part), et mettre le nouveau texte dans les pages de relecture et l'annexe de Coulisses.
 3. Accord écrit sur le devis. L'exécution payante reste à adapter depuis `essai_modeles_q2_v8_2027.py` (branche `essai-modeles-q2-v8`) au format à trois appels.
 
 ## Trouvé en chemin
 
 - **Masquage de production** : le nettoyage passe après le masquage et recolle un nom coupé en fin de ligne. Le nom du parti reste lisible dans 9 propositions sur 13 694 (« Rassemblement National »). À corriger après ce test et avant la renotation, car le code de lecture est figé d'ici là.
-- État de la v8 vérifié à la demande de l'utilisateur : branche `q2-v8` entièrement fusionnée, A1 à A14 codés. Restent la renotation, les pages Méthode et Coulisses, et la place des investissements publics dans la condition `a_eco` (spec, section A12).
+- État de la v8 vérifié à la demande de l'utilisateur : branche `q2-v8` entièrement fusionnée, A1 à A14 codés. Restent la renotation, les pages Méthode et Coulisses, et la place des investissements publics dans la condition `a_eco` (tranchée depuis par A15).

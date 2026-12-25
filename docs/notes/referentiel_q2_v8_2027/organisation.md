@@ -1,6 +1,6 @@
 # Conduite des 16 lots restants
 
-> **Suspendu le 25 décembre**, le temps de préciser `a_eco` ([A15](a15/amendement.md)). L'outil refuse d'ouvrir un lot ; `reprendre` lève la suspension.
+> **Repris le 25 décembre au soir** avec la version gelée qui contient [A15](a15/amendement.md) : mêmes fiches, mêmes identifiants, même répartition, seul le questionnaire change. Tout est dans un dossier neuf, `runs\referentiel_q2_v8_a15\`. L'ancien, `runs\referentiel_q2_v8\`, garde le pilote et la calibration ; il reste suspendu et ne s'écrit plus.
 
 Écrit le 25 décembre 2026. Tout est gratuit et local. **Aucune session du projet n'est nécessaire entre deux lots** : une seule commande fait avancer le travail, sans afficher de réponse.
 
@@ -8,13 +8,13 @@
 
 | Quoi | Où |
 |---|---|
-| Dossier de Dot pour un lot | `D:\Temp\juge-dot-q2-v8\<lot>\` |
-| Dossier de Claude pour un lot | `D:\Temp\juge-claude-q2-v8\<lot>\` |
+| Dossier de Dot pour un lot | `D:\Temp\juge-dot-q2-v8-a15\<lot>\` |
+| Dossier de Claude pour un lot | `D:\Temp\juge-claude-q2-v8-a15\<lot>\` |
 | Retour d'un juge | `retour\<lot>.json`, dans son dossier |
-| Sceau d'un juge | `sceaux\<lot>.<juge>.json`, dans son dossier, puis copié dans `runs\referentiel_q2_v8\partage\sceaux\` quand les deux sont là |
+| Sceau d'un juge | `sceaux\<lot>.<juge>.json`, dans son dossier, puis copié dans `runs\referentiel_q2_v8_a15\partage\sceaux\` quand les deux sont là |
 | Tour de discussion | `tour-<n>\`, dans chaque dossier |
-| Retours bruts, avis, états, référence | `runs\referentiel_q2_v8\confrontation\<lot>\` |
-| Fichiers remis à chaque juge, avec leurs empreintes | `runs\referentiel_q2_v8\envois\<lot>.json` |
+| Retours bruts, avis, états, référence | `runs\referentiel_q2_v8_a15\confrontation\<lot>\` |
+| Fichiers remis à chaque juge, avec leurs empreintes | `runs\referentiel_q2_v8_a15\envois\<lot>.json` |
 
 Un dossier de juge contient les fiches d'un seul lot, le questionnaire, les consignes et le vérificateur. Il est hors du dépôt : ni `CLAUDE.md`, ni mémoire du projet, ni résultat, ni autre lot.
 

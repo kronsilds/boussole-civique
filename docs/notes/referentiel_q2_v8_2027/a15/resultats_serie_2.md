@@ -11,7 +11,7 @@
 | Fiches où un juge répond « indéterminé » | 1 au plus | 0 | rempli |
 | Fiches où la direction en économie diffère | 2 au plus | 2 (2 avec l'ancien) | rempli, à la limite |
 
-La nouvelle version peut être gelée. Rien ne l'est encore.
+La nouvelle version peut être gelée. Elle l'a été le jour même, avec l'accord d'Olivier (commit `7382a96`).
 
 ## Ce que A15 change, sur les deux séries
 

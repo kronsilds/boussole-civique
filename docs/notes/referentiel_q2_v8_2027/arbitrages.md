@@ -19,11 +19,11 @@ Limite à garder en tête : les deux juges sont des IA, et les lecteurs aussi. U
 
 ## Devis
 
-Aucun appel n'est autorisé à ce jour. Calcul gratuit : `python referentiel_mesures_2027.py devis --racine DOSSIER`, sur les octets réels des requêtes (17 100 jetons par fiche en trois appels). Prix sans remise relevés le 25 décembre, à relire avant tout accord. Le travail des deux juges n'est pas compté : il ne passe pas par une API facturée au projet.
+Aucun appel n'est autorisé à ce jour. Calcul gratuit : `python referentiel_mesures_2027.py devis --racine DOSSIER`, sur les octets réels des requêtes (17 400 jetons par fiche en trois appels, version avec A15). Prix sans remise relevés le 25 décembre, à relire avant tout accord. Le travail des deux juges n'est pas compté : il ne passe pas par une API facturée au projet.
 
 | Phase | Contenu | Attendu | Plafond proposé |
 |---|---|---:|---:|
-| A. Lecteurs, développement | 4 lecteurs × 132 fiches (120 et 12 difficiles), et `eco_destination` | 0,28 $ | 0,50 $ |
+| A. Lecteurs, développement | 4 lecteurs × 132 fiches (120 et 12 difficiles), et `eco_destination` | 0,29 $ | 0,50 $ |
 | B. Arbitres, développement | Terra et Muse Ember × 3 paires de lecteurs au plus | 0,80 $ | 1,30 $ |
 | C. Confirmation | 60 fiches, témoin et 2 systèmes au plus | 0,53 $ | 0,80 $ |
 | **Total** | | **1,62 $** | **2,60 $** |

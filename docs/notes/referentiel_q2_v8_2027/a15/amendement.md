@@ -1,6 +1,6 @@
-# A15 : préciser `a_eco` (sens validé, calibration réussie, pas encore gelé)
+# A15 : préciser `a_eco` (validé, testé, gelé)
 
-Écrit le 25 décembre 2026 par Claude Opus 5.6. **Olivier a retenu les quatre propositions D1 à D4 le même jour.** La rédaction a été arrêtée avec Dot, puis testée ([calibration](calibration.md)) : [la première série échoue sur un critère](resultats_serie_1.md). Le texte ci-dessous est la rédaction 2, l'unique réécriture prévue : [la réserve remplit les quatre critères](resultats_serie_2.md). **Rien n'est codé, gelé ni appliqué.** Le lot 01 est retiré, sans avoir été ouvert par un juge. Aucun lot principal n'a été consulté : les cas viennent de fiches déjà vues, du pilote, ou sont inventés. Aucun appel payant.
+Écrit le 25 décembre 2026 par Claude Opus 5.6. **Olivier a retenu les quatre propositions D1 à D4 le même jour.** La rédaction a été arrêtée avec Dot, puis testée ([calibration](calibration.md)) : [la première série échoue sur un critère](resultats_serie_1.md). Le texte ci-dessous est la rédaction 2, l'unique réécriture prévue : [la réserve remplit les quatre critères](resultats_serie_2.md). **Gelé le 25 décembre au commit `7382a96`** (méthode `essai-q2-v8-a15`), sur la branche du référentiel seulement ; rien n'est appliqué en production. Le lot 01 est retiré, sans avoir été ouvert par un juge. Aucun lot principal n'a été consulté : les cas viennent de fiches déjà vues, du pilote, ou sont inventés. Aucun appel payant.
 
 ## Ce qui ne va pas dans le texte actuel
 

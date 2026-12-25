@@ -1,5 +1,5 @@
 {
- "statut": "SENS VALIDÉ par Olivier (D1 à D4). RÉDACTION 2, arrêtée après la série 1 : l'unique réécriture prévue. À tester sur la réserve. Rien n'est codé : le questionnaire gelé et la production ne lisent pas ce fichier.",
+ "statut": "GELÉ : sens validé par Olivier (D1 à D4), rédaction 2 testée par deux juges, codée au commit 7382a96 (méthode essai-q2-v8-a15). Ne plus modifier.",
  "sens_valide": {
   "par": "Olivier",
   "date": "2026-12-25",
