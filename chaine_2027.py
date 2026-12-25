@@ -199,7 +199,7 @@ def chaine(c: dict[str, Path], args: argparse.Namespace, BO: Any) -> int:
             return 1
         if props:
             filtre = c["export_nouveautes"]
-            B.ecrire_json(filtre, {**export, "proposals": props})
+            B.ecrire_json(filtre, {**export, "proposals": props, "documents_relus": docs})
             BO.cmd_integrer(c, argparse.Namespace(input=str(filtre), selection=None, plan=not payant, max_cost=restant(),
                                                   sans_arbitrage=payant and restant() <= 0, modele=modele_notation, effort=effort_notation,
                                                   remplace=None, force_verrou=args.force_verrou))

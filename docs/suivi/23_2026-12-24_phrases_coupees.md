@@ -1,7 +1,7 @@
 # Suivi : phrases coupées par un changement de page (2026-12-24)
 
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
-> [22](22_2026-12-24_espace_presse_video.md).
+> [22](22_2026-12-24_espace_presse_video.md). Suivant : [24](24_2026-12-25_mise_a_jour_programmes.md).
 
 **Fusionné dans `pipeline-unifie` (avance rapide), poussé et publié sur Atlas le 2026-12-24 à 17 h 14 (`6e44bff`), à la demande d'Olivier. Aucun appel payant.**
 

@@ -430,7 +430,8 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
 
     - identifiant corpus connu : mise a jour (nouvelle version si le texte change) ;
     - inconnu : verdict du pre-tri, ou de l'arbitre pour les paires douteuses ;
-    - une mesure non retrouvee dont tous les documents sont couverts par l'export (ou remplaces) passe en non reprise.
+    - une mesure non retrouvee dont tous les documents sont couverts par l'export (ou remplaces) passe en non reprise ; un export
+      partiel donne dans `documents_relus` les documents dont il porte toutes les propositions, seuls a etre couverts.
     """
     import base_2027 as B
     date = date or B.maintenant()
@@ -574,7 +575,10 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
     for m in base["mesures"]:   # retrouvee : la marque n'a plus lieu d'etre
         if m["uid"] in touchees:
             m["historique"].pop("conservee", None)
-    couverts = {d for p in data["proposals"] for d in _documents(p)} | set((remplacements or {}).keys())
+    couverts = {d for p in data["proposals"] for d in _documents(p)}
+    if data.get("documents_relus") is not None:   # export partiel : une proposition redite ailleurs ne couvre pas ce document
+        couverts &= set(data["documents_relus"])
+    couverts |= set((remplacements or {}).keys())
     for m in base["mesures"]:
         if m["uid"] in touchees or m["statut"] != "active" or m["historique"].get("conservee"):
             continue   # « conservee » : gardee a la main apres une reextraction qui ne l'a pas retrouvee

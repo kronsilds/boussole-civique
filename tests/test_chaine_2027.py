@@ -123,6 +123,20 @@ class ChaineTests(unittest.TestCase):
         runs = B.lire_json(self.dir / "donnees" / "budget_2027.json")["runs"]
         self.assertEqual(len(runs), 3)
 
+    def test_partial_integration_covers_only_reread_documents(self):
+        self.lancer("--max-cost", "1")  # amorce : deux mesures dans doc-a
+        self.manifeste["documents"]["doc-b"] = doc("doc-b", "h2")
+        redite = prop(3, "doc-b", "Interdire les licenciements boursiers dans les grands groupes")
+        redite["source_evidence"].append({**redite["source_evidence"][0], "document_id": "doc-a"})  # aussi dite dans doc-a
+        self.props.append(redite)
+        self.assertEqual(self.lancer("--max-cost", "1"), 0)
+        # doc-a n'a pas ete relu : ses autres mesures, absentes de l'export partiel, restent actives
+        self.assertEqual([m["statut"] for m in self.mesures()], ["active", "active", "active"])
+        self.manifeste["documents"]["doc-a"] = doc("doc-a", "h3")  # doc-a relu, et il ne dit plus la mesure 2
+        del self.props[1]
+        self.assertEqual(self.lancer("--max-cost", "1"), 0)
+        self.assertEqual([m["statut"] for m in self.mesures()], ["active", "non_reprise", "active"])
+
     def test_plan_mode_integrates_nothing(self):
         self.lancer("--max-cost", "1")  # amorce
         self.manifeste["documents"]["doc-b"] = doc("doc-b", "h2")
