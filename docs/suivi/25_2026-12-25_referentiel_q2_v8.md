@@ -3,7 +3,7 @@
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
 > [24](24_2026-12-25_mise_a_jour_programmes.md).
 
-**Branche locale `referentiel-q2-v8`, ni fusionnée ni poussée. Aucun appel payant, base et questionnaire inchangés.**
+**Branche locale `referentiel-q2-v8`, ni fusionnée ni poussée. Seule dépense : la phase 1 du banc, 0,22 $. Base inchangée.**
 
 Décision de l'utilisateur : comparer les lecteurs et les arbitres à des jugements documentés de deux juges IA indépendants, Dot (ChatGPT) et Claude Opus 5.6, plutôt qu'à une relecture humaine non experte. Un consensus entre eux n'est pas présenté comme la vérité.
 
@@ -47,7 +47,7 @@ Olivier préfère préciser `a_eco` avant d'annoter plutôt que de tout relire e
 - 16 références refaites à l'identique depuis les retours scellés, empreintes engagées : [clôture](../notes/referentiel_q2_v8_2027/a15/cloture.md), `referentiel_cloture_2027.py`. Revenus sous 60 % d'accord initial : descriptifs seulement.
 - Banc en trois appels, par phase, avec réserve, reprise et cache neuf : `referentiel_banc_2027.py` ; faux fournisseurs dans `referentiel_simulation_2027.py`. [Conduite, devis et précisions au protocole](../notes/referentiel_q2_v8_2027/banc.md).
 - Trouvé en préparant le devis : Solon facture parfois deux fois plus de jetons sur le même questionnaire ; sa réserve était trop juste, elle est élargie.
-- Aucun appel payant, base et production inchangées.
+- Phase 1 autorisée et faite le soir même : 0,22 $. Base et production inchangées.
 
 ## Où
 
@@ -57,7 +57,7 @@ Olivier préfère préciser `a_eco` avant d'annoter plutôt que de tout relire e
 
 ## Reste
 
-1. Accord écrit d'Olivier pour la phase 1 du banc (lecteurs, 0,27 $ attendus, plafond 0,50 $), puis pour chaque phase suivante. Commandes : [banc.md](../notes/referentiel_q2_v8_2027/banc.md).
+1. Phase 1 du banc faite (lecteurs, 0,22 $, 528 lectures valides sur 528). Accord écrit d'Olivier attendu pour la phase 2 (arbitres, plafond 1,30 $), puis pour la phase 3. Commandes : [banc.md](../notes/referentiel_q2_v8_2027/banc.md).
 2. Avant la renotation : essayer A15 avec les lecteurs de production et l'arbitre, sur ses étalons et ceux d'A14 (payant, accord à part), et mettre le nouveau texte dans les pages de relecture et l'annexe de Coulisses.
 3. Avant `decider`, verrouiller ou abandonner l'essai du dialogue (branche `dialogue-q2`) : aucune des deux expériences ne doit voir la confirmation tant que l'autre peut changer.
 

@@ -6,8 +6,8 @@
 
 | Phase | Commande | Contenu | Attendu | Haut | Plafond |
 |---|---|---|---:|---:|---:|
-| 1 | `lecteurs` | 4 lecteurs × 132 fiches × 4 appels = 2 112 appels | 0,27 $ | 0,50 $ | **0,50 $** |
-| 2 | `arbitres` | Terra et Muse Ember × 3 paires | 0,80 $ | à refaire sur les vrais litiges | 1,30 $ |
+| 1 | `lecteurs` | 4 lecteurs × 132 fiches × 4 appels = 2 112 appels | **fait : 0,22 $** | 0,50 $ | 0,50 $ |
+| 2 | `arbitres` | Terra et Muse Ember × 3 paires | 0,90 $ | 1,13 $ | **1,30 $** |
 | – | `choisir`, puis `sceller` | bilan du développement, verrou | gratuit | | |
 | 3 | `confirmer` | 60 fiches, témoin et systèmes scellés | 0,53 $ | | 0,80 $ |
 | – | `decider` | règle de décision, une seule fois | gratuit | | |
@@ -28,6 +28,22 @@ Chaque phase attend son propre accord écrit. `plan` refait le devis ; après la
 - « Haut » : aucune remise, et le pire supplément de Solon à chaque appel.
 - **Solon facture de façon irrégulière.** Sur le même questionnaire, 16 000 jetons pour deux fiches sur trois, et 27 000 à 34 000 pour les autres, sans raison visible. L'ancienne réserve était trop juste pour lui ; elle est élargie.
 - La somme des réserves (0,81 $) dépasse le plafond, mais une réserve est rendue dès la facture reçue : au plus 12 sont ouvertes à la fois, soit 0,01 $. Si le plafond arrêtait la phase, relancer reprendrait sans repayer.
+
+### Phase 1 : faite le 25 décembre 2026
+
+Accord d'Olivier (« Oui je valide »), plafond 0,50 $. Un seul lancement, 2 112 appels, **0,2222 $ facturés**, aucune erreur, aucune facture au-dessus de sa réserve. Les 528 lectures sont valides, `eco_destination` comprise ; la reprise ne trouve rien à redemander. Facturé : drex 0,0757 $, Solon 0,0609 $, Jev 0,0533 $, pplx 0,0323 $.
+
+### Phase 2 : devis sur les vrais litiges
+
+Les deux autres paires sont celles que donne la règle 2 ci-dessous, sans choix à la main. Le programme a comparé les paires aux références du développement pour les désigner ; ces justesses n'ont été ni affichées ni enregistrées.
+
+| Paire | Fiches en litige, sur 132 | Terra, attendu | Muse Ember, attendu |
+|---|---:|---:|---:|
+| drex + pplx (production) | 63 | 0,175 $ | 0,016 $ |
+| pplx + Jev | 102 | 0,289 $ | 0,026 $ |
+| pplx + Solon | 94 | 0,268 $ | 0,024 $ |
+
+Total attendu 0,80 $, plus 0,10 $ au plus pour la destination de l'argent. Avec deux fois plus de texte rendu que prévu : 1,13 $. Un appel à Terra réserve jusqu'à 0,10 $ : le plafond de 1,30 $ laisse cette marge.
 
 ## Garde-fous
 
@@ -63,4 +79,4 @@ Il reste dans sa branche, avec son dossier, ses dépenses et son verrou. Son cod
 
 31 tests propres au banc et à la clôture, avec de fausses réponses. L'un lance la vraie commande `lecteurs` jusqu'à la connexion, seule partie remplacée. `simuler` déroule les trois phases sur les vrais textes, avec des réponses et des références inventées, en une demi-minute : 2 112, 56 et 484 appels, 0,27 $, 0,79 $ et 0,14 $ comptés, aucun envoi en double. Ces montants dépendent des désaccords inventés, sauf le premier.
 
-**Non vérifié** : les vrais fournisseurs avec ce questionnaire en trois appels. Ces quatre lecteurs ont déjà répondu sans manque en un seul appel de 48 questions.
+Les vrais lecteurs répondent bien à ce format en trois appels : vérifié par la phase 1. **Non vérifié** : les deux arbitres avec les textes d'A15.
