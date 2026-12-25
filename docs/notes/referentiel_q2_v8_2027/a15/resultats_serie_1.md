@@ -36,19 +36,19 @@ L'intérêt de A15 est donc le sens, plus que l'accord.
 | Sortie des établissements disciplinaires au mérite | oui, aucune note | non | « conditions d'accès » : règle générale, ou décision au cas par cas ? |
 | Gouvernance mixte du pôle public du médicament | non | oui, gauche | « gestion » : passer du privé au public, ou composer un conseil ? |
 
-## Réécriture proposée, une seule comme prévu
+## Réécriture, une seule comme prévu
 
-Trois retouches, pour ces deux mots seulement. Rien n'est appliqué.
+Trois retouches, pour ces deux mots seulement, retenues avec Dot et appliquées avant l'ouverture de la réserve.
 
-1. **Oui** : « propriété ou gestion, publique ou privée, d'une activité » devient « propriété d'une activité, ou passage de sa gestion du privé au public ou du public au privé ».
+1. **Oui** : « propriété ou gestion, publique ou privée, d'une activité » devient « propriété publique ou privée d'une activité, y compris la création d'une activité publique, ou passage de sa gestion du privé au public ou l'inverse ». La création est nommée à la demande de Dot, pour qu'elle ne se confonde pas avec celle d'un simple organisme.
 2. **Oui** : « conditions d'accès » devient « conditions générales d'accès ».
 3. **Non** : « une règle, un contrôle, une peine, un organisme » devient « une règle de discipline, de fonctionnement ou de gouvernance, un contrôle, une peine, un organisme ».
 
-Avec elles, les deux fiches donneraient « non ». Pour le pôle public, cela revient à dire : le créer compte, fixer qui siège à sa direction ne compte pas.
+Avec elles, les deux fiches donnent « non » (étalons R7 et G6). Pour le pôle public, cela revient à dire : le créer compte, fixer qui siège à sa direction ne compte pas.
 
 ## Limites
 
 - **L'ancien texte est au plafond.** S'il refait 24 sur 24 avec la réserve, un seul désaccord suffira à faire échouer le nouveau. Ce critère est sévère, mais il a été écrit d'avance.
-- **Indépendance des lectures de Dot, à confirmer.** Ses deux retours ont été écrits et scellés à une minute d'écart, et le modèle est « non exposé ». Deux conversations menées en parallèle l'expliqueraient ; les fichiers ne permettent pas de le vérifier.
+- **Indépendance des lectures de Dot, confirmée par Dot le jour même.** Deux conversations lancées en même temps, chacune avec un contexte neuf sans historique (`fork_turns=none`), un seul dossier et aucun accès à l'autre lecture ; seule l'empreinte en est sortie. Le parallélisme explique la minute d'écart entre les deux sceaux. C'est une déclaration : les fichiers ne permettent pas de la vérifier.
 - **Auteurs reconnus.** Claude dit avoir reconnu l'auteur sur 6 puis 8 fiches sur 24, Dot sur aucune. Le masquage des noms ne suffit pas toujours.
 - Les deux juges ont participé à la rédaction.
