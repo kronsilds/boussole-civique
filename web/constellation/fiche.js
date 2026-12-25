@@ -584,7 +584,7 @@ function candDetail(box, id, stars) {
   box.append(tri);
   // Tableau des thèmes : les axes affichés en colonnes, leur nom et leurs pôles une seule fois, en tête.
   const table = creer("div", "cand-themes");
-  table.style.gridTemplateColumns = actifs.length ? `minmax(0, 1.15fr) repeat(${actifs.length}, minmax(0, 1fr))` : "minmax(0, 1fr)";
+  table.style.gridTemplateColumns = actifs.length ? `minmax(108px, .92fr) repeat(${actifs.length}, minmax(0, 1fr))` : "minmax(0, 1fr)";
   if (actifs.length) {
     const tete = creer("div", "ct-tete"); tete.setAttribute("aria-hidden", "true"); tete.append(creer("span"));
     for (const k of actifs) {
@@ -601,12 +601,12 @@ function candDetail(box, id, stars) {
     const nTxt = `${s.n} proposition${s.n > 1 ? "s" : ""}${ns > 1 ? ` · ${ns} sujets` : ""}${s.n < 10 ? " · fragile" : ""}`, iv = imp.get(s.key);
     const nom = creer("span", "ct-nom-cell"), t = creer("span", "ct-nom");
     t.append(pictoEl(s.t, candColor(s.c)), themeName(s.t));
-    nom.append(t, creer("span", "ct-meta", parImp ? `${iv == null ? "importance inconnue" : qual("importance", iv).toLowerCase()} · ${s.n} prop.` : nTxt));
+    nom.append(t, creer("span", "ct-meta", parImp ? `${iv == null ? "importance inconnue" : qual("importance", iv).toLowerCase()} · ${s.n} prop.` : nTxt.replace(/ propositions?/, "\u00a0prop.").replace(/ (?=sujets)/, "\u00a0")));  // court : une ligne ; en entier dans aria-label
     b.append(nom);
     const desc = [`${themeName(s.t)} : ${nTxt}`];
     for (const k of actifs) {
       const st = k === state.x ? s.sx : s.sy, cell = creer("span", "ct-piste");
-      const q = creer("span", "ct-qual", st ? qual(k, st.c) : "sans note"); q.title = q.textContent;  // texte entier s'il est coupé
+      const q = creer("span", "ct-qual", st ? qual(k, st.c) : "sans note");
       cell.append(pisteMini(k, st ? st.c : null, st ? [st.lo, st.hi] : null), q);
       desc.push(`${uiOf(k).title} : ${st ? qual(k, st.c) : "sans note"}`);
       if (st) {

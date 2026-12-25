@@ -95,8 +95,8 @@ Par ordre conseillé. Les points 1 à 4 et 8 sont faits ; 5, 6, 7 et 9 attendent
 4. **Pages fixes** (`/themes/<thème>/<sujet>`) **: fait** le 2026-12-24. Mêmes mots et même ordre que dans la fiche.
 5. **Libellé court « Moyen »** (`dette-deficit`) : peu clair seul. « Financement » conviendrait ; le changer ne périme aucune
    réponse, mais demande un nouvel export.
-6. **Taille et largeur** : résumé à 15 px, extrait à 14, mais des textes de jauge à 11 ou 11,5. Essayer une colonne plus large
-   sur grand écran avant de la généraliser.
+6. **Taille et largeur : fait** le 2026-12-25 (section « La taille des textes de jauge »). Résumé à 15 px, extrait à 14, mais des textes de
+   jauge à 11 ou 11,5. Colonne plus large essayée, pas retenue.
 7. **Origine du résumé** : un champ d'export disant « résumé de la campagne » ou « résumé par un modèle » permettrait une
    attribution exacte. Touche l'export : accord d'Olivier nécessaire.
 8. **Avertissement, Méthode et Coulisses : fait** le 2026-12-24.
@@ -220,6 +220,24 @@ chaque genre, dans 9 vues, à 1440 et 390 px : 22 genres sur 43 le perdaient sur
   cette vue, rien dans « Sujet » ni dans la liste). Au clavier, au doigt (le glisser n'y existe pas) et à la souris. Le focus suit la jauge quand
   elle passe parmi les axes affichés ; Échap referme le choix, pas la fiche.
 - Trois tests ajoutés et deux adaptés, qui échouent avec l'ancien code. Pas testé : lecteur d'écran, téléphone réel.
+
+## La taille des textes de jauge (2026-12-25)
+
+- **Règle** (`style.css`, « Jauges ») : 13 px pour le nom de l'axe et ses pôles, 13,5 pour le mot de la position, 12 au moins pour le reste
+  (confiance, décompte, « expérimental », légende). Avant : 12,5, 12, 13 et de 10 à 11,5.
+- **Tableau « Ses thèmes »** : c'est là que les textes étaient les plus petits (10,5 et 11 px), et un mot trop long y était coupé
+  (« Protection renfor… » sur 9 des 20 lignes de la fiche d'Attal au téléphone). Il passe maintenant à la ligne. La piste est en face du nom du
+  thème et le mot en face du décompte : un mot sur deux lignes ne décale plus la piste voisine. « 126 propositions · 11 sujets » laissait
+  « sujets » seul sur une ligne ; c'est « 126 prop. · 11 sujets », en entier pour un lecteur d'écran.
+- **Hauteur** à 1440 et 390 px : fiche d'un candidat −11 et −7 % (le décompte tient sur une ligne), proposition +1 et 0 %, thème +1 et +3 %.
+- **Coût** : la confiance du modèle passe plus souvent sous le nom de l'axe, 41 % des jauges d'orientation contre 24 % à 1440 px, 61 % contre
+  48 % à 390 px (11 561 notes mesurées).
+- **Écarté** : des textes encore plus grands (13,5 et 14 px, 74 % à deux lignes au téléphone) ; une colonne de 432 px au lieu de 403 à 1440 px, qui
+  ramènerait ces 41 % à 8 mais prendrait 29 px à la carte.
+- **Contrôles** sur l'export réel : 603 fiches (candidats, thèmes, propositions, neuf paires d'axes) à 1440 et à 360 px, rien sous 12 px, rien de
+  coupé, pistes alignées ; clair, sombre, téléphone. Un test ajouté, qui échoue avec l'ancien style. Pas testé : téléphone réel.
+- Restent sous 12 px, hors des jauges : le nombre dans les ronds de sujet (10 et 11), le thème et l'importance sous le titre d'une proposition
+  et les deux boutons de tri (11,5).
 
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 

@@ -739,6 +739,29 @@ class FicheTests(unittest.TestCase):
                         petites = page.evaluate(mesure, 43.9)
                         self.assertEqual([p for p in petites if any(c in p[0].split() for c in ("contexte", "fiche-fermer", "backchart", "sj-btn", "sj-chip", "sj-une", "sj-plus", "fiche-prop", "fs-nom"))], [])
 
+    def test_les_textes_des_jauges_se_lisent(self):
+        # 13 px pour le nom de l'axe et les pôles, 12 au moins pour le reste ; tableau des thèmes : rien de coupé, pistes d'une
+        # même ligne à la même hauteur, chaque mot en face du décompte
+        mesure = """() => { const q = s => [...document.querySelectorAll('#detail ' + s)].filter(e => e.checkVisibility()), taille = e => parseFloat(getComputedStyle(e).fontSize), petits = [], w = document.createTreeWalker($('detail'), NodeFilter.SHOW_TEXT);
+            const bas = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects()[0].bottom; };
+            for (let n; n = w.nextNode();) { const e = n.parentElement; if (n.data.trim() && e.closest('.slider, .sl-cle, .cand-themes') && e.checkVisibility() && taille(e) < 12) petits.push(e.className + ' ' + n.data); }
+            return { petits, lus: q('.sl-head > span:first-child, .sl-poles').map(taille).filter(t => t < 13), coupes: q('.ct-qual, .ct-meta, .ct-poles span, .sl-poles span').filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
+                ecarts: q('.cand-theme').map(l => [...l.querySelectorAll('.sl-mini')].map(e => e.getBoundingClientRect().top)).filter(([a, b]) => Math.abs(a - b) > .5).length,
+                enFace: q('.cand-theme').flatMap(l => [...l.querySelectorAll('.ct-qual')].map(e => Math.abs(bas(e) - bas(l.querySelector('.ct-meta'))))).filter(x => x > 1).length }; }"""
+        self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+        for largeur in (1440, 390):
+            self.page.set_viewport_size({"width": largeur, "height": 1000})
+            for vue in ("affichage=carte&x=eco&y=soc&proposition=b1", "affichage=carte&x=eco&y=soc&etoile=a:securite", "affichage=carte&x=eco&y=soc&fiche=a", "affichage=rangees&x=soc&fiche=a"):
+                with self.subTest(vue, largeur=largeur):
+                    self.vue(vue, "#detail .detail-head h3")
+                    self.page.evaluate("document.querySelectorAll('#detail details').forEach(d => d.open = true)")
+                    self.page.evaluate("document.querySelectorAll('#detail .ct-qual').forEach((e, i) => { if (i % 2) e.textContent = 'Plus d’État, redistribution'; })")
+                    self.assertGreater(self.page.locator("#detail .slider").count(), 0)
+                    self.assertEqual(self.page.evaluate(mesure), {"petits": [], "lus": [], "coupes": [], "ecarts": 0, "enFace": 0})
+        ligne = self.page.locator("#detail .cand-theme").first  # décompte abrégé à l'écran, entier pour un lecteur d'écran
+        self.assertRegex(ligne.locator(".ct-meta").inner_text(), r"^\d+\xa0prop\.")
+        self.assertRegex(ligne.get_attribute("aria-label"), r" : \d+ propositions?\b")
+
     def test_les_pages_ne_disent_pas_relu_ce_qui_n_est_pas_enregistre(self):
         self.vue("affichage=carte&x=eco&y=soc&etoiles=1", "#chart .star")
         self.page.evaluate("location.hash = '#avertissement'")
