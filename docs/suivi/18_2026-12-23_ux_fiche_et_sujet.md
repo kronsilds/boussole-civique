@@ -376,6 +376,8 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
   depuis `a19f92a`, sans fichier en commun avec les changements non commités ; 666 tests passent. Poussés et publiés le même jour.
 - Libellé « Moyen » (`4e914aa`) : fusionné en local le 2026-12-26, en avance rapide depuis `25bfb49`, sans fichier en commun avec les
   changements non commités. Ni poussé ni publié.
+- Auteur du résumé et protocole d'essai (`58f4be8`) : fusionnés en local le même jour, en avance rapide depuis `4e914aa`, sans fichier en commun
+  non plus. Ni poussés ni publiés.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.
