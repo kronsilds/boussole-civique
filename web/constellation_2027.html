@@ -305,7 +305,7 @@
   <h3>Un outil indépendant, pas une consigne de vote</h3>
   <p>Cette constellation est un projet indépendant, sans lien avec un candidat, un parti, un média ou une institution. Elle aide à explorer et à comparer les programmes de l’élection présidentielle de 2027. Elle ne dit pas pour qui voter et ne juge pas la valeur des propositions.</p>
   <h3>Des données produites par des modèles, en grande partie non relues</h3>
-  <p>Les propositions sont tirées automatiquement des documents publiés par les candidats, puis décrites par un modèle de langage. Chaque étape peut se tromper : une proposition mal résumée, rangée dans le mauvais thème, ou dont le sens est mal lu. <span data-stat="relecture"></span> Chaque fiche dit ce qui est enregistré pour sa proposition.</p>
+  <p>Les propositions sont tirées automatiquement des documents publiés par les candidats, puis décrites par un modèle de langage. <span data-stat="campagne"></span> Chaque étape peut se tromper : une proposition mal résumée, rangée dans le mauvais thème, ou dont le sens est mal lu. <span data-stat="relecture"></span> Chaque fiche dit ce qui est enregistré pour sa proposition.</p>
   <h3>Même catégorie, catégorie opposée</h3>
   <p>Sur certains sujets, un modèle classe les propositions selon leur réponse à une question précise. Ce classement n’est pas vérifié par une personne. Une même catégorie n’est pas une même mesure : deux propositions rangées dans la même colonne peuvent être différentes. <a href="#methode-reponses">Comment les réponses sont rapprochées</a>.</p>
   <h3>Des positions qui simplifient</h3>
@@ -334,7 +334,7 @@
   <p>Les documents viennent de deux origines : les liens recensés par un <a href="https://github.com/coucou123212321232123/presidentielle-2027-comparateur" target="_blank" rel="noopener">comparateur libre des programmes 2027</a> (projet tiers, relu chaque semaine), et des sources ajoutées à la main après vérification, dont celles proposées par les visiteurs. Ce sont des programmes, des livrets thématiques, des tribunes, des débats ou des transcriptions de vidéos. Le texte est lu tel quel ; pour une page scannée, seul le texte reconnu par l’outil de lecture du document est gardé, jamais un texte reformulé par un modèle.</p>
 
   <h3>2. Extraction des propositions</h3>
-  <p>Un modèle de langage (<span data-stat="modele-extraction">anthropic/claude-haiku-5.5</span>) lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition. <span data-sujets hidden>Un second passage range chaque proposition sous un sujet précis ; le thème affiché est la catégorie de ce sujet. Une mesure répétée dans plusieurs documents ne compte qu’une fois, et un texte sans mesure ne compte pas : tous restent lisibles avec leur source.</span></p>
+  <p>Un modèle de langage (<span data-stat="modele-extraction">anthropic/claude-haiku-5.5</span>) lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition. <span data-stat="campagne"></span> <span data-sujets hidden>Un second passage range chaque proposition sous un sujet précis ; le thème affiché est la catégorie de ce sujet. Une mesure répétée dans plusieurs documents ne compte qu’une fois, et un texte sans mesure ne compte pas : tous restent lisibles avec leur source.</span></p>
   <ul>
     <li><b>Citation vérifiée</b> : elle doit se retrouver mot pour mot dans le texte collecté. Sinon, la proposition est écartée.</li>
     <li><b>Doublons</b> : ils sont fusionnés ; une proposition répétée dans plusieurs documents garde toutes ses sources.</li>
@@ -495,7 +495,7 @@
     <li><b>Chaque document est identifié par son contenu.</b> Un document inchangé n’est pas relu ; un document modifié l’est entièrement.</li>
   </ul>
   <h4>2.2 Extraction des propositions</h4>
-  <p><span data-cl="extraction">Un modèle de langage (anthropic/claude-haiku-5.5)</span> lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition. <span data-sujets hidden>Un second passage range chaque proposition sous un sujet précis ; le thème affiché est la catégorie de ce sujet. Une mesure répétée dans plusieurs documents ne compte qu’une fois, et un texte sans mesure ne compte pas : tous restent lisibles avec leur source.</span></p>
+  <p><span data-cl="extraction">Un modèle de langage (anthropic/claude-haiku-5.5)</span> lit chaque document par morceaux et en tire les propositions : un titre, une description, l’un des 20 thèmes, et la citation qui fonde la proposition. <span data-cl="campagne"></span> <span data-sujets hidden>Un second passage range chaque proposition sous un sujet précis ; le thème affiché est la catégorie de ce sujet. Une mesure répétée dans plusieurs documents ne compte qu’une fois, et un texte sans mesure ne compte pas : tous restent lisibles avec leur source.</span></p>
   <ul>
     <li><b>La citation doit se retrouver mot pour mot dans le texte collecté.</b> Sinon, la proposition est écartée. C’est la principale protection contre une proposition inventée ou mal attribuée.</li>
     <li><b>Doublons</b> : une proposition reprise dans plusieurs documents est fusionnée et garde toutes ses sources. La répétition entre dans son importance (§ 5).</li>
@@ -720,10 +720,10 @@
   <h3>Droit de réponse et corrections</h3>
   <p>Toute personne citée sur ce site peut demander l’exercice de son droit de réponse à l’adresse de contact. Une erreur sur une proposition peut aussi être signalée depuis sa fiche, avec « Signaler une erreur ».</p>
   <h3>Contenus produits par intelligence artificielle</h3>
-  <p>Les résumés de propositions, leur classement et les réponses qui servent à calculer les positions sont générés par des modèles d’intelligence artificielle, en grande partie sans relecture humaine. Voir l’<a href="#avertissement">Avertissement</a> et la <a href="#methode">Méthode</a>. Le texte du candidat, cité et lié dans chaque fiche, fait foi.</p>
+  <p>Les résumés de propositions, leur classement et les réponses qui servent à calculer les positions sont générés par des modèles d’intelligence artificielle, en grande partie sans relecture humaine. Quelques résumés viennent d’une campagne : leur fiche le signale. Voir l’<a href="#avertissement">Avertissement</a> et la <a href="#methode">Méthode</a>. Le texte du candidat, cité et lié dans chaque fiche, fait foi.</p>
   <h3>Réutilisation des données</h3>
   <p><a href="/presse">Espace presse, visuels et téléchargements CSV et JSON</a></p>
-  <p>Les données publiées par ce site (résumés, classements, positions calculées, fichier d’export) sont placées sous <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte 2.0</a> : elles peuvent être réutilisées librement, à condition de citer la source (« Atlas des programmes, atlasdesprogrammes.fr »). Les citations de programmes restent la propriété de leurs auteurs.</p>
+  <p>Les données publiées par ce site (résumés, classements, positions calculées, fichier d’export) sont placées sous <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte 2.0</a> : elles peuvent être réutilisées librement, à condition de citer la source (« Atlas des programmes, atlasdesprogrammes.fr »). Les citations de programmes et les résumés écrits par une campagne restent la propriété de leurs auteurs.</p>
   <h3>Police de caractères</h3>
   <p>Les titres sont composés en Spectral, dessinée par Production Type (Copyright 2017 The Spectral Project Authors), sous licence <a href="https://scripts.sil.org/OFL">SIL Open Font License 1.1</a>. La police est intégrée à la page : son affichage ne fait appel à aucun service tiers.</p>
   <h3>Données personnelles</h3>

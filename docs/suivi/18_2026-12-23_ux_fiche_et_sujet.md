@@ -28,7 +28,8 @@ excuse de minorité, en clair) et leur synthèse du 2026-12-23. Elles sont dans 
   dans ces replis.
 - **« Résumé · pas une citation »**, et non « Résumé de l'Atlas » comme le proposait la synthèse : 183 fiches d'Attal, dont les
   deux des captures, portent le résumé écrit par la campagne elle-même (lu sans modèle par `fiches_2027.py`). L'attribuer à
-  l'Atlas serait faux, et l'export ne permet pas de distinguer les deux cas.
+  l'Atlas serait faux, et l'export ne permet pas de distinguer les deux cas. (Depuis le 2026-12-26, il le permet : section « L'auteur du
+  résumé ». Ces fiches sont en fait 224, dont 222 publiées : 37 mesures créées depuis une page de campagne n'avaient pas été comptées.)
 - **« Extrait du document source »**, et non « citation du candidat » : ces pages parlent souvent de lui à la troisième personne.
 - **Trois vérifications, trois mentions** : la validation humaine enregistrée (« Non relue », « En révision », « Non reprise »,
   « Pas de relecture enregistrée », « Validation humaine enregistrée ») ; l'accord des deux modèles, dans « Lecture par les modèles » ;
@@ -70,7 +71,7 @@ excuse de minorité, en clair) et leur synthèse du 2026-12-23. Elles sont dans 
 
 ## P1 : interface et accessibilité
 
-Par ordre conseillé. Les points 1 à 4 et 8 sont faits ; 5, 6, 7 et 9 attendent un avis d'Olivier.
+Par ordre conseillé. Les points 1 à 8 sont faits ; pour le 9, le protocole est prêt et il reste à voir les lecteurs.
 
 1. **Focus rendu à la fermeture : fait** (défaut antérieur au chantier). Au clavier, toutes les croix (fiche, thème, sujet) et
    Échap ramènent à la ligne ou à la marque de ce qu'on lisait (`affichage.js` : `fermerFiche`, `rendreFocus`).
@@ -97,10 +98,11 @@ Par ordre conseillé. Les points 1 à 4 et 8 sont faits ; 5, 6, 7 et 9 attendent
    « Financement », proposé ici d'abord, ne convenait pas.
 6. **Taille et largeur : fait** le 2026-12-25 (section « La taille des textes de jauge »). Résumé à 15 px, extrait à 14, mais des textes de
    jauge à 11 ou 11,5. Colonne plus large essayée, pas retenue.
-7. **Origine du résumé** : un champ d'export disant « résumé de la campagne » ou « résumé par un modèle » permettrait une
-   attribution exacte. Touche l'export : accord d'Olivier nécessaire.
+7. **Origine du résumé : fait** le 2026-12-26 (section « L'auteur du résumé »), visible au prochain export.
 8. **Avertissement, Méthode et Coulisses : fait** le 2026-12-24.
 9. **Essai avec quelques lecteurs** : que propose cette mesure, qui parle dans l'extrait, qu'a déduit l'Atlas, est-ce relu ?
+   **Protocole prêt** le 2026-12-26 ([essai_lecteurs_fiche_2027.md](../notes/essai_lecteurs_fiche_2027.md)) : cinq personnes, quatre fiches, réponses
+   attendues et règles de décision fixées d'avance. À faire après un export, avant de publier.
 
 ## Le langage de la constellation dans la fiche (intégré)
 
@@ -278,6 +280,27 @@ Deux remarques d'Olivier sur l'aperçu : l'étoile qui sort de la jauge « resse
 - **Contrôles** : les 143 fiches à 1440 et 390 px, deux lignes au plus, sans débordement. Un test : un libellé court n'est ni un mot vague, ni le
   nom d'une autre ligne de la fiche, ni répété dans son sujet.
 
+## L'auteur du résumé (2026-12-26)
+
+- **La fiche le dit** au-dessus du texte : « Résumé automatique », « Résumé de la campagne », et « , revu par une personne » ou « , modifié par
+  l'Atlas » quand le texte a été repris puis validé. « Pas une citation » reste partout. Noms masqués, ou export d'avant : « Résumé » seul (une
+  campagne qui écrit ses résumés se reconnaîtrait à cela : aujourd'hui, seulement Attal).
+- **Export** : `ds` (« modele » ou « campagne ») et `dv` (jour de la validation), `base_2027.origine_resume`. L'auteur est lu sur la version
+  dont le texte est affiché, pas sur la dernière : 418 fiches en révision montrent encore l'ancienne. Sur les 15 252 publiées : 15 030 d'un
+  modèle, 222 de la campagne, aucune sans auteur ; 50 revues et validées.
+- **Vérifié sur les copies des pages** : le texte des 224 résumés de campagne vient bien de la page qui a été lue, à l'accroche près (« X propose de… ») et
+  aux deux complétés. Mais c'est la description destinée aux moteurs de recherche : 221 fois sur 224, elle ne se lit pas sur la page. Le libellé
+  ne dit donc pas « repris de sa page », où on la chercherait en vain.
+- **Contradiction trouvée** : 50 fiches affichaient « aucune validation humaine du résumé » alors que la base garde la date où leur texte a été validé
+  (`precision.validee_le`, 2026-12-22 et 24). Elles disent maintenant « Résumé validé, pas les positions », avec la date. Celle dont le résumé n'est pas
+  affiché (`m-villepin-1144`, identique au titre ou à l'extrait) garde sa mention d'avant.
+- **Pages** : Avertissement, Méthode et Coulisses donnent le nombre de résumés de campagne et de textes validés, recalculés ; elles ne comptent plus
+  « Non relue » une fiche qui affiche une validation. Mentions légales : quelques résumés viennent d'une campagne, et ne sont pas sous la licence
+  du site. Espace presse : colonnes `origine_resume` et `date_validation_resume`, et « Résumé de l'Atlas » retiré, au prochain passage de `presse_2027.py`.
+- **Contrôles** : export refait en mémoire sur la base réelle, seuls ces deux champs changent (+0,2 Mo sur 40,7) ; 524 fiches (toutes celles de
+  la campagne, toutes les revues, une sur cinquante des autres) à 1440 et 390 px, sans débordement ni erreur ; suite complète, deux tests ajoutés.
+  Aucun appel payant, aucune donnée de fond modifiée. L'export du dossier principal n'a pas été refait : il prendrait les changements en cours du registre.
+
 ## « Rangées » : deux défauts du 2026-12-22, présents sur le site publié
 
 Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publié sur Atlas le 2026-12-22.
@@ -351,6 +374,8 @@ Signalés par Olivier sur deux captures ; tous deux viennent de `55f3093`, publi
   avec les changements non commités. Poussé et publié le même jour.
 - Nom du thème au survol (`86def0b`) et cibles, formulations, choix d'un axe (`43bdcb8`) : fusionnés en local le 2026-12-24, en avance rapide
   depuis `a19f92a`, sans fichier en commun avec les changements non commités ; 666 tests passent. Poussés et publiés le même jour.
+- Libellé « Moyen » (`4e914aa`) : fusionné en local le 2026-12-26, en avance rapide depuis `25bfb49`, sans fichier en commun avec les
+  changements non commités. Ni poussé ni publié.
 - Avec `q2-v8` : un conflit de plus, dans `fiche.js`. L'appel `lignesProfil(t, p)` de la v8 est à placer dans
   `caracteristiquesDetail`, juste après la ligne « Financement » ; `addRow` accepte toujours sa forme. Les conflits de
   `CLAUDE.md`, `SUIVI_PROJET.md` et `texte_lecture_2027.py` existaient déjà.

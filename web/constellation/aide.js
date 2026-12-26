@@ -76,7 +76,7 @@ const AIDE_INTERFACE = [
   ["#settingsPanel", "Plus de réglages", "Axes, halo, nombre de propositions, pondération : ce qui change la façon de calculer et de dessiner la carte."],
   ["#notice", "Avertissement", "Les positions viennent de notes produites par des modèles à partir des textes, sans le nom des candidats."],
   [".pagenav", "Les pages du site", "Avertissement, Méthode, Coulisses, Journal, Sources : d’où viennent les données, et ce qu’elles ne disent pas."],
-  ["#detail .fiche-texte", "Le résumé", "La proposition en une ou deux phrases. Ce ne sont pas les mots exacts du document : ils sont dans l’extrait, dessous."],
+  ["#detail .fiche-texte", "Le résumé", "La proposition en une ou deux phrases. La ligne au-dessus dit qui l’a écrit quand on le sait : un modèle, ou la campagne. Les mots exacts du document sont dans l’extrait, dessous."],
   ["#detail .fiche-statut", "Relecture", "Dit si une validation humaine est enregistrée pour cette version de la proposition. Le classement par sujet n’est pas concerné."],
   ["#detail .fiche-repli", "Détail de l’analyse", "Ce que demande la mesure, ses autres axes et la façon dont les modèles l’ont lue. Un clic déplie les explications."],
   ["#detail blockquote", "L’extrait", "Les mots exacts du document. Le document peut parler du candidat à la troisième personne : ce n’est pas toujours lui qui s’exprime."],

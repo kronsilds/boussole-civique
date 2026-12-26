@@ -191,13 +191,19 @@ function libellerCellules(table) {
 // proposition relue. « Non relues : 75 % » laissait croire que les autres l'étaient.
 function motValidees(props) {
   const v = props.filter(p => p.lec && p.lec.val).length, n = nbFr(props.length);
-  return (v ? `une validation humaine est enregistrée pour ${nbFr(v)} des ${n} propositions publiées` : `aucune validation humaine n’est enregistrée pour les ${n} propositions publiées`)
-    + ", dans leur version actuelle";
+  const r = props.filter(p => resumeRelu(p) && !(p.lec && p.lec.val)).length;   // le texte du résumé seulement
+  return (v ? `une validation humaine est enregistrée pour ${nbFr(v)} des ${n} propositions publiées` : `aucune validation humaine${r ? " des positions" : ""} n’est enregistrée pour les ${n} propositions publiées`)
+    + ", dans leur version actuelle" + (r ? ` (le texte de ${nbFr(r)} résumé${r > 1 ? "s" : ""} a été validé par une personne)` : "");
+}
+// Résumés écrits par une campagne (p.ds) : ce que disent l'Avertissement, la Méthode et les Coulisses. Rien s'il n'y en a pas.
+function motCampagne(props) {
+  const n = props.filter(p => p.ds === "campagne").length;
+  return n ? `Pour ${nbFr(n)} proposition${n > 1 ? "s" : ""}, le résumé est celui de la campagne, écrit pour sa page consacrée à la mesure : la fiche le signale.` : "";
 }
 function statsPages() {
   if (!D) return;
   const props = D.proposals, n = props.length;
-  const nonRelues = props.filter(p => p.badge === "non_relue").length;
+  const nonRelues = props.filter(ditNonRelue).length;
   const pct = x => Math.round(100 * x / Math.max(n, 1)) + " %";
   const parCand = new Map();
   for (const p of props) parCand.set(p.c, (parCand.get(p.c) || 0) + 1);
@@ -208,6 +214,7 @@ function statsPages() {
   const textes = {
     relecture: `Aujourd’hui, ${motValidees(props)} ; ${nbFr(nonRelues)} (${pct(nonRelues)}) portent la mention « Non relue ».`,
     relecture2: `${motValidees(props)} ; ${pct(nonRelues)} portent la mention « Non relue ».`,
+    campagne: motCampagne(props),
     maj: D.meta.genere_le ? `données mises à jour le ${dateFr(D.meta.genere_le)}.` : "la date de mise à jour n’est pas connue.",
     volumes: volumes.length ? `selon le candidat, de ${nbFr(Math.min(...volumes))} à ${nbFr(Math.max(...volumes))} propositions publiées.` : "",
     "modele-extraction": modeles("extraction") || "non renseigné",
@@ -299,7 +306,7 @@ function coulisses() {
   const motifs = {}, sigQ = {};
   for (const p of arb) for (const k of p.lec.lit || []) motifs[k] = (motifs[k] || 0) + 1;
   for (const p of sig) for (const k of p.lec.sig) sigQ[k] = (sigQ[k] || 0) + 1;
-  const nonRelues = P.filter(p => p.badge === "non_relue").length;
+  const nonRelues = P.filter(ditNonRelue).length;
   const meth = M.methodes || {}, v5 = meth["essai-q2-v5"] || 0;
   const recent = Object.entries(meth).filter(([k]) => k !== "essai-q2-v5").reduce((a, [, v]) => a + v, 0);
   const Qn = M.questionnaire_q2 || {}, nCond = Object.keys(Qn.conditions || {}).length, nQ = Object.keys(Qn.questions || {}).length;
@@ -333,6 +340,7 @@ function coulisses() {
     resume1: `La constellation place ${nbFr(n)} propositions de ${cands} candidats à l’élection présidentielle de 2027${docs ? `, tirées de ${nbFr(docs)} documents publics,` : ""} sur des axes politiques.`,
     resume2: deux.length ? `Sur le corpus actuel, les deux lecteurs donnent les mêmes réponses décisives pour ${pctFr(accord, deux.length)} des propositions ; l’arbitre tranche les autres.` : "",
     corpus: docs ? `Le corpus compte ${nbFr(docs)} documents qui ont fourni au moins une proposition, pour ${cands} candidats (liste complète dans la page Sources).` : "",
+    campagne: motCampagne(P),
     extraction: ext.length ? `Un modèle de langage (${ext.join(", ")})` : "",
     volumes: volumes.length ? `Selon le candidat, de ${nbFr(Math.min(...volumes))} à ${nbFr(Math.max(...volumes))} propositions sont publiées.` : "",
     questionnaire: nQ ? `Il compte ${nCond} conditions (oui ou non) et ${nQ} questions à choix.` : "",

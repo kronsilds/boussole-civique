@@ -145,6 +145,30 @@ class FileAndExportTests(unittest.TestCase):
         B.construire_file(base, B.calculer(base, []), {})
         self.assertIn("confiance_basse", {f["motif"] for f in base["mesures"][0]["file"]})
 
+    def test_auteur_du_resume(self):
+        """`ds` et `dv` suivent le texte publie : modele, campagne, ou revu par une personne ; rien si la version est inconnue."""
+        base, _ = B.migrer(data(prop(1), prop(2), prop(3), prop(4)))
+        modele, campagne, revue, bloquee = base["mesures"]
+
+        def version(m, texte, **champs):
+            m["versions"].append({**m["versions"][-1], "n": len(m["versions"]) + 1, "description": texte, "empreinte": texte, **champs})
+            m["proposition"]["description"] = texte
+        version(campagne, "Texte de la campagne.", nature="fiche", sources=[{"fiche": True, "quote": "SMIC"}])
+        version(revue, "Texte revu.", nature="precisee", complete="x", precision={"validee_le": "2026-12-22"})
+        rows = {r["id"]: r for r in B.exporter(base, B.calculer(base, []), {})["proposals"]}
+        lu = {u: (r.get("ds"), r.get("dv")) for u, r in rows.items()}
+        self.assertEqual([lu[m["uid"]] for m in base["mesures"]],
+                         [("modele", None), ("campagne", None), ("modele", "2026-12-22"), ("modele", None)])
+        # en revision : l'ancien texte reste affiche, avec son auteur a lui, meme si la derniere version est de la campagne
+        ancienne = dict(rows[bloquee["uid"]], ds="campagne", dv="2026-01-01")
+        version(bloquee, "Nouveau texte.", nature="fiche", sources=[{"fiche": True, "quote": "SMIC"}])
+        bloquee["file"] = [{"motif": "mesure_modifiee"}]
+        rows = {r["id"]: r for r in B.exporter(base, B.calculer(base, []), {bloquee["uid"]: ancienne})["proposals"]}
+        self.assertEqual((rows[bloquee["uid"]]["badge"], rows[bloquee["uid"]]["ds"], rows[bloquee["uid"]].get("dv")), ("en_revision", "modele", None))
+        ligne = {"desc": "Un texte qui n'est dans aucune version.", "ds": "modele"}
+        B.origine_resume(ligne, modele)
+        self.assertNotIn("ds", ligne)
+
     def test_strong_move_and_publication_rules(self):
         base, _ = B.migrer(data(prop(1, eco=-50), prop(2)))
         uid1, uid2 = (m["uid"] for m in base["mesures"])

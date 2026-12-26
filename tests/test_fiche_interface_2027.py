@@ -166,6 +166,42 @@ class FicheTests(unittest.TestCase):
         self.assertEqual(self.textes(f, "blockquote.extrait"), ["Avant l’extrait. Le document le dit ainsi. Après l’extrait."])
         self.assertEqual(self.textes(self.fiche("relue"), ".fiche-source"), ["Source : Le programme · sans lien public"])
 
+    def test_on_sait_qui_a_ecrit_le_resume(self):
+        """Un modèle ou la campagne, et si une personne a revu le texte. Noms masqués ou export sans auteur : « Résumé » seul."""
+        ajoutees = [proposition("auto", "a", "Écrite par un modèle", ds="modele"), proposition("campagne", "a", "Écrite par la campagne", ds="campagne"),
+                    proposition("auto-revue", "a", "Revue", ds="modele", dv="2026-12-22"),
+                    proposition("campagne-revue", "a", "Complétée", ds="campagne", dv="2026-12-22", badge=None),
+                    proposition("revue-cachee", "a", "Ce que propose la mesure, en bref", ds="modele", dv="2026-12-22"),
+                    proposition("revue-non-reprise", "a", "Partie", ds="modele", dv="2026-12-22", badge="non_reprise")]
+        EXPORT["proposals"] += ajoutees
+        self.addCleanup(lambda: EXPORT["proposals"].__delitem__(slice(-len(ajoutees), None)))
+        valide = "Résumé validé, pas les positions. Une personne a validé le texte du résumé le 22 décembre 2026."
+        for uid, titre, relectures in (("auto", "Résumé automatique", ["Non relue."]), ("campagne", "Résumé de la campagne", ["Non relue."]),
+                                       ("auto-revue", "Résumé automatique, revu par une personne", [valide]),
+                                       ("campagne-revue", "Résumé de la campagne, modifié par l’Atlas", [valide]),
+                                       ("revue-non-reprise", "Résumé automatique, revu par une personne", ["Non reprise.", valide])):
+            with self.subTest(uid=uid):
+                f = self.fiche(uid)
+                self.assertEqual(self.textes(f, "#detailCorps > .fiche-voix")[0], titre + " · pas une citation")
+                lues = self.textes(f, ".fiche-statut")
+                self.assertEqual(len(lues), len(relectures))
+                for lue, debut in zip(lues, relectures):
+                    self.assertTrue(lue.startswith(debut), lue)
+        # un résumé identique au titre n'est pas répété : la fiche ne parle pas non plus de sa validation
+        f = self.fiche("revue-cachee")
+        self.assertEqual(self.textes(f, "#detailCorps > .fiche-voix"), ["Extrait du document source"])
+        self.assertTrue(f.locator(".fiche-statut").inner_text().startswith("Non relue."))
+        f = self.fiche("campagne-revue")
+        self.page.evaluate("() => { state.masked = true; renderDetail(); }")
+        self.assertEqual(self.textes(f, "#detailCorps > .fiche-voix")[0], "Résumé · pas une citation")
+        # les pages disent combien, et ne prétendent plus qu'aucun texte n'a été validé
+        for page in ("avertissement", "methode", "coulisses"):
+            self.page.evaluate("p => { location.hash = p; }", page)
+            self.page.locator("#page-" + page).wait_for()
+            texte = self.page.locator("#page-" + page).inner_text()
+            self.assertIn("Pour 2 propositions, le résumé est celui de la campagne", texte)
+            self.assertIn("(le texte de 3 résumés a été validé par une personne)", texte)
+
     def test_relecture_accord_des_modeles_et_classement_sont_trois_choses(self):
         for uid, debut in (("mixte", "Non relue."), ("relue", "Validation humaine enregistrée."), ("passage", "En révision."),
                            ("non-lue", "Pas de relecture enregistrée.")):
@@ -795,7 +831,8 @@ class FicheTests(unittest.TestCase):
         self.page.evaluate("location.hash = '#avertissement'")
         self.page.locator('[data-stat="relecture"]', has_text="Aujourd").wait_for()
         textes = {cle: self.page.locator(f'[data-stat="{cle}"]').text_content() for cle in ("relecture", "relecture2")}
-        self.assertEqual(textes["relecture"], "Aujourd’hui, une validation humaine est enregistrée pour 2 des 10 propositions publiées, dans leur version actuelle ; 7 (70 %) portent la mention « Non relue ».")
+        # « d1 » a le badge et une validation : sa fiche ne dit pas « Non relue », la page ne la compte pas non plus
+        self.assertEqual(textes["relecture"], "Aujourd’hui, une validation humaine est enregistrée pour 2 des 10 propositions publiées, dans leur version actuelle ; 6 (60 %) portent la mention « Non relue ».")
         self.assertIn("une validation humaine est enregistrée pour 2 des 10", textes["relecture2"])
         self.assertTrue(self.page.evaluate("motValidees([{}, {}])").startswith("aucune validation humaine n’est enregistrée pour les 2 propositions"))
 

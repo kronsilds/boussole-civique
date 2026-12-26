@@ -100,6 +100,8 @@ const STATUTS = {
   non_reprise: ["Non reprise", "Absente de la dernière version du document du candidat : retirée ou reformulée. Elle reste affichée, signalée, en attendant une vérification."],
 };
 const SANS_BADGE = ["Pas de relecture enregistrée", "Aucune validation humaine du résumé ni des positions n’est enregistrée pour cette version."];
+// p.dv : le texte du résumé a été revu et validé par une personne, sans que ses positions l'aient été.
+const resumeValide = date => ["Résumé validé, pas les positions", `Une personne a validé le texte du résumé le ${dateFr(date)}. Aucune validation humaine des positions n’est enregistrée pour cette version.`];
 // lec.val : date de la décision « validation » prise sur la version du texte. Le tableau de bord la pose aussi pour dire seulement
 // « mesure distincte », et une nouvelle lecture change les positions sans l'effacer : elle ne dit pas ce qui a été vérifié.
 const validationEnregistree = (date, signale) => ["Validation humaine enregistrée", `Décision du ${dateFr(date)} sur cette version du texte. L’enregistrement ne dit pas ce qui a été vérifié (résumé, positions ou un seul point), ni si les positions ont changé depuis.${signale ? " Un point signalé après cette décision attend une vérification." : ""}`];
@@ -1083,12 +1085,19 @@ function propDetail(box, p) {
 }
 const texteNu = t => (t || "").trim().replace(/,?\s+/g, " ").replace(/[.;:]$/, "");
 const memeTexte = (a, b) => texteNu(a) === texteNu(b);
-// Le résumé n'est pas toujours d'un modèle : pour une fiche détaillée, c'est celui de la campagne (fiches_2027.py). L'export ne
-// le dit pas : le libellé reste vrai dans les deux cas.
+// Qui a écrit le résumé (export : p.ds, et p.dv si une personne l'a revu puis validé). Celui de la campagne est la description que
+// sa page donne aux moteurs de recherche : on ne le lit pas sur la page, le libellé ne doit donc pas y renvoyer. Noms masqués : une
+// campagne qui écrit ses résumés se reconnaîtrait à cela, l'auteur n'est pas dit. Export plus ancien : pas dit non plus.
+const RESUMES = { modele: ["Résumé automatique", ", revu par une personne"], campagne: ["Résumé de la campagne", ", modifié par l’Atlas"] };
+function nomResume(p) {
+  const [nom, revu] = (!state.masked && Object.hasOwn(RESUMES, p.ds || "") && RESUMES[p.ds]) || ["Résumé", ""];
+  return nom + (p.dv ? revu : "");
+}
+// Si le résumé reprend la citation à la ponctuation finale près, garder la citation, jamais l'inverse.
+const resumeAffiche = p => !!p.desc && ![p.title, p.quote].some(t => memeTexte(t, p.desc));
 function resumeDetail(box, p) {
-  // Si le résumé reprend la citation à la ponctuation finale près, garder la citation, jamais l'inverse.
-  if (!p.desc || [p.title, p.quote].some(t => memeTexte(t, p.desc))) return;
-  box.append(voix("Résumé", "pas une citation"), creer("p", "fiche-texte", maskText(p.desc)));
+  if (!resumeAffiche(p)) return;
+  box.append(voix(nomResume(p), "pas une citation"), creer("p", "fiche-texte", maskText(p.desc)));
 }
 // Qui parle dans le bloc qui suit.
 function voix(titre, precision) {
@@ -1158,11 +1167,15 @@ function sourceDe(p) {
   if (!p.url) src.append(" · sans lien public");
   return src;
 }
+// La fiche dit-elle « Non relue » ? Pas si une validation est enregistrée, même du seul résumé. Même compte dans les pages.
+const resumeRelu = p => !!p.dv && resumeAffiche(p);
+const ditNonRelue = p => p.badge === "non_relue" && !lectureDe(p).val && !resumeRelu(p);
 // Ce qu'une personne a vérifié, en toutes lettres : la version affichée, puis la relecture.
 function statutDetail(box, p) {
   const val = lectureDe(p).val, badge = STATUTS[p.badge], lignes = [];
-  if (badge && !(val && p.badge === "non_relue")) lignes.push([p.badge, ...badge]);
+  if (badge && (p.badge !== "non_relue" || ditNonRelue(p))) lignes.push([p.badge, ...badge]);
   if (val) lignes.push(["validee", ...validationEnregistree(val, p.badge === "non_relue")]);
+  else if (resumeRelu(p)) lignes.push(["", ...resumeValide(p.dv)]);
   else if (!badge) lignes.push(["", ...SANS_BADGE]);
   for (const [cls, mot, texte] of lignes) {
     const d = creer("p", ("fiche-statut avec-picto " + cls).trim()); d.append(pictoMot(cls === "validee" ? "relu" : "nonRelu"), creer("b", "", mot + "."), " " + texte); box.append(d);

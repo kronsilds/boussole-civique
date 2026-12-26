@@ -524,6 +524,26 @@ def aligner_source(row: dict[str, Any], m: dict[str, Any]) -> None:
                date=s.get("source_date"))
 
 
+def origine_resume(row: dict[str, Any], m: dict[str, Any]) -> None:
+    """Qui a ecrit le resume publie : `ds` « modele » (extraction) ou « campagne » (la fiche detaillee de la mesure, lue sans
+    modele par fiches_2027) ; `dv` : jour ou une personne a valide un texte revu a la main (version `complete`). Lu sur la version
+    dont le texte est affiche, pas sur la derniere : une fiche en revision montre encore l'ancienne. Sans version sure, rien :
+    la constellation ecrit alors « Résumé », sans auteur."""
+    def lu(texte: Any) -> str:
+        return (ei.short(texte, 800) or "").casefold()
+
+    row.pop("ds", None)   # une ligne gardee d'un export precedent est relue aussi
+    row.pop("dv", None)
+    publie = lu(original(row, "desc"))
+    v = next((v for v in reversed(m["versions"]) if publie and lu(v.get("description")) == publie), None)
+    if v is None:
+        return
+    row["ds"] = "campagne" if (v.get("sources") or [{}])[0].get("fiche") else "modele"
+    validee = (v.get("precision") or {}).get("validee_le") if v.get("complete") else None
+    if validee:
+        row["dv"] = validee[:10]
+
+
 def recap_sources(base: dict[str, Any], publiees: set[str], manifeste: dict[str, Any] | None,
                   ajouts: list[dict[str, Any]] | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Documents du corpus avec, par candidat, le nombre de propositions qui en sont tirees, et sources en attente.
@@ -761,6 +781,7 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
         row["maj"] = m["versions"][-1]["date"][:10]
         row["url"] = lien_public(row.get("url"))
         aligner_source(row, m)
+        origine_resume(row, m)
         PV.corriger(row, m, pages or {})
         row.pop("votes", None)  # toujours les liens du moment, jamais ceux d'un export precedent
         if votes and votes.get(m["uid"]):
