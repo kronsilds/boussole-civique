@@ -39,13 +39,14 @@ Dans tous les cas : dire que le document appartient à son auteur, montrer la da
 
 ## Feuilles de style et images manquantes
 
-Les cinq pages web s'affichent sans leurs styles externes : 163 fichiers n'ont pas été archivés (`python programmes_2027.py ressources` donne la liste). Rien n'a été téléchargé.
+À la collecte, 163 fichiers des cinq pages web n'ont pas été archivés (`python programmes_2027.py ressources` donne la liste).
 
-Si tu donnes ton accord, dans cet ordre :
+**Fait le 2026-12-27, avec l'accord d'Olivier, pour Villepin seulement :** cinq fichiers, 135 ko, pour l'aperçu local. Trois viennent de `lafrancehumaniste.fr` (une feuille de style, deux logos), un de jsDelivr (feuille des icônes Bootstrap) et un de Google Fonts (feuille de la police Poppins). Les polices que ces feuilles appellent n'ont pas été prises. Adresse, empreinte et date sont dans `corpus_programmes/ressources/index.json`, dans la copie de travail, ignorée par git : **supprimer cette copie les supprime**.
 
-1. Villepin d'abord : 5 fichiers, et un site qui admet la reproduction.
-2. Seulement les feuilles de style et leurs polices, pas les images : une requête par seconde, `robots.txt` respecté, taille plafonnée, sites de la liste uniquement.
-3. Rangement par empreinte dans `corpus_programmes/ressources/`, hors du dépôt. Le générateur les reprend et les neutralise ; ce cas est testé.
-4. Ensuite, garder les styles au moment de la collecte, pour les nouveaux documents seulement.
+Aucun autre site n'a été sollicité. Pour les autres, sur accord :
+
+1. Seulement les feuilles de style et leurs polices, pas les images : une requête par seconde, `robots.txt` respecté, taille plafonnée, sites de la liste uniquement.
+2. Rangement par empreinte dans `corpus_programmes/ressources/`, hors du dépôt. Le générateur les reprend et les neutralise ; ce cas est testé.
+3. Ensuite, garder les styles au moment de la collecte, pour les nouveaux documents seulement.
 
 Les polices ont souvent leur propre licence : pour un usage public, mieux vaut une police du système.

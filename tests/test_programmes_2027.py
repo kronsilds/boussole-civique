@@ -168,6 +168,32 @@ class PageInerte(Avec):
         self.assertIn("color:green;background:none", page)
         self.assertNotIn("script", Balises(page).vues)
 
+    def test_page_dite_complete_seulement_si_rien_ne_manque(self):
+        """Une police absente ou des styles fabriques par un script laissent la page « partielle », et les icones sans police n'ont pas de carre vide."""
+        with tempfile.TemporaryDirectory() as d:
+            css, logo = b"@font-face{font-family:i;src:url(i.woff2)}.i::before{content:\"\\f52a\"}.t::before{content:\"Oui\"}", b"<svg xmlns='http://www.w3.org/2000/svg' onload='alert(1)'/>"
+            index = {}
+            for url, brut, forme in (("https://t.invalid/s.css", css, "text/css"), ("https://t.invalid/l.svg", logo, "image/svg+xml"), ("https://t.invalid/i.woff2", b"wOF2", "font/woff2")):
+                index[url] = {"sha256": PR.hashlib.sha256(brut).hexdigest(), "type": forme}
+                (Path(d) / index[url]["sha256"]).write_bytes(brut)
+
+            def lire(sans=(), script=""):
+                X.ecrire(Path(d) / "index.json", {u: x for u, x in index.items() if u not in sans})
+                r = PR.Ressources(Path(d))
+                page = PR.Instantane("https://t.invalid/", r)
+                page.feed(f'<html><head><link rel="stylesheet" href="s.css">{script}</head><body><img src="l.svg" alt="Logo"><p>Un texte.</p></body></html>')
+                return page.terminer(), page.ecrire({}), r
+            page, html, r = lire()
+            self.assertEqual((r.manquantes, page.images_absentes, page.style_par_script), ({}, 0, False))
+            self.assertIn("f52a", html)
+            self.assertIn('<img src="data:image/svg+xml;base64,', html)   # une image, jamais du SVG dans la page
+            self.assertNotIn("<svg", html)
+            _, html, r = lire(sans=["https://t.invalid/i.woff2"])
+            self.assertEqual(r.manquantes, {"https://t.invalid/i.woff2": "police"})
+            self.assertNotIn("f52a", html)
+            self.assertIn('content:"Oui"', html)
+            self.assertTrue(lire(script='<script src="https://cdn.tailwindcss.com"></script>')[0].style_par_script)
+
     def test_ecritures_detournees_des_styles(self):
         for css in ("a{background:u\\72l(//t.invalid/x)}", "a{background:URL( '//t.invalid/x' )}", "a{background:image-set('//t.invalid/x' 1x)}",
                     "@import '//t.invalid/x';", "@IMPORT url(//t.invalid/x) screen;", "a{b:url(//t.invalid/x", "a{behavior:url(//t.invalid/x)}",

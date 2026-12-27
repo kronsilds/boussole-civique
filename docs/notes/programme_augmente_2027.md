@@ -52,7 +52,7 @@ Quand la place n'est pas sûre, il n'y a pas de contour et la fiche en donne la 
 - `web/constellation/programme.js`, `programme_formes.js`, `programme.css` : la page. `programme_liens.js` : les liens depuis la carte.
 - `donnees/programmes_2027.json` : la liste versionnée (adresse, empreinte, date ; aucun texte).
 - `donnees/programmes/` : ce qui est généré (11,4 Mo), ignoré par git.
-- Tests : `tests/test_programmes_2027.py` (29) et `tests/test_programme_interface_2027.py` (20, dans un navigateur), sur un petit dossier fabriqué.
+- Tests : `tests/test_programmes_2027.py` (30) et `tests/test_programme_interface_2027.py` (20, dans un navigateur), sur un petit dossier fabriqué.
 
 La base, la notation et le schéma de l'export ne changent pas. Un nouveau module est importé par le serveur : il est dans la liste du paquet et dans celle de l'installateur.
 
@@ -65,7 +65,8 @@ La base, la notation et le schéma de l'export ne changent pas. Un nouveau modul
 
 ## Limites
 
-- **Pages web incomplètes.** Aucune feuille de style externe des cinq pages n'a été archivée. Le texte restitué est donc montré d'abord, et « Page (partielle) » reste à côté, avec le nombre de feuilles manquantes. `programmes_2027.py ressources` liste les 163 fichiers absents, sans les télécharger.
+- **Pages web incomplètes.** À la collecte, aucune feuille de style externe des cinq pages n'a été archivée. Le texte restitué est donc montré d'abord, et « Page (partielle) » reste à côté, avec ce qui manque. `programmes_2027.py ressources` liste les fichiers absents, sans les télécharger.
+- **Villepin** : ses trois feuilles de style et ses deux logos ont été archivés le 27 décembre, avec l'accord d'Olivier. Le corps de la page est fidèle. L'en-tête ne l'est pas : ses styles sont fabriqués par un script tiers (Tailwind), que l'aperçu n'exécute pas. Polices et icônes d'origine absentes. Les styles datent du 27 décembre, la page du 21 novembre.
 - **PDF sans texte.** Une page lue par OCR n'aura pas de contour sur l'image, seulement dans le texte. Aucun OCR n'a été lancé.
 - **Page d'Attal remplacée depuis** : l'aperçu montre la version du 14 décembre et le dit.
 - **Cas mixte et catégorie descriptive** : absents des sept documents, vérifiés sur des données fabriquées.

@@ -3,7 +3,7 @@
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
 > [24](24_2026-12-25_mise_a_jour_programmes.md).
 
-**Commité sur la branche `programme-augmente` (depuis `1cb0c4d`), ni fusionné, ni poussé, ni publié. Aucun appel payant, aucun document téléchargé.** Commandes, résultats, limites et étapes suivantes : [note de passation](../notes/programme_augmente_2027.md). Droits : [note](../notes/programme_augmente_droits_2027.md).
+**Commité sur la branche `programme-augmente` (depuis `1cb0c4d`), ni fusionné, ni poussé, ni publié. Aucun appel payant.** Commandes, résultats, limites et étapes suivantes : [note de passation](../notes/programme_augmente_2027.md). Droits : [note](../notes/programme_augmente_droits_2027.md).
 
 ## Fait
 
@@ -11,13 +11,17 @@
 - Sept documents, 382 propositions, toutes situées à leur place exacte. Une place incertaine n'a pas de contour, et la fiche dit pourquoi.
 - Lecture simple, miroir et relations avec les règles de `reponses.js`, chargées telles quelles. Trois absences distinctes. État entier dans l'adresse, aller et retour avec la carte.
 - Pages web archivées réécrites sans script ni lien, dans un cadre isolé.
-- Tests : 29 pour le générateur et le serveur, 20 dans un navigateur.
+- Tests : 30 pour le générateur et le serveur, 20 dans un navigateur.
 
 ## Défauts trouvés en vérifiant, corrigés
 
 - Une balise `<embed>` faisait disparaître la suite de la page archivée.
 - La page de Retailleau était coupée à 142 pixels, avec des contours autour de mots invisibles. Un contour n'est plus dessiné que si ses mots se voient.
 - Un PDF en double page s'ouvrait au mauvais endroit : les pages pas encore chargées étaient trop hautes.
+
+## Page de Villepin complétée (même jour)
+
+Sur accord d'Olivier, cinq fichiers archivés hors de git : trois feuilles de style et deux logos. Le corps de la page est fidèle, 30 contours sur 30 sur des mots visibles, aucune requête hors du PC. Elle reste dite « partielle » : son en-tête dépend d'un script tiers (Tailwind), non exécuté, et ses polices manquent. Une page n'est plus dite complète s'il manque une police ou si des styles viennent d'un script ; les icônes sans police ne laissent plus de carré vide.
 
 ## Choix faits, réversibles
 
@@ -28,6 +32,6 @@
 
 ## Reste
 
-- Décider des droits, document par document, et de l'archivage des 163 feuilles de style et images manquantes.
+- Décider des droits, document par document, et de l'archivage des styles des quatre autres pages web.
 - Lire les mentions légales de Dupont-Aignan et du Rassemblement national, et les articles L122-4 et L122-5, non lus.
 - Essayer dans Firefox, Safari, sur un vrai téléphone et avec un lecteur d'écran.

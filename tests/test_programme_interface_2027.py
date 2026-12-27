@@ -301,7 +301,9 @@ class ProgrammeTests(unittest.TestCase):
         self.assertEqual(page.locator(".pg-fiche-corps:visible").count(), 0)   # on arrive sur le document
         page.get_by_role("button", name="B · Bravo").tap()
         self.assertEqual(page.locator(".pg-doc:visible").get_attribute("data-cote"), "B")
-        self.assertTrue(self.garde("B").evaluate("g => { const r = g.getBoundingClientRect(), d = g.closest('.pg-defile').getBoundingClientRect(); return r.top >= d.top - 1 && r.bottom <= d.bottom + 1 }"))
+        # le contour est redessine quand B prend sa largeur : mesurer celui du moment, pas un element retenu avant
+        self.attendre("""(() => { const g = document.querySelector('.pg-doc[data-cote="B"] .pg-trace.garde'), d = document.querySelector('.pg-doc[data-cote="B"] .pg-defile').getBoundingClientRect();
+            const r = g?.getBoundingClientRect(); return !!r && r.height > 0 && r.top >= d.top - 1 && r.bottom <= d.bottom + 1 })()""")
         page.locator(".pg-poignee").tap()
         self.assertIn("Catégorie de réponse opposée", page.locator(".pg-fiche-corps").inner_text())
         for b in page.locator(".pg button:visible, .pg select:visible").all():

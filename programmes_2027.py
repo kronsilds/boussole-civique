@@ -62,8 +62,11 @@ def octets(x: Any) -> bytes:
 class Sources:
     """Base, export et corpus d'un dossier principal, lus une fois."""
 
-    def __init__(self, racine: Path):
+    def __init__(self, racine: Path, ici: Path | None = None):
+        """`ici` : dossier de travail ; ses styles et images archives passent avant ceux du dossier principal, qui n'est que lu."""
         self.racine, self.corpus = racine, racine / "corpus_programmes"
+        locales = (ici or racine) / "corpus_programmes" / RESSOURCES
+        self.ressources = locales if locales.is_dir() else self.corpus / RESSOURCES
         self.base = lire(racine / "donnees/base_2027.json")
         self.export = lire(racine / "donnees/donnees_interface_2027.json")
         self.manifeste = lire(self.corpus / "manifest.json")["documents"]
@@ -245,7 +248,8 @@ ATTRIBUTS = frozenset("class id lang dir colspan rowspan scope alt width height 
 ATTRIBUTS_SVG = frozenset("""viewbox d cx cy r rx ry x y x1 y1 x2 y2 points fill stroke stroke-width stroke-linecap stroke-linejoin
 fill-rule clip-rule transform opacity fill-opacity stroke-opacity preserveaspectratio""".split())
 SVG = frozenset("svg g path circle ellipse line polyline polygon rect".split())
-IMAGES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+# Un SVG archive n'entre que comme image (<img>, fond) : le navigateur n'y execute aucun script et n'y charge rien.
+IMAGES = {"image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"}
 DATA = re.compile(r"data:(?:image/(?:png|jpe?g|gif|webp)|font/(?:woff2?|ttf|otf)|application/(?:font-woff2?|x-font-(?:woff|ttf)))(?:;[\w=-]+)*;base64,[A-Za-z0-9+/=\s]*", re.I)
 URL_CSS = re.compile(r"""url\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|([^)"']*))\s*\)""", re.I)
 FENETRE = 8   # pixels d'un « vh » : le cadre a la hauteur de la page, un bloc « 100vh » le ferait grandir sans fin
@@ -254,6 +258,8 @@ FENETRE = 8   # pixels d'un « vh » : le cadre a la hauteur de la page, un bloc
 STYLE_SECOURS = """html{font:16px/1.6 "Segoe UI",system-ui,sans-serif;color:#1d1b17;background:#fff}body{max-width:860px;margin:0 auto;padding:24px 28px}
 h1,h2,h3,h4{line-height:1.25}img,svg{max-width:100%}svg{width:20px;height:20px}ul,ol{padding-left:24px}nav ul{padding:0;list-style:none}
 nav li{display:inline-block;margin-right:12px;font-size:13px}button{font:inherit;text-align:left;border:0;background:none;padding:0}table{border-collapse:collapse}td,th{padding:4px 8px;border:1px solid #ddd}"""
+# Base que Tailwind pose par script : sans elle, les blocs debordent de leur case.
+STYLE_BASE_SCRIPT = "*,*::before,*::after{box-sizing:border-box}button{border:0;background:none;padding:0;font:inherit;color:inherit}"
 # Apres eux : rien ne bouge, rien ne se colle, rien n'attend un script pour paraitre.
 STYLE_INERTE = """html{overflow:hidden!important}body{overflow:visible!important}html,body{height:auto!important;max-height:none!important}*,*::before,*::after{animation:none!important;transition:none!important}
 .elementor-invisible{visibility:visible!important}a,button,summary{cursor:default!important}
@@ -266,8 +272,8 @@ STYLE_INERTE = """html{overflow:hidden!important}body{overflow:visible!important
 class Ressources:
     """Feuilles de style, images et polices deja archivees sur ce PC. Aucun telechargement : ce qui manque est liste."""
 
-    def __init__(self, corpus: Path):
-        self.dossier = corpus / RESSOURCES
+    def __init__(self, dossier: Path):
+        self.dossier = dossier
         index = self.dossier / "index.json"
         self.connues: dict[str, dict[str, Any]] = lire(index) if index.is_file() else {}
         self.manquantes: dict[str, str] = {}   # adresse -> nature
@@ -309,6 +315,8 @@ def css_inerte(css: str, base: str, ressources: Ressources | None = None, profon
                 return css_inerte(lu[0].decode("utf-8", "replace"), url, ressources, profondeur + 1)
         return ""
 
+    polices = {"lues": 0, "absentes": 0}
+
     def adresse(m: re.Match[str]) -> str:
         brut = next((g for g in m.groups() if g is not None), "").strip()
         if DATA.fullmatch(brut):
@@ -318,6 +326,8 @@ def css_inerte(css: str, base: str, ressources: Ressources | None = None, profon
             suffixe = urlsplit(url).path.rsplit(".", 1)[-1].lower()
             nature = "police" if suffixe in ("woff", "woff2", "ttf", "otf", "eot") else "image"
             donnees = ressources.en_donnees(url, nature)
+            if nature == "police":
+                polices["lues" if donnees else "absentes"] += 1
             if donnees:
                 return f'url("{donnees}")'
         return "none"
@@ -325,6 +335,8 @@ def css_inerte(css: str, base: str, ressources: Ressources | None = None, profon
     css = re.sub(r"@import\b[^;]*;?", importer, css, flags=re.I)
     css = re.sub(r"@(?:charset|namespace)\b[^;]*;?", "", css, flags=re.I)
     css = URL_CSS.sub(adresse, css)
+    if polices["absentes"] and not polices["lues"]:   # police d'icones absente : ses signes seraient des carres vides
+        css = re.sub(r"""(content\s*:\s*)(["'])(?:\\[ef][0-9a-f]{3}|[\ue000-\uf8ff])\2""", r'\1""', css, flags=re.I)
     css = re.sub(r'url\(\s*(?!"data:)', "x-retire(", css, flags=re.I)   # adresse mal fermee : rien ne reste a interpreter
     css = re.sub(r"(?:-webkit-)?image-set\s*\(|\bsrc\s*\(|\bimage\s*\(|\bexpression\s*\(|\bpaint\s*\(|-moz-binding|\bbehavior\s*:", lambda m: "x-retire" + ("(" if m[0].endswith("(") else ":" if m[0].endswith(":") else ""), css, flags=re.I)
     css = re.sub(r"(position\s*:\s*)(?:fixed|(?:-webkit-)?sticky)", r"\1relative", css, flags=re.I)
@@ -351,6 +363,7 @@ class Instantane(ProgrammeHTML):
         self.html, self.corps = "", ""
         self.feuilles = {"internes": 0, "externes": 0, "reprises": 0}
         self.images_absentes = 0
+        self.style_par_script = False   # des styles que la page fabrique en s'executant : aucun fichier a archiver
 
     # -- meme decoupage que la collecte, avec la provenance
     def flush(self) -> None:
@@ -456,6 +469,8 @@ class Instantane(ProgrammeHTML):
 
     def _jeter(self, tag: str, d: dict[str, str | None]) -> None:
         self.jetee.append(tag)
+        if tag == "script" and "tailwind" in (d.get("src") or "").lower():
+            self.style_par_script = True
         if tag == "style":
             self.style_en_cours = ([], d.get("media") or "")
 
@@ -523,6 +538,7 @@ class Instantane(ProgrammeHTML):
         manque = self.feuilles["externes"] > self.feuilles["reprises"]
         return ("<!doctype html>\n<html" + self.html + '><head><meta charset="utf-8"><title>Instantané du document</title>'
                 + (f'<style class="{SECOURS}">{STYLE_SECOURS}</style>' if manque else "")
+                + (f'<style class="{SECOURS}">{STYLE_BASE_SCRIPT}</style>' if self.style_par_script else "")
                 + "".join(f"<style>{s}</style>" for s in self.styles) + f"<style>{STYLE_INERTE}</style></head><body{self.corps}>"
                 + "".join(corps) + "</body></html>\n")
 
@@ -552,7 +568,7 @@ def construire(entree: dict[str, Any], src: Sources, deja: Path | None = None) -
     pdf = LecturePDF(brut) if texte["format"] == "pdf" else None
     page_html = None
     if pdf is None:
-        ressources = Ressources(src.corpus)
+        ressources = Ressources(src.ressources)
         page_html = Instantane(entree["url"], ressources)
         page_html.feed(brut.decode("utf-8", errors="replace"))
         page_html.terminer()
@@ -617,8 +633,10 @@ def construire(entree: dict[str, Any], src: Sources, deja: Path | None = None) -
                                            for i, s in enumerate(segments)])
         fichiers["instantane.html"] = page_html.ecrire({nouveau[k]: v for k, v in ancres_html.items()}).encode("utf-8")
         f = page_html.feuilles
-        rendu = {"etat": "complet" if f["externes"] == f["reprises"] and not page_html.images_absentes else "partiel",
-                 "feuilles": f, "images_absentes": page_html.images_absentes, "manquantes": dict(sorted(ressources.manquantes.items()))}
+        manque = f["externes"] > f["reprises"] or page_html.images_absentes or page_html.style_par_script or ressources.manquantes
+        rendu = {"etat": "partiel" if manque else "complet", "feuilles": f, "images_absentes": page_html.images_absentes,
+                 "polices_absentes": sum(n == "police" for n in ressources.manquantes.values()),
+                 **({"style_par_script": True} if page_html.style_par_script else {}), "manquantes": dict(sorted(ressources.manquantes.items()))}
         if not fidele:
             rendu["texte_different"] = True
     courant = src.manifeste.get(entree["document_id"]) or {}
@@ -700,7 +718,7 @@ def main() -> int:
     parser.add_argument("--sources", type=Path, help="Dossier principal (base, export, corpus), lu seulement ; par défaut --racine")
     args = parser.parse_args()
     liste_fichier, sortie = args.racine / LISTE, args.racine / DOSSIER
-    src = Sources(args.sources or args.racine)
+    src = Sources(args.sources or args.racine, args.racine)
     lue = lire(liste_fichier) if liste_fichier.is_file() else {"format": FORMAT, "documents": []}
     if args.action == "ajouter":
         connus = {d["contenu"] for d in lue["documents"]}

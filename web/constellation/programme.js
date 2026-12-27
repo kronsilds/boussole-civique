@@ -258,8 +258,10 @@
     if (vueDe(p) === "texte") out.push(d.format === "pdf" ? "Texte lu dans le PDF : l’ordre peut différer de la page."
       : d.rendu.etat === "partiel" ? "Texte restitué : la mise en page du site n’est pas archivée en entier." : "Texte restitué, sans la mise en page.");
     else if (d.rendu.etat === "partiel") {
-      const f = d.rendu.feuilles, m = f.externes - f.reprises;
-      out.push(`Mise en page partielle : ${m} feuille${m > 1 ? "s" : ""} de style sur ${f.externes + f.internes} non archivée${m > 1 ? "s" : ""}${d.rendu.images_absentes ? ", images absentes" : ""}. Liens et formulaires sont inactifs.`);
+      const r = d.rendu, m = r.feuilles.externes - r.feuilles.reprises, manque = [
+        m && `${m} feuille${m > 1 ? "s" : ""} de style sur ${r.feuilles.externes + r.feuilles.internes} non archivée${m > 1 ? "s" : ""}`,
+        r.style_par_script && "une partie des styles vient d’un script, non exécuté ici", r.images_absentes && "images absentes", r.polices_absentes && "polices et icônes d’origine absentes"].filter(Boolean);
+      out.push(`Mise en page partielle : ${manque.join(", ")}. Liens et formulaires sont inactifs.`);
     }
     return out;
   }
