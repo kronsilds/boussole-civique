@@ -84,7 +84,7 @@ Demande d'Olivier : voir la page telle qu'elle est, avec ses scripts. `relais_si
 | Mélenchon (deux chapitres) | 101 / 101 et 41 / 41 | complet ; menu comparé au vrai site, identique |
 | Attal | 1 / 1 | complet |
 
-Première ouverture : 2 à 3 secondes ; ensuite moins d'une demi-seconde pendant dix minutes (réponses gardées en mémoire, rien sur le disque).
+Contours affichés en 2 à 3 secondes à la première ouverture, puis en 1 à 2 secondes pendant dix minutes (réponses gardées en mémoire, rien sur le disque). Seize ouvertures de suite sur les quatre sites, toutes complètes.
 
 **Ce que la page peut faire, et pas.**
 
