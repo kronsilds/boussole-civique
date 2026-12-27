@@ -154,6 +154,23 @@ class ChaineTests(unittest.TestCase):
             self.assertEqual(self.lancer("--max-cost", "1", "--forcer"), 0)
         self.assertEqual(len(self.mesures()), 3)
 
+    def test_lecture_q2_inachevee_arrete_la_destination_et_se_voit_au_code(self):
+        """Une renotation en attente (3) ou un arret (2) : pas de destination payee sur d'anciennes notes, et la chaine rend ce code."""
+        base = B.lire_json(self.dir / "donnees" / "base_2027.json")
+        B.ecrire_json(self.dir / "donnees" / "base_2027.json", {**base, "meta": {**base["meta"], "questionnaire": "q2"}})
+        for rendu, attendus in ((3, [False]), (2, [False]), (0, [False, True])):
+            appels = []
+            def annoter(c, a):
+                appels.append(getattr(a, "destination", False))
+                return rendu
+            argv = ["x", "--racine", str(self.dir), "mise-a-jour", "--complet", "--no-pull", "--sans-sauvegarde", "--max-cost", "1"]
+            with mock.patch.object(sys, "argv", argv), mock.patch("builtins.print"), mock.patch("pipeline_scoring_2027.load_env_file"), \
+                    mock.patch("rapprochement_2027.arbitrer"), mock.patch.dict("os.environ", {"OPENROUTER_API_KEY": "cle-factice"}), \
+                    mock.patch("update_corpus_2027.run", side_effect=self.faux_run), mock.patch.object(BO, "cmd_annoter", side_effect=annoter), \
+                    mock.patch.object(BO, "classer_sous_themes", return_value=None):
+                self.assertEqual(BO.main(), rendu)
+            self.assertEqual(appels, attendus)
+
     def test_monthly_cap_turns_run_into_plan(self):
         B.ecrire_json(self.dir / "donnees" / "budget_2027.json", {"runs": [{"date": datetime.now().isoformat(), "cout": 5.0}]})
         self.lancer("--max-cost", "1")  # amorce, mais plafond mensuel deja atteint

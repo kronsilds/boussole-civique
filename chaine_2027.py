@@ -9,8 +9,8 @@ Etapes, dans l'ordre :
    extraction des documents nouveaux ou modifies (update_corpus_2027.run) ;
 2. integration : seules les propositions des documents nouveaux ou modifies depuis la derniere integration
    (base.meta.documents_integres) sont rapprochees et integrees ; au premier passage, le corpus actuel sert d'amorce ;
-3. annotation q1 des mesures nouvelles ou modifiees (base passee en q2 : lecture q2, lecture_q2_2027.py, puis la destination
-   de l'argent des mesures dont le budget public augmente ou reduit, destination_q2_2027.py, et pas d'etape 4) ;
+3. annotation q1 des mesures nouvelles ou modifiees (base passee en q2 : lecture q2 par le registre des appels,
+   renotation_q2_2027.py, destination de l'argent comprise, et pas d'etape 4 ; une renotation ne se lance jamais d'ici) ;
 4. complements, dans cet ordre : soc_finalite, degre_rupture puis niveau_revenu ;
    puis sous-theme des mesures nouvelles ou modifiees (sous_themes_2027.completer_classement) ;
    (--sans-annotation : pas d'etapes 3 et 4, par exemple avant une renotation complete) ;
@@ -216,14 +216,18 @@ def chaine(c: dict[str, Path], args: argparse.Namespace, BO: Any) -> int:
             print("== 3-4. Annotation non lancee (--sans-annotation) : sources et integration seulement.")
         elif (BO.charger_base(c).get("meta") or {}).get("questionnaire") == "q2":
             # Base passee en q2 : lecteurs 1 et 2 puis arbitre, en direct, sur les mesures nouvelles ou modifiees
-            print("== 3. Lecture q2 (drex-max, pplx-decider, passe ciblee si besoin, arbitre Terra sur les litiges)")
-            BO.cmd_annoter(c, argparse.Namespace(**commun, complement=None, q2=True, appliquer=False,
-                                                 max_cost=restant() if payant else 0.0))
+            # (destination de l'argent comprise). Une base notee par un autre systeme n'est pas relue ici : code 3, rien ne part.
+            print("== 3. Lecture q2 (deux lecteurs, arbitre sur les desaccords, destination de l'argent)")
+            code = BO.cmd_annoter(c, argparse.Namespace(**commun, complement=None, q2=True, appliquer=False,
+                                                        max_cost=restant() if payant else 0.0)) or 0
             etapes.append("lecture_q2")
-            print("== 3b. Destination de l'argent (A12) des mesures dont le budget public augmente ou reduit")
-            BO.cmd_annoter(c, argparse.Namespace(**commun, complement=None, q2=True, destination=True, appliquer=False,
-                                                 max_cost=restant() if payant else 0.0))
-            etapes.append("destination_q2")
+            if code:
+                print("== 3b. Destination : non lancee, la lecture q2 n'est pas finie (voir ci-dessus).")
+            else:   # il ne reste que les mesures dont une decision humaine a change le budget public apres la lecture
+                print("== 3b. Destination de l'argent (A12) des mesures corrigees a la main")
+                code = BO.cmd_annoter(c, argparse.Namespace(**commun, complement=None, q2=True, destination=True, appliquer=False,
+                                                            max_cost=restant() if payant else 0.0)) or 0
+                etapes.append("destination_q2")
         else:
             print("== 3. Annotation avec le contexte (passage du document et lexique)")
             BO.cmd_annoter(c, argparse.Namespace(**commun, complement=None, contexte=True, tous=True,
@@ -250,7 +254,7 @@ def chaine(c: dict[str, Path], args: argparse.Namespace, BO: Any) -> int:
                          ensure_ascii=False, indent=1))
         cout = depense_depuis(debut, c["logs"])  # lecture des reponses comprise
         if payant and restant() <= 0:
-            code = 3
+            code = code or 3
             print("Plafond atteint : relancer pour finir les etapes restantes (tout ce qui est fait reste en cache).")
         if not payant:
             print("Plan seulement (pas de --max-cost) : aucune etape payante lancee ; les etapes 3 et 4 ne voient les "
