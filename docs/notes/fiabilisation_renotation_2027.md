@@ -13,7 +13,7 @@
 | Plafond, réserve, reprise, doublons | Oui, avec un fournisseur inventé | Coupures et pannes | Vrais fournisseurs |
 | Maximum d'un appel | Le calcul, et le refus si une donnée manque | Avec des limites inventées | Toutes les limites et tous les prix |
 | Masquage du texte envoyé | Oui, sur les 15 628 vraies mesures | | Effet des indices faibles laissés |
-| Application, invariants, retour arrière | Oui, sur une copie des vraies données | | Coupure de courant réelle |
+| Application, invariants, retour arrière | Oui, sur une copie des vraies données | Maintien des votes et des validations | Coupure de courant réelle |
 | Arbitre en batch | Le dépôt et la récolte | Format des réponses | Prix et réglages acceptés en batch |
 | Isolation | La garde arrête notre propre code | | Isolation du système : non prouvée |
 
@@ -95,7 +95,7 @@ Par la vraie commande, sur des copies des vraies données, avec un fournisseur i
 | | 60 tirées au hasard | 400 tirées au hasard | Corpus entier |
 |---|---:|---:|---:|
 | Mesures dans la copie | 75 | 496 | 15 835 |
-| Appels, passage sans incident | 451 | 3 012 | en cours |
+| Appels, passage sans incident | 451 | 3 012 | 99 508 |
 | Appels avec incidents | 458 | 3 020 | non joué |
 | Appels sans réponse, redemandés après accord | 19 | 19 | — |
 | dont payés deux fois | 5 | 5 | — |
@@ -109,7 +109,22 @@ Incidents joués : programme tué pendant un appel, pendant l'écriture d'une r�
 - plafonds tenus ; relance après la fin : aucun appel ;
 - retour arrière à l'octet près.
 
-**Corpus entier** : passage en cours au moment d'écrire, résultat à venir.
+**Corpus entier**, passage sans incident (code du commit `d96a5fa`), compté par un script séparé du code d'application :
+
+| | Avant | Après |
+|---|---:|---:|
+| Mesures, identifiants distincts | 15 835 | 15 835 |
+| Lignes de l'export | 15 252 | 15 252 |
+| Propositions en révision | 541 | 541, lignes identiques |
+| Mesures en attente, non publiées | 376 | 376 |
+| Versions de textes | 28 627 | 28 627, identiques |
+| Mesures notées par le nouveau système | 0 | 15 628 |
+| Anciennes notes gardées entières | | 15 194 sur 15 194 |
+
+- Registre et relevé du fournisseur d'accord sur les 99 508 appels ; aucun répété. Les citations, sources, sujets et rôles de l'export n'ont pas bougé.
+- Retour arrière : base et export identiques à l'octet près, en 23 secondes.
+- Durée : six minutes de préparation, 34 minutes d'appels inventés, deux minutes et demie d'application. La base passe de 194 à 237 Mo, car chaque ancienne note est gardée.
+- Il n'y a aujourd'hui **aucun vote relié ni aucune date de validation dans l'export** : leur maintien n'est vérifié que sur des données d'essai.
 
 En plus, `test_renotation_q2_2027` tue le programme à 14 moments différents, et `test_appels_2027` fait travailler deux programmes à la fois sur le même registre.
 
@@ -181,4 +196,4 @@ python -B .\prevol_renotation_2027.py inventaire --racine "D:\Temp\presid\bousso
 
 - **Tests** : 810 réussis dans 67 fichiers, sur le code final. Cinq tests ou classes de tests d'interface sont sautés : Chromium n'est pas installé pour Playwright. Aucun fichier de `web/` n'a changé.
 - **Manifeste** : 15 628 identifiants, les mêmes que ceux contrôlés par Dot ; 1 492 textes différents, tous par le masquage ; devis inchangé. Empreinte `b1ea778a2eb61a5b36b8375a391f7097f1426e266f0fe4993523791aeb1f8676` (celle de l'ancien texte était `6d58c08f…e921`).
-- **Empreintes** : 158 fichiers de la copie principale (racine et `donnees/`), SHA-256 identiques entre 10 h 12 et 11 h 28 ; 18 dossiers scellés ou en cours de relecture, mêmes tailles et mêmes dates, contenu jamais ouvert. Les autres copies de travail n'ont pas été recontrôlées.
+- **Empreintes** : 158 fichiers de la copie principale (racine et `donnees/`), SHA-256 identiques entre 10 h 12 et 12 h 00 ; 18 dossiers scellés ou en cours de relecture, mêmes tailles et mêmes dates, contenu jamais ouvert. Les autres copies de travail n'ont pas été recontrôlées.

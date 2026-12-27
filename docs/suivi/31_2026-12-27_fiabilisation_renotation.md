@@ -6,7 +6,7 @@ Branche `prevol-renotation`, commits locaux seulement. 0 $, aucun appel, aucune 
 
 - **Verdict : toujours NO-GO.** Le code tient les 16 garanties en simulation (2 au prévol). Il manque les contrats de prix, un premier essai réel, la grille et les lecteurs.
 - **Argent** : maximum réservé avant chaque appel, facture douteuse ou appel sans réponse tranchés par une personne, jamais relancés seuls.
-- **Données** : une renotation s'applique en une fois ou pas du tout ; copie d'avant hors rotation ; retour arrière à l'octet près.
+- **Données** : une renotation s'applique en une fois ou pas du tout ; copie d'avant hors rotation. Simulée sur le corpus entier (99 508 appels inventés) : 541 propositions en révision et 376 mesures en attente intactes, retour arrière à l'octet près.
 - **Masquage** : 1 039 mesures laissaient un indice sûr de leur auteur, 0 avec le nouveau masquage pour les noms connus ; 313 gardent un indice faible, à décider par Olivier.
 - **Effet à la fusion** : la lecture quotidienne des nouveautés s'arrête elle aussi tant que `donnees/contrats_appels_2027.json` n'est pas rempli.
 - **Défauts trouvés en route** : lecteurs mal attribués à l'export (`export_precedent`), rotation des sauvegardes qui comptait les copies mises de côté, vue de la base qui modifiait la mesure, envoi moins cher qui partait après un refus pour plafond. Tous corrigés et testés.
