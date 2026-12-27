@@ -285,6 +285,8 @@ class Corpus:
 
     def __init__(self, export: dict, dessins: dict[str, str] | None = None):
         self.pictos = dessins or {}
+        self.programmes: dict[str, list[str]] = {}   # proposition -> documents ou la lire (programmes_site_2027) ; vide si la rubrique est fermee
+        self.lisibles: dict[str, str] = {}           # adresse d'un document -> sa cle dans cette rubrique
         self.genere = date_fr((export.get("meta") or {}).get("genere_le"))
         self.themes = {t["id"]: t.get("label") or t["id"] for t in export.get("themes") or []}
         self.sources = export.get("sources") or []
@@ -721,6 +723,13 @@ def rattachees(corpus: Corpus, p: dict) -> str:
             '<p class="muted">Comptés une seule fois, avec cette proposition.</p></details>')
 
 
+def dans_document(corpus: Corpus, p: dict) -> str:
+    """Bouton vers le document ou la citation est entouree : celui que cite la fiche, sinon le premier qui la porte."""
+    cles = corpus.programmes.get(p.get("id")) or []
+    cle = next((c for c in cles if corpus.lisibles.get(str(p.get("url") or "").split("#")[0]) == c), cles[0] if cles else None)
+    return f'<a class="bouton" href="/programme/{e(cle)}?proposition={e(p["id"])}">Dans le document</a>' if cle else ""
+
+
 def fiche(corpus: Corpus, p: dict, sujet: bool = True, sur: str | None = None) -> str:
     """`sur` : sous-theme de la page qui montre la fiche, pour que « Voir sur la carte » garde ce sujet."""
     badge = BADGES.get(p.get("badge"))
@@ -736,7 +745,7 @@ def fiche(corpus: Corpus, p: dict, sujet: bool = True, sur: str | None = None) -
     carte = f'data-prop="{e(p.get("id"))}" href="/#carte?sujet={e(sur)}&amp;proposition={e(p.get("id"))}"' if sur else f'href="/#carte?proposition={e(p.get("id"))}"'
     suite = reponses(corpus, p)
     return (f"<article id=\"{e(p.get('id'))}\"><h3>{e(p.get('title'))}</h3>{citation}<p class=\"pied\">"
-            f'<span class="source">{details}</span><a class="bouton" {carte}>Voir sur la carte</a>'
+            f'<span class="source">{details}</span>{dans_document(corpus, p)}<a class="bouton" {carte}>Voir sur la carte</a>'
             f"</p>{rattachees(corpus, p)}{voisins(corpus, p) if suite is None else suite}</article>")
 
 
@@ -854,9 +863,12 @@ def page_candidat(corpus: Corpus, cid: str, adresse: str | None) -> str:
                       f'<span class="comptes"><span><b>{len(liste)}</b></span></span></span></summary><p class="muted">{note}</p>'
                       f'<ul class="passages">{"".join(passage(corpus, q) for q in liste)}</ul></details>')
     if docs:
+        def lire(s: dict) -> str:
+            cle = corpus.lisibles.get(str(s.get("url") or "").split("#")[0])
+            return f' <a href="/programme/{e(cle)}">Lire avec ses propositions</a>' if cle else ""
         corps += f'<h2>Documents lus ({nb(len(docs))})</h2><ul class="docs">' + "".join(
             f'<li>{lien(s.get("url"), e(s.get("titre") or s.get("url") or "Document sans titre"))} <span class="muted">'
-            f'{e(date_fr(s.get("date")))}{" · " if date_fr(s.get("date")) else ""}{pluriel(s["n"])}</span></li>'
+            f'{e(date_fr(s.get("date")))}{" · " if date_fr(s.get("date")) else ""}{pluriel(s["n"])}</span>{lire(s)}</li>'
             for s in docs) + "</ul>"
     return gabarit(f"Programme de {c['name']} pour la présidentielle 2027",
                    f"{pluriel(total)} de {c['name']}, citées mot pour mot avec le lien vers la source, sur {pluriel(len(themes), 'thème')}.",
@@ -1035,10 +1047,10 @@ def page_sous_theme(corpus: Corpus, s: str, adresse: str | None) -> str:
                    corpus.adresse_sous(s), adresse, barre_haut, corps, corpus.genere)
 
 
-def pages(export: dict, adresse: str | None = None, dessins: dict[str, str] | None = None) -> dict[str, str]:
+def pages(export: dict, adresse: str | None = None, dessins: dict[str, str] | None = None, corpus: Corpus | None = None) -> dict[str, str]:
     """Toutes les pages : chemin publie -> HTML. `adresse` : adresse canonique du site, terminee par /.
-    `dessins` : pictos des themes (`pictos(page)`)."""
-    corpus = Corpus(export, dessins)
+    `dessins` : pictos des themes (`pictos(page)`). `corpus` : celui de l'export s'il est deja construit."""
+    corpus = corpus or Corpus(export, dessins)
     if not corpus.candidats:
         return {}
     out = {RACINE: page_liste(corpus, adresse)}

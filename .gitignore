@@ -64,3 +64,5 @@ __pycache__/
 !/archives/donnees/selection_*.json
 !/archives/donnees/schema_et_donnees_exemple.json
 donnees/recherche_sens_2027.*
+# Programmes annotes (programmes_2027.py generer) : images et pages de documents de tiers, refaites depuis le corpus
+/donnees/programmes/

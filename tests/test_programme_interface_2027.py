@@ -1,0 +1,321 @@
+"""Page /programme/ dans un vrai navigateur, avec le petit dossier de programmes_exemple.py et le vrai serveur, sur ce PC.
+
+Ce que ces tests protegent : une proposition a un seul contour, a sa place et a toutes les echelles ; les quatre relations et les
+absences ne se confondent pas ; l'adresse suffit a retrouver ce qu'on lisait ; la page archivee n'execute et n'appelle rien.
+Navigateur : Chromium de Playwright, ou celui de PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ; sans lui, les tests sont sautes."""
+import os
+import shutil
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+
+import programmes_exemple as X
+import serveur_constellation_2027 as SC
+from test_programmes_2027 import OUTILS
+
+GARDE = ".pg-trace.garde"
+RELATIONS = {"m-b-1": ("oppose", "Catégorie de réponse opposée"), "m-b-2": ("meme", "Même catégorie de réponse"), "m-b-3": ("autre", "Autre catégorie"),
+             "m-b-4": ("sans", "Même sujet, réponses non comparables")}
+
+
+@unittest.skipUnless(OUTILS, "pdfplumber, pypdfium2 et Pillow sont facultatifs")
+class ProgrammeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            raise unittest.SkipTest("Test navigateur facultatif, installer Playwright et Chromium")
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        executable = os.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
+        if not executable and not Path(pw.chromium.executable_path).is_file():
+            raise unittest.SkipTest("Chromium absent, installer le navigateur Playwright ou définir PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
+        cls.navigateur = pw.chromium.launch(executable_path=executable)
+        cls.addClassCleanup(cls.navigateur.close)
+        cls.dir = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.dir, ignore_errors=True)
+        cls.cles = X.atelier(cls.dir)
+        X.generer(cls.dir)
+        ici = Path(SC.__file__).parent
+        shutil.copytree(ici / "web/constellation", cls.dir / "web/constellation")
+        shutil.copy(ici / "web/constellation_2027.html", cls.dir / "web")
+        cls.base = cls.servir(programmes=True)
+
+    @classmethod
+    def servir(cls, **options):
+        srv = SC.Serveur(("127.0.0.1", 0), SC.fabriquer_handler(cls.dir, **options))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        cls.addClassCleanup(srv.server_close)
+        cls.addClassCleanup(srv.shutdown)
+        return f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def setUp(self):
+        self.page = self.ouvrir()
+
+    def ouvrir(self, base=None, **options):
+        contexte = self.navigateur.new_context(**{"reduced_motion": "reduce", "viewport": {"width": 1440, "height": 900}, **options})
+        self.addCleanup(contexte.close)
+        contexte.set_default_timeout(6000)   # tout est local : au-dela, c'est un echec
+        page = contexte.new_page()
+        self.erreurs, self.dehors = [], []
+        page.on("pageerror", lambda e: None if "ViewTransition" in str(e) else self.erreurs.append(e.stack or str(e)))
+        page.on("request", lambda r: None if r.url.startswith((self.base, base or self.base, "data:", "about:")) else self.dehors.append(r.url))
+        return page
+
+    def tearDown(self):
+        self.assertEqual((self.erreurs, self.dehors), ([], []))
+
+    def aller(self, doc, page=None, **q):
+        page = page or self.page
+        page.goto(f"{self.base}/programme/{self.cles.get(doc, doc)}?" + "&".join(f"{k}={self.cles.get(v, v)}" for k, v in q.items()))
+        page.locator("main.pret").wait_for()
+        page.locator(".pg-doc:visible .pg-calque").first.wait_for(state="attached")
+        return page
+
+    def attendre(self, condition):
+        """`wait_for_function` evalue du code dans la page, ce que sa politique de securite interdit."""
+        fin = time.monotonic() + 6
+        while not self.page.evaluate(condition):
+            self.assertLess(time.monotonic(), fin, condition)
+            self.page.wait_for_timeout(40)
+
+    def garde(self, cote="A"):
+        return self.page.locator(f'.pg-doc[data-cote="{cote}"] {GARDE}')
+
+    def param(self, nom, page=None):
+        return (page or self.page).evaluate("n => new URLSearchParams(location.search).get(n)", nom)
+
+    def fiche(self):
+        return self.page.locator(".pg-fiche").inner_text().replace("\xa0", " ")
+
+    def test_quatre_relations_et_leurs_mots(self):
+        teintes = set()
+        for uid, (relation, mots) in RELATIONS.items():
+            with self.subTest(uid):
+                self.aller("pdf", proposition="m-a-1", miroir="web", propositionB=uid)
+                trace = self.garde("B")
+                self.assertEqual((trace.get_attribute("data-id"), trace.get_attribute("data-rel")), (uid, relation))
+                self.assertEqual(self.page.locator(".pg-verdict").first.get_attribute("data-rel"), relation)
+                self.assertIn(mots, self.fiche())
+                self.assertNotEqual(trace.locator(".pg-signe text").text_content(), "")   # jamais la couleur seule
+                self.assertIn(mots, trace.locator(".pg-forme").get_attribute("aria-label"))
+                self.assertIn("Classement automatique, non vérifié", self.fiche())
+                teintes.add(trace.locator(".pg-forme").evaluate("e => getComputedStyle(e).stroke"))
+                self.assertNotIn("data-rel", self.garde("A").evaluate("e => e.outerHTML.slice(0, 80)"))   # A reste a l'encre
+        self.assertEqual(len(teintes), 4)
+
+    def test_cas_mixte_et_categorie_descriptive(self):
+        """Ni l'un ni l'autre ne passe pour un accord : le mixte montre chaque question, le descriptif dit qu'il n'a pas de contraire."""
+        self.aller("pdf", proposition="m-a-7", miroir="web")
+        self.assertEqual(self.garde("B").get_attribute("data-rel"), "mixte")
+        self.assertEqual(self.page.locator(".pg-verdict.petit").evaluate_all("l => l.map(e => e.dataset.rel)"), ["meme", "oppose"])
+        self.assertIn("Résultat différent selon la question", self.fiche())
+        self.aller("pdf", proposition="m-a-8", miroir="web")
+        self.assertEqual(self.garde("B").get_attribute("data-rel"), "categorie")
+        self.assertIn("ne suffit pas à établir un accord", self.fiche())
+
+    def test_sujet_sans_question(self):
+        self.aller("pdf", proposition="m-a-2", miroir="web")
+        self.assertEqual(self.param("propositionB"), "m-b-5")   # B suit le sujet de A
+        self.assertIn("sans question commune", self.fiche())
+        self.assertEqual(self.page.locator(".pg-verdict[data-rel=meme], .pg-verdict[data-rel=oppose]").count(), 0)
+
+    def test_reprise_lue_avec_sa_reference(self):
+        self.aller("pdf", proposition="m-a-1", miroir="web", propositionB="m-b-6")
+        self.assertEqual(self.garde("B").get_attribute("data-rel"), "oppose")
+        self.assertIn("Ce passage redit « Suppression des impôts de production »", self.fiche())
+
+    def test_trois_absences(self):
+        self.aller("pdf", proposition="m-a-1", miroir="delta")
+        self.assertIn("Aucune proposition sur ce sujet dans ce document.", self.fiche())
+        self.assertIn("Dan Delta lus par l’Atlas : 1 proposition", self.fiche())
+        self.assertIsNone(self.param("propositionB"))
+        self.aller("pdf", proposition="m-a-2", miroir="delta")
+        self.assertIn("Cela ne dit pas que Dan Delta n’a pas de position", self.fiche())
+        self.aller("pdf", proposition="m-a-6", miroir="web")   # un principe n'est compare a rien
+        self.assertEqual(self.page.locator(".pg-trace[data-rel]").count(), 0)
+
+    def test_un_contour_exact_a_toutes_les_echelles(self):
+        """Le trace suit les lignes du texte de l'instantane, sans le rectangle qui les engloberait, a 100 comme a 150 %."""
+        ecarts = """() => { const b = document.querySelector('.pg-page'), f = b.querySelector('iframe'), g = b.querySelector('.garde .pg-forme'), z = f.getBoundingClientRect(),
+          k = z.width / f.offsetWidth, q = [...f.contentDocument.querySelectorAll('[data-ancre]')].filter(e => e.dataset.ancre.split(' ').includes(N)).flatMap(e => [...e.getClientRects()]),
+          c = g.getBoundingClientRect(), x = (a, h) => Math.round(z[h] + a * k);
+          return [c.left - x(Math.min(...q.map(r => r.left)), 'left'), c.right - x(Math.max(...q.map(r => r.right)), 'left'), c.top - x(Math.min(...q.map(r => r.top)), 'top'),
+            c.bottom - x(Math.max(...q.map(r => r.bottom)), 'top')].map(Math.abs) }"""
+        for zoom in ("100", "150"):
+            self.aller("web", proposition="m-b-1", vue="original", zoom=zoom)
+            numero = self.page.evaluate("async () => { const d = await (await fetch(location.pathname.replace('/programme/', '/programme/donnees/') + '.json')).json(); return String(d.propositions.findIndex(p => p.id === 'm-b-1')) }")
+            self.assertEqual(self.page.locator(f"{GARDE} path").count(), 1)
+            for e in self.page.evaluate(ecarts.replace("N)", f"'{numero}')")):
+                self.assertLess(e, 6, zoom)
+
+    def test_union_orthogonale(self):
+        self.aller("pdf")
+        f = lambda p: self.page.evaluate("p => Formes.contour(p, 0)", p)
+        self.assertEqual(f([[[10, 0, 90, 10], [0, 10, 50, 20]]]), "M10 0L90 0L90 10L50 10L50 20L0 20L0 10L10 10Z")   # deux lignes, un seul trace
+        self.assertEqual(f([[[0, 0, 20, 10], [22, 0, 50, 10]]]).count("M"), 1)                                      # l'espace entre deux mots n'est pas un trou
+        self.assertEqual(f([[[0, 80, 40, 90], [60, 0, 100, 10]]]).count("M"), 2)                                    # deux colonnes : deux morceaux
+        self.assertEqual(f([]), "")
+
+    def test_une_proposition_sur_deux_pages(self):
+        self.aller("pdf", proposition="m-a-2")
+        self.page.locator('.pg-page[data-n="3"] .pg-calque').wait_for(state="attached")
+        self.assertEqual(self.garde().evaluate_all("l => l.map(g => g.closest('.pg-page').dataset.n)"), ["2", "3"])
+        self.assertIn("2 extraits du document · une seule proposition", self.fiche())
+        self.page.get_by_role("button", name="p. 3", exact=True).click()
+        self.attendre("new URLSearchParams(location.search).get('page') === '3'")
+        self.assertEqual(self.param("proposition"), "m-a-2")
+
+    def test_ancrage_partiel_dit_et_texte_en_secours(self):
+        self.aller("pdf", proposition="m-a-4")
+        self.assertIn("Contour partiel : présent dans le fichier, mais invisible sur la page.", self.fiche())
+        self.aller("pdf", proposition="m-a-3")
+        self.assertEqual(self.page.locator('.pg-trace[data-id="m-a-3"]').count(), 0)
+        self.assertIn("Sans contour sur cette page", self.fiche())
+        self.page.get_by_role("button", name="Texte", exact=True).click()
+        self.page.locator('.pg-trace[data-id="m-a-3"]').wait_for(state="attached")
+        self.assertEqual(self.param("vue"), "texte")
+
+    def test_survol_passager_clic_garde_echap_libere(self):
+        self.aller("web")
+        forme = self.page.locator('.pg-trace[data-id="m-b-2"] .pg-forme')
+        forme.hover()
+        self.page.locator(".pg-etat", has_text="Aperçu").wait_for()
+        self.assertIsNone(self.param("proposition"))
+        self.page.locator(".pg-fil").hover()
+        self.page.locator(".pg-fiche h2", has_text="Lire ce programme").wait_for()
+        forme.click()
+        self.page.locator(".pg-etat", has_text="Proposition gardée").wait_for()
+        self.assertEqual(self.param("proposition"), "m-b-2")
+        self.page.locator('.pg-trace[data-id="m-b-3"] .pg-forme').hover()   # un apercu n'efface pas ce qu'on garde
+        self.page.locator(".pg-fiche h2", has_text="Impôts gardés").wait_for()
+        self.assertEqual(self.param("proposition"), "m-b-2")
+        self.page.keyboard.press("Escape")
+        self.assertIsNone(self.param("proposition"))
+
+    def test_au_clavier(self):
+        self.aller("web")
+        self.assertEqual(self.page.locator('.pg-doc[data-cote="A"] .pg-forme[tabindex="0"]').count(), 1)   # un seul arret de tabulation
+        self.page.locator('.pg-doc[data-cote="A"] .pg-forme[tabindex="0"]').focus()
+        self.page.keyboard.press("ArrowDown")
+        self.attendre("document.activeElement.dataset.id && document.activeElement.dataset.id !== 'm-b-7'")
+        vise = self.page.evaluate("document.activeElement.dataset.id")
+        self.page.keyboard.press("Enter")
+        self.attendre("new URLSearchParams(location.search).has('proposition')")
+        self.assertEqual(self.param("proposition"), vise)
+        self.assertEqual(self.page.evaluate("document.activeElement.getAttribute('aria-pressed')"), "true")
+        for bouton in self.page.locator(".pg button:visible").all():
+            self.assertTrue((bouton.get_attribute("aria-label") or bouton.inner_text()).strip())
+
+    def test_l_adresse_retrouve_la_vue_et_l_historique_la_remonte(self):
+        self.aller("pdf", proposition="m-a-1")
+        self.page.get_by_role("button", name="Miroir", exact=True).click()
+        self.attendre("new URLSearchParams(location.search).has('propositionB')")
+        self.page.locator('.pg-doc[data-cote="B"]').get_by_role("button", name="Agrandir").click()
+        self.assertEqual((self.param("zoomB"), self.param("zoom")), ("125", None))   # chaque document a son echelle
+        adresse, fiche = self.page.url, self.fiche()
+        self.page.reload()
+        self.page.locator("main.pret").wait_for()
+        self.assertEqual((self.page.url, self.fiche()), (adresse, fiche))
+        self.page.locator('.pg-doc[data-cote="B"] .pg-trace[data-id="m-b-3"] .pg-forme').click()
+        self.assertEqual(self.param("propositionB"), "m-b-3")
+        self.page.go_back()
+        self.page.locator(f'.pg-doc[data-cote="B"] {GARDE}[data-id="{self.param("propositionB")}"]').wait_for(state="attached")
+        self.assertEqual(self.page.url, adresse)
+        self.page.go_back()
+        self.page.locator("main:not(.miroir)").wait_for()
+        self.assertEqual(self.param("proposition"), "m-a-1")
+
+    def test_inverser(self):
+        self.aller("pdf", proposition="m-a-1", miroir="web", propositionB="m-b-1")
+        self.page.get_by_role("button", name="Inverser").click()
+        self.attendre(f"location.pathname.endsWith('{self.cles['web']}')")
+        self.assertEqual((self.param("proposition"), self.param("propositionB"), self.param("miroir")), ("m-b-1", "m-a-1", self.cles["pdf"]))
+        self.assertEqual(self.garde("B").get_attribute("data-rel"), "oppose")
+
+    def test_page_archivee_inerte(self):
+        self.aller("web", vue="original")
+        cadre = self.page.locator(".pg-cadre iframe")
+        self.assertEqual(cadre.get_attribute("sandbox"), "allow-same-origin")
+        self.assertIsNone(self.page.evaluate("window.PIRATE ?? document.querySelector('iframe').contentWindow.PIRATE ?? null"))
+        self.assertEqual(cadre.evaluate("f => f.contentDocument.querySelectorAll('script,form,input,iframe,object,embed,link,[href],[src],[onclick]').length"), 0)
+        self.assertEqual(self.page.locator('.pg-trace[data-id="m-b-5"]').count(), 1)   # un bloc qui attendait un script est montre
+        self.assertEqual(self.page.locator('.pg-trace[data-id="m-b-6"]').count(), 1)   # hors du corps de la page : pas coupe pour autant
+        self.assertEqual(cadre.evaluate("f => f.contentDocument.defaultView.getComputedStyle([...f.contentDocument.querySelectorAll('li [data-ancre]')][1]).color"), "rgb(29, 27, 23)")
+        self.assertIn("Mise en page partielle", self.page.locator(".pg-avis").all_inner_texts()[0])
+        self.assertEqual(self.dehors, [])
+
+    def test_pas_de_contour_sur_des_mots_invisibles(self):
+        self.aller("web", vue="original", proposition="m-b-8")
+        self.assertEqual(self.page.locator('.pg-trace[data-id="m-b-8"]').count(), 0)
+        self.assertIn("Sans contour sur cette page : présent dans le fichier, mais invisible sur la page.", self.fiche())
+        self.aller("web", vue="texte", proposition="m-b-8")
+        self.assertEqual(self.page.locator('.pg-trace[data-id="m-b-8"]').count(), 1)
+
+    def test_aller_et_retour_avec_la_carte(self):
+        self.page.goto(f"{self.base}/#carte?affichage=sujet&sujet=impots&candidats=a,b&proposition=m-a-1")
+        lien = self.page.locator("#detail .vers-document").first
+        lien.wait_for()
+        vue = self.page.evaluate("location.hash")
+        lien.click()
+        self.page.locator("main.pret").wait_for()
+        self.assertEqual(self.param("proposition"), "m-a-1")
+        self.assertEqual(self.page.locator(".pg-retour").get_attribute("href"), "/" + vue)
+        self.page.get_by_role("button", name="Miroir", exact=True).click()
+        self.attendre("new URLSearchParams(location.search).has('miroir')")
+        self.assertEqual(self.param("miroir"), self.cles["web"])   # un candidat de la vue quittee, qui parle du sujet
+        self.page.get_by_role("link", name="Sur la carte").click()
+        self.page.locator("#detail .vers-document").first.wait_for()
+        self.assertIn("proposition=m-a-1", self.page.url)
+        self.page.locator("#detail .vers-document").first.click()   # le miroir est retrouve
+        self.page.locator("main.pret.miroir").wait_for()
+        self.assertEqual((self.param("proposition"), self.param("miroir")), ("m-a-1", self.cles["web"]))
+
+    def test_carte_sans_la_rubrique_et_noms_masques(self):
+        ferme = self.servir()
+        page = self.ouvrir(base=ferme)
+        page.goto(f"{ferme}/#carte?affichage=sujet&sujet=impots&proposition=m-a-1")
+        page.locator("#detail .fiche-source").first.wait_for()
+        page.wait_for_load_state("networkidle")
+        self.assertEqual(page.locator(".vers-document").count(), 0)
+        self.page.goto(f"{self.base}/#carte?noms=masques&affichage=sujet&sujet=impots")
+        self.page.wait_for_load_state("networkidle")
+        self.assertEqual(self.page.evaluate("[lireDansDocument(D.proposals.find(p => p.id === 'm-a-1')).length, lireProgrammeDe('a').length]"), [0, 0])
+
+    def test_parametres_hostiles_ignores(self):
+        self.page.goto(f"{self.base}/programme/{self.cles['pdf']}?miroir=https://{X.TIERS}/&proposition=%3Cimg%20src=x%3E&zoom=9999&page=-3&carte=x%3Deco%22%3E%3Cscript%3E&vue=data:")
+        self.page.locator("main.pret").wait_for()
+        self.assertEqual(self.page.locator(".miroir, .garde").count(), 0)
+        self.assertTrue(self.page.locator(".pg-retour").get_attribute("href").startswith("/#carte?"))
+        self.assertEqual(self.page.locator("main script, main img[src='x']").count(), 0)
+
+    def test_telephone(self):
+        page = self.ouvrir(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
+        self.page = page
+        self.aller("pdf", proposition="m-a-1", miroir="web")
+        self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 375)
+        self.assertEqual(page.locator(".pg-doc:visible").count(), 1)
+        self.assertEqual(page.locator(".pg-fiche-corps:visible").count(), 0)   # on arrive sur le document
+        page.get_by_role("button", name="B · Bravo").tap()
+        self.assertEqual(page.locator(".pg-doc:visible").get_attribute("data-cote"), "B")
+        self.assertTrue(self.garde("B").evaluate("g => { const r = g.getBoundingClientRect(), d = g.closest('.pg-defile').getBoundingClientRect(); return r.top >= d.top - 1 && r.bottom <= d.bottom + 1 }"))
+        page.locator(".pg-poignee").tap()
+        self.assertIn("Catégorie de réponse opposée", page.locator(".pg-fiche-corps").inner_text())
+        for b in page.locator(".pg button:visible, .pg select:visible").all():
+            self.assertGreaterEqual(b.bounding_box()["height"], 24)
+
+    def test_mouvement_reduit_et_theme(self):
+        self.aller("web", proposition="m-b-1")
+        self.assertEqual(self.page.evaluate("document.getAnimations().length"), 0)
+        fond = "getComputedStyle(document.querySelector('.pg-fiche')).backgroundColor"
+        clair = self.page.evaluate(fond)
+        self.page.evaluate("document.documentElement.dataset.theme = 'dark'")
+        self.attendre("document.documentElement.dataset.dark === '1'")
+        self.assertNotEqual(self.page.evaluate(fond), clair)
+
+
+if __name__ == "__main__":
+    unittest.main()

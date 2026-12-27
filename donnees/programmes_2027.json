@@ -1,0 +1,75 @@
+{
+ "format": 1,
+ "documents": [
+  {
+   "cle": "dupont-aignan-5091a9",
+   "candidat": "dupont-aignan",
+   "document_id": "5091a9331e5778da241a6d35",
+   "contenu": "d2f09814c6557e9df8cd91e8f870c2c0c4cfd641ec6f3eca3a7e27c9ea6c6e09",
+   "url": "https://www.dupontaignan.fr/wp-content/uploads/2026/11/Economie-2026_11-12_Livret.pdf",
+   "titre": "Livret Économie : Produire en France et récompenser le travail (30 mesures, 12 nov. 2026)",
+   "date": null,
+   "publication": "prive"
+  },
+  {
+   "cle": "villepin-71013a",
+   "candidat": "villepin",
+   "document_id": "71013a5ef04fb5e12d8289c4",
+   "contenu": "ed0608a1af5ceb1a7365d8c7fe9d0eb78b04b723a7d0f44972e7c070ed51097a",
+   "url": "https://lafrancehumaniste.fr/programme/economie.html",
+   "titre": "Projet économique : 20 propositions pour 2027 (« Rouvrir les sources de l’abondance »)",
+   "date": null,
+   "publication": "prive"
+  },
+  {
+   "cle": "retailleau-6f55d0",
+   "candidat": "retailleau",
+   "document_id": "6f55d04ef9ce5562d3acee99",
+   "contenu": "565c5aad02f71b68dfe9ee7756c4ecdf5c145a3c946e133af77f68755cb9f554",
+   "url": "https://republicains.fr/nos-propositions/",
+   "titre": "Nos propositions pour la France (livrets thématiques des Républicains)",
+   "date": null,
+   "publication": "prive"
+  },
+  {
+   "cle": "melenchon-644981",
+   "candidat": "melenchon",
+   "document_id": "6449817474bf2fdf77069ec8",
+   "contenu": "1c6ad17cb8dab260753f6048e72d0555158f3b48277c71e18734a62941cc6116",
+   "url": "https://melenchon2027.fr/programme/livre/pour-une-bifurcation-ecologique-et-sociale/chapitre3",
+   "titre": "L'Avenir en commun – Le programme de la Nouvelle France (5e édition, 2026)",
+   "date": "2026-11-06",
+   "publication": "prive"
+  },
+  {
+   "cle": "melenchon-1e54e3",
+   "candidat": "melenchon",
+   "document_id": "1e54e323f7e30256dbb3071a",
+   "contenu": "54241b910b9f0da6f670b828cc69a10f324474d65234fe5ce0068c4006a826ce",
+   "url": "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre3",
+   "titre": "L'Avenir en commun – Le programme de la Nouvelle France (5e édition, 2026)",
+   "date": "2026-11-06",
+   "publication": "prive"
+  },
+  {
+   "cle": "attal-b4ee5a",
+   "candidat": "attal",
+   "document_id": "b4ee5a5fe3e1369378de13be",
+   "contenu": "ede0bbae966d49443a309c0ed41bc2835350cff09bc489fd22d38cf1b4b24f6c",
+   "url": "https://attalpresident.fr/programme/mesures/stabilite-prix-electricite",
+   "titre": "Garantir la stabilité des prix de l'électricité sur cinq ans",
+   "date": null,
+   "publication": "prive"
+  },
+  {
+   "cle": "le-pen-861407",
+   "candidat": "le-pen",
+   "document_id": "861407073dc9ca841a2006bd",
+   "contenu": "8bc4d891a6011ab2f219bfefbdbd2b9eb75e2c47f8182a74ab64faf09b7e8ed4",
+   "url": "https://rassemblementnational.fr/documents/202406-programme.pdf",
+   "titre": "« L'union fait la France – Un projet, une méthode » (programme du RN, législatives 2024)",
+   "date": "2024-06-25",
+   "publication": "prive"
+  }
+ ]
+}

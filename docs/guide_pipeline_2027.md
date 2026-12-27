@@ -660,6 +660,24 @@ fausse va dans `refus`, une suite que la règle ne voit pas dans `ajouts` ; `--e
 "ajouts": [{"contenu": "<content_hash>", "segment": "s00089", "citation": "<empreinte>", "fin": {"texte": "<texte exact>", "page": 91}}]
 ```
 
+### Programmes annotés (`programmes_2027.py`)
+
+Prépare la rubrique `/programme/` : le document de campagne et, par-dessus, la place exacte de chaque proposition publiée. Gratuit, hors ligne, sans
+effet sur la base ni sur l'export. Demande pdfplumber, pypdfium2 et Pillow. Résultats, limites et sécurité :
+[note](notes/programme_augmente_2027.md) ; droits : [note](notes/programme_augmente_droits_2027.md).
+
+```powershell
+python .\programmes_2027.py plan                  # bilan des documents de donnees/programmes_2027.json ; rien n'est écrit
+python .\programmes_2027.py generer               # écrit donnees/programmes/ (ignoré par git), environ une minute
+python .\programmes_2027.py controler             # refait tout et compare : 0 écart attendu
+python .\programmes_2027.py ressources            # styles et images qui manquent aux pages web ; rien n'est téléchargé
+python .\programmes_2027.py ajouter EMPREINTE     # inscrit un document du corpus (SHA-256 du contenu)
+python .\serveur_constellation_2027.py --programmes   # ouvre la rubrique, sur ce PC seulement
+```
+
+Dans une copie de travail, ajouter `--sources "D:\Temp\presid\boussole civique"` aux cinq premières commandes : ce dossier n'est que lu. Relancer
+`generer` après un export qui change des citations ; sinon, les propositions concernées perdent leur contour et la page le dit.
+
 ### Tableau de bord local
 
 ```powershell
