@@ -145,11 +145,18 @@ class PassageTests(Base):
     def test_les_vrais_contrats_arretent_avant_tout_envoi(self):
         """Sans --simuler : les contrats de production ne sont pas établis. Le refus vient avant la lecture d'une clé et avant toute connexion."""
         d = self.copie("reel")
+        code, s = cli(d, "annoter", "--q2", *FINI)
+        self.assertNotEqual(code, 0)
+        self.assertIn("Copie de simulation", s)   # une copie marquée ne sert jamais à payer
+        (d / SIM.TEMOIN).unlink()
         shutil.copy(RACINE / "donnees" / "contrats_appels_2027.json", d / "donnees")
         code, s = cli(d, "annoter", "--q2", *FINI)
         self.assertEqual(code, 2, s)
         self.assertIn("coût maximal non prouvé", s)
         self.assertEqual(comparable(d), comparable(self.dir / "depart"))
+        r = SIM.AP.Registre(d / "donnees" / "appels_2027.sqlite", simulation=False)
+        self.assertEqual((r.campagne_ouverte(), r.compte()), (None, 0))   # remplir les contrats ensuite ne heurte aucune campagne figée
+        r.fermer()
 
     def test_simuler_refuse_la_vraie_base(self):
         d = self.copie("vraie")

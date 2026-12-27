@@ -278,8 +278,9 @@ def controler(copie: Path) -> dict[str, Any]:
         doubles = [e[:12] for e, n in vus.items() if n > 1 and not any(lignes[(e, k)]["etat"] in ("illisible", "refuse", "abandonne") for k in range(1, n) if (e, k) in lignes)]
         passages = r.lignes("SELECT id, plafond, compte FROM passages")
         facture = sum(AP.pico(x["cout"]) for x in releve)
-        return {"appels_recus_par_le_fournisseur": len(releve), "facture_reelle": AP.dollars(facture), "compte_par_le_registre": etat["compte"], "etats": etat["appels"],
-                "controles": {"aucun appel reçu sans réservation": not sans, "aucun envoi payé deux fois": not doubles,
+        repayes = sum(n > 1 for n in Counter(x["e"] for x in releve if x["cout"]).values())
+        return {"appels_recus_par_le_fournisseur": len(releve), "envois_payes_deux_fois_apres_decision_ou_second_essai": repayes, "facture_reelle": AP.dollars(facture), "compte_par_le_registre": etat["compte"], "etats": etat["appels"],
+                "controles": {"aucun appel reçu sans réservation": not sans, "aucun envoi répété sans raison enregistrée": not doubles,
                               "registre au moins égal à la facture": r.compte() >= facture - AP.pico(1e-9) * len(releve),
                               "aucun passage au-dessus de son plafond": all(p["compte"] <= p["plafond"] for p in passages),
                               "comptes et base du registre intègres": etat["comptes_justes"] and etat["integrite"] == "ok"}}

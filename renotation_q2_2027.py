@@ -294,9 +294,16 @@ class Session:
         if getattr(args, "simuler", None) is not None:
             import simulation_q2_2027 as SIM
             self.sim = SIM.ouvrir(c, args.simuler)
+        elif (args.max_cost > 0 or getattr(args, "batch_collect", False)) and (c["donnees"].parent / "SIMULATION.json").exists():
+            raise ValueError("Copie de simulation : ajouter --simuler. Rien n'est payé sur une copie.")
         self.contrats = self.sim.contrats if self.sim else AP.lire_contrats(c["contrats"])
         self.agit = args.max_cost > 0 or any(getattr(args, x, False) for x in ("batch_collect", "appliquer"))
         self.registre = self._registre() if self.agit or c["appels"].exists() else None
+
+    def verifier_contrats(self) -> None:
+        """Contrats de tous les modèles, pas seulement celui du premier appel. Lève `AP.MaximumInconnu`."""
+        for x in (*L.LECTEURS, L.ARBITRE):
+            AP.Contrat(x, self.contrats.get(x))
 
     def _registre(self) -> AP.Registre:
         return AP.Registre(self.c["appels"], simulation=bool(self.sim), durable=not self.sim or self.sim.durable)
@@ -314,8 +321,7 @@ class Session:
         """Un passage payant sous --max-cost ; rend la raison d'un arrêt, ou None s'il est allé au bout."""
         from llm_logging_2027 import LLMJournal
         args, arret = self.args, None
-        for x in (*L.LECTEURS, L.ARBITRE):   # contrats de tous les modèles avant le premier envoi, pas seulement celui du premier
-            AP.Contrat(x, self.contrats.get(x))
+        self.verifier_contrats()
         envoyer = self.envoyer()
         passage = self.registre.ouvrir_passage(AP.pico(args.max_cost), campagne)
         self.c["logs"].mkdir(parents=True, exist_ok=True)
@@ -394,6 +400,7 @@ def _lecture(c: dict[str, Path], args: Any, executer: Any, APP: Any, base: dict[
         if renotation and total is None and not (ouverte and ouverte["plafond"]):
             print(f"La base est notée par un autre système : ceci est une renotation ({len(mesures)} mesures). Elle se lance à part, avec --plafond-total. Aucun appel.")
             return 3
+        s.verifier_contrats()   # avant d'ouvrir la campagne : les remplir ensuite changerait un système déjà figé
         libre = ouverte is not None and ouverte["plafond"] is None and not renotation   # lecture courante : les nouveautés du jour s'ajoutent
         campagne = s.registre.ouvrir_campagne({**ren.manifeste(), "textes": {m["uid"]: it for m, it in zip(mesures, items)}}, systeme(s.contrats),
                                               AP.pico(total) if total else None, getattr(args, "nouvelle_campagne", False) or libre)
