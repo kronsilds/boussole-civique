@@ -81,6 +81,16 @@ background:var(--carte);color:var(--encre);font:500 13px/1.35 "Segoe UI",system-
 .pg-rel{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 10px;border:1px solid var(--rel,var(--trait));border-radius:999px;background:var(--carte);color:var(--encre);font:inherit;text-align:left;cursor:pointer}
 .pg-rel b{color:var(--rel);font-weight:700}.pg-rel:hover{background:var(--creux)}.pg-rel.vide{cursor:default;color:var(--texte)}
 
+/* Les titres des propositions du document, sous le bouton qui en donne le nombre. */
+.pg-ouvre-liste{gap:.35em;flex:none}.pg-ouvre-liste::after{content:"";width:6px;height:6px;margin:-3px 0 0 4px;border:solid;border-width:0 1.6px 1.6px 0;rotate:45deg}.pg-ouvre-liste[aria-expanded=true]::after{rotate:225deg;margin-top:3px}
+.pg-doc{position:relative}.pg-menu{position:absolute;right:10px;z-index:4;display:flex;flex-direction:column;width:min(560px,100% - 20px);max-height:min(70%,100% - var(--haut,60px) - 12px);padding:8px;gap:6px;border:1px solid var(--trait);border-radius:14px;background:var(--carte);box-shadow:0 10px 34px rgb(30 22 8/.2)}
+.pg-menu input{flex:none;min-height:36px;padding:6px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);color:var(--encre);font:inherit;font-size:14px}
+.pg-menu ul{position:relative;flex:1;min-height:0;margin:0;padding:0;overflow:auto;list-style:none;overscroll-behavior:contain;scrollbar-width:thin;outline:none}.pg-menu li[hidden]{display:none}.pg-menu p{margin:4px 10px 8px}
+.pg-menu li>button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:36px;padding:7px 10px;border:0;border-radius:9px;background:none;color:var(--encre);font:inherit;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
+.pg-menu li>button>span{flex:1}.pg-menu li>button:hover{background:var(--creux)}.pg-menu :is(button,input):focus-visible{outline:2px solid var(--encre);outline-offset:-2px}
+.pg-menu [aria-current]{background:var(--creux);font-weight:600}.pg-menu small{flex:none;color:var(--gris);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}.pg-menu b{flex:none;color:var(--rel)}
+@media (max-width:860px){.pg-ouvre-liste>span{display:none}.pg-menu{left:6px;right:6px;width:auto}.pg-menu li>button{min-height:44px}}
+
 /* La fiche est celle de la carte (style.css, affichages.css) : ici, sa place dans la page et ce qui l'entoure. */
 .pg .side.pg-fiche{position:static;align-self:stretch;height:auto;gap:8px}
 #app .side.pg-fiche .detail{flex:1;min-height:0;display:flex;flex-direction:column;padding:0;overflow:clip}
@@ -109,7 +119,7 @@ main.pg{padding:0 6px 6px;gap:6px}.pg-tete{gap:4px}.pg-fil .fil li:not(:nth-last
 .pg-plan,.miroir .pg-plan{display:flex;flex-direction:column;gap:6px}.pg-doc{flex:1}
 .miroir[data-cote=A] .pg-doc[data-cote=B],.miroir[data-cote=B] .pg-doc[data-cote=A]{display:none}
 .pg-doc-tete{padding:7px 9px;gap:5px}.pg-l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pg-defile{padding:8px 6px}.pg-pied{display:none}
-.pg-l1 b{display:none}.pg-l3{flex-wrap:nowrap}.pg-l3 .pg-btn{padding-inline:9px}.pg .side.pg-fiche{flex:none;height:54px;gap:0;background:var(--carte);border:1px solid var(--trait);border-radius:14px;overflow:hidden}.pg .side.pg-fiche.ouverte{height:min(58%,520px)}
+.pg-plan:has(.pg-fiche.ouverte) .pg-doc-tete>:not(.pg-l1){display:none}.pg-l1 b{display:none}.pg-l3{flex-wrap:nowrap}.pg-l3 .pg-btn{padding-inline:9px}.pg .side.pg-fiche{flex:none;height:54px;gap:0;background:var(--carte);border:1px solid var(--trait);border-radius:14px;overflow:hidden}.pg .side.pg-fiche.ouverte{height:min(58%,520px)}
 #app .side.pg-fiche .detail{border:0;border-radius:0;box-shadow:none}.pg-barre{padding:4px 10px}.pg-fiche:not(.ouverte) :is(.detail,.pg-barre,.pg-suite){display:none!important}
 #app .side .card.pg-suite{max-height:none;margin-top:14px;border-width:1px 0 0;border-radius:0;box-shadow:none;padding-inline:0}
 .pg-poignee{display:flex;flex:none;align-items:center;gap:10px;min-height:52px;padding:6px 14px;border:0;background:none;color:var(--encre);font:inherit;text-align:left;cursor:pointer}

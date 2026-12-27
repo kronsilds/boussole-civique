@@ -16,6 +16,9 @@ Variante d'essai « en direct » (--programmes-direct, docs/notes/programme_dire
     /programme/direct/instantane/<cle>       la page archivee, sans les reperes poses d'avance
     /programme/direct/original/<cle>         le PDF archive, octet pour octet, par tranches
 
+Avec --programmes-reels en plus, une page web se montre aussi telle que son site la sert aujourd'hui, avec ses scripts : elle vient d'un
+autre port de cette machine (relais_site_2027.py), jamais d'ici.
+
 Ferme par defaut : le serveur ne l'ouvre qu'avec --programmes, sur cette machine seulement. Les documents appartiennent a leurs
 auteurs ; ils ne partent ni dans le depot, ni dans le paquet (docs/notes/programme_augmente_droits_2027.md).
 
@@ -88,6 +91,7 @@ class Programmes:
     def __init__(self, racine: Path, archive: Path | None = None):
         """`archive` : dossier principal dont le corpus contient les PDF d'origine ; None ferme la variante en direct."""
         self.archive = archive
+        self.reels: dict[str, int] = {}   # document -> port du relais qui montre la page reelle (relais_site_2027.py) ; vide : ferme
         self.verifies: dict[str, tuple[int, int]] = {}
         self.dossier = racine / DOSSIER
         self.verrou = threading.Lock()
@@ -155,7 +159,7 @@ class Programmes:
         for p in self.corpus.par_id.values():
             if p["c"] in ids and p.get("st"):
                 corpus[p["c"]][p["st"]] = corpus[p["c"]].get(p["st"], 0) + 1
-        return {**({"direct": True} if self.archive else {}),
+        return {**({"direct": True} if self.archive else {}), **({"reels": self.reels} if self.archive and self.reels else {}),
                 "documents": [{**{k: d.get(k) for k in ("cle", "c", "titre", "url", "date", "format", "collecte", "remplace")},
                                "version": d["contenu"][:12], "pages": len(d["pages"]), "n": len(d["propositions"]), "sujets": self.sujets_de(cle)}
                               for cle, d in self.documents.items()],
@@ -264,21 +268,27 @@ class Programmes:
         return page_document(self, cle, direct and self.archive is not None) if cle else None
 
 
-def entetes(chemin: str, csp_site: str) -> dict[str, str]:
-    """En-tetes communs a la rubrique : ni indexee, ni archivee, ni reprise par un autre site."""
+def entetes(chemin: str, csp_site: str, cadres: str = "") -> dict[str, str]:
+    """En-tetes communs a la rubrique : ni indexee, ni archivee, ni reprise par un autre site. `cadres` : relais que la page peut montrer."""
     h = {"X-Robots-Tag": "noindex, noarchive", "Cross-Origin-Resource-Policy": "same-origin"}
     if chemin.endswith("/pdf.worker.min.mjs"):
         h["Content-Security-Policy"] = CSP_LECTEUR
     elif chemin.startswith((f"{RACINE}instantane/", f"{DIRECT}instantane/")):
         h["Content-Security-Policy"] = CSP_INSTANTANE
     elif "." not in chemin.rsplit("/", 1)[-1]:
-        h["Content-Security-Policy"] = csp_site + CSP_PAGE
+        h["Content-Security-Policy"] = csp_site + CSP_PAGE + cadres
     return h
 
 
 def hote_local(hote: str | None) -> bool:
     """Un autre site qui ferait pointer son nom vers cette machine n'obtient rien."""
     return re.sub(r":\d+$", "", (hote or "").strip().lower()) in HOTES
+
+
+def cadres_reels(hote: str | None, ports: dict[str, int]) -> str:
+    """Relais de cette machine, sous le nom par lequel la page a ete demandee (deja verifie par hote_local)."""
+    nom = re.sub(r":\d+$", "", (hote or "").strip().lower())
+    return "".join(f" http://{nom}:{p}" for p in sorted(set(ports.values())))
 
 
 def compresser(contenu: bytes, mime: str) -> bytes | None:

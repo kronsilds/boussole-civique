@@ -44,6 +44,15 @@ La comparaison en miroir garde les deux candidats dans le même panneau, écrite
 - Firefox et WebKit essayés avec les versions de test déjà installées.
 - Rien n'est repris dans la branche `programme-augmente`, rien n'est publié.
 
+**Page réelle et liste des propositions, le soir même.** Olivier garde les contours en direct et leur tracé arrondi, et demande deux choses.
+
+- La page du candidat avec ses scripts : un relais local la montre dans un cadre fermé, contours dedans. Quatre sites, 236 passages sur 236 retrouvés. Mesure d'audience, formulaires, vidéos et liens coupés. Refusé en ligne : trois sites interdisent d'être montrés dans une autre page.
+- La liste des titres d'un document, dans un menu toujours présent.
+- PDF d'origine : revérifié sur ordinateur avec Le Pen, Attal et Dupont-Aignan (environ 1 s). Il n'existe pas au téléphone, d'où l'essai impossible d'Olivier sur son iPhone.
+- Vu en passant : le site des Républicains annonce le programme de Bruno Retailleau sur avecretailleau.fr, adresse absente du registre. À examiner.
+
+Détails : [programme_direct_2027.md](../notes/programme_direct_2027.md).
+
 ## Choix faits, réversibles
 
 - Page web sans ses styles : le texte restitué d'abord, la page partielle à côté.

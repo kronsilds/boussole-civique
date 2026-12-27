@@ -24,11 +24,15 @@
     citation_absente: "citation introuvable à la place notée",
     decoupe: "les mêmes lettres y sont, mais pas les mêmes mots", absent: "citation introuvable dans le texte affiché", modifie: "le passage a changé : ce qui l’entoure est là, pas ses mots",
     ambigu: "les mêmes mots figurent plusieurs fois, sans rien autour qui les distingue", sans_texte: "page sans texte lisible, sans doute une image", incline: "texte incliné",
-    sans_trace: "le PDF contient ces mots, mais un contrôle automatique n’en voit pas trace sur la page dessinée" };
+    sans_trace: "le PDF contient ces mots, mais un contrôle automatique n’en voit pas trace sur la page dessinée",
+    repliee: "dans une partie que le site garde fermée ou cachée" };
   // Essai « en direct » (web/programme_direct/, ouvert par --programmes-direct) : les citations sont situées ici, dans le texte affiché,
   // et le PDF d'origine se dessine sur place, au choix du lecteur (`p.pdf`) et sur ordinateur seulement ; sinon, un PDF garde ses images
   // et ses places préparées. Sans ces scripts, rien de ce qui suit ne sert. `d.direct` : ce document en profite.
   const DIRECT = typeof Ancrage !== "undefined" && typeof LecteurPDF !== "undefined", SECOURS = new Set();
+  // Page réelle (relais_site_2027.py, ouvert par --programmes-reels) : le site du candidat, avec ses scripts, dans un cadre sans accès à
+  // rien d'ici ; son agent (programme_direct/agent.js) y dessine les contours. `SANS_SITE` : ceux qui n'ont pas répondu.
+  const SANS_SITE = new Set();
   const MARGE = 900;   // ce qui est préparé au-delà de l'écran
 
   let INDEX;
@@ -75,12 +79,13 @@
   // ---------- adresse : tout l'état, pour revenir, partager, et retrouver la carte ----------
   // `carte` est la vue quittée, gardée telle quelle : elle n'est jamais qu'un fragment de « /#carte? ».
   // Au téléphone, une page A4 entière donne des lettres de 6 pixels : on commence par le texte, la page reste à un toucher.
-  const vueParDefaut = p => (TELEPHONE || fiche(p)?.rendu.etat === "partiel" ? "texte" : "original");
-  const vueDe = p => p.vue || vueParDefaut(p);
+  const peutSite = p => DIRECT && !!INDEX.reels?.[p.doc] && !SANS_SITE.has(p.doc);
+  const vueParDefaut = p => (peutSite(p) ? "site" : TELEPHONE || fiche(p)?.rendu.etat === "partiel" ? "texte" : "original");
+  const vueDe = p => (p.vue && (p.vue !== "site" || peutSite(p)) ? p.vue : vueParDefaut(p));
   const peutDessiner = p => DIRECT && !TELEPHONE && fiche(p)?.format === "pdf" && !SECOURS.has(p.doc);
   const dessine = p => p.pdf && vueDe(p) === "original" && peutDessiner(p);
   // Ce qui a situé les passages à l'écran : la page web ou le texte affiché, le PDF dessiné, ou les places préparées.
-  const mode = p => (!fiche(p)?.direct ? "prepare" : vueDe(p) === "texte" ? "texte" : fiche(p).format !== "pdf" ? "original" : dessine(p) ? "pdf" : "prepare");
+  const mode = p => (!fiche(p)?.direct ? "prepare" : ["texte", "site"].includes(vueDe(p)) ? vueDe(p) : fiche(p).format !== "pdf" ? "original" : dessine(p) ? "pdf" : "prepare");
   const boitesPdf = (p, f) => (dessine(p) ? f.dessin : f.b), pageDe = (p, f) => (dessine(p) && f.pdf) || f.p;
   // Zoom non choisi (0) : la largeur du panneau, sauf pour un PDF en double page, dont on montre une page à la fois.
   const zoomDe = p => p.zoom || (vueDe(p) === "original" && fiche(p)?.format === "pdf" && fiche(p).pages.filter(x => x.l > x.h * 1.2).length > fiche(p).pages.length / 2
@@ -111,7 +116,7 @@
     const cote = (doc, s) => {
       const prop = q.get("proposition" + s) || "", zoom = +q.get("zoom" + s), vue = q.get("vue" + s);
       return { doc, prop: /^m-[\w-]+$/.test(prop) ? prop : null, page: Math.max(1, parseInt(q.get("page" + s), 10) || 1),
-        zoom: ZOOMS.includes(zoom) ? zoom : 0, vue: ["texte", "original"].includes(vue) ? vue : "", pdf: DIRECT && q.get("pdf" + s) === "original" };
+        zoom: ZOOMS.includes(zoom) ? zoom : 0, vue: ["texte", "original", "site"].includes(vue) ? vue : "", pdf: DIRECT && q.get("pdf" + s) === "original" };
     };
     v.A = cote(connu(location.pathname.split("/")[2]) || main.dataset.cle, ""); v.versions.A = q.get("v");
     v.B = cote(connu(q.get("miroir")) || connu(q.get("dernier")), "B"); v.versions.B = q.get("vB");
@@ -154,7 +159,7 @@
     icones.retour = creer("a", "pg-btn pg-retour", "← Ma vue"); icones.retour.title = "Revenir à la carte telle que vous l’avez quittée";
     icones.miroir = bouton2("Miroir", () => basculerMiroir(!V.miroir), "Mettre un autre programme en regard");
     icones.suivre = bouton2("Suivre le sujet", () => { V.suivre = !V.suivre; if (V.suivre) aligner(true); toutRedire(); ecrire(); }, "Le document B va à la proposition du même sujet");
-    icones.contours = bouton2("Contours", () => { V.contours = !V.contours; main.classList.toggle("sans-contours", !V.contours); ecrire(); }, "Montrer toutes les propositions");
+    icones.contours = bouton2("Contours", () => { V.contours = !V.contours; main.classList.toggle("sans-contours", !V.contours); for (const p of [V.A, V.B]) if (p.site) colorer(p); ecrire(); }, "Montrer toutes les propositions");
     icones.inverser = bouton2("Inverser", inverser, "Échanger les documents A et B");
     icones.carte = creer("a", "pg-btn", "Sur la carte");
     actions.append(icones.retour, icones.miroir, icones.suivre, icones.inverser, icones.contours, icones.carte);
@@ -178,10 +183,12 @@
     for (const p of [V.A, V.B]) monter(p);
     PLAN.append(V.A.el, FICHE, V.B.el);
     main.append(tete, cotes, PLAN, DIRE, vides); document.body.append(bulle);
-    if (INDEX.direct) essai(tete);
     main.dataset.cote = "A";
+    document.addEventListener("pointerdown", e => { for (const p of [V.A, V.B]) if (p.menu && !p.menu.contains(e.target) && !p.liste.contains(e.target)) fermerListe(p); });
+    addEventListener("blur", () => { if (document.activeElement?.localName === "iframe") for (const p of [V.A, V.B]) fermerListe(p); });   // un clic dans la page du candidat
     document.addEventListener("keydown", e => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (V.A.menu || V.B.menu) return void [V.A, V.B].forEach(p => fermerListe(p, true));
       if (V.feuille && PETIT.matches) { V.feuille = false; dessinerFiche(); return; }
       if (V.A.prop || V.B.prop) detacher();
     });
@@ -261,7 +268,7 @@
       choix.append(g);
     }
     choix.addEventListener("change", () => changerDocument(p, choix.value));
-    l1.append(etoileEl(d.c), creer("b", "", CANDS.get(d.c).name), choix);
+    l1.append(etoileEl(d.c), creer("b", "", CANDS.get(d.c).name), choix, boutonListe(p));
     const l2 = creer("p", "pg-l2"), o = creer("a", "", "Document d’origine");
     o.href = d.url; o.target = "_blank"; o.rel = "noopener noreferrer"; o.title = d.url;
     l2.append([d.format === "pdf" ? `PDF, ${d.pages.length} page${d.pages.length > 1 ? "s" : ""}` : "Page web", d.date && jour(d.date), d.collecte && `archivé le ${jour(d.collecte)}`].filter(Boolean).join(" · ") + " · ", o);
@@ -275,8 +282,10 @@
       l3.append(pas[0], sel, pas[1]);
     } else p.selPage = null;
     const vues = creer("div", "pg-seg"); vues.setAttribute("role", "group"); vues.setAttribute("aria-label", "Présentation");
-    for (const [k, mot] of [["original", d.format === "pdf" ? "Page" : d.rendu.etat === "partiel" ? "Page (partielle)" : "Page"], ["texte", "Texte"]]) {
-      const b = bouton2(mot, () => { p.pdf = false; changerVue(p, k); }); b.setAttribute("aria-pressed", String(vueDe(p) === k && !dessine(p))); b.dataset.vue = k; vues.append(b);
+    const site = peutSite(p), partielle = d.format !== "pdf" && d.rendu.etat === "partiel";
+    for (const [k, mot, titre] of [...(site ? [["site", "Site", "La page du candidat telle que son site la sert aujourd’hui, avec ses scripts"]] : []),
+      ["original", site ? "Archive" : partielle ? "Page (partielle)" : "Page", site ? "La page telle que l’Atlas l’a lue, sans script" : ""], ["texte", "Texte"]]) {
+      const b = bouton2(mot, () => { p.pdf = false; changerVue(p, k); }, titre); b.setAttribute("aria-pressed", String(vueDe(p) === k && !dessine(p))); b.dataset.vue = k; vues.append(b);
     }
     if (peutDessiner(p)) {
       const b = bouton2("PDF d’origine", () => { p.pdf = true; changerVue(p, "original"); }, "Le fichier archivé, dessiné ici : net à tous les zooms, mots à sélectionner. Plus long à afficher que l’image.");
@@ -288,15 +297,26 @@
     t.append(l1, l2, l3);
     for (const texte of avis(p)) t.append(creer("p", "pg-avis", texte));
     if (p === V.B && enMiroir()) { p.cles = creer("div", "pg-cles"); t.append(p.cles); }
-    const n = d.propositions.length, sans = d.propositions.filter(x => sansPlace(p, x)).length;
     p.defile.setAttribute("aria-label", `${d.titre}, ${CANDS.get(d.c).name}`);
+    pied(p);
+  }
+  // En direct, on ne sait ce qui manque qu'après avoir cherché : le pied se récrit alors.
+  function pied(p) {
+    const d = fiche(p), n = d.propositions.length, sans = d.propositions.filter(x => sansContour(p, x)).length;
     const signe = el("svg", { class: "pg-signature", viewBox: "-7 -7 14 14", "aria-hidden": "true" }); el("path", { d: ETOILE }, signe);
-    p.pied.replaceChildren(signe, "Contours ajoutés par l’Atlas · " + nbProps(n) + (sans ? `, dont ${sans} sans place connue` : "") + ` · ${PETIT.matches ? "toucher pour lire" : "survoler pour lire, cliquer pour garder"}`);
+    p.pied.replaceChildren(signe, "Contours ajoutés par l’Atlas · " + nbProps(n) + (sans ? `, dont ${sans} sans contour ici` : "") + ` · ${PETIT.matches ? "toucher pour lire" : "survoler pour lire, cliquer pour garder"}`);
   }
   const petit = (signe, nom, action) => { const b = bouton2(signe, action, nom); b.classList.add("pg-petit"); b.setAttribute("aria-label", nom); return b; };
   // Ce qu'on regarde n'est pas toujours le document tel qu'il était : le dire là où on le lit.
   function avis(p) {
     const d = fiche(p), v = V.versions[p.cote], out = [];
+    if (vueDe(p) === "site") {
+      const l = d.propositions.flatMap(x => x.f), non = l.filter(f => f.r?.site).length;
+      out.push((PETIT.matches ? "Le site actuel. Vidéos, formulaires et liens coupés." : "Le site tel qu’il est aujourd’hui, avec ses scripts. Vidéos, formulaires et mesure d’audience sont coupés ; ses liens ne s’ouvrent pas ici.")
+        + (non ? ` ${non} passage${non > 1 ? "s" : ""} sur ${l.length} ne s’y retrouve${non > 1 ? "nt" : ""} pas : voir « Archive ».` : ""));
+      return out;
+    }
+    if (SANS_SITE.has(d.cle)) out.push("Le site du candidat n’a pas répondu : voici la page archivée par l’Atlas.");
     if (d.remplace) out.push(`Version archivée le ${jour(d.collecte)} : la page a changé depuis sur le site du candidat.`);
     if (v && !d.version.startsWith(v)) out.push("Ce lien visait une autre version du document : la page et les contours peuvent différer.");
     if (SECOURS.has(d.cle)) out.push("Le PDF d’origine n’a pas pu être dessiné dans ce navigateur : images et places préparées à l’avance.");
@@ -312,7 +332,7 @@
   }
   function feuilles(p) {
     const d = fiche(p);
-    p.voir.disconnect(); p.taille.disconnect(); p.blocs = [];
+    p.voir.disconnect(); p.taille.disconnect(); p.blocs = []; p.invisibles = null; fermerSite(p); p.el.classList.toggle("pg-reel", vueDe(p) === "site");
     p.defile.replaceChildren(); p.defile.scrollTop = 0;
     p.el.style.setProperty("--z", zoomDe(p) / 100);
     for (const x of d.pages) {
@@ -330,6 +350,7 @@
     return b.pret || (b.pret = (async () => {
       const d = fiche(p), n = +b.dataset.n, jeton = p.jeton, x = d.pages[n - 1];
       p.voir.unobserve(b);
+      if (b.dataset.vue === "site") return void await ouvrirSite(p, b, d, jeton);
       if (b.dataset.vue === "texte") {
         const segs = await texteDe(d.cle, n), art = creer("article", "pg-texte");
         if (p.jeton !== jeton || !b.isConnected) return;
@@ -353,10 +374,10 @@
         if (p.jeton !== jeton || !b.isConnected) return;
       }
       b.append(el("svg", { class: "pg-calque", role: "group", "aria-label": "Propositions relevées dans cette page. Flèches pour passer de l’une à l’autre, Entrée pour garder." }));
-      calquer(p, b); p.taille.observe(b);
-      if (d.direct) majEssai();
+      calquer(p, b); p.taille.observe(b); if (d.direct) pied(p);
     })().catch(e => {
       b.pret = null;
+      if (e?.site) return sansSite(e.site);
       if (e?.secours) return secourir(b.dataset.doc); if (!b.querySelector(".pg-attente")) b.append(creer("p", "pg-attente", "Page indisponible.")); }));
   }
   // Un segment du texte collecté, coupé là où commence et finit chaque citation (places comptées en caractères, comme dans la base).
@@ -429,6 +450,8 @@
   // ---------- en direct : situer les citations dans ce qui est affiché ----------
   const manqueEnDirect = (p, f) => { const m = mode(p); return m === "prepare" ? (f.raison === "citation_absente" ? f.raison : null) : f.r?.[m] || null; };
   const sansPlace = (p, x) => !x.f.length || x.f.every(f => manqueEnDirect(p, f));
+  // Ou bien il a une place, mais pas sur la page qu'on montre : une image de PDF n'a que ce qui s'y voit.
+  const sansContour = (p, x) => sansPlace(p, x) || (vueDe(p) === "original" && fiche(p).format === "pdf" && !dessine(p) && !x.f.some(f => boitesPdf(p, f)));
   const noter = (f, vue, raison, ou, r) => { (f.r ||= {})[vue] = raison; if (ou) (f.ou ||= {})[vue] = ou; if (r) (f.lu ||= {})[vue] = { egalite: r.egalite, entourage: r.entourage }; };
   // Page web ou texte : une passe sur les nœuds qui se voient, puis, pour ce qui manque, sur ceux d'un bloc replié. Rend les éléments touchés.
   function ancrer(p, b, racine) {
@@ -511,24 +534,101 @@
     SECOURS.add(cle);
     for (const p of [V.A, V.B]) if (p.doc === cle && fiche(p)) charger(p).then(toutRedire);
   }
-  let ESSAI = null;
-  function essai(tete) {
-    const barre = creer("div", "pg-essai"), seg = creer("div", "pg-seg"); if (!DIRECT) barre.style.cssText = "display:flex;align-items:center;gap:8px;padding:0 4px 8px;font-size:12.5px";   // la page ordinaire n'a pas direct.css
-    seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Calcul des contours");
-    for (const [direct, mot, titre] of [[true, "En direct", "Pages web et texte : la citation est cherchée dans ce qui est affiché. PDF : images et places préparées, original en option"], [false, "Préparés", "Toutes les places calculées à l’avance, sans la nouvelle finition : la page actuelle"]]) {
-      const b = bouton2(mot, () => { if (direct === DIRECT) return; const u = new URL(adresse(), location); if (direct) u.searchParams.delete("moteur"); else { u.searchParams.set("moteur", "prepare"); for (const k of ["pdf", "pdfB"]) u.searchParams.delete(k); } location.assign(u); }, titre);
-      b.setAttribute("aria-pressed", String(direct === DIRECT)); seg.append(b);
-    }
-    ESSAI = creer("span", "muted"); barre.append(creer("b", "", "Essai"), " Contours : ", seg, ESSAI); tete.after(barre);
+
+  // ---------- la page réelle ----------
+  // Le cadre n'a pas d'origine : ses scripts ne lisent rien d'ici, et rien d'ici ne lit la page. Tout passe par le canal de l'agent, dont
+  // chaque message est relu comme celui d'un inconnu : une proposition que ce document n'a pas est ignorée, un lien n'est jamais suivi seul.
+  function fermerSite(p) { p.site?.fermer(); p.site = null; p.lien?.remove(); p.lien = null; }
+  function ouvrirSite(p, b, d, jeton) {
+    return new Promise((fini, rate) => {
+      const u = new URL(d.url), f = creer("iframe", "pg-site"), attente = creer("p", "pg-attente", `Chargement de ${u.hostname}…`);
+      const dire = (quoi, plus) => canal?.postMessage({ quoi, ...plus });
+      let canal = null, fois = 0;
+      const repondre = e => {
+        if (e.source !== f.contentWindow || e.data?.atlas !== 1 || ++fois > 5) return;   // la page peut se recharger elle-même, pas en boucle
+        const c = new MessageChannel(); canal?.close(); canal = c.port1; canal.onmessage = m => p.jeton === jeton && p.site === moi && entendre(m.data);
+        f.contentWindow.postMessage({ atlas: 1 }, "*", [c.port2]);
+        dire("regle", { citations: d.propositions.map(x => ({ id: x.id, f: x.f.map(({ q, av, ap }) => ({ q, av, ap })) })), etats: etatsDe(p), contours: V.contours,
+          teinte: CANDS.get(d.c).color, etoile: ETOILE, doux: DOUX !== "auto", ouverture: !p.prop && !OUVERTS.has(d.cle) && !!OUVERTS.add(d.cle), site: u.origin });
+      };
+      const moi = p.site = { dire, fermer: () => { removeEventListener("message", repondre); clearTimeout(tard); canal?.close(); fini(); } };
+      const tard = setTimeout(() => rate({ site: d.cle }), 25000);
+      const connue = id => (d.par.has(id) ? id : null);
+      function entendre(m) {
+        if (m?.quoi === "places" && Array.isArray(m.l)) {
+          for (const [id, k, raison, ou, lu] of m.l) { const x = d.par.get(id)?.f[k]; if (x) noter(x, "site", raison in RAISONS ? raison : raison ? "absent" : null, ou, lu && { egalite: lu[0], entourage: lu[1] }); }
+          clearTimeout(tard); attente.remove(); fini();
+          if (enMiroir() || p === V.A) { entete(p); toutRedire(); }
+        } else if (m?.quoi === "vus" && Array.isArray(m.ids)) {
+          const vus = new Set(m.ids); p.invisibles = new Set(d.propositions.filter(x => !vus.has(x.id) && x.f.some(f => f.r?.site === null)).map(x => x.id)); dessinerFiche();
+        } else if (m?.quoi === "survol") apercevoir(p, connue(m.id));
+        else if (m?.quoi === "clic") { const ids = (Array.isArray(m.ids) ? m.ids : []).filter(connue); fermerListe(p); if (ids.length) epingler(p, ids[(ids.indexOf(p.prop) + 1) % ids.length]); }
+        else if (m?.quoi === "pas" && connue(m.id)) voisine(p, m.id, m.pas < 0 ? -1 : 1, true);
+        else if (m?.quoi === "echap") { if (V.A.prop || V.B.prop) detacher(); }
+        else if (m?.quoi === "lien") proposerLien(p, m.url);
+      }
+      addEventListener("message", repondre);
+      f.setAttribute("sandbox", "allow-scripts"); f.referrerPolicy = "no-referrer"; f.title = `${d.titre} : page du site ${u.hostname}, avec les contours de l’Atlas`;
+      f.src = `http://${location.hostname}:${INDEX.reels[d.cle]}${u.pathname}${u.search}`;
+      b.append(attente, f);
+    });
   }
-  function majEssai() {
-    if (!ESSAI || !DIRECT) return;
-    ESSAI.textContent = [V.A, ...(enMiroir() ? [V.B] : [])].filter(p => fiche(p)).map(p => {
-      const l = fiche(p).propositions.flatMap(x => x.f), v = mode(p), qui = enMiroir() ? p.cote + " : " : "";
-      if (v === "prepare") return qui + "images du PDF et places préparées";
-      const ok = l.filter(f => f.r?.[v] === null), non = l.filter(f => f.r?.[v]).length, reste = l.length - ok.length - non, typo = ok.filter(f => f.lu?.[v]?.egalite === "typographie").length;
-      return `${qui}${ok.length} passage${ok.length > 1 ? "s" : ""} sur ${l.length} retrouvé${ok.length > 1 ? "s" : ""}` + (typo ? `, dont ${typo} à la typographie près` : " à l’identique") + (non ? `, ${non} sans contour` : "") + (reste ? `, ${reste} à chercher` : "");
-    }).join(" · ");
+  function sansSite(cle) {
+    if (SANS_SITE.has(cle)) return;
+    SANS_SITE.add(cle);
+    for (const p of [V.A, V.B]) if (p.doc === cle && fiche(p)) charger(p).then(toutRedire);
+  }
+  // Un lien touché dans la page du candidat : le montrer, avec son adresse, et laisser le visiteur l'ouvrir hors de l'Atlas.
+  function proposerLien(p, url) {
+    let u; try { u = new URL(url); } catch { return; }
+    if (!/^https?:$/.test(u.protocol)) return;
+    const a = creer("a", "", (u.hostname + u.pathname).replace(/\/$/, "").slice(0, 80)), f = petit("×", "Fermer", () => { l.remove(); }), l = creer("p", "pg-lien");
+    a.href = u.href; a.target = "_blank"; a.rel = "noopener noreferrer"; l.append(creer("span", "", "Ce lien quitte l’Atlas : "), a, f);
+    p.lien?.remove(); p.lien = l; p.el.append(l);
+  }
+
+  // ---------- les propositions du document, en un coup d'œil ----------
+  function boutonListe(p) {
+    const n = fiche(p).propositions.length, b = p.liste = bouton2("", () => (p.menu ? fermerListe(p, true) : ouvrirListe(p)), "Voir les titres de toutes les propositions de ce document");
+    b.classList.add("pg-ouvre-liste"); b.append(String(n), creer("span", "", `proposition${n > 1 ? "s" : ""}`)); b.setAttribute("aria-expanded", String(!!p.menu)); b.setAttribute("aria-label", nbProps(n) + " de ce document"); return b;
+  }
+  const lettres = t => foldText(t).replace(/’/g, "'");
+  function fermerListe(p, rendre) {
+    if (!p.menu) return;
+    p.menu.remove(); p.menu = null; p.liste.setAttribute("aria-expanded", "false"); apercevoir(p, null);
+    if (rendre) p.liste.focus({ preventScroll: true });
+  }
+  function ouvrirListe(p) {
+    const d = fiche(p), box = p.menu = creer("div", "pg-menu"), ul = creer("ul"), a = enMiroir() && p === V.B ? vu(V.A) : null, plusieurs = d.pages.length > 1;
+    fermerListe(p === V.A ? V.B : V.A);
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", "Propositions de ce document"); ul.tabIndex = -1;
+    for (const x of d.propositions) {
+      const li = creer("li"), sans = sansContour(p, x), R = a && REL.get(relationDe(a, x));
+      const b = bouton("", () => { fermerListe(p); epingler(p, x.id, { viser: true, feuille: false }); (p.site ? p.el.querySelector("iframe") : p.defile)?.focus({ preventScroll: true }); }, "");
+      b.dataset.id = x.id; b.dataset.mots = lettres(x.title); b.append(creer("span", "", x.title));
+      if (R) { const r = creer("b", "", R.signe); r.title = R.mots; b.dataset.rel = relationDe(a, x); b.append(r); }
+      if (sans) { b.append(creer("small", "", "sans contour")); b.title = raison(x, p); } else if (plusieurs) b.append(creer("small", "", `p. ${pageDe(p, x.f[0])}`));
+      if (x.id === p.prop) b.setAttribute("aria-current", "true");
+      if (!sans) { b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") apercevoir(p, x.id); }); b.addEventListener("focus", () => { if (b.matches(":focus-visible")) apercevoir(p, x.id); }); }
+      li.append(b); ul.append(li);
+    }
+    ul.addEventListener("pointerleave", () => apercevoir(p, null));
+    const visibles = () => [...ul.querySelectorAll("li:not([hidden])>button")];
+    if (d.propositions.length > 12) {
+      const q = creer("input"), rien = creer("p", "muted", "Aucun titre ne contient ces mots."); rien.hidden = true;
+      q.type = "search"; q.placeholder = "Filtrer les titres"; q.setAttribute("aria-label", "Filtrer les titres"); q.autocomplete = "off";
+      q.addEventListener("input", () => { const mots = lettres(q.value).split(/\s+/).filter(Boolean); for (const b of ul.querySelectorAll("button")) b.parentElement.hidden = !mots.every(m => b.dataset.mots.includes(m)); rien.hidden = !!visibles().length; ul.scrollTop = 0; });
+      box.append(q, ul, rien);
+    } else box.append(ul);
+    box.addEventListener("keydown", e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return fermerListe(p, true); }
+      const pas = { ArrowDown: 1, ArrowUp: -1 }[e.key], l = visibles(); if (!pas || !l.length) return;
+      e.preventDefault(); const i = l.indexOf(document.activeElement); (i + pas < 0 ? box.querySelector("input") || l[0] : l[Math.min(l.length - 1, i + pas)]).focus();
+    });
+    box.style.top = p.liste.offsetTop + p.liste.offsetHeight + 4 + "px"; box.style.setProperty("--haut", box.style.top);
+    p.el.append(box); p.liste.setAttribute("aria-expanded", "true");
+    const ici = ul.querySelector("[aria-current]"); if (ici) ul.scrollTop = ici.offsetTop - ul.clientHeight / 3;
+    (TELEPHONE ? ul : box.querySelector("input") || ici || ul.querySelector("button"))?.focus({ preventScroll: true });
   }
 
   // ---------- contours ----------
@@ -553,6 +653,7 @@
   }
   function calquer(p, b) {
     const svg = b.querySelector(".pg-calque"), d = fiche(p);
+    if (b.dataset.vue === "site") return colorer(p);
     if (!svg || !d || !b.clientWidth) return;   // document caché : dessiné quand il reprend sa place
     if (b.cadre) ajusterCadre(p, b);
     if (b.pg) { LecteurPDF.ajuster(b); if (!b.eteinte && LecteurPDF.floue(b)) { clearTimeout(b.tard); b.tard = setTimeout(() => repeindre(p, b), 140); } }
@@ -561,21 +662,8 @@
     svg.setAttribute("viewBox", `0 0 ${l} ${h}`); b.dessinee = `${b.clientWidth}x${b.clientHeight}`;
     const toutes = d.propositions.map(x => ({ x, boites: boitesDe(p, b, x) })), ici = toutes.filter(o => o.boites.length);
     if (b.cadre) p.invisibles = new Set(toutes.filter(o => !o.boites.length && o.x.f.some(f => f.n || (mode(p) === "original" && f.r?.original === null))).map(o => o.x.id));
-    const aire = o => o.boites.flat().reduce((s, r) => s + (r[2] - r[0]) * (r[3] - r[1]), 0);
-    ici.sort((a, c) => aire(c) - aire(a));   // la plus courte au-dessus : elle reste atteignable
-    svg.replaceChildren(...ici.map(({ x, boites }) => {
-      const g = el("g", { class: "pg-trace" }), trace = Formes.contour(boites, b.dataset.vue === "original" && d.format === "pdf" ? Math.max(1.5, l / 330) : 2, b.dataset.vue !== "original" || d.format !== "pdf"); g.dataset.id = x.id;
-      if (d.direct) el("path", { class: "pg-lisere", d: trace, "aria-hidden": "true" }, g);   // sous le contour (contours.css)
-      const f = el("path", { class: "pg-forme", d: trace, tabindex: "-1", role: "button" }, g);
-      f.dataset.id = x.id;
-      // le signe se pose dans la marge, à gauche de la ligne qui y commence : jamais sur les mots d'à côté
-      const [x0, y0, , y1] = boites[0].reduce((m, r) => (r[0] < m[0] - 2 ? r : m));
-      const s = el("g", { class: "pg-signe", "aria-hidden": "true", transform: `translate(${Math.max(9, x0 - 13)} ${(y0 + y1) / 2})` }, g);
-      el("circle", { r: 8 }, s); el("text", { y: 4 }, s);
-      const [cx, cy] = coin(f), k = clamp((boites[0][0][3] - boites[0][0][1]) / 17, .6, 1.1);   // à l'échelle du texte
-      el("path", { class: "pg-etoile", d: ETOILE, transform: `translate(${cx - 5 * k} ${cy - k}) scale(${k})`, "aria-hidden": "true" }, g).dataset.k = k;
-      return g;
-    }));
+    const page = b.dataset.vue === "original" && d.format === "pdf";
+    Formes.calque(svg, ici.map(o => ({ id: o.x.id, boites: o.boites })), { marge: page ? Math.max(1.5, l / 330) : 2, coule: !page, lisere: d.direct, etoile: ETOILE });
     colorer(p);
     ouverture(p, b);
     if (actif) svg.querySelector(`.pg-forme[data-id="${CSS.escape(actif)}"]`)?.focus({ preventScroll: true });
@@ -584,23 +672,11 @@
   // au coin du contour qu'on lit, et le trace quand on le garde : ce trait vient de l'Atlas, pas du document. Un seul contour à la
   // fois, une fois ; sans mouvement si le système le demande. Dans B, le signe de la relation tient lieu d'étoile.
   const ETOILE = etoileBranches(5.6, 2.3);
-  const coin = f => (Formes.coin ? Formes.coin(f.getAttribute("d")) : f.getAttribute("d").slice(1).split(/[ LZ]/, 2).map(Number));
   function signer(p, id, retard = 0) {
     clearTimeout(p.main);
     if (DOUX === "auto") return;
-    p.main = setTimeout(() => {
-      for (const g of p.defile.querySelectorAll(`.pg-trace[data-id="${CSS.escape(id)}"]`)) {
-        const f = g.querySelector(".pg-forme"), e = g.querySelector(".pg-etoile"), l = f.getTotalLength();
-        if (!l || !e) continue;
-        g.querySelector(".pg-plume")?.remove();
-        const plume = el("path", { class: "pg-plume", d: f.getAttribute("d"), "aria-hidden": "true" }), temps = { duration: 420 + Math.min(480, l / 3), easing: "cubic-bezier(.45,.05,.35,1)" };
-        f.after(plume); g.classList.add("ecrit");
-        plume.animate([{ strokeDasharray: `0 ${l}` }, { strokeDasharray: `${l} 0` }], temps).finished.catch(() => {}).then(() => { plume.remove(); g.classList.remove("ecrit"); });
-        const n = 32, pas = [...Array(n + 1)].map((_, i) => { const q = f.getPointAtLength(l * i / n); return { transform: `translate(${q.x}px,${q.y}px) rotate(${i / n * 144}deg) scale(${e.dataset.k})` }; });
-        const [x, y] = coin(f), k = +e.dataset.k;
-        e.animate([...pas.slice(0, -1), { transform: `translate(${x - 5 * k}px,${y - k}px) rotate(144deg) scale(${k})` }], temps);
-      }
-    }, retard);
+    if (p.site) return p.site.dire("signer", { id });
+    p.main = setTimeout(() => Formes.signer(p.defile.querySelectorAll(`.pg-trace[data-id="${CSS.escape(id)}"]`)), retard);
   }
   // Première ouverture d'un document sans proposition demandée : les contours à l'écran s'écrivent, une seule fois.
   const OUVERTS = new Set();
@@ -610,27 +686,20 @@
       .filter(([, r]) => r.bottom > vue.top && r.top < vue.bottom).sort(([, a], [, c]) => a.top - c.top || a.left - c.left);
     if (!ici.length) return;
     OUVERTS.add(p.doc);
-    ici.forEach(([f], i) => { const l = f.getTotalLength(); f.animate([{ strokeDasharray: `0 ${l}` }, { strokeDasharray: `${l} 0` }], { duration: 520, delay: Math.min(i * 45, 450), easing: "ease-out", fill: "backwards" }); });
+    Formes.ecrire(ici.map(([f]) => f));
   }
   // États des contours : gardé, aperçu, et dans le document B la relation à la proposition lue dans A.
+  function etatDe(p) {
+    const a = enMiroir() && p === V.B ? vu(V.A) : null, s = sujetDe(a);
+    return id => {
+      const x = de(p, id), rel = a && x && relationDe(a, x), R = REL.get(rel);
+      return x && { garde: x.id === p.prop, vu: x.id === p.survol, sans: !lue(x), ailleurs: !!s && !rel, ...(R ? { rel, signe: R.signe } : {}), mots: x.title + (R ? `. ${R.mots}` : ""), rang: x.i };
+    };
+  }
+  const etatsDe = p => { const etat = etatDe(p); return Object.fromEntries(fiche(p).propositions.map(x => [x.id, etat(x.id)])); };
   function colorer(p) {
-    const a = enMiroir() && p === V.B ? vu(V.A) : null;
-    let premier = null; const peints = new Set();
-    for (const g of p.defile.querySelectorAll(".pg-trace")) {
-      const x = de(p, g.dataset.id), f = g.querySelector(".pg-forme"), r = a && relationDe(a, x), R = REL.get(r);
-      if (!x) continue;
-      g.classList.toggle("garde", x.id === p.prop); g.classList.toggle("vu", x.id === p.survol); g.classList.toggle("sans-mesure", !lue(x));
-      g.classList.toggle("ailleurs", !!sujetDe(a) && !r);
-      if (fiche(p).direct) {   // plusieurs propositions sur les mêmes mots : leur fond ne se peint qu'une fois, sinon il se lirait comme une nuance (contours.css)
-        const cle = [g.closest(".pg-page").dataset.n, g.classList.contains("ailleurs"), r || "", f.getAttribute("d")].join("|");
-        g.classList.toggle("double", peints.has(cle)); peints.add(cle);
-      }
-      if (R) { g.dataset.rel = r; g.querySelector("text").textContent = R.signe; } else delete g.dataset.rel;
-      f.setAttribute("aria-label", x.title + (R ? `. ${R.mots}` : "")); f.setAttribute("aria-pressed", String(x.id === p.prop));
-      f.setAttribute("tabindex", "-1");
-      if (x.id === p.prop || !premier || (premier.dataset.id !== p.prop && x.i < de(p, premier.dataset.id).i)) premier = f;
-    }
-    premier?.setAttribute("tabindex", "0");   // un seul arrêt de tabulation par document ; les flèches font le reste
+    if (p.site && fiche(p)) return p.site.dire("etats", { etats: etatsDe(p), contours: V.contours });
+    Formes.peindre(p.defile.querySelectorAll(".pg-trace"), etatDe(p), fiche(p)?.direct ? g => g.closest(".pg-page").dataset.n : null);
   }
   function cles() {
     const box = V.B.cles, a = vu(V.A), s = sujetDe(a);
@@ -657,10 +726,10 @@
   }
   function toutRedire() {
     if (enMiroir()) { colorer(V.B); cles(); }
-    dessinerFiche(); majActions(); majEssai();
+    dessinerFiche(); majActions();
   }
-  async function epingler(p, id, { viser = false, pas = true, suivre = true } = {}) {
-    p.prop = id; p.survol = null; p.absente = null; V.feuille = V.feuille || PETIT.matches;
+  async function epingler(p, id, { viser = false, pas = true, suivre = true, feuille = PETIT.matches } = {}) {
+    p.prop = id; p.survol = null; p.absente = null; V.feuille = V.feuille || feuille;
     FICHE.classList.toggle("ouverte", V.feuille);   // la feuille prend sa place avant qu'on vise la proposition au-dessus d'elle
     colorer(p);
     const x = de(p, id);
@@ -681,9 +750,13 @@
   }
   // La première place utile dans la présentation affichée ; sur la page d'origine, une phrase sans place exacte n'y est pas.
   const placeDe = (p, x) => (vueDe(p) === "original" ? x.f.find(f => boitesPdf(p, f) || f.n) : null) || x.f[0];
-  async function montrer(p, id, comment = DOUX) {
+  async function montrer(p, id, comment = DOUX, plus) {
     const x = de(p, id);
     if (!x?.f.length) return;
+    if (vueDe(p) === "site") {   // sans attendre le site : la fiche et l'autre document n'ont pas à le faire
+      if (p.blocs[0]) remplir(p, p.blocs[0]).then(() => { if (p.prop === id || plus) p.site?.dire("montrer", { id, doux: comment === "smooth", ...plus }); });
+      return;
+    }
     const b = p.blocs[pageDe(p, placeDe(p, x)) - 1], jeton = p.jeton;
     if (!b || !p.defile.clientWidth) return;
     await jusqua(p, b);
@@ -702,6 +775,7 @@
     const l = fiche(p).propositions.filter(x => x.f.length), i = l.findIndex(x => x.id === id), x = l[clamp(i + pas, 0, l.length - 1)];
     if (!x) return;
     if (!focus) return epingler(p, x.id, { viser: true });
+    if (vueDe(p) === "site") return void montrer(p, x.id, DOUX, { focus: true });
     montrer(p, x.id).then(() => p.defile.querySelector(`.pg-forme[data-id="${CSS.escape(x.id)}"]`)?.focus({ preventScroll: true }));
   }
   // B suit le sujet de A : la première proposition comparable, à défaut la première du sujet, sinon aucune (et on le dit).
@@ -728,6 +802,7 @@
     const i = ZOOMS.indexOf(zoomDe(p)) + sens;
     if (!ZOOMS[i]) return;
     const d = p.defile, b = p.blocs[p.page - 1], part = (d.scrollTop + d.clientHeight / 2 - b.offsetTop) / b.offsetHeight, travers = (d.scrollLeft + d.clientWidth / 2) / d.scrollWidth;
+    if (vueDe(p) === "site") { p.zoom = ZOOMS[i]; p.motZoom.textContent = p.zoom + " %"; p.el.style.setProperty("--z", p.zoom / 100); return ecrire(); }
     p.zoom = ZOOMS[i]; p.motZoom.textContent = p.zoom + " %"; p.el.style.setProperty("--z", zoomDe(p) / 100);
     if (b.cadre) calquer(p, b);
     d.scrollTo({ top: b.offsetTop + part * b.offsetHeight - d.clientHeight / 2, left: travers * d.scrollWidth - d.clientWidth / 2, behavior: "auto" });
@@ -867,13 +942,13 @@
     SUITE.hidden = !l.length || !PRET;
     if (l.length) SUITE.replaceChildren(voix("Dans ce document"), ...l);
   }
-  const raison = x => (x.perimee ? "sa citation a changé depuis la préparation du document" : RAISONS[(fiche(V.A).direct && manqueEnDirect(V.A, x.f[0] || {})) || [...x.f, ...(x.x || [])].find(f => f.raison)?.raison] || "place inconnue");
+  const raison = (x, p = V.A) => (x.perimee ? "sa citation a changé depuis la préparation du document" : RAISONS[(fiche(p).direct && manqueEnDirect(p, x.f[0] || {})) || [...x.f, ...(x.x || [])].find(f => f.raison)?.raison] || "place inconnue");
   function notes(p, x, court) {
     const l = [], d = fiche(p), ligne = (...quoi) => { const e = creer("p"); if (enMiroir() && court) e.append(lettre(p), " "); e.append(...quoi); l.push(e); };
     const suivre = (mots, action) => bouton(mots, action), liste = es => es.flatMap((e, i) => (i ? [", ", e] : [e]));
     if (x.ref) ligne(`${x.ro === "reprise" ? "Ce passage redit" : "Ce passage fait partie de"} « ${x.ref.title} ». L’Atlas compte cette proposition une seule fois : la fiche est la sienne.`);
     const manques = [...(x.x || []), ...(mode(p) !== "prepare" ? x.f.filter(f => manqueEnDirect(p, f)).map(f => ({ raison: manqueEnDirect(p, f) })) : vueDe(p) === "original" ? x.f.filter(f => f.raison) : [])];
-    if (vueDe(p) === "original" && p.invisibles?.has(x.id)) manques.push({ raison: "cachee" });
+    if (["original", "site"].includes(vueDe(p)) && p.invisibles?.has(x.id)) manques.push({ raison: vueDe(p) === "site" ? "repliee" : "cachee" });
     if (x.perimee) ligne("La citation a changé depuis la préparation de ce document : son contour n’est pas montré.");
     else if (manques.length) ligne(`${x.f.length > manques.length || (x.x && x.f.length) ? "Contour partiel" : "Sans contour sur cette page"} : ${[...new Set(manques.map(f => RAISONS[f.raison]))].join(" ; ")}.`);
     for (const f of x.f) {
@@ -896,6 +971,7 @@
     return l;
   }
   async function allerFragment(p, x, f) {
+    if (vueDe(p) === "site") return montrer(p, x.id, DOUX, { k: x.f.indexOf(f) });
     const b = p.blocs[pageDe(p, f) - 1]; await jusqua(p, b);
     if (b.ancres) { const q = ancresDe(b, x)[0]?.[0]; p.defile.scrollTo({ top: Math.max(0, b.offsetTop + (q ? q[1] : 0) - 120), behavior: DOUX }); return; }
     const r = vueDe(p) === "original" && boitesPdf(p, f) ? boitesPdf(p, f)[0][1] * b.offsetHeight / 100 : [...b.querySelectorAll(`[data-ancre~="${x.i}"]`)][0]?.offsetTop || 0;

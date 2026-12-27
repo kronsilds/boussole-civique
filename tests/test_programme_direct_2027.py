@@ -281,7 +281,7 @@ class Navigateur(TI.ProgrammeTests):
         self.direct("pdf", vue="texte", proposition="m-a-7")
         self.page.locator(".pg-suite", has_text="plusieurs fois, sans rien autour qui les distingue").wait_for()
         self.assertFalse({"m-a-1@1", "m-a-7@1"} & set(self.traces()))
-        self.assertIn("sans contour", self.page.locator(".pg-essai").inner_text())
+        self.assertIn("dont 2 sans contour ici", self.page.locator(".pg-doc[data-cote=A] .pg-pied").inner_text())
 
     def test_page_scannee_jamais_situee(self):
         image = pdf(X.PAGES[0], X.PAGES[1], [])   # la troisième page n'a pas de texte, comme une page scannée
@@ -300,10 +300,7 @@ class Navigateur(TI.ProgrammeTests):
         self.assertEqual(self.page.locator(".pg-toile").count(), 0)
 
     def test_retour_au_comportement_actuel(self):
-        self.direct("web", proposition="m-b-1", finition="voile")
-        self.page.get_by_role("button", name="Préparés").click()
-        self.page.wait_for_url(lambda u: "moteur=prepare" in u)
-        self.page.locator("main.pret").wait_for()
+        self.direct("web", proposition="m-b-1", moteur="prepare")
         self.assertEqual((self.param("proposition"), self.page.evaluate("typeof Ancrage")), ("m-b-1", "undefined"))
 
     # --- option B : un PDF garde ses images, l'original est au choix, sur ordinateur
@@ -317,6 +314,7 @@ class Navigateur(TI.ProgrammeTests):
         self.page.locator('.pg-page[data-n="1"] .pg-toile').wait_for(state="attached")
         self.page.locator(TI.GARDE).first.wait_for(state="attached")
         self.assertEqual((self.param("pdf"), self.param("proposition"), self.page.locator(".pg-page img").count()), ("original", "m-a-1", 0))
+        self.assertNotIn("sans contour", self.page.locator(".pg-doc[data-cote=A] .pg-pied").inner_text())   # une page pas encore dessinee n'est pas un manque
         self.page.get_by_role("button", name="Page", exact=True).click()
         self.page.locator('.pg-page[data-n="1"] img').wait_for()
         self.assertIsNone(self.param("pdf"))

@@ -496,7 +496,7 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
             if contenu is None:
                 return self._envoyer(404, "Introuvable.".encode("utf-8"), "text/plain; charset=utf-8", corps)
             brut, mime = contenu
-            h = {**PG.entetes(chemin, CSP), "ETag": f'"{hashlib.sha256(brut).hexdigest()[:24]}"', "Vary": "Accept-Encoding"}
+            h = {**PG.entetes(chemin, CSP, PG.cadres_reels(self.headers.get("Host"), publication.programmes.reels)), "ETag": f'"{hashlib.sha256(brut).hexdigest()[:24]}"', "Vary": "Accept-Encoding"}
             if self.headers.get("If-None-Match") == h["ETag"]:
                 return self._envoyer(304, b"", mime, False, h)
             compresse = PG.compresser(brut, mime) if accepte_gzip(self.headers.get("Accept-Encoding")) else None
@@ -653,7 +653,11 @@ def main() -> int:
                         "propositions en contour. Apercu local seulement (docs/notes/programme_augmente_2027.md)")
     parser.add_argument("--programmes-direct", metavar="DOSSIER", help="Avec --programmes : ouvre aussi l'essai « en direct » (contours calcules "
                         "dans le navigateur, PDF d'origine), avec les PDF archives de ce dossier (docs/notes/programme_direct_2027.md)")
+    parser.add_argument("--programmes-reels", metavar="PORT", type=int, help="Avec --programmes-direct : montre aussi chaque page web telle que "
+                        "son site la sert, avec ses scripts, par un relais sur cette machine (un port par site a partir de PORT ; relais_site_2027.py)")
     args = parser.parse_args()
+    if args.programmes_reels is not None and not args.programmes_direct:
+        parser.error("--programmes-reels demande --programmes-direct.")
     if args.programmes_direct and not args.programmes:
         parser.error("--programmes-direct demande --programmes.")
     if args.programmes and (args.proxy or args.reseau):
@@ -672,6 +676,15 @@ def main() -> int:
     except OSError as exc:
         print(f"Erreur serveur constellation : {exc}")
         return 2
+    relais = []
+    if args.programmes_reels is not None:
+        import relais_site_2027 as RL   # hors du paquet : jamais en ligne
+        pg = handler.publication.programmes
+        pg.charger()
+        try:
+            pg.reels, relais = RL.ouvrir(pg.documents.values(), args.programmes_reels, args.port)
+        except OSError as exc:
+            print(f"Pages reelles : fermees, un port est deja pris ({exc}).", flush=True)
     handler.publication.prechauffer()
     print(f"Constellation : http://127.0.0.1:{args.port}/  (Ctrl+C pour arreter)", flush=True)
     print("Contributions : " + ("fermees." if args.sans_contributions
@@ -681,6 +694,8 @@ def main() -> int:
     print("Mesure d'audience : " + (f"OUVERTE, totaux par jour dans {MS.FICHIER}." if mesure else "fermee (--mesure pour l'ouvrir)."), flush=True)
     if args.programmes:
         print(f"Programmes annotes : OUVERTS ici seulement, {len(handler.publication.programmes.documents)} documents dans /programme/.", flush=True)
+    for serveur_reel in relais:
+        print(f"  page reelle : http://127.0.0.1:{serveur_reel.server_address[1]}/ pour {serveur_reel.site}", flush=True)
     if mesure:  # systemd arrete le service par SIGTERM : ecrire d'abord les totaux en memoire
         def arreter(*_):
             raise KeyboardInterrupt

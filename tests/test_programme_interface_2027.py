@@ -381,5 +381,51 @@ class ProgrammeTests(unittest.TestCase):
         self.assertNotEqual(self.page.evaluate(fond), clair)
 
 
+    # --- la liste des propositions du document
+    def test_liste_des_titres_du_document(self):
+        self.aller("pdf", proposition="m-a-1")   # une proposition gardee : la liste reste a un clic
+        bouton = self.page.locator(".pg-ouvre-liste")
+        self.assertEqual(bouton.inner_text().split(), ["8", "propositions"])
+        bouton.click()
+        lignes = self.page.locator(".pg-menu li > button")
+        self.assertEqual((lignes.count(), bouton.get_attribute("aria-expanded")), (8, "true"))
+        self.assertIn("Impôt sur les grandes entreprises", self.page.locator('.pg-menu [aria-current=true]').inner_text())
+        self.assertIn("p. 2", lignes.filter(has_text="Deux réacteurs par région").inner_text())
+        self.assertIn("sans contour", lignes.filter(has_text="Passage caché").inner_text())
+        lignes.filter(has_text="Écoles").hover()
+        self.page.locator("#detail", has_text="Écoles").wait_for()   # un apercu, sans perdre la proposition gardee
+        self.assertEqual(self.param("proposition"), "m-a-1")
+        lignes.filter(has_text="Prix du service").click()
+        self.page.locator(f'{GARDE}[data-id="m-a-7"]').first.wait_for(state="attached")
+        self.assertEqual((self.param("proposition"), self.page.locator(".pg-menu").count()), ("m-a-7", 0))
+
+    def test_liste_au_clavier_et_fermeture(self):
+        self.aller("pdf")
+        bouton = self.page.locator(".pg-ouvre-liste")
+        bouton.press("Enter")
+        self.page.locator(".pg-menu").wait_for()
+        self.page.keyboard.press("ArrowDown")
+        self.page.keyboard.press("Escape")
+        self.assertEqual(self.page.locator(".pg-menu").count(), 0)
+        self.assertTrue(bouton.evaluate("e => e === document.activeElement"))
+        bouton.click()
+        self.page.locator("#detail .guide-titre").click()   # un clic ailleurs la ferme
+        self.assertEqual(self.page.locator(".pg-menu").count(), 0)
+
+    def test_liste_en_miroir_dit_la_relation(self):
+        self.aller("pdf", miroir="web", proposition="m-a-1")
+        self.page.locator(".pg-doc[data-cote=B] .pg-ouvre-liste").click()
+        ligne = self.page.locator('.pg-menu button[data-rel=oppose]').first
+        self.assertEqual((ligne.locator("b").inner_text(), ligne.locator("b").get_attribute("title")), ("≠", "Catégorie de réponse opposée"))
+
+    def test_liste_au_telephone_sans_ouvrir_la_feuille(self):
+        page = self.ouvrir(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        self.aller("pdf", page)
+        page.locator(".pg-ouvre-liste").tap()
+        page.locator(".pg-menu li > button", has_text="Prix du service").tap()
+        page.locator(".pg-poignee", has_text="Prix du service").wait_for()
+        self.assertEqual(page.locator(".pg-fiche.ouverte").count(), 0)   # on voit d'abord la place, la fiche est a un toucher
+
+
 if __name__ == "__main__":
     unittest.main()

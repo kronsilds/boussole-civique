@@ -27,6 +27,8 @@ Pages lues le 2026-12-27.
 
 Non vérifié : le texte des articles L122-4 et L122-5 du code de la propriété intellectuelle, Légifrance ayant refusé la lecture automatique. À relire avec une personne compétente : la courte citation, les discours publics, et le cas d'un programme électoral diffusé gratuitement.
 
+**Consigne technique de trois sites.** Relevée le 2026-12-27 dans leurs réponses : republicains.fr et melenchon2027.fr (`X-Frame-Options: SAMEORIGIN`), attalpresident.fr (`DENY`) demandent à ne pas être montrés dans une autre page. L'essai « page réelle » de la branche `programme-direct` ne la transmet pas, pour un aperçu privé sur ce PC. Le faire en public serait passer outre : à exclure sans accord.
+
 ## Trois façons de publier
 
 1. **Sans le document (la plus prudente).** La page montre les citations dans l'ordre, leur numéro de page et un lien vers l'original. Aucune image ni texte intégral ne sort. Le code sait déjà le faire pour un visiteur sans JavaScript.

@@ -2,7 +2,7 @@
 
 Branche `programme-direct`, partie de `120ae13`. Rien n'est changé par défaut, rien n'est publié.
 
-**Retenu pour cette variante locale (« option B »).** Pages web et vue « Texte » : le navigateur situe les citations. PDF : les images et les places préparées, comme aujourd'hui, avec le bouton « PDF d'origine » en plus sur ordinateur. Les contours ont une [nouvelle finition](#finition-des-contours). La page ordinaire de la branche `programme-augmente` ne change pas.
+**Retenu pour cette variante locale.** Olivier garde les contours en direct et leur tracé arrondi. Pages web : le vrai site du candidat, avec ses scripts ([page réelle](#la-page-réelle-du-candidat)) ; la page archivée et le texte restent à un clic. PDF : les images et les places préparées, avec le bouton « PDF d'origine » en plus sur ordinateur. Les contours ont une [nouvelle finition](#finition-des-contours). La page ordinaire de la branche `programme-augmente` ne change pas.
 
 ## En bref
 
@@ -16,10 +16,10 @@ Branche `programme-direct`, partie de `120ae13`. Rien n'est changé par défaut,
 ## Essayer
 
 ```powershell
-python .\serveur_constellation_2027.py --port 8032 --sans-contributions --programmes --programmes-direct "D:\Temp\presid\boussole civique" --recherche-de "D:\Temp\presid\boussole civique"
+python .\serveur_constellation_2027.py --port 8032 --sans-contributions --programmes --programmes-direct "D:\Temp\presid\boussole civique" --programmes-reels 8050 --recherche-de "D:\Temp\presid\boussole civique"
 ```
 
-Avec cette option, « En direct » est le réglage de départ. La barre « Essai » donne la page ordinaire avec « Préparés » (`moteur=prepare`), en gardant ce qu'on lisait. `pdf=original` ouvre le PDF d'origine (`pdfB` à droite en miroir) ; un téléphone l'ignore et garde les images. `finition=voile` ou `finition=brute` change le tracé des contours. Sans `--programmes-direct`, le serveur envoie la même page qu'avant et les adresses de l'essai répondent « introuvable » ; `programme.js` contient les branchements, inactifs.
+`--programmes-reels 8050` ouvre la page réelle des sites (ports 8050 à 8053, sur ce PC) ; sans cette option, tout le reste marche. `moteur=prepare` dans l'adresse rend la page ordinaire ; la barre « Essai » a été retirée, le choix étant fait. `pdf=original` ouvre le PDF d'origine (`pdfB` à droite en miroir) ; un téléphone l'ignore et garde les images. `finition=voile` ou `finition=brute` change le tracé des contours. Sans `--programmes-direct`, le serveur envoie la même page qu'avant et les adresses de l'essai répondent « introuvable » ; `programme.js` contient les branchements, inactifs.
 
 ## Comment ça marche
 
@@ -29,7 +29,7 @@ Avec cette option, « En direct » est le réglage de départ. La barre « Essai
 4. **Le contour.** Mesuré sur les lettres trouvées, tracé par `programme_formes.js`, refait à chaque changement de taille.
 5. **Le PDF** (`web/programme_direct/pdf.js`). PDF.js 6.5.438 lit le fichier archivé par tranches et dessine les pages proches de l'écran. Les liens, formulaires et scripts du PDF ne sont pas activés.
 
-Le résultat dit ce qui a été vérifié. **« À l'identique »** : mêmes caractères, aux espaces près. **« À la typographie près »** : mêmes mots, écrits autrement (apostrophe, tiret, ligature, accent composé, mot coupé en bout de ligne). La barre compte les deux à part. Si les mots sont là mais que leur entourage a changé, la fiche le dit.
+Le résultat dit ce qui a été vérifié. **« À l'identique »** : mêmes caractères, aux espaces près. **« À la typographie près »** : mêmes mots, écrits autrement (apostrophe, tiret, ligature, accent composé, mot coupé en bout de ligne). La fiche le dit pour le second. Si les mots sont là mais que leur entourage a changé, la fiche le dit.
 
 Pas de contour, et la raison écrite dans la fiche, quand : la citation est introuvable ; les lettres y sont mais pas les mêmes mots ; le passage a changé (l'entourage est là, pas les mots) ; les mêmes mots figurent plusieurs fois sans rien qui les distingue ; la page n'a pas de texte (scan) ; le texte est présent mais invisible, ou incliné. Aucune ressemblance n'est calculée.
 
@@ -72,6 +72,39 @@ Contours « en direct » comparés à ceux de la V4, fenêtre de 1 500 px, trac�
 Parmi les citations retrouvées, 250 ont un entourage différent : les mots n'ont pas bougé, mais ce qui les précède ou les suit a changé. La fiche le signale, car le sens peut en dépendre.
 
 C'est le principal gain : aujourd'hui, une nouvelle version demande de tout préparer à nouveau.
+
+## La page réelle du candidat
+
+Demande d'Olivier : voir la page telle qu'elle est, avec ses scripts. `relais_site_2027.py` la demande à son site, y ajoute l'agent de l'Atlas en tête, et la sert sur un port à part de ce PC. L'agent (`web/programme_direct/agent.js`) cherche les citations dans ce que la page affiche et dessine les contours dedans : ils suivent le défilement, les volets, les changements de taille.
+
+| Site, le 27 décembre 2026 | Passages retrouvés à l'identique | Rendu |
+|---|---|---|
+| Villepin | 30 / 30 | complet, styles Tailwind compris |
+| Retailleau | 63 / 63, tous dans des volets fermés | complet ; le bon volet s'ouvre à la demande |
+| Mélenchon (deux chapitres) | 101 / 101 et 41 / 41 | complet ; menu comparé au vrai site, identique |
+| Attal | 1 / 1 | complet |
+
+Première ouverture : 2 à 3 secondes ; ensuite moins d'une demi-seconde pendant dix minutes (réponses gardées en mémoire, rien sur le disque).
+
+**Ce que la page peut faire, et pas.**
+
+- Ses scripts tournent, dans un cadre sans origine : ils ne lisent ni l'Atlas, ni un autre serveur de ce PC, ni un cookie. Ce que le navigateur leur refuse (`localStorage`, cookies) leur est prêté en mémoire, le temps de la visite.
+- Le navigateur ne parle qu'au relais. Mesure d'audience, publicité, discussion, captcha, vidéos, formulaires et envois sont coupés, y compris la mesure servie par le site lui-même (`/ingest/`, `/matomo`…).
+- Le relais ne parle qu'au site et à ses fournisseurs de polices et de styles (`FOURNISSEURS`, liste fermée), en https, à une adresse publique, en lecture, sans cookie ni mention de l'Atlas. Il ne sert, comme page, que les documents de la liste. Un site nouveau n'est pas ouvert tant que sa ligne n'est pas écrite.
+- Les liens ne s'ouvrent pas dans le cadre : l'Atlas montre l'adresse, le lecteur l'ouvre s'il veut dans un autre onglet. Ancres, menus et volets marchent.
+- Demande de cookies : la réponse est « Refuser », par le bouton du site. Les fenêtres de consentement connues sont masquées, sans rien accepter.
+- Une fenêtre qui cache la proposition demandée est fermée par sa propre croix (l'annonce d'accueil des Républicains).
+- L'agent se tait devant les faux messages : un canal à part, que les scripts du site ne voient pas passer.
+
+**Si le site change, tombe ou refuse.** Un passage introuvable n'a pas de contour, et la page dit combien manquent. Sans réponse en 25 secondes, la page archivée prend la place, et le dit.
+
+**Limites.** C'est le site d'aujourd'hui, pas celui que l'Atlas a lu : la vue « Archive » reste la référence. Le script anti-robot de Cloudflare, chez Mélenchon et Attal, ne tourne pas dans le cadre ; si un site bloquait le relais pour cela, on ne contournerait pas. Les sites sont réellement visités : une page, ses fichiers, jamais les pages liées.
+
+**Pour une mise en ligne, c'est non en l'état.** Les Républicains, Mélenchon et Attal envoient une consigne qui interdit de montrer leurs pages dans une autre (`X-Frame-Options`, `frame-ancestors`). Le relais ne la transmet pas : sans conséquence pour un aperçu privé, sans cookie ni compte, mais ce serait passer outre en public. S'y ajoutent les droits sur les pages. L'option est refusée avec `--proxy` et `--reseau`, et le module n'est pas dans le paquet.
+
+## La liste des propositions
+
+Demande d'Olivier. Dans l'en-tête de chaque document, « 101 propositions » ouvre la liste des titres, dans l'ordre du document, avec un filtre au-delà de 12. Survoler un titre montre son contour et sa fiche ; le choisir y mène. Le numéro de page est à droite pour un PDF, le signe de la relation dans B en miroir, « sans contour » quand il n'y en a pas. Au téléphone, choisir un titre montre d'abord la place dans le document ; la fiche est à un toucher. Avant, cette liste disparaissait dès qu'une proposition était gardée.
 
 ## Finition des contours
 
@@ -119,7 +152,7 @@ Temps jusqu'à la page demandée, avec la proposition gardée. Ordinateur : serv
 
 - Les deux méthodes partent des mêmes citations : la comparaison vérifie la place, pas le choix de la citation.
 - Vitesses mesurées dans Chromium sans carte graphique, téléphone simulé.
-- Firefox 155 et WebKit 27.2 (le moteur de Safari), versions de test déjà installées sur ce PC : les cinq vues essayées donnent les mêmes comptes, sans erreur ni requête extérieure ; dans Firefox, survol et clic à la vraie souris vérifiés. Pas essayé dans Safari, ni sur un vrai téléphone.
+- Firefox 155 et WebKit 27.2 (le moteur de Safari), versions de test déjà installées sur ce PC : les cinq vues essayées donnent les mêmes comptes, sans erreur ni requête extérieure ; dans Firefox, survol et clic à la vraie souris vérifiés. Page réelle : trois sites essayés dans chacun des deux moteurs. Les contours arrondis ont été vus par Olivier sur son iPhone ; la page réelle, seulement sur un iPhone simulé.
 - Aucun PDF scanné dans la liste : ce cas n'est vérifié que sur un fichier fabriqué.
 - Le test entre versions porte sur le texte collecté, pas sur les pages affichées.
 - **Droits.** Servir le PDF d'origine, c'est redistribuer le fichier entier. L'essai refuse `--proxy` et `--reseau`, comme la rubrique. Voir [les droits](programme_augmente_droits_2027.md).
@@ -132,4 +165,4 @@ Temps jusqu'à la page demandée, avec la proposition gardée. Ordinateur : serv
 
 ## Fichiers
 
-`web/programme_direct/` (moteur, lecteur, finition des contours, styles, PDF.js), `programmes_site_2027.py` (adresses `/programme/direct/…`), branchements dans `programme.js` (`DIRECT`, `d.direct`), `tests/test_programme_direct_2027.py` (31 tests). Pour retirer l'essai, abandonner la branche. Captures (avant et après dans `contours/`) et scripts de mesure, hors de git : `runs/programme_direct_2026-12-27/`.
+`web/programme_direct/` (moteur, lecteur, finition des contours, styles, PDF.js), `programmes_site_2027.py` (adresses `/programme/direct/…`), branchements dans `programme.js` (`DIRECT`, `d.direct`), `tests/test_programme_direct_2027.py` (31 tests). Page réelle : `relais_site_2027.py`, `web/programme_direct/agent.js`, `tests/test_relais_site_2027.py` (24 tests, avec un faux site hostile, sans réseau). Pour retirer l'essai, abandonner la branche. Captures (avant et après dans `contours/`) et scripts de mesure, hors de git : `runs/programme_direct_2026-12-27/`.

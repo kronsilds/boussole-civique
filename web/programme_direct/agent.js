@@ -1,0 +1,236 @@
+"use strict";
+// ---------- L'agent : les contours de l'Atlas dans la page réelle d'un candidat ----------
+// Ajouté en tête de la page par relais_site_2027.py, dans une fonction à part, avec ancrage.js, programme_formes.js et contours.js : la page
+// n'y gagne aucun nom. Il cherche les citations dans ce qu'elle affiche, dessine les contours par-dessus sans toucher à son texte, et suit
+// ce qui bouge. Il ne parle qu'à la page de lecture, par un canal que les scripts du site ne voient pas passer.
+
+// La page n'a pas d'origine (bac à sable) : ce que le navigateur lui refuse, elle le reçoit en mémoire, le temps de la visite. Beaucoup de
+// scripts s'arrêteraient sinon au premier « localStorage ». Rien n'est gardé, rien n'est partagé avec l'Atlas.
+{
+  const poser = (objet, nom, quoi) => { try { Object.defineProperty(objet, nom, { configurable: true, ...quoi }); } catch {} };
+  const manque = lire => { try { lire(); return false; } catch { return true; } };
+  const magasin = () => {
+    const m = new Map(), api = { getItem: k => m.get(String(k)) ?? null, setItem: (k, v) => void m.set(String(k), String(v)), removeItem: k => void m.delete(String(k)), clear: () => m.clear(), key: i => [...m.keys()][i] ?? null };
+    return new Proxy(api, { get: (o, k) => (k === "length" ? m.size : k in o ? o[k] : m.get(String(k))), set: (o, k, v) => (m.set(String(k), String(v)), true),
+      has: (o, k) => k in o || m.has(String(k)), deleteProperty: (o, k) => (m.delete(String(k)), true) });
+  };
+  for (const nom of ["localStorage", "sessionStorage"]) if (manque(() => window[nom].length)) poser(window, nom, { value: magasin() });
+  if (manque(() => document.cookie)) {
+    const pot = new Map();
+    poser(document, "cookie", { get: () => [...pot].map(x => x.join("=")).join("; "),
+      set: t => { const [, k, v] = String(t).match(/^\s*([^=;]*)=?([^;]*)/); if (/max-age=(0|-)|expires=[^;]*19[67]\d/i.test(t)) pot.delete(k); else pot.set(k, v); } });
+  }
+  if (manque(() => navigator.serviceWorker?.controller)) poser(navigator, "serviceWorker", { value: { controller: null, ready: new Promise(() => {}), register: () => Promise.reject(new Error("indisponible")), getRegistration: async () => undefined, getRegistrations: async () => [], addEventListener() {}, removeEventListener() {} } });
+  for (const nom of ["pushState", "replaceState"]) { const vraie = history[nom]; history[nom] = function (...a) { try { return vraie.apply(this, a); } catch {} }; }
+}
+
+const PARENT = window.parent;
+try { window.parent = window; } catch {}   // la page se croit seule, comme chez elle : ses scripts ne cherchent pas à lire celle qui la montre
+const CITATIONS = [], coupants = new Map();
+let port = null, regle = null, etats = {}, derniere = null, hote, arbre, svg, cadre, touche = 0, dits = "", visibles = "";
+const dire = (quoi, plus) => port?.postMessage({ quoi, ...plus });
+
+// Le canal : la page de lecture répond au premier appel par un port, que cet écouteur, posé avant tout script du site, garde pour lui.
+addEventListener("message", e => {
+  if (e.source !== PARENT || e.data?.atlas !== 1 || !e.ports[0]) return;
+  e.stopImmediatePropagation();
+  if (port) return;
+  port = e.ports[0]; port.onmessage = m => recevoir(m.data);
+}, true);
+if (PARENT !== window) PARENT.postMessage({ atlas: 1 }, "*");
+
+function recevoir(m) {
+  if (m.quoi === "regle") {
+    regle = m; etats = m.etats;
+    for (const { id, f } of m.citations) f.forEach((c, k) => CITATIONS.push({ id, k, f: c, l: null, raison: "absent" }));
+    if (document.readyState === "loading") addEventListener("DOMContentLoaded", commencer, { once: true }); else commencer();
+  } else if (!hote) return;
+  else if (m.quoi === "etats") { etats = m.etats; cadre.classList.toggle("sans-contours", !m.contours); peindre(); }
+  else if (m.quoi === "montrer") montrer(m);
+  else if (m.quoi === "signer" && regle.doux) Formes.signer(traces(m.id));
+}
+
+function commencer() {
+  // hors de <body> : la page peut refaire le sien sans l'effacer, et ses styles n'entrent pas dans un arbre fermé
+  hote = document.createElement("atlas-contours"); hote.setAttribute("style", "all:initial;position:absolute;top:0;left:0;width:0;height:0;z-index:0;pointer-events:none");
+  arbre = hote.attachShadow({ mode: "closed" });
+  const style = document.createElement("style"); cadre = document.createElement("div");
+  // les fenêtres de consentement connues sont masquées, sans rien accepter (voir aussi `refuser`)
+  const bandeaux = document.createElement("style"); bandeaux.textContent = "#cmplz-cookiebanner-container,#cmplz-manage-consent,.cmplz-cookiebanner,#tarteaucitronRoot,#didomi-host,#axeptio_overlay,#onetrust-consent-sdk,#CybotCookiebotDialog,.cky-consent-container,#cookie-law-info-bar,#iubenda-cs-banner{display:none!important}";
+  style.textContent = STYLES + ".pg-page{position:absolute;inset:0;width:auto;margin:0;background:none;box-shadow:none}.pg-calque{inset:0 auto auto 0}";
+  const page = document.createElement("div"); page.className = "pg-page"; page.dataset.vue = "original"; page.style.cssText = `--cc:${regle.teinte};--cc-clair:${regle.teinte}`;
+  svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "pg-calque"); svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Propositions relevées par l’Atlas dans cette page. Flèches pour passer de l’une à l’autre, Entrée pour garder.");
+  cadre.className = regle.contours ? "" : "sans-contours"; page.append(svg); cadre.append(page); arbre.append(style, cadre);
+  brancher();
+  // Une page qui se construit elle-même (React) relit <html> en arrivant : ne rien y ajouter avant qu'elle ait fini.
+  const placer = () => { document.head.append(bandeaux); document.documentElement.append(hote); situer(); setInterval(tour, 250); refuser(); };
+  if (document.readyState === "complete") setTimeout(placer, 60);
+  else { let fait = false; const une = () => { if (!fait) { fait = true; setTimeout(placer, 60); } }; addEventListener("load", une, { once: true }); setTimeout(une, 4000); }
+}
+
+// Une demande de cookies ou de mesure d'audience : la réponse est non, par le bouton du site. Tout ce qu'elle ouvrirait est déjà coupé.
+const NON = /^(tout refuser|refuser( tout)?|je refuse|continuer sans accepter|non merci|reject all|decline)$/i, DEMANDE = /cookie|traceur|mesure d.audience|consentement/i;
+function flottante(e) { for (let a = e; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).position === "fixed") return a; return null; }
+async function refuser() {
+  for (const ms of [0, 700, 1500, 3000]) {
+    await pause(ms);
+    const b = [...document.querySelectorAll("button,[role=button]")].find(b => NON.test(b.textContent.trim()) && seVoit(b) && DEMANDE.test(flottante(b)?.textContent || ""));
+    if (b) return b.click();
+  }
+}
+// Une fenêtre qui couvre la proposition demandée se ferme par sa propre croix ; sans croix, elle reste.
+function decouvrir(c) {
+  const r = boites(c)[0], sur = r && document.elementFromPoint(Math.min(innerWidth - 1, (r[0] + r[2]) / 2), (r[1] + r[3]) / 2), f = sur && !sur.contains(c.l[0].startContainer) && flottante(sur);
+  if (!f || f.contains(c.l[0].startContainer) || f.offsetHeight < innerHeight * .6) return;
+  [...f.querySelectorAll("button,[role=button],a")].find(b => /ferm|close/i.test((b.getAttribute("aria-label") || "") + " " + b.className) && seVoit(b))?.click();
+}
+
+// ---------- situer ----------
+const seVoit = (e, tout) => (e.checkVisibility ? e.checkVisibility({ visibilityProperty: true, ...(tout && { opacityProperty: true }) }) : !!e.getClientRects().length);
+// D'abord ce qui se voit ; à défaut ce qu'un volet cache : la citation y est, elle aura son contour quand il s'ouvrira.
+function chercher(lot) {
+  for (const garder of [e => seVoit(e), null]) {
+    if (!lot.length) break;
+    const index = Ancrage.indexNoeuds(Ancrage.noeuds(document.body, garder)), reste = [];
+    for (const c of lot) {
+      const r = Ancrage.chercher(index, c.f);
+      c.l = null; c.raison = r.etat;
+      if (r.de === undefined) { if (r.etat !== "ambigu") reste.push(c); continue; }
+      c.l = Ancrage.intervalles(index, r); c.mots = c.l.map(String); c.raison = null; c.lu = [r.egalite, r.entourage]; c.ou = [1, r.de, r.a, !garder];
+    }
+    lot = reste;
+  }
+}
+const intacte = c => c.l.every((i, k) => i.startContainer.isConnected && String(i) === c.mots[k]);
+function situer(tout = true) {
+  const lot = CITATIONS.filter(c => tout || !c.l || !intacte(c));
+  if (lot.length) { coupants.clear(); chercher(lot); }
+  const l = CITATIONS.map(c => [c.id, c.k, c.raison, c.ou, c.lu]), t = JSON.stringify(l);
+  tour();
+  if (t !== dits) { dits = t; dire("places", { l }); }
+}
+let essais = 0, attente = 0;
+function changee(ms) {   // la page a changé : relire ce qui manque ou a bougé, sans courir après un compte à rebours
+  if (attente) return;
+  attente = setTimeout(() => {
+    attente = 0; coupants.clear();
+    if (CITATIONS.some(c => c.l && !intacte(c))) situer(false); else if (essais < 40 && CITATIONS.some(c => !c.l)) { essais++; situer(false); } else tour();
+  }, ms);
+}
+
+// ---------- dessiner ----------
+// Les ancêtres qui coupent ce qui dépasse : un texte replié à une hauteur nulle a une place, mais ne se voit pas.
+function coupe(e) {
+  if (!coupants.has(e)) {
+    const l = [];
+    for (let a = e; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.display !== "inline" && (s.overflowX !== "visible" || s.overflowY !== "visible")) l.push(a); }
+    coupants.set(e, l);
+  }
+  return coupants.get(e);
+}
+function boites(c, o = { left: 0, top: 0 }) {
+  return (c.l || []).flatMap(i => {
+    const e = i.startContainer.parentElement;
+    if (!e?.isConnected || !seVoit(e, true)) return [];
+    const bords = coupe(e).map(a => a.getBoundingClientRect());
+    return [...i.getClientRects()].filter(q => { const x = (q.left + q.right) / 2, y = (q.top + q.bottom) / 2; return q.width && bords.every(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom); })
+      .map(q => [q.left - o.left, q.top - o.top, q.right - o.left, q.bottom - o.top]);
+  });
+}
+// Au-dessus du texte cité, sous ce que la page pose encore par-dessus (menu collé en haut) : le rang du texte dans la pile.
+function niveau() {
+  let z = 0;
+  for (const c of CITATIONS) if (c.l) {
+    let ici = 0;
+    for (let a = c.l[0].startContainer.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const s = getComputedStyle(a), pile = s.zIndex !== "auto" && (s.position !== "static" || /flex|grid/.test(getComputedStyle(a.parentElement).display));
+      if (pile) ici = +s.zIndex; else if (s.transform !== "none" || +s.opacity < 1 || /fixed|sticky/.test(s.position) || s.isolation === "isolate" || s.filter !== "none") ici = 0;
+    }
+    z = Math.max(z, ici);
+  }
+  hote.style.zIndex = z;
+}
+function tour() {
+  if (document.hidden || !hote.isConnected) return void (hote.isConnected || document.documentElement.append(hote));
+  const o = hote.getBoundingClientRect(), par = new Map();
+  for (const c of CITATIONS) { const b = boites(c, o); if (b.length) (par.get(c.id) || par.set(c.id, []).get(c.id)).push(b); }
+  const cle = JSON.stringify([...par].map(([id, l]) => [id, l.map(b => b.map(r => r.map(Math.round)))]));
+  if (cle === derniere) return;
+  const premiere = derniere === null; derniere = cle;
+  const l = [...par.values()].flat(2), actif = arbre.activeElement?.dataset.id;
+  svg.style.cssText = `width:${Math.max(0, ...l.map(r => r[2])) + 4}px;height:${Math.max(0, ...l.map(r => r[3])) + 4}px`;
+  Formes.calque(svg, [...par].map(([id, boites]) => ({ id, boites })), { marge: 2, coule: true, lisere: true, etoile: regle.etoile });
+  niveau(); peindre();
+  if (actif) svg.querySelector(`.pg-forme[data-id="${CSS.escape(actif)}"]`)?.focus({ preventScroll: true });
+  const vus = JSON.stringify([...par.keys()]); if (vus !== visibles) { visibles = vus; dire("vus", { ids: [...par.keys()] }); }
+  if (premiere && l.length && regle.doux && regle.ouverture) Formes.ecrire([...svg.querySelectorAll(".pg-trace:not(.sans-mesure)>.pg-forme")].filter(f => { const r = f.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }));
+}
+const traces = id => svg.querySelectorAll(`.pg-trace[data-id="${CSS.escape(id)}"]`);
+const peindre = () => Formes.peindre(svg.querySelectorAll(".pg-trace"), id => etats[id], () => "");
+
+// ---------- aller à une proposition ----------
+const pause = ms => new Promise(f => setTimeout(f, ms));
+// Un volet fermé s'ouvre comme le ferait le visiteur : par sa propre commande, jamais par un lien.
+async function ouvrirVolets(c) {
+  const hauts = [];
+  for (let e = c.l[0].startContainer.parentElement; e && e !== document.body; e = e.parentElement) hauts.unshift(e);
+  for (let essai = 0; essai < 4 && !boites(c).length; essai++) {   // le site branche parfois ses volets une seconde après s'être affiché
+    for (const e of hauts) {
+      if (e.localName === "details" && !e.open) { e.open = true; continue; }
+      const b = e.id && document.querySelector(`[aria-controls~="${CSS.escape(e.id)}"]:not([aria-expanded=true],[aria-selected=true])`);
+      if (b && !boites(c).length && (b.localName !== "a" || /^#/.test(b.getAttribute("href") || "#"))) { b.click(); await pause(60); }
+    }
+    for (let i = 0; i < 10 && !boites(c).length; i++) await pause(50);
+  }
+}
+function defileur(e) {
+  for (let a = e; a && a !== document.body; a = a.parentElement) if (a.scrollHeight > a.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(a).overflowY)) return a;
+  const s = document.scrollingElement; return s.scrollHeight <= innerHeight + 4 && document.body.scrollHeight > document.body.clientHeight + 4 ? document.body : s;
+}
+let visee = 0;
+async function montrer({ id, k, doux, focus }) {
+  const moi = ++visee, ici = CITATIONS.filter(c => c.id === id && c.l), c = ici.find(c => c.k === k) || ici.find(c => boites(c).length) || ici[0];
+  if (!c) return;
+  if (!boites(c).length) { await ouvrirVolets(c); if (moi !== visee) return; tour(); }
+  const e = c.l[0].startContainer.parentElement, but = Math.max(96, innerHeight * .28), avant = touche;
+  const ecart = () => { const b = boites(c)[0] || (r => [r.left, r.top])(e.getBoundingClientRect()); return b[1] - but; };
+  const d = defileur(e);
+  d.scrollBy({ top: ecart(), behavior: doux ? "smooth" : "instant" });
+  // des images arrivent en chemin et poussent le texte : une correction, sauf si le visiteur a pris la main
+  for (const ms of [600, 900]) { await pause(ms); if (moi !== visee || touche !== avant) return; if (d.scrollTop + d.clientHeight < d.scrollHeight - 2 && Math.abs(ecart()) > 60) d.scrollBy({ top: ecart(), behavior: "instant" }); if (ms === 600) { decouvrir(c); finir(); } }
+  function finir() {
+    tour();
+    const g = traces(id);
+    if (focus) g[0]?.querySelector(".pg-forme").focus({ preventScroll: true }); else if (regle.doux) Formes.signer(g);
+  }
+}
+
+// ---------- souris, doigt, clavier ----------
+function brancher() {
+  const forme = e => e.target.closest?.(".pg-forme"), sous = e => [...new Set(arbre.elementsFromPoint(e.clientX, e.clientY).filter(x => x.matches(".pg-forme")).map(x => x.dataset.id))];
+  svg.addEventListener("pointerover", e => { if (forme(e) && e.pointerType !== "touch") dire("survol", { id: sous(e)[0] || forme(e).dataset.id }); });
+  svg.addEventListener("pointerout", e => { if (forme(e) && e.pointerType !== "touch" && !e.relatedTarget?.closest?.(".pg-forme")) dire("survol", { id: null }); });
+  svg.addEventListener("click", e => { if (forme(e)) { e.stopPropagation(); dire("clic", { ids: sous(e) }); } });
+  svg.addEventListener("keydown", e => {
+    const f = forme(e), pas = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!f || !(pas || e.key === "Enter" || e.key === " ")) return;
+    e.preventDefault(); e.stopPropagation(); dire(pas ? "pas" : "clic", pas ? { id: f.dataset.id, pas } : { ids: [f.dataset.id] });
+  });
+  addEventListener("keydown", e => { touche++; if (e.key === "Escape") dire("echap"); }, true);
+  for (const t of ["wheel", "touchmove", "pointerdown"]) addEventListener(t, () => { touche++; }, { capture: true, passive: true });
+  // Un lien du site ne mène nulle part ici : la page de lecture le montre, le visiteur l'ouvre s'il veut. Les ancres et les volets marchent.
+  addEventListener("click", e => {
+    const a = e.target.closest?.("a[href],area[href]"); suivre();
+    if (!a || !e.isTrusted) return;
+    const u = new URL(a.getAttribute("href"), document.baseURI);
+    if (u.href.split("#")[0] === location.href.split("#")[0] || !/^https?:$/.test(u.protocol)) { if (!/^(https?|javascript):$/.test(u.protocol)) e.preventDefault(); return; }
+    e.preventDefault(); dire("lien", { url: u.origin === location.origin ? regle.site + u.pathname + u.search + u.hash : u.href });
+  }, true);
+  addEventListener("submit", e => e.preventDefault(), true);
+  // Ce qui bouge : la page elle-même, une zone qui défile à part, un volet qui s'ouvre.
+  let T = 0; const suivre = () => { const fin = performance.now() + 700; cancelAnimationFrame(T); const pas = () => { tour(); if (performance.now() < fin) T = requestAnimationFrame(pas); }; T = requestAnimationFrame(pas); };
+  addEventListener("scroll", e => { if (e.target !== document) tour(); }, { capture: true, passive: true });
+  addEventListener("resize", () => { coupants.clear(); tour(); });
+  document.fonts?.addEventListener?.("loadingdone", tour);
+  new MutationObserver(l => changee(l.some(m => m.type !== "attributes") ? 300 : 700)).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "style", "hidden", "open"] });
+}
