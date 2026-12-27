@@ -107,10 +107,10 @@ class Donnees:
         import lecture_q2_2027 as L
         return L.a_lire(self.base, self.decisions)
 
-    def item(self, m: dict[str, Any]) -> dict[str, Any]:
-        """Texte d'une mesure tel que `annoter --q2` l'enverra : nettoyé, masqué, vérifié."""
+    def items(self, mesures: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Textes tels que `annoter --q2` les enverra : nettoyés, masqués, vérifiés."""
         import renotation_q2_2027 as RQ
-        return RQ.items_envoyes(self.c, self.base, self.decisions, [m])[0]
+        return RQ.items_envoyes(self.c, self.base, self.decisions, mesures)
 
 
 def etat_note(m: dict[str, Any]) -> str:
@@ -132,8 +132,7 @@ def etats_envoyes(d: Donnees, mesures: list[dict[str, Any]]) -> list[dict[str, A
     """Par mesure : taille de ce qui partirait pour elle (deux formats), empreinte du texte réellement envoyé, passage trouvé ou non."""
     import essai_q2_2027 as E
     out = []
-    for m in mesures:
-        it = d.item(m)
+    for m, it in zip(mesures, d.items(mesures)):
         etat = E.etat(it)
         texte = json.dumps(etat, ensure_ascii=False)
         out.append({"uid": m["uid"], "id": it["id"], "candidat": m["candidate_id"], "version": len(m["versions"]), "note": etat_note(m),
@@ -276,7 +275,7 @@ def inventaire(racine: Path, sortie: Path) -> dict[str, Any]:
          "familles": poids_familles(),
          "cout_par_famille": {n: cout_par_famille(etats, fixe, n) for n in SYSTEMES if n.startswith(("témoin, config", "système"))},
          "une_question_de_plus": {"drex+pplx": question_de_plus(etats, ("ci/drex-max-v2", "ci/pplx-decider-v1.2")), "pplx+jev": question_de_plus(etats, ("ci/pplx-decider-v1.2", "ci/jev-1.16.0"))},
-         "heures_des_lecteurs": {"un appel à la fois, comme le code actuel": round(6 * len(etats) * DELAIS["seul"] / 3600, 1),
+         "heures_des_lecteurs": {"un appel à la fois": round(6 * len(etats) * DELAIS["seul"] / 3600, 1),
                                  "12 appels à la fois": round(6 * len(etats) * DELAIS["banc, 12 à la fois"] / 12 / 3600, 1)},
          "devis": {"toutes": devis(etats, fixe), "seules_celles_qui_comptent": devis(comptent, fixe)},
          "reserve_max": {m: round(max(e["ci" if m.startswith("ci/") else "openrouter"] + max(fixe["ci" if m.startswith("ci/") else "openrouter"]) for e in etats)
