@@ -33,6 +33,7 @@
 | `0b79010` | La chaîne tient compte du code de la lecture |
 | `cb42f84`, `2b01c50` | Manifeste établi sur le texte réellement envoyé |
 | `eb785b1` | Contrats vérifiés avant d'ouvrir la campagne, rien de payé sur une copie |
+| `681f58f` | Second contrôle de Dot : une anomalie arrête tous les passages (section 2 bis) |
 
 Le prototype du prévol (son moteur, ses invariants, sa répétition) n'existe plus que dans `75137ae`.
 
@@ -47,6 +48,43 @@ Le prototype du prévol (son moteur, ses invariants, sa répétition) n'existe p
 La règle « 2,5 octets par jeton » ne sert plus qu'au devis. Le maximum d'un appel vient d'un **contrat par modèle** : prix les plus chers, contexte, sortie raisonnement compris, écriture en cache, frais par appel, palier de prix, date de validité, preuve. Un champ vide : refus avant l'envoi.
 
 Trois défauts de plus sont apparus en route, corrigés et testés : après un refus pour plafond, un envoi moins cher déjà dans la file pouvait partir ; la campagne se figeait avant le contrôle des contrats ; une copie de simulation acceptait une vraie commande payante.
+
+## 2 bis. Second contrôle de Dot : l'arrêt vaut pour tout le registre
+
+Dot a trouvé deux défauts dans le registre, avec deux connexions sur le même fichier. Je les ai reproduits avant de corriger, y compris entre deux vrais programmes.
+
+| Défaut | Avant | Maintenant (`681f58f`) |
+|---|---|---|
+| **Facture douteuse vue par un autre passage** | Un passage déjà ouvert continuait d'acheter | Plus aucune réservation, dans aucun passage ni programme, avant le rapprochement |
+| **Passage fermé** | Il achetait encore | Refus définitif, batch compris |
+| Campagne close ou remplacée | Ses passages ouverts achetaient encore | Refus ; une campagne finie ne change plus d'état |
+| Batch d'une requête déjà reçue | Déposé avec un identifiant faux | Refus |
+| Rapprochement sans preuve | Accepté | Refus : montant et preuve obligatoires |
+
+Les trois derniers sont apparus en écrivant les tests.
+
+**Quand l'arrêt tombe, où en est chaque envoi ?**
+
+| L'envoi | Part-il ? | Compté |
+|---|---|---|
+| Attend son tour de débit | Non. Il n'a rien réservé : l'attente se fait maintenant avant la réservation | 0 $ |
+| Réservé, pas encore remis à la connexion | Non. Une dernière lecture du registre précède la connexion ; refusé là, il est « annulé » et repartira sans décision humaine | 0 $, c'est certain |
+| Déjà engagé, réponse reçue | Oui, rien ne peut le rappeler | Sa facture ; la réponse est gardée |
+| Déjà engagé, sans réponse | Peut-être | Son maximum, jusqu'au rapprochement |
+
+**La fenêtre qui reste** : entre la dernière lecture et la connexion, un envoi est engagé. Au pire, un par fil de chaque programme, plus un batch en cours de dépôt. Si le programme est tué dans cette fenêtre, l'appel est « sans réponse » et compte pour son maximum, même s'il n'est jamais parti.
+
+**Plafond et preuves après un rapprochement** :
+
+- une facture inconnue compte pour la réserve, jamais pour zéro, même redemandée ;
+- le plafond de la campagne additionne tous ses passages : en changer, ou corriger une facture, ne rend rien sans montant prouvé ;
+- chaque relevé reste dans l'historique, que `appels etat` affiche (`decisions`) ; le dernier montant compte ;
+- un passage arrêté par sa propre facture le reste après le rapprochement : il en faut un nouveau ;
+- **limite** : `--nouvelle-campagne` ouvre un nouveau plafond total. C'est une décision explicite, pas un contournement automatique.
+
+Le format du registre passe à 2 ; aucun registre réel n'existait.
+
+**Contrôles rejoués pour ce correctif** : 156 tests des modules touchés, dont 13 nouveaux ; onze protections retirées une à une, toutes vues ; la répétition sur 75 vraies mesures, avec pannes et arrêts, six contrôles sur six. Par la vraie commande, une facture douteuse inscrite par une autre connexion en plein passage arrête tout, et la reprise donne le même résultat. La suite complète et le corpus entier n'ont pas été rejoués.
 
 ## 3. Les 14 défauts du prévol
 
@@ -194,6 +232,6 @@ python -B .\prevol_renotation_2027.py inventaire --racine "D:\Temp\presid\bousso
 
 `--dossier` doit être neuf. `--sortie` du prévol n'accepte plus qu'un sous-dossier de `runs/prevol_renotation/`.
 
-- **Tests** : 810 réussis dans 67 fichiers, sur le code final. Cinq tests ou classes de tests d'interface sont sautés : Chromium n'est pas installé pour Playwright. Aucun fichier de `web/` n'a changé.
+- **Tests** : 810 réussis dans 67 fichiers, avant le second contrôle ; 156 rejoués après (section 2 bis). Cinq tests ou classes de tests d'interface sont sautés : Chromium n'est pas installé pour Playwright. Aucun fichier de `web/` n'a changé.
 - **Manifeste** : 15 628 identifiants, les mêmes que ceux contrôlés par Dot ; 1 492 textes différents, tous par le masquage ; devis inchangé. Empreinte `b1ea778a2eb61a5b36b8375a391f7097f1426e266f0fe4993523791aeb1f8676` (celle de l'ancien texte était `6d58c08f…e921`).
 - **Empreintes** : 158 fichiers de la copie principale (racine et `donnees/`), SHA-256 identiques entre 10 h 12 et 12 h 00 ; 18 dossiers scellés ou en cours de relecture, mêmes tailles et mêmes dates, contenu jamais ouvert. Les autres copies de travail n'ont pas été recontrôlées.

@@ -792,7 +792,7 @@ python .\relecture_q2_2027.py evaluer                                # lectures 
 
 - **Renotation** : dès que la base porte des notes d'une autre méthode ou d'autres modèles. Elle exige `--plafond-total`, fige les mesures, leurs textes et les modèles au premier passage, et n'applique rien avant que tout soit lu. `--partiel` passe outre et mélange deux systèmes : à éviter.
 - **Codes de sortie** : 0, terminé ; 2, arrêt (facture douteuse, panne répétée, contrat manquant) ; 3, incomplet (plafond atteint, réponse sans suite, renotation à lancer à part). La chaîne rend le même code et ne lance jamais une renotation.
-- **Après un arrêt** : `appels etat` dit quoi trancher. Un appel sans réponse compte pour son maximum et n'est jamais relancé seul.
+- **Après un arrêt** : `appels etat` dit quoi trancher. Un appel sans réponse compte pour son maximum et n'est jamais relancé seul. Une facture douteuse arrête tous les programmes qui partagent le registre, jusqu'à `appels rapprocher` ; `--preuve` est obligatoire.
 - **Avant l'application**, lancer `mise-a-jour` : le programme refuse d'écrire si autre chose que les lectures changerait. Il copie la base, l'export et les décisions dans `sauvegardes/renotations/<campagne>/`.
 - **Préparation** : environ six minutes par lancement pour 15 628 mesures, avant le premier appel.
 
