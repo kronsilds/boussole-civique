@@ -155,10 +155,6 @@ class Contrat:
         self.prix_entree = Decimal(str(b["entree"])) * Decimal(str(b["ecriture_cache"])) * PICO / 10 ** 6   # picodollars par jeton
         self.prix_sortie = Decimal(str(b["sortie"])) * PICO / 10 ** 6
 
-    def imposer(self, corps: dict[str, Any]) -> dict[str, Any]:
-        """La requête avec les limites que le fournisseur doit faire respecter (hébergeur, prix maximal)."""
-        return {**corps, **(self.brut.get("imposer") or {})}
-
     def maximum(self, corps: dict[str, Any], octets: int) -> int:
         """Picodollars que cet appel ne peut pas dépasser."""
         b = self.brut
@@ -225,6 +221,11 @@ class Envoi:
 
 def empreinte(adresse: str, corps: bytes) -> str:
     return hashlib.sha256(b"appel-v1\0" + adresse.encode("utf-8") + b"\0" + corps).hexdigest()
+
+
+def avec_limites(contrat: dict[str, Any] | None, corps: dict[str, Any]) -> dict[str, Any]:
+    """La requête avec les limites que le fournisseur doit faire respecter (hébergeur, prix maximal : champ `imposer` du contrat)."""
+    return {**corps, **((contrat or {}).get("imposer") or {})}
 
 
 def en_octets(corps: Any) -> bytes:
@@ -584,11 +585,13 @@ class Moteur:
     """Envoie sous plafond. `envoyer(adresse, octets, modele)` rend (statut, octets) ; `journal` : LLMJournal, pour le suivi des dépenses."""
 
     def __init__(self, registre: Registre, contrats: dict[str, dict[str, Any]], passage: int, envoyer: Callable[[str, bytes | None, str], tuple[int, bytes]],
-                 journal: Any = None, dormir: Callable[[float], None] = time.sleep, aujourd_hui: str | None = None):
+                 journal: Any = None, dormir: Callable[[float], None] = time.sleep, aujourd_hui: str | None = None,
+                 pauses: dict[str, float] | None = None):
         self.registre, self.passage, self.envoyer, self.journal, self.dormir = registre, passage, envoyer, journal, dormir
         self._bruts, self._contrats, self._aujourd_hui = contrats, {}, aujourd_hui
         self.arret: BaseException | None = None
         self.envoyes, self._verrou = 0, threading.Lock()
+        self.pauses, self._prochain = pauses or {}, {}   # secondes entre deux départs vers un modèle au débit limité
 
     def contrat(self, modele: str) -> Contrat:
         if modele not in self._contrats:
@@ -601,7 +604,7 @@ class Moteur:
         c = self.contrat(tarif or modele)
         if adresse != c.adresse:
             raise MaximumInconnu(f"{modele} : contrat établi pour {c.adresse}, pas pour {adresse}.")
-        corps = c.imposer(corps)
+        corps = avec_limites(c.brut, corps)
         octets = en_octets(corps)
         return Envoi(modele, adresse, octets, c.maximum(corps, len(octets)), etape, tuple(ids), tuple(fiches), c, controler)
 
@@ -613,6 +616,8 @@ class Moteur:
                 raise Arret(str(self.arret))
             try:
                 r = self.registre.reserver([e], self.passage)
+            except Arret as exc:   # plafond, passage arrêté : ce qui attend dans la file ne part pas non plus, même moins cher
+                raise self._arreter(exc)
             except EnCours as exc:
                 attentes += 1
                 if attentes > 10 * DELAI:   # deux fois le délai d'une réponse
@@ -640,6 +645,10 @@ class Moteur:
         self._noter("api_request", e, appel)
         with self._verrou:
             self.envoyes += 1
+            depart = max(time.monotonic(), self._prochain.get(e.modele, 0.0))
+            self._prochain[e.modele] = depart + self.pauses.get(e.modele, 0.0)
+        if (attente := depart - time.monotonic()) > 0:
+            self.dormir(attente)
         try:
             statut, brut = self.envoyer(e.adresse, e.corps, e.modele)
         except NonParti as exc:

@@ -30,7 +30,7 @@ import pipeline_scoring_2027 as ps
 import programme_corpus_2027 as pc
 import questionnaire_q2_2027 as Q2
 from commun_2027 import blind_names, masquer_alias
-from scoring_context_2027 import digest
+from scoring_context_2027 import digest, number
 
 METHODE = "essai-destination-1"
 K = "eco_destination"
@@ -92,8 +92,9 @@ def methode_arbitre(q: dict[str, Any]) -> types.SimpleNamespace:
             raise ValueError("Reponse interrompue.")
         recus = pc.parse_json_object((choix.get("message") or {}).get("content"), "Destination").get("reviews") or []
         attendus = {x["id"] for x in lot}
-        out = {x["id"]: {"value": x["value"]} for x in recus
-               if isinstance(x, dict) and x.get("id") in attendus and x.get("value") in options}
+        out = {x["id"]: {"value": x["value"], "confidence": float(x["confidence"])} for x in recus
+               if isinstance(x, dict) and x.get("id") in attendus and x.get("value") in options
+               and number(x.get("confidence")) and 0 <= x["confidence"] <= 1}
         if not out:
             raise ValueError("Aucun arbitrage valide.")
         return out

@@ -313,7 +313,7 @@ def lire_decision(reponse: dict[str, Any], seuil: float = SEUIL, textes: dict[st
             "brut": garder(brut)}
 
 
-GARDE = ("type", "choice", "score", "probabilities", "confidence", "noul")
+GARDE = ("type", "choice", "score", "probabilities", "confidence", "noul", "probability")   # « probability » : oui/non de cheaperinference
 
 
 def garder(brut: dict[str, Any]) -> dict[str, Any]:

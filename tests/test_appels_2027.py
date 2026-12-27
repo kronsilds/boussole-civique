@@ -151,6 +151,14 @@ class PlafondTests(Base):
         self.assertEqual(len(self.partis), 3)
         self.assertLessEqual(self.R.compte(m.passage), AP.pico(1e-6))
 
+    def test_apres_un_refus_un_envoi_moins_cher_ne_part_pas(self):
+        """Trouvé par le constat « plafond » : l'envoi suivant, déjà dans la file, passait s'il tenait encore sous le plafond."""
+        contrats = {"ci/lecteur": {**DECISION, "contexte": 10 ** 6, "jetons_hors_texte": 0}}
+        m = self.moteur(plafond=8e-6, contrats=contrats)
+        with self.assertRaises(AP.PlafondAtteint):
+            m.demander_tous([self.envoi(m, "a"), self.envoi(m, "b" * 500), self.envoi(m, "c")])
+        self.assertEqual(len(self.partis), 1)
+
     def test_contrat_non_etabli_rien_ne_part(self):
         m = self.moteur(contrats={"ci/lecteur": {**DECISION, "contexte": None}})
         with self.assertRaises(AP.MaximumInconnu):

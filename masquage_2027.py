@@ -107,7 +107,7 @@ def _remplacer(texte: str, places: list[tuple[int, int]], par: str) -> str:
 
 def _masquer(texte: str, fs: list[Forme]) -> str:
     a_plat = plat(texte)
-    for f in fs:
+    for f in [f for f in fs if f.graine in a_plat]:   # masquer n'ajoute que des repères entre crochets : aucune forme nouvelle n'apparaît
         places = _places(f, texte, a_plat)
         if places:
             texte = _remplacer(texte, places, f.par)
@@ -159,7 +159,7 @@ def fuites(it: dict[str, Any], noms: set[str]) -> list[str]:
     fs, out = [*formes_noms(frozenset(noms)), *formes()["sur"]], set()
     for t in _textes(it):
         p = plat(t)
-        out |= {f.type for f in fs if _places(f, t, p)} | ({"adresse"} if _PEUT_ETRE.search(t) and ADRESSE.search(t) else set())
+        out |= {f.type for f in fs if f.graine in p and _places(f, t, p)} | ({"adresse"} if _PEUT_ETRE.search(t) and ADRESSE.search(t) else set())
     return sorted(out)
 
 
