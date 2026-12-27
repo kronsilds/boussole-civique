@@ -442,6 +442,256 @@ R.fermer()
         autre._c.close()
 
 
+class ArretGlobalTests(Base):
+    """Une facture douteuse, un passage fermé ou une campagne close arrêtent tout le registre, pas seulement le moteur qui l'a vu."""
+
+    def setUp(self):
+        super().setUp()
+        self.R2 = AP.Registre(self.chemin, simulation=True, durable=False)   # une autre connexion, comme un autre programme
+
+    def tearDown(self):
+        self.R2.fermer()
+        super().tearDown()
+
+    def sur(self, registre, *reponses, plafond=2e-6, campagne=None, **k):
+        """Moteur sur cette connexion ; mêmes réponses que `moteur`."""
+        garde, self.R = self.R, registre
+        try:
+            return self.moteur(*reponses, plafond=plafond, campagne=campagne, **k)
+        finally:
+            self.R = garde
+
+    def textes(self):
+        return [json.loads(c)["input"] for c in self.partis]
+
+    def douter(self, registre=None):
+        """Une facture au-dessus de sa réserve, vue par un passage à part. Cet envoi n'est pas compté dans `partis`."""
+        r = registre or self.R2
+        p = r.ouvrir_passage(AP.pico(1))
+        e = self.envoi(AP.Moteur(r, CONTRATS, p, None), f"bad {p}")
+        (i,) = r.reserver([e], p)
+        r.conclure(i, "recu", AP.pico(8e-7), rendu(8e-7)[1], douteux="facturé 0.000001 $ pour un maximum de 0.000000 $")
+        return i
+
+    def test_contre_exemple_de_dot_facture_douteuse_dans_un_autre_passage(self):
+        m1, m2 = self.sur(self.R, rendu(.0000008)), self.sur(self.R2, rendu(.0000003))   # ouverts tous les deux avant l'anomalie
+        with self.assertRaises(AP.FactureDouteuse):
+            m1.demander(self.envoi(m1, "bad"))
+        with self.assertRaisesRegex(AP.FactureDouteuse, "appel 1"):
+            m2.demander(self.envoi(m2, "after"))
+        self.assertEqual(self.textes(), ["bad"])
+        self.assertEqual(self.R.etat()["appels"], {"recu": 1})   # rien n'est réservé non plus
+        relu = AP.Moteur(self.R2, CONTRATS, m2.passage, m2.envoyer)
+        self.assertEqual(relu.demander(self.envoi(relu, "bad"))["billing"]["billed_cost_usd"], 8e-7)   # relire ce qui est payé n'achète rien
+        self.assertEqual(self.textes(), ["bad"])
+
+    def test_contre_exemple_de_dot_passage_ferme(self):
+        m = self.sur(self.R2)
+        m.demander(self.envoi(m, "avant"))
+        self.R2.fermer_passage(m.passage)
+        self.assertEqual(m.demander(self.envoi(m, "avant"))["answers"], {"q": 1})   # relire une réponse déjà payée reste permis
+        with self.assertRaisesRegex(AP.Arret, "fermé"):
+            m.demander(self.envoi(m, "after"))
+        neuf = AP.Moteur(self.R, CONTRATS, m.passage, m.envoyer)   # un autre moteur sur le même passage, par l'autre connexion
+        with self.assertRaisesRegex(AP.Arret, "fermé"):
+            neuf.deposer_batch([self.envoi(neuf, "lot 1"), self.envoi(neuf, "lot 2")], ADRESSE, "ci/lecteur")
+        with self.assertRaisesRegex(AP.Arret, "inconnu"):
+            AP.Moteur(self.R, CONTRATS, 999, m.envoyer).demander(self.envoi(m, "after"))
+        self.assertEqual((self.textes(), self.R.etat()["appels"]), (["avant"], {"recu": 1}))
+
+    def test_campagne_close_ou_remplacee(self):
+        for fin in ("appliquee", "remplacee"):
+            avant = len(self.partis)
+            c = self.R.ouvrir_campagne({"n": fin}, {}, AP.pico(1))
+            m = self.sur(self.R2, campagne=c)
+            m.demander(self.envoi(m, fin + " 1"))
+            if fin == "appliquee":
+                self.R.clore_campagne(c, fin)
+            else:
+                self.R.ouvrir_campagne({"n": "suivante"}, {}, AP.pico(1), remplacer=True)
+            with self.assertRaisesRegex(AP.Arret, fin):
+                m.demander(self.envoi(m, fin + " 2"))
+            with self.assertRaisesRegex(AP.Arret, fin):
+                self.R2.ouvrir_passage(AP.pico(1), c)
+            with self.assertRaises(AP.Arret):
+                self.R.clore_campagne(c, "annulee")   # une campagne finie ne change plus d'état
+            self.assertEqual(len(self.partis), avant + 1)
+
+    def test_le_controle_global_ne_relit_pas_tout_le_registre(self):
+        """Deux fois par appel, sur une centaine de milliers de lignes : il lui faut son index."""
+        plan = " ".join(x["detail"] for x in self.R.lignes("EXPLAIN QUERY PLAN SELECT id, douteux FROM appels WHERE douteux IS NOT NULL AND rapproche IS NULL ORDER BY id LIMIT 5"))
+        self.assertIn("a_rapprocher", plan)
+
+    def test_registre_d_un_autre_format_refuse(self):
+        f = Path(self.tmp.name) / "ancien.sqlite"
+        r = AP.Registre(f, simulation=True, durable=False)
+        r._c.execute("UPDATE reglages SET valeur = '1' WHERE nom = 'schema'")
+        r.fermer()
+        with self.assertRaisesRegex(AP.Arret, "format 1"):
+            AP.Registre(f, simulation=True, durable=False)
+
+    def test_file_en_attente_de_son_tour(self):
+        """Débit limité : le deuxième et le troisième attendent quand l'anomalie arrive par l'autre connexion. Ils n'ont rien réservé, rien ne part."""
+        m = self.sur(self.R, pauses={"ci/lecteur": 5})
+        m.dormir = lambda s: self.partis and self.R.lignes("SELECT 1 FROM appels WHERE douteux IS NOT NULL") or self.douter()
+        with self.assertRaises(AP.FactureDouteuse):
+            m.demander_tous([self.envoi(m, x) for x in ("un", "deux", "trois")])
+        self.assertEqual(self.textes(), ["un"])
+        self.assertEqual(self.R.lignes("SELECT COUNT(*) FROM appels WHERE passage = ?", m.passage)[0][0], 1)
+        self.assertEqual(self.R.compte(m.passage), AP.pico(3e-7))
+
+    def test_reserve_mais_pas_encore_parti_est_annule(self):
+        """L'anomalie tombe entre la réservation et la connexion : annulé pour 0 $, sans décision humaine à prendre ensuite."""
+        m, vrai = self.sur(self.R), self.R.reserver
+
+        def reserver(envois, passage, batch=None):
+            r = vrai(envois, passage, batch)
+            self.R.reserver = vrai
+            self.douteux = self.douter()
+            return r
+        self.R.reserver = reserver
+        with self.assertRaises(AP.FactureDouteuse):
+            m.demander(self.envoi(m, "retenu"))
+        self.assertEqual((self.partis, self.R.compte(m.passage)), ([], 0))
+        self.assertEqual(self.R.etat()["appels"], {"annule": 1, "recu": 1})
+        self.R.rapprocher(self.douteux, 8e-7, "relevé")
+        m = self.sur(self.R)
+        m.demander(self.envoi(m, "retenu"))
+        self.assertEqual(self.textes(), ["retenu"])
+
+    def test_batch_annule_avant_son_depot(self):
+        m, vrai = self.sur(self.R), self.R.reserver
+
+        def reserver(envois, passage, batch=None):
+            r = vrai(envois, passage, batch)
+            self.R.reserver = vrai
+            self.douter()
+            return r
+        self.R.reserver = reserver
+        with self.assertRaises(AP.FactureDouteuse):
+            m.deposer_batch([self.envoi(m, "a"), self.envoi(m, "b")], ADRESSE, "ci/lecteur")
+        self.assertEqual((self.partis, self.R.compte(m.passage), self.R.etat()["appels"]), ([], 0, {"annule": 2, "recu": 1}))
+
+    def test_batch_d_une_requete_deja_recue(self):
+        m = self.sur(self.R)
+        m.demander(self.envoi(m, "a"))
+        with self.assertRaises(AP.EnCours):
+            m.deposer_batch([self.envoi(m, "a")], ADRESSE, "ci/lecteur")
+        self.assertEqual(self.textes(), ["a"])
+
+    def test_deja_engage_finit_et_reste_compte(self):
+        """La fenêtre irréductible : la requête est chez le fournisseur quand l'anomalie arrive. Sa réponse est gardée, ou sa réserve comptée."""
+        for fin, etat, compte in ((rendu(), "recu", 3e-7), (TimeoutError("délai"), "incertain", 4e-7)):
+            m = self.sur(self.R)
+
+            def envoyer(adresse, corps, modele, fin=fin):
+                self.partis.append(corps)
+                self.douteux = self.douter()
+                self.R2.fermer_passage(m.passage)
+                if isinstance(fin, Exception):
+                    raise fin
+                return fin
+            m.envoyer, texte = envoyer, f"engagé {etat}"
+            if etat == "recu":
+                self.assertEqual(m.demander(self.envoi(m, texte))["answers"], {"q": 1})
+            else:
+                with self.assertRaises(AP.Incertain):
+                    m.demander(self.envoi(m, texte))
+            (x,) = self.R.lignes("SELECT * FROM appels WHERE passage = ?", m.passage)
+            self.assertEqual((x["etat"], self.R.compte(m.passage)), (etat, AP.pico(compte)))
+            n = len(self.partis)
+            with self.assertRaises(AP.Arret):
+                m.demander(self.envoi(m, texte + " suite"))
+            self.assertEqual(len(self.partis), n)
+            self.R.rapprocher(self.douteux, 8e-7, "relevé")   # pour ouvrir le passage du second cas
+
+    def test_plafond_et_preuves_apres_rapprochement(self):
+        """Rapprocher ou redemander ne rend jamais d'argent sans montant prouvé, garde toutes les preuves, et le plafond suit la campagne."""
+        c = self.R.ouvrir_campagne({}, {}, AP.pico(2e-6))
+        m = self.sur(self.R, (200, b'{"answers": {"q": 1}}'), campagne=c, plafond=1)
+        with self.assertRaises(AP.FactureDouteuse):
+            m.demander(self.envoi(m, "sans facture"))
+        self.assertEqual(self.R.compte(), AP.pico(4e-7))   # facture inconnue : la réserve, pas zéro
+        for cout, preuve in ((None, "relevé"), (float("nan"), "relevé"), (-1, "relevé"), (0, ""), (0, None), (0, "  ")):
+            with self.assertRaises(ValueError, msg=(cout, preuve)):
+                self.R.rapprocher(1, cout, preuve)
+        self.assertEqual((self.R.compte(), self.R.lignes("SELECT cout, rapproche FROM appels")[0][:]), (AP.pico(4e-7), (None, None)))
+        with self.assertRaises(AP.FactureDouteuse):
+            self.R2.ouvrir_passage(AP.pico(1), c)
+        self.R2.rapprocher(1, 9e-7, "relevé du 2")
+        self.R2.rapprocher(1, 1.1e-6, "relevé corrigé du 3")
+        self.assertEqual(self.R.compte(), AP.pico(1.1e-6))
+        m = self.sur(self.R2, TimeoutError("délai"), campagne=c, plafond=1)   # autre passage, autre connexion, même campagne
+        with self.assertRaises(AP.Incertain):
+            m.demander(self.envoi(m, "perdu"))
+        self.assertEqual(self.R.compte(), AP.pico(1.5e-6))
+        for preuve in (None, ""):
+            with self.assertRaises(ValueError):
+                self.R.redemander(2, preuve)
+        self.R.redemander(2, "absent du relevé du 4")
+        self.assertEqual(self.R.compte(), AP.pico(1.5e-6))   # redemandé : toujours compté pour son maximum
+        m = self.sur(self.R, campagne=c, plafond=1)
+        m.demander(self.envoi(m, "perdu"))                    # 1,8e-6 : le suivant dépasserait 2e-6
+        n = len(self.partis)
+        with self.assertRaisesRegex(AP.PlafondAtteint, "campagne"):
+            m.demander(self.envoi(m, "de trop"))
+        m = self.sur(self.R2, campagne=c, plafond=1)
+        with self.assertRaisesRegex(AP.PlafondAtteint, "campagne"):
+            m.demander(self.envoi(m, "de trop"))
+        self.assertEqual((len(self.partis), self.R.compte()), (n, AP.pico(1.8e-6)))
+        preuves = " | ".join(x["detail"] for x in self.R.etat()["decisions"])
+        for mot in ("relevé du 2", "relevé corrigé du 3", "absent du relevé du 4"):
+            self.assertIn(mot, preuves)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.R._c.execute("DELETE FROM evenements")
+
+    PROGRAMME = """
+import sys, time
+from pathlib import Path
+sys.path[:0] = [{racine!r}, {tests!r}]
+import appels_2027 as AP
+from test_appels_2027 import ADRESSE, CONTRATS, rendu
+qui, D = sys.argv[1], Path({dossier!r})
+def dire(x): (D / x).write_text("")
+def attendre(x):
+    fin = time.monotonic() + 30
+    while not (D / x).exists():
+        if time.monotonic() > fin: raise SystemExit(f"{{qui}} : {{x}} jamais venu")
+        time.sleep(.01)
+def envoyer(a, corps, modele):
+    with open(D / "partis", "ab", 0) as f: f.write(corps + b"\\n")
+    if b"engage" in corps:
+        dire("engage"); attendre("douteux")
+    return rendu(.0000008 if b"bad" in corps else .0000003)
+R = AP.Registre(D / "appels.sqlite", simulation=True)
+m = AP.Moteur(R, CONTRATS, R.ouvrir_passage(AP.pico(2e-6)), envoyer)
+envoi = lambda t: m.preparer("ci/lecteur", ADRESSE, {{"model": "ci/lecteur", "input": t}}, "essai", [t])
+dire("pret " + qui)
+if qui == "a":
+    attendre("pret b"); attendre("engage")
+    try: m.demander(envoi("bad"))
+    except AP.FactureDouteuse: dire("douteux")
+else:
+    m.demander(envoi("engage"))          # parti avant l'anomalie, fini après
+    try: m.demander(envoi("after"))
+    except AP.FactureDouteuse: dire("refuse")
+R.fermer()
+"""
+
+    def test_deux_programmes_facture_douteuse_chez_l_un(self):
+        """Vrais programmes : b a ouvert son passage et engagé un appel avant l'anomalie de a. L'appel engagé finit et compte ; le suivant ne part pas."""
+        d = Path(self.tmp.name)
+        code = self.PROGRAMME.format(racine=str(RACINE), tests=str(RACINE / "tests"), dossier=str(d))
+        ps = [subprocess.Popen([sys.executable, "-X", "utf8", "-c", code, x], stderr=subprocess.PIPE) for x in "ab"]
+        for p in ps:
+            _, err = p.communicate(timeout=60)
+            self.assertEqual(p.returncode, 0, err.decode("utf-8", "replace"))
+        partis = [json.loads(x)["input"] for x in (d / "partis").read_bytes().splitlines()]
+        self.assertEqual(partis, ["engage", "bad"])
+        self.assertTrue((d / "refuse").exists())
+        self.assertEqual((self.R.etat()["appels"], self.R.compte()), ({"recu": 2}, AP.pico(1.1e-6)))
+
+
 class PanneTests(Base):
     """Une panne d'écriture à chaque transition : jamais de réponse payée perdue en silence, jamais d'envoi non réservé."""
 

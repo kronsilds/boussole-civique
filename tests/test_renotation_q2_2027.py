@@ -253,7 +253,7 @@ class ArretsBrutauxTests(Base):
         n = self.controle["appels_recus_par_le_fournisseur"]
         etapes = {k: v for k, v in (("lecteur 1", 4), ("lecteur 2", 25), ("dernier appel", n))}
         self.verifier([(f"tué pendant un appel, {k}", {"appels": {str(v): "tuer"}}, 1) for k, v in etapes.items()]
-                      + [("avant la réservation", {"registre": {"reserver": [6, "tuer_avant"]}}, 0), ("réservé, pas parti", {"registre": {"reserver": [6, "tuer_apres"]}}, 1),
+                      + [("avant la réservation", {"registre": {"reserver": [6, "tuer_avant"]}}, 0), ("réservé, pas parti", {"registre": {"reserver": [6, "tuer_apres"]}}, 1), ("vérifié, pas parti", {"registre": {"verifier": [6, "tuer_apres"]}}, 1),
                          ("réponse reçue, pas rangée", {"registre": {"conclure": [6, "tuer_avant"]}}, 1), ("réponse rangée", {"registre": {"conclure": [6, "tuer_apres"]}}, 0)])
 
     def test_pendant_l_arbitre_et_l_application(self):
@@ -288,6 +288,25 @@ class PannesTests(Base):
                     self.assertEqual(cli(d, "appels", "rapprocher", "--id", str(x["id"]), "--cout", "0.0001", "--preuve", "relevé (test)")[0], 0)
                 self.assertEqual(self.finir(d), 0)
                 self.assertEqual(comparable(d), self.attendu)
+
+    def test_facture_douteuse_vue_par_un_autre_programme(self):
+        """Second contrôle de Dot, par la vraie commande : l'anomalie tombe entre la vingtième réservation et sa connexion."""
+        d = self.copie("doute_ailleurs")
+        code, s = cli(d, "annoter", "--q2", "--simuler", "@", *FINI, scenario={"registre": {"verifier": [20, "doute"]}})
+        self.assertEqual(code, 2, s)
+        self.assertIn("autre programme", s)
+        self.assertEqual(comparable(d), comparable(self.dir / "depart"))
+        etat = json.loads(cli(d, "appels", "etat")[1])
+        n = len((d / SIM.RELEVE).read_text(encoding="utf-8").splitlines())
+        self.assertGreaterEqual(etat["appels"]["annule"], 1)
+        self.assertEqual(n, etat["appels"]["recu"] - 1)      # tout ce qui est parti est reçu ; le reste n'est jamais parti
+        self.assertEqual(cli(d, "annoter", "--q2", "--simuler", *FINI)[0], 2)
+        self.assertEqual(len((d / SIM.RELEVE).read_text(encoding="utf-8").splitlines()), n)
+        (x,) = etat["a_trancher"]
+        self.assertEqual(cli(d, "appels", "rapprocher", "--id", str(x["id"]), "--cout", "0.000001")[0], 2)   # sans preuve : refusé
+        self.assertEqual(cli(d, "appels", "rapprocher", "--id", str(x["id"]), "--cout", "0.000001", "--preuve", "relevé (test)")[0], 0)
+        self.assertEqual(self.finir(d), 0)                   # aucun appel perdu : ce qui est annulé repart sans décision
+        self.conforme(d)
 
     def test_delai_erreur_debit_et_reponse_illisible(self):
         d = self.copie("melange")

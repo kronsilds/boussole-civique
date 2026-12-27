@@ -10,8 +10,16 @@ Trois pièces :
 - `Moteur` : le seul chemin d'un appel de la lecture q2. `envoyer` est la connexion ; une simulation la remplace, rien d'autre.
 
 États d'un appel : `parti` (réservé, en route), `depose` (dans un batch), `recu`, `illisible` (payé, inutilisable), `refuse` (le fournisseur a
-répondu par une erreur), `incertain` (parti sans réponse : peut-être facturé), `abandonne` (incertain, qu'une personne a permis de redemander).
+répondu par une erreur), `incertain` (parti sans réponse : peut-être facturé), `abandonne` (incertain, qu'une personne a permis de redemander),
+`annule` (réservé, mais jamais sorti de cette machine : 0 $, c'est certain).
 Tant que la facture n'est pas connue, c'est la réserve entière qui compte dans les plafonds, refus compris.
+
+Ce qui arrête tout le registre, tous passages et tous programmes confondus : une facture douteuse que personne n'a rapprochée. Un passage fermé
+ou arrêté et une campagne close ou remplacée n'achètent plus rien. C'est vérifié dans la transaction de chaque réservation, puis une dernière
+fois juste avant la connexion (`Registre.verifier`). Relire une réponse déjà payée reste toujours permis.
+- Pas encore engagé : attend son tour de débit (rien n'est réservé), ou réservé et refusé à la dernière vérification (`annule`). Ne part pas.
+- Déjà engagé : a passé la dernière vérification. Rien ne peut le rappeler : il finit, sa réponse est gardée, et il compte pour sa facture, ou
+  pour son maximum s'il ne répond pas. Au plus un appel par fil de chaque programme, plus un batch en cours de dépôt.
 
     python boussole_2027.py appels etat                                              # comptes, appels incertains, factures douteuses
     python boussole_2027.py appels rapprocher --id 12 --cout 0.0004 --preuve "relevé du 3 janvier"
@@ -234,6 +242,7 @@ def en_octets(corps: Any) -> bytes:
 
 # --- Registre ---------------------------------------------------------------------------------------------------------------------------
 
+VERSION = "2"   # format du registre ; aucun registre réel n'existe au format 1
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS reglages(nom TEXT PRIMARY KEY, valeur TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS campagnes(
@@ -247,12 +256,13 @@ CREATE TABLE IF NOT EXISTS passages(
 CREATE TABLE IF NOT EXISTS appels(
   id INTEGER PRIMARY KEY, empreinte TEXT NOT NULL, essai INTEGER NOT NULL, passage INTEGER NOT NULL REFERENCES passages(id),
   modele TEXT NOT NULL, adresse TEXT NOT NULL, etape TEXT NOT NULL, ids TEXT NOT NULL, octets INTEGER NOT NULL,
-  etat TEXT NOT NULL CHECK(etat IN ('parti', 'depose', 'recu', 'illisible', 'refuse', 'incertain', 'abandonne')),
+  etat TEXT NOT NULL CHECK(etat IN ('parti', 'depose', 'recu', 'illisible', 'refuse', 'incertain', 'abandonne', 'annule')),
   reserve INTEGER NOT NULL CHECK(reserve >= 0), cout INTEGER CHECK(cout IS NULL OR cout >= 0),
   reponse BLOB, detail TEXT, douteux TEXT, rapproche TEXT, proprietaire TEXT, batch TEXT, parti_le TEXT NOT NULL, fini_le TEXT,
   UNIQUE(empreinte, essai));
 CREATE UNIQUE INDEX IF NOT EXISTS un_envoi_a_la_fois ON appels(empreinte) WHERE etat IN ('recu', 'parti', 'depose', 'incertain');
 CREATE INDEX IF NOT EXISTS par_etat ON appels(etat) WHERE etat NOT IN ('recu');
+CREATE INDEX IF NOT EXISTS a_rapprocher ON appels(id) WHERE douteux IS NOT NULL AND rapproche IS NULL;
 CREATE TABLE IF NOT EXISTS contenu(appel INTEGER NOT NULL REFERENCES appels(id), fiche TEXT NOT NULL, PRIMARY KEY(appel, fiche)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS par_fiche ON contenu(fiche);
 CREATE TABLE IF NOT EXISTS evenements(id INTEGER PRIMARY KEY, le TEXT NOT NULL, quoi TEXT NOT NULL, appel INTEGER, detail TEXT);
@@ -329,8 +339,11 @@ class Registre:
             if c.execute("SELECT 1 FROM sqlite_master WHERE name = 'reglages'").fetchone() is None:
                 for ordre in _ordres(SCHEMA):
                     c.execute(ordre)
-                c.execute("INSERT INTO reglages VALUES ('schema', '1'), ('simulation', ?)", (str(int(simulation)),))
-            genre = c.execute("SELECT valeur FROM reglages WHERE nom = 'simulation'").fetchone()[0]
+                c.execute("INSERT INTO reglages VALUES ('schema', ?), ('simulation', ?)", (VERSION, str(int(simulation))))
+            genre, version = (c.execute("SELECT valeur FROM reglages WHERE nom = ?", (x,)).fetchone()[0] for x in ("simulation", "schema"))
+        if version != VERSION:
+            self._c.close()
+            raise Arret(f"{chemin} : registre de format {version}, ce programme écrit le format {VERSION}. Rien n'est converti sans décision.")
         if genre != str(int(simulation)):
             self._c.close()
             raise Arret(f"{chemin} est un registre {'simulé' if genre == '1' else 'réel'} : il ne sert pas à "
@@ -375,17 +388,18 @@ class Registre:
                     c.execute("UPDATE appels SET etat = 'incertain', detail = 'programme arrêté avant la réponse', fini_le = ? "
                               "WHERE etat = 'parti' AND proprietaire = ?", (maintenant(), p))
                     self._dire(c, "orphelins", detail=p)
-            douteux = c.execute("SELECT id, douteux FROM appels WHERE douteux IS NOT NULL AND rapproche IS NULL ORDER BY id").fetchall()
-        if douteux:   # hors de la transaction : les orphelins, eux, sont enregistrés
-            raise FactureDouteuse("Facture à rapprocher avant tout nouvel envoi (« appels rapprocher ») : "
-                                  + " ; ".join(f"appel {x['id']}, {x['douteux']}" for x in douteux[:5]) + ".")
         self.presence = self.presence or Presence(self.chemin)
-        with self._transaction() as c:
+        with self._transaction() as c:   # à part : si elle lève, les orphelins restent enregistrés
+            self._sans_doute(c)
+            x = campagne and c.execute("SELECT etat FROM campagnes WHERE id = ?", (campagne,)).fetchone()
+            if campagne and (x is None or x["etat"] != "ouverte"):
+                raise Arret(f"Campagne {campagne} {x['etat'] if x else 'inconnue'} : pas de nouveau passage.")
             return c.execute("INSERT INTO passages(campagne, plafond, ouvert_le) VALUES (?, ?, ?)", (campagne, plafond, maintenant())).lastrowid
 
     def fermer_passage(self, passage: int, arret: str | None = None) -> None:
+        """Définitif : plus aucune réservation. Les appels déjà engagés finissent et comptent."""
         with self._transaction() as c:
-            c.execute("UPDATE passages SET ferme_le = ?, arret = COALESCE(arret, ?) WHERE id = ?", (maintenant(), arret, passage))
+            c.execute("UPDATE passages SET ferme_le = COALESCE(ferme_le, ?), arret = COALESCE(arret, ?) WHERE id = ?", (maintenant(), arret, passage))
 
     def campagne_ouverte(self) -> sqlite3.Row | None:
         return next(iter(self.lignes("SELECT * FROM campagnes WHERE etat = 'ouverte'")), None)
@@ -415,23 +429,22 @@ class Registre:
 
     def clore_campagne(self, ident: str, etat: str) -> None:
         with self._transaction() as c:
-            c.execute("UPDATE campagnes SET etat = ?, close_le = ? WHERE id = ?", (etat, maintenant(), ident))
+            if c.execute("UPDATE campagnes SET etat = ?, close_le = ? WHERE id = ? AND etat = 'ouverte'", (etat, maintenant(), ident)).rowcount != 1:
+                raise Arret(f"Campagne {ident} : pas ouverte, son état ne change plus.")
             self._dire(c, f"campagne {etat}", detail=ident)
 
     # Appels
 
     def reserver(self, envois: list[Envoi], passage: int, batch: str | None = None) -> list[int] | dict[str, Any]:
         """Réserve le maximum de ces envois, tous ou aucun, et les marque partis. Rend leurs numéros, ou la réponse déjà reçue s'il n'y en
-        a qu'un. Lève sans rien écrire : plafond, passage arrêté, envoi déjà en route, incertain ou épuisé."""
+        a qu'un (hors batch). Lève sans rien écrire : facture douteuse n'importe où, passage fermé ou arrêté, campagne close, plafond, envoi
+        déjà en route, incertain ou épuisé."""
         with self._transaction() as c:
-            p = c.execute("SELECT p.*, k.plafond AS total, k.id AS camp FROM passages p LEFT JOIN campagnes k ON k.id = p.campagne WHERE p.id = ?", (passage,)).fetchone()
+            if batch is None and len(envois) == 1 and (r := self._deja(c, envois[0])) is not None:
+                return r
+            p = self._permis(c, passage)
             for e in envois:
-                x = c.execute(f"SELECT * FROM appels WHERE empreinte = ? AND etat IN {OUVERTS}", (e.empreinte,)).fetchone()
-                if x and x["etat"] == "recu" and len(envois) == 1:
-                    return _ouvrir(x["reponse"])
-                self._libre(c, e, x)
-            if p["arret"]:
-                raise Arret(p["arret"])
+                self._libre(c, e)
             besoin = sum(e.maximum for e in envois)
             if p["compte"] + besoin > p["plafond"]:
                 raise PlafondAtteint(f"Plafond du passage : {dollars(p['compte']):.4f} $ comptés, {dollars(besoin):.4f} $ de plus au maximum, pour {dollars(p['plafond']):.4f} $.")
@@ -450,15 +463,63 @@ class Registre:
                 c.executemany("INSERT INTO contenu VALUES (?, ?)", [(ids[-1], f) for f in e.fiches])
             return ids
 
-    def _libre(self, c: sqlite3.Connection, e: Envoi, x: sqlite3.Row | None) -> None:
+    @staticmethod
+    def _permis(c: sqlite3.Connection, passage: int) -> sqlite3.Row:
+        """Ce passage peut-il encore acheter ? Le registre entier est regardé : l'anomalie vue par un autre programme compte autant."""
+        p = c.execute("SELECT p.*, k.plafond AS total, k.id AS camp, k.etat AS etat_campagne FROM passages p LEFT JOIN campagnes k ON k.id = p.campagne WHERE p.id = ?", (passage,)).fetchone()
+        if p is None:
+            raise Arret(f"Passage {passage} inconnu.")
+        if p["arret"]:
+            raise Arret(p["arret"])
+        if p["ferme_le"]:
+            raise Arret(f"Passage {passage} fermé le {p['ferme_le']} : il n'achète plus rien.")
+        if p["camp"] and p["etat_campagne"] != "ouverte":
+            raise Arret(f"Campagne {p['camp']} {p['etat_campagne']} : elle n'achète plus rien.")
+        Registre._sans_doute(c)
+        return p
+
+    @staticmethod
+    def _sans_doute(c: sqlite3.Connection) -> None:
+        douteux = c.execute("SELECT id, douteux FROM appels WHERE douteux IS NOT NULL AND rapproche IS NULL ORDER BY id LIMIT 5").fetchall()
+        if douteux:
+            raise FactureDouteuse("Facture à rapprocher avant tout nouvel envoi (« appels rapprocher ») : " + " ; ".join(f"appel {x['id']}, {x['douteux']}" for x in douteux) + ".")
+
+    @staticmethod
+    def _deja(c: sqlite3.Connection, e: Envoi) -> dict[str, Any] | None:
+        x = c.execute("SELECT reponse FROM appels WHERE empreinte = ? AND etat = 'recu'", (e.empreinte,)).fetchone()
+        return _ouvrir(x["reponse"]) if x else None
+
+    def deja(self, e: Envoi) -> dict[str, Any] | None:
+        """Réponse déjà payée, ou None si l'envoi peut être demandé ; lève s'il est en route ou attend une décision. N'écrit rien."""
+        with self._verrou:
+            r = self._deja(self._c, e)
+            if r is None:
+                self._libre(self._c, e)
+            return r
+
+    def verifier(self, passage: int) -> None:
+        """Dernier contrôle avant la connexion, une simple lecture : lève si plus rien ne doit partir. Ce qui l'a passé est engagé."""
+        with self._verrou:
+            self._permis(self._c, passage)
+
+    def annuler(self, appels: list[int], pourquoi: str) -> None:
+        """Réservés mais jamais remis à la connexion : 0 $, et le même envoi reste libre. À n'appeler que si c'est certain."""
+        with self._transaction() as c:
+            for i in appels:
+                if c.execute("UPDATE appels SET etat = 'annule', cout = 0, detail = ?, fini_le = ? WHERE id = ? AND etat = 'parti'", (pourquoi[:500], maintenant(), i)).rowcount != 1:
+                    raise RuntimeError(f"appel {i} : déjà conclu, rien n'est annulé.")
+            self._dire(c, "annulé avant l'envoi", appels[0] if len(appels) == 1 else None, f"{len(appels)} : {pourquoi}"[:500])
+
+    def _libre(self, c: sqlite3.Connection, e: Envoi) -> None:
         """Lève si cet envoi, ou une des mesures qu'il contient, attend déjà une réponse ou une décision."""
+        x = c.execute(f"SELECT * FROM appels WHERE empreinte = ? AND etat IN {OUVERTS}", (e.empreinte,)).fetchone()
         if x is None and e.fiches:   # la même mesure, dans un autre lot
             q = ",".join("?" * len(e.fiches))
             x = c.execute(f"SELECT a.* FROM contenu k JOIN appels a ON a.id = k.appel WHERE k.fiche IN ({q}) AND a.etat IN ('parti', 'depose', 'incertain')", e.fiches).fetchone()
         if x is not None:
             if x["etat"] == "incertain":
                 raise Incertain(f"appel {x['id']} sans réponse ({x['detail']}) : à rapprocher, puis « appels redemander » si la réponse est perdue")
-            raise EnCours(f"appel {x['id']} déjà en route")
+            raise EnCours(f"appel {x['id']} déjà {'reçu' if x['etat'] == 'recu' else 'en route'}")
         n = c.execute("SELECT SUM(etat = 'illisible') FROM appels WHERE empreinte = ?", (e.empreinte,)).fetchone()[0]
         if (n or 0) >= ESSAIS_MAX:
             raise Epuise(f"{n} réponses illisibles : décision humaine")
@@ -482,19 +543,22 @@ class Registre:
             self._dire(c, "batch déposé", detail=f"{batch} : {len(appels)} requêtes")
 
     def rapprocher(self, appel: int, cout: float | str, preuve: str) -> None:
-        """Écrit la facture relevée chez le fournisseur pour un appel incertain, refusé ou douteux. La réponse et la réserve ne changent pas."""
-        montant = pico(cout)
+        """Écrit la facture relevée chez le fournisseur pour un appel incertain, refusé ou douteux. La réponse et la réserve ne changent pas.
+        Chaque relevé reste dans l'historique, le dernier compte. Sans montant ou sans preuve : refusé, la réserve continue de compter."""
+        montant, preuve = pico(cout), _preuve(preuve)
         with self._transaction() as c:
             x = c.execute("SELECT * FROM appels WHERE id = ?", (appel,)).fetchone()
             if x is None or not (x["etat"] in ("incertain", "refuse", "abandonne") or x["douteux"]):
                 raise ValueError(f"Appel {appel} : rien à rapprocher.")
             c.execute("UPDATE appels SET cout = ?, rapproche = ? WHERE id = ?", (montant, preuve, appel))
-            self._dire(c, "rapproché", appel, f"{dollars(x['cout'])} -> {dollars(montant)} $ : {preuve}")
+            avant = "inconnue, comptée au maximum" if x["cout"] is None else f"{dollars(x['cout'])} $"
+            self._dire(c, "rapproché", appel, f"facture {avant} -> {dollars(montant)} $ : {preuve}")
 
     def redemander(self, appel: int, preuve: str) -> None:
-        """Permet un second achat d'un envoi dont la réponse est perdue ; le premier reste compté."""
+        """Permet un second achat d'un envoi dont la réponse est perdue ; le premier reste compté, pour sa facture ou pour son maximum."""
+        preuve = _preuve(preuve)
         with self._transaction() as c:
-            n = c.execute("UPDATE appels SET etat = 'abandonne', rapproche = ? WHERE id = ? AND etat = 'incertain'", (preuve, appel)).rowcount
+            n = c.execute("UPDATE appels SET etat = 'abandonne' WHERE id = ? AND etat = 'incertain'", (appel,)).rowcount
             if n != 1:
                 raise ValueError(f"Appel {appel} : pas incertain, rien à redemander.")
             self._dire(c, "à redemander", appel, preuve)
@@ -528,7 +592,14 @@ class Registre:
                 "campagne": camp and {"id": camp["id"], "plafond": dollars(camp["plafond"]), "ouverte_le": camp["ouverte_le"]},
                 "a_trancher": [{"id": x["id"], "etat": x["etat"], "modele": x["modele"], "ids": json.loads(x["ids"])[:3], "reserve": dollars(x["reserve"]),
                                 "cout": dollars(x["cout"]), "pourquoi": x["douteux"] or x["detail"], "parti_le": x["parti_le"]}
-                               for x in self.lignes("SELECT * FROM appels WHERE etat = 'incertain' OR (douteux IS NOT NULL AND rapproche IS NULL) ORDER BY id")]}
+                               for x in self.lignes("SELECT * FROM appels WHERE etat = 'incertain' OR (douteux IS NOT NULL AND rapproche IS NULL) ORDER BY id")],
+                "decisions": [dict(x) for x in self.lignes("SELECT le, quoi, appel, detail FROM evenements WHERE quoi IN ('rapproché', 'à redemander') ORDER BY id")]}
+
+
+def _preuve(x: Any) -> str:
+    if not isinstance(x, str) or not x.strip():
+        raise ValueError("Preuve requise : d'où vient l'information (relevé, date).")
+    return x.strip()
 
 
 def _ordres(schema: str) -> Iterator[str]:
@@ -612,10 +683,11 @@ class Moteur:
         """Réponse gardée ou neuve. `Arret` : plus rien ne part ; `Bloque` : cet envoi seul attend une décision."""
         refus = attentes = 0
         while True:
-            if self.arret:
-                raise Arret(str(self.arret))
             try:
-                r = self.registre.reserver([e], self.passage)
+                r = self.registre.deja(e)
+                if r is None:
+                    self._attendre_son_tour(e.modele)   # avant de réserver : ce qui attend n'est ni compté, ni engagé
+                    r = self.registre.reserver([e], self.passage)
             except Arret as exc:   # plafond, passage arrêté : ce qui attend dans la file ne part pas non plus, même moins cher
                 raise self._arreter(exc)
             except EnCours as exc:
@@ -640,19 +712,38 @@ class Moteur:
         self.arret = self.arret or exc
         return exc
 
+    def _attendre_son_tour(self, modele: str) -> None:
+        self._continuer()
+        with self._verrou:
+            depart = max(time.monotonic(), self._prochain.get(modele, 0.0))
+            self._prochain[modele] = depart + self.pauses.get(modele, 0.0)
+        if (attente := depart - time.monotonic()) > 0:
+            self.dormir(attente)
+            self._continuer()
+
+    def _continuer(self) -> None:
+        if self.arret:
+            raise Arret(str(self.arret))
+
+    def _engager(self, appels: list[int]) -> None:
+        """Dernière vérification, juste avant la connexion. Refusés : annulés pour 0 $. Passés : engagés, plus rien ne les rappelle."""
+        try:
+            self._continuer()
+            self.registre.verifier(self.passage)
+        except Arret as exc:
+            self.registre.annuler(appels, f"annulé avant l'envoi : {exc}")
+            raise self._arreter(exc)
+        with self._verrou:
+            self.envoyes += len(appels)
+
     def _un_appel(self, e: Envoi, appel: int) -> dict[str, Any]:
         R = self.registre
         self._noter("api_request", e, appel)
-        with self._verrou:
-            self.envoyes += 1
-            depart = max(time.monotonic(), self._prochain.get(e.modele, 0.0))
-            self._prochain[e.modele] = depart + self.pauses.get(e.modele, 0.0)
-        if (attente := depart - time.monotonic()) > 0:
-            self.dormir(attente)
+        self._engager([appel])
         try:
             statut, brut = self.envoyer(e.adresse, e.corps, e.modele)
         except NonParti as exc:
-            R.conclure(appel, "refuse", 0, detail=f"non parti : {exc}")
+            R.annuler([appel], f"non parti : {exc}")
             raise self._arreter(Arret(f"Connexion impossible : {exc}")) from exc
         except (OSError, http.client.HTTPException) as exc:
             raise self._sans_reponse(e, appel, f"{type(exc).__name__} : {exc}") from exc
@@ -762,16 +853,18 @@ class Moteur:
 
     def deposer_batch(self, envois: list[Envoi], adresse: str, modele: str) -> str:
         """Dépose les requêtes en un batch si la somme de leurs maximums tient dans les plafonds ; sinon rien ne part."""
+        self._continuer()
         ids = self.registre.reserver(envois, self.passage, batch="en cours de dépôt")
         corps = en_octets({"endpoint": "/v1/chat/completions", "model": modele,
                            "requests": [{"custom_id": f"appel-{i}", "body": json.loads(e.corps)} for i, e in zip(ids, envois)]})
         def tous(etat: str, detail: str, cout: int | None = None) -> None:
             for i in ids:
                 self.registre.conclure(i, etat, cout, detail=detail)
+        self._engager(ids)   # préparer le corps d'un gros batch prend du temps : on revérifie juste avant de le remettre
         try:
             statut, brut = self.envoyer(adresse, corps, modele)
         except NonParti as exc:
-            tous("refuse", f"non parti : {exc}", 0)
+            self.registre.annuler(ids, f"non parti : {exc}")
             raise Arret(f"Connexion impossible : {exc}") from exc
         except (OSError, http.client.HTTPException) as exc:
             tous("incertain", f"dépôt du batch sans réponse : {exc}")

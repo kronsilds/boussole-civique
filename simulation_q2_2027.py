@@ -109,6 +109,15 @@ def _tuer() -> None:
     os._exit(CODE_TUE)   # ni `finally`, ni vidage : comme un programme tué
 
 
+def _douter_ailleurs(chemin: Path) -> None:
+    """Une facture au-dessus de sa réserve, inscrite par une autre connexion, comme le ferait un autre programme sur le même registre."""
+    r = AP.Registre(chemin, simulation=True, durable=False)
+    e = AP.Envoi("autre", "https://exemple.invalid", b"{}", 1, "autre programme", ("autre",), (), None, None)
+    (i,) = r.reserver([e], r.ouvrir_passage(AP.pico(1)))
+    r.conclure(i, "recu", 2, b"{}", douteux="facturé plus que son maximum (simulé, autre programme)")
+    r.fermer()
+
+
 class Fournisseur:
     """Répond au bon format et tient son relevé, une ligne par appel reçu, écrite avant toute panne : ce qu'il facturerait vraiment."""
     ECART = .03   # part des réponses propres au modèle : ce qui crée des désaccords
@@ -245,7 +254,7 @@ class ouvrir:
 
     @staticmethod
     def _armer_registre(pannes: dict[str, list[Any]]) -> None:
-        for nom in ("reserver", "conclure", "ouvrir_passage", "fermer_passage", "clore_campagne"):
+        for nom in ("reserver", "verifier", "annuler", "conclure", "ouvrir_passage", "fermer_passage", "clore_campagne"):
             vraie = getattr(getattr(AP.Registre, nom), "vraie", getattr(AP.Registre, nom))
             numero, panne = pannes.get(nom) or (0, "")
             vus = Counter()
@@ -254,6 +263,8 @@ class ouvrir:
                 vus["n"] += 1
                 if panne == "tuer_avant" and vus["n"] == numero:
                     _tuer()
+                if panne == "doute" and vus["n"] == numero:
+                    _douter_ailleurs(self.chemin)
                 r = vraie(self, *a, **k)
                 if panne == "tuer_apres" and vus["n"] == numero:
                     _tuer()
@@ -269,7 +280,10 @@ def controler(copie: Path) -> dict[str, Any]:
     releve = [json.loads(x) for x in (copie / RELEVE).read_text(encoding="utf-8").splitlines()] if (copie / RELEVE).exists() else []
     r = AP.Registre(copie / "donnees" / "appels_2027.sqlite", simulation=True, durable=False)
     try:
-        lignes = {(x["empreinte"], x["essai"]): x for x in r.lignes("SELECT empreinte, essai, etat, reserve, cout, passage FROM appels")}
+        lignes, rang = {}, Counter()   # n-ième envoi réellement parti de cette requête : un envoi annulé n'est jamais chez le fournisseur
+        for x in r.lignes("SELECT empreinte, etat, reserve, cout, passage FROM appels WHERE etat <> 'annule' ORDER BY empreinte, essai"):
+            rang[x["empreinte"]] += 1
+            lignes[(x["empreinte"], rang[x["empreinte"]])] = x
         etat, vus, sans = r.etat(), Counter(), []
         for x in releve:
             vus[x["e"]] += 1
