@@ -100,7 +100,7 @@ Décisions datées depuis le 2026-11-05 :
 - **Mesure d'audience** (2026-12-24, ouverte en ligne, correctif de l'écriture publié) : vérifier un envoi réel depuis Safari et Firefox ([21](docs/suivi/21_2026-12-24_mesure_audience.md)).
 - **Pages des citations** (2026-12-23) : 78 fiches corrigées, `m-lisnard-0550` comprise ; publié, rien à faire tant que `plan` ne signale pas de PDF à comparer ([20](docs/suivi/20_2026-12-23_pages_des_citations.md)).
 - **Résumés réécrits** (2026-12-24, publié, index « Sens » complété) : rien à faire ([23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
-- **Renotation** (2026-12-27, code fiabilisé en simulation, NO-GO) : contrôle indépendant de Dot sur la fiabilisation ; relever les contrats de prix avec leur preuve ; minuscule essai réel sous plafond écrit ; choisir la grille et les lecteurs ; refaire le prévol avec la grille finale ([31](docs/suivi/31_2026-12-27_fiabilisation_renotation.md)).
+- **Renotation** (2026-12-27, code fiabilisé en simulation, NO-GO ; fiabilisation validée par Dot en simulation) : relever les contrats de prix avec leur preuve ; minuscule essai réel sous plafond écrit ; choisir la grille et les lecteurs ; refaire le prévol avec la grille finale ([31](docs/suivi/31_2026-12-27_fiabilisation_renotation.md)).
 - **Mise à jour du 2026-12-25** (non publiée) : relire les 83 mesures « non reprises » dont la citation est encore en ligne et les 35 réponses lues ; décider des trois nouveaux déclarés, du retrait de Bouamrane et des annonces à ajouter comme sources ([24](docs/suivi/24_2026-12-25_mise_a_jour_programmes.md)).
 - **Sommaire de Villepin** (2026-12-24, publié) : trancher `m-villepin-0163` dans la file de validation ([note](docs/notes/sommaire_villepin_2027/README.md)).
 

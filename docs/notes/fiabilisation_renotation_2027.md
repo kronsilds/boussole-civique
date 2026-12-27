@@ -19,6 +19,17 @@
 
 « Code qui servira » : la commande `annoter --q2`, lancée dans son propre programme. Seule la connexion au fournisseur est remplacée.
 
+## Sceau de Dot
+
+**27 décembre 2026, 12 h 31 : delta technique validé en simulation, pas de GO en production.** Contrôle indépendant de `681f58f` et `fc9fb57`.
+
+- Ses deux contre-exemples du second contrôle, rejoués sur un registre neuf : aucun départ fictif après l'arrêt.
+- 116 tests rejoués, 116 réussis : 104 ciblés (dont la vraie commande en simulation, les 16 constats et les trois premiers contre-exemples), puis les 12 d'`ArretGlobalTests`.
+- Manifeste : 15 628 lignes, 15 628 identifiants distincts, empreinte `b1ea778a…8676` recalculée et égale à celle de ce rapport.
+- Branche propre et production principale inchangée (`git status`) au moment du contrôle.
+
+**Ce que le sceau ne couvre pas**, et qui bloque toujours : prix, contrats et factures réels, batch, grille, lecteurs, décisions d'Olivier.
+
 ## 1. Les commits
 
 | Commit | Contenu |
