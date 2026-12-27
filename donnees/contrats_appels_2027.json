@@ -1,0 +1,210 @@
+{
+ "meta": {
+  "but": "Ce qu'un appel peut coûter au plus, par modèle. Lu par appels_2027.Contrat avant chaque envoi : un champ à null interdit l'envoi.",
+  "etat": "Aucun contrat n'est établi : les prix viennent de nos factures ou de catalogues de décembre 2026, les limites (contexte, sortie, écriture en cache, frais par appel) n'ont pas été relevées. À compléter le jour du lancement, avec la page ou la facture qui le prouve.",
+  "champs": {
+   "entree, sortie": "dollars par million de jetons, au prix public le plus cher, sans remise",
+   "par_appel": "frais fixes par appel, 0 s'il n'y en a pas",
+   "ecriture_cache": "multiplicateur du prix d'entrée quand le fournisseur écrit le cache, 1 s'il ne le facture pas",
+   "contexte": "jetons d'entrée que le modèle accepte au plus (au-delà, le fournisseur refuse)",
+   "jetons_hors_texte": "facultatif : jetons ajoutés par le fournisseur à notre texte ; documenté, il permet de borner l'entrée par la taille envoyée (un jeton par octet au plus)",
+   "palier": "jetons d'entrée au-delà desquels le prix change, ou « aucun »",
+   "sortie_max": "jetons de sortie au plus, raisonnement compris",
+   "max_tokens_borne_tout": "true si max_tokens borne aussi le raisonnement ; sinon c'est sortie_max qui compte",
+   "imposer": "ajouté à la requête : hébergeur et prix maximal que le fournisseur doit respecter (obligatoire pour un modèle de texte chez OpenRouter)",
+   "modeles_rendus, hebergeurs_rendus": "facultatif : valeurs admises de `model` et `provider` dans la réponse ; une autre arrête tout",
+   "verifie_par, valable_jusqu_au": "qui a relevé ces valeurs, et jusqu'à quel jour elles valent (AAAA-MM-JJ)"
+  }
+ },
+ "modeles": {
+  "ci/drex-max-v2": {
+   "adresse": "https://api.cheaperinference.com/v1/decisions",
+   "entree": 0.04,
+   "sortie": 0,
+   "par_appel": null,
+   "ecriture_cache": null,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": null,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": null,
+   "modeles_rendus": null,
+   "hebergeurs_rendus": null,
+   "preuve": "prix public ; facturé 0,0346 après remise",
+   "releve_le": "2026-12-25",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "ci/pplx-decider-v1.2": {
+   "adresse": "https://api.cheaperinference.com/v1/decisions",
+   "entree": 0.02,
+   "sortie": 0,
+   "par_appel": null,
+   "ecriture_cache": null,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": null,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": null,
+   "modeles_rendus": null,
+   "hebergeurs_rendus": null,
+   "preuve": "prix public ; facturé 0,0148 après remise",
+   "releve_le": "2026-12-25",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "ci/jev-1.16.0": {
+   "adresse": "https://api.cheaperinference.com/v1/decisions",
+   "entree": 0.042,
+   "sortie": 0,
+   "par_appel": null,
+   "ecriture_cache": null,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": null,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": null,
+   "modeles_rendus": null,
+   "hebergeurs_rendus": null,
+   "preuve": "prix public ; facturé 0,0207 après remise",
+   "releve_le": "2026-12-25",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "nace-ai/drex-max": {
+   "adresse": "https://openrouter.ai/api/alpha/decisions",
+   "entree": 0.06,
+   "sortie": 0,
+   "par_appel": null,
+   "ecriture_cache": null,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": null,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": null,
+   "modeles_rendus": null,
+   "hebergeurs_rendus": null,
+   "preuve": "facture",
+   "releve_le": "2026-12-14",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "perplexity/pplx-decider-v1.2": {
+   "adresse": "https://openrouter.ai/api/alpha/decisions",
+   "entree": 0.02,
+   "sortie": 0,
+   "par_appel": null,
+   "ecriture_cache": null,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": null,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": null,
+   "modeles_rendus": null,
+   "hebergeurs_rendus": null,
+   "preuve": "facture",
+   "releve_le": "2026-12-13",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "openai/gpt-6.1-terra": {
+   "adresse": "https://openrouter.ai/api/v1/chat/completions",
+   "entree": 1.0,
+   "sortie": 5.0,
+   "par_appel": null,
+   "ecriture_cache": 1.25,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": 272000,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": {
+    "provider": {
+     "only": [
+      "openai"
+     ],
+     "require_parameters": true,
+     "max_price": {
+      "prompt": 1.0,
+      "completion": 5.0
+     }
+    }
+   },
+   "modeles_rendus": null,
+   "hebergeurs_rendus": [
+    "OpenAI"
+   ],
+   "preuve": "facture ; écriture en cache facturée 1,25 sans être demandée",
+   "releve_le": "2026-12-26",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "openai/gpt-6.1-terra (batch)": {
+   "adresse": "https://openrouter.ai/api/v1/chat/completions",
+   "entree": 0.5,
+   "sortie": 2.5,
+   "par_appel": null,
+   "ecriture_cache": null,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": 272000,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": {
+    "provider": {
+     "only": [
+      "openai"
+     ],
+     "require_parameters": true,
+     "max_price": {
+      "prompt": 0.5,
+      "completion": 2.5
+     }
+    }
+   },
+   "modeles_rendus": null,
+   "hebergeurs_rendus": null,
+   "preuve": "catalogue, jamais facturé à ce prix",
+   "releve_le": "2026-12-14",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "meta/muse-ember-1.1": {
+   "adresse": "https://openrouter.ai/api/v1/chat/completions",
+   "entree": 0.07,
+   "sortie": 0.35,
+   "par_appel": null,
+   "ecriture_cache": null,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": null,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": {
+    "provider": {
+     "only": [
+      "meta"
+     ],
+     "require_parameters": true,
+     "max_price": {
+      "prompt": 0.07,
+      "completion": 0.35
+     }
+    }
+   },
+   "modeles_rendus": null,
+   "hebergeurs_rendus": [
+    "Meta"
+   ],
+   "preuve": "facture",
+   "releve_le": "2026-12-26",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  }
+ }
+}

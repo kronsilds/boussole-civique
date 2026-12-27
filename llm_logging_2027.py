@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import threading
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,6 +25,7 @@ class LLMJournal:
         self.secrets = {secret for secret in secrets if secret}
         self.request_counts: dict[str, int] = {}
         self._request_number = 0
+        self._verrou = threading.RLock()   # appels simultanés : une ligne ne se mêle pas à une autre
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self._stream = self.path.open("a", encoding="utf-8")
@@ -57,8 +59,9 @@ class LLMJournal:
                   "run_id": self.run_id, "event": event, **fields}
         try:
             line = json.dumps(self._redact(record), ensure_ascii=False, allow_nan=False)
-            self._stream.write(line + "\n")
-            self._stream.flush()
+            with self._verrou:
+                self._stream.write(line + "\n")
+                self._stream.flush()
         except (OSError, ValueError, TypeError) as exc:
             detail = self._redact_text(str(exc))
             raise LLMLogError(f"Impossible d'écrire le journal LLM {self.path}: {detail}") from exc
@@ -91,8 +94,9 @@ class LLMJournal:
         questions = payload.get("questions")
         if isinstance(questions, (dict, list)):
             parameters["question_count"] = len(questions)
-        self._request_number += 1
-        request_id = f"{self.run_id}-{self._request_number:06d}"
+        with self._verrou:
+            self._request_number += 1
+            request_id = f"{self.run_id}-{self._request_number:06d}"
         self.write("api_request", request_id=request_id, stage=stage, proposal_ids=proposal_ids,
                    model=payload.get("model"), endpoint=endpoint, parameters=parameters)
         self.request_counts[stage] = self.request_counts.get(stage, 0) + 1

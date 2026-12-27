@@ -56,6 +56,8 @@ __pycache__/
 /donnees/sauvegarde_2027.json
 /donnees/*.lock
 /donnees/cache_*.json
+# Registre des appels payants (appels_2027.py) : réponses reçues et dépenses, à sauvegarder
+/donnees/appels_2027.sqlite*
 /donnees/*_batch_2027*.json
 # Archives : anciens resultats et pilotes non versionnes (le code et les entrees archives restent versionnes)
 /archives/pilotes/
