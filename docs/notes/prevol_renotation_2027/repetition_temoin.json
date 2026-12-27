@@ -1,0 +1,96 @@
+{
+ "mesures": 400,
+ "systeme": "témoin, configuration en service, arbitre direct",
+ "graine": 20261227,
+ "passages": [
+  {
+   "fin": "arrêt simulé à l'appel 515",
+   "appels": 515,
+   "facture": 0.09297,
+   "compte": 0.09335,
+   "plafond": 0.60761
+  },
+  {
+   "fin": "arrêt simulé à l'appel 1289",
+   "appels": 1289,
+   "facture": 0.22358,
+   "compte": 0.22423,
+   "plafond": 0.60761
+  },
+  {
+   "fin": "plafond atteint",
+   "appels": 2410,
+   "facture": 0.54317,
+   "compte": 0.54382,
+   "plafond": 0.60761
+  },
+  {
+   "fin": "passe finie",
+   "appels": 2583,
+   "facture": 1.0133,
+   "compte": 1.01395,
+   "plafond": 2.50361
+  }
+ ],
+ "appels_reference": 2579,
+ "appels_avec_incidents": 2583,
+ "reponses_perdues_par_les_incidents": 4,
+ "controles": {
+  "résultat identique au passage sans incident": true,
+  "plafond jamais dépassé, facture invisible comprise": true,
+  "aucun appel payé deux fois hors incidents": true,
+  "relance après la fin : aucun appel": true,
+  "rien de perdu à l'application": true,
+  "base d'origine intacte": true,
+  "retour arrière à l'octet près": true,
+  "seconde application : mêmes réponses": true
+ },
+ "ecarts_invariants": [],
+ "etats_inventes": {
+  "eco": {
+   "orientée": 102,
+   "hors sujet": 287,
+   "sans note": 5,
+   "neutre": 6
+  },
+  "soc": {
+   "hors sujet": 298,
+   "orientée": 74,
+   "neutre": 22,
+   "sans note": 6
+  },
+  "sov": {
+   "neutre": 35,
+   "hors sujet": 282,
+   "orientée": 83
+  },
+  "ouverture": {
+   "orientée": 121,
+   "hors sujet": 228,
+   "neutre": 51
+  },
+  "ecolo": {
+   "orientée": 73,
+   "hors sujet": 296,
+   "neutre": 31
+  },
+  "inst": {
+   "hors sujet": 299,
+   "sans note": 81,
+   "orientée": 20
+  },
+  "inter": {
+   "orientée": 58,
+   "hors sujet": 304,
+   "neutre": 38
+  },
+  "defense": {
+   "hors sujet": 304,
+   "neutre": 30,
+   "orientée": 66
+  }
+ },
+ "prix_simule": 1.0127,
+ "plus_forte_reserve": 0.095646,
+ "reussie": true
+}

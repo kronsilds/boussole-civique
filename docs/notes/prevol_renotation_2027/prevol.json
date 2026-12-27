@@ -1,0 +1,638 @@
+{
+ "questionnaire": {
+  "methode": "essai-q2-v8",
+  "conditions": 13,
+  "questions": 35,
+  "complements": [
+   "eco_destination"
+  ],
+  "empreinte": "12a6fa8865ae513e2c2952ca206d9225cb51e07952308f0557009d3bbd926a4c"
+ },
+ "base": {
+  "mesures": 15835,
+  "statuts": {
+   "active": 15263,
+   "rejetee": 118,
+   "non_reprise": 365,
+   "remplacee": 89
+  }
+ },
+ "a_lire": {
+  "total": 15628,
+  "usage": {
+   "compte": 14014,
+   "sans_mesure": 168,
+   "reprise": 702,
+   "incluse": 310,
+   "a_classer": 58,
+   "en attente, non publiée": 376
+  },
+  "note": {
+   "note sur un texte antérieur": 10761,
+   "note sur le texte courant": 4433,
+   "sans note": 434
+  },
+  "usage_et_note": {
+   "a_classer | note sur un texte antérieur": 17,
+   "a_classer | sans note": 41,
+   "compte | note sur le texte courant": 3632,
+   "compte | note sur un texte antérieur": 10012,
+   "compte | sans note": 370,
+   "en attente, non publiée | note sur le texte courant": 224,
+   "en attente, non publiée | note sur un texte antérieur": 129,
+   "en attente, non publiée | sans note": 23,
+   "incluse | note sur le texte courant": 200,
+   "incluse | note sur un texte antérieur": 110,
+   "reprise | note sur le texte courant": 298,
+   "reprise | note sur un texte antérieur": 404,
+   "sans_mesure | note sur le texte courant": 79,
+   "sans_mesure | note sur un texte antérieur": 89
+  },
+  "methode_et_note": {
+   "aucune | sans note": 434,
+   "essai-q2-v5 | note sur le texte courant": 1647,
+   "essai-q2-v5 | note sur un texte antérieur": 8864,
+   "essai-q2-v7 | note sur le texte courant": 2786,
+   "essai-q2-v7 | note sur un texte antérieur": 1897
+  },
+  "candidats": {
+   "tondelier": 3256,
+   "melenchon": 1754,
+   "villepin": 1223,
+   "dupont-aignan": 1204,
+   "retailleau": 1027,
+   "ruffin": 979,
+   "roussel": 976,
+   "attal": 956,
+   "branco": 917,
+   "lisnard": 599,
+   "le-pen": 562,
+   "philippe": 528,
+   "glucksmann": 443,
+   "markovic": 267,
+   "asselineau": 256,
+   "philippot": 201,
+   "cazeneuve": 176,
+   "zemmour": 82,
+   "egger": 82,
+   "rohou": 68,
+   "arthaud": 49,
+   "kazib": 23
+  },
+  "nature": {
+   "reextraction": 10117,
+   "origine": 4455,
+   "precisee": 280,
+   "fiche": 183,
+   "reparation": 40,
+   "modifiee": 217,
+   "texte": 336
+  }
+ },
+ "etats_par_axe_avant": {
+  "eco": {
+   "orientée": 6561,
+   "hors sujet": 6665,
+   "sans note": 1909,
+   "neutre": 59,
+   "non lue": 434
+  },
+  "soc": {
+   "hors sujet": 13968,
+   "orientée": 1077,
+   "sans note": 51,
+   "neutre": 98,
+   "non lue": 434
+  },
+  "sov": {
+   "hors sujet": 14018,
+   "orientée": 1152,
+   "neutre": 24,
+   "non lue": 434
+  },
+  "ouverture": {
+   "hors sujet": 14746,
+   "orientée": 424,
+   "neutre": 24,
+   "non lue": 434
+  },
+  "ecolo": {
+   "hors sujet": 12892,
+   "orientée": 2191,
+   "neutre": 111,
+   "non lue": 434
+  },
+  "inst": {
+   "hors sujet": 14077,
+   "sans note": 607,
+   "orientée": 510,
+   "non lue": 434
+  },
+  "inter": {
+   "hors sujet": 14921,
+   "orientée": 219,
+   "neutre": 54,
+   "non lue": 434
+  },
+  "defense": {
+   "hors sujet": 14833,
+   "neutre": 98,
+   "orientée": 263,
+   "non lue": 434
+  }
+ },
+ "textes": {
+  "sans_passage": 0,
+  "avec_lexique": 2394,
+  "changes_par_le_nettoyage_apres_la_cle": 8127,
+  "identiques_en_trop": 0,
+  "identifiants_courts_distincts": 15628,
+  "octets_median": 3309.5,
+  "octets_max": 7282,
+  "octets_fixes": {
+   "openrouter": [
+    22462,
+    19449,
+    15385,
+    1054
+   ],
+   "ci": [
+    23791,
+    20247,
+    16052,
+    1186
+   ]
+  }
+ },
+ "deja_payees": {
+  "ci/drex-max-v2": 0,
+  "ci/pplx-decider-v1.2": 0,
+  "nace-ai/drex-max": 0,
+  "perplexity/pplx-decider-v1.2": 0,
+  "ci/jev-1.16.0": 0
+ },
+ "familles": {
+  "ouverture": 0.2388,
+  "sens": 0.2322,
+  "portée": 0.0292,
+  "degré": 0.0374,
+  "revenus": 0.1885,
+  "dispositif": 0.1104,
+  "descriptif": 0.1635
+ },
+ "cout_par_famille": {
+  "témoin, configuration en service, arbitre direct": {
+   "ouverture": {
+    "lecteur1": 2.03,
+    "lecteur2": 0.87,
+    "arbitre": 0.0
+   },
+   "sens": {
+    "lecteur1": 1.97,
+    "lecteur2": 0.84,
+    "arbitre": 6.36
+   },
+   "portée": {
+    "lecteur1": 0.25,
+    "lecteur2": 0.11,
+    "arbitre": 3.97
+   },
+   "degré": {
+    "lecteur1": 0.32,
+    "lecteur2": 0.14,
+    "arbitre": 1.99
+   },
+   "revenus": {
+    "lecteur1": 1.6,
+    "lecteur2": 0.68,
+    "arbitre": 9.27
+   },
+   "dispositif": {
+    "lecteur1": 0.94,
+    "lecteur2": 0.4,
+    "arbitre": 0.0
+   },
+   "descriptif": {
+    "lecteur1": 1.39,
+    "lecteur2": 0.59,
+    "arbitre": 0.0
+   }
+  },
+  "système scellé pplx+jev@muse": {
+   "ouverture": {
+    "lecteur1": 0.87,
+    "lecteur2": 1.37,
+    "arbitre": 0.0
+   },
+   "sens": {
+    "lecteur1": 0.84,
+    "lecteur2": 1.33,
+    "arbitre": 1.2
+   },
+   "portée": {
+    "lecteur1": 0.11,
+    "lecteur2": 0.17,
+    "arbitre": 0.9
+   },
+   "degré": {
+    "lecteur1": 0.14,
+    "lecteur2": 0.21,
+    "arbitre": 0.23
+   },
+   "revenus": {
+    "lecteur1": 0.68,
+    "lecteur2": 1.08,
+    "arbitre": 1.02
+   },
+   "dispositif": {
+    "lecteur1": 0.4,
+    "lecteur2": 0.63,
+    "arbitre": 0.0
+   },
+   "descriptif": {
+    "lecteur1": 0.59,
+    "lecteur2": 0.94,
+    "arbitre": 0.0
+   }
+  }
+ },
+ "une_question_de_plus": {
+  "drex+pplx": 0.209,
+  "pplx+jev": 0.161
+ },
+ "heures_des_lecteurs": {
+  "un appel à la fois, comme le code actuel": 39.1,
+  "12 appels à la fois": 10.9
+ },
+ "devis": {
+  "toutes": {
+   "témoin, configuration en service, arbitre direct": {
+    "bas": {
+     "lecteur1": 8.41,
+     "lecteur2": 3.6,
+     "destination": 0.19,
+     "arbitre": 15.32,
+     "fiches_arbitrees": 6095,
+     "appels_lecteurs": 102520,
+     "total": 27.52
+    },
+    "central": {
+     "lecteur1": 8.49,
+     "lecteur2": 3.63,
+     "destination": 0.22,
+     "arbitre": 21.59,
+     "fiches_arbitrees": 7501,
+     "appels_lecteurs": 103458,
+     "total": 33.93
+    },
+    "haut": {
+     "lecteur1": 10.2,
+     "lecteur2": 5.1,
+     "destination": 0.34,
+     "arbitre": 34.96,
+     "fiches_arbitrees": 8752,
+     "appels_lecteurs": 105646,
+     "total": 50.61
+    }
+   },
+   "témoin, arbitre en batch": {
+    "bas": {
+     "lecteur1": 8.41,
+     "lecteur2": 3.6,
+     "destination": 0.19,
+     "arbitre": 6.58,
+     "fiches_arbitrees": 6095,
+     "appels_lecteurs": 102520,
+     "total": 18.78
+    },
+    "central": {
+     "lecteur1": 8.49,
+     "lecteur2": 3.63,
+     "destination": 0.22,
+     "arbitre": 9.27,
+     "fiches_arbitrees": 7501,
+     "appels_lecteurs": 103458,
+     "total": 21.61
+    },
+    "haut": {
+     "lecteur1": 10.2,
+     "lecteur2": 5.1,
+     "destination": 0.34,
+     "arbitre": 17.48,
+     "fiches_arbitrees": 8752,
+     "appels_lecteurs": 105646,
+     "total": 33.12
+    }
+   },
+   "témoin, tout chez OpenRouter": {
+    "bas": {
+     "lecteur1": 13.96,
+     "lecteur2": 4.65,
+     "destination": 0.3,
+     "arbitre": 15.32,
+     "fiches_arbitrees": 6095,
+     "appels_lecteurs": 102520,
+     "total": 34.25
+    },
+    "central": {
+     "lecteur1": 14.1,
+     "lecteur2": 4.7,
+     "destination": 0.34,
+     "arbitre": 21.59,
+     "fiches_arbitrees": 7501,
+     "appels_lecteurs": 103458,
+     "total": 40.73
+    },
+    "haut": {
+     "lecteur1": 14.66,
+     "lecteur2": 4.89,
+     "destination": 0.43,
+     "arbitre": 34.96,
+     "fiches_arbitrees": 8752,
+     "appels_lecteurs": 105646,
+     "total": 54.94
+    }
+   },
+   "témoin, tout chez CheaperInference": {
+    "bas": {
+     "lecteur1": 8.41,
+     "lecteur2": 3.6,
+     "destination": 0.19,
+     "arbitre": 8.56,
+     "fiches_arbitrees": 6095,
+     "appels_lecteurs": 102520,
+     "total": 20.75
+    },
+    "central": {
+     "lecteur1": 8.49,
+     "lecteur2": 3.63,
+     "destination": 0.22,
+     "arbitre": 12.05,
+     "fiches_arbitrees": 7501,
+     "appels_lecteurs": 103458,
+     "total": 24.39
+    },
+    "haut": {
+     "lecteur1": 10.2,
+     "lecteur2": 5.1,
+     "destination": 0.34,
+     "arbitre": 19.52,
+     "fiches_arbitrees": 8752,
+     "appels_lecteurs": 105646,
+     "total": 35.17
+    }
+   },
+   "système scellé pplx+jev@muse": {
+    "bas": {
+     "lecteur1": 3.6,
+     "lecteur2": 5.67,
+     "destination": 0.15,
+     "arbitre": 2.62,
+     "fiches_arbitrees": 10783,
+     "appels_lecteurs": 102520,
+     "total": 12.04
+    },
+    "central": {
+     "lecteur1": 3.63,
+     "lecteur2": 5.73,
+     "destination": 0.17,
+     "arbitre": 3.35,
+     "fiches_arbitrees": 12034,
+     "appels_lecteurs": 103458,
+     "total": 12.88
+    },
+    "haut": {
+     "lecteur1": 5.1,
+     "lecteur2": 12.09,
+     "destination": 0.38,
+     "arbitre": 5.07,
+     "fiches_arbitrees": 13128,
+     "appels_lecteurs": 105646,
+     "total": 22.64
+    }
+   },
+   "pplx+jev, arbitre Terra direct": {
+    "bas": {
+     "lecteur1": 3.6,
+     "lecteur2": 5.67,
+     "destination": 0.15,
+     "arbitre": 27.11,
+     "fiches_arbitrees": 10783,
+     "appels_lecteurs": 102520,
+     "total": 36.53
+    },
+    "central": {
+     "lecteur1": 3.63,
+     "lecteur2": 5.73,
+     "destination": 0.17,
+     "arbitre": 34.63,
+     "fiches_arbitrees": 12034,
+     "appels_lecteurs": 103458,
+     "total": 44.16
+    },
+    "haut": {
+     "lecteur1": 5.1,
+     "lecteur2": 12.09,
+     "destination": 0.38,
+     "arbitre": 52.45,
+     "fiches_arbitrees": 13128,
+     "appels_lecteurs": 105646,
+     "total": 70.01
+    }
+   }
+  },
+  "seules_celles_qui_comptent": {
+   "témoin, configuration en service, arbitre direct": {
+    "bas": {
+     "lecteur1": 7.55,
+     "lecteur2": 3.23,
+     "destination": 0.18,
+     "arbitre": 13.74,
+     "fiches_arbitrees": 5465,
+     "appels_lecteurs": 91932,
+     "total": 24.69
+    },
+    "central": {
+     "lecteur1": 7.62,
+     "lecteur2": 3.26,
+     "destination": 0.2,
+     "arbitre": 19.36,
+     "fiches_arbitrees": 6727,
+     "appels_lecteurs": 92772,
+     "total": 30.44
+    },
+    "haut": {
+     "lecteur1": 9.16,
+     "lecteur2": 4.58,
+     "destination": 0.3,
+     "arbitre": 31.35,
+     "fiches_arbitrees": 7848,
+     "appels_lecteurs": 94734,
+     "total": 45.4
+    }
+   },
+   "témoin, arbitre en batch": {
+    "bas": {
+     "lecteur1": 7.55,
+     "lecteur2": 3.23,
+     "destination": 0.18,
+     "arbitre": 5.9,
+     "fiches_arbitrees": 5465,
+     "appels_lecteurs": 91932,
+     "total": 16.85
+    },
+    "central": {
+     "lecteur1": 7.62,
+     "lecteur2": 3.26,
+     "destination": 0.2,
+     "arbitre": 8.31,
+     "fiches_arbitrees": 6727,
+     "appels_lecteurs": 92772,
+     "total": 19.39
+    },
+    "haut": {
+     "lecteur1": 9.16,
+     "lecteur2": 4.58,
+     "destination": 0.3,
+     "arbitre": 15.68,
+     "fiches_arbitrees": 7848,
+     "appels_lecteurs": 94734,
+     "total": 29.72
+    }
+   },
+   "témoin, tout chez OpenRouter": {
+    "bas": {
+     "lecteur1": 12.54,
+     "lecteur2": 4.18,
+     "destination": 0.27,
+     "arbitre": 13.74,
+     "fiches_arbitrees": 5465,
+     "appels_lecteurs": 91932,
+     "total": 30.73
+    },
+    "central": {
+     "lecteur1": 12.66,
+     "lecteur2": 4.22,
+     "destination": 0.3,
+     "arbitre": 19.36,
+     "fiches_arbitrees": 6727,
+     "appels_lecteurs": 92772,
+     "total": 36.54
+    },
+    "haut": {
+     "lecteur1": 13.16,
+     "lecteur2": 4.39,
+     "destination": 0.39,
+     "arbitre": 31.35,
+     "fiches_arbitrees": 7848,
+     "appels_lecteurs": 94734,
+     "total": 49.29
+    }
+   },
+   "témoin, tout chez CheaperInference": {
+    "bas": {
+     "lecteur1": 7.55,
+     "lecteur2": 3.23,
+     "destination": 0.18,
+     "arbitre": 7.67,
+     "fiches_arbitrees": 5465,
+     "appels_lecteurs": 91932,
+     "total": 18.62
+    },
+    "central": {
+     "lecteur1": 7.62,
+     "lecteur2": 3.26,
+     "destination": 0.2,
+     "arbitre": 10.81,
+     "fiches_arbitrees": 6727,
+     "appels_lecteurs": 92772,
+     "total": 21.89
+    },
+    "haut": {
+     "lecteur1": 9.16,
+     "lecteur2": 4.58,
+     "destination": 0.3,
+     "arbitre": 17.51,
+     "fiches_arbitrees": 7848,
+     "appels_lecteurs": 94734,
+     "total": 31.55
+    }
+   },
+   "système scellé pplx+jev@muse": {
+    "bas": {
+     "lecteur1": 3.23,
+     "lecteur2": 5.09,
+     "destination": 0.14,
+     "arbitre": 2.35,
+     "fiches_arbitrees": 9670,
+     "appels_lecteurs": 91932,
+     "total": 10.81
+    },
+    "central": {
+     "lecteur1": 3.26,
+     "lecteur2": 5.14,
+     "destination": 0.15,
+     "arbitre": 3.0,
+     "fiches_arbitrees": 10791,
+     "appels_lecteurs": 92772,
+     "total": 11.56
+    },
+    "haut": {
+     "lecteur1": 4.58,
+     "lecteur2": 10.85,
+     "destination": 0.34,
+     "arbitre": 4.54,
+     "fiches_arbitrees": 11772,
+     "appels_lecteurs": 94734,
+     "total": 20.32
+    }
+   },
+   "pplx+jev, arbitre Terra direct": {
+    "bas": {
+     "lecteur1": 3.23,
+     "lecteur2": 5.09,
+     "destination": 0.14,
+     "arbitre": 24.31,
+     "fiches_arbitrees": 9670,
+     "appels_lecteurs": 91932,
+     "total": 32.77
+    },
+    "central": {
+     "lecteur1": 3.26,
+     "lecteur2": 5.14,
+     "destination": 0.15,
+     "arbitre": 31.05,
+     "fiches_arbitrees": 10791,
+     "appels_lecteurs": 92772,
+     "total": 39.61
+    },
+    "haut": {
+     "lecteur1": 4.58,
+     "lecteur2": 10.85,
+     "destination": 0.34,
+     "arbitre": 47.03,
+     "fiches_arbitrees": 11772,
+     "appels_lecteurs": 94734,
+     "total": 62.8
+    }
+   }
+  }
+ },
+ "reserve_max": {
+  "ci/drex-max-v2": 0.000497,
+  "ci/pplx-decider-v1.2": 0.000249,
+  "ci/jev-1.16.0": 0.000522
+ },
+ "lots": [
+  200,
+  2000,
+  2000,
+  2000,
+  2000,
+  2000,
+  2000,
+  2000,
+  1428
+ ],
+ "manifeste": "6d58c08fd0864f1c65bd61b8ec44c1a39a1a1757f4c343b4065600d9e988e921"
+}
