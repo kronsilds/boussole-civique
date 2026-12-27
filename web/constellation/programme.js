@@ -696,6 +696,7 @@
   const commandeDe = (p, genre) => (genre === "docs" ? p.choix : p.liste);
   function listeProps(p, ul) {
     const d = fiche(p), a = enMiroir() && p === V.B ? vu(V.A) : null, plusieurs = d.pages.length > 1;
+    ul.classList.toggle("longue", d.propositions.length > 400);   // deux mille lignes : celles hors de l'écran attendent leur tour
     for (const x of d.propositions) {
       const li = creer("li"), sans = sansContour(p, x), R = a && REL.get(relationDe(a, x));
       const b = bouton("", () => { fermerListe(p); epingler(p, x.id, { viser: true }); (p.site ? p.el.querySelector("iframe") : p.defile)?.focus({ preventScroll: true }); }, "");

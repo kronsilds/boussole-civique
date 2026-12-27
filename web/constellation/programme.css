@@ -85,7 +85,7 @@ background:var(--carte);color:var(--encre);font:500 13px/1.35 "Segoe UI",system-
 .pg-ouvre-liste{gap:.35em;flex:none}.pg-ouvre-liste::after{content:"";width:6px;height:6px;margin:-3px 0 0 4px;border:solid;border-width:0 1.6px 1.6px 0;rotate:45deg}.pg-ouvre-liste[aria-expanded=true]::after{rotate:225deg;margin-top:3px}
 .pg-doc{position:relative}.pg-menu{position:absolute;right:10px;z-index:4;display:flex;flex-direction:column;width:min(560px,100% - 20px);max-height:min(70%,100% - var(--haut,60px) - 12px);padding:8px;gap:6px;border:1px solid var(--trait);border-radius:14px;background:var(--carte);box-shadow:0 10px 34px rgb(30 22 8/.2)}
 .pg-menu input{flex:none;min-height:36px;padding:6px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);color:var(--encre);font:inherit;font-size:14px}
-.pg-menu ul{position:relative;flex:1;min-height:0;margin:0;padding:0;overflow:auto;list-style:none;overscroll-behavior:contain;scrollbar-width:thin;outline:none}.pg-menu li{content-visibility:auto;contain-intrinsic-size:auto 37px}.pg-menu li[hidden]{display:none}.pg-menu p{margin:4px 10px 8px}
+.pg-menu ul{position:relative;flex:1;min-height:0;margin:0;padding:0;overflow:auto;list-style:none;overscroll-behavior:contain;scrollbar-width:thin;outline:none}.pg-menu .longue>li{content-visibility:auto;contain-intrinsic-size:auto 36px}.pg-menu li[hidden]{display:none}.pg-menu p{margin:4px 10px 8px}
 .pg-menu li>button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:36px;padding:7px 10px;border:0;border-radius:9px;background:none;color:var(--encre);font:inherit;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
 .pg-menu li>button>span{flex:1}.pg-menu li>button:hover{background:var(--creux)}.pg-menu :is(button,input):focus-visible{outline:2px solid var(--encre);outline-offset:-2px}
 .pg-menu [aria-current]{background:var(--creux);font-weight:600}.pg-menu small{flex:none;color:var(--gris);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}.pg-menu b{flex:none;color:var(--rel)}
@@ -150,7 +150,7 @@ main:not(.miroir) .pg-reglages .pg-doc-tete:nth-child(2),.miroir[data-cote=A] .p
 .pg #detailCorps{padding-bottom:40px}.pg #detailCorps .detail-head{margin:0 -14px 8px;border:0}.pg #detailCorps .fiche-fermer{display:none}
 #app .side .card.pg-suite{max-height:none;margin-top:14px;border-width:1px 0 0;border-radius:0;box-shadow:none;padding-inline:0}
 /* les listes : tout l'écran sous la barre */
-.pg-menu{inset:0;width:auto;max-height:none;border:0;border-radius:0;box-shadow:none;z-index:8}.pg-menu input{min-height:44px;font-size:16px}.pg-menu li>button{min-height:46px}
+.pg-menu{inset:0;width:auto;max-height:none;border:0;border-radius:0;box-shadow:none;z-index:8}.pg-menu input{min-height:44px;font-size:16px}.pg-menu li>button{min-height:46px}.pg-menu .longue>li{contain-intrinsic-size:auto 46px}
 .pg-ruban{transition:none}.plein:not(:has(.pg-ruban :focus-visible)) .pg-ruban{transform:translateY(-102%)}}
 @media (max-width:860px) and (prefers-reduced-motion:no-preference){
 .pg-ruban{transition:transform .2s ease-out}.pg .side.pg-fiche:not(.tire){transition:transform .26s cubic-bezier(.2,.8,.3,1),visibility 0s .26s}.pg .side.pg-fiche:not(.vide){transition-delay:0s}
