@@ -23,7 +23,6 @@ import sys
 import tempfile
 import types
 from collections import Counter, defaultdict
-from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -96,16 +95,12 @@ class Donnees:
     def __init__(self, racine: Path):
         import base_2027 as B
         import boussole_2027 as BO
-        import contexte_2027 as CX
         from commun_2027 import blind_names
         self.c = BO.chemins(types.SimpleNamespace(racine=str(racine)))
         self.base = BO.charger_base(self.c)
         self.decisions = B.lire_json(self.c["decisions"], [])
         self.lexique = B.lire_json(self.c["lexique"], {})
         self.noms = blind_names(self.base.get("candidates") or [])
-        self.masque = CX.masqueur(self.noms)
-        # Le code de production relit le document entier pour chaque mesure ; ici, un document déjà lu est gardé.
-        CX.json = types.SimpleNamespace(loads=lru_cache(maxsize=32)(json.loads), dumps=json.dumps)
         self.export = {r["id"]: r for r in (B.lire_json(self.c["export"], {}) or {}).get("proposals") or []}
 
     def a_lire(self) -> list[dict[str, Any]]:
@@ -113,11 +108,9 @@ class Donnees:
         return L.a_lire(self.base, self.decisions)
 
     def item(self, m: dict[str, Any]) -> dict[str, Any]:
-        """Texte masqué d'une mesure, tel que la lecture q2 le construit (avant le nettoyage fait à l'envoi)."""
-        import annotation_2027 as A
-        import contexte_2027 as CX
-        import lecture_q2_2027 as L
-        return L.item_lu(CX.item(m, self.noms, self.c["corpus"] / "texts", self.lexique, self.masque, A.reprises(m, self.decisions)))
+        """Texte d'une mesure tel que `annoter --q2` l'enverra : nettoyé, masqué, vérifié."""
+        import renotation_q2_2027 as RQ
+        return RQ.items_envoyes(self.c, self.base, self.decisions, [m])[0]
 
 
 def etat_note(m: dict[str, Any]) -> str:
