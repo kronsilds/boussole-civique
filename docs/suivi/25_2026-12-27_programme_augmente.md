@@ -35,7 +35,14 @@ La comparaison en miroir garde les deux candidats dans le même panneau, écrite
 
 ## Essai « en direct » (même jour, branche `programme-direct`)
 
-À la demande d'Olivier : citations situées par le navigateur, et PDF d'origine dessiné avec PDF.js au lieu des images. Les 563 passages de 8 documents sont retrouvés, au même endroit que les places préparées. Le PDF d'origine est plus net mais plus lent, et très lourd pour Le Pen (21,6 Mo contre 2,3). Comparaison et recommandation : [programme_direct_2027.md](../notes/programme_direct_2027.md). Comportement par défaut inchangé, décision en attente.
+À la demande d'Olivier : citations situées par le navigateur, et PDF d'origine dessiné avec PDF.js au lieu des images. Les 563 passages de 8 documents sont retrouvés, au même endroit que les places préparées. Le PDF d'origine est plus net mais plus lent, et très lourd pour Le Pen (21,6 Mo contre 2,3). Comparaison et recommandation : [programme_direct_2027.md](../notes/programme_direct_2027.md). Comportement par défaut inchangé.
+
+**Suite, le même jour.** Choix retenu pour cette variante locale : ancrage en direct pour les pages web et les textes, images pour les PDF, original en option sur ordinateur.
+
+- Recherche durcie : limites de mots comparées, plus de plafond de places, « à l'identique » distingué de « à la typographie près ». Une citation de Le Pen (`m-le-pen-0524`) perd son contour dans le seul PDF dessiné, faute de mots identiques.
+- Contours arrondis, à la couleur du candidat (variante « Filet ») ; couleurs et signes de relation inchangés. Aucun mot voisin n'entre dans une forme : mesuré sur les documents, et vérifié par des tests.
+- Firefox et WebKit essayés avec les versions de test déjà installées.
+- Rien n'est repris dans la branche `programme-augmente`, rien n'est publié.
 
 ## Choix faits, réversibles
 
@@ -48,4 +55,4 @@ La comparaison en miroir garde les deux candidats dans le même panneau, écrite
 
 - Décider des droits, document par document, et de l'archivage des styles des quatre autres pages web.
 - Lire les mentions légales de Dupont-Aignan et du Rassemblement national, et les articles L122-4 et L122-5, non lus.
-- Essayer dans Firefox, Safari, sur un vrai téléphone et avec un lecteur d'écran.
+- Essayer dans Safari, sur un vrai téléphone et avec un lecteur d'écran (Firefox et WebKit : essayés sur la variante seulement).

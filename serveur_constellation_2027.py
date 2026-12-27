@@ -492,7 +492,7 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                     return self.end_headers()
                 if chemin.startswith(f"{PG.DIRECT}original/"):
                     return self._original(chemin, corps)
-                contenu = publication.programme(chemin, "moteur=direct" in urlparse(self.path).query.split("&"))
+                contenu = publication.programme(chemin, "moteur=prepare" not in urlparse(self.path).query.split("&"))
             if contenu is None:
                 return self._envoyer(404, "Introuvable.".encode("utf-8"), "text/plain; charset=utf-8", corps)
             brut, mime = contenu

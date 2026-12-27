@@ -1,75 +1,112 @@
 "use strict";
 // ---------- Ancrage en direct : retrouver une citation dans le texte affiché, sans place préparée ----------
 // Le texte affiché est une suite de morceaux (nœuds de texte d'une page, lignes d'un PDF). On en tire une chaîne sans espaces ni
-// signes invisibles, où chaque lettre garde l'endroit d'où elle vient. La citation y est cherchée telle quelle : une seule fois, ou
-// départagée par ce qui l'entoure. Sinon, pas de contour et la raison. Aucune ressemblance n'est mesurée, rien n'est approché.
+// signes invisibles, où chaque lettre garde l'endroit d'où elle vient. La citation y est cherchée, puis ses mots sont comparés un à
+// un : « pas sage » n'est pas « passage », « 3 5 » n'est pas « 35 ». Elle doit n'y figurer qu'une fois, ou être départagée par ce qui
+// l'entoure. Sinon, pas de contour et la raison. Aucune ressemblance n'est mesurée, rien n'est approché.
+// `egalite` dit ce qui a été vérifié : « identique » (mêmes signes, aux blancs près) ou « typographie » (mêmes lettres et mêmes mots,
+// mais une apostrophe, une ligature, un tiret, une coupure de ligne ou une espace posée par une balise s'écrit autrement).
 const Ancrage = (() => {
-  // Écritures différentes des mêmes mots : la liste de pages_visibles_2027.SIGNES. NFKC défait les ligatures (« ﬁ » devient « fi »).
+  // Écritures différentes des mêmes mots : la liste de pages_visibles_2027.SIGNES.
   const SIGNES = { "’": "'", "‘": "'", "‐": "-", "‑": "-", "–": "-", "—": "-", "\u00ad": "", "\u200b": "", "\u2060": "", "\ufeff": "" };
-  const GRAPPE = /\P{M}\p{M}*|\p{M}+/gsu, BLANC = /\s/, LETTRE = /\p{L}/u, MINUSCULE = /\p{Ll}/u;
+  // NFKC défait les ligatures (« ﬁ » devient « fi »), mais ferait aussi de « 10² » un « 102 » : exposants, indices et fractions restent.
+  const GARDES = /[\u00aa\u00b2\u00b3\u00b9\u00ba\u00bc-\u00be\u02b0-\u02b8\u02e0-\u02e4\u1d2c-\u1d6a\u1d78\u1d9b-\u1dbf\u2070-\u209c\u2150-\u215f\u2189]/;
+  const GRAPPE = /\P{M}\p{M}*|\p{M}+/gsu, BLANC = /\s/, LETTRE = /\p{L}/u, MINUSCULE = /\p{Ll}/u, MOT = /[\p{L}\p{N}\p{M}]/u, CHIFFRE = /\p{N}/u;
   const CONTEXTE = 40;   // lettres comparées de chaque côté
   const PARLANT = 8;     // en dessous, un côté ne départage rien
   const COURTE = 12;     // une citation plus courte n'est crue qu'avec son entourage
 
-  // `de[i]`, `a[i]` : début et fin, dans le texte de départ, du signe d'où vient la lettre i.
+  // `de[i]`, `a[i]` : début et fin, dans le texte de départ, du signe d'où vient la lettre i. `blanc[i]` : une espace la précède.
   function normaliser(brut) {
-    const lettres = [], de = [], a = [], cesures = [];
-    let trait = -1;
+    const lettres = [], de = [], a = [], blanc = [], cesures = [];
+    let trait = -1, vide = false;
     const poser = (c, d, f) => {
-      if (trait >= 0) { if (BLANC.test(brut[a[trait]] || "") && MINUSCULE.test(c)) cesures.push(trait); trait = -1; }
-      if (c === "-" && lettres.length && LETTRE.test(lettres.at(-1))) trait = lettres.length;
-      lettres.push(c); de.push(d); a.push(f);
+      if (trait >= 0) { if (vide && MINUSCULE.test(c)) cesures.push(trait); trait = -1; }
+      if (c === "-" && !vide && lettres.length && LETTRE.test(lettres.at(-1))) trait = lettres.length;
+      lettres.push(c); de.push(d); a.push(f); blanc.push(vide); vide = false;
     };
     for (const m of brut.matchAll(GRAPPE)) {
       const g = m[0], d = m.index, f = d + g.length, n = g.length === 1 ? g.charCodeAt(0) : 999;
       if ((n > 32 && n < 127) || (n >= 192 && n < 256)) { poser(g, d, f); continue; }
-      for (const c of g.normalize("NFKC")) { const s = SIGNES[c] ?? c; if (s && !BLANC.test(s)) for (let i = 0; i < s.length; i++) poser(s[i], d, f); }
+      for (const c of g.normalize(GARDES.test(g) ? "NFC" : "NFKC")) {
+        const s = SIGNES[c] ?? c;
+        if (BLANC.test(s)) vide = true; else for (let i = 0; i < s.length; i++) poser(s[i], d, f);
+      }
     }
-    return { texte: lettres.join(""), de, a, cesures };
+    return { texte: lettres.join(""), de, a, blanc, cesures };
   }
-  // Un mot coupé en bout de ligne s'écrit « poli-⏎tique » ou « politique » selon qui l'a lu : la même chaîne sans ces traits.
+  // Un mot coupé en bout de ligne s'écrit « poli-⏎tique » ou « politique » selon qui l'a lu : la même chaîne sans ces traits. `libre` :
+  // la jointure où il y en avait un, qui ne dit rien de la séparation des mots.
   function sansCesures(n) {
     if (n.sans) return n.sans;
     if (!n.cesures.length) return (n.sans = n);
     const ote = new Set(n.cesures), garde = [...n.de.keys()].filter(i => !ote.has(i));
-    return (n.sans = { texte: garde.map(i => n.texte[i]).join(""), de: garde.map(i => n.de[i]), a: garde.map(i => n.a[i]) });
+    return (n.sans = { texte: garde.map(i => n.texte[i]).join(""), de: garde.map(i => n.de[i]), a: garde.map(i => n.a[i]), blanc: garde.map(i => n.blanc[i]),
+      libre: new Set(garde.flatMap((i, k) => (ote.has(i - 1) ? [k] : []))) });
   }
 
-  function indexer(morceaux) {
+  // `coupures[i]` : le morceau i commence un autre bloc que le précédent (autre paragraphe, autre case) ; les mots ne s'y touchent pas.
+  function indexer(morceaux, coupures = []) {
     const debuts = []; let brut = "";
-    for (const t of morceaux) { debuts.push(brut.length); brut += t; }
-    return { brut, debuts, norme: normaliser(brut) };
+    morceaux.forEach((t, i) => { if (coupures[i]) brut += "\n"; debuts.push(brut.length); brut += t; });
+    return { brut, debuts, bords: new Set(debuts), norme: normaliser(brut) };
   }
-  function occurrences(foin, aiguille, max = 200) {
+  // Toutes les places, sans plafond : en taire une ferait passer un doublon pour un passage unique.
+  function occurrences(foin, aiguille) {
     const out = [];
-    for (let i = foin.indexOf(aiguille); i >= 0 && out.length < max; i = foin.indexOf(aiguille, i + 1)) out.push(i);
+    for (let i = foin.indexOf(aiguille); i >= 0; i = foin.indexOf(aiguille, i + 1)) out.push(i);
     return out;
   }
-
-  // { etat: "unique" | "contexte", voie, de, a } ou { etat: "ambigu" | "modifie" | "absent", n }.
-  function chercher(index, { q, av = "", ap = "" }) {
-    const cote = { q: normaliser(q), av: normaliser(av), ap: normaliser(ap) };
-    let voisinage = false;
-    for (const [voie, lire] of [["exacte", n => n], ["cesure", sansCesures]]) {
-      const foin = lire(index.norme), mots = lire(cote.q).texte, avant = lire(cote.av).texte.slice(-CONTEXTE), apres = lire(cote.ap).texte.slice(0, CONTEXTE);
-      if (!mots) return { etat: "absent", n: 0 };
-      const places = occurrences(foin.texte, mots);
-      const dit = i => [avant.length >= PARLANT && foin.texte.endsWith(avant, i), apres.length >= PARLANT && foin.texte.startsWith(apres, i + mots.length)];
-      const trouve = (i, etat) => ({ etat, voie, n: places.length, de: foin.de[i], a: foin.a[i + mots.length - 1] });
-      const cotes = (avant.length >= PARLANT) + (apres.length >= PARLANT);
-      if (places.length === 1) {
-        if (mots.length >= COURTE || dit(places[0]).includes(true)) return trouve(places[0], "unique");
-        return { etat: "ambigu", n: 1, court: true };
-      }
-      if (places.length) {
-        // Les deux côtés d'abord ; à défaut un seul, si aucune autre place n'en a.
-        const notes = places.map(i => dit(i).filter(Boolean).length), pleines = places.filter((_, k) => cotes && notes[k] === cotes), une = places.filter((_, k) => notes[k]);
-        const choix = pleines.length === 1 ? pleines : une.length === 1 ? une : null;
-        return choix ? trouve(choix[0], "contexte") : { etat: "ambigu", n: places.length };
-      }
-      voisinage ||= [avant, apres].some(c => c.length >= 20 && occurrences(foin.texte, c, 2).length === 1);
+  // Entre deux lettres de `n`, la séparation compte-t-elle ? Entre deux lettres ou deux chiffres, et dans « 3,5 » ou « 3-5 ».
+  const compte = (t, i) => (MOT.test(t[i - 1]) && MOT.test(t[i])) || (CHIFFRE.test(t[i - 1]) && CHIFFRE.test(t[i + 1] || "")) || (CHIFFRE.test(t[i]) && CHIFFRE.test(t[i - 2] || ""));
+  // Les mêmes lettres forment-elles les mêmes mots ? Une seule différence s'explique : la collecte met une espace à chaque balise
+  // (« im<b>pôts</b> » est lu « im pôts »), et la page n'en a pas.
+  function memesMots(index, foin, place, q) {
+    for (let i = 1; i < q.texte.length; i++) {
+      const k = place + i;
+      if (q.blanc[i] === foin.blanc[k] || !compte(q.texte, i) || q.libre?.has(i) || foin.libre?.has(k)) continue;
+      if (!(q.blanc[i] && index.bords.has(foin.de[k]))) return false;
     }
-    return { etat: voisinage ? "modifie" : "absent", n: 0 };
+    return true;
+  }
+  // La citation commence et finit sur un mot entier, sauf si elle coupait déjà un mot dans le texte collecté.
+  function bouts(index, foin, place, q, av, ap) {
+    const fin = place + q.texte.length, touche = i => i > 0 && i < foin.texte.length && !foin.blanc[i] && !foin.libre?.has(i) && !index.bords.has(foin.de[i]) && compte(foin.texte, i);
+    const collee = (texte, i, c) => !!texte && MOT.test(texte.at(i)) && MOT.test(c);
+    return (!touche(place) || collee(av, -1, q.texte[0])) && (!touche(fin) || collee(ap, 0, q.texte.at(-1)));
+  }
+  const uni = t => t.replace(/\s+/g, " ").trim();
+
+  // { etat: "unique" | "contexte", egalite, entourage, de, a, n } ou { etat: "ambigu" | "decoupe" | "modifie" | "absent", n }.
+  function chercher(index, { q, av = "", ap = "" }) {
+    const cote = { q: normaliser(q), av: normaliser(av), ap: normaliser(ap) }, places = new Map();
+    let voisinage = false, decoupe = false, cotes = 0;
+    for (const lire of [n => n, sansCesures]) {   // les deux écritures comptent : un doublon coupé en bout de ligne reste un doublon
+      const foin = lire(index.norme), mots = lire(cote.q), avant = extrait(lire(cote.av), -CONTEXTE), apres = extrait(lire(cote.ap), CONTEXTE);
+      if (!mots.texte) return { etat: "absent", n: 0 };
+      cotes = (avant.texte.length >= PARLANT) + (apres.texte.length >= PARLANT);
+      for (const i of occurrences(foin.texte, mots.texte)) {
+        const de = foin.de[i], a = foin.a[i + mots.texte.length - 1];
+        if (places.has(de)) continue;
+        if (!memesMots(index, foin, i, mots) || !bouts(index, foin, i, mots, av, ap)) { decoupe = true; continue; }
+        const la = i - avant.texte.length, ici = i + mots.texte.length;
+        const dit = (avant.texte.length >= PARLANT && la >= 0 && foin.texte.startsWith(avant.texte, la) && memesMots(index, foin, la, avant))
+          + (apres.texte.length >= PARLANT && foin.texte.startsWith(apres.texte, ici) && memesMots(index, foin, ici, apres));
+        places.set(de, { de, a, dit, egalite: uni(index.brut.slice(de, a)) === uni(q) ? "identique" : "typographie" });
+      }
+      voisinage ||= [avant, apres].some(c => c.texte.length >= 20 && occurrences(foin.texte, c.texte).length === 1);
+    }
+    const l = [...places.values()], n = l.length, trouve = (x, etat) => ({ etat, egalite: x.egalite, entourage: !cotes || x.dit > 0, n, de: x.de, a: x.a });
+    if (n === 1) return cote.q.texte.length >= COURTE || l[0].dit ? trouve(l[0], "unique") : { etat: "ambigu", n, court: true };
+    if (n) {   // les deux côtés d'abord ; à défaut un seul, si aucune autre place n'en a
+      const pleines = l.filter(x => cotes && x.dit === cotes), une = l.filter(x => x.dit), choix = pleines.length === 1 ? pleines : une.length === 1 ? une : null;
+      return choix ? trouve(choix[0], "contexte") : { etat: "ambigu", n };
+    }
+    return { etat: decoupe ? "decoupe" : voisinage ? "modifie" : "absent", n: 0 };
+  }
+  function extrait(n, k) {
+    const d = k < 0 ? Math.max(0, n.texte.length + k) : 0, f = k < 0 ? n.texte.length : k;
+    return { texte: n.texte.slice(d, f), blanc: n.blanc.slice(d, f), libre: n.libre && new Set([...n.libre].map(i => i - d)) };
   }
 
   // Les morceaux que couvre [de, a[ : rang, et début et fin dans le morceau, sans les blancs des bouts.
@@ -97,7 +134,15 @@ const Ancrage = (() => {
     }
     return out;
   }
-  const indexNoeuds = l => Object.assign(indexer(l.map(n => n.data)), { noeuds: l });
+  // Deux nœuds de blocs différents, ou séparés par un retour à la ligne, ne forment pas un seul mot, même sans espace entre eux.
+  function indexNoeuds(l) {
+    const blocs = new Map(), bloc = e => {
+      if (!blocs.has(e)) { const d = e.ownerDocument.defaultView.getComputedStyle(e).display; blocs.set(e, e.parentElement && /^(inline|contents)$/.test(d) ? bloc(e.parentElement) : e); }
+      return blocs.get(e);
+    };
+    const saut = (a, b) => { const r = a.ownerDocument.createRange(); r.setStartAfter(a); r.setEndBefore(b); return !!r.cloneContents().querySelector("br,hr"); };
+    return Object.assign(indexer(l.map(n => n.data), l.map((n, i) => i > 0 && (bloc(n.parentElement) !== bloc(l[i - 1].parentElement) || saut(l[i - 1], n)))), { noeuds: l });
+  }
   // Un intervalle par nœud : un intervalle qui traverse des balises rendrait aussi le cadre entier des éléments qu'il contient.
   function intervalles(index, r) {
     return morceaux(index, r.de, r.a).map(({ i, de, a }) => {

@@ -22,19 +22,20 @@
   const RAISONS = { lu_sur_image: "texte lu sur l’image de la page, sans place exacte", texte_different: "document lu autrement que le texte collecté",
     cachee: "présent dans le fichier, mais invisible sur la page", hors_page: "dans le titre de la page, pas dans son contenu", page_pivotee: "page tournée",
     citation_absente: "citation introuvable à la place notée",
-    absent: "citation introuvable dans le texte affiché", modifie: "le passage a changé : ce qui l’entoure est là, pas ses mots",
-    ambigu: "les mêmes mots figurent plusieurs fois, sans rien autour qui les distingue", sans_texte: "page sans texte lisible, sans doute une image", incline: "texte incliné" };
+    decoupe: "les mêmes lettres y sont, mais pas les mêmes mots", absent: "citation introuvable dans le texte affiché", modifie: "le passage a changé : ce qui l’entoure est là, pas ses mots",
+    ambigu: "les mêmes mots figurent plusieurs fois, sans rien autour qui les distingue", sans_texte: "page sans texte lisible, sans doute une image", incline: "texte incliné",
+    sans_trace: "le PDF contient ces mots, mais un contrôle automatique n’en voit pas trace sur la page dessinée" };
   // Essai « en direct » (web/programme_direct/, ouvert par --programmes-direct) : les citations sont situées ici, dans le texte affiché,
-  // et le PDF d'origine est dessiné sur place. Sans ses scripts, rien de ce qui suit ne sert. `d.direct` : ce document en profite.
+  // et le PDF d'origine se dessine sur place, au choix du lecteur (`p.pdf`) et sur ordinateur seulement ; sinon, un PDF garde ses images
+  // et ses places préparées. Sans ces scripts, rien de ce qui suit ne sert. `d.direct` : ce document en profite.
   const DIRECT = typeof Ancrage !== "undefined" && typeof LecteurPDF !== "undefined", SECOURS = new Set();
-  const MARGE = DIRECT && TELEPHONE ? 300 : 900;   // ce qui est préparé au-delà de l'écran ; dessiner un PDF coûte plus que montrer une image
+  const MARGE = 900;   // ce qui est préparé au-delà de l'écran
 
   let INDEX;
   const DOCS = new Map(), TEXTES = new Map();
-  let premiere; const PREMIERE = new Promise(r => { premiere = r; });   // la première page est à l'écran
   const lire = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); };
   // Deux panneaux, A et B, pour toute la visite : ce qui se lit dans l'adresse (REGLAGES), et leurs éléments.
-  const REGLAGES = { doc: null, prop: null, page: 1, zoom: 0, vue: "" };
+  const REGLAGES = { doc: null, prop: null, page: 1, zoom: 0, vue: "", pdf: false };
   const pan = cote => ({ cote, ...REGLAGES, survol: null, jeton: 0, fiche: null });
   const V = { A: pan("A"), B: pan("B"), miroir: false, suivre: true, lu: "", contours: true, carte: "", cote: "A", feuille: false, versions: {} };
   const nbProps = n => `${n}\u00a0proposition${n > 1 ? "s" : ""}`;
@@ -57,8 +58,13 @@
 
   // ---------- données ----------
   async function ouvrirFiche(cle) {
-    if (!DOCS.has(cle)) DOCS.set(cle, lire(DIRECT && !SECOURS.has(cle) ? `/programme/direct/citations/${cle}.json` : `/programme/donnees/${cle}.json`).then(d => {
-      d.direct = DIRECT && !SECOURS.has(cle);
+    if (!DOCS.has(cle)) DOCS.set(cle, Promise.all([lire(`/programme/${DIRECT ? "direct/citations" : "donnees"}/${cle}.json`),
+      DIRECT && docs().find(d => d.cle === cle)?.format === "pdf" ? lire(`/programme/donnees/${cle}.json`) : null]).then(([d, prepare]) => {
+      d.direct = DIRECT;
+      if (prepare) {   // les places d'un PDF sur ses images : celles de la page ordinaire, dans le même ordre
+        const par = new Map(prepare.propositions.map(p => [p.id, [...p.f, ...(p.x || [])]]));
+        for (const p of d.propositions) p.f.forEach((f, k) => { const { b, raison, i, d: de, f: a } = par.get(p.id)?.[k] || {}; if (b) f.b = b; if (raison) f.raison = raison; f.place = { i, d: de, f: a }; });
+      }
       d.par = new Map(d.propositions.map((p, i) => [p.id, Object.assign(p, { i })]));
       return d;
     }).catch(e => { DOCS.delete(cle); throw e; }));
@@ -71,6 +77,11 @@
   // Au téléphone, une page A4 entière donne des lettres de 6 pixels : on commence par le texte, la page reste à un toucher.
   const vueParDefaut = p => (TELEPHONE || fiche(p)?.rendu.etat === "partiel" ? "texte" : "original");
   const vueDe = p => p.vue || vueParDefaut(p);
+  const peutDessiner = p => DIRECT && !TELEPHONE && fiche(p)?.format === "pdf" && !SECOURS.has(p.doc);
+  const dessine = p => p.pdf && vueDe(p) === "original" && peutDessiner(p);
+  // Ce qui a situé les passages à l'écran : la page web ou le texte affiché, le PDF dessiné, ou les places préparées.
+  const mode = p => (!fiche(p)?.direct ? "prepare" : vueDe(p) === "texte" ? "texte" : fiche(p).format !== "pdf" ? "original" : dessine(p) ? "pdf" : "prepare");
+  const boitesPdf = (p, f) => (dessine(p) ? f.dessin : f.b), pageDe = (p, f) => (dessine(p) && f.pdf) || f.p;
   // Zoom non choisi (0) : la largeur du panneau, sauf pour un PDF en double page, dont on montre une page à la fois.
   const zoomDe = p => p.zoom || (vueDe(p) === "original" && fiche(p)?.format === "pdf" && fiche(p).pages.filter(x => x.l > x.h * 1.2).length > fiche(p).pages.length / 2
     ? (p.el.clientWidth < 760 ? 200 : 150) : 100);
@@ -81,13 +92,15 @@
       if (p.page > 1) q.set("page" + s, p.page);
       if (p.vue && p.vue !== vueParDefaut(p)) q.set("vue" + s, p.vue);
       if (p.zoom) q.set("zoom" + s, p.zoom);
+      if (DIRECT && p.pdf) q.set("pdf" + s, "original");
       if (fiche(p)) q.set("v" + s, fiche(p).version.slice(0, 8));
     };
     cote(V.A, "");
     if (V.B.doc) { q.set(V.miroir ? "miroir" : "dernier", V.B.doc); if (V.miroir) cote(V.B, "B"); }
     if (!V.suivre) q.set("suivre", "0");
     if (!V.contours) q.set("contours", "0");
-    if (DIRECT) q.set("moteur", "direct");
+    if (INDEX.direct && !DIRECT) q.set("moteur", "prepare");
+    if (DIRECT && document.documentElement.dataset.finition !== "filet") q.set("finition", document.documentElement.dataset.finition);
     if (V.carte) q.set("carte", V.carte);
     return `/programme/${V.A.doc}?${q}`;
   }
@@ -98,7 +111,7 @@
     const cote = (doc, s) => {
       const prop = q.get("proposition" + s) || "", zoom = +q.get("zoom" + s), vue = q.get("vue" + s);
       return { doc, prop: /^m-[\w-]+$/.test(prop) ? prop : null, page: Math.max(1, parseInt(q.get("page" + s), 10) || 1),
-        zoom: ZOOMS.includes(zoom) ? zoom : 0, vue: ["texte", "original"].includes(vue) ? vue : "" };
+        zoom: ZOOMS.includes(zoom) ? zoom : 0, vue: ["texte", "original"].includes(vue) ? vue : "", pdf: DIRECT && q.get("pdf" + s) === "original" };
     };
     v.A = cote(connu(location.pathname.split("/")[2]) || main.dataset.cle, ""); v.versions.A = q.get("v");
     v.B = cote(connu(q.get("miroir")) || connu(q.get("dernier")), "B"); v.versions.B = q.get("vB");
@@ -228,6 +241,7 @@
     p.fiche = d; p.page = Math.min(p.page, d.pages.length); p.absente = p.prop && !d.par.get(p.prop)?.f.length ? p.prop : null;
     if (p.absente && !d.par.has(p.prop)) p.prop = null;
     p.el.style.setProperty("--cc", candColor(d.c));
+    if (d.direct) p.el.style.setProperty("--cc-clair", CANDS.get(d.c).color);
     entete(p); feuilles(p);
     if (viser) { if (p.prop && !p.absente) await montrer(p, p.prop, "auto"); else if (p.page > 1) allerPage(p, p.page, "auto"); }
     return p.jeton === jeton;
@@ -262,7 +276,11 @@
     } else p.selPage = null;
     const vues = creer("div", "pg-seg"); vues.setAttribute("role", "group"); vues.setAttribute("aria-label", "Présentation");
     for (const [k, mot] of [["original", d.format === "pdf" ? "Page" : d.rendu.etat === "partiel" ? "Page (partielle)" : "Page"], ["texte", "Texte"]]) {
-      const b = bouton2(mot, () => changerVue(p, k)); b.setAttribute("aria-pressed", String(vueDe(p) === k)); b.dataset.vue = k; vues.append(b);
+      const b = bouton2(mot, () => { p.pdf = false; changerVue(p, k); }); b.setAttribute("aria-pressed", String(vueDe(p) === k && !dessine(p))); b.dataset.vue = k; vues.append(b);
+    }
+    if (peutDessiner(p)) {
+      const b = bouton2("PDF d’origine", () => { p.pdf = true; changerVue(p, "original"); }, "Le fichier archivé, dessiné ici : net à tous les zooms, mots à sélectionner. Plus long à afficher que l’image.");
+      b.setAttribute("aria-pressed", String(dessine(p))); b.dataset.vue = "pdf"; vues.append(b);
     }
     const zoom = creer("div", "pg-zoom"); p.motZoom = creer("output", "", zoomDe(p) + " %");
     zoom.append(petit("−", "Réduire", () => zoomer(p, -1)), p.motZoom, petit("+", "Agrandir", () => zoomer(p, 1)));
@@ -303,7 +321,7 @@
       b.dataset.doc = d.cle; p.blocs.push(b); p.defile.append(b);
     }
     // En direct, une page de PDF se dessine : aller d'abord à celle qu'on demande, pour ne pas dessiner les premières en passant.
-    const x = d.direct && d.format === "pdf" && vueDe(p) === "original" && (p.prop ? de(p, p.prop)?.f[0]?.p : p.page);
+    const x = dessine(p) && (p.prop ? de(p, p.prop)?.f[0]?.p : p.page);
     if (x > 1 && p.blocs[x - 1]) p.defile.scrollTop = p.blocs[x - 1].offsetTop;
     for (const b of p.blocs) p.voir.observe(b);
   }
@@ -320,7 +338,7 @@
         if (!segs.some(s => s.t)) art.append(creer("p", "muted", "Aucun texte dans cette page."));
         b.append(art); b.source = art;
         if (d.direct) ancrer(p, b, art);
-      } else if (d.format === "pdf" && d.direct) {
+      } else if (dessine(p)) {
         await pagePdf(p, b, d, n, jeton);
         if (p.jeton !== jeton || !b.isConnected) return;
       } else if (d.format === "pdf") {
@@ -336,7 +354,6 @@
       }
       b.append(el("svg", { class: "pg-calque", role: "group", "aria-label": "Propositions relevées dans cette page. Flèches pour passer de l’une à l’autre, Entrée pour garder." }));
       calquer(p, b); p.taille.observe(b);
-      premiere();
       if (d.direct) majEssai();
     })().catch(e => {
       b.pret = null;
@@ -410,9 +427,9 @@
   }
 
   // ---------- en direct : situer les citations dans ce qui est affiché ----------
-  const manqueEnDirect = (p, f) => (fiche(p).direct ? f.r?.[vueDe(p)] || null : null);
+  const manqueEnDirect = (p, f) => { const m = mode(p); return m === "prepare" ? (f.raison === "citation_absente" ? f.raison : null) : f.r?.[m] || null; };
   const sansPlace = (p, x) => !x.f.length || x.f.every(f => manqueEnDirect(p, f));
-  const noter = (f, vue, raison, ou) => { (f.r ||= {})[vue] = raison; if (ou) (f.ou ||= {})[vue] = ou; };
+  const noter = (f, vue, raison, ou, r) => { (f.r ||= {})[vue] = raison; if (ou) (f.ou ||= {})[vue] = ou; if (r) (f.lu ||= {})[vue] = { egalite: r.egalite, entourage: r.entourage }; };
   // Page web ou texte : une passe sur les nœuds qui se voient, puis, pour ce qui manque, sur ceux d'un bloc replié. Rend les éléments touchés.
   function ancrer(p, b, racine) {
     const d = fiche(p), n = +b.dataset.n, vue = b.dataset.vue, touches = new Set(), t = performance.now();
@@ -426,7 +443,7 @@
         const r = Ancrage.chercher(index, f);
         if (r.de === undefined) { noter(f, vue, r.etat); if (r.etat !== "ambigu") echecs.push([x, f]); continue; }   // plusieurs fois à l'écran : chercher dans les replis n'y changerait rien
         const l = Ancrage.intervalles(index, r);
-        noter(f, vue, null, [n, r.de, r.a, !garder]);
+        noter(f, vue, null, [n, r.de, r.a, !garder], r);
         (b.ancres.get(x.id) || b.ancres.set(x.id, []).get(x.id)).push(l);
         for (const i of l) touches.add(i.startContainer.parentElement);
       }
@@ -442,7 +459,7 @@
       d.lues.add(n);
       for (const x of d.propositions) for (const f of x.f) if (f.p === n && !f.trouve) {
         const r = Ancrage.chercher(pg.index, f);
-        if (r.de === undefined) noter(f, "original", pg.lignes.some(l => l.str.trim()) ? r.etat : "sans_texte"); else { f.trouve = r; noter(f, "original", null, [n, r.de, r.a]); }
+        if (r.de === undefined) noter(f, "pdf", pg.lignes.some(l => l.str.trim()) ? r.etat : "sans_texte"); else { f.trouve = r; f.pdf = n; noter(f, "pdf", null, [n, r.de, r.a], r); }
       }
       d.temps = (d.temps || 0) + performance.now() - t;
     }
@@ -451,14 +468,14 @@
   async function situerTout(d) {
     if (d.toutes) return; d.toutes = true;
     for (const x of d.pages) await situerPage(d, x.n);
-    for (const x of d.propositions) for (const f of x.f) if (["absent", "modifie", "sans_texte"].includes(f.r?.original)) {
+    for (const x of d.propositions) for (const f of x.f) if (["absent", "modifie", "decoupe", "sans_texte"].includes(f.r?.pdf)) {
       const la = [];
       for (const y of d.pages) if (y.n !== f.p) { const r = Ancrage.chercher((await LecteurPDF.page(d.cle, y.n)).index, f); if (r.de !== undefined || r.etat === "ambigu") la.push([y.n, r]); }
-      if (la.length !== 1 || la[0][1].de === undefined) { if (la.length) noter(f, "original", "ambigu"); continue; }
+      if (la.length !== 1 || la[0][1].de === undefined) { if (la.length) noter(f, "pdf", "ambigu"); continue; }
       const [n, r] = la[0];
-      f.attendue = f.p; f.p = n; f.trouve = r; noter(f, "original", null, [n, r.de, r.a]);
+      f.pdf = n; f.trouve = r; noter(f, "pdf", null, [n, r.de, r.a], r);
     }
-    for (const p of [V.A, V.B]) if (fiche(p) === d) { for (const b of p.blocs) if (b.peinte && LecteurPDF.dessinee(b)) { poserBoites(d, b); calquer(p, b); } entete(p); }
+    for (const p of [V.A, V.B]) if (fiche(p) === d && dessine(p)) { for (const b of p.blocs) if (b.peinte && LecteurPDF.dessinee(b)) { poserBoites(d, b); calquer(p, b); } entete(p); }
     toutRedire();
   }
   async function pagePdf(p, b, d, n, jeton) {
@@ -473,32 +490,33 @@
   }
   function poserBoites(d, b) {
     const voit = LecteurPDF.visibles(b);
-    for (const x of d.propositions) for (const f of x.f) if (f.p === +b.dataset.n && f.trouve) {
+    for (const x of d.propositions) for (const f of x.f) if (f.pdf === +b.dataset.n && f.trouve) {
       const l = LecteurPDF.boites(b.pg, f.trouve), vus = l?.filter(voit);
-      f.b = vus?.length ? vus : undefined; noter(f, "original", !l ? "incline" : vus.length ? null : "cachee");
+      f.dessin = vus?.length ? vus : undefined; noter(f, "pdf", !l ? "incline" : vus.length ? null : "sans_trace");
     }
   }
   // Une page dessinée pèse plusieurs mégaoctets : les plus anciennes s'éteignent, sauf près de l'écran, et se redessinent si l'on y revient.
   function allumees(p, b) {
     const l = p.allumees = (p.allumees || []).filter(x => x !== b && x.isConnected && !x.eteinte); l.push(b);
     const loin = x => { const d = p.defile, h = x.offsetTop - d.scrollTop; return h > d.clientHeight + MARGE + 200 || h + x.offsetHeight < -MARGE - 200; };
-    for (const x of l.filter(loin).slice(0, Math.max(0, l.length - (PETIT.matches ? 3 : 6)))) { LecteurPDF.eteindre(x); x.eteinte = true; p.voir.observe(x); l.splice(l.indexOf(x), 1); }
+    for (const x of l.filter(loin).slice(0, Math.max(0, l.length - 6))) { LecteurPDF.eteindre(x); x.eteinte = true; p.voir.observe(x); l.splice(l.indexOf(x), 1); }
   }
   async function repeindre(p, b) {
     p.voir.unobserve(b); b.eteinte = false;
     try { await LecteurPDF.peindre(b, b.pg); allumees(p, b); } catch (e) { if (e?.name !== "RenderingCancelledException") console.error(e); }
   }
-  // Le navigateur n'a pas su lire ce PDF : retour aux images et aux places préparées, et on le dit.
+  // Le navigateur n'a pas su lire ce PDF : retour aux images et à leurs places préparées, et on le dit.
   function secourir(cle) {
     if (SECOURS.has(cle)) return;
-    SECOURS.add(cle); DOCS.delete(cle);
+    SECOURS.add(cle);
     for (const p of [V.A, V.B]) if (p.doc === cle && fiche(p)) charger(p).then(toutRedire);
   }
   let ESSAI = null;
   function essai(tete) {
-    const barre = creer("div", "pg-essai"), seg = creer("div", "pg-seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Calcul des contours");
-    for (const [direct, mot, titre] of [[false, "Préparés", "Places calculées à l’avance, PDF en images : le comportement actuel"], [true, "En direct", "Places cherchées dans le texte affiché, PDF d’origine dessiné ici"]]) {
-      const b = bouton2(mot, () => { if (direct === DIRECT) return; const u = new URL(adresse(), location); if (direct) u.searchParams.set("moteur", "direct"); else u.searchParams.delete("moteur"); location.assign(u); }, titre);
+    const barre = creer("div", "pg-essai"), seg = creer("div", "pg-seg"); if (!DIRECT) barre.style.cssText = "display:flex;align-items:center;gap:8px;padding:0 4px 8px;font-size:12.5px";   // la page ordinaire n'a pas direct.css
+    seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Calcul des contours");
+    for (const [direct, mot, titre] of [[true, "En direct", "Pages web et texte : la citation est cherchée dans ce qui est affiché. PDF : images et places préparées, original en option"], [false, "Préparés", "Toutes les places calculées à l’avance, sans la nouvelle finition : la page actuelle"]]) {
+      const b = bouton2(mot, () => { if (direct === DIRECT) return; const u = new URL(adresse(), location); if (direct) u.searchParams.delete("moteur"); else { u.searchParams.set("moteur", "prepare"); for (const k of ["pdf", "pdfB"]) u.searchParams.delete(k); } location.assign(u); }, titre);
       b.setAttribute("aria-pressed", String(direct === DIRECT)); seg.append(b);
     }
     ESSAI = creer("span", "muted"); barre.append(creer("b", "", "Essai"), " Contours : ", seg, ESSAI); tete.after(barre);
@@ -506,10 +524,10 @@
   function majEssai() {
     if (!ESSAI || !DIRECT) return;
     ESSAI.textContent = [V.A, ...(enMiroir() ? [V.B] : [])].filter(p => fiche(p)).map(p => {
-      const d = fiche(p), l = d.propositions.flatMap(x => x.f), v = vueDe(p), qui = enMiroir() ? p.cote + " : " : "";
-      if (!d.direct) return qui + "secours, images et places préparées";
-      const ok = l.filter(f => f.r?.[v] === null).length, non = l.filter(f => f.r?.[v]).length, reste = l.length - ok - non;
-      return `${qui}${ok} passage${ok > 1 ? "s" : ""} sur ${l.length} retrouvé${ok > 1 ? "s" : ""} mot pour mot` + (non ? `, ${non} sans contour` : "") + (reste ? `, ${reste} à chercher` : "");
+      const l = fiche(p).propositions.flatMap(x => x.f), v = mode(p), qui = enMiroir() ? p.cote + " : " : "";
+      if (v === "prepare") return qui + "images du PDF et places préparées";
+      const ok = l.filter(f => f.r?.[v] === null), non = l.filter(f => f.r?.[v]).length, reste = l.length - ok.length - non, typo = ok.filter(f => f.lu?.[v]?.egalite === "typographie").length;
+      return `${qui}${ok.length} passage${ok.length > 1 ? "s" : ""} sur ${l.length} retrouvé${ok.length > 1 ? "s" : ""}` + (typo ? `, dont ${typo} à la typographie près` : " à l’identique") + (non ? `, ${non} sans contour` : "") + (reste ? `, ${reste} à chercher` : "");
     }).join(" · ");
   }
 
@@ -517,7 +535,7 @@
   function boitesDe(p, b, x) {
     const n = +b.dataset.n, d = fiche(p), l = b.clientWidth, h = b.clientHeight;
     if (b.dataset.vue === "original" && d.format === "pdf")
-      return x.f.filter(f => f.b && f.p === n).map(f => f.b.map(([a, c, e, g]) => [a * l / 100, c * h / 100, e * l / 100, g * h / 100]));
+      return x.f.filter(f => boitesPdf(p, f) && pageDe(p, f) === n).map(f => boitesPdf(p, f).map(([a, c, e, g]) => [a * l / 100, c * h / 100, e * l / 100, g * h / 100]));
     if (!b.source) return [];
     if (b.ancres) return ancresDe(b, x);
     const o = b.cadre ? { left: 0, top: 0 } : b.getBoundingClientRect(), z = b.cadre ? b.cadre.z : 1;
@@ -526,12 +544,12 @@
       boites.push([(q.left - o.left) * z, (q.top - o.top) * z, (q.right - o.left) * z, (q.bottom - o.top) * z]);
     return boites.length ? [boites] : [];
   }
-  // Même calcul que ci-dessous, sur les intervalles trouvés en direct au lieu des repères préparés.
+  // Même calcul que ci-dessus, sur les intervalles trouvés en direct au lieu des repères préparés. Une citation, un passage : ce qui
+  // sépare deux citations d'une même proposition n'est pas d'elle, et la finition des contours ne doit pas le combler.
   function ancresDe(b, x) {
-    const o = b.cadre ? { left: 0, top: 0 } : b.getBoundingClientRect(), z = b.cadre ? b.cadre.z : 1, boites = [];
-    for (const i of (b.ancres.get(x.id) || []).flat()) for (const q of i.getClientRects()) if (q.width && (!b.cadre || seVoit(b.source, i.startContainer.parentElement, q)))
-      boites.push([(q.left - o.left) * z, (q.top - o.top) * z, (q.right - o.left) * z, (q.bottom - o.top) * z]);
-    return boites.length ? [boites] : [];
+    const o = b.cadre ? { left: 0, top: 0 } : b.getBoundingClientRect(), z = b.cadre ? b.cadre.z : 1;
+    return (b.ancres.get(x.id) || []).map(citation => citation.flatMap(i => [...i.getClientRects()].filter(q => q.width && (!b.cadre || seVoit(b.source, i.startContainer.parentElement, q)))
+      .map(q => [(q.left - o.left) * z, (q.top - o.top) * z, (q.right - o.left) * z, (q.bottom - o.top) * z]))).filter(boites => boites.length);
   }
   function calquer(p, b) {
     const svg = b.querySelector(".pg-calque"), d = fiche(p);
@@ -542,12 +560,13 @@
     const l = b.clientWidth, h = b.clientHeight, actif = document.activeElement?.closest?.(".pg-forme")?.dataset.id;
     svg.setAttribute("viewBox", `0 0 ${l} ${h}`); b.dessinee = `${b.clientWidth}x${b.clientHeight}`;
     const toutes = d.propositions.map(x => ({ x, boites: boitesDe(p, b, x) })), ici = toutes.filter(o => o.boites.length);
-    if (b.cadre) p.invisibles = new Set(toutes.filter(o => !o.boites.length && o.x.f.some(f => f.n || (d.direct && f.r?.original === null))).map(o => o.x.id));
+    if (b.cadre) p.invisibles = new Set(toutes.filter(o => !o.boites.length && o.x.f.some(f => f.n || (mode(p) === "original" && f.r?.original === null))).map(o => o.x.id));
     const aire = o => o.boites.flat().reduce((s, r) => s + (r[2] - r[0]) * (r[3] - r[1]), 0);
     ici.sort((a, c) => aire(c) - aire(a));   // la plus courte au-dessus : elle reste atteignable
     svg.replaceChildren(...ici.map(({ x, boites }) => {
-      const g = el("g", { class: "pg-trace" }); g.dataset.id = x.id;
-      const f = el("path", { class: "pg-forme", d: Formes.contour(boites, b.dataset.vue === "original" && d.format === "pdf" ? Math.max(1.5, l / 330) : 2), tabindex: "-1", role: "button" }, g);
+      const g = el("g", { class: "pg-trace" }), trace = Formes.contour(boites, b.dataset.vue === "original" && d.format === "pdf" ? Math.max(1.5, l / 330) : 2, b.dataset.vue !== "original" || d.format !== "pdf"); g.dataset.id = x.id;
+      if (d.direct) el("path", { class: "pg-lisere", d: trace, "aria-hidden": "true" }, g);   // sous le contour (contours.css)
+      const f = el("path", { class: "pg-forme", d: trace, tabindex: "-1", role: "button" }, g);
       f.dataset.id = x.id;
       // le signe se pose dans la marge, à gauche de la ligne qui y commence : jamais sur les mots d'à côté
       const [x0, y0, , y1] = boites[0].reduce((m, r) => (r[0] < m[0] - 2 ? r : m));
@@ -565,7 +584,7 @@
   // au coin du contour qu'on lit, et le trace quand on le garde : ce trait vient de l'Atlas, pas du document. Un seul contour à la
   // fois, une fois ; sans mouvement si le système le demande. Dans B, le signe de la relation tient lieu d'étoile.
   const ETOILE = etoileBranches(5.6, 2.3);
-  const coin = f => f.getAttribute("d").slice(1).split(/[ LZ]/, 2).map(Number);
+  const coin = f => (Formes.coin ? Formes.coin(f.getAttribute("d")) : f.getAttribute("d").slice(1).split(/[ LZ]/, 2).map(Number));
   function signer(p, id, retard = 0) {
     clearTimeout(p.main);
     if (DOUX === "auto") return;
@@ -596,12 +615,16 @@
   // États des contours : gardé, aperçu, et dans le document B la relation à la proposition lue dans A.
   function colorer(p) {
     const a = enMiroir() && p === V.B ? vu(V.A) : null;
-    let premier = null;
+    let premier = null; const peints = new Set();
     for (const g of p.defile.querySelectorAll(".pg-trace")) {
-      const x = de(p, g.dataset.id), f = g.firstChild, r = a && relationDe(a, x), R = REL.get(r);
+      const x = de(p, g.dataset.id), f = g.querySelector(".pg-forme"), r = a && relationDe(a, x), R = REL.get(r);
       if (!x) continue;
       g.classList.toggle("garde", x.id === p.prop); g.classList.toggle("vu", x.id === p.survol); g.classList.toggle("sans-mesure", !lue(x));
       g.classList.toggle("ailleurs", !!sujetDe(a) && !r);
+      if (fiche(p).direct) {   // plusieurs propositions sur les mêmes mots : leur fond ne se peint qu'une fois, sinon il se lirait comme une nuance (contours.css)
+        const cle = [g.closest(".pg-page").dataset.n, g.classList.contains("ailleurs"), r || "", f.getAttribute("d")].join("|");
+        g.classList.toggle("double", peints.has(cle)); peints.add(cle);
+      }
       if (R) { g.dataset.rel = r; g.querySelector("text").textContent = R.signe; } else delete g.dataset.rel;
       f.setAttribute("aria-label", x.title + (R ? `. ${R.mots}` : "")); f.setAttribute("aria-pressed", String(x.id === p.prop));
       f.setAttribute("tabindex", "-1");
@@ -641,7 +664,7 @@
     FICHE.classList.toggle("ouverte", V.feuille);   // la feuille prend sa place avant qu'on vise la proposition au-dessus d'elle
     colorer(p);
     const x = de(p, id);
-    if (x?.f.length) p.page = placeDe(p, x).p;
+    if (x?.f.length) p.page = pageDe(p, placeDe(p, x));
     if (viser || PETIT.matches) await montrer(p, id); else signer(p, id);
     if (p === V.A && enMiroir() && V.suivre && suivre) await aligner();
     if (p === V.A && enMiroir()) entete(V.B);
@@ -657,11 +680,11 @@
     ici?.focus({ preventScroll: true });
   }
   // La première place utile dans la présentation affichée ; sur la page d'origine, une phrase sans place exacte n'y est pas.
-  const placeDe = (p, x) => (vueDe(p) === "original" ? x.f.find(f => f.b || f.n) : null) || x.f[0];
+  const placeDe = (p, x) => (vueDe(p) === "original" ? x.f.find(f => boitesPdf(p, f) || f.n) : null) || x.f[0];
   async function montrer(p, id, comment = DOUX) {
     const x = de(p, id);
     if (!x?.f.length) return;
-    const b = p.blocs[placeDe(p, x).p - 1], jeton = p.jeton;
+    const b = p.blocs[pageDe(p, placeDe(p, x)) - 1], jeton = p.jeton;
     if (!b || !p.defile.clientWidth) return;
     await jusqua(p, b);
     if (p.jeton !== jeton) return;
@@ -716,11 +739,11 @@
     if (p.prop) await montrer(p, p.prop, "auto"); else allerPage(p, n, "auto");
     if (p === V.B) cles();
     dessinerFiche(); ecrire();
-    p.tete.querySelector(`[data-vue="${vue}"]`)?.focus({ preventScroll: true });
+    p.tete.querySelector("[data-vue][aria-pressed=true]")?.focus({ preventScroll: true });
   }
   async function changerDocument(p, cle) {
     const s = sujetDe(de(V.A, V.A.prop));
-    Object.assign(p, { doc: cle, prop: null, page: 1, vue: "", zoom: 0, survol: null }); V.versions[p.cote] = null;
+    Object.assign(p, { doc: cle, prop: null, page: 1, vue: "", pdf: false, zoom: 0, survol: null }); V.versions[p.cote] = null;
     if (!await charger(p)) return;
     if (p === V.B && V.suivre && s) await aligner(true);
     if (p === V.A) { filAriane(); if (enMiroir()) { V.B.prop = null; entete(V.B); } }
@@ -740,7 +763,7 @@
       const vise = cle || garde || enRegard(s);
       if (!vise) { V.miroir = false; return; }
       V.B.survol = null;
-      if (vise !== V.B.doc || !fiche(V.B)) { Object.assign(V.B, { doc: vise, prop: prop || null, page: 1, zoom: 0, vue: "" }); poserMiroir(); if (!await charger(V.B)) return; }
+      if (vise !== V.B.doc || !fiche(V.B)) { Object.assign(V.B, { doc: vise, prop: prop || null, page: 1, zoom: 0, vue: "", pdf: false }); poserMiroir(); if (!await charger(V.B)) return; }
       else if (prop) V.B.prop = prop;
       poserMiroir(); entete(V.A); entete(V.B);
       if (V.suivre && !prop) await aligner();
@@ -751,7 +774,7 @@
   }
   const poserMiroir = () => { main.classList.toggle("miroir", enMiroir()); V.B.el.hidden = !enMiroir(); };
   async function inverser() {
-    const cles = ["doc", "prop", "page", "zoom", "vue"], a = cles.map(k => V.A[k]), b = cles.map(k => V.B[k]);
+    const cles = ["doc", "prop", "page", "zoom", "vue", "pdf"], a = cles.map(k => V.A[k]), b = cles.map(k => V.B[k]);
     cles.forEach((k, i) => { V.A[k] = b[i]; V.B[k] = a[i]; });
     [V.versions.A, V.versions.B] = [V.versions.B, V.versions.A];
     await Promise.all([charger(V.A), charger(V.B)]);
@@ -849,17 +872,22 @@
     const l = [], d = fiche(p), ligne = (...quoi) => { const e = creer("p"); if (enMiroir() && court) e.append(lettre(p), " "); e.append(...quoi); l.push(e); };
     const suivre = (mots, action) => bouton(mots, action), liste = es => es.flatMap((e, i) => (i ? [", ", e] : [e]));
     if (x.ref) ligne(`${x.ro === "reprise" ? "Ce passage redit" : "Ce passage fait partie de"} « ${x.ref.title} ». L’Atlas compte cette proposition une seule fois : la fiche est la sienne.`);
-    const manques = [...(x.x || []), ...(d.direct ? x.f.filter(f => manqueEnDirect(p, f)).map(f => ({ raison: manqueEnDirect(p, f) })) : vueDe(p) === "original" ? x.f.filter(f => f.raison) : [])];
+    const manques = [...(x.x || []), ...(mode(p) !== "prepare" ? x.f.filter(f => manqueEnDirect(p, f)).map(f => ({ raison: manqueEnDirect(p, f) })) : vueDe(p) === "original" ? x.f.filter(f => f.raison) : [])];
     if (vueDe(p) === "original" && p.invisibles?.has(x.id)) manques.push({ raison: "cachee" });
     if (x.perimee) ligne("La citation a changé depuis la préparation de ce document : son contour n’est pas montré.");
     else if (manques.length) ligne(`${x.f.length > manques.length || (x.x && x.f.length) ? "Contour partiel" : "Sans contour sur cette page"} : ${[...new Set(manques.map(f => RAISONS[f.raison]))].join(" ; ")}.`);
-    for (const f of x.f) if (f.attendue && vueDe(p) === "original") ligne(`Citation notée p. ${f.attendue}, retrouvée mot pour mot p. ${f.p} seulement.`);
+    for (const f of x.f) {
+      const lu = f.lu?.[mode(p)];
+      if (dessine(p) && f.pdf && f.pdf !== f.p) ligne(`Citation notée p. ${f.p}, retrouvée p. ${f.pdf} seulement.`);
+      if (lu?.egalite === "typographie") ligne("Mêmes mots que la citation, écrits un peu autrement ici (apostrophe, tiret, coupure de ligne ou espace).");
+      if (lu?.entourage === false) ligne("La citation est retrouvée, mais ce qui l’entoure a changé.");
+    }
     if (court) return l;
     if (x.f.length > 1) ligne(`Une proposition, ${x.f.length} passages : `, ...liste(x.f.map((f, i) => suivre(d.pages.length > 1 ? `p. ${f.p}` : String(i + 1), () => allerFragment(p, x, f)))));
     // D'autres propositions portent les mêmes mots : y donner accès sans viser un contour caché.
     const memes = d.propositions.filter(y => y.id !== x.id && y.f.some(g => x.f.some(f => {
-      if (!d.direct) return f.i === g.i && f.d < g.f && g.d < f.f;
-      const u = f.ou?.[vueDe(p)], v = g.ou?.[vueDe(p)];
+      if (mode(p) === "prepare") { const s = f.place || f, t = g.place || g; return s.i === t.i && s.d < t.f && t.d < s.f; }
+      const u = f.ou?.[mode(p)], v = g.ou?.[mode(p)];
       return u && v && u[0] === v[0] && u[3] === v[3] && u[1] < v[2] && v[1] < u[2];
     })));
     if (memes.length) ligne("Aussi sur ces mots : ", ...liste(memes.map(y => suivre(y.title, () => epingler(p, y.id, { viser: true })))));
@@ -868,9 +896,9 @@
     return l;
   }
   async function allerFragment(p, x, f) {
-    const b = p.blocs[f.p - 1]; await jusqua(p, b);
+    const b = p.blocs[pageDe(p, f) - 1]; await jusqua(p, b);
     if (b.ancres) { const q = ancresDe(b, x)[0]?.[0]; p.defile.scrollTo({ top: Math.max(0, b.offsetTop + (q ? q[1] : 0) - 120), behavior: DOUX }); return; }
-    const r = vueDe(p) === "original" && f.b ? f.b[0][1] * b.offsetHeight / 100 : [...b.querySelectorAll(`[data-ancre~="${x.i}"]`)][0]?.offsetTop || 0;
+    const r = vueDe(p) === "original" && boitesPdf(p, f) ? boitesPdf(p, f)[0][1] * b.offsetHeight / 100 : [...b.querySelectorAll(`[data-ancre~="${x.i}"]`)][0]?.offsetTop || 0;
     p.defile.scrollTo({ top: Math.max(0, b.offsetTop + r - 120), behavior: DOUX });
   }
   // Rien de choisi : le guide de la carte, pour cette page, puis toutes les propositions dans l'ordre du document.
@@ -1026,11 +1054,11 @@
   }
   // Retour du navigateur : on relit l'adresse, et seul ce qui a changé de document ou de présentation est rechargé.
   async function revenir() {
-    const avant = [V.A, V.B].map(p => fiche(p) && p.doc + vueDe(p));
+    const avant = [V.A, V.B].map(p => fiche(p) && p.doc + vueDe(p) + dessine(p));
     poser(lireAdresse()); poserMiroir();
     await Promise.all([V.A, V.B].map(async (p, i) => {
       if (p === V.B && !V.miroir) return;
-      if (!fiche(p) || p.doc + vueDe(p) !== avant[i]) return charger(p);
+      if (!fiche(p) || p.doc + vueDe(p) + dessine(p) !== avant[i]) return charger(p);
       p.el.style.setProperty("--z", zoomDe(p) / 100); p.absente = null;
       entete(p); for (const b of p.blocs) if (b.pret) calquer(p, b);
       if (p.prop) await montrer(p, p.prop, "auto"); else allerPage(p, p.page, "auto");
@@ -1048,11 +1076,10 @@
     THEMES = new Map();
     state.affichage = "sujet";   // comme dans cette vue, aucun axe n'est à l'écran : la fiche choisit ceux où la proposition est notée
     poser(lireAdresse());
-    if (DIRECT) for (const p of V.miroir ? [V.A, V.B] : [V.A]) if (docs().find(d => d.cle === p.doc)?.format === "pdf" && (p.vue || (TELEPHONE ? "texte" : "original")) === "original") LecteurPDF.ouvrir(p.doc).catch(() => {});   // sans attendre les citations
+    if (DIRECT && !TELEPHONE) for (const p of V.miroir ? [V.A, V.B] : [V.A]) if (p.pdf && p.vue !== "texte" && docs().find(d => d.cle === p.doc)?.format === "pdf") LecteurPDF.ouvrir(p.doc).catch(() => {});   // sans attendre les citations
     construire(); poserMiroir(); theme(); brancherFiche();
     // La fiche lit l'export entier, comme la carte (déjà dans le navigateur si l'on en vient) ; les contours n'attendent pas.
-    // En direct au téléphone, dessiner la page passe avant : l'export (17 Mo à lire) attend la première page, trois secondes au plus.
-    (DIRECT && TELEPHONE ? Promise.race([PREMIERE, new Promise(r => setTimeout(r, 3000))]) : Promise.resolve()).then(() => lire(DATA_URL)).then(data => { poserDonnees(data); DEPART = copieVue(state); PRET = true; toutRedire(); }).catch(e => { console.error(e); if ($("detailCorps")) $("detailCorps").append(creer("p", "pg-avis", "Fiche indisponible : les données de l’Atlas n’ont pas pu être lues.")); });
+    lire(DATA_URL).then(data => { poserDonnees(data); DEPART = copieVue(state); PRET = true; toutRedire(); }).catch(e => { console.error(e); if ($("detailCorps")) $("detailCorps").append(creer("p", "pg-avis", "Fiche indisponible : les données de l’Atlas n’ont pas pu être lues.")); });
     await Promise.all([charger(V.A), V.miroir ? charger(V.B) : null]);
     if (fiche(V.A)) filAriane();
     if (enMiroir() && V.suivre && V.A.prop && !V.B.prop) await aligner();

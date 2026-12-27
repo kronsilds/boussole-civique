@@ -10,7 +10,7 @@
 
 Variante d'essai « en direct » (--programmes-direct, docs/notes/programme_direct_2027.md), fermee sans cette option :
 
-    /programme/<cle>?moteur=direct           la meme page ; le navigateur situe lui-meme les citations et dessine le PDF
+    /programme/<cle>                         le navigateur situe lui-meme les citations ; ?moteur=prepare rend la page ordinaire
     /programme/direct/<fichier>              ses scripts et PDF.js, liste fermee, servis d'ici
     /programme/direct/citations/<cle>.json   citations et ce qui les entoure, sans aucune place preparee
     /programme/direct/instantane/<cle>       la page archivee, sans les reperes poses d'avance
@@ -51,9 +51,9 @@ DIRECT = RACINE + "direct/"
 DOSSIER_DIRECT = Path(__file__).parent / "web/programme_direct"
 PDFJS = "pdfjs-6.5.438"   # version officielle figee ; empreintes dans PROVENANCE.json, verifiees par un test
 JS, WASM = "text/javascript; charset=utf-8", "application/wasm"
-FICHIERS_DIRECT = {"ancrage.js": JS, "pdf.js": JS, "direct.css": "text/css; charset=utf-8", f"{PDFJS}/pdf.min.mjs": JS, f"{PDFJS}/pdf.worker.min.mjs": JS,
+FICHIERS_DIRECT = {"ancrage.js": JS, "pdf.js": JS, "contours.js": JS, "direct.css": "text/css; charset=utf-8", "contours.css": "text/css; charset=utf-8", f"{PDFJS}/pdf.min.mjs": JS, f"{PDFJS}/pdf.worker.min.mjs": JS,
                    f"{PDFJS}/wasm/openjpeg.wasm": WASM, f"{PDFJS}/wasm/openjpeg_nowasm_fallback.js": JS, f"{PDFJS}/wasm/qcms_bg.wasm": WASM}
-SCRIPTS_DIRECT = ("ancrage.js", "pdf.js")
+SCRIPTS_DIRECT, FEUILLES_DIRECT = ("ancrage.js", "pdf.js", "contours.js"), ("direct.css", "contours.css")
 # Le lecteur de PDF travaille dans son propre fil : lui seul peut compiler du WebAssembly (images JPEG 2000), et il ne parle qu'a ce serveur.
 CSP_LECTEUR = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
 AUTOUR = 90   # caracteres donnes de chaque cote d'une citation, pour departager deux passages identiques
@@ -297,8 +297,9 @@ def _gabarit(titre: str, barre: str, corps: str, dessins: dict[str, str] | None 
     else:
         style = PC.COULEURS + PC.BANDEAU
         scripts = "".join(f'<script src="/web/constellation/{s}" defer></script>\n' for s in SCRIPTS)
-        if direct:   # avant programme.js, qui les trouve s'ils sont la
-            scripts = "".join(f'<script src="{DIRECT}{s}" defer></script>\n' for s in SCRIPTS_DIRECT) + scripts
+        if direct:   # apres programme_formes.js, dont contours.js reprend les lignes ; avant programme.js, qui les trouve s'ils sont la
+            avant, page = f'<script src="/web/constellation/{SCRIPTS[-1]}"', "".join(f'<script src="{DIRECT}{s}" defer></script>\n' for s in SCRIPTS_DIRECT)
+            scripts = scripts.replace(avant, page + avant)
         feuilles = "".join(f'<link rel="stylesheet" href="/web/constellation/{f}">\n' for f in FEUILLES)
         symboles = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">'
                     + "".join(f'<symbol id="pi-{PC.e(t)}" viewBox="0 0 24 24">{d}</symbol>' for t, d in dessins.items()) + "</svg>")
@@ -312,7 +313,7 @@ def _gabarit(titre: str, barre: str, corps: str, dessins: dict[str, str] | None 
 {PC.THEME_TETE}
 <style>{style}</style>
 {feuilles}<link rel="stylesheet" href="/web/constellation/programme.css">
-{f'<link rel="stylesheet" href="{DIRECT}direct.css">' + chr(10) if direct else ""}{scripts}</head>
+{"".join(f'<link rel="stylesheet" href="{DIRECT}{f}">' + chr(10) for f in FEUILLES_DIRECT) if direct else ""}{scripts}</head>
 <body{' class="pg-corps"' if dessins is not None else ""}>
 {symboles}{PC.bandeau(PC.RACINE)}
 {f'<div class="haut"><nav class="cadre" aria-label="Fil d’Ariane">{barre}</nav></div>' if barre else ""}
