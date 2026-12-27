@@ -22,6 +22,8 @@ L'export (`donnees/donnees_interface_2027.json`) doit être dans la copie de tra
 |---|---|
 | Accès | « Lire dans le document » dans la fiche d'une proposition (carte), « Dans le document » sur les pages candidats, thèmes et sujets, « Lire un document annoté » dans la fiche d'un candidat. Jamais en noms masqués |
 | Lecture | Un contour par proposition, au plus près des lignes. Survol : aperçu. Clic : gardé. Échap : relâché. Flèches et Entrée au clavier |
+| Fiche | Celle de la carte : même code (`propDetail`), mêmes styles, mêmes données. Au-dessus, la position dans le document ; dessous, ce que le document ajoute (passage redit, contour partiel, mêmes mots, même sujet en miroir) |
+| Fiche en miroir | Les deux candidats dans le même panneau : relation, question et deux réponses, deux extraits, deux repères sur chaque axe. « A » et « B » ouvrent la fiche entière de l'un ou de l'autre |
 | Signature | Une petite étoile creuse, celle du logo, au coin du contour qu'on lit. Elle le trace en moins d'une seconde quand on le garde. À la première ouverture d'un document, les contours à l'écran s'écrivent une fois. Le bas du document dit « Contours ajoutés par l'Atlas ». Rien ne bouge en mouvement réduit |
 | Miroir | Même page, bouton « Miroir ». B suit le sujet de A ; chaque document garde son zoom et sa présentation |
 | Relations | Mots, signes et règles de `web/constellation/reponses.js`, chargé tel quel. Vert `=`, rouge `≠`, ocre `·`, bleu `≈` (catégorie descriptive), violet `±` (résultat différent selon la question), gris `?` en tirets (non comparable, ou sans question) |
@@ -53,7 +55,7 @@ Quand la place n'est pas sûre, il n'y a pas de contour et la fiche en donne la 
 - `web/constellation/programme.js`, `programme_formes.js`, `programme.css` : la page. `programme_liens.js` : les liens depuis la carte.
 - `donnees/programmes_2027.json` : la liste versionnée (adresse, empreinte, date ; aucun texte).
 - `donnees/programmes/` : ce qui est généré (11,4 Mo), ignoré par git.
-- Tests : `tests/test_programmes_2027.py` (30) et `tests/test_programme_interface_2027.py` (21, dans un navigateur), sur un petit dossier fabriqué.
+- Tests : `tests/test_programmes_2027.py` (31) et `tests/test_programme_interface_2027.py` (24, dans un navigateur), sur un petit dossier fabriqué.
 
 La base, la notation et le schéma de l'export ne changent pas. Un nouveau module est importé par le serveur : il est dans la liste du paquet et dans celle de l'installateur.
 

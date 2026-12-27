@@ -32,7 +32,13 @@ LISTE = "donnees/programmes_2027.json"   # versionnee : quels documents, d'ou, q
 DOSSIER = "donnees/programmes"           # generee, ignoree par git : contenu de tiers
 INDEX, FORMAT = "index.json", 1
 # Les sept premiers sont ceux de la carte, tels quels : la page en reprend les regles et les mots au lieu de les recopier.
-SCRIPTS = ("etat.js", "donnees.js", "rendu.js", "sujets.js", "reponses.js", "fiche.js", "pages.js", "programme_formes.js", "programme.js")
+# La fiche d'une proposition est celle de la carte, pas une copie : memes scripts et memes feuilles, dans le meme ordre
+# (constellation_2027.html), sans demarrage.js, qui lance la carte, ni la mesure d'audience. Un test compare les listes.
+FEUILLES = ("polices.css", "style.css", "visite.css", "affichages.css", "tableaux.css")
+SCRIPTS = ("etat.js", "donnees.js", "commandes.js", "adresse-vue.js", "rendu.js", "scene.js", "etiquettes.js",
+           "camera.js", "infobulle.js", "fiche.js", "tableaux.js", "choix.js", "sujets.js", "reponses.js", "rangees.js",
+           "rangees_sujets.js", "voisinage.js", "affichage.js", "survol.js", "sens.js", "accueil.js", "visite.js",
+           "aide.js", "pages.js", "programme_liens.js", "programme_formes.js", "programme.js")
 CLE = re.compile(r"[a-z0-9-]{3,60}")
 HOTES = {"localhost", "127.0.0.1", "[::1]"}
 CSP_PAGE = "; frame-src 'self'"   # ajoutee a celle du site
@@ -40,11 +46,8 @@ CSP_PAGE = "; frame-src 'self'"   # ajoutee a celle du site
 # mesurer la place des phrases ; sans « allow-scripts », rien ne s'execute dedans.
 CSP_INSTANTANE = ("default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; "
                   "frame-ancestors 'self'; sandbox allow-same-origin")
-# Champs de l'export dont la page a besoin, et rien d'autre.
-CHAMPS = ("id", "c", "t", "st", "rp", "title", "desc", "ds", "dv", "quote", "qs", "qd", "src", "url", "page", "date", "badge", "v", "conf",
-          "ro", "rv", "tbv")
-AXES = ("eco", "soc", "ouverture", "sov", "ecolo", "inst", "inter", "defense", "rights_income", "revenu_position", "revenu_effet",
-        "revenu_redistrib", "rupture", "feasibility")
+# De quoi dessiner et colorer les contours sans attendre l'export complet, que la fiche lit ensuite comme la carte.
+CHAMPS = ("id", "c", "t", "st", "rp", "title", "ro", "rv")
 
 
 def empreinte_citation(ligne: dict[str, Any]) -> str:
@@ -57,10 +60,7 @@ def sans_ancre(url: Any) -> str:
 
 
 def ligne_publique(p: dict[str, Any]) -> dict[str, Any]:
-    return {**{k: p[k] for k in CHAMPS if p.get(k) is not None and k not in ("v", "conf")},
-            "v": {k: v for k, v in (p.get("v") or {}).items() if k in AXES and v is not None},
-            "conf": {k: v for k, v in (p.get("conf") or {}).items() if k in AXES and v is not None},
-            **({"val": p["lec"]["val"]} if (p.get("lec") or {}).get("val") else {})}
+    return {k: p[k] for k in CHAMPS if p.get(k) is not None}
 
 
 class Programmes:
@@ -75,8 +75,6 @@ class Programmes:
         self.joints: dict[str, bytes] = {}
         self.corpus: PC.Corpus | None = None
         self.places: dict[str, list[str]] = {}
-        self.schema: dict[str, Any] = {}
-        self.themes: list[dict[str, Any]] = []
         self.sous: dict[str, dict[str, Any]] = {}
 
     def charger(self) -> None:
@@ -110,8 +108,6 @@ class Programmes:
                 return
             self.corpus, self.joints, self.places = corpus, {}, {}
             export = export or {}
-            self.schema = export.get("schema") or {}
-            self.themes = [{k: t.get(k) for k in ("id", "label", "short")} for t in export.get("themes") or []]
             self.sous = {s["id"]: s for s in export.get("sous_themes") or []}
             for cle, d in self.documents.items():
                 for p in d["propositions"]:
@@ -142,7 +138,7 @@ class Programmes:
                               for cle, d in self.documents.items()],
                 "candidats": {c: {k: self.corpus.candidats[c].get(k) for k in ("name", "last_name", "color", "color_sombre", "status")}
                               for c in sorted(ids) if c in self.corpus.candidats},
-                "sujets": corpus, "propositions": self.places, "schema": self.schema, "themes": self.themes,
+                "sujets": corpus, "propositions": self.places,
                 "fiches_sujets": self.fiches_sujets({
                     x["st"] for d in self.documents.values() for p in d["propositions"]
                     for x in (self.corpus.tous.get(p["id"]), self.corpus.porteuse(p["id"])) if x and x.get("st")})}
@@ -215,22 +211,30 @@ def format_mots(d: dict[str, Any]) -> str:
     return f"PDF, {len(d['pages'])} page{'s' if len(d['pages']) > 1 else ''}" if d["format"] == "pdf" else "page web"
 
 
-def _gabarit(titre: str, chemin: str, barre: str, corps: str, scripts: tuple[str, ...] = (), classe: str = "") -> str:
-    balises = "".join(f'<script src="/web/constellation/{s}" defer></script>\n' for s in scripts)
+def _gabarit(titre: str, barre: str, corps: str, dessins: dict[str, str] | None = None) -> str:
+    """`dessins` (pictos des themes) : la page d'un document, dans l'habillage de la carte ; sinon, celui des pages fixes."""
+    scripts, feuilles, symboles = "", '<link rel="stylesheet" href="/web/constellation/polices.css">\n', ""
+    if dessins is None:
+        style = PC.STYLE
+    else:
+        style = PC.COULEURS + PC.BANDEAU
+        scripts = "".join(f'<script src="/web/constellation/{s}" defer></script>\n' for s in SCRIPTS)
+        feuilles = "".join(f'<link rel="stylesheet" href="/web/constellation/{f}">\n' for f in FEUILLES)
+        symboles = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">'
+                    + "".join(f'<symbol id="pi-{PC.e(t)}" viewBox="0 0 24 24">{d}</symbol>' for t, d in dessins.items()) + "</svg>")
     return f"""<!doctype html>
-<html lang="fr">
+<html lang="fr"{' data-habillage="encre-papier"' if dessins is not None else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, noarchive">
 <title>{PC.e(titre)}</title>
 {PC.THEME_TETE}
-<link rel="stylesheet" href="/web/constellation/polices.css">
-<style>{PC.STYLE}</style>
-<link rel="stylesheet" href="/web/constellation/programme.css">
-{balises}</head>
-<body class="{classe}">
-{PC.bandeau(PC.RACINE)}
+<style>{style}</style>
+{feuilles}<link rel="stylesheet" href="/web/constellation/programme.css">
+{scripts}</head>
+<body{' class="pg-corps"' if dessins is not None else ""}>
+{symboles}{PC.bandeau(PC.RACINE)}
 {f'<div class="haut"><nav class="cadre" aria-label="Fil d’Ariane">{barre}</nav></div>' if barre else ""}
 {corps}
 </body>
@@ -253,7 +257,7 @@ def page_liste(pg: Programmes) -> str:
              'archivé, avec la place exacte de chaque proposition relevée par l’Atlas. Chaque page se met en regard d’une autre.</p>'
              f'<p class="muted">Aperçu local : {len(pg.documents)} document{"s" if len(pg.documents) > 1 else ""}. Ces textes appartiennent à leurs auteurs.</p></div>'
              + (lignes or "<p>Aucun document généré sur cette machine.</p>") + "</main>")
-    return _gabarit("Lire les programmes · Atlas des programmes 2027", RACINE, PC.fil(("/", "Constellation"), (PC.RACINE, "Candidats"), (None, "Lire les programmes")), corps)
+    return _gabarit("Lire les programmes · Atlas des programmes 2027", PC.fil(("/", "Constellation"), (PC.RACINE, "Candidats"), (None, "Lire les programmes")), corps)
 
 
 def page_document(pg: Programmes, cle: str) -> str:
@@ -271,4 +275,4 @@ def page_document(pg: Programmes, cle: str) -> str:
     corps = (f'<main class="pg" id="programme" data-cle="{PC.e(cle)}"><nav class="pg-fil" aria-label="Fil d’Ariane">{fil}</nav>'
              f'<div class="pg-repli"><h1>{PC.e(d["titre"])}</h1><p class="muted">{PC.e(c["name"])} · {format_mots(d)}. {PC.lien(d["url"], "Document d’origine")}. '
              f'Avec JavaScript, cette page montre le document et la place de chaque proposition.</p><ul class="passages">{lignes}</ul></div></main>')
-    return _gabarit(f"{d['titre']} · {c['name']}", RACINE + cle, "", corps, SCRIPTS, "pg-corps")
+    return _gabarit(f"{d['titre']} · {c['name']}", "", corps, corpus.pictos)

@@ -168,6 +168,15 @@ class PageInerte(Avec):
         self.assertIn("color:green;background:none", page)
         self.assertNotIn("script", Balises(page).vues)
 
+    def test_memes_scripts_et_styles_que_la_carte(self):
+        """La fiche n'est pas recopiee : un fichier ajoute a la carte doit l'etre ici, sinon la fiche s'arreterait en route."""
+        import re
+        import programmes_site_2027 as PG
+        page = (Path(PG.__file__).parent / "web/constellation_2027.html").read_text(encoding="utf-8")
+        scripts = [s for s in re.findall(r'<script src="/web/constellation/([\w.-]+)"', page) if s not in ("mesure.js", "demarrage.js")]
+        self.assertEqual(list(PG.SCRIPTS), [*scripts, "programme_formes.js", "programme.js"])
+        self.assertEqual(list(PG.FEUILLES), re.findall(r'<link rel="stylesheet" href="/web/constellation/([\w.-]+)"', page))
+
     def test_page_dite_complete_seulement_si_rien_ne_manque(self):
         """Une police absente ou des styles fabriques par un script laissent la page « partielle », et les icones sans police n'ont pas de carre vide."""
         with tempfile.TemporaryDirectory() as d:

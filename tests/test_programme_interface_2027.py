@@ -73,6 +73,8 @@ class ProgrammeTests(unittest.TestCase):
         page.goto(f"{self.base}/programme/{self.cles.get(doc, doc)}?" + "&".join(f"{k}={self.cles.get(v, v)}" for k, v in q.items()))
         page.locator("main.pret").wait_for()
         page.locator(".pg-doc:visible .pg-calque").first.wait_for(state="attached")
+        page.locator("#detail :is(.fiche-titre, .guide-titre)").wait_for(state="attached")
+        page.locator("#detailCorps > .muted:only-child", has_text="Chargement").wait_for(state="detached")   # la fiche lit l'export entier
         return page
 
     def attendre(self, condition):
@@ -123,6 +125,50 @@ class ProgrammeTests(unittest.TestCase):
         self.assertIn("sans question commune", self.fiche())
         self.assertEqual(self.page.locator(".pg-verdict[data-rel=meme], .pg-verdict[data-rel=oppose]").count(), 0)
 
+    def test_la_fiche_est_celle_de_la_carte(self):
+        """Une seule fiche pour tout le site : pour chaque proposition, la page écrit exactement ce qu'écrit la carte, avec le même style."""
+        lire = """() => { const d = document.getElementById('detail').cloneNode(true);
+          d.querySelectorAll('.backchart, .vers-document, #unrated').forEach(e => e.remove());
+          d.querySelectorAll('a[href^="#"]').forEach(a => a.setAttribute('href', '/' + a.getAttribute('href')));
+          return [d.querySelector('.detail-head').innerHTML, d.querySelector('#detailCorps').innerHTML.replaceAll(' · </div>', '</div>')] }"""
+        styles = """() => [...document.querySelectorAll('#detail, #detail *')].filter(e => !e.closest('#unrated, .backchart, .vers-document'))
+          .map(e => { const s = getComputedStyle(e); return [e.localName, e.className.baseVal ?? e.className, s.font, s.color, s.backgroundColor, s.margin, s.padding, s.border, s.display].join('|') })"""
+        carte = self.ouvrir()
+        carte.goto(f"{self.base}/#carte?affichage=sujet&proposition=m-a-1")
+        carte.locator("#detail .fiche-titre").wait_for()
+        for doc, uid in (("pdf", "m-a-1"), ("pdf", "m-a-2"), ("pdf", "m-a-7"), ("web", "m-b-1"), ("web", "m-b-6")):
+            with self.subTest(uid):
+                carte.evaluate("u => { const p = propositionDe(u); state.selected = { prop: p.id, star: p.c + '|' + p.t }; renderDetail(); }", uid)
+                self.aller(doc, proposition=uid)
+                self.assertEqual(self.page.evaluate(lire), carte.evaluate(lire))
+                self.assertEqual(self.page.evaluate(styles), carte.evaluate(styles))
+
+    def test_miroir_garde_les_deux_candidats(self):
+        """La comparaison met les deux propositions dans le même panneau ; la fiche entière de chacune reste à un clic."""
+        self.aller("pdf", proposition="m-a-1", miroir="web", propositionB="m-b-1")
+        self.assertEqual(self.page.locator("#detail .fil-qui").all_inner_texts(), ["A\nAda Alpha", "B\nBob Bravo"])
+        self.assertEqual(self.page.locator("#detail .pg-cote blockquote.extrait").count(), 2)
+        self.assertEqual(self.page.locator("#detail .slider").first.locator(".sl-mark").evaluate_all("l => l.map(e => e.dataset.cote)"), ["A", "B"])
+        self.assertIn("A plus d’État", self.fiche())
+        self.page.get_by_role("button", name="Fiche entière : Bob Bravo").click()
+        self.assertEqual(self.page.locator("#detail .fil-qui").all_inner_texts(), ["Bob Bravo"])
+        self.assertEqual(self.param("proposition"), "m-a-1")   # lire l'une ne défait pas la comparaison
+        self.page.get_by_role("button", name="Comparer", exact=True).click()
+        self.assertEqual(self.page.locator("#detail .pg-cote").count(), 2)
+
+    def test_les_commandes_de_la_fiche_menent_au_document(self):
+        self.aller("pdf", proposition="m-a-1")
+        self.page.locator("#detail .sj-rel.oppose > summary").click()
+        self.page.locator("#detail .sj-rel.oppose .sj-une", has_text="Bravo").click()   # une proposition d'un autre candidat : en regard
+        self.page.locator("#detail .pg-verdict[data-rel=oppose]").wait_for()
+        self.assertEqual((self.param("proposition"), self.param("miroir"), self.param("propositionB")), ("m-a-1", self.cles["web"], "m-b-1"))
+        self.aller("pdf", proposition="m-a-1")
+        self.page.get_by_role("button", name="Fermer la fiche").click()
+        self.assertIsNone(self.param("proposition"))
+        self.aller("pdf", proposition="m-a-1")
+        self.page.locator("#detail .fil-qui .fil-lien").click()   # le candidat : sa fiche, sur la carte
+        self.page.wait_for_url("**/#carte?*fiche=a*")
+
     def test_reprise_lue_avec_sa_reference(self):
         self.aller("pdf", proposition="m-a-1", miroir="web", propositionB="m-b-6")
         self.assertEqual(self.garde("B").get_attribute("data-rel"), "oppose")
@@ -164,7 +210,7 @@ class ProgrammeTests(unittest.TestCase):
         self.aller("pdf", proposition="m-a-2")
         self.page.locator('.pg-page[data-n="3"] .pg-calque').wait_for(state="attached")
         self.assertEqual(self.garde().evaluate_all("l => l.map(g => g.closest('.pg-page').dataset.n)"), ["2", "3"])
-        self.assertIn("2 extraits du document · une seule proposition", self.fiche())
+        self.assertIn("Une proposition, 2 passages : p. 2, p. 3", self.fiche())
         self.page.get_by_role("button", name="p. 3", exact=True).click()
         self.attendre("new URLSearchParams(location.search).get('page') === '3'")
         self.assertEqual(self.param("proposition"), "m-a-2")
@@ -186,12 +232,12 @@ class ProgrammeTests(unittest.TestCase):
         self.page.locator(".pg-etat", has_text="Aperçu").wait_for()
         self.assertIsNone(self.param("proposition"))
         self.page.locator(".pg-fil").hover()
-        self.page.locator(".pg-fiche h2", has_text="Lire ce programme").wait_for()
+        self.page.locator("#detail .guide-titre", has_text="Lire ce programme").wait_for()
         forme.click()
         self.page.locator(".pg-etat", has_text="Proposition gardée").wait_for()
         self.assertEqual(self.param("proposition"), "m-b-2")
         self.page.locator('.pg-trace[data-id="m-b-3"] .pg-forme').hover()   # un apercu n'efface pas ce qu'on garde
-        self.page.locator(".pg-fiche h2", has_text="Impôts gardés").wait_for()
+        self.page.locator("#detail .fiche-titre", has_text="Impôts gardés").wait_for()
         self.assertEqual(self.param("proposition"), "m-b-2")
         self.page.keyboard.press("Escape")
         self.assertIsNone(self.param("proposition"))
@@ -298,14 +344,14 @@ class ProgrammeTests(unittest.TestCase):
         self.aller("pdf", proposition="m-a-1", miroir="web")
         self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 375)
         self.assertEqual(page.locator(".pg-doc:visible").count(), 1)
-        self.assertEqual(page.locator(".pg-fiche-corps:visible").count(), 0)   # on arrive sur le document
+        self.assertEqual(page.locator("#detail:visible").count(), 0)   # on arrive sur le document
         page.get_by_role("button", name="B · Bravo").tap()
         self.assertEqual(page.locator(".pg-doc:visible").get_attribute("data-cote"), "B")
         # le contour est redessine quand B prend sa largeur : mesurer celui du moment, pas un element retenu avant
         self.attendre("""(() => { const g = document.querySelector('.pg-doc[data-cote="B"] .pg-trace.garde'), d = document.querySelector('.pg-doc[data-cote="B"] .pg-defile').getBoundingClientRect();
             const r = g?.getBoundingClientRect(); return !!r && r.height > 0 && r.top >= d.top - 1 && r.bottom <= d.bottom + 1 })()""")
         page.locator(".pg-poignee").tap()
-        self.assertIn("Catégorie de réponse opposée", page.locator(".pg-fiche-corps").inner_text())
+        self.assertIn("Catégorie de réponse opposée", page.locator("#detail").inner_text())
         for b in page.locator(".pg button:visible, .pg select:visible").all():
             self.assertGreaterEqual(b.bounding_box()["height"], 24)
 
@@ -328,7 +374,7 @@ class ProgrammeTests(unittest.TestCase):
     def test_mouvement_reduit_et_theme(self):
         self.aller("web", proposition="m-b-1")
         self.assertEqual(self.page.evaluate("document.getAnimations().length"), 0)
-        fond = "getComputedStyle(document.querySelector('.pg-fiche')).backgroundColor"
+        fond = "getComputedStyle(document.getElementById('detail')).backgroundColor"
         clair = self.page.evaluate(fond)
         self.page.evaluate("document.documentElement.dataset.theme = 'dark'")
         self.attendre("document.documentElement.dataset.dark === '1'")

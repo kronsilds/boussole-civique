@@ -20,8 +20,9 @@ function separerFiches() {
   }
   D.proposals = D.proposals.filter(p => !p.ro);
 }
-function init(data) {
-  D = data;
+// Les données, sans rien dessiner : la carte (init) et la page d'un programme annoté (programme.js) partent du même état.
+function poserDonnees(data) {
+  D = data; SUJETS_MAP = null;
   separerFiches();
   CANDS = new Map(data.candidates.map(c => [c.id, { ...c, code: codeOf(c) }]));
   CANDIDATS_PUBLIES = [...new Set(D.proposals.map(p => p.c))].filter(c => CANDS.has(c));
@@ -29,6 +30,9 @@ function init(data) {
   for (const c of CANDS.values()) if (estRetire(c.id)) state.hiddenCands.add(c.id);  // retirés : masqués par défaut, consultables
   THEMES = new Map(data.themes.map(t => [t.id, t]));
   buildAxes(data.schema);
+}
+function init(data) {
+  poserDonnees(data);
   $("methodeQ2").hidden = !((data.meta || {}).questionnaires || {}).q2;  // page Méthode : nouveautés de q2 s'il y a des mesures q2
   for (const x of document.querySelectorAll("[data-sujets]")) x.hidden = !(data.meta || {}).roles;  // un seul classement, par sujet
   buildMask();

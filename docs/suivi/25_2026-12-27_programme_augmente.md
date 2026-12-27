@@ -11,7 +11,7 @@
 - Sept documents, 382 propositions, toutes situées à leur place exacte. Une place incertaine n'a pas de contour, et la fiche dit pourquoi.
 - Lecture simple, miroir et relations avec les règles de `reponses.js`, chargées telles quelles. Trois absences distinctes. État entier dans l'adresse, aller et retour avec la carte.
 - Pages web archivées réécrites sans script ni lien, dans un cadre isolé.
-- Tests : 30 pour le générateur et le serveur, 21 dans un navigateur.
+- Tests : 31 pour le générateur et le serveur, 24 dans un navigateur.
 
 ## Défauts trouvés en vérifiant, corrigés
 
@@ -26,6 +26,12 @@ Sur accord d'Olivier, cinq fichiers archivés hors de git : trois feuilles de st
 ## Signature des contours (même jour)
 
 À la demande d'Olivier, pour qu'on sache que le trait vient de l'Atlas : étoile creuse du logo au coin du contour lu, tracé animé quand on le garde, mention au bas du document. L'étoile pleine et colorée reste celle du candidat. Dans B, le signe de la relation tient lieu d'étoile.
+
+## La fiche de la carte, sans copie (même jour)
+
+À la demande d'Olivier. La page avait sa propre version de la fiche. Elle appelle maintenant celle de la carte, avec les mêmes scripts, styles et données. Vérifié sur les 382 propositions : 375 fiches au contenu identique, 0 écart, et 7 passages sans mesure, qui n'ont pas de fiche sur la carte. Styles calculés identiques sur les 52 fiches relevées.
+
+La comparaison en miroir garde les deux candidats dans le même panneau, écrite avec les blocs de cette fiche. La page lit l'export entier (4,6 Mo compressés), déjà dans le navigateur quand on vient de la carte ; les contours ne l'attendent pas.
 
 ## Choix faits, réversibles
 
