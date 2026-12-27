@@ -128,7 +128,16 @@ Retour d'Olivier sur son iPhone 11 : barres figées, et une bande étroite pour 
 - **Toucher une proposition fait monter un tiroir**, réduit à son titre. Il s'efface pendant le défilement et revient à l'arrêt. On le touche ou on le tire : il prend l'écran et ses détails défilent. « Revenir au programme », ou le tirer vers le bas, le referme. La croix lâche la proposition.
 - **Longs PDF en vue « Texte ».** Aller à la page 156 du programme de Marine Tondelier (208 pages, 2 060 propositions) écrivait les 155 pages d'avant : 6 secondes, et parfois un plantage. Seules les pages voisines sont écrites désormais (0,3 seconde, 1,2 avec le moteur de Safari), et ce qu'on lit ne bouge pas quand une page au-dessus prend sa hauteur.
 
-Vérifié avec le moteur de Safari aux mesures de l'iPhone 11 ; pas encore sur le vrai téléphone.
+### Aller à la proposition choisie
+
+Olivier l'a essayé sur son iPhone : la page n'allait pas toujours à la proposition choisie. Deux causes, corrigées le soir même.
+
+- **Demande perdue.** Sur une connexion lente, la demande arrivait avant que le site ait écrit son texte, et elle était oubliée. Reproduit sur ce PC ; en ouvrant directement une proposition, Mélenchon, Philippe et Asselineau restaient en haut. La demande attend maintenant le passage, et la page y va dès que le texte est là, sans attendre les images. Si le visiteur fait défiler entre-temps, elle est abandonnée.
+- **Défilement animé.** Des défauts connus de Safari sur iPhone l'arrêtent en route, après un saut ([263808](https://bugs.webkit.org/show_bug.cgi?id=263808)) ou quand la zone reçoit le focus ([239605](https://bugs.webkit.org/show_bug.cgi?id=239605)). Corrigés dans les versions récentes, et non reproduits ici : c'est une précaution. Au doigt, la page va droit à la place, puis vérifie qu'elle y est. À la souris, rien ne change.
+
+Un premier chargement reste aussi lent que le site : de 2 à 9 secondes.
+
+Vérifié avec le moteur de Safari aux mesures de l'iPhone 11. La correction n'est pas encore essayée sur le vrai téléphone.
 
 ## Choisir un document
 

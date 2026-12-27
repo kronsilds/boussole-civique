@@ -41,10 +41,11 @@ if (PARENT !== window) PARENT.postMessage({ atlas: 1 }, "*");
 
 function recevoir(m) {
   if (m.quoi === "regle") {
-    regle = m; etats = m.etats;
+    regle = m; etats = m.etats; if (m.voulue) voulue = { m: { id: m.voulue }, touche };
     for (const { id, f } of m.citations) f.forEach((c, k) => CITATIONS.push({ id, k, f: c, l: null, raison: "absent" }));
     if (document.readyState === "loading") addEventListener("DOMContentLoaded", commencer, { once: true }); else commencer();
-  } else if (!hote) return;
+  } else if (m.quoi === "montrer" && !hote?.isConnected) voulue = { m, touche };
+  else if (!hote) { if (m.quoi === "etats") etats = m.etats; }   // choisie pendant que la page se charge : son contour naîtra gardé
   else if (m.quoi === "etats") { etats = m.etats; cadre.classList.toggle("sans-contours", !m.contours); peindre(); }
   else if (m.quoi === "montrer") montrer(m);
   else if (m.quoi === "signer" && regle.doux) Formes.signer(traces(m.id));
@@ -61,11 +62,21 @@ function commencer() {
   const page = document.createElement("div"); page.className = "pg-page"; page.dataset.vue = "original"; page.style.cssText = `--cc:${regle.teinte};--cc-clair:${regle.teinte}`;
   svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "pg-calque"); svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Propositions relevées par l’Atlas dans cette page. Flèches pour passer de l’une à l’autre, Entrée pour garder.");
   cadre.className = regle.contours ? "" : "sans-contours"; page.append(svg); cadre.append(page); arbre.append(style, cadre);
-  brancher();
+  brancher(); devancer();
   // Une page qui se construit elle-même (React) relit <html> en arrivant : ne rien y ajouter avant qu'elle ait fini.
   const placer = () => { document.head.append(bandeaux); document.documentElement.append(hote); situer(); setInterval(tour, 250); refuser(); setTimeout(() => { muet = false; situer(false); }, 4000); };
   if (document.readyState === "complete") setTimeout(placer, 60);
   else { let fait = false; const une = () => { if (!fait) { fait = true; setTimeout(placer, 60); } }; addEventListener("load", une, { once: true }); setTimeout(une, 4000); }
+}
+
+// Images et polices peuvent tarder plusieurs secondes : le texte est là avant. Aller tout de suite au passage demandé, sans rien écrire dans la page.
+function devancer() {
+  if (hote.isConnected) return;
+  const lot = CITATIONS.filter(c => c.id === voulue?.m.id && voulue.touche === touche);
+  if (lot.length && !lot.some(c => c.l && intacte(c))) { coupants.clear(); chercher(lot); }
+  const c = lot.find(c => boites(c).length), de = c ? boites(c)[0][1] - but() : 0;
+  if (Math.abs(de) > 60) aller(defileur(c.l[0].startContainer.parentElement), de);
+  setTimeout(devancer, 300);
 }
 
 // Une demande de cookies ou de mesure d'audience : la réponse est non, par le bouton du site. Tout ce qu'elle ouvrirait est déjà coupé.
@@ -110,6 +121,8 @@ function situer(tout = true) {
   tour();
   if (muet && !CITATIONS.some(c => c.l)) return;
   if (t !== dits) { muet = false; dits = t; dire("places", { l }); }
+  if (voulue && voulue.touche !== touche) voulue = null;
+  if (voulue && CITATIONS.some(c => c.id === voulue.m.id && c.l)) montrer(voulue.m);
 }
 let essais = 0, attente = 0;
 function changee(ms) {   // la page a changé : relire ce qui manque ou a bougé, sans courir après un compte à rebours
@@ -213,24 +226,33 @@ function dessous(e) {
   const opaque = a => { const s = getComputedStyle(a); return s.backgroundImage !== "none" || !/^(rgba\(.*, 0\)|transparent)$/.test(s.backgroundColor) || /^(img|svg|video|canvas|iframe)$/i.test(a.localName) || [...a.childNodes].some(n => n.nodeType === 3 && n.data.trim()); };
   return rang > 0 && !pile.slice(0, rang).some(opaque) ? ids : [];
 }
+let voulue = null;   // la proposition demandée avant que la page ait écrit son texte : on y va dès qu'elle paraît, sauf si le visiteur a pris la main
 let visee = 0, geste = false, dite = 0;   // geste : le visiteur fait défiler lui-même
-async function montrer({ id, k, doux, focus, reste }) {
-  geste = false;
+// Une place entière, pas un écart : c'est ce que Safari suit le mieux. « instant » passe outre le défilement animé que le site aurait choisi.
+const but = () => Math.max(96, innerHeight * .28);
+const aller = (d, de, doux) => d.scrollTo({ top: d.scrollTop + de, behavior: doux ? "smooth" : "instant" });
+async function montrer(m) {
+  const { id, k, doux, focus, reste } = m;
+  geste = false; voulue = null;
   if (reste) {   // un tiroir va couvrir le bas de l'écran : remonter le passage touché, s'il est dessous
-    const r = CITATIONS.filter(c => c.id === id && c.l).flatMap(c => boites(c)), trop = Math.max(0, ...r.map(b => b[3])) - innerHeight + reste;
-    if (trop > 0) defileur(CITATIONS.find(c => c.id === id && c.l).l[0].startContainer.parentElement).scrollBy({ top: trop, behavior: doux ? "smooth" : "instant" });
+    const r = CITATIONS.filter(c => c.id === id && c.l).flatMap(c => boites(c)), trop = Math.min(Math.max(0, ...r.map(b => b[3])) - innerHeight + reste, Math.min(...r.map(b => b[1])) - 12);   // sans faire sortir le début par le haut
+    if (r.length && trop > 0) aller(defileur(CITATIONS.find(c => c.id === id && c.l).l[0].startContainer.parentElement), trop, doux);
     return;
   }
   const moi = ++visee, ici = CITATIONS.filter(c => c.id === id && c.l), c = ici.find(c => c.k === k) || ici.find(c => boites(c).length) || ici[0];
-  if (!c) return;
+  if (!c) return void (voulue = { m, touche });
   if (!boites(c).length) { await ouvrirVolets(c); if (moi !== visee) return; tour(); }
-  const e = c.l[0].startContainer.parentElement, but = Math.max(96, innerHeight * .28), avant = touche;
-  const ecart = () => { const b = boites(c)[0] || (r => [r.left, r.top])(e.getBoundingClientRect()); return b[1] - but; };
+  const e = c.l[0].startContainer.parentElement, avant = touche;
+  const ecart = () => { const b = boites(c)[0] || (r => [r.left, r.top])(e.getBoundingClientRect()); return b[1] - but(); };
   const d = defileur(e), loin = ecart();
-  if (doux && Math.abs(loin) > 4 * innerHeight) d.scrollBy({ top: loin - Math.sign(loin) * 1.2 * innerHeight, behavior: "instant" });   // on s'approche, puis on glisse
-  d.scrollBy({ top: ecart(), behavior: doux ? "smooth" : "instant" });
-  // des images arrivent en chemin et poussent le texte : une correction, sauf si le visiteur a pris la main
-  for (const ms of [600, 900]) { await pause(ms); if (moi !== visee || touche !== avant) return; if (d.scrollTop + d.clientHeight < d.scrollHeight - 2 && Math.abs(ecart()) > 60) d.scrollBy({ top: ecart(), behavior: "instant" }); if (ms === 600) { decouvrir(c); finir(); } }
+  if (doux && Math.abs(loin) > 4 * innerHeight) aller(d, loin - Math.sign(loin) * 1.2 * innerHeight);   // on s'approche, puis on glisse
+  aller(d, ecart(), doux);
+  // des images arrivent en chemin et poussent le texte : des corrections, sauf si le visiteur a pris la main
+  for (const [i, ms] of (doux ? [600, 900] : [150, 450, 900, 1500]).entries()) {
+    await pause(ms); if (moi !== visee || touche !== avant) return;
+    const reste = ecart(); if (Math.abs(reste) > 60 && (reste < 0 || d.scrollTop + d.clientHeight < d.scrollHeight - 2)) aller(d, reste);
+    if (i === (doux ? 0 : 1)) { decouvrir(c); finir(); }
+  }
   function finir() {
     tour();
     const g = traces(id);

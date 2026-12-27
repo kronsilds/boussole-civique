@@ -280,6 +280,37 @@ class SiteDansLaPage(TI.ProgrammeTests):
             self.assertLess(time.monotonic(), fin, condition)
             self.page.wait_for_timeout(50)
 
+    def test_au_doigt_la_page_reelle_va_a_la_proposition_choisie_sans_defilement_anime(self):
+        self.page = page = self.ouvrir(viewport={"width": 414, "height": 420}, is_mobile=True, has_touch=True, reduced_motion="no-preference")
+        page.add_init_script(TI.ProgrammeTests.SANS_GLISSE)
+        cadre, y = self.site(), []
+        for uid in ("m-b-3", "m-b-1", "m-b-3"):
+            page.locator(".pg-ouvre-liste:visible").tap()
+            page.locator(f'.pg-menu button[data-id="{uid}"]').tap()
+            cadre.locator(f'.garde > .pg-forme[data-id="{uid}"]').wait_for()
+            self.attendre_dans(f"""() => {{ const r = document.querySelector('atlas-contours').shadowRoot.querySelector('.pg-forme[data-id="{uid}"]').getBoundingClientRect(); return r.top > 40 && r.top < innerHeight - 64; }}""")
+            y.append(page.frames[1].evaluate("document.scrollingElement.scrollTop"))
+        self.assertNotEqual(y[0], y[1])
+
+    def test_proposition_choisie_avant_que_le_site_ait_ecrit_son_texte(self):
+        """Un telephone est lent : la page reelle ne contient pas encore le passage quand on le demande. La demande attend, elle n'est pas perdue."""
+        self.page = page = self.ouvrir(viewport={"width": 414, "height": 420}, is_mobile=True, has_touch=True)
+        page.add_init_script("if (window.top !== window) { const vrai = window.setTimeout; window.setTimeout = (f, ms, ...r) => vrai(f, ms === 200 ? 1500 : ms, ...r); }")
+        cadre = self.site(proposition="m-b-1")
+        self.assertEqual(self.forme(cadre, "m-b-1").count(), 0)
+        cadre.locator('.garde > .pg-forme[data-id="m-b-1"]').wait_for()
+        self.attendre_dans("() => document.scrollingElement.scrollTop > 60")
+
+    def test_proposition_choisie_pendant_le_chargement_garde_son_contour(self):
+        self.page = page = self.ouvrir(viewport={"width": 414, "height": 420}, is_mobile=True, has_touch=True)
+        page.route("**/js/page.js", lambda route: (time.sleep(.8), route.continue_()))
+        page.goto(f"{self.base}/programme/{self.cles['web']}")
+        page.locator(".pg-ouvre-liste:visible").tap()
+        page.locator('.pg-menu button[data-id="m-b-3"]').tap()
+        cadre = page.frame_locator("iframe.pg-site")
+        cadre.locator('.garde > .pg-forme[data-id="m-b-3"]').wait_for()
+        self.attendre_dans("() => document.scrollingElement.scrollTop > 1000")
+
     def test_contour_sous_l_en_tete_colle(self):
         cadre = self.site()
         self.forme(cadre, "m-b-1").wait_for()

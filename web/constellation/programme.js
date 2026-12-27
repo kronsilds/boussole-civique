@@ -8,6 +8,9 @@
   if (!main) return;
   const DOUX = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   const PETIT = matchMedia("(max-width: 860px)"), TELEPHONE = PETIT.matches;
+  // Un iPhone peut perdre un défilement animé lancé juste après un saut, ou quand la zone reçoit le focus (défauts WebKit 263808 et 239605) :
+  // au doigt, on va droit à la place, puis on vérifie qu'on y est.
+  const AU_DOIGT = TELEPHONE || matchMedia("(pointer: coarse)").matches, GLISSE = AU_DOIGT ? "auto" : DOUX;
   const ZOOMS = [50, 75, 100, 125, 150, 200, 250];
   // Signes et mots : ceux de RELATIONS (reponses.js), et les cas que la carte dit par l'absence de trait.
   const REL = new Map([...RELATIONS.map(([k, mots, signe]) => [k, { signe, mots }]),
@@ -606,7 +609,7 @@
         if (e.data?.atlas !== 1 || ++fois > 5) return;   // la page peut se recharger elle-même, pas en boucle
         const c = new MessageChannel(); canal?.close(); canal = c.port1; canal.onmessage = m => p.jeton === jeton && p.site === moi && entendre(m.data);
         f.contentWindow.postMessage({ atlas: 1 }, "*", [c.port2]);
-        dire("regle", { citations: d.propositions.map(x => ({ id: x.id, f: x.f.map(({ q, av, ap }) => ({ q, av, ap })) })), etats: etatsDe(p), contours: V.contours,
+        dire("regle", { citations: d.propositions.map(x => ({ id: x.id, f: x.f.map(({ q, av, ap }) => ({ q, av, ap })) })), etats: etatsDe(p), voulue: p.prop, contours: V.contours,
           teinte: CANDS.get(d.c).color, etoile: ETOILE, doux: DOUX !== "auto", ouverture: !p.prop && !OUVERTS.has(d.cle) && !!OUVERTS.add(d.cle), site: u.origin });
       };
       const moi = p.site = { dire, fermer: () => { removeEventListener("message", repondre); clearTimeout(tard); canal?.close(); fini(); } };
@@ -615,7 +618,7 @@
       function entendre(m) {
         if (m?.quoi === "places" && Array.isArray(m.l)) {
           for (const [id, k, raison, ou, lu] of m.l) { const x = d.par.get(id)?.f[k]; if (x) noter(x, "site", raison in RAISONS ? raison : raison ? "absent" : null, ou, lu && { egalite: lu[0], entourage: lu[1] }); }
-          clearTimeout(tard); attente.remove(); fini();
+          clearTimeout(tard); attente.remove(); moi.pret = true; fini();
           if (enMiroir() || p === V.A) { entete(p); toutRedire(); }
         } else if (m?.quoi === "vus" && Array.isArray(m.ids)) {
           const vus = new Set(m.ids); p.invisibles = new Set(d.propositions.filter(x => !vus.has(x.id) && x.f.some(f => f.r?.site === null)).map(x => x.id)); dessinerFiche();
@@ -699,7 +702,7 @@
     ul.classList.toggle("longue", d.propositions.length > 400);   // deux mille lignes : celles hors de l'écran attendent leur tour
     for (const x of d.propositions) {
       const li = creer("li"), sans = sansContour(p, x), R = a && REL.get(relationDe(a, x));
-      const b = bouton("", () => { fermerListe(p); epingler(p, x.id, { viser: true }); (p.site ? p.el.querySelector("iframe") : p.defile)?.focus({ preventScroll: true }); }, "");
+      const b = bouton("", () => { fermerListe(p); (p.site ? p.el.querySelector("iframe") : p.defile)?.focus({ preventScroll: true }); epingler(p, x.id, { viser: true }); }, "");
       b.dataset.id = x.id; b.dataset.mots = lettres(x.title); b.append(creer("span", "", x.title));
       if (R) { const r = creer("b", "", R.signe); r.title = R.mots; b.dataset.rel = relationDe(a, x); b.append(r); }
       if (sans) { b.append(creer("small", "", "sans contour")); b.title = raison(x, p); } else if (plusieurs) b.append(creer("small", "", `p. ${pageDe(p, x.f[0])}`));
@@ -841,7 +844,7 @@
     colorer(p);
     const x = de(p, id);
     if (x?.f.length) p.page = pageDe(p, placeDe(p, x));
-    if (viser) await montrer(p, id); else { signer(p, id); if (PETIT.matches) montrer(p, id, DOUX, { reste: TIROIR + 12 }); }   // seulement si le tiroir le cacherait
+    if (viser) await montrer(p, id); else { signer(p, id); if (PETIT.matches) montrer(p, id, GLISSE, { reste: TIROIR + 12 }); }   // seulement si le tiroir le cacherait
     if (p === V.A && enMiroir() && V.suivre && suivre) await aligner();
     if (p === V.A && enMiroir()) entete(V.B);
     toutRedire(); ecrire(pas);
@@ -857,35 +860,36 @@
   }
   // La première place utile dans la présentation affichée ; sur la page d'origine, une phrase sans place exacte n'y est pas.
   const placeDe = (p, x) => (vueDe(p) === "original" ? x.f.find(f => boitesPdf(p, f) || f.n) : null) || x.f[0];
-  async function montrer(p, id, comment = DOUX, plus) {
+  const nouvelleVisee = p => (p.visee = (p.visee || 0) + 1);   // une autre place est demandée : rien à corriger pour la précédente
+  async function montrer(p, id, comment = GLISSE, plus) {
     const x = de(p, id);
     if (!x?.f.length) return;
-    p.geste = false;
+    p.geste = false; const moi = nouvelleVisee(p);
     if (vueDe(p) === "site") {   // sans attendre le site : la fiche et l'autre document n'ont pas à le faire
+      if (!p.site?.pret) p.site?.dire("montrer", { id, ...plus });   // pas encore chargée, la page y va dès que son texte est là
       if (p.blocs[0]) remplir(p, p.blocs[0]).then(() => { if (p.prop === id || plus?.focus) p.site?.dire("montrer", { id, doux: comment === "smooth", ...plus }); });
       return;
     }
     const b = p.blocs[pageDe(p, placeDe(p, x)) - 1], jeton = p.jeton;
     if (!b || !p.defile.clientWidth) return;
     await jusqua(p, b);
-    if (p.jeton !== jeton) return;
+    if (p.jeton !== jeton || p.visee !== moi) return;
     const f = b.querySelector(`.pg-forme[data-id="${CSS.escape(id)}"]`);
     if (!f) return void p.defile.scrollTo({ top: b.offsetTop, behavior: comment });
-    if (plus?.reste) { const trop = f.getBoundingClientRect().bottom - p.defile.getBoundingClientRect().bottom + plus.reste; if (trop > 0) p.defile.scrollBy({ top: trop, behavior: comment }); return; }
+    if (plus?.reste) { const r = f.getBoundingClientRect(), z = p.defile.getBoundingClientRect(), trop = Math.min(r.bottom - z.bottom + plus.reste, r.top - z.top - 12); if (trop > 0) p.defile.scrollTo({ top: p.defile.scrollTop + trop, behavior: comment }); return; }   // sans faire sortir le début par le haut
     const r = f.getBBox(), haut = b.offsetTop + r.y - Math.min(140, p.defile.clientHeight * .28);
     const gauche = Math.max(0, b.offsetLeft + r.x + r.width / 2 - p.defile.clientWidth / 2);
     const depuis = p.defile.scrollTop, ecran = p.defile.clientHeight;
     if (comment === "smooth" && Math.abs(haut - depuis) > 4 * ecran) p.defile.scrollTo({ top: haut - Math.sign(haut - depuis) * 1.2 * ecran, behavior: "instant" });   // cent pages ne se traversent pas : on s'approche, puis on glisse
     p.defile.scrollTo({ top: Math.max(0, haut), left: gauche, behavior: comment });
     signer(p, id, comment === "smooth" && Math.abs(haut - depuis) > 40 ? 380 : 0);
-    if (b.dataset.vue !== "texte") return;
-    // des pages écrites en chemin ont pu pousser le texte : une correction, sauf si le visiteur a pris la main
-    const moi = p.visee = (p.visee || 0) + 1;
-    setTimeout(() => {
+    if (b.dataset.vue !== "texte" && !AU_DOIGT) return;
+    // des pages écrites en chemin, une police ou une image ont pu pousser le texte : une correction, sauf si le visiteur a pris la main
+    for (const ms of AU_DOIGT ? [150, 900] : [900]) setTimeout(() => {
       const g = b.querySelector(`.pg-forme[data-id="${CSS.escape(id)}"]`); if (p.visee !== moi || p.jeton !== jeton || p.geste || !g) return;
       const but = Math.max(0, b.offsetTop + g.getBBox().y - Math.min(140, p.defile.clientHeight * .28));
       if (Math.abs(but - p.defile.scrollTop) > 40) p.defile.scrollTo({ top: but, behavior: "instant" });
-    }, 900);
+    }, ms);
   }
   // Une page de texte n'a sa hauteur qu'une fois écrite : celles qui entourent la place visée arrivent d'abord. Pas toutes les précédentes :
   // un programme de deux cents pages, écrit d'un coup, fait planter un téléphone.
@@ -894,7 +898,7 @@
     const l = fiche(p).propositions.filter(x => x.f.length), i = l.findIndex(x => x.id === id), x = l[clamp(i + pas, 0, l.length - 1)];
     if (!x) return;
     if (!focus) return epingler(p, x.id, { viser: true });
-    if (vueDe(p) === "site") return void montrer(p, x.id, DOUX, { focus: true });
+    if (vueDe(p) === "site") return void montrer(p, x.id, GLISSE, { focus: true });
     montrer(p, x.id).then(() => p.defile.querySelector(`.pg-forme[data-id="${CSS.escape(x.id)}"]`)?.focus({ preventScroll: true }));
   }
   // B suit le sujet de A : la première proposition comparable, à défaut la première du sujet, sinon aucune (et on le dit).
@@ -912,8 +916,8 @@
     p.page = +b.dataset.n; if (p.selPage) p.selPage.value = p.page;
     ecrireTard();
   }
-  async function allerPage(p, n, comment = DOUX) {
-    const b = p.blocs[clamp(n, 1, p.blocs.length) - 1], jeton = p.jeton;
+  async function allerPage(p, n, comment = GLISSE) {
+    const b = p.blocs[clamp(n, 1, p.blocs.length) - 1], jeton = p.jeton; nouvelleVisee(p);
     await jusqua(p, b); if (p.jeton === jeton) p.defile.scrollTo({ top: b.offsetTop, behavior: comment });
   }
   // Même endroit sous les yeux après un changement d'échelle ou de présentation.
@@ -1098,11 +1102,11 @@
     return l;
   }
   async function allerFragment(p, x, f) {
-    if (vueDe(p) === "site") return montrer(p, x.id, DOUX, { k: x.f.indexOf(f) });
-    const b = p.blocs[pageDe(p, f) - 1]; await jusqua(p, b);
-    if (b.ancres) { const q = ancresDe(b, x)[0]?.[0]; p.defile.scrollTo({ top: Math.max(0, b.offsetTop + (q ? q[1] : 0) - 120), behavior: DOUX }); return; }
+    if (vueDe(p) === "site") return montrer(p, x.id, GLISSE, { k: x.f.indexOf(f) });
+    const b = p.blocs[pageDe(p, f) - 1]; nouvelleVisee(p); await jusqua(p, b);
+    if (b.ancres) { const q = ancresDe(b, x)[0]?.[0]; p.defile.scrollTo({ top: Math.max(0, b.offsetTop + (q ? q[1] : 0) - 120), behavior: GLISSE }); return; }
     const r = vueDe(p) === "original" && boitesPdf(p, f) ? boitesPdf(p, f)[0][1] * b.offsetHeight / 100 : [...b.querySelectorAll(`[data-ancre~="${x.i}"]`)][0]?.offsetTop || 0;
-    p.defile.scrollTo({ top: Math.max(0, b.offsetTop + r - 120), behavior: DOUX });
+    p.defile.scrollTo({ top: Math.max(0, b.offsetTop + r - 120), behavior: GLISSE });
   }
   // Rien de choisi : le guide de la carte, pour cette page, puis toutes les propositions dans l'ordre du document.
   function sommaire(box) {

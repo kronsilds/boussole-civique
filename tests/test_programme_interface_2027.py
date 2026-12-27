@@ -410,7 +410,7 @@ class ProgrammeTests(unittest.TestCase):
         self.assertEqual(self.page.locator(".pg-menu").count(), 0)
         self.assertTrue(bouton.evaluate("e => e === document.activeElement"))
         bouton.click()
-        self.page.locator("#detail .guide-titre").click()   # un clic ailleurs la ferme
+        self.page.locator("#detailCorps").click(position={"x": 6, "y": 6})   # un clic ailleurs la ferme ; la fiche peut deja montrer la ligne au clavier
         self.assertEqual(self.page.locator(".pg-menu").count(), 0)
 
     def test_liste_en_miroir_dit_la_relation(self):
@@ -473,6 +473,20 @@ class ProgrammeTests(unittest.TestCase):
         page.locator(".pg-ruban .pg-cotes").wait_for()
         self.assertEqual(page.locator(".pg-reglages:visible").count(), 0)
         self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 414)
+
+    # Un iPhone peut perdre un defilement anime (defauts WebKit 239605 et 263808) : aucun n'arrive ici, la proposition choisie si.
+    SANS_GLISSE = "for (const n of ['scrollTo', 'scrollBy']) { const vrai = Element.prototype[n]; Element.prototype[n] = function (o, ...r) { if (o?.behavior !== 'smooth') return vrai.call(this, o, ...r); }; }"
+
+    def test_au_doigt_la_page_va_a_la_proposition_choisie_sans_defilement_anime(self):
+        self.page = page = self.ouvrir(viewport={"width": 414, "height": 420}, is_mobile=True, has_touch=True, reduced_motion="no-preference")
+        page.add_init_script(self.SANS_GLISSE)
+        for vue in ("original", "texte"):
+            self.aller("pdf", page, vue=vue)
+            for uid in ("m-a-8", "m-a-1", "m-a-8"):
+                with self.subTest(vue=vue, uid=uid):
+                    page.locator(".pg-ouvre-liste:visible").tap()
+                    page.locator(f'.pg-menu button[data-id="{uid}"]').tap()
+                    self.attendre(f"""[...document.querySelectorAll('.pg-trace.garde[data-id="{uid}"] .pg-forme')].some(e => {{ const r = e.getBoundingClientRect(); return r.width && r.top > 48 && r.top < {420 - 64}; }})""")
 
     def test_long_programme_au_telephone_n_ecrit_que_les_pages_voisines(self):
         """Deux cents pages de texte ecrites d'un coup font planter un telephone : la place visee arrive sans elles, et ne bouge pas quand on remonte."""

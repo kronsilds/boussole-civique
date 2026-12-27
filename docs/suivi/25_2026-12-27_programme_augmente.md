@@ -60,6 +60,7 @@ Olivier trouve l'aperçu très bien sur ordinateur, demande de l'étendre à tou
 - **508 documents, 22 candidats**, 15 236 propositions sur 15 252 reliées à un document. Page réelle pour 382 pages de 19 sites. Le Rassemblement national oppose un contrôle anti-robot : version archivée, rien n'est contourné.
 - **Téléphone** : le programme défile en plein écran ; une proposition touchée fait monter un tiroir, qui s'ouvre en grand et se referme.
 - **Trouvé en vérifiant** : un très long PDF pouvait faire planter le téléphone. Corrigé et testé.
+- **Essai sur l'iPhone** : la page n'allait pas toujours à la proposition choisie. Une demande faite pendant le chargement était perdue ; corrigé, avec quatre essais nouveaux. À confirmer sur le téléphone.
 - `donnees/programmes/` pèse 1,3 Go dans la copie de travail, hors de git. Généré dans le dossier principal, il entrerait dans les sauvegardes : à prévoir avant.
 - Aucun appel payant, aucun document commité, rien de publié.
 
