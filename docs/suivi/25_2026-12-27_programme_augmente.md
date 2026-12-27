@@ -11,7 +11,7 @@
 - Sept documents, 382 propositions, toutes situées à leur place exacte. Une place incertaine n'a pas de contour, et la fiche dit pourquoi.
 - Lecture simple, miroir et relations avec les règles de `reponses.js`, chargées telles quelles. Trois absences distinctes. État entier dans l'adresse, aller et retour avec la carte.
 - Pages web archivées réécrites sans script ni lien, dans un cadre isolé.
-- Tests : 30 pour le générateur et le serveur, 20 dans un navigateur.
+- Tests : 30 pour le générateur et le serveur, 21 dans un navigateur.
 
 ## Défauts trouvés en vérifiant, corrigés
 
@@ -22,6 +22,10 @@
 ## Page de Villepin complétée (même jour)
 
 Sur accord d'Olivier, cinq fichiers archivés hors de git : trois feuilles de style et deux logos. Le corps de la page est fidèle, 30 contours sur 30 sur des mots visibles, aucune requête hors du PC. Elle reste dite « partielle » : son en-tête dépend d'un script tiers (Tailwind), non exécuté, et ses polices manquent. Une page n'est plus dite complète s'il manque une police ou si des styles viennent d'un script ; les icônes sans police ne laissent plus de carré vide.
+
+## Signature des contours (même jour)
+
+À la demande d'Olivier, pour qu'on sache que le trait vient de l'Atlas : étoile creuse du logo au coin du contour lu, tracé animé quand on le garde, mention au bas du document. L'étoile pleine et colorée reste celle du candidat. Dans B, le signe de la relation tient lieu d'étoile.
 
 ## Choix faits, réversibles
 

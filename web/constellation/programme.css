@@ -65,8 +65,13 @@ background:var(--carte);color:var(--encre);font:500 13px/1.35 "Segoe UI",system-
 .pg-signe{display:none}.pg-trace[data-rel]>.pg-signe{display:block}
 .pg-signe circle{fill:var(--rel);stroke:var(--signe-fond);stroke-width:1.5}.pg-signe text{fill:var(--signe-fond);font:700 12px/1 "Segoe UI",system-ui,sans-serif;text-anchor:middle}
 .sans-contours .pg-trace:not(.garde,.vu)>.pg-forme:not(:focus-visible){fill:transparent;stroke:transparent}.sans-contours .pg-trace:not(.garde,.vu)>.pg-signe{display:none}
-@media (prefers-reduced-motion:no-preference){.pg-forme{transition:fill .12s,stroke .12s,stroke-width .12s}.arrive>.pg-forme{animation:pg-arrive 1.1s ease-out}
-@keyframes pg-arrive{0%,60%{stroke-width:6}100%{stroke-width:2.4}}}
+@media (prefers-reduced-motion:no-preference){.pg-forme{transition:fill .12s,stroke .12s,stroke-width .12s}.pg-etoile{transition:opacity .16s}}
+/* Signature de l'Atlas : étoile creuse au coin du contour lu ; elle le trace quand on le garde (signer, programme.js). */
+.pg-etoile{fill:var(--signe-fond);stroke:var(--trace);stroke-width:1.2;stroke-linejoin:round;opacity:0;pointer-events:none}
+.pg-trace:is(.vu,.garde):not([data-rel])>.pg-etoile{opacity:1}
+.pg-plume{fill:none;stroke:var(--rel,var(--trace));stroke-width:2.6;stroke-linejoin:round;pointer-events:none}
+.ecrit>.pg-forme{stroke-width:1!important;stroke-opacity:.35}
+.pg-signature{width:13px;height:13px;margin-right:6px;vertical-align:-2px;overflow:visible;fill:var(--carte);stroke:var(--encre);stroke-width:1.3;stroke-linejoin:round}
 
 .pg-cles{display:flex;flex-wrap:wrap;gap:5px;font-size:12.5px;min-height:28px;align-items:center}
 .pg-rel{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 10px;border:1px solid var(--rel,var(--trait));border-radius:999px;background:var(--carte);color:var(--encre);font:inherit;text-align:left;cursor:pointer}

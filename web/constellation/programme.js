@@ -165,7 +165,7 @@
     p.defile.tabIndex = 0; p.defile.setAttribute("role", "region");
     el.append(p.tete, p.defile, p.pied);
     p.voir = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) remplir(p, e.target); }), { root: p.defile, rootMargin: "900px 0px" });
-    p.taille = new ResizeObserver(es => es.forEach(e => calquer(p, e.target)));
+    p.taille = new ResizeObserver(es => es.forEach(({ target: b }) => { if (b.dessinee !== `${b.clientWidth}x${b.clientHeight}`) calquer(p, b); }));
     let T = 0;
     p.defile.addEventListener("scroll", () => { if (!T) T = requestAnimationFrame(() => { T = 0; pageCourante(p); }); }, { passive: true });
     // un seul écouteur par document : les contours se redessinent sans rien perdre
@@ -247,7 +247,8 @@
     if (p === V.B && enMiroir()) { p.cles = creer("div", "pg-cles"); t.append(p.cles); }
     const n = d.propositions.length, sans = d.propositions.filter(x => !x.f.length).length;
     p.defile.setAttribute("aria-label", `${d.titre}, ${CANDS.get(d.c).name}`);
-    p.pied.textContent = `${nbProps(n)}` + (sans ? `, dont ${sans} sans place connue` : "") + ` · ${PETIT.matches ? "toucher pour lire" : "survoler pour lire, cliquer pour garder"}`;
+    const signe = el("svg", { class: "pg-signature", viewBox: "-7 -7 14 14", "aria-hidden": "true" }); el("path", { d: ETOILE }, signe);
+    p.pied.replaceChildren(signe, "Contours ajoutés par l’Atlas · " + nbProps(n) + (sans ? `, dont ${sans} sans place connue` : "") + ` · ${PETIT.matches ? "toucher pour lire" : "survoler pour lire, cliquer pour garder"}`);
   }
   const petit = (signe, nom, action) => { const b = bouton2(signe, action, nom); b.classList.add("pg-petit"); b.setAttribute("aria-label", nom); return b; };
   // Ce qu'on regarde n'est pas toujours le document tel qu'il était : le dire là où on le lit.
@@ -385,7 +386,7 @@
     if (b.cadre) ajusterCadre(p, b);
     const img = b.querySelector("img"); if (img) img.sizes = b.clientWidth + "px";
     const l = b.clientWidth, h = b.clientHeight, actif = document.activeElement?.closest?.(".pg-forme")?.dataset.id;
-    svg.setAttribute("viewBox", `0 0 ${l} ${h}`);
+    svg.setAttribute("viewBox", `0 0 ${l} ${h}`); b.dessinee = `${b.clientWidth}x${b.clientHeight}`;
     const toutes = d.propositions.map(x => ({ x, boites: boitesDe(p, b, x) })), ici = toutes.filter(o => o.boites.length);
     if (b.cadre) p.invisibles = new Set(toutes.filter(o => !o.boites.length && o.x.f.some(f => f.n)).map(o => o.x.id));
     const aire = o => o.boites.flat().reduce((s, r) => s + (r[2] - r[0]) * (r[3] - r[1]), 0);
@@ -398,10 +399,45 @@
       const [x0, y0, , y1] = boites[0].reduce((m, r) => (r[0] < m[0] - 2 ? r : m));
       const s = el("g", { class: "pg-signe", "aria-hidden": "true", transform: `translate(${Math.max(9, x0 - 13)} ${(y0 + y1) / 2})` }, g);
       el("circle", { r: 8 }, s); el("text", { y: 4 }, s);
+      const [cx, cy] = coin(f), k = clamp((boites[0][0][3] - boites[0][0][1]) / 17, .6, 1.1);   // à l'échelle du texte
+      el("path", { class: "pg-etoile", d: ETOILE, transform: `translate(${cx - 5 * k} ${cy - k}) scale(${k})`, "aria-hidden": "true" }, g).dataset.k = k;
       return g;
     }));
     colorer(p);
+    ouverture(p, b);
     if (actif) svg.querySelector(`.pg-forme[data-id="${CSS.escape(actif)}"]`)?.focus({ preventScroll: true });
+  }
+  // La signature de l'Atlas : l'étoile creuse du logo, à l'encre (pleine et en couleur, c'est l'étoile d'un candidat). Elle est posée
+  // au coin du contour qu'on lit, et le trace quand on le garde : ce trait vient de l'Atlas, pas du document. Un seul contour à la
+  // fois, une fois ; sans mouvement si le système le demande. Dans B, le signe de la relation tient lieu d'étoile.
+  const ETOILE = etoileBranches(5.6, 2.3);
+  const coin = f => f.getAttribute("d").slice(1).split(/[ LZ]/, 2).map(Number);
+  function signer(p, id, retard = 0) {
+    clearTimeout(p.main);
+    if (DOUX === "auto") return;
+    p.main = setTimeout(() => {
+      for (const g of p.defile.querySelectorAll(`.pg-trace[data-id="${CSS.escape(id)}"]`)) {
+        const f = g.querySelector(".pg-forme"), e = g.querySelector(".pg-etoile"), l = f.getTotalLength();
+        if (!l || !e) continue;
+        g.querySelector(".pg-plume")?.remove();
+        const plume = el("path", { class: "pg-plume", d: f.getAttribute("d"), "aria-hidden": "true" }), temps = { duration: 420 + Math.min(480, l / 3), easing: "cubic-bezier(.45,.05,.35,1)" };
+        f.after(plume); g.classList.add("ecrit");
+        plume.animate([{ strokeDasharray: `0 ${l}` }, { strokeDasharray: `${l} 0` }], temps).finished.catch(() => {}).then(() => { plume.remove(); g.classList.remove("ecrit"); });
+        const n = 32, pas = [...Array(n + 1)].map((_, i) => { const q = f.getPointAtLength(l * i / n); return { transform: `translate(${q.x}px,${q.y}px) rotate(${i / n * 144}deg) scale(${e.dataset.k})` }; });
+        const [x, y] = coin(f), k = +e.dataset.k;
+        e.animate([...pas.slice(0, -1), { transform: `translate(${x - 5 * k}px,${y - k}px) rotate(144deg) scale(${k})` }], temps);
+      }
+    }, retard);
+  }
+  // Première ouverture d'un document sans proposition demandée : les contours à l'écran s'écrivent, une seule fois.
+  const OUVERTS = new Set();
+  function ouverture(p, b) {
+    if (DOUX === "auto" || p.prop || OUVERTS.has(p.doc)) return;
+    const vue = p.defile.getBoundingClientRect(), ici = [...b.querySelectorAll(".pg-trace:not(.sans-mesure)>.pg-forme")].map(f => [f, f.getBoundingClientRect()])
+      .filter(([, r]) => r.bottom > vue.top && r.top < vue.bottom).sort(([, a], [, c]) => a.top - c.top || a.left - c.left);
+    if (!ici.length) return;
+    OUVERTS.add(p.doc);
+    ici.forEach(([f], i) => { const l = f.getTotalLength(); f.animate([{ strokeDasharray: `0 ${l}` }, { strokeDasharray: `${l} 0` }], { duration: 520, delay: Math.min(i * 45, 450), easing: "ease-out", fill: "backwards" }); });
   }
   // États des contours : gardé, aperçu, et dans le document B la relation à la proposition lue dans A.
   function colorer(p) {
@@ -452,7 +488,7 @@
     colorer(p);
     const x = de(p, id);
     if (x?.f.length) p.page = placeDe(p, x).p;
-    if (viser || PETIT.matches) await montrer(p, id);
+    if (viser || PETIT.matches) await montrer(p, id); else signer(p, id);
     if (p === V.A && enMiroir() && V.suivre && suivre) await aligner();
     if (p === V.A && enMiroir()) entete(V.B);
     toutRedire(); ecrire(pas);
@@ -479,8 +515,9 @@
     if (!f) return void p.defile.scrollTo({ top: b.offsetTop, behavior: comment });
     const r = f.getBBox(), haut = b.offsetTop + r.y - Math.min(140, p.defile.clientHeight * .28);
     const gauche = Math.max(0, b.offsetLeft + r.x + r.width / 2 - p.defile.clientWidth / 2);
+    const depuis = p.defile.scrollTop;
     p.defile.scrollTo({ top: Math.max(0, haut), left: gauche, behavior: comment });
-    if (DOUX === "smooth") { const g = f.parentNode; g.classList.remove("arrive"); void g.getBoundingClientRect(); g.classList.add("arrive"); }
+    signer(p, id, comment === "smooth" && Math.abs(haut - depuis) > 40 ? 380 : 0);
   }
   // Une page de texte n'a sa hauteur qu'une fois lue : celles d'avant arrivent d'abord, pour que la place visée ne bouge plus.
   const jusqua = (p, b) => Promise.all((b.dataset.vue === "texte" ? p.blocs.slice(0, +b.dataset.n + 1) : [b]).map(x => remplir(p, x)));
@@ -595,7 +632,7 @@
     const d = fiche(V.A);
     if (!d) return;
     if (V.A.absente) box.append(creer("p", "pg-avis", "La proposition demandée n’a pas de place connue dans ce document."));
-    box.append(creer("h2", "", "Lire ce programme"), creer("p", "", `Chaque contour est une proposition relevée par l’Atlas, à sa place exacte. ${PETIT.matches ? "Touchez" : "Survolez"}-en un pour la lire${PETIT.matches ? "" : ", cliquez pour la garder"}. « Miroir » met un autre programme en regard, sur le même sujet.`));
+    box.append(creer("h2", "", "Lire ce programme"), creer("p", "", `Chaque contour est une proposition relevée par l’Atlas, à sa place exacte ; le document lui-même n’est pas modifié. ${PETIT.matches ? "Touchez" : "Survolez"}-en un pour la lire${PETIT.matches ? "" : ", cliquez pour la garder"}. « Miroir » met un autre programme en regard, sur le même sujet.`));
     const ul = creer("ul", "pg-liste"), sans = d.propositions.filter(x => !x.f.length);
     let page = null;
     for (const x of d.propositions) if (x.f.length) {

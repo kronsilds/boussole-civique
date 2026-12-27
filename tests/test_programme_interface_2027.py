@@ -148,7 +148,7 @@ class ProgrammeTests(unittest.TestCase):
         for zoom in ("100", "150"):
             self.aller("web", proposition="m-b-1", vue="original", zoom=zoom)
             numero = self.page.evaluate("async () => { const d = await (await fetch(location.pathname.replace('/programme/', '/programme/donnees/') + '.json')).json(); return String(d.propositions.findIndex(p => p.id === 'm-b-1')) }")
-            self.assertEqual(self.page.locator(f"{GARDE} path").count(), 1)
+            self.assertEqual(self.page.locator(f"{GARDE} .pg-forme").count(), 1)
             for e in self.page.evaluate(ecarts.replace("N)", f"'{numero}')")):
                 self.assertLess(e, 6, zoom)
 
@@ -308,6 +308,22 @@ class ProgrammeTests(unittest.TestCase):
         self.assertIn("Catégorie de réponse opposée", page.locator(".pg-fiche-corps").inner_text())
         for b in page.locator(".pg button:visible, .pg select:visible").all():
             self.assertGreaterEqual(b.bounding_box()["height"], 24)
+
+    def test_signature_de_l_atlas(self):
+        """L'étoile creuse dit que le contour vient de l'Atlas : sur ce qu'on lit seulement, jamais à la place du signe d'une relation."""
+        visibles = "[...document.querySelectorAll('.pg-etoile')].filter(e => getComputedStyle(e).opacity === '1').map(e => e.parentNode.dataset.id)"
+        self.aller("pdf", proposition="m-a-1", miroir="web", propositionB="m-b-1")
+        self.assertEqual(self.page.evaluate(visibles), ["m-a-1"])   # B porte « ≠ »
+        self.assertIn("Contours ajoutés par l’Atlas", self.page.locator(".pg-pied").first.inner_text())
+        self.assertEqual(self.page.locator(".pg-plume").count(), 0)   # mouvement réduit : l'étoile est là, rien ne bouge
+        self.page = self.ouvrir(reduced_motion="no-preference")
+        self.aller("web")
+        self.attendre("!document.getAnimations({ subtree: true }).length")   # l'ouverture est finie
+        self.page.locator('.pg-trace[data-id="m-b-2"] .pg-forme').click()
+        self.attendre("document.querySelectorAll('.pg-plume').length === 1")
+        self.assertEqual(self.page.evaluate("[...document.querySelectorAll('.ecrit')].map(g => g.dataset.id)"), ["m-b-2"])   # un seul à la fois
+        self.attendre("!document.querySelector('.pg-plume, .ecrit') && !document.getAnimations({ subtree: true }).length")
+        self.assertEqual(self.page.evaluate(visibles), ["m-b-2"])
 
     def test_mouvement_reduit_et_theme(self):
         self.aller("web", proposition="m-b-1")
