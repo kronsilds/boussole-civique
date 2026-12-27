@@ -1,6 +1,7 @@
 """Texte envoyé aux lecteurs q2 : plus rien qui désigne l'auteur, et rien de plus d'effacé. Aucun appel."""
 import copy
 import unittest
+from unittest import mock
 
 import essai_q2_2027 as E
 import masquage_2027 as MQ
@@ -78,6 +79,20 @@ class MasquageTests(unittest.TestCase):
         from contexte_2027 import masqueur
         self.assertEqual(masqueur(NOMS)("la renaissance d'Atos"), "la [le candidat] d'Atos")
         self.assertEqual(masquer_alias("Les écologistes et le PS"), "Les [parti] et le [parti]")
+
+    def test_un_nom_reste_visible_rien_ne_part(self):
+        """Si le masquage manque un nom, la préparation des envois s'arrête et nomme la mesure, sans recopier le texte."""
+        import renotation_q2_2027 as RQ
+        from pathlib import Path
+        base = {"candidates": [{"id": "roussel", "name": "Fabien Roussel", "party": "Parti communiste français"}]}
+        brut = {"id": "00000001", "theme": "x", "title": "Mesure", "description": "Fabien Roussel propose un texte secret.", "quote": "Texte.", "passage": ""}
+        c = {"lexique": Path("absent.json"), "corpus": Path("absent")}
+        with mock.patch.object(RQ.CX, "item", return_value=brut), mock.patch.object(RQ.A, "reprises", return_value=None):
+            (envoye,) = RQ.items_envoyes(c, base, [], [{"uid": "m-roussel-1"}])
+            self.assertNotIn("Roussel", str(envoye))
+            with mock.patch.object(RQ.MQ, "item_envoye", side_effect=lambda it, noms: it), self.assertRaisesRegex(ValueError, "m-roussel-1") as e:
+                RQ.items_envoyes(c, base, [], [{"uid": "m-roussel-1"}])
+        self.assertNotIn("secret", str(e.exception))
 
 
 if __name__ == "__main__":
