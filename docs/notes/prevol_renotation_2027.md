@@ -2,6 +2,8 @@
 
 27 décembre 2026. Simulation à blanc sur la base du 25 décembre : aucun appel, aucun débit, aucune écriture en production. Branche `prevol-renotation`, depuis `pipeline-unifie` `1cb0c4d`.
 
+> **Suite, même jour** : le code a été fiabilisé, voir [fiabilisation_renotation_2027.md](fiabilisation_renotation_2027.md). Ce rapport garde l'état contrôlé par Dot (`75137ae`) ; seules les lignes 7 à 9 de la liste GO / NO-GO sont à jour. La commande `repeter` est passée dans `simulation_q2_2027.py`, et l'empreinte du manifeste a changé avec le masquage.
+
 ## Verdict : NO-GO aujourd'hui
 
 - **La grille n'est pas arrêtée.** Le pilote des revenus attend les deux lois pour 2027, les trois dimensions attendent le dépouillement humain, l'amendement q3 n'est ni écrit ni testé d'un seul tenant.
@@ -207,9 +209,9 @@ Joué sur 400 mesures : deux arrêts brutaux, deux délais, un plafond trop bas.
 | 5 | Confirmation du banc autorisée et faite, ou choix assumé des modèles en service | Non : décision d'Olivier |
 | 6 | Prix, versions et fournisseurs revérifiés le jour même | Non |
 | **Code** | | |
-| 7 | 16 constats tenus sur 16 | 2 sur 16 |
-| 8 | Masquage corrigé, aucun nom dans les textes envoyés | Non |
-| 9 | Appels simultanés, durée mesurée | Non |
+| 7 | 16 constats tenus sur 16 | Oui, en simulation ; jamais avec un vrai fournisseur |
+| 8 | Masquage corrigé, aucun nom dans les textes envoyés | Oui pour les noms connus ; 313 indices faibles, décision d'Olivier |
+| 9 | Appels simultanés, durée mesurée | Faits ; durée réelle inconnue |
 | **Données** | | |
 | 10 | Aucune collecte entre le manifeste et la fin ; `prevol` refait le jour même | À faire |
 | 11 | Archive et copies nommées, relues | À faire |

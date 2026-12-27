@@ -767,29 +767,48 @@ python .\boussole_2027.py annoter --contexte --tous --effort low --batch-collect
 
 Les mesures dont une question de sens est sous 0,5 de confiance sont relues avec le passage de leur document (environ 1 200 caractères autour de la citation) et, en source secondaire, le lexique de leur candidat (`donnees/lexique_2027.json`, construit par `lexique_2027.py` : définitions citées mot pour mot dans ses documents). Les questions de sens acceptent alors « indéterminé », réservé à une direction absente ou contradictoire, jamais à des moyens manquants. « Indéterminé » compte comme neutre dans une paire (économie, société) dont l'autre question est tranchée ; sinon l'axe n'est pas calculé. La relecture remplace les réponses q1 ; l'ancienne lecture reste dans l'historique. Une mesure n'est relue qu'une fois par version (environ 0,003 $ par mesure). Cache : `donnees/cache_contexte_2027.json`.
 
-### Lecture du questionnaire q2 (`--q2`) : renotation de tout le corpus
+### Lecture du questionnaire q2 (`--q2`) : nouveautés et renotation
+
+Depuis le 2026-12-27, tout passe par un registre durable des appels (`appels_2027.py`, `donnees/appels_2027.sqlite`) : le coût maximal d'un appel est réservé avant l'envoi, la réponse est gardée dès sa réception, et une réponse payée n'est jamais redemandée.
+
+**Aucun envoi n'est possible tant que les contrats de prix ne sont pas remplis** (`donnees/contrats_appels_2027.json` : contexte, sortie maximale, frais, écriture en cache, date de validité, preuve). Un champ vide arrête tout, y compris la lecture quotidienne des nouveautés.
 
 ```powershell
-python .\boussole_2027.py annoter --q2                                # plan (gratuit) : passe ciblée, mesures à lire, file de l'arbitre, coût estimé
-python .\boussole_2027.py annoter --q2 --uids runs\relecture_q2_2027\uids.txt --max-cost 1   # essai sur les mesures de la relecture humaine
-python .\boussole_2027.py annoter --q2 --max-cost 30                  # tout le corpus (reprend où il s'est arrêté)
-python .\boussole_2027.py annoter --q2 --lecteurs-seuls --max-cost 12 # lecteurs seuls ; l'arbitre ensuite en batch
-python .\boussole_2027.py annoter --q2 --batch-submit --max-cost 10   # arbitre en batch, une fois les lecteurs lus
-python .\boussole_2027.py annoter --q2 --batch-collect                # récupération, application
-python .\boussole_2027.py annoter --q2 --appliquer                    # applique sans appel les lectures complètes en cache
-python .\boussole_2027.py annoter --q2 --destination                  # A12, destination de l'argent (budget public qui augmente ou réduit) : plan gratuit
-python .\boussole_2027.py annoter --q2 --destination --appliquer      # range sans appel les lectures déjà en cache (essai compris)
-python .\boussole_2027.py annoter --q2 --destination --max-cost 0.5   # lit (deux lecteurs, arbitre Terra) puis applique
+python .\boussole_2027.py annoter --q2                                # plan (gratuit) : mesures à lire, appels restants, coût maximal
+python .\boussole_2027.py annoter --q2 --max-cost 1                   # nouveautés : lit, arbitre, lit la destination, puis applique
+python .\boussole_2027.py annoter --q2 --max-cost 5 --plafond-total 30   # renotation : ce passage, et le plafond de toute la campagne
+python .\boussole_2027.py annoter --q2 --max-cost 5                   # reprend la campagne ouverte ; rien n'est relu deux fois
+python .\boussole_2027.py annoter --q2 --max-cost 5 --simultanes 12   # appels en même temps (4 sans l'option)
+python .\boussole_2027.py annoter --q2 --lecteurs-seuls --max-cost 5  # lecteurs seuls ; l'arbitre ensuite en batch
+python .\boussole_2027.py annoter --q2 --batch-submit --max-cost 5    # arbitre en batch (non annulable)
+python .\boussole_2027.py annoter --q2 --batch-collect                # récupération, puis application si tout est lu
+python .\boussole_2027.py annoter --q2 --retour-arriere               # remet la base et l'export d'avant l'application (gratuit)
+python .\boussole_2027.py annoter --q2 --destination [--max-cost 0.5] # la seule question de la destination, sur des mesures déjà notées
+python .\boussole_2027.py appels etat                                 # comptes, factures à rapprocher, appels sans réponse
+python .\boussole_2027.py appels rapprocher --id N --cout X --preuve "relevé du ..."   # facture lue chez le fournisseur
+python .\boussole_2027.py appels redemander --id N --preuve "..."     # réponse perdue pour de bon : accepte de repayer cet appel
 python .\relecture_q2_2027.py evaluer                                # lectures et arbitre comparés à la relecture humaine (gratuit)
+```
+
+- **Renotation** : dès que la base porte des notes d'une autre méthode ou d'autres modèles. Elle exige `--plafond-total`, fige les mesures, leurs textes et les modèles au premier passage, et n'applique rien avant que tout soit lu. `--partiel` passe outre et mélange deux systèmes : à éviter.
+- **Codes de sortie** : 0, terminé ; 2, arrêt (facture douteuse, panne répétée, contrat manquant) ; 3, incomplet (plafond atteint, réponse sans suite, renotation à lancer à part). La chaîne rend le même code et ne lance jamais une renotation.
+- **Après un arrêt** : `appels etat` dit quoi trancher. Un appel sans réponse compte pour son maximum et n'est jamais relancé seul.
+- **Avant l'application**, lancer `mise-a-jour` : le programme refuse d'écrire si autre chose que les lectures changerait. Il copie la base, l'export et les décisions dans `sauvegardes/renotations/<campagne>/`.
+- **Préparation** : environ six minutes par lancement pour 15 628 mesures, avant le premier appel.
+
+**Répétition sans réseau ni dépense**, par la même commande, sur une copie :
+
+```powershell
+python .\simulation_q2_2027.py repeter --racine "D:\Temp\presid\boussole civique" --dossier D:\Temp\rep --echantillon 60   # environ une minute
 ```
 
 Deux lecteurs et un arbitre (`lecture_q2_2027.py`, `arbitrage_q2_2027.py`) : drex-max puis pplx-decider (modèles de décision, appels directs, une mesure à la fois) lisent toutes les mesures. Les mesures où `questionnaire_q2_2027.motifs_arbitrage` trouve un motif (réponses de sens, classes de revenu, portée ou degré différents, ou aucun ménage touché alors que la mesure prélève, fixe un prix ou un revenu, ou transfère vers les modestes ; environ 42 % des mesures) vont à l'arbitre (Terra, effort bas). Depuis le 2026-11-16, l'arbitre ne relit plus tout le questionnaire : il reçoit la mesure, chaque question disputée avec toutes ses options, et les deux lectures nommées A et B (sans nom de modèle, ordre tiré pour chaque mesure), avec la probabilité que chaque modèle donnait à chaque option. Il répond, pour chaque litige, l'option qu'il retient (celle de A, celle de B ou une autre), sa confiance et une raison, affichée dans la fiche du tableau de bord. Les classes de revenu forment un seul litige ; sur le motif de cohérence, il confirme ou corrige la réponse commune. Réponse retenue : sans motif, celle de drex-max ; sinon celle de l'arbitre sur les questions en litige. Un arbitrage sous 0,5 de confiance, une réponse qu'aucun lecteur n'avait donnée ou la correction d'une réponse commune sont signalés (« lectures divergentes »).
 
 Réécriture du 2026-11-16 (méthode `essai-q2-v6`) : portée, degré, condition « ménages », classes de revenu, autorité et libertés ont été réécrites. Les lectures payées en v5 restent valables pour les autres questions : leurs clés de cache viennent des textes figés dans `donnees/gel_q2_v5_2027.json` (à ne pas modifier). Une passe ciblée relit les seules questions réécrites (`lecture_q2_2027.QUESTIONS_CIBLE`, un appel par mesure et par lecteur) ; sa réponse remplace celle de la v5. Une mesure jamais lue est lue en entier en v6. Les lectures nouvelles masquent aussi les sigles courts, les adjectifs et les proches des partis (`commun_2027.masquer_alias`).
 
-Coût : environ 10,8 $ pour les deux lecteurs sur 11 054 mesures en v5 (trois appels par mesure) ; la passe ciblée fait un appel par mesure (bornes du plan : 9,40 $). L'arbitre : borne de 0,005 $ par mesure en direct, moitié en batch. Le plan affiche des bornes prudentes, le plafond suit le coût réel du journal. Durée : environ 2,5 s par appel pour drex-max, 7 s pour pplx-decider (limité en débit). Une interruption ne perd rien (cache `donnees/cache_lecture_q2_2027.json` écrit après chaque mesure ; les lectures payées de l'essai, `cache_essai_q2_2027.json`, sont reprises).
+Coût de novembre 2026, ancienne boucle : environ 10,8 $ pour les deux lecteurs sur 11 054 mesures en v5 (trois appels par mesure) ; la passe ciblée fait un appel par mesure (bornes du plan : 9,40 $). L'arbitre : borne de 0,005 $ par mesure en direct, moitié en batch. Durée d'alors : environ 2,5 s par appel pour drex-max, 7 s pour pplx-decider (limité en débit). Les lectures de cette époque restent dans `donnees/cache_lecture_q2_2027.json` ; le registre ne les reprend pas.
 
-Dès qu'une lecture est appliquée, la base passe en q2 (`meta.questionnaire`) : `annoter`, `--contexte` et `--complement` (q1) s'arrêtent, et l'étape 3 de `mise-a-jour --complet` lit en q2 les mesures nouvelles ou modifiées, et fait la passe ciblée et l'arbitrage restants sous son plafond. Les corrections du tableau de bord portent alors sur les questions q2.
+Dès qu'une lecture est appliquée, la base passe en q2 (`meta.questionnaire`) : `annoter`, `--contexte` et `--complement` (q1) s'arrêtent, et l'étape 3 de `mise-a-jour --complet` lit en q2 les mesures nouvelles ou modifiées sous son plafond. Les corrections du tableau de bord portent alors sur les questions q2.
 
 ### Relecture humaine d'un échantillon tiré au hasard (justesse d'ensemble)
 
