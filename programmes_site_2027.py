@@ -8,6 +8,14 @@
     /programme/images/<cle>/<n>-<l>.webp     image d'une page de PDF
     /programme/instantane/<cle>              page HTML archivee, inerte, montree dans un cadre sans script
 
+Variante d'essai « en direct » (--programmes-direct, docs/notes/programme_direct_2027.md), fermee sans cette option :
+
+    /programme/<cle>?moteur=direct           la meme page ; le navigateur situe lui-meme les citations et dessine le PDF
+    /programme/direct/<fichier>              ses scripts et PDF.js, liste fermee, servis d'ici
+    /programme/direct/citations/<cle>.json   citations et ce qui les entoure, sans aucune place preparee
+    /programme/direct/instantane/<cle>       la page archivee, sans les reperes poses d'avance
+    /programme/direct/original/<cle>         le PDF archive, octet pour octet, par tranches
+
 Ferme par defaut : le serveur ne l'ouvre qu'avec --programmes, sur cette machine seulement. Les documents appartiennent a leurs
 auteurs ; ils ne partent ni dans le depot, ni dans le paquet (docs/notes/programme_augmente_droits_2027.md).
 
@@ -39,6 +47,17 @@ SCRIPTS = ("etat.js", "donnees.js", "commandes.js", "adresse-vue.js", "rendu.js"
            "camera.js", "infobulle.js", "fiche.js", "tableaux.js", "choix.js", "sujets.js", "reponses.js", "rangees.js",
            "rangees_sujets.js", "voisinage.js", "affichage.js", "survol.js", "sens.js", "accueil.js", "visite.js",
            "aide.js", "pages.js", "programme_liens.js", "programme_formes.js", "programme.js")
+DIRECT = RACINE + "direct/"
+DOSSIER_DIRECT = Path(__file__).parent / "web/programme_direct"
+PDFJS = "pdfjs-6.5.438"   # version officielle figee ; empreintes dans PROVENANCE.json, verifiees par un test
+JS, WASM = "text/javascript; charset=utf-8", "application/wasm"
+FICHIERS_DIRECT = {"ancrage.js": JS, "pdf.js": JS, "direct.css": "text/css; charset=utf-8", f"{PDFJS}/pdf.min.mjs": JS, f"{PDFJS}/pdf.worker.min.mjs": JS,
+                   f"{PDFJS}/wasm/openjpeg.wasm": WASM, f"{PDFJS}/wasm/openjpeg_nowasm_fallback.js": JS, f"{PDFJS}/wasm/qcms_bg.wasm": WASM}
+SCRIPTS_DIRECT = ("ancrage.js", "pdf.js")
+# Le lecteur de PDF travaille dans son propre fil : lui seul peut compiler du WebAssembly (images JPEG 2000), et il ne parle qu'a ce serveur.
+CSP_LECTEUR = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
+AUTOUR = 90   # caracteres donnes de chaque cote d'une citation, pour departager deux passages identiques
+REPERE = re.compile(r'<span data-ancre="[0-9 ]+">([^<]*)</span>')
 CLE = re.compile(r"[a-z0-9-]{3,60}")
 HOTES = {"localhost", "127.0.0.1", "[::1]"}
 CSP_PAGE = "; frame-src 'self'"   # ajoutee a celle du site
@@ -66,7 +85,10 @@ def ligne_publique(p: dict[str, Any]) -> dict[str, Any]:
 class Programmes:
     """Documents annotes d'un dossier, joints a un export. `corpus` : celui des pages fixes, deja en memoire."""
 
-    def __init__(self, racine: Path):
+    def __init__(self, racine: Path, archive: Path | None = None):
+        """`archive` : dossier principal dont le corpus contient les PDF d'origine ; None ferme la variante en direct."""
+        self.archive = archive
+        self.verifies: dict[str, tuple[int, int]] = {}
         self.dossier = racine / DOSSIER
         self.verrou = threading.Lock()
         self.documents: dict[str, dict[str, Any]] = {}
@@ -133,7 +155,8 @@ class Programmes:
         for p in self.corpus.par_id.values():
             if p["c"] in ids and p.get("st"):
                 corpus[p["c"]][p["st"]] = corpus[p["c"]].get(p["st"], 0) + 1
-        return {"documents": [{**{k: d.get(k) for k in ("cle", "c", "titre", "url", "date", "format", "collecte", "remplace")},
+        return {**({"direct": True} if self.archive else {}),
+                "documents": [{**{k: d.get(k) for k in ("cle", "c", "titre", "url", "date", "format", "collecte", "remplace")},
                                "version": d["contenu"][:12], "pages": len(d["pages"]), "n": len(d["propositions"]), "sujets": self.sujets_de(cle)}
                               for cle, d in self.documents.items()],
                 "candidats": {c: {k: self.corpus.candidats[c].get(k) for k in ("name", "last_name", "color", "color_sombre", "status")}
@@ -142,6 +165,59 @@ class Programmes:
                 "fiches_sujets": self.fiches_sujets({
                     x["st"] for d in self.documents.values() for p in d["propositions"]
                     for x in (self.corpus.tous.get(p["id"]), self.corpus.porteuse(p["id"])) if x and x.get("st")})}
+
+    def citations(self, cle: str) -> dict[str, Any]:
+        """Le document tel que le lit la variante en direct : chaque citation, sa page et ce qui l'entoure dans le texte collecte.
+        Aucune place preparee n'y est : ni boite, ni repere, ni rang de caractere."""
+        d = self.document(cle)
+        segments = {}
+        for n in range(1, len(d["pages"]) + 1):
+            page = json.loads((self.dossier / cle / f"texte-{n}.json").read_text(encoding="utf-8"))
+            debut, texte = {}, ""
+            for s in page:
+                debut[s["i"]] = len(texte)
+                texte += s["t"] + "\n"
+            segments.update({i: (texte, k) for i, k in debut.items()})
+        def passage(f: dict[str, Any]) -> dict[str, Any]:
+            out = {k: f[k] for k in ("p", "q", "m", "suite") if k in f}
+            if f.get("i") in segments:
+                texte, k = segments[f["i"]]
+                out |= {"av": texte[max(0, k + f["d"] - AUTOUR):k + f["d"]], "ap": texte[k + f["f"]:k + f["f"] + AUTOUR]}
+            return out
+        for p in d["propositions"]:
+            p["f"] = [passage(f) for f in (*p["f"], *p.pop("x", []))]
+        return d
+
+    def repondre_direct(self, chemin: str) -> tuple[bytes, str] | None:
+        """Scripts, citations et page archivee nue de la variante ; None si elle est fermee ou l'adresse inconnue."""
+        nom = chemin.removeprefix(DIRECT)
+        if self.archive is None:
+            return None
+        if nom in FICHIERS_DIRECT:
+            return (DOSSIER_DIRECT / nom).read_bytes(), FICHIERS_DIRECT[nom]
+        genre, _, cle = nom.partition("/")
+        with self.verrou:
+            if genre == "citations" and cle.removesuffix(".json") in self.documents and cle.endswith(".json") and self.corpus:
+                joint = self.citations(cle.removesuffix(".json"))
+                return json.dumps(joint, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), "application/json; charset=utf-8"
+            fichier = self.fichiers.get(f"{RACINE}instantane/{cle}") if genre == "instantane" else None
+        return (REPERE.sub(r"\1", fichier[0].read_text(encoding="utf-8")).encode("utf-8"), fichier[1]) if fichier else None
+
+    def original(self, chemin: str) -> tuple[Path, str] | None:
+        """PDF archive d'un document de la liste et son empreinte. Relu en entier une fois : ses octets doivent etre ceux de l'archive."""
+        cle = chemin.removeprefix(f"{DIRECT}original/")
+        d = self.documents.get(cle) if self.archive and chemin.startswith(f"{DIRECT}original/") else None
+        if not d or d["format"] != "pdf" or not re.fullmatch(r"[0-9a-f]{64}", d["contenu"]):
+            return None
+        fichier = self.archive / "corpus_programmes/documents" / f"{d['contenu']}.bin"
+        if not fichier.is_file():
+            return None
+        etat = (fichier.stat().st_mtime_ns, fichier.stat().st_size)
+        if self.verifies.get(cle) != etat:
+            if hashlib.sha256(fichier.read_bytes()).hexdigest() != d["contenu"]:
+                return None
+            self.verifies[cle] = etat
+        return fichier, d["contenu"]
 
     def document(self, cle: str) -> dict[str, Any]:
         d, lignes = self.documents[cle], []
@@ -181,17 +257,19 @@ class Programmes:
         m = re.fullmatch(re.escape(RACINE) + r"([a-z0-9-]+)", chemin)
         return m[1] if m and m[1] in self.documents else None
 
-    def page(self, chemin: str) -> str | None:
+    def page(self, chemin: str, direct: bool = False) -> str | None:
         if chemin == RACINE:
             return page_liste(self)
         cle = self.cle_page(chemin)
-        return page_document(self, cle) if cle else None
+        return page_document(self, cle, direct and self.archive is not None) if cle else None
 
 
 def entetes(chemin: str, csp_site: str) -> dict[str, str]:
     """En-tetes communs a la rubrique : ni indexee, ni archivee, ni reprise par un autre site."""
     h = {"X-Robots-Tag": "noindex, noarchive", "Cross-Origin-Resource-Policy": "same-origin"}
-    if chemin.startswith(f"{RACINE}instantane/"):
+    if chemin.endswith("/pdf.worker.min.mjs"):
+        h["Content-Security-Policy"] = CSP_LECTEUR
+    elif chemin.startswith((f"{RACINE}instantane/", f"{DIRECT}instantane/")):
         h["Content-Security-Policy"] = CSP_INSTANTANE
     elif "." not in chemin.rsplit("/", 1)[-1]:
         h["Content-Security-Policy"] = csp_site + CSP_PAGE
@@ -211,7 +289,7 @@ def format_mots(d: dict[str, Any]) -> str:
     return f"PDF, {len(d['pages'])} page{'s' if len(d['pages']) > 1 else ''}" if d["format"] == "pdf" else "page web"
 
 
-def _gabarit(titre: str, barre: str, corps: str, dessins: dict[str, str] | None = None) -> str:
+def _gabarit(titre: str, barre: str, corps: str, dessins: dict[str, str] | None = None, direct: bool = False) -> str:
     """`dessins` (pictos des themes) : la page d'un document, dans l'habillage de la carte ; sinon, celui des pages fixes."""
     scripts, feuilles, symboles = "", '<link rel="stylesheet" href="/web/constellation/polices.css">\n', ""
     if dessins is None:
@@ -219,6 +297,8 @@ def _gabarit(titre: str, barre: str, corps: str, dessins: dict[str, str] | None 
     else:
         style = PC.COULEURS + PC.BANDEAU
         scripts = "".join(f'<script src="/web/constellation/{s}" defer></script>\n' for s in SCRIPTS)
+        if direct:   # avant programme.js, qui les trouve s'ils sont la
+            scripts = "".join(f'<script src="{DIRECT}{s}" defer></script>\n' for s in SCRIPTS_DIRECT) + scripts
         feuilles = "".join(f'<link rel="stylesheet" href="/web/constellation/{f}">\n' for f in FEUILLES)
         symboles = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">'
                     + "".join(f'<symbol id="pi-{PC.e(t)}" viewBox="0 0 24 24">{d}</symbol>' for t, d in dessins.items()) + "</svg>")
@@ -232,7 +312,7 @@ def _gabarit(titre: str, barre: str, corps: str, dessins: dict[str, str] | None 
 {PC.THEME_TETE}
 <style>{style}</style>
 {feuilles}<link rel="stylesheet" href="/web/constellation/programme.css">
-{scripts}</head>
+{f'<link rel="stylesheet" href="{DIRECT}direct.css">' + chr(10) if direct else ""}{scripts}</head>
 <body{' class="pg-corps"' if dessins is not None else ""}>
 {symboles}{PC.bandeau(PC.RACINE)}
 {f'<div class="haut"><nav class="cadre" aria-label="Fil d’Ariane">{barre}</nav></div>' if barre else ""}
@@ -260,7 +340,7 @@ def page_liste(pg: Programmes) -> str:
     return _gabarit("Lire les programmes · Atlas des programmes 2027", PC.fil(("/", "Constellation"), (PC.RACINE, "Candidats"), (None, "Lire les programmes")), corps)
 
 
-def page_document(pg: Programmes, cle: str) -> str:
+def page_document(pg: Programmes, cle: str, direct: bool = False) -> str:
     """L'ossature et, pour qui n'a pas de script, la liste des propositions du document avec leur citation."""
     d, corpus = pg.documents[cle], pg.corpus
     c = corpus.candidats.get(d["c"]) or {"name": d["c"]}
@@ -275,4 +355,4 @@ def page_document(pg: Programmes, cle: str) -> str:
     corps = (f'<main class="pg" id="programme" data-cle="{PC.e(cle)}"><nav class="pg-fil" aria-label="Fil d’Ariane">{fil}</nav>'
              f'<div class="pg-repli"><h1>{PC.e(d["titre"])}</h1><p class="muted">{PC.e(c["name"])} · {format_mots(d)}. {PC.lien(d["url"], "Document d’origine")}. '
              f'Avec JavaScript, cette page montre le document et la place de chaque proposition.</p><ul class="passages">{lignes}</ul></div></main>')
-    return _gabarit(f"{d['titre']} · {c['name']}", "", corps, corpus.pictos)
+    return _gabarit(f"{d['titre']} · {c['name']}", "", corps, corpus.pictos, direct)

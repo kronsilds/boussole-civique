@@ -33,6 +33,10 @@ Sur accord d'Olivier, cinq fichiers archivés hors de git : trois feuilles de st
 
 La comparaison en miroir garde les deux candidats dans le même panneau, écrite avec les blocs de cette fiche. La page lit l'export entier (4,6 Mo compressés), déjà dans le navigateur quand on vient de la carte ; les contours ne l'attendent pas.
 
+## Essai « en direct » (même jour, branche `programme-direct`)
+
+À la demande d'Olivier : citations situées par le navigateur, et PDF d'origine dessiné avec PDF.js au lieu des images. Les 563 passages de 8 documents sont retrouvés, au même endroit que les places préparées. Le PDF d'origine est plus net mais plus lent, et très lourd pour Le Pen (21,6 Mo contre 2,3). Comparaison et recommandation : [programme_direct_2027.md](../notes/programme_direct_2027.md). Comportement par défaut inchangé, décision en attente.
+
 ## Choix faits, réversibles
 
 - Page web sans ses styles : le texte restitué d'abord, la page partielle à côté.

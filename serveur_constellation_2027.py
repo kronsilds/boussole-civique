@@ -259,14 +259,16 @@ class Publication:
                               etag=hashlib.sha256(entree["brut"]).hexdigest()[:24])
             return entree
 
-    def programme(self, chemin: str) -> tuple[bytes, str] | None:
+    def programme(self, chemin: str, direct: bool = False) -> tuple[bytes, str] | None:
         """Une page, une donnee ou une image de la rubrique /programme/ ; None si elle est fermee ou l'adresse inconnue."""
         if self.programmes is None:
             return None
         self.page_candidat(PC.RACINE)   # export et index a jour
         if self.corpus is None:
             return None
-        page = self.programmes.page(chemin)
+        if chemin.startswith(PG.DIRECT):
+            return self.programmes.repondre_direct(chemin)
+        page = self.programmes.page(chemin, direct)
         return (page.encode("utf-8"), "text/html; charset=utf-8") if page else self.programmes.repondre(chemin)
 
     def balise_mesure(self, adresse: str | None) -> str:
@@ -370,13 +372,13 @@ class Contributions:
 
 
 def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = False, recherche: RC.EnLigne | bool = True,
-                      mesure: MS.Reglage | None = None, programmes: bool = False):
+                      mesure: MS.Reglage | None = None, programmes: bool = False, archive: Path | None = None):
     moteur = RC.EnLigne(racine) if recherche is True else recherche or None
     debits = Contributions(racine)  # limite de debit de la recherche, meme quand les contributions sont fermees
     publication = Publication(racine)
     publication.moteur = moteur
     publication.mesure = mesure
-    publication.programmes = PG.Programmes(racine) if programmes else None
+    publication.programmes = PG.Programmes(racine, archive) if programmes else None
     compteur = MS.Compteur(racine, mesure.intervalle) if mesure else None
     if compteur:
         compteur.demarrer()
@@ -488,7 +490,9 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                     self.send_header("Location", PG.RACINE)
                     self.send_header("Content-Length", "0")
                     return self.end_headers()
-                contenu = publication.programme(chemin)
+                if chemin.startswith(f"{PG.DIRECT}original/"):
+                    return self._original(chemin, corps)
+                contenu = publication.programme(chemin, "moteur=direct" in urlparse(self.path).query.split("&"))
             if contenu is None:
                 return self._envoyer(404, "Introuvable.".encode("utf-8"), "text/plain; charset=utf-8", corps)
             brut, mime = contenu
@@ -499,6 +503,28 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
             if compresse:
                 h["Content-Encoding"] = "gzip"
             self._envoyer(200, compresse or brut, mime, corps, h)
+
+        def _original(self, chemin: str, corps: bool) -> None:
+            """PDF archive, lu par tranches : le lecteur ne demande que les pages qu'il montre."""
+            publication.page_candidat(PC.RACINE)   # liste des documents a jour, meme si c'est la premiere demande
+            trouve, mime = publication.programmes.original(chemin), "application/pdf"
+            if trouve is None:
+                return self._envoyer(404, "Introuvable.".encode("utf-8"), "text/plain; charset=utf-8", corps)
+            fichier, empreinte = trouve
+            taille = fichier.stat().st_size
+            h = {**PG.entetes(chemin + ".pdf", CSP), "ETag": f'"{empreinte[:24]}"', "Accept-Ranges": "bytes"}
+            if self.headers.get("If-None-Match") == h["ETag"]:
+                return self._envoyer(304, b"", mime, False, h)
+            try:
+                partie = tranche(self.headers.get("Range"), taille) if self.headers.get("If-Range", h["ETag"]) == h["ETag"] else None
+            except ValueError:
+                return self._envoyer(416, b"", mime, False, {"Content-Range": f"bytes */{taille}"})
+            if partie:
+                h["Content-Range"] = f"bytes {partie[0]}-{partie[1] - 1}/{taille}"
+            debut, fin = partie or (0, taille)
+            with fichier.open("rb") as f:
+                f.seek(debut)
+                self._envoyer(206 if partie else 200, f.read(fin - debut), mime, corps, h)
 
         def _recherche(self, corps: dict) -> dict:
             """La constellation recoit des identifiants ; les pages des candidats (`pages`), des fiches en HTML."""
@@ -625,7 +651,11 @@ def main() -> int:
                         help="Avec --mesure : compte aussi les navigateurs pilotes (tests seulement, jamais en ligne)")
     parser.add_argument("--programmes", action="store_true", help="Ouvre /programme/ : documents de campagne archives, avec leurs "
                         "propositions en contour. Apercu local seulement (docs/notes/programme_augmente_2027.md)")
+    parser.add_argument("--programmes-direct", metavar="DOSSIER", help="Avec --programmes : ouvre aussi l'essai « en direct » (contours calcules "
+                        "dans le navigateur, PDF d'origine), avec les PDF archives de ce dossier (docs/notes/programme_direct_2027.md)")
     args = parser.parse_args()
+    if args.programmes_direct and not args.programmes:
+        parser.error("--programmes-direct demande --programmes.")
     if args.programmes and (args.proxy or args.reseau):
         parser.error("--programmes montre des documents dont la publication n'est pas autorisee : pas avec --proxy ni --reseau.")
     if (args.mesure_hote or args.mesure_automates) and not args.mesure:
@@ -635,7 +665,8 @@ def main() -> int:
     racine = Path(args.racine)
     recherche = None if args.sans_recherche else RC.EnLigne(Path(args.recherche_de or racine))
     mesure = MS.Reglage(tuple(args.mesure_hote), args.mesure_automates) if args.mesure else None
-    handler = fabriquer_handler(racine, not args.sans_contributions, args.proxy, recherche, mesure, args.programmes)
+    handler = fabriquer_handler(racine, not args.sans_contributions, args.proxy, recherche, mesure, args.programmes,
+                                 Path(args.programmes_direct) if args.programmes_direct else None)
     try:
         serveur = Serveur(("0.0.0.0" if args.reseau else "127.0.0.1", args.port), handler)
     except OSError as exc:

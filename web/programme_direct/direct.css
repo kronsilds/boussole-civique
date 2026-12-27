@@ -1,0 +1,19 @@
+/* Essai « en direct » : barre d'essai, page dessinée et couche de mots. Les règles de .textLayer reprennent celles de PDF.js
+   (web/pdf_viewer.css, 6.5.438, licence Apache 2.0), réduites à ce qui place les mots. */
+.pg-essai{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:0 4px 8px;font-size:12.5px}
+.pg-essai .pg-btn{min-height:28px;padding:2px 10px}
+.pg-toile{display:block;width:100%;height:100%}
+.pg-page[data-vue=original]:not(:has(.pg-toile,iframe,img,.pg-attente))::before{content:"La page se dessine…";position:absolute;inset:0;display:grid;place-items:center;color:#6f6a5f;font-size:14px}
+.pg-page[data-vue=original]:has(.pg-toile)>.pg-calque{z-index:1}
+.textLayer{position:absolute;inset:0;overflow:clip;line-height:1;text-align:initial;letter-spacing:normal;word-spacing:normal;transform-origin:0 0;z-index:2;
+  -webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;--scale-round-x:1px;--scale-round-y:1px;--min-font-size:1;
+  --text-scale-factor:calc(var(--total-scale-factor)*var(--min-font-size));--min-font-size-inv:calc(1/var(--min-font-size))}
+.textLayer :is(span,br){position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0 0;user-select:text;-webkit-user-select:text}
+.textLayer>:not(.markedContent),.textLayer .markedContent span:not(.markedContent){--font-height:0;--scale-x:1;--rotate:0deg;
+  font-size:calc(var(--text-scale-factor)*var(--font-height));transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.textLayer .markedContent{display:contents}
+.textLayer[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+.textLayer[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+.textLayer[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
+.textLayer ::selection{background:color-mix(in srgb,#3f6f8f 35%,transparent)}
+.sur-contour .textLayer :is(span,br){cursor:pointer}
