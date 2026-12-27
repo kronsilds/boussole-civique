@@ -19,7 +19,7 @@ Branche `programme-direct`, partie de `120ae13`. Rien n'est changé par défaut,
 python .\serveur_constellation_2027.py --port 8032 --sans-contributions --programmes --programmes-direct "D:\Temp\presid\boussole civique" --programmes-reels 8050 --recherche-de "D:\Temp\presid\boussole civique"
 ```
 
-`--programmes-reels 8050` ouvre la page réelle des sites (ports 8050 à 8053, sur ce PC) ; sans cette option, tout le reste marche. `moteur=prepare` dans l'adresse rend la page ordinaire ; la barre « Essai » a été retirée, le choix étant fait. `pdf=original` ouvre le PDF d'origine (`pdfB` à droite en miroir) ; un téléphone l'ignore et garde les images. `finition=voile` ou `finition=brute` change le tracé des contours. Sans `--programmes-direct`, le serveur envoie la même page qu'avant et les adresses de l'essai répondent « introuvable » ; `programme.js` contient les branchements, inactifs.
+`--programmes-reels 8050` ouvre la page réelle des sites (ports 8050 à 8068, sur ce PC) ; sans cette option, tout le reste marche. `moteur=prepare` dans l'adresse rend la page ordinaire ; la barre « Essai » a été retirée, le choix étant fait. `pdf=original` ouvre le PDF d'origine (`pdfB` à droite en miroir) ; un téléphone l'ignore et garde les images. `finition=voile` ou `finition=brute` change le tracé des contours. Sans `--programmes-direct`, le serveur envoie la même page qu'avant et les adresses de l'essai répondent « introuvable » ; `programme.js` contient les branchements, inactifs.
 
 ## Comment ça marche
 
@@ -73,6 +73,22 @@ Parmi les citations retrouvées, 250 ont un entourage différent : les mots n'on
 
 C'est le principal gain : aujourd'hui, une nouvelle version demande de tout préparer à nouveau.
 
+## Tous les candidats
+
+Demande d'Olivier, le 27 décembre au soir. `python programmes_2027.py ajouter --tous` met dans la liste chaque document qui porte une proposition publiée : **508 documents, 22 candidats**. Delphine Batho n'a aucune proposition publiée, donc aucun document.
+
+| | |
+|---|---|
+| Propositions publiées reliées à un document | 15 236 sur 15 252 |
+| À leur place exacte dans un document préparé | 15 203 |
+| Préparation (quatre processus) | 5 minutes à la dernière passe, 1,3 Go dans `donnees/programmes/` |
+| Pages réelles ouvertes | 382 pages, 19 sites, 16 candidats |
+
+- **Une entrée par document**, dans sa dernière version archivée. Une citation relevée dans une version plus ancienne y est replacée si elle s'y trouve encore mot pour mot, une seule fois ; la fiche le dit. Les autres restent avec l'ancienne version, à part (44 documents).
+- **Les 16 propositions absentes** viennent d'une transcription de vidéo d'Édouard Philippe déposée à la main : elle n'a pas d'adresse publique.
+- **Marine Le Pen** : le site du Rassemblement national renvoie un contrôle anti-robot. On ne le contourne pas ; ses pages web restent en version archivée.
+- **Fabien Roussel, Marine Tondelier, Bernard Cazeneuve, Clara Egger, Florian Philippot** : seulement des PDF, donc pas de page réelle.
+
 ## La page réelle du candidat
 
 Demande d'Olivier : voir la page telle qu'elle est, avec ses scripts. `relais_site_2027.py` la demande à son site, y ajoute l'agent de l'Atlas en tête, et la sert sur un port à part de ce PC. L'agent (`web/programme_direct/agent.js`) cherche les citations dans ce que la page affiche et dessine les contours dedans : ils suivent le défilement, les volets, les changements de taille.
@@ -84,7 +100,9 @@ Demande d'Olivier : voir la page telle qu'elle est, avec ses scripts. `relais_si
 | Mélenchon (deux chapitres) | 101 / 101 et 41 / 41 | complet ; menu comparé au vrai site, identique |
 | Attal | 1 / 1 | complet |
 
-Contours affichés en 2 à 3 secondes à la première ouverture, puis en 1 à 2 secondes pendant dix minutes (réponses gardées en mémoire, rien sur le disque). Seize ouvertures de suite sur les quatre sites, toutes complètes.
+**Étendu à 19 sites le soir même.** La page la plus fournie de chacun, dans Chromium : 2 466 propositions sur 2 472 ont leur contour, en 1 à 6 secondes. Douze pages essayées aussi avec le moteur de Safari : toutes s'ouvrent. L'agent ouvre maintenant un titre cliquable sans déclaration, un « Charger plus » à répétition ou une vue « Liste », jamais un bouton de formulaire ; il laisse paraître les textes que le site révèle au défilement ; et un contour reste touchable sous un lien transparent posé sur toute une carte (Ruffin). Un lien vers un document de la liste l'ouvre dans l'Atlas. Une page que le site refuse ou déplace cède aussitôt la place à l'archive.
+
+Contours affichés en 2 à 3 secondes à la première ouverture, puis en 1 à 2 secondes pendant dix minutes (réponses gardées en mémoire, rien sur le disque). Seize ouvertures de suite sur les quatre premiers sites, toutes complètes.
 
 **Ce que la page peut faire, et pas.**
 
@@ -100,7 +118,21 @@ Contours affichés en 2 à 3 secondes à la première ouverture, puis en 1 à 2 
 
 **Limites.** C'est le site d'aujourd'hui, pas celui que l'Atlas a lu : la vue « Archive » reste la référence. Le script anti-robot de Cloudflare, chez Mélenchon et Attal, ne tourne pas dans le cadre ; si un site bloquait le relais pour cela, on ne contournerait pas. Les sites sont réellement visités : une page, ses fichiers, jamais les pages liées.
 
-**Pour une mise en ligne, c'est non en l'état.** Les Républicains, Mélenchon et Attal envoient une consigne qui interdit de montrer leurs pages dans une autre (`X-Frame-Options`, `frame-ancestors`). Le relais ne la transmet pas : sans conséquence pour un aperçu privé, sans cookie ni compte, mais ce serait passer outre en public. S'y ajoutent les droits sur les pages. L'option est refusée avec `--proxy` et `--reseau`, et le module n'est pas dans le paquet.
+**Pour une mise en ligne, c'est non en l'état.** Au moins les Républicains, Mélenchon et Attal (les quinze autres sites n'ont pas été examinés sur ce point) envoient une consigne qui interdit de montrer leurs pages dans une autre (`X-Frame-Options`, `frame-ancestors`). Le relais ne la transmet pas : sans conséquence pour un aperçu privé, sans cookie ni compte, mais ce serait passer outre en public. S'y ajoutent les droits sur les pages. L'option est refusée avec `--proxy` et `--reseau`, et le module n'est pas dans le paquet.
+
+## Au téléphone
+
+Retour d'Olivier sur son iPhone 11 : barres figées, et une bande étroite pour lire. Refait selon sa demande.
+
+- **Le programme a tout l'écran.** Une seule barre en haut (retour, document, nombre de propositions, « ⋯ » pour le reste). Elle s'efface quand on descend et revient quand on remonte un peu : 723 points de haut sur 723 pendant la lecture, contre 339 avant.
+- **Toucher une proposition fait monter un tiroir**, réduit à son titre. Il s'efface pendant le défilement et revient à l'arrêt. On le touche ou on le tire : il prend l'écran et ses détails défilent. « Revenir au programme », ou le tirer vers le bas, le referme. La croix lâche la proposition.
+- **Longs PDF en vue « Texte ».** Aller à la page 156 du programme de Marine Tondelier (208 pages, 2 060 propositions) écrivait les 155 pages d'avant : 6 secondes, et parfois un plantage. Seules les pages voisines sont écrites désormais (0,3 seconde, 1,2 avec le moteur de Safari), et ce qu'on lit ne bouge pas quand une page au-dessus prend sa hauteur.
+
+Vérifié avec le moteur de Safari aux mesures de l'iPhone 11 ; pas encore sur le vrai téléphone.
+
+## Choisir un document
+
+Le menu déroulant est remplacé par une liste avec recherche : les candidats, puis leurs documents, les plus fournis d'abord. À droite en miroir, elle dit combien de propositions portent sur le sujet lu.
 
 ## La liste des propositions
 
@@ -165,4 +197,4 @@ Temps jusqu'à la page demandée, avec la proposition gardée. Ordinateur : serv
 
 ## Fichiers
 
-`web/programme_direct/` (moteur, lecteur, finition des contours, styles, PDF.js), `programmes_site_2027.py` (adresses `/programme/direct/…`), branchements dans `programme.js` (`DIRECT`, `d.direct`), `tests/test_programme_direct_2027.py` (31 tests). Page réelle : `relais_site_2027.py`, `web/programme_direct/agent.js`, `tests/test_relais_site_2027.py` (24 tests, avec un faux site hostile, sans réseau). Pour retirer l'essai, abandonner la branche. Captures (avant et après dans `contours/`) et scripts de mesure, hors de git : `runs/programme_direct_2026-12-27/`.
+`web/programme_direct/` (moteur, lecteur, finition des contours, styles, PDF.js), `programmes_site_2027.py` (adresses `/programme/direct/…`), branchements dans `programme.js` (`DIRECT`, `d.direct`), `tests/test_programme_direct_2027.py` (31 tests). Page réelle : `relais_site_2027.py`, `web/programme_direct/agent.js`, `tests/test_relais_site_2027.py` (28 tests, avec un faux site hostile, sans réseau). Pour retirer l'essai, abandonner la branche. Captures (avant et après dans `contours/`) et scripts de mesure, hors de git : `runs/programme_direct_2026-12-27/`.

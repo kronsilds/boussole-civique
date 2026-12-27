@@ -80,7 +80,7 @@ La base, la notation et le schéma de l'export ne changent pas. Un nouveau modul
 
 1. Relire l'aperçu avec quelques personnes, sur ordinateur et téléphone.
 2. Décider des droits et des ressources manquantes ([note](programme_augmente_droits_2027.md)).
-3. Ajouter les PDF principaux, un par candidat : `programmes_2027.py ajouter EMPREINTE`, puis `generer`, et lire le bilan. Compter environ 0,65 Mo par page (deux tailles d'image).
+3. Ajouter les PDF principaux, un par candidat : `programmes_2027.py ajouter EMPREINTE`, puis `generer`, et lire le bilan. Compter environ 0,65 Mo par page (deux tailles d'image). *Fait pour tous les documents sur la branche `programme-direct` (`ajouter --tous`), voir [sa note](programme_direct_2027.md#tous-les-candidats).*
 4. Ajouter les pages web une fois leurs styles archivés à la collecte, pour ne plus les perdre.
 5. Brancher `generer` à la fin de la mise à jour des programmes, en gratuit.
 6. Publier seulement les documents dont `publication` a été décidé, avec un contrôle dans le paquet. Ce contrôle n'est pas écrit : aujourd'hui, aucun document ne peut partir.

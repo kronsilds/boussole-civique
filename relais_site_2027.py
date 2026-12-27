@@ -1,7 +1,7 @@
 """Relais local : montre la page d'un candidat telle que son site la sert aujourd'hui, avec ses scripts, et les contours de l'Atlas dedans.
 
 Essai, ferme par defaut (serveur_constellation_2027.py --programmes-reels PORT ; docs/notes/programme_direct_2027.md). Jamais dans le
-paquet, jamais en ligne : trois des quatre sites demandent a ne pas etre montres dans une autre page, et leurs pages sont a eux.
+paquet, jamais en ligne : plusieurs sites demandent a ne pas etre montres dans une autre page, et leurs pages sont a eux.
 
 Un port par site, a partir de PORT, sur cette machine : la page garde ainsi ses adresses (« /programme/... »), que ses scripts lisent.
 Ce que ce relais garantit, quoi que contienne la page :
@@ -19,6 +19,7 @@ from __future__ import annotations
 import gzip
 import http.client
 import ipaddress
+import os
 import re
 import socket
 import ssl
@@ -33,15 +34,33 @@ from urllib.parse import urljoin, urlsplit
 ICI = Path(__file__).parent
 # Ce qu'il faut pour la mise en page de chaque site, et rien de plus. Mesure d'audience, discussion, captcha : absents, donc coupes.
 POLICES = ("fonts.googleapis.com", "fonts.gstatic.com")
+# Absent expres : rassemblementnational.fr, derriere un controle anti-robot qu'on ne contourne pas ; ses pages se lisent dans l'archive.
 FOURNISSEURS = {
     "lafrancehumaniste.fr": (*POLICES, "cdn.tailwindcss.com", "cdn.jsdelivr.net"),
     "republicains.fr": POLICES,
     "melenchon2027.fr": (*POLICES, "kit.fontawesome.com", "ka-p.fontawesome.com"),
     "attalpresident.fr": ("storage.googleapis.com", "i.ytimg.com", "pbs.twimg.com"),
+    "horizonsleparti.fr": (*POLICES, "cdn.jsdelivr.net", "unpkg.com", "use.typekit.net"),
+    "lcp.fr": POLICES,
+    "les-ecologistes-mei.org": (*POLICES, "use.fontawesome.com", "cdnjs.cloudflare.com"),
+    "lutte-ouvriere.org": ("www.lutte-ouvriere.org",),
+    "nouspresident.fr": (),
+    "parti-animaliste.fr": (),
+    "parti-renaissance.fr": (*POLICES, "cdn.prod.website-files.com", "cdn.jsdelivr.net", "ajax.googleapis.com", "d3e54v103j8qbb.cloudfront.net"),
+    "ruches.org": ("media.ruches.org",),
+    "upr.fr": (),
+    "www.budget2027.fr": (*POLICES, "assets.ericzemmour.fr"),
+    "www.debout-la-france.fr": (*POLICES, "maxcdn.bootstrapcdn.com"),
+    "www.edouardphilippe.fr": (),
+    "www.lutte-ouvriere.org": (),
+    "www.revolutionpermanente.fr": (),
+    "www.unenouvelleenergie.fr": (),
 }
 # Mesure d'audience servie par le site lui-meme (PostHog, Matomo, Cloudflare) : la CSP ne la distingue pas du reste, ces adresses si.
 MESURE = re.compile(r"/(?:ingest|matomo|piwik|cdn-cgi/(?:rum|beacon|zaraz)|g/collect|gtag|gtm\.js|api/csp-report)(?:[/.?]|$)", re.I)
 AGENT, AILLEURS = "/__atlas/agent.js", "/__h/"
+# Rendu a la place d'une page que le site n'a pas donnee : la page de lecture passe aussitot a l'archive, au lieu d'attendre.
+ECHEC = b'<!doctype html><meta charset="utf-8"><title>Page indisponible</title><script>parent.postMessage({atlas:"echec"},"*")</script>'
 # L'agent et ce qu'il partage avec la page de lecture, dans une seule fonction : aucun nom n'est ajoute a la page du candidat.
 SCRIPTS = ("web/programme_direct/ancrage.js", "web/constellation/programme_formes.js", "web/programme_direct/contours.js", "web/programme_direct/agent.js")
 STYLES = ("web/constellation/programme.css", "web/programme_direct/contours.css")
@@ -225,7 +244,7 @@ class Site:
             raise Refus("trop de redirections")
         if recus.get("content-encoding", "").lower() == "gzip":
             corps = degonfler(corps)
-        genre = recus.get("content-type", "application/octet-stream")
+        genre = recus.get("content-type") or ("text/html; charset=utf-8" if re.match(rb"\s*<(?:!doctype html|html)\b", corps, re.I) else "application/octet-stream")
         with self.verrou:
             if statut in (200, 404):
                 if cle in self.memoire:
@@ -320,9 +339,15 @@ def fabriquer(site: Site, noms: Iterable[str], port_atlas: int) -> type[BaseHTTP
             try:
                 statut, genre, corps = site.repondre(self.path, entetes, origine, self.headers.get("Sec-Fetch-Dest") == "empty")
             except Refus as exc:
+                if self.path in site.pages:   # redirigee hors de la liste
+                    return self.dire(502, "text/html; charset=utf-8", ECHEC, origine)
                 return self.refuser(403, f"Refusé par le relais : {exc}.")
             except (OSError, http.client.HTTPException, EOFError):
+                if self.path in site.pages:
+                    return self.dire(502, "text/html; charset=utf-8", ECHEC, origine)
                 return self.refuser(502, "Le site ne répond pas.")
+            if self.path in site.pages and (statut != 200 or "html" not in genre.lower()):   # page retiree, ou controle anti-robot : rien n'est contourne
+                return self.dire(502, "text/html; charset=utf-8", ECHEC, origine)
             self.dire(statut, genre, corps, origine, "no-store" if "html" in genre.lower() or statut != 200 else "private, max-age=1800")
 
         def garde(self) -> None:
@@ -343,6 +368,7 @@ def fabriquer(site: Site, noms: Iterable[str], port_atlas: int) -> type[BaseHTTP
 
 class Serveur(ThreadingHTTPServer):
     daemon_threads, request_queue_size = True, 64
+    allow_reuse_address = os.name != "nt"   # sous Windows, deux serveurs se partageraient le port sans rien dire
 
     def handle_error(self, *_: Any) -> None:
         pass   # une page fermee en plein chargement n'est pas une erreur
@@ -355,13 +381,13 @@ def ouvrir(documents: Iterable[dict[str, Any]], port: int, port_atlas: int, cher
     sites: dict[str, list[dict[str, Any]]] = {}
     for d in documents:
         u = urlsplit(d["url"])
-        if d["format"] == "html" and u.scheme == "https" and u.hostname in FOURNISSEURS:
+        if d["format"] == "html" and u.scheme == "https" and u.hostname in FOURNISSEURS and not d.get("suivante"):   # une ancienne version n'est plus en ligne
             sites.setdefault(u.hostname, []).append(d)
     amont, ports, serveurs = chercher or Amont(), {}, []
     for i, hote in enumerate(sorted(sites)):
         site = Site(hote, [d["url"] for d in sites[hote]], amont)
         serveur = Serveur((adresse, port + i if port else 0), fabriquer(site, noms, port_atlas))
-        serveur.site = hote
+        serveur.site, serveur.atlas = hote, site
         threading.Thread(target=serveur.serve_forever, daemon=True).start()
         serveurs.append(serveur)
         ports.update({d["cle"]: serveur.server_address[1] for d in sites[hote]})

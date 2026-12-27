@@ -23,4 +23,4 @@
 .pg-page[data-vue=site] .pg-attente{position:absolute;inset:0;display:grid;place-items:center;margin:0;background:var(--carte);z-index:1}
 .pg-lien{position:absolute;left:10px;right:10px;bottom:36px;z-index:3;display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px 6px 14px;border:1px solid var(--trait);border-radius:12px;background:var(--carte);box-shadow:var(--ombre);font-size:13px}
 .pg-lien a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:860px){.pg-lien{bottom:10px}}
+

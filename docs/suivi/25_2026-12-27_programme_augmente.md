@@ -53,6 +53,18 @@ La comparaison en miroir garde les deux candidats dans le même panneau, écrite
 
 Détails : [programme_direct_2027.md](../notes/programme_direct_2027.md).
 
+## Tous les candidats, et le téléphone refait (même soir, branche `programme-direct`)
+
+Olivier trouve l'aperçu très bien sur ordinateur, demande de l'étendre à tous les candidats, et montre que l'écran de son iPhone 11 était mangé par les barres.
+
+- **508 documents, 22 candidats**, 15 236 propositions sur 15 252 reliées à un document. Page réelle pour 382 pages de 19 sites. Le Rassemblement national oppose un contrôle anti-robot : version archivée, rien n'est contourné.
+- **Téléphone** : le programme défile en plein écran ; une proposition touchée fait monter un tiroir, qui s'ouvre en grand et se referme.
+- **Trouvé en vérifiant** : un très long PDF pouvait faire planter le téléphone. Corrigé et testé.
+- `donnees/programmes/` pèse 1,3 Go dans la copie de travail, hors de git. Généré dans le dossier principal, il entrerait dans les sauvegardes : à prévoir avant.
+- Aucun appel payant, aucun document commité, rien de publié.
+
+Détails : [programme_direct_2027.md](../notes/programme_direct_2027.md#tous-les-candidats).
+
 ## Choix faits, réversibles
 
 - Page web sans ses styles : le texte restitué d'abord, la page partielle à côté.

@@ -25,7 +25,7 @@
     decoupe: "les mêmes lettres y sont, mais pas les mêmes mots", absent: "citation introuvable dans le texte affiché", modifie: "le passage a changé : ce qui l’entoure est là, pas ses mots",
     ambigu: "les mêmes mots figurent plusieurs fois, sans rien autour qui les distingue", sans_texte: "page sans texte lisible, sans doute une image", incline: "texte incliné",
     sans_trace: "le PDF contient ces mots, mais un contrôle automatique n’en voit pas trace sur la page dessinée",
-    repliee: "dans une partie que le site garde fermée ou cachée" };
+    repliee: "dans une partie que le site garde fermée ou cachée", autre_version: "un passage d’une version précédente, absent de celle-ci" };
   // Essai « en direct » (web/programme_direct/, ouvert par --programmes-direct) : les citations sont situées ici, dans le texte affiché,
   // et le PDF d'origine se dessine sur place, au choix du lecteur (`p.pdf`) et sur ordinateur seulement ; sinon, un PDF garde ses images
   // et ses places préparées. Sans ces scripts, rien de ce qui suit ne sert. `d.direct` : ce document en profite.
@@ -51,7 +51,7 @@
   const lue = p => (p.ro ? p.ref || null : p);
   const sujetDe = p => { const s = p && lue(p)?.st; return s && sujets().has(s) ? s : null; };
   const jour = d => dateFr((d || "").slice(0, 10));
-  const nomDoc = d => d.titre.replace(/\s*\(.*$/, "").slice(0, 70);
+  const nomDoc = d => (d.ancienne ? `Version du ${jour(d.collecte)} : ` : "") + d.titre.replace(/\s*\(.*$/, "").slice(0, 70);
   const docs = () => INDEX.documents;
 
   function relationDe(a, b) {
@@ -151,7 +151,7 @@
   // ---------- ossature ----------
   const bouton2 = (texte, action, titre) => { const b = bouton(texte, action, "pg-btn"); if (titre) b.title = titre; return b; };
   const icones = {};
-  let PLAN, FICHE, POIGNEE, BARRE, SUITE, DIRE;
+  let PLAN, FICHE, POIGNEE, BARRE, SUITE, DIRE, RUBAN, REGLES, COTES, PLUS;
   function construire() {
     const fil = main.querySelector(".pg-fil"), actions = creer("div", "pg-actions");
     main.replaceChildren();
@@ -164,8 +164,8 @@
     icones.carte = creer("a", "pg-btn", "Sur la carte");
     actions.append(icones.retour, icones.miroir, icones.suivre, icones.inverser, icones.contours, icones.carte);
     for (const k of ["suivre", "inverser", "contours"]) icones[k].classList.add("pg-second");
-    const cotes = creer("div", "pg-cotes"); cotes.setAttribute("role", "group"); cotes.setAttribute("aria-label", "Document affiché");
-    for (const c of ["A", "B"]) { icones["cote" + c] = bouton2("", () => montrerCote(c)); cotes.append(icones["cote" + c]); }
+    COTES = creer("div", "pg-cotes"); COTES.setAttribute("role", "group"); COTES.setAttribute("aria-label", "Document affiché");
+    for (const c of ["A", "B"]) { icones["cote" + c] = bouton2("", () => montrerCote(c)); COTES.append(icones["cote" + c]); }
     // La même ossature que sur la carte (#app .side .detail) : c'est elle que visent les styles et le code de la fiche.
     PLAN = creer("div", "pg-plan"); PLAN.id = "app";
     FICHE = creer("aside", "side pg-fiche"); FICHE.setAttribute("aria-label", "Proposition et comparaison");
@@ -173,29 +173,86 @@
     detail.id = "detail"; detail.tabIndex = -1; corps.id = "detailCorps"; corps.tabIndex = 0; corps.setAttribute("role", "region"); corps.setAttribute("aria-label", "Contenu de la fiche");
     detail.append(corps); bulle.id = "tooltip"; bulle.setAttribute("role", "status");
     vides.type = "checkbox"; vides.id = "axesVides"; vides.hidden = true;   // réglage que « Les montrer à leur place » coche
-    POIGNEE = bouton("", () => {
-      V.feuille = !V.feuille; dessinerFiche();
-      const p = V[V.cote]; if (V.feuille && p.prop) montrer(p, p.prop);   // le passage lu reste visible au-dessus de la feuille
-    }, "pg-poignee");
+    POIGNEE = bouton("", () => { if (POIGNEE.tiree) POIGNEE.tiree = false; else tiroir(!V.feuille); }, "pg-poignee"); tirer(POIGNEE);
     BARRE = creer("div", "pg-barre"); SUITE = creer("div", "card pg-suite");
     FICHE.append(POIGNEE, BARRE, detail, SUITE);
     DIRE = creer("p", "sr"); DIRE.setAttribute("aria-live", "polite");
     for (const p of [V.A, V.B]) monter(p);
     PLAN.append(V.A.el, FICHE, V.B.el);
-    main.append(tete, cotes, PLAN, DIRE, vides); document.body.append(bulle);
+    RUBAN = creer("div", "pg-ruban"); REGLES = creer("div", "pg-reglages"); REGLES.id = "pgReglages";
+    PLUS = petit("⋯", "Présentation, comparaison et pages du site", () => reglages(!main.classList.contains("regle"))); PLUS.setAttribute("aria-expanded", "false"); PLUS.setAttribute("aria-controls", REGLES.id);
+    main.append(RUBAN, REGLES, tete, PLAN, DIRE, vides); document.body.append(bulle);
     main.dataset.cote = "A";
-    document.addEventListener("pointerdown", e => { for (const p of [V.A, V.B]) if (p.menu && !p.menu.contains(e.target) && !p.liste.contains(e.target)) fermerListe(p); });
-    addEventListener("blur", () => { if (document.activeElement?.localName === "iframe") for (const p of [V.A, V.B]) fermerListe(p); });   // un clic dans la page du candidat
+    // Au téléphone, tout ce qui n'est pas le document se range derrière « ⋯ » : le bandeau du site, les commandes et l'en-tête du document.
+    const bandeau = document.querySelector(".pg-corps > .site"), place = creer("span"); place.hidden = true; bandeau?.before(place);
+    const ranger = () => {
+      if (PETIT.matches) REGLES.append(V.A.tete, V.B.tete, tete, ...(bandeau ? [bandeau] : []));
+      else { if (bandeau) place.after(bandeau); main.insertBefore(tete, PLAN); for (const p of [V.A, V.B]) p.el.prepend(p.tete); reglages(false); pleinEcran(false); }
+      for (const p of [V.A, V.B]) if (fiche(p)) entete(p);
+    };
+    ranger(); PETIT.addEventListener("change", () => { ranger(); dessinerFiche(); });
+    document.addEventListener("pointerdown", e => {
+      for (const p of [V.A, V.B]) if (p.menu && !p.menu.contains(e.target) && !p.liste.contains(e.target) && !p.choix.contains(e.target)) fermerListe(p);
+      if (!REGLES.contains(e.target) && !PLUS.contains(e.target)) reglages(false);
+    });
+    addEventListener("blur", () => { if (document.activeElement?.localName === "iframe") { for (const p of [V.A, V.B]) fermerListe(p); reglages(false); } });   // un clic dans la page du candidat
     document.addEventListener("keydown", e => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       if (V.A.menu || V.B.menu) return void [V.A, V.B].forEach(p => fermerListe(p, true));
-      if (V.feuille && PETIT.matches) { V.feuille = false; dessinerFiche(); return; }
+      if (main.classList.contains("regle")) { reglages(false); return void PLUS.focus({ preventScroll: true }); }
+      if (V.feuille && PETIT.matches) return tiroir(false);
       if (V.A.prop || V.B.prop) detacher();
     });
   }
+  // ---------- au téléphone : une seule chose défile, et elle prend l'écran ----------
+  // Une barre fine en haut ; le document dessous, en entier ; un tiroir en bas pour la proposition gardée, qui s'ouvre en grand et se
+  // referme. Tant qu'on descend, la barre et le tiroir s'effacent ; remonter un peu ramène la barre, s'arrêter ramène le tiroir.
+  const TIROIR = 64;
+  let ARRET = 0;
+  function ruban() {
+    RUBAN.replaceChildren();
+    const p = V[V.cote], d = fiche(V.A);
+    if (!PETIT.matches || !d) return;
+    const r = creer("a", "pg-btn pg-petit", "‹"), mots = V.carte ? "Revenir à la carte telle que vous l’avez quittée" : `Page de ${CANDS.get(d.c).name}`;
+    r.href = V.carte ? "/#carte?" + V.carte : `/candidats/${d.c}`; r.title = mots; r.setAttribute("aria-label", mots);
+    RUBAN.append(r);
+    if (enMiroir()) RUBAN.append(COTES); else if (p.choix) RUBAN.append(p.choix);
+    if (fiche(p)) RUBAN.append(p.liste);
+    RUBAN.append(PLUS);
+    if (!enMiroir() && p.choix && !p.choix.querySelector(".fiche-etoile")) p.choix.prepend(etoileEl(d.c));
+  }
+  function reglages(oui) {
+    if (oui) { for (const p of [V.A, V.B]) fermerListe(p); pleinEcran(false); }
+    main.classList.toggle("regle", oui && PETIT.matches); PLUS.setAttribute("aria-expanded", String(oui && PETIT.matches));
+  }
+  function pleinEcran(oui) { main.classList.toggle("plein", oui && PETIT.matches); }
+  // Hauteur défilée par le visiteur (jamais par nous : aller à une proposition ne cache rien).
+  function defiler(p, y) {
+    if (!PETIT.matches) return;
+    const avant = p.y ?? y, sens = Math.sign(y - avant); p.y = y;
+    if (!sens) return;
+    if (sens !== p.sens) { p.sens = sens; p.depart = avant; }
+    if (y < 8 || p.depart - y > 36) pleinEcran(false); else if (y - p.depart > 24) { pleinEcran(true); reglages(false); }
+    main.classList.add("defile"); clearTimeout(ARRET); ARRET = setTimeout(() => main.classList.remove("defile"), 550);
+  }
+  function tiroir(ouvert) {
+    V.feuille = ouvert; reglages(false); dessinerFiche();
+    if (!ouvert) { main.classList.remove("defile"); pleinEcran(false); }
+  }
+  // Le tiroir suit le doigt : vers le haut il s'ouvre, vers le bas il se referme, et fermé il s'en va.
+  function tirer(b) {
+    let y0 = null, dy = 0, base = 0;
+    b.addEventListener("pointerdown", e => { if (PETIT.matches && e.isPrimary) { y0 = e.clientY; dy = 0; base = V.feuille ? 0 : FICHE.offsetHeight - TIROIR; b.tiree = false; b.setPointerCapture(e.pointerId); } });
+    b.addEventListener("pointermove", e => { if (y0 === null) return; dy = e.clientY - y0; if (Math.abs(dy) > 6) { b.tiree = true; FICHE.classList.add("tire"); FICHE.style.transform = `translateY(${clamp(base + dy, 0, FICHE.offsetHeight)}px)`; } });
+    const lacher = () => {
+      if (y0 === null) return; y0 = null; FICHE.classList.remove("tire"); FICHE.style.transform = "";
+      if (V.feuille ? dy > 70 : dy < -36) tiroir(!V.feuille); else if (!V.feuille && dy > 24) detacher();
+    };
+    b.addEventListener("pointerup", lacher); b.addEventListener("pointercancel", lacher);
+  }
   // Au téléphone un seul document est à l'écran : celui qu'on ramène se remet à sa proposition, qu'il n'a pas pu viser caché.
   function montrerCote(c) {
-    V.cote = c; main.dataset.cote = c; majActions();
+    V.cote = c; main.dataset.cote = c; for (const p of [V.A, V.B]) fermerListe(p); majActions(); ruban();
     if (V[c].prop) montrer(V[c], V[c].prop, "auto");
   }
   function monter(p) {
@@ -206,7 +263,8 @@
     p.voir = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (e.target.eteinte) repeindre(p, e.target); else remplir(p, e.target); } }), { root: p.defile, rootMargin: MARGE + "px 0px" });
     p.taille = new ResizeObserver(es => es.forEach(({ target: b }) => { if (b.dessinee !== `${b.clientWidth}x${b.clientHeight}`) calquer(p, b); }));
     let T = 0;
-    p.defile.addEventListener("scroll", () => { if (!T) T = requestAnimationFrame(() => { T = 0; pageCourante(p); }); }, { passive: true });
+    p.defile.addEventListener("scroll", () => { if (!T) T = requestAnimationFrame(() => { T = 0; pageCourante(p); if (p.geste) defiler(p, p.defile.scrollTop); }); }, { passive: true });
+    for (const t of ["touchmove", "wheel"]) p.defile.addEventListener(t, () => { p.geste = true; }, { passive: true });
     // un seul écouteur par document : les contours se redessinent sans rien perdre
     const forme = e => e.target.closest?.(".pg-forme") || (e.target.closest?.(".pg-mots") && document.elementsFromPoint(e.clientX, e.clientY).find(x => x.matches(".pg-forme"))) || null;
     // Les mots d'un PDF en direct sont au-dessus des contours, pour être sélectionnés : le contour se cherche sous le pointeur.
@@ -221,8 +279,7 @@
     p.defile.addEventListener("click", e => {
       if (e.target.closest(".pg-mots") && getSelection().toString()) return;   // on vient de sélectionner des mots
       if (!forme(e)) { if (e.target.closest(".pg-page") && !getSelection().toString() && p.prop && p === V.A && !enMiroir()) detacher(); return; }
-      const ids = sous(p, e), i = ids.indexOf(p.prop);   // passages superposés : un clic de plus passe au suivant
-      epingler(p, ids[(i + 1) % ids.length]);
+      toucher(p, sous(p, e));
     });
     p.defile.addEventListener("keydown", e => {
       const f = forme(e), pas = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -230,6 +287,12 @@
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); epingler(p, f.dataset.id); }
       else if (pas) { e.preventDefault(); voisine(p, f.dataset.id, pas, true); }
     });
+  }
+  // Passages superposés : un clic de plus passe au suivant. Au téléphone, retoucher la proposition gardée ouvre sa fiche.
+  function toucher(p, ids) {
+    if (!ids.length) return;
+    if (PETIT.matches && ids.length === 1 && ids[0] === p.prop) return tiroir(true);
+    epingler(p, ids[(ids.indexOf(p.prop) + 1) % ids.length]);
   }
   // Propositions sous le pointeur, la plus courte d'abord (elle est dessinée au-dessus).
   const sous = (p, e) => [...new Set(document.elementsFromPoint(e.clientX, e.clientY).filter(x => x.matches?.(".pg-forme") && p.el.contains(x)).map(x => x.dataset.id))];
@@ -254,21 +317,11 @@
     return p.jeton === jeton;
   }
   function entete(p) {
-    const d = fiche(p), t = p.tete, s = sujetDe(vu(V.A));
+    const d = fiche(p), t = p.tete;
     t.replaceChildren();
-    const l1 = creer("div", "pg-l1"), choix = creer("select", "pg-choix");
+    const l1 = creer("div", "pg-l1");
     if (enMiroir()) { const m = creer("span", "pg-lettre", p.cote); m.title = `Document ${p.cote}`; l1.append(m); }
-    choix.setAttribute("aria-label", enMiroir() ? `Document ${p.cote}` : "Document");
-    for (const c of new Set(docs().map(x => x.c))) {
-      const g = creer("optgroup"); g.label = CANDS.get(c).name;
-      for (const x of docs().filter(x => x.c === c)) {
-        const n = s && p === V.B ? x.sujets[s] || 0 : null;
-        const o = new Option(nomDoc(x) + (n == null ? "" : ` (${n || "rien"} sur ce sujet)`), x.cle); o.selected = x.cle === p.doc; g.append(o);
-      }
-      choix.append(g);
-    }
-    choix.addEventListener("change", () => changerDocument(p, choix.value));
-    l1.append(etoileEl(d.c), creer("b", "", CANDS.get(d.c).name), choix, boutonListe(p));
+    l1.append(etoileEl(d.c), creer("b", "", CANDS.get(d.c).name), boutonDocs(p), boutonListe(p));
     const l2 = creer("p", "pg-l2"), o = creer("a", "", "Document d’origine");
     o.href = d.url; o.target = "_blank"; o.rel = "noopener noreferrer"; o.title = d.url;
     l2.append([d.format === "pdf" ? `PDF, ${d.pages.length} page${d.pages.length > 1 ? "s" : ""}` : "Page web", d.date && jour(d.date), d.collecte && `archivé le ${jour(d.collecte)}`].filter(Boolean).join(" · ") + " · ", o);
@@ -298,7 +351,7 @@
     for (const texte of avis(p)) t.append(creer("p", "pg-avis", texte));
     if (p === V.B && enMiroir()) { p.cles = creer("div", "pg-cles"); t.append(p.cles); }
     p.defile.setAttribute("aria-label", `${d.titre}, ${CANDS.get(d.c).name}`);
-    pied(p);
+    pied(p); ruban();
   }
   // En direct, on ne sait ce qui manque qu'après avoir cherché : le pied se récrit alors.
   function pied(p) {
@@ -317,7 +370,8 @@
       return out;
     }
     if (SANS_SITE.has(d.cle)) out.push("Le site du candidat n’a pas répondu : voici la page archivée par l’Atlas.");
-    if (d.remplace) out.push(`Version archivée le ${jour(d.collecte)} : la page a changé depuis sur le site du candidat.`);
+    if (d.suivante) out.push(`Ancienne version, archivée le ${jour(d.collecte)}. Seules y figurent les propositions que la version suivante ne contient plus mot pour mot.`);
+    else if (d.remplace) out.push(`Version archivée le ${jour(d.collecte)} : la page a changé depuis sur le site du candidat.`);
     if (v && !d.version.startsWith(v)) out.push("Ce lien visait une autre version du document : la page et les contours peuvent différer.");
     if (SECOURS.has(d.cle)) out.push("Le PDF d’origine n’a pas pu être dessiné dans ce navigateur : images et places préparées à l’avance.");
     if (vueDe(p) === "texte") out.push(d.format === "pdf" ? "Texte lu dans le PDF : l’ordre peut différer de la page."
@@ -357,7 +411,9 @@
         if (d.pages.length > 1) art.append(creer("p", "pg-num", `Page ${n}`));
         for (const s of segs) art.append(paragraphe(d, s));
         if (!segs.some(s => s.t)) art.append(creer("p", "muted", "Aucun texte dans cette page."));
+        const haut = b.offsetTop, avant = b.offsetHeight;
         b.append(art); b.source = art;
+        if (haut + avant <= p.defile.scrollTop) p.defile.scrollTop += b.offsetHeight - avant;   // une page prend sa vraie hauteur au-dessus de l'écran : ce qu'on lit ne bouge pas
         if (d.direct) ancrer(p, b, art);
       } else if (dessine(p)) {
         await pagePdf(p, b, d, n, jeton);
@@ -545,7 +601,9 @@
       const dire = (quoi, plus) => canal?.postMessage({ quoi, ...plus });
       let canal = null, fois = 0;
       const repondre = e => {
-        if (e.source !== f.contentWindow || e.data?.atlas !== 1 || ++fois > 5) return;   // la page peut se recharger elle-même, pas en boucle
+        if (e.source !== f.contentWindow) return;
+        if (e.data?.atlas === "echec") return rate({ site: d.cle });   // le relais n'a pas obtenu la page
+        if (e.data?.atlas !== 1 || ++fois > 5) return;   // la page peut se recharger elle-même, pas en boucle
         const c = new MessageChannel(); canal?.close(); canal = c.port1; canal.onmessage = m => p.jeton === jeton && p.site === moi && entendre(m.data);
         f.contentWindow.postMessage({ atlas: 1 }, "*", [c.port2]);
         dire("regle", { citations: d.propositions.map(x => ({ id: x.id, f: x.f.map(({ q, av, ap }) => ({ q, av, ap })) })), etats: etatsDe(p), contours: V.contours,
@@ -562,7 +620,8 @@
         } else if (m?.quoi === "vus" && Array.isArray(m.ids)) {
           const vus = new Set(m.ids); p.invisibles = new Set(d.propositions.filter(x => !vus.has(x.id) && x.f.some(f => f.r?.site === null)).map(x => x.id)); dessinerFiche();
         } else if (m?.quoi === "survol") apercevoir(p, connue(m.id));
-        else if (m?.quoi === "clic") { const ids = (Array.isArray(m.ids) ? m.ids : []).filter(connue); fermerListe(p); if (ids.length) epingler(p, ids[(ids.indexOf(p.prop) + 1) % ids.length]); }
+        else if (m?.quoi === "clic") { fermerListe(p); reglages(false); toucher(p, (Array.isArray(m.ids) ? m.ids : []).filter(connue)); }
+        else if (m?.quoi === "defile" && Number.isFinite(m.y)) defiler(p, m.y);
         else if (m?.quoi === "pas" && connue(m.id)) voisine(p, m.id, m.pas < 0 ? -1 : 1, true);
         else if (m?.quoi === "echap") { if (V.A.prop || V.B.prop) detacher(); }
         else if (m?.quoi === "lien") proposerLien(p, m.url);
@@ -578,33 +637,68 @@
     SANS_SITE.add(cle);
     for (const p of [V.A, V.B]) if (p.doc === cle && fiche(p)) charger(p).then(toutRedire);
   }
-  // Un lien touché dans la page du candidat : le montrer, avec son adresse, et laisser le visiteur l'ouvrir hors de l'Atlas.
+  // Un lien touché dans la page du candidat : s'il mène à un document de la liste, il s'ouvre ici. Sinon, le montrer avec son adresse, et
+  // laisser le visiteur l'ouvrir hors de l'Atlas.
+  const adresseNue = u => u.replace(/[#?].*$/, "").replace(/\/$/, "").replace(/^https?:\/\/(www\.)?/, "");
   function proposerLien(p, url) {
     let u; try { u = new URL(url); } catch { return; }
     if (!/^https?:$/.test(u.protocol)) return;
+    const la = docs().find(d => !d.ancienne && adresseNue(d.url) === adresseNue(u.href));
+    if (la) return void (la.cle !== p.doc && changerDocument(p, la.cle));
     const a = creer("a", "", (u.hostname + u.pathname).replace(/\/$/, "").slice(0, 80)), f = petit("×", "Fermer", () => { l.remove(); }), l = creer("p", "pg-lien");
     a.href = u.href; a.target = "_blank"; a.rel = "noopener noreferrer"; l.append(creer("span", "", "Ce lien quitte l’Atlas : "), a, f);
     p.lien?.remove(); p.lien = l; p.el.append(l);
   }
 
-  // ---------- les propositions du document, en un coup d'œil ----------
-  function boutonListe(p) {
-    const n = fiche(p).propositions.length, b = p.liste = bouton2("", () => (p.menu ? fermerListe(p, true) : ouvrirListe(p)), "Voir les titres de toutes les propositions de ce document");
-    b.classList.add("pg-ouvre-liste"); b.append(String(n), creer("span", "", `proposition${n > 1 ? "s" : ""}`)); b.setAttribute("aria-expanded", String(!!p.menu)); b.setAttribute("aria-label", nbProps(n) + " de ce document"); return b;
-  }
+  // ---------- deux listes : les propositions du document, et les documents de chaque candidat ----------
   const lettres = t => foldText(t).replace(/’/g, "'");
+  function boutonListe(p) {
+    const n = fiche(p).propositions.length, b = p.liste = bouton2("", () => ouvrirMenu(p, "liste"), "Voir les titres de toutes les propositions de ce document");
+    b.classList.add("pg-ouvre-liste"); b.append(String(n), creer("span", "", `proposition${n > 1 ? "s" : ""}`)); b.setAttribute("aria-expanded", String(p.menu?.genre === "liste")); b.setAttribute("aria-label", nbProps(n) + " de ce document"); return b;
+  }
+  function boutonDocs(p) {
+    const b = p.choix = bouton2("", () => ouvrirMenu(p, "docs"), "Choisir un autre document, de ce candidat ou d’un autre");
+    b.classList.add("pg-choix"); b.append(creer("span", "", nomDoc(fiche(p)))); b.setAttribute("aria-expanded", String(p.menu?.genre === "docs")); b.setAttribute("aria-label", `Document${enMiroir() ? " " + p.cote : ""} : ${nomDoc(fiche(p))}. En choisir un autre`); return b;
+  }
+  const commande = p => (p.menu?.genre === "docs" ? p.choix : p.liste);
   function fermerListe(p, rendre) {
     if (!p.menu) return;
-    p.menu.remove(); p.menu = null; p.liste.setAttribute("aria-expanded", "false"); apercevoir(p, null);
-    if (rendre) p.liste.focus({ preventScroll: true });
+    const b = commande(p);
+    p.menu.remove(); p.menu = null; b.setAttribute("aria-expanded", "false"); apercevoir(p, null);
+    if (rendre) b.focus({ preventScroll: true });
   }
-  function ouvrirListe(p) {
-    const d = fiche(p), box = p.menu = creer("div", "pg-menu"), ul = creer("ul"), a = enMiroir() && p === V.B ? vu(V.A) : null, plusieurs = d.pages.length > 1;
-    fermerListe(p === V.A ? V.B : V.A);
-    box.setAttribute("role", "group"); box.setAttribute("aria-label", "Propositions de ce document"); ul.tabIndex = -1;
+  // La boite : un champ pour filtrer, une liste, les flèches du clavier. `remplir(ul)` l'écrit ; `filtrer(mots)` rend le nombre de lignes montrées.
+  function ouvrirMenu(p, genre) {
+    const deja = p.menu?.genre === genre;
+    for (const q of [V.A, V.B]) fermerListe(q);
+    if (deja) return void commandeDe(p, genre).focus({ preventScroll: true });
+    pleinEcran(false); reglages(false);
+    const box = p.menu = creer("div", "pg-menu"), ul = creer("ul"), docsVoulus = genre === "docs"; box.genre = genre;
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", docsVoulus ? "Documents de chaque candidat" : "Propositions de ce document"); ul.tabIndex = -1;
+    const filtrer = (docsVoulus ? listeDocs : listeProps)(p, ul), invite = docsVoulus ? "Chercher un candidat ou un document" : "Filtrer les titres";
+    if (docsVoulus || fiche(p).propositions.length > 12) {
+      const q = creer("input"), rien = creer("p", "muted", docsVoulus ? "Aucun document ne correspond." : "Aucun titre ne contient ces mots."); rien.hidden = true;
+      q.type = "search"; q.placeholder = invite; q.setAttribute("aria-label", invite); q.autocomplete = "off";
+      q.addEventListener("input", () => { rien.hidden = !!filtrer(lettres(q.value).split(/\s+/).filter(Boolean)); ul.scrollTop = 0; });
+      box.append(q, ul, rien);
+    } else box.append(ul);
+    box.addEventListener("keydown", e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return fermerListe(p, true); }
+      const pas = { ArrowDown: 1, ArrowUp: -1 }[e.key], l = [...ul.querySelectorAll("li:not([hidden])>button")].filter(b => b.offsetParent); if (!pas || !l.length) return;
+      e.preventDefault(); const i = l.indexOf(document.activeElement); (i + pas < 0 ? box.querySelector("input") || l[0] : l[Math.min(l.length - 1, i + pas)]).focus();
+    });
+    const b = commandeDe(p, genre);
+    if (!PETIT.matches) { box.style.top = b.offsetTop + b.offsetHeight + 4 + "px"; box.style.setProperty("--haut", box.style.top); }
+    p.el.append(box); b.setAttribute("aria-expanded", "true");
+    const ici = ul.querySelector("[aria-current]"); for (let i = 0; ici && i < 2; i++) ul.scrollTop = ici.offsetTop - ul.clientHeight / 3;   // deux fois : les lignes hors de l'écran n'ont leur vraie hauteur qu'à l'approche
+    (TELEPHONE ? ul : box.querySelector("input") || ici || ul.querySelector("button"))?.focus({ preventScroll: true });
+  }
+  const commandeDe = (p, genre) => (genre === "docs" ? p.choix : p.liste);
+  function listeProps(p, ul) {
+    const d = fiche(p), a = enMiroir() && p === V.B ? vu(V.A) : null, plusieurs = d.pages.length > 1;
     for (const x of d.propositions) {
       const li = creer("li"), sans = sansContour(p, x), R = a && REL.get(relationDe(a, x));
-      const b = bouton("", () => { fermerListe(p); epingler(p, x.id, { viser: true, feuille: false }); (p.site ? p.el.querySelector("iframe") : p.defile)?.focus({ preventScroll: true }); }, "");
+      const b = bouton("", () => { fermerListe(p); epingler(p, x.id, { viser: true }); (p.site ? p.el.querySelector("iframe") : p.defile)?.focus({ preventScroll: true }); }, "");
       b.dataset.id = x.id; b.dataset.mots = lettres(x.title); b.append(creer("span", "", x.title));
       if (R) { const r = creer("b", "", R.signe); r.title = R.mots; b.dataset.rel = relationDe(a, x); b.append(r); }
       if (sans) { b.append(creer("small", "", "sans contour")); b.title = raison(x, p); } else if (plusieurs) b.append(creer("small", "", `p. ${pageDe(p, x.f[0])}`));
@@ -613,22 +707,35 @@
       li.append(b); ul.append(li);
     }
     ul.addEventListener("pointerleave", () => apercevoir(p, null));
-    const visibles = () => [...ul.querySelectorAll("li:not([hidden])>button")];
-    if (d.propositions.length > 12) {
-      const q = creer("input"), rien = creer("p", "muted", "Aucun titre ne contient ces mots."); rien.hidden = true;
-      q.type = "search"; q.placeholder = "Filtrer les titres"; q.setAttribute("aria-label", "Filtrer les titres"); q.autocomplete = "off";
-      q.addEventListener("input", () => { const mots = lettres(q.value).split(/\s+/).filter(Boolean); for (const b of ul.querySelectorAll("button")) b.parentElement.hidden = !mots.every(m => b.dataset.mots.includes(m)); rien.hidden = !!visibles().length; ul.scrollTop = 0; });
-      box.append(q, ul, rien);
-    } else box.append(ul);
-    box.addEventListener("keydown", e => {
-      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return fermerListe(p, true); }
-      const pas = { ArrowDown: 1, ArrowUp: -1 }[e.key], l = visibles(); if (!pas || !l.length) return;
-      e.preventDefault(); const i = l.indexOf(document.activeElement); (i + pas < 0 ? box.querySelector("input") || l[0] : l[Math.min(l.length - 1, i + pas)]).focus();
-    });
-    box.style.top = p.liste.offsetTop + p.liste.offsetHeight + 4 + "px"; box.style.setProperty("--haut", box.style.top);
-    p.el.append(box); p.liste.setAttribute("aria-expanded", "true");
-    const ici = ul.querySelector("[aria-current]"); if (ici) ul.scrollTop = ici.offsetTop - ul.clientHeight / 3;
-    (TELEPHONE ? ul : box.querySelector("input") || ici || ul.querySelector("button"))?.focus({ preventScroll: true });
+    return mots => { let n = 0; for (const b of ul.querySelectorAll("button")) n += !(b.parentElement.hidden = !mots.every(m => b.dataset.mots.includes(m))); return n; };
+  }
+  // Un candidat, ses documents ; les plus fournis d'abord, sur le sujet lu dans A quand on choisit B. Un seul candidat déplié à la fois.
+  const PREMIERS = 12;
+  function listeDocs(p, ul) {
+    const s = p === V.B ? sujetDe(vu(V.A)) : null, n = d => (s ? d.sujets[s] || 0 : d.n), somme = l => l.reduce((t, d) => t + n(d), 0);
+    let ouvert = fiche(p).c, mots = [], tout = "";
+    const compte = d => (s ? (n(d) ? `${n(d)} sur ce sujet` : "rien sur ce sujet") : [d.format === "pdf" ? `PDF, ${d.pages} p.` : "", nbProps(d.n)].filter(Boolean).join(" · "));
+    function ecrire() {
+      ul.replaceChildren(); let vus = 0;
+      for (const c of new Set(docs().map(d => d.c))) {
+        const siens = docs().filter(d => d.c === c), nom = CANDS.get(c).name, qui = lettres(nom), entier = mots.length > 0 && mots.every(m => qui.includes(m));
+        const l = (entier || !mots.length ? siens : siens.filter(d => mots.every(m => (qui + " " + lettres(d.titre)).includes(m)))).slice().sort((x, y) => !!x.ancienne - !!y.ancienne || n(y) - n(x));
+        if (!l.length) continue;
+        const deplie = mots.length ? !entier || l.length < 6 || ouvert === c : ouvert === c, t = creer("li", "pg-qui"), b = bouton("", () => { ouvert = deplie ? "" : c; tout = ""; ecrire(); ul.querySelector(`[data-c="${c}"]`)?.focus({ preventScroll: true }); }, "");
+        b.dataset.c = c; b.append(etoileEl(c), creer("span", "", nom), creer("small", "", `${l.length} document${l.length > 1 ? "s" : ""}` + (s && !somme(l) ? " · rien sur ce sujet" : ""))); b.setAttribute("aria-expanded", String(deplie));
+        t.append(b); ul.append(t); vus++;
+        if (!deplie) continue;
+        for (const d of tout === c ? l : l.slice(0, PREMIERS)) {
+          const li = creer("li", "pg-un"), x = bouton("", () => { fermerListe(p); if (d.cle !== p.doc) changerDocument(p, d.cle); }, "");
+          x.dataset.cle = d.cle; x.append(creer("span", "", d.titre.replace(/\s*\(.*$/, "") + (d.ancienne ? `, version du ${jour(d.collecte)}` : "")), creer("small", "", compte(d))); x.title = d.titre;
+          if (d.cle === p.doc) x.setAttribute("aria-current", "true"); li.append(x); ul.append(li);
+        }
+        if (tout !== c && l.length > PREMIERS) { const li = creer("li", "pg-un pg-plus"); li.append(bouton(`Voir les ${l.length - PREMIERS} autres`, () => { tout = c; const y = ul.scrollTop; ecrire(); ul.scrollTop = y; }, "")); ul.append(li); }
+      }
+      return vus;
+    }
+    ecrire();
+    return m => { mots = m; return ecrire(); };
   }
 
   // ---------- contours ----------
@@ -728,13 +835,12 @@
     if (enMiroir()) { colorer(V.B); cles(); }
     dessinerFiche(); majActions();
   }
-  async function epingler(p, id, { viser = false, pas = true, suivre = true, feuille = PETIT.matches } = {}) {
-    p.prop = id; p.survol = null; p.absente = null; V.feuille = V.feuille || feuille;
-    FICHE.classList.toggle("ouverte", V.feuille);   // la feuille prend sa place avant qu'on vise la proposition au-dessus d'elle
+  async function epingler(p, id, { viser = false, pas = true, suivre = true } = {}) {
+    p.prop = id; p.survol = null; p.absente = null;
     colorer(p);
     const x = de(p, id);
     if (x?.f.length) p.page = pageDe(p, placeDe(p, x));
-    if (viser || PETIT.matches) await montrer(p, id); else signer(p, id);
+    if (viser) await montrer(p, id); else { signer(p, id); if (PETIT.matches) montrer(p, id, DOUX, { reste: TIROIR + 12 }); }   // seulement si le tiroir le cacherait
     if (p === V.A && enMiroir() && V.suivre && suivre) await aligner();
     if (p === V.A && enMiroir()) entete(V.B);
     toutRedire(); ecrire(pas);
@@ -753,8 +859,9 @@
   async function montrer(p, id, comment = DOUX, plus) {
     const x = de(p, id);
     if (!x?.f.length) return;
+    p.geste = false;
     if (vueDe(p) === "site") {   // sans attendre le site : la fiche et l'autre document n'ont pas à le faire
-      if (p.blocs[0]) remplir(p, p.blocs[0]).then(() => { if (p.prop === id || plus) p.site?.dire("montrer", { id, doux: comment === "smooth", ...plus }); });
+      if (p.blocs[0]) remplir(p, p.blocs[0]).then(() => { if (p.prop === id || plus?.focus) p.site?.dire("montrer", { id, doux: comment === "smooth", ...plus }); });
       return;
     }
     const b = p.blocs[pageDe(p, placeDe(p, x)) - 1], jeton = p.jeton;
@@ -763,14 +870,25 @@
     if (p.jeton !== jeton) return;
     const f = b.querySelector(`.pg-forme[data-id="${CSS.escape(id)}"]`);
     if (!f) return void p.defile.scrollTo({ top: b.offsetTop, behavior: comment });
+    if (plus?.reste) { const trop = f.getBoundingClientRect().bottom - p.defile.getBoundingClientRect().bottom + plus.reste; if (trop > 0) p.defile.scrollBy({ top: trop, behavior: comment }); return; }
     const r = f.getBBox(), haut = b.offsetTop + r.y - Math.min(140, p.defile.clientHeight * .28);
     const gauche = Math.max(0, b.offsetLeft + r.x + r.width / 2 - p.defile.clientWidth / 2);
-    const depuis = p.defile.scrollTop;
+    const depuis = p.defile.scrollTop, ecran = p.defile.clientHeight;
+    if (comment === "smooth" && Math.abs(haut - depuis) > 4 * ecran) p.defile.scrollTo({ top: haut - Math.sign(haut - depuis) * 1.2 * ecran, behavior: "instant" });   // cent pages ne se traversent pas : on s'approche, puis on glisse
     p.defile.scrollTo({ top: Math.max(0, haut), left: gauche, behavior: comment });
     signer(p, id, comment === "smooth" && Math.abs(haut - depuis) > 40 ? 380 : 0);
+    if (b.dataset.vue !== "texte") return;
+    // des pages écrites en chemin ont pu pousser le texte : une correction, sauf si le visiteur a pris la main
+    const moi = p.visee = (p.visee || 0) + 1;
+    setTimeout(() => {
+      const g = b.querySelector(`.pg-forme[data-id="${CSS.escape(id)}"]`); if (p.visee !== moi || p.jeton !== jeton || p.geste || !g) return;
+      const but = Math.max(0, b.offsetTop + g.getBBox().y - Math.min(140, p.defile.clientHeight * .28));
+      if (Math.abs(but - p.defile.scrollTop) > 40) p.defile.scrollTo({ top: but, behavior: "instant" });
+    }, 900);
   }
-  // Une page de texte n'a sa hauteur qu'une fois lue : celles d'avant arrivent d'abord, pour que la place visée ne bouge plus.
-  const jusqua = (p, b) => Promise.all((b.dataset.vue === "texte" ? p.blocs.slice(0, +b.dataset.n + 1) : [b]).map(x => remplir(p, x)));
+  // Une page de texte n'a sa hauteur qu'une fois écrite : celles qui entourent la place visée arrivent d'abord. Pas toutes les précédentes :
+  // un programme de deux cents pages, écrit d'un coup, fait planter un téléphone.
+  const jusqua = (p, b) => { const n = +b.dataset.n - 1; return Promise.all((b.dataset.vue === "texte" ? p.blocs.slice(Math.max(0, n - 5), n + 2) : [b]).map(x => remplir(p, x))); };
   function voisine(p, id, pas, focus) {
     const l = fiche(p).propositions.filter(x => x.f.length), i = l.findIndex(x => x.id === id), x = l[clamp(i + pas, 0, l.length - 1)];
     if (!x) return;
@@ -833,7 +951,7 @@
   }
   async function basculerMiroir(ouvert, cle, prop) {
     const s = sujetDe(de(V.A, V.A.prop)), garde = V.B.doc && (!s || docs().find(d => d.cle === V.B.doc)?.sujets[s]) ? V.B.doc : null;
-    V.miroir = ouvert; V.cote = "A"; main.dataset.cote = "A";
+    V.miroir = ouvert; V.cote = "A"; main.dataset.cote = "A"; reglages(false);
     if (ouvert) {
       const vise = cle || garde || enRegard(s);
       if (!vise) { V.miroir = false; return; }
@@ -847,7 +965,7 @@
     if (V.A.prop) await montrer(V.A, V.A.prop, "auto");
     toutRedire(); ecrire(true);
   }
-  const poserMiroir = () => { main.classList.toggle("miroir", enMiroir()); V.B.el.hidden = !enMiroir(); };
+  const poserMiroir = () => { main.classList.toggle("miroir", enMiroir()); V.B.el.hidden = !enMiroir(); main.dataset.cote = V.cote; ruban(); };
   async function inverser() {
     const cles = ["doc", "prop", "page", "zoom", "vue", "pdf"], a = cles.map(k => V.A[k]), b = cles.map(k => V.B[k]);
     cles.forEach((k, i) => { V.A[k] = b[i]; V.B[k] = a[i]; });
@@ -870,14 +988,17 @@
     const nom = e => e.getAttribute("aria-label") || e.textContent, quoi = ici && nom(ici);
     if (FICHE.dataset.cle) LU.set(FICHE.dataset.cle, corps.scrollTop);
     hideTip();
+    if (PETIT.matches && !a && !b) V.feuille = false;   // rien de choisi : pas de tiroir, le document a tout l'écran
+    FICHE.classList.toggle("vide", !a && !b);
     box.replaceChildren(); box.classList.remove("guide", "a-cand"); box.style.removeProperty("--cand"); box.head = null;
     if (a || b) { box.head = creer("div", "detail-head"); box.append(box.head); }
-    if (!a && !b) sommaire(box);
+    if (!a && !b) { if (!PETIT.matches) sommaire(box); }
     else if (!PRET || (enMiroir() && !fiche(V.B))) box.append(creer("p", "muted", "Chargement de la fiche…"));
     else if (!lu) comparer(box, a, b);
     else if (x) lireProposition(box, x);
     else box.append(creer("p", "muted", `Aucune proposition choisie dans ${lu}.`));
     corps.replaceChildren(...[...box.childNodes].filter(n => n !== box.head)); box.append(corps);
+    if (PETIT.matches && box.head) corps.prepend(box.head);   // dans le tiroir, l'en-tête défile avec le reste
     // une rubrique du site citée par la fiche (« Comprendre ce classement ») est sur la page de la carte
     for (const l of box.querySelectorAll('a[href^="#"]')) l.href = "/" + l.getAttribute("href");
     barre(a, b, lu); suite(a, b, lu); poignee(a, b);
@@ -893,8 +1014,8 @@
   }
   function poignee(a, b) {
     const rel = b && REL.get(relationDe(a, b)), dit = rel ? `${rel.signe} ${rel.mots}` : enMiroir() && sujetDe(a) ? (b ? "Autre sujet en face" : "Rien sur ce sujet en face") : "";
-    POIGNEE.replaceChildren(creer("b", "", a ? a.title : fiche(V.A) ? "Les propositions de ce document" : ""), creer("span", "muted", dit));
-    POIGNEE.setAttribute("aria-expanded", String(V.feuille));
+    POIGNEE.replaceChildren(creer("b", "", V.feuille ? "Revenir au programme" : (a || b)?.title || ""), creer("span", "muted", V.feuille ? "" : dit));
+    POIGNEE.setAttribute("aria-expanded", String(V.feuille)); POIGNEE.setAttribute("aria-label", V.feuille ? "Refermer la fiche et revenir au programme" : `${(a || b)?.title || ""}${dit ? ". " + dit : ""}. Ouvrir la fiche`);
   }
   // Principe, constat, passage pas encore classé : la carte n'en a pas de fiche. Les mêmes blocs, sans ce que l'Atlas n'en dit pas.
   function lireProposition(box, x) {
@@ -924,13 +1045,17 @@
     if (!x) return;
     const l = fiche(p).propositions.filter(y => y.f.length), i = l.findIndex(y => y.id === x.id), n = creer("span", "pg-pas");
     n.append(petit("‹", "Proposition précédente", () => voisine(p, x.id, -1)), creer("span", "muted", i < 0 ? "–" : `${i + 1} / ${l.length}`), petit("›", "Proposition suivante", () => voisine(p, x.id, 1)));
+    if (PETIT.matches && !V.feuille) { const f = petit("×", "Ne plus garder cette proposition", detacher); f.classList.add("pg-lacher"); n.append(f); }
     BARRE.append(n);
   }
   // Sous la fiche : ce que le document ajoute à la proposition (passage redit, place incomplète, mêmes mots, autres documents).
   function suite(a, b, lu) {
     const l = [];
     for (const [p, x] of [[V.A, a], [V.B, b]]) if (x && (!lu || lu === p.cote)) l.push(...notes(p, x, !lu));
-    const s = sujetDe(a), autres = s ? docs().filter(d => d.cle !== V.A.doc && !(enMiroir() && d.cle === V.B.doc) && d.sujets[s]) : [];
+    // un document par candidat, celui qui en dit le plus sur ce sujet
+    const s = sujetDe(a), par = new Map();
+    for (const d of s ? docs() : []) if (d.sujets[s] && d.c !== fiche(V.A).c && !(enMiroir() && d.c === fiche(V.B)?.c) && !(par.get(d.c)?.sujets[s] >= d.sujets[s])) par.set(d.c, d);
+    const autres = [...par.values()];
     if (autres.length) {
       const m = creer("p", "pg-ailleurs", "Même sujet, en miroir : ");
       for (const d of autres) {
@@ -946,6 +1071,7 @@
   function notes(p, x, court) {
     const l = [], d = fiche(p), ligne = (...quoi) => { const e = creer("p"); if (enMiroir() && court) e.append(lettre(p), " "); e.append(...quoi); l.push(e); };
     const suivre = (mots, action) => bouton(mots, action), liste = es => es.flatMap((e, i) => (i ? [", ", e] : [e]));
+    if (x.lu) ligne(`Relevée le ${jour(x.lu)} dans une version précédente, et retrouvée mot pour mot dans celle-ci.`);
     if (x.ref) ligne(`${x.ro === "reprise" ? "Ce passage redit" : "Ce passage fait partie de"} « ${x.ref.title} ». L’Atlas compte cette proposition une seule fois : la fiche est la sienne.`);
     const manques = [...(x.x || []), ...(mode(p) !== "prepare" ? x.f.filter(f => manqueEnDirect(p, f)).map(f => ({ raison: manqueEnDirect(p, f) })) : vueDe(p) === "original" ? x.f.filter(f => f.raison) : [])];
     if (["original", "site"].includes(vueDe(p)) && p.invisibles?.has(x.id)) manques.push({ raison: vueDe(p) === "site" ? "repliee" : "cachee" });
@@ -985,7 +1111,7 @@
     if (V.A.absente) box.append(creer("p", "pg-avis", "La proposition demandée n’a pas de place connue dans ce document."));
     const pas = creer("ol", "guide-pas");
     for (const [mot, sens] of [["Un contour, une proposition.", "L’Atlas le trace à la place exacte du passage ; le document lui-même n’est pas modifié."],
-      PETIT.matches ? ["Toucher pour lire.", "La fiche monte du bas de l’écran."] : ["Survoler pour lire, cliquer pour garder.", "La fiche est la même que sur la carte."],
+      ["Survoler pour lire, cliquer pour garder.", "La fiche est la même que sur la carte."],
       ["« Miroir » pour comparer.", "Un autre programme se met en regard, sur le même sujet."]]) { const li = creer("li"); li.append(creer("b", "", mot), " " + sens); pas.append(li); }
     const sans = d.propositions.filter(x => sansPlace(V.A, x)), liste = creer("div", "axlist pg-liste");
     let page = null, ul = null;
@@ -1121,7 +1247,7 @@
     icones.retour.hidden = !V.carte;
     icones.retour.href = "/#carte?" + V.carte;
     for (const p of [V.A, V.B]) { const b = icones["cote" + p.cote]; b.textContent = fiche(p) ? `${p.cote} · ${candShort(fiche(p).c)}` : p.cote; etat(b, V.cote === p.cote); }
-    main.classList.toggle("sans-contours", !V.contours);
+    main.classList.toggle("sans-contours", !V.contours); if (!RUBAN.childNodes.length) ruban();
   }
   function filAriane() {
     const d = fiche(V.A), li = main.querySelectorAll(".pg-fil li"), a = li[2]?.querySelector("a");
@@ -1160,7 +1286,6 @@
     if (fiche(V.A)) filAriane();
     if (enMiroir() && V.suivre && V.A.prop && !V.B.prop) await aligner();
     if (enMiroir() && fiche(V.B)) entete(V.B);
-    V.feuille = false;   // au téléphone, on arrive sur le document ; la feuille montre le titre et s'ouvre d'un toucher
     toutRedire(); ecrire();
     main.classList.add("pret");
     addEventListener("popstate", revenir);

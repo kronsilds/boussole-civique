@@ -5,6 +5,7 @@
     python programmes_2027.py controler   [--sources DOSSIER]   # refait tout en memoire et compare a ce qui est ecrit
     python programmes_2027.py ressources  [--sources DOSSIER]   # feuilles de style et images qui manquent aux pages HTML
     python programmes_2027.py ajouter CONTENU [--sources DOSSIER]   # inscrit un document (empreinte du contenu) dans la liste
+    python programmes_2027.py ajouter --tous  [--sources DOSSIER]   # inscrit tous les documents dont vient une proposition publiee
 
 La liste des documents (donnees/programmes_2027.json) est versionnee ; ce qui en est tire (donnees/programmes/) contient des
 documents de tiers : ignore par git, refuse dans le paquet, montre seulement par un serveur local ouvert avec --programmes.
@@ -13,6 +14,10 @@ documents de tiers : ignore par git, refuse dans le paquet, montre seulement par
 Regles : une ancre est posee si la citation se retrouve mot pour mot a la place notee dans la base, et si chaque lettre du
 document lui correspond. Sinon elle n'est pas posee et sa raison est ecrite : rien n'est approche sans le dire. Les
 elements lus par le site sont dans programmes_site_2027.py, sans dependance.
+
+Une entree par document, dans sa derniere version archivee. Une citation relevee dans une version precedente (`anciens`) y est
+reprise si elle s'y retrouve mot pour mot, une seule fois, et sa page le dit. Ce qui a disparu depuis garde une entree a part :
+l'ancienne version (`suivante` : celle qui l'a remplacee), avec ces seules propositions.
 """
 from __future__ import annotations
 
@@ -23,6 +28,7 @@ import io
 import json
 import re
 import sys
+import time
 from bisect import bisect_right
 from pathlib import Path
 from typing import Any, Iterable
@@ -34,7 +40,7 @@ from programme_corpus_2027 import ProgrammeHTML
 from programmes_site_2027 import DOSSIER, FORMAT, INDEX, LISTE, empreinte_citation
 from texte_lecture_2027 import original
 
-VERSION = 2                 # a augmenter quand la facon de situer ou de dessiner change
+VERSION = 3                 # a augmenter quand la facon de situer ou de dessiner change
 LARGEURS = (1100, 2200)     # pixels des deux images d'une page (la seconde sert au zoom et aux ecrans denses)
 RESSOURCES = "ressources"   # corpus_programmes/ressources/ : index.json {url: {sha256, type}} et un fichier par empreinte
 SECOURS = "style-secours"
@@ -44,6 +50,7 @@ RAISONS = {
     "texte_different": "le document se lit autrement que le texte collecté, et la citation n’y est pas une seule fois",
     "cachee": "le passage est dans le fichier, mais il ne se voit pas sur la page",
     "hors_page": "le passage est dans le titre ou les données de la page, pas dans ce qu’elle affiche",
+    "autre_version": "ce passage vient d’une version précédente, et n’est plus dans celle-ci",
     "page_pivotee": "la page est tournée : sa géométrie n’est pas lue",
 }
 
@@ -93,6 +100,10 @@ class Sources:
             raise ValueError(f"Texte {empreinte[:12]} : il décrit un autre contenu.")
         return t
 
+    def releve(self, m: dict[str, Any], contenu: str) -> str | None:
+        """Jour ou ce contenu a ete collecte, d'apres les sources de la mesure."""
+        return next((s.get("collected_at") for v in reversed(m["versions"]) for s in v.get("sources") or [] if s.get("content_hash") == contenu), None)
+
 
 def version_montree(m: dict[str, Any], ligne: dict[str, Any]) -> dict[str, Any]:
     """Version dont l'export montre la citation (une fiche en attente garde l'ancienne), sinon la derniere."""
@@ -127,6 +138,42 @@ def fragments(m: dict[str, Any], ligne: dict[str, Any], contenu: str) -> list[di
                 gardes.insert(place, {"segment": None, "page": page, "debut": None, "fin": None, "citation": texte, "ocr": False,
                                       "montre": True, "suite": True})
     return gardes
+
+
+def repris(m: dict[str, Any], ligne: dict[str, Any], ancien: str, segments: list[dict[str, Any]]) -> list[dict[str, Any]] | None:
+    """Les passages d'une version precedente, a leur place dans celle-ci : mot pour mot, et une seule fois dans tout le document.
+    None si le passage que montre la fiche ne s'y retrouve pas."""
+    out = []
+    for f in fragments(m, ligne, ancien):
+        la = [s for s in segments if f["citation"] in s["text"]]
+        if len(la) == 1 and la[0]["text"].count(f["citation"]) == 1:
+            debut = la[0]["text"].index(f["citation"])
+            out.append({**f, "segment": la[0]["id"], "page": la[0].get("page"), "debut": debut, "fin": debut + len(f["citation"])})
+        elif f.get("suite"):
+            continue
+        elif f["montre"]:
+            return None
+        else:
+            out.append({**f, "segment": None, "debut": None, "fin": None, "autre": True})
+    return out or None
+
+
+def passages(entree: dict[str, Any], src: Sources) -> list[tuple[dict[str, Any], list[dict[str, Any]], str | None]]:
+    """Mesures d'un document et leurs passages ; pour celles d'une version precedente, le jour ou elle a ete lue."""
+    contenu, out = entree["contenu"], []
+    suivante = src.texte(entree["suivante"])["segments"] if entree.get("suivante") else None
+    ailleurs = {m["uid"] for m in src.par_contenu.get(entree.get("suivante"), [])}
+    for m in src.par_contenu.get(contenu, []):
+        ligne = src.lignes[m["uid"]]
+        if suivante is None or not (m["uid"] in ailleurs or repris(m, ligne, contenu, suivante)):
+            out.append((m, fragments(m, ligne, contenu), None))
+    vues, segments = {m["uid"] for m, *_ in out}, src.texte(contenu)["segments"]
+    for ancien in entree.get("anciens") or []:
+        for m in src.par_contenu.get(ancien, []):
+            if m["uid"] not in vues and (f := repris(m, src.lignes[m["uid"]], ancien, segments)):
+                vues.add(m["uid"])
+                out.append((m, f, src.releve(m, ancien)))
+    return out
 
 
 # --- Place exacte des lettres -------------------------------------------------------------------------------------------
@@ -164,6 +211,10 @@ class LecturePDF:
 
     def __len__(self) -> int:
         return len(self.pdf.pages)
+
+    def taille(self, n: int) -> tuple[float, float]:
+        x0, y0, x1, y1 = self.pdf.pages[n - 1].cropbox
+        return x1 - x0, y1 - y0
 
     def page(self, n: int) -> dict[str, Any]:
         if n not in self.lues:
@@ -574,10 +625,10 @@ def construire(entree: dict[str, Any], src: Sources, deja: Path | None = None) -
         page_html.terminer()
         fidele = [s["text"] for s in page_html.segments] == [s["text"] for s in segments]
     propositions, ancres_html = [], {}
-    for m in src.par_contenu.get(contenu, []):
+    for m, siens, lu in passages(entree, src):
         ligne = src.lignes[m["uid"]]
         situes, manques = [], []
-        for f in fragments(m, ligne, contenu):
+        for f in siens:
             s = segments[rang[f["segment"]]] if f["segment"] in rang else None
             if s is None and f.get("suite"):   # suite sur la page voisine : connue par son texte, donc une seule fois ou pas du tout
                 s = next((x for x in segments if x.get("page") == f["page"]), None)
@@ -588,7 +639,7 @@ def construire(entree: dict[str, Any], src: Sources, deja: Path | None = None) -
             place = {"p": f["page"] or 1, "s": f["segment"], "d": f["debut"], "f": f["fin"], "q": f["citation"],
                      **({"m": 1} if f["montre"] else {}), **({"suite": 1} if f.get("suite") else {})}
             if s is None or f["debut"] is None or s["text"][f["debut"]:f["fin"]] != f["citation"]:
-                manques.append({**place, "raison": "citation_absente"})
+                manques.append({**place, "raison": "autre_version" if f.get("autre") else "citation_absente"})
                 continue
             place["i"] = rang[s["id"]]   # le texte restitue la situe toujours : meme quand la page d'origine ne le permet pas
             if pdf is not None:
@@ -612,7 +663,7 @@ def construire(entree: dict[str, Any], src: Sources, deja: Path | None = None) -
                     ancres_html.setdefault(len(propositions), []).extend(morceaux)
             situes.append(place)
         if situes or manques:
-            propositions.append({"id": m["uid"], "e": empreinte_citation(ligne), "f": situes, **({"x": manques} if manques else {})})
+            propositions.append({"id": m["uid"], "e": empreinte_citation(ligne), "f": situes, **({"x": manques} if manques else {}), **({"lu": lu[:10]} if lu else {})})
     # Ordre de lecture : la premiere place connue. Le numero d'une ancre HTML suit la proposition.
     ordre = sorted(range(len(propositions)), key=lambda k: min(((f["i"], f["d"]) for f in propositions[k]["f"]), default=(10 ** 9, 0)) + (propositions[k]["id"],))
     propositions = [propositions[k] for k in ordre]
@@ -621,8 +672,8 @@ def construire(entree: dict[str, Any], src: Sources, deja: Path | None = None) -
         images = images_deja(deja and deja / entree["cle"], contenu, len(pdf)) or images_pdf(brut)
         pages = []
         for n in range(1, len(pdf) + 1):
-            p = pdf.page(n)
-            pages.append({"n": n, "l": round(p["l"], 2), "h": round(p["h"], 2)})
+            l, h = pdf.taille(n)   # sans lire les lettres d'une page que rien ne cite
+            pages.append({"n": n, "l": round(l, 2), "h": round(h, 2)})
             for largeur, octets_image in images[n - 1].items():
                 fichiers[f"page-{n}-{largeur}.webp"] = octets_image
             fichiers[f"texte-{n}.json"] = octets([{"i": i, "t": s["text"]} for i, s in enumerate(segments) if s.get("page") == n])
@@ -646,7 +697,7 @@ def construire(entree: dict[str, Any], src: Sources, deja: Path | None = None) -
     fiche = {"cle": entree["cle"], "c": entree["candidat"], "titre": entree["titre"], "url": entree["url"], "date": entree.get("date"),
              "version_outil": VERSION, "format": texte["format"], "contenu": contenu, "document_id": entree["document_id"],
              "collecte": (courant.get("downloaded_at") if courant.get("content_hash") == contenu else collecte) or None,
-             "remplace": bool(courant) and courant.get("content_hash") != contenu,
+             "remplace": bool(courant) and courant.get("content_hash") != contenu, **({"suivante": entree["cle"].rsplit("-", 1)[0]} if entree.get("suivante") else {}),
              "rendu": rendu, "pages": pages, "propositions": propositions}
     fichiers["document.json"] = octets(fiche)
     return {**fiche, "manquantes": manques_rendu}, fichiers
@@ -659,8 +710,9 @@ def etat(p: dict[str, Any], original_demande: bool = True) -> str:
     return "absent" if not places else "complet" if len(places) == total else "partiel"
 
 
-def cle_de(candidat: str, document_id: str) -> str:
-    return f"{candidat}-{document_id[:6]}"
+def cle_de(candidat: str, document_id: str, ancienne: str = "") -> str:
+    """`ancienne` : contenu d'une version remplacee, inscrite a part."""
+    return f"{candidat}-{document_id[:6]}" + (f"-{ancienne[:4]}" if ancienne else "")
 
 
 def index_de(fiches: list[dict[str, Any]]) -> dict[str, Any]:
@@ -671,11 +723,15 @@ def index_de(fiches: list[dict[str, Any]]) -> dict[str, Any]:
         for f in fiches]}
 
 
+def verifier_cle(entree: dict[str, Any]) -> None:
+    if entree["cle"] != cle_de(entree["candidat"], entree["document_id"], entree["contenu"] if entree.get("suivante") else ""):
+        raise ValueError(f"Clé inattendue : {entree['cle']}.")
+
+
 def tout_construire(liste: list[dict[str, Any]], src: Sources, deja: Path | None = None) -> tuple[list[dict[str, Any]], dict[str, bytes]]:
     fiches, fichiers = [], {}
     for entree in liste:
-        if entree["cle"] != cle_de(entree["candidat"], entree["document_id"]):
-            raise ValueError(f"Clé inattendue : {entree['cle']}.")
+        verifier_cle(entree)
         fiche, siens = construire(entree, src, deja)
         fiches.append(fiche)
         fichiers.update({f"{entree['cle']}/{nom}": o for nom, o in siens.items()})
@@ -683,29 +739,109 @@ def tout_construire(liste: list[dict[str, Any]], src: Sources, deja: Path | None
     return fiches, fichiers
 
 
-def fiche_de(contenu: str, src: Sources) -> dict[str, Any]:
-    """Entree de la liste pour un contenu archive, d'apres la base et l'export (aucun fait saisi a la main)."""
-    s = next((s for m in src.par_contenu.get(contenu, []) for v in reversed(m["versions"]) for s in v.get("sources") or []
-              if s.get("content_hash") == contenu), None)
+# Un document a la fois, dans plusieurs processus : les images d'un corpus entier ne tiendraient pas en memoire.
+_SRC: Sources | None = None
+
+
+def _ouvrir(sources: Path, ici: Path) -> None:
+    global _SRC
+    _SRC = Sources(sources, ici)
+
+
+def _traiter(entree: dict[str, Any], sortie: Path, action: str) -> tuple[dict[str, Any], int, int, list[str]]:
+    """Construit un document, puis l'ecrit (« generer ») ou le compare a ce qui est ecrit (« controler »). Rend sa fiche, le nombre et le
+    poids de ses fichiers, et les ecarts. « controler » refait aussi les images ; sinon, celles d'un contenu inchange sont reprises."""
+    verifier_cle(entree)
+    fiche, fichiers = construire(entree, _SRC, None if action == "controler" else sortie)
+    lieu, ecarts = sortie / entree["cle"], []
+    presents = {p.name for p in lieu.iterdir()} if lieu.is_dir() else set()
+    if action == "generer":
+        lieu.mkdir(parents=True, exist_ok=True)
+        for nom, contenu in fichiers.items():
+            if nom not in presents or (lieu / nom).read_bytes() != contenu:
+                (lieu / nom).write_bytes(contenu)
+        for nom in presents - set(fichiers):   # restes d'une generation precedente, dans le seul dossier que ce script ecrit
+            (lieu / nom).unlink()
+    elif action == "controler":
+        ecarts = [f"{entree['cle']}/{n}" for n, o in fichiers.items() if n not in presents or (lieu / n).read_bytes() != o]
+        ecarts += [f"{entree['cle']}/{n}" for n in sorted(presents - set(fichiers))]
+    return fiche, len(fichiers), sum(map(len, fichiers.values())), ecarts
+
+
+def traiter(liste: list[dict[str, Any]], sources: Path, racine: Path, action: str, processus: int = 4) -> tuple[list[dict[str, Any]], int, int, list[str]]:
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    sortie, faits, t = racine / DOSSIER, {}, time.monotonic()
+    # les plus lourds d'abord : sinon le plus gros PDF finirait seul
+    poids = lambda e: -((sources / "corpus_programmes/documents" / f"{e['contenu']}.bin").stat().st_size)
+    with ProcessPoolExecutor(processus, initializer=_ouvrir, initargs=(sources, racine)) as pool:
+        attente = {pool.submit(_traiter, e, sortie, action): e["cle"] for e in sorted(liste, key=poids)}
+        for i, f in enumerate(as_completed(attente), 1):
+            faits[attente[f]] = f.result()
+            if i % 50 == 0:
+                print(f"... {i} / {len(liste)} documents, {time.monotonic() - t:.0f} s", flush=True)
+    rendus = [faits[e["cle"]] for e in liste]
+    return [r[0] for r in rendus], sum(r[1] for r in rendus) + 1, sum(r[2] for r in rendus), [x for r in rendus for x in r[3]]
+
+
+def fiche_de(contenu: str, src: Sources, document_id: str | None = None, anciens: Iterable[str] = ()) -> dict[str, Any]:
+    """Entree de la liste pour un contenu archive, d'apres la base et l'export (aucun fait saisi a la main). `document_id` et `anciens` :
+    un document dont la derniere version n'est citee par aucune mesure, mais des versions precedentes le sont."""
+    connus = [contenu, *anciens]
+    s = next((s for c in connus for m in src.par_contenu.get(c, []) for v in reversed(m["versions"]) for s in v.get("sources") or []
+              if s.get("content_hash") == c and document_id in (None, s["document_id"])), None)
     if not s:
         raise ValueError(f"Aucune proposition publiée ne vient du contenu {contenu[:12]}.")
-    candidat = next(m["candidate_id"] for m in src.par_contenu[contenu])
+    candidat = next(m["candidate_id"] for c in connus for m in src.par_contenu.get(c, []))
     connue = next((x for x in src.export.get("sources") or [] if x["id"] == s["document_id"]), {})
     return {"cle": cle_de(candidat, s["document_id"]), "candidat": candidat, "document_id": s["document_id"], "contenu": contenu,
-            "url": s["source_url"].split("#", 1)[0], "titre": s["source_title"], "date": connue.get("date") or s.get("source_date"),
-            "publication": "prive"}
+            "url": s["source_url"].split("#", 1)[0], "titre": connue.get("titre") or s["source_title"], "date": connue.get("date") or s.get("source_date"),
+            "publication": "prive", **({"anciens": list(anciens)} if anciens else {})}
 
 
-def rapport(fiches: list[dict[str, Any]]) -> None:
+def tous_les_documents(src: Sources) -> list[dict[str, Any]]:
+    """Une entree par document cite : sa derniere version archivee, et a part, les versions dont un passage a disparu depuis. Dans
+    l'ordre des candidats de l'export, le document le plus cite d'abord."""
+    lu = lambda c: (src.corpus / "texts" / f"{c}.json").is_file() and (src.corpus / "documents" / f"{c}.bin").is_file()
+    par: dict[str, dict[str, str]] = {}   # document -> contenu cite -> jour de collecte
+    for contenu, mesures in src.par_contenu.items():
+        for m in mesures:
+            for v in m["versions"]:
+                for s in v.get("sources") or []:
+                    if s.get("content_hash") == contenu:
+                        par.setdefault(s["document_id"], {}).setdefault(contenu, s.get("collected_at") or "")
+    out = []
+    for doc, cites in par.items():
+        cites = {c: j for c, j in cites.items() if lu(c)}
+        ordre = sorted(cites, key=lambda c: (cites[c], c), reverse=True)
+        if not ordre or urlsplit(fiche_de(ordre[0], src, doc)["url"]).scheme not in ("http", "https"):
+            continue   # un fichier depose a la main n'a pas d'adresse a montrer
+        courant = (src.manifeste.get(doc) or {}).get("content_hash")
+        principal = courant if courant and lu(courant) else ordre[0]
+        entree = fiche_de(principal, src, doc, [c for c in ordre if c != principal])
+        reste = [{**{k: v for k, v in entree.items() if k != "anciens"}, "cle": cle_de(entree["candidat"], doc, c), "contenu": c, "suivante": principal}
+                 for c in entree.get("anciens", [])]
+        out += [(entree, n) for n in [len(passages(entree, src))] if n] + [(e, n) for e in reste if (n := len(passages(e, src)))]
+    rang = {c["id"]: i for i, c in enumerate(src.export["candidates"])}
+    out.sort(key=lambda x: (rang.get(x[0]["candidat"], 99), bool(x[0].get("suivante")), -x[1], x[0]["cle"]))
+    return [e for e, _ in out]
+
+
+def rapport(fiches: list[dict[str, Any]], detail: bool = False) -> None:
     for f in fiches:
         etats = [etat(p) for p in f["propositions"]]
         dans_texte = sum(etat(p, False) == "complet" for p in f["propositions"])
         print(f"{f['cle']:<26} {f['format']:<5} {len(f['pages']):>3} p.  {len(etats):>4} propositions : {etats.count('complet')} situées, "
               f"{etats.count('partiel')} en partie, {etats.count('absent')} non situées ; {dans_texte} dans le texte ; rendu {f['rendu']['etat']}"
               + (" ; version remplacée depuis" if f["remplace"] else ""))
-        for p in f["propositions"]:
+        for p in f["propositions"] if detail else ():
             for x in [*(x for x in p["f"] if "raison" in x), *(p.get("x") or [])]:
                 print(f"    {p['id']}, p. {x['p']} : {RAISONS[x['raison']]}")
+
+
+def ecrire_liste(fichier: Path, documents: list[dict[str, Any]]) -> None:
+    """Un document par ligne : la liste se relit et se compare."""
+    lignes = ",\n".join("  " + json.dumps(d, ensure_ascii=False) for d in documents)
+    fichier.write_text(f'{{\n "format": {FORMAT},\n "documents": [\n{lignes}\n ]\n}}\n', encoding="utf-8", newline="\n")
 
 
 def main() -> int:
@@ -714,21 +850,32 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=("plan", "generer", "controler", "ressources", "ajouter"))
     parser.add_argument("contenu", nargs="*", help="Avec « ajouter » : empreintes SHA-256 des contenus")
+    parser.add_argument("--tous", action="store_true", help="Avec « ajouter » : tous les documents cités, une entrée par document")
     parser.add_argument("--racine", type=Path, default=Path("."), help="Dossier où la liste et les fichiers générés sont écrits")
     parser.add_argument("--sources", type=Path, help="Dossier principal (base, export, corpus), lu seulement ; par défaut --racine")
+    parser.add_argument("--processus", type=int, default=4, help="Documents traités à la fois (environ 0,7 Go de mémoire chacun)")
+    parser.add_argument("--detail", action="store_true", help="Écrit chaque passage sans place, et sa raison")
     args = parser.parse_args()
-    liste_fichier, sortie = args.racine / LISTE, args.racine / DOSSIER
-    src = Sources(args.sources or args.racine, args.racine)
+    liste_fichier, sortie, sources = args.racine / LISTE, args.racine / DOSSIER, args.sources or args.racine
     lue = lire(liste_fichier) if liste_fichier.is_file() else {"format": FORMAT, "documents": []}
     if args.action == "ajouter":
+        src = Sources(sources, args.racine)
+        if args.tous:
+            lue["documents"] = tous_les_documents(src)
         connus = {d["contenu"] for d in lue["documents"]}
         lue["documents"] += [fiche_de(c, src) for c in dict.fromkeys(args.contenu) if c not in connus]
-        liste_fichier.write_text(json.dumps(lue, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-        print(f"{len(lue['documents'])} documents dans {LISTE}.")
+        for e in lue["documents"]:
+            verifier_cle(e)
+        if len({e["cle"] for e in lue["documents"]}) != len(lue["documents"]):
+            raise ValueError("Deux documents ont la même clé.")
+        ecrire_liste(liste_fichier, lue["documents"])
+        print(f"{len(lue['documents'])} documents dans {LISTE}, {len({e['candidat'] for e in lue['documents']})} candidats, "
+              f"{sum('suivante' in e for e in lue['documents'])} anciennes versions.")
         return 0
-    # « controler » refait aussi les images ; les autres actions reprennent celles d'un contenu inchange.
-    fiches, fichiers = tout_construire(lue["documents"], src, None if args.action == "controler" else sortie)
-    rapport(fiches)
+    for e in lue["documents"]:
+        verifier_cle(e)
+    fiches, nombre, poids, ecarts = traiter(lue["documents"], sources, args.racine, args.action, args.processus)
+    rapport(fiches, args.detail)
     if args.action == "ressources":
         for f in fiches:
             if f["manquantes"]:
@@ -739,19 +886,20 @@ def main() -> int:
         print("\nRien n'est téléchargé : voir docs/notes/programme_augmente_droits_2027.md avant toute collecte.")
         return 0
     if args.action == "plan":
-        print(f"\nPlan : {len(fichiers)} fichiers, {sum(map(len, fichiers.values())) / 1e6:.1f} Mo dans {DOSSIER}/ avec « generer ».")
+        print(f"\nPlan : {nombre} fichiers, {poids / 1e6:.1f} Mo dans {DOSSIER}/ avec « generer ».")
         return 0
-    presents = {p.relative_to(sortie).as_posix() for p in sortie.rglob("*") if p.is_file()} if sortie.is_dir() else set()
+    index, cles = octets(index_de(fiches)), {e["cle"] for e in lue["documents"]}
+    restes = [p for p in sortie.iterdir() if p.name != INDEX and p.name not in cles] if sortie.is_dir() else []
     if args.action == "controler":
-        ecarts = [n for n, o in fichiers.items() if n not in presents or (sortie / n).read_bytes() != o] + sorted(presents - set(fichiers))
-        print(f"\nContrôle : {len(fichiers)} fichiers refaits, {len(ecarts)} écart(s)." + "".join(f"\n  - {n}" for n in ecarts))
+        ecarts += [p.name for p in restes] + ([] if (sortie / INDEX).is_file() and (sortie / INDEX).read_bytes() == index else [INDEX])
+        print(f"\nContrôle : {nombre} fichiers refaits, {len(ecarts)} écart(s)." + "".join(f"\n  - {n}" for n in ecarts[:40]))
         return 1 if ecarts else 0
-    for nom, contenu in fichiers.items():
-        (sortie / nom).parent.mkdir(parents=True, exist_ok=True)
-        (sortie / nom).write_bytes(contenu)
-    for nom in presents - set(fichiers):   # restes d'une generation precedente, dans le seul dossier que ce script ecrit
-        (sortie / nom).unlink()
-    print(f"\n{len(fichiers)} fichiers écrits dans {DOSSIER}/ ({sum(map(len, fichiers.values())) / 1e6:.1f} Mo).")
+    (sortie / INDEX).write_bytes(index)   # en dernier : le serveur ne relit les documents que si l'index change
+    for p in restes:   # un document retire de la liste
+        for f in p.iterdir():
+            f.unlink()
+        p.rmdir()
+    print(f"\n{nombre} fichiers écrits dans {DOSSIER}/ ({poids / 1e6:.1f} Mo).")
     return 0
 
 

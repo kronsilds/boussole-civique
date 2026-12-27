@@ -1,6 +1,7 @@
 """Programmes annotes : la place d'une citation est exacte ou n'est pas dite, la page archivee est inerte, et rien ne sort de ce PC.
 
 Aucun reseau, aucun appel. Les tests qui lisent un PDF demandent pdfplumber, pypdfium2 et Pillow, facultatifs."""
+import hashlib
 import http.client
 import importlib.util
 import json
@@ -353,7 +354,76 @@ class PasPublie(unittest.TestCase):
         for d in PR.lire(ici / PR.LISTE)["documents"]:
             self.assertEqual(d["publication"], "prive")
             self.assertRegex(d["url"], r"^https?://[^#]+$")
-            self.assertEqual(set(d), {"cle", "candidat", "document_id", "contenu", "url", "titre", "date", "publication"})   # aucun texte de tiers
+            self.assertEqual(set(d) - {"anciens", "suivante"}, {"cle", "candidat", "document_id", "contenu", "url", "titre", "date", "publication"})   # aucun texte de tiers
+            for h in (*d.get("anciens", []), *([d["suivante"]] if "suivante" in d else [])):
+                self.assertRegex(h, r"^[0-9a-f]{64}$")
+
+    def test_la_liste_couvre_tous_les_candidats_publies(self):
+        ici = Path(PR.__file__).parent
+        documents = PR.lire(ici / PR.LISTE)["documents"]
+        self.assertGreaterEqual(len({d["candidat"] for d in documents}), 22)
+        self.assertEqual(len({d["cle"] for d in documents}), len(documents))
+        self.assertEqual(len({d["document_id"] for d in documents if "suivante" not in d}), sum("suivante" not in d for d in documents))   # une entree par document
+
+
+@unittest.skipUnless(OUTILS, "pdfplumber, pypdfium2 et Pillow requis")
+class Versions(unittest.TestCase):
+    """Un document change : ses citations sont reprises dans la derniere version si elles y sont encore, mot pour mot et une seule fois."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+        X.atelier(self.dir)
+        ancien = next(d for d in PR.lire(self.dir / PR.LISTE)["documents"] if d["candidat"] == "b")
+        self.ancien, self.doc = ancien["contenu"], ancien["document_id"]
+        # la nouvelle version : une mesure retiree (m-b-2), une phrase redite (m-b-10), le reste intact
+        page = (X.PIEGES.replace("<li>Creer un impot sur les tres grandes fortunes.</li>", "")
+                .replace("<p>Ouvrir une ecole dans chaque village.</p>", "<p>Ouvrir une ecole dans chaque village.</p><p>Bis : Ouvrir une ecole dans chaque village.</p>")).encode()
+        self.nouveau = hashlib.sha256(page).hexdigest()
+        (self.dir / f"corpus_programmes/documents/{self.nouveau}.bin").write_bytes(page)
+        forme, lus = X.P.extract_text(page, "text/html", None)
+        X.ecrire(self.dir / f"corpus_programmes/texts/{self.nouveau}.json", {"content_hash": self.nouveau, "format": forme, "segments": [{**s, "id": f"n{i:05d}"} for i, s in enumerate(lus)]})
+        manifeste = PR.lire(self.dir / "corpus_programmes/manifest.json")
+        manifeste["documents"][self.doc] = {"content_hash": self.nouveau, "downloaded_at": "2026-12-20T10:00:00+00:00"}
+        X.ecrire(self.dir / "corpus_programmes/manifest.json", manifeste)
+        base = PR.lire(self.dir / "donnees/base_2027.json")
+        for m in base["mesures"]:
+            for s in m["versions"][-1]["sources"]:
+                s["collected_at"] = "2026-12-01T10:00:00+00:00"
+        X.ecrire(self.dir / "donnees/base_2027.json", base)
+        self.src = PR.Sources(self.dir)
+
+    def test_une_entree_par_document_et_l_ancienne_pour_ce_qui_a_disparu(self):
+        liste = [d for d in PR.tous_les_documents(self.src) if d["candidat"] == "b"]
+        self.assertEqual([(d["contenu"], "suivante" in d) for d in liste], [(self.nouveau, False), (self.ancien, True)])
+        self.assertEqual((liste[0]["anciens"], liste[1]["suivante"], liste[1]["cle"]), ([self.ancien], self.nouveau, f"{liste[0]['cle']}-{self.ancien[:4]}"))
+        (neuf, _), (vieux, _) = (PR.construire(d, self.src) for d in liste)
+        ids = lambda f: {p["id"] for p in f["propositions"]}
+        self.assertEqual(ids(vieux), {"m-b-2", "m-b-10"})          # retiree, ou plus unique : on ne choisit pas a sa place
+        self.assertEqual(ids(neuf) & ids(vieux), set())
+        p = next(p for p in neuf["propositions"] if p["id"] == "m-b-1")
+        self.assertEqual((p["lu"], "raison" in p["f"][0]), ("2026-12-01", False))
+        self.assertFalse(neuf["remplace"])
+        self.assertTrue(vieux["remplace"])
+
+    def test_un_fichier_sans_adresse_publique_n_entre_pas(self):
+        for m in self.src.base["mesures"]:
+            for s in m["versions"][-1]["sources"]:
+                if m["uid"].startswith("m-d-"):
+                    s["source_url"] = "file:///C:/depot/note.pdf"
+        self.assertEqual({d["candidat"] for d in PR.tous_les_documents(self.src)}, {"a", "b"})
+
+    def test_generer_puis_controler_en_ligne_de_commande(self):
+        PR.ecrire_liste(self.dir / PR.LISTE, PR.tous_les_documents(self.src))
+        with mock.patch("sys.stdout"):
+            for action, code in (("generer", 0), ("controler", 0)):
+                with mock.patch("sys.argv", ["programmes_2027.py", action, "--racine", str(self.dir), "--processus", "2"]):
+                    self.assertEqual(PR.main(), code)
+            cle = PR.lire(self.dir / PR.LISTE)["documents"][-1]["cle"]
+            (self.dir / PR.DOSSIER / cle / "document.json").write_text("{}", encoding="utf-8")
+            with mock.patch("sys.argv", ["programmes_2027.py", "controler", "--racine", str(self.dir), "--processus", "2"]):
+                self.assertEqual(PR.main(), 1)
 
 
 if __name__ == "__main__":

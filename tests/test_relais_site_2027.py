@@ -212,6 +212,7 @@ class SiteDansLaPage(TI.ProgrammeTests):
         with mock.patch.dict(RL.FOURNISSEURS, {SITE: (POLICE,)}, clear=True):
             pg.reels, relais = RL.ouvrir([d for d in pg.documents.values() if d["url"].endswith("/web")], 0, port, cls.faux)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
+        cls.relais = relais
         for s in (srv, *relais):
             cls.addClassCleanup(s.server_close)
             cls.addClassCleanup(s.shutdown)
@@ -342,12 +343,87 @@ class SiteDansLaPage(TI.ProgrammeTests):
         self.page.locator(".pg-texte").wait_for()
         self.page.go_back()
 
-    def test_telephone(self):
-        page = self.ouvrir(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    def test_site_au_telephone(self):
+        self.page = page = self.ouvrir(viewport={"width": 414, "height": 715}, is_mobile=True, has_touch=True)
         cadre = self.site(page)
+        haut = lambda: page.locator("iframe.pg-site").bounding_box()["height"]
+        self.assertEqual(haut(), 715 - 48)
         self.forme(cadre, "m-b-2").tap()
-        page.locator(".pg-fiche.ouverte #detail", has_text="Impôt sur la fortune").wait_for()
-        self.assertGreater(page.locator("iframe.pg-site").bounding_box()["height"], 150)   # la feuille ouverte laisse voir la page
+        poignee = page.locator(".pg-poignee", has_text="Impôt sur la fortune")
+        poignee.wait_for()
+        self.assertEqual((page.locator(".pg-fiche.ouverte").count(), haut()), (0, 715 - 48))   # le tiroir se pose dessus, la page ne bouge pas
+        # le visiteur descend : la barre et le tiroir s'effacent, la page prend tout l'ecran
+        for _ in range(4):
+            page.frames[1].evaluate("dispatchEvent(new WheelEvent('wheel')); scrollBy(0, 60)")
+            page.wait_for_timeout(80)
+        self.attendre("document.querySelector('.pg').matches('.plein')")
+        self.assertEqual(haut(), 715)
+        self.attendre("!document.querySelector('.pg').matches('.defile')")
+        poignee.tap()
+        page.locator(".pg-fiche.ouverte #detail .fiche-titre", has_text="Impôt sur la fortune").wait_for()
+        page.locator(".pg-poignee").tap()
+        self.attendre("!document.querySelector('.pg-fiche.ouverte')")
+        self.assertEqual(haut(), 715 - 48)
+
+    def remplacer(self, reponse):
+        """Une autre page a la meme adresse, le temps d'un test ; le relais oublie celle qu'il gardait."""
+        def oublier():
+            self.faux.pages.pop((SITE, "/web"), None)
+            self.relais[0].atlas.memoire.clear()
+        oublier()
+        self.faux.pages[(SITE, "/web")] = reponse
+        self.addCleanup(oublier)
+
+    # --- une page dont tout est ferme : l'agent se sert des commandes du site
+    def test_ouvre_par_les_commandes_du_site(self):
+        corps = """<p id="haut">Supprimer tous les impots de production des entreprises.</p><div style="height:1500px"></div>
+          <div class="question"><div class="titre" style="cursor:pointer" onclick="this.nextElementSibling.style.display='block'">Fortune</div><div class="reponse" style="display:none"><p>Creer un impot sur les tres grandes fortunes.</p></div></div>
+          <section><ol id="liste"><li>Un</li><li hidden>Deux</li><li hidden>Garder les impots au niveau actuel.</li></ol><button id="plus" onclick="document.querySelector('#liste [hidden]').hidden=false">Charger plus de mesures</button></section>
+          <div style="height:900px"></div><div id="voile" style="opacity:0"><p>Construire des barrages dans les vallees du pays.</p></div>
+          <div class="carte" style="position:relative;margin-top:900px"><p>Ouvrir une ecole dans chaque village.</p><a id="dessus" href="/autre" style="position:absolute;inset:0"></a></div>
+          <form><button id="piege" onclick="document.documentElement.dataset.piege='oui'">Voir toutes les mesures</button></form><div style="height:900px"></div>
+          <script>new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting)e.target.style.opacity=1})).observe(document.getElementById("voile"))</script>"""
+        self.remplacer((200, {"content-type": "text/html; charset=utf-8"}, f"<!doctype html><html><head><title>Bob</title></head><body>{corps}</body></html>".encode()))
+        cadre = self.site()
+        visible = """id => { const g = document.querySelector('atlas-contours').shadowRoot.querySelector(`.pg-forme[data-id="${id}"]`), r = g?.getBoundingClientRect(); return !!r && r.top > 0 && r.bottom < innerHeight; }"""
+        for titre, uid in (("Impôt sur la fortune", "m-b-2"), ("Impôts gardés", "m-b-3"), ("Barrages", "m-b-5"), ("Écoles de village", "m-b-10")):
+            with self.subTest(titre):
+                self.page.locator(".pg-ouvre-liste").click()
+                self.page.locator(".pg-menu li > button", has_text=titre).click()
+                fin = time.monotonic() + 8
+                while not self.page.frames[1].evaluate(visible, uid) and time.monotonic() < fin:
+                    self.page.wait_for_timeout(80)
+                self.assertTrue(self.page.frames[1].evaluate(visible, uid))
+        self.assertIsNone(self.page.frames[1].evaluate("document.documentElement.dataset.piege || null"))   # jamais un bouton de formulaire
+        # un lien transparent couvre la carte : le contour se survole et se choisit quand meme, le lien n'est pas suivi
+        self.page.wait_for_timeout(1700)
+        self.page.locator("#detail .fiche-fermer").click()
+        b = cadre.locator(".carte p").bounding_box()
+        self.page.mouse.move(b["x"] + 40, b["y"] + 8)
+        self.page.mouse.move(b["x"] + 44, b["y"] + 9)
+        self.page.locator(".pg-etat", has_text="Aperçu").wait_for()
+        self.page.mouse.click(b["x"] + 44, b["y"] + 9)
+        self.attendre("location.search.includes('proposition=m-b-10')")
+        self.assertEqual(self.page.locator(".pg-lien").count(), 0)
+
+    def test_page_refusee_l_archive_vient_aussitot(self):
+        for reponse in ((307, {"content-type": "text/html"}, b"<script>controle()</script>"), (403, {"content-type": "text/html"}, b"non"), (302, {"location": "https://ailleurs.invalid/"}, b"")):
+            with self.subTest(reponse[0]):
+                self.remplacer(reponse)
+                self.page = self.ouvrir()
+                debut = time.monotonic()
+                self.page.goto(f"{self.base}/programme/{self.cles['web']}")
+                self.page.locator(".pg-avis", has_text="n’a pas répondu").first.wait_for()
+                self.assertLess(time.monotonic() - debut, 8)
+                self.assertEqual(self.page.locator("iframe.pg-site").count(), 0)
+                self.erreurs.clear()   # le navigateur note la page refusee
+
+    def test_lien_vers_un_document_de_la_liste_s_ouvre_ici(self):
+        page = PAGE.replace("https://tiers.invalid/don", f"https://{SITE}/delta#partie")
+        self.remplacer((200, {"content-type": "text/html; charset=utf-8"}, page.encode()))
+        self.site().locator("#dehors").click()
+        self.page.locator(".pg-l1 b", has_text="Dan Delta").wait_for()
+        self.assertEqual(self.page.locator(".pg-lien").count(), 0)
 
 
 for nom in [n for n in dir(TI.ProgrammeTests) if n.startswith("test_")]:

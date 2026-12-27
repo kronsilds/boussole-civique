@@ -59,6 +59,7 @@ FICHIERS_DIRECT = {"ancrage.js": JS, "pdf.js": JS, "contours.js": JS, "direct.cs
 SCRIPTS_DIRECT, FEUILLES_DIRECT = ("ancrage.js", "pdf.js", "contours.js"), ("direct.css", "contours.css")
 # Le lecteur de PDF travaille dans son propre fil : lui seul peut compiler du WebAssembly (images JPEG 2000), et il ne parle qu'a ce serveur.
 CSP_LECTEUR = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
+PREMIERS = 8   # documents d'un candidat montres d'emblee dans la liste
 AUTOUR = 90   # caracteres donnes de chaque cote d'une citation, pour departager deux passages identiques
 REPERE = re.compile(r'<span data-ancre="[0-9 ]+">([^<]*)</span>')
 CLE = re.compile(r"[a-z0-9-]{3,60}")
@@ -121,8 +122,8 @@ class Programmes:
             documents[cle] = json.loads((lieu / "document.json").read_text(encoding="utf-8"))
             for n in range(1, len(documents[cle]["pages"]) + 1):
                 fichiers[f"{RACINE}donnees/{cle}/{n}.json"] = (lieu / f"texte-{n}.json", "application/json; charset=utf-8")
-                for image in sorted(lieu.glob(f"page-{n}-*.webp")):
-                    fichiers[f"{RACINE}images/{cle}/{image.name.removeprefix('page-')}"] = (image, "image/webp")
+            for image in lieu.glob("page-*.webp"):
+                fichiers[f"{RACINE}images/{cle}/{image.name.removeprefix('page-')}"] = (image, "image/webp")
             if (lieu / "instantane.html").is_file():
                 fichiers[f"{RACINE}instantane/{cle}"] = (lieu / "instantane.html", "text/html; charset=utf-8")
         self.documents, self.fichiers, self.cle_index, self.joints, self.corpus = documents, fichiers, etat, {}, None
@@ -161,7 +162,8 @@ class Programmes:
                 corpus[p["c"]][p["st"]] = corpus[p["c"]].get(p["st"], 0) + 1
         return {**({"direct": True} if self.archive else {}), **({"reels": self.reels} if self.archive and self.reels else {}),
                 "documents": [{**{k: d.get(k) for k in ("cle", "c", "titre", "url", "date", "format", "collecte", "remplace")},
-                               "version": d["contenu"][:12], "pages": len(d["pages"]), "n": len(d["propositions"]), "sujets": self.sujets_de(cle)}
+                               "version": d["contenu"][:12], "pages": len(d["pages"]), "n": len(d["propositions"]), "sujets": self.sujets_de(cle),
+                               **({"ancienne": 1} if d.get("suivante") else {})}
                               for cle, d in self.documents.items()],
                 "candidats": {c: {k: self.corpus.candidats[c].get(k) for k in ("name", "last_name", "color", "color_sombre", "status")}
                               for c in sorted(ids) if c in self.corpus.candidats},
@@ -231,10 +233,11 @@ class Programmes:
                 continue   # plus publiee : ni contour, ni mention
             actuelle = empreinte_citation(ligne) == p["e"]
             r = self.corpus.porteuse(p["id"])
-            lignes.append({**ligne_publique(ligne), "f": p["f"] if actuelle else [], **({"x": p["x"]} if p.get("x") and actuelle else {}),
+            lignes.append({**ligne_publique(ligne), "f": p["f"] if actuelle else [], **({"x": p["x"]} if p.get("x") and actuelle else {}), **({"lu": p["lu"]} if p.get("lu") else {}),
                            **({} if actuelle else {"perimee": 1}),
                            **({"ref": ligne_publique(r)} if r and r["id"] != p["id"] else {})})
         return {**{k: d.get(k) for k in ("cle", "c", "titre", "url", "date", "format", "collecte", "remplace", "rendu", "pages", "document_id")},
+                **({"ancienne": 1, "suivante": d["suivante"]} if d.get("suivante") else {}),
                 "version": d["contenu"][:12], "contenu": d["contenu"], "propositions": lignes}
 
     def fiches_sujets(self, ids: set[str]) -> dict[str, Any]:
@@ -340,13 +343,18 @@ def page_liste(pg: Programmes) -> str:
     lignes = ""
     for cid in (c for c in corpus.candidats if c in par):
         c = corpus.candidats[cid]
-        liens = "".join(f'<li><a href="{RACINE}{PC.e(cle)}">{PC.e(d["titre"])}</a><span class="muted">{format_mots(d)}'
-                        f'{", " + PC.e(PC.date_fr(d["date"])) if PC.date_fr(d["date"]) else ""} · {PC.pluriel(len(d["propositions"]))}</span></li>'
-                        for cle, d in par[cid])
-        lignes += f'<section {PC.teinte(c)} id="{PC.e(cid)}"><h2>{PC.etoile()}{PC.e(c["name"])}</h2><ul class="docs">{liens}</ul></section>'
+        liens = [f'<li><a href="{RACINE}{PC.e(cle)}">{PC.e(d["titre"])}</a><span class="muted">{format_mots(d)}'
+                 f'{", " + PC.e(PC.date_fr(d["date"])) if PC.date_fr(d["date"]) else ""}{", version du " + PC.e(PC.date_fr((d["collecte"] or "")[:10])) if d.get("suivante") else ""}'
+                 f' · {PC.pluriel(len(d["propositions"]))}</span></li>'
+                 for cle, d in sorted(par[cid], key=lambda x: (bool(x[1].get("suivante")), -len(x[1]["propositions"])))]
+        n, reste = len(liens), liens[PREMIERS:] if len(liens) > PREMIERS + 2 else []
+        liens = liens[:n - len(reste)]
+        suite = f'<details><summary>Voir les {len(reste)} autres documents</summary><ul class="docs">{"".join(reste)}</ul></details>' if reste else ""
+        lignes += (f'<section {PC.teinte(c)} id="{PC.e(cid)}"><h2>{PC.etoile()}{PC.e(c["name"])} <span class="muted">{n} document{"s" if n > 1 else ""}</span></h2>'
+                   f'<ul class="docs">{"".join(liens)}</ul>{suite}</section>')
     corps = ('<main><div class="tete"><h1>Lire les programmes, propositions en contour</h1><p>Le document de campagne, tel qu’il a été '
              'archivé, avec la place exacte de chaque proposition relevée par l’Atlas. Chaque page se met en regard d’une autre.</p>'
-             f'<p class="muted">Aperçu local : {len(pg.documents)} document{"s" if len(pg.documents) > 1 else ""}. Ces textes appartiennent à leurs auteurs.</p></div>'
+             f'<p class="muted">Aperçu local : {len(pg.documents)} document{"s" if len(pg.documents) > 1 else ""}, {len(par)} candidat{"s" if len(par) > 1 else ""}. Ces textes appartiennent à leurs auteurs.</p></div>'
              + (lignes or "<p>Aucun document généré sur cette machine.</p>") + "</main>")
     return _gabarit("Lire les programmes · Atlas des programmes 2027", PC.fil(("/", "Constellation"), (PC.RACINE, "Candidats"), (None, "Lire les programmes")), corps)
 

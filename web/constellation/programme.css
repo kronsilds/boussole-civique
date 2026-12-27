@@ -36,12 +36,12 @@ background:var(--carte);color:var(--encre);font:500 13px/1.35 "Segoe UI",system-
 .pg-doc,.pg-fiche{min-width:0;min-height:0;display:flex;flex-direction:column}
 .pg-doc{background:var(--carte);border:1px solid var(--trait);border-radius:16px;box-shadow:var(--ombre);overflow:hidden}
 .pg-doc-tete{flex:none;padding:9px 12px;border-bottom:1px solid var(--trait);display:grid;gap:6px}
-.pg-l1{display:flex;align-items:center;gap:6px;min-width:0}.pg-l1 b{white-space:nowrap}.pg-l1 .pg-choix{flex:1;min-width:0;text-overflow:ellipsis}
+.pg-l1{display:flex;align-items:center;gap:6px;min-width:0}.pg-l1 b{white-space:nowrap}.pg-l1 .pg-choix{flex:1;min-width:0}
 .pg-l2{margin:0;font-size:12.5px;color:var(--gris);overflow-wrap:anywhere}
 .pg-l3{flex-wrap:wrap}
 .pg-lettre{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:6px;border:1px solid var(--encre);font:600 12px/1 "Segoe UI",system-ui,sans-serif;color:var(--encre);background:var(--carte)}
 .pg-avis{margin:0;padding:6px 10px;border-radius:8px;background:var(--creux);color:var(--texte);font-size:12.5px;line-height:1.45}
-.pg-defile{position:relative;flex:1;min-height:0;overflow:auto;padding:12px;background:var(--creux);overscroll-behavior:contain}
+.pg-defile{position:relative;flex:1;min-height:0;overflow:auto;padding:12px;background:var(--creux);overscroll-behavior:contain;overflow-anchor:none}
 .pg-pied{flex:none;padding:5px 12px;border-top:1px solid var(--trait);font-size:12px;color:var(--gris)}
 .pg-attente{text-align:center;color:var(--gris);padding:24px}
 
@@ -85,11 +85,15 @@ background:var(--carte);color:var(--encre);font:500 13px/1.35 "Segoe UI",system-
 .pg-ouvre-liste{gap:.35em;flex:none}.pg-ouvre-liste::after{content:"";width:6px;height:6px;margin:-3px 0 0 4px;border:solid;border-width:0 1.6px 1.6px 0;rotate:45deg}.pg-ouvre-liste[aria-expanded=true]::after{rotate:225deg;margin-top:3px}
 .pg-doc{position:relative}.pg-menu{position:absolute;right:10px;z-index:4;display:flex;flex-direction:column;width:min(560px,100% - 20px);max-height:min(70%,100% - var(--haut,60px) - 12px);padding:8px;gap:6px;border:1px solid var(--trait);border-radius:14px;background:var(--carte);box-shadow:0 10px 34px rgb(30 22 8/.2)}
 .pg-menu input{flex:none;min-height:36px;padding:6px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);color:var(--encre);font:inherit;font-size:14px}
-.pg-menu ul{position:relative;flex:1;min-height:0;margin:0;padding:0;overflow:auto;list-style:none;overscroll-behavior:contain;scrollbar-width:thin;outline:none}.pg-menu li[hidden]{display:none}.pg-menu p{margin:4px 10px 8px}
+.pg-menu ul{position:relative;flex:1;min-height:0;margin:0;padding:0;overflow:auto;list-style:none;overscroll-behavior:contain;scrollbar-width:thin;outline:none}.pg-menu li{content-visibility:auto;contain-intrinsic-size:auto 37px}.pg-menu li[hidden]{display:none}.pg-menu p{margin:4px 10px 8px}
 .pg-menu li>button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:36px;padding:7px 10px;border:0;border-radius:9px;background:none;color:var(--encre);font:inherit;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
 .pg-menu li>button>span{flex:1}.pg-menu li>button:hover{background:var(--creux)}.pg-menu :is(button,input):focus-visible{outline:2px solid var(--encre);outline-offset:-2px}
 .pg-menu [aria-current]{background:var(--creux);font-weight:600}.pg-menu small{flex:none;color:var(--gris);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}.pg-menu b{flex:none;color:var(--rel)}
-@media (max-width:860px){.pg-ouvre-liste>span{display:none}.pg-menu{left:6px;right:6px;width:auto}.pg-menu li>button{min-height:44px}}
+@media (max-width:860px){.pg-ouvre-liste>span{display:none}}
+/* Choisir un document : un candidat, ses documents. */
+.pg-choix{flex:1;min-width:0;justify-content:flex-start;gap:.5em}.pg-choix>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}.pg-choix::after{content:"";flex:none;width:6px;height:6px;margin:-3px 2px 0 4px;border:solid;border-width:0 1.6px 1.6px 0;rotate:45deg}
+.pg-choix[aria-expanded=true]::after{rotate:225deg;margin-top:3px}.pg-choix .fiche-etoile{margin:0}
+.pg-menu .pg-qui>button{align-items:center;font-weight:600}.pg-menu .pg-qui .fiche-etoile{margin:0}.pg-menu .pg-un>button{padding-left:38px}.pg-menu .pg-plus>button{color:var(--gris);text-decoration:underline;text-decoration-color:var(--trait);text-underline-offset:3px}
 
 /* La fiche est celle de la carte (style.css, affichages.css) : ici, sa place dans la page et ce qui l'entoure. */
 .pg .side.pg-fiche{position:static;align-self:stretch;height:auto;gap:8px}
@@ -110,22 +114,46 @@ background:var(--carte);color:var(--encre);font:500 13px/1.35 "Segoe UI",system-
 
 @media (max-width:1180px){.miroir .pg-plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(170px,34%)}
 .miroir .pg-doc[data-cote=B]{order:2}.miroir .pg-fiche{order:3;grid-column:1/-1}}
-/* Au téléphone : le document prend l'écran, la fiche est une feuille qui monte du bas, le miroir montre A ou B. */
+/* Au téléphone, une seule chose défile, et elle prend l'écran : le document sous une barre fine, ou la fiche dans un tiroir ouvert en grand.
+   Le document ne change de taille qu'une fois par geste, quand la barre s'en va ou revient ; tout le reste glisse par-dessus. */
+.pg-ruban,.pg-reglages{display:none}
 @media (max-width:860px){
-.pg-corps .site{padding:6px 10px 2px}.pg-corps .site-titre{font-size:17px}.pg-corps .logo{width:26px}
-main.pg{padding:0 6px 6px;gap:6px}.pg-tete{gap:4px}.pg-fil .fil li:not(:nth-last-child(2)){display:none}.pg-fil li:nth-last-child(2)::before{content:"‹"}.pg-fil{flex-basis:100%}
-.pg-actions{width:100%}.pg-actions .pg-btn{flex:1}.pg-second{display:none}.pg-btn{min-height:36px}.pg-l3 .pg-btn.pg-pas-page{display:none}
-.miroir .pg-cotes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.pg-plan,.miroir .pg-plan{display:flex;flex-direction:column;gap:6px}.pg-doc{flex:1}
+html:has(>.pg-corps),.pg-corps{overscroll-behavior:none}
+main.pg{--ruban:48px;position:relative;display:block;padding:0;overflow:clip}
+.pg-ruban{display:flex;align-items:center;gap:6px;position:absolute;inset:0 0 auto;z-index:6;height:var(--ruban);padding:0 6px;border-bottom:1px solid var(--trait);background:var(--fond,var(--carte))}
+.pg-ruban .pg-btn{min-height:38px}.pg-ruban .pg-petit{flex:none;min-width:38px;font-size:18px;line-height:1}.pg-ruban .pg-choix{flex:1}.pg-ruban .pg-ouvre-liste{padding-inline:10px}
+.pg-ruban .pg-cotes{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:1;min-width:0}.pg-ruban .pg-cotes .pg-btn{display:block;padding-inline:6px;overflow:hidden;text-overflow:ellipsis}
+.pg-reglages{position:absolute;inset:var(--ruban) 0 auto;z-index:6;max-height:calc(100% - var(--ruban) - 20px);overflow:auto;overscroll-behavior:contain;padding:10px 10px 12px;gap:12px;flex-direction:column;border-bottom:1px solid var(--trait);border-radius:0 0 16px 16px;background:var(--carte);box-shadow:0 14px 34px rgb(30 22 8/.24)}
+.regle .pg-reglages{display:flex}
+.pg-reglages .pg-doc-tete{padding:0;border:0;gap:8px}.pg-reglages .pg-tete{gap:0}.pg-reglages .pg-fil{display:none}.pg-reglages .pg-actions{width:100%;gap:6px}
+.pg-reglages .pg-btn{min-height:42px}.pg-reglages .pg-actions .pg-btn{flex:1 1 30%}.pg-l3 .pg-btn.pg-pas-page,.pg-l1 b,main:not(.miroir) .pg-l1{display:none}.pg-l3 .pg-btn{padding-inline:10px}
+main:not(.miroir) .pg-reglages .pg-doc-tete:nth-child(2),.miroir[data-cote=A] .pg-reglages .pg-doc-tete:nth-child(2),.miroir[data-cote=B] .pg-reglages .pg-doc-tete:nth-child(1){display:none}
+.pg-reglages .site{padding:10px 0 0;border-top:1px solid var(--trait);gap:4px}.pg-corps .site-titre{font-size:16px}.pg-corps .logo{width:24px}.pg-reglages .site-nav a,.pg-reglages .nav-plus{min-height:38px;display:inline-flex;align-items:center}.pg-reglages .nav-plus[aria-expanded=false]~a{display:none}
+.pg-plan,.miroir .pg-plan{display:block;position:absolute;inset:0}
+.pg-doc{position:absolute;inset:var(--ruban) 0 0;border:0;border-radius:0;box-shadow:none}.plein .pg-doc{inset:0}
 .miroir[data-cote=A] .pg-doc[data-cote=B],.miroir[data-cote=B] .pg-doc[data-cote=A]{display:none}
-.pg-doc-tete{padding:7px 9px;gap:5px}.pg-l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pg-defile{padding:8px 6px}.pg-pied{display:none}
-.pg-plan:has(.pg-fiche.ouverte) .pg-doc-tete>:not(.pg-l1){display:none}.pg-l1 b{display:none}.pg-l3{flex-wrap:nowrap}.pg-l3 .pg-btn{padding-inline:9px}.pg .side.pg-fiche{flex:none;height:54px;gap:0;background:var(--carte);border:1px solid var(--trait);border-radius:14px;overflow:hidden}.pg .side.pg-fiche.ouverte{height:min(58%,520px)}
-#app .side.pg-fiche .detail{border:0;border-radius:0;box-shadow:none}.pg-barre{padding:4px 10px}.pg-fiche:not(.ouverte) :is(.detail,.pg-barre,.pg-suite){display:none!important}
+.pg-defile{padding:8px 6px 90px}.pg-pied{display:none}.pg-texte{padding-inline:26px 14px}
+.pg-lien{bottom:76px}
+/* le tiroir */
+.pg .side.pg-fiche{position:absolute;inset:8px 0 0;z-index:5;height:auto;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) auto;gap:0;overflow:hidden;border:1px solid var(--trait);border-width:1px 0 0;border-radius:18px 18px 0 0;background:var(--carte);box-shadow:0 -8px 28px rgb(30 22 8/.2);transform:translateY(calc(100% - 64px))}
+.pg .side.pg-fiche.ouverte{transform:none;z-index:7}.pg .side.pg-fiche.vide{transform:translateY(calc(100% + 30px));visibility:hidden}
+.defile .side.pg-fiche:not(.ouverte,.tire){transform:translateY(calc(100% + 30px))}
+.pg-poignee{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;height:64px;padding:8px 6px 0 16px;border:0;background:none;color:var(--encre);font:inherit;text-align:left;cursor:pointer;touch-action:none}
+.pg-poignee::before{content:"";position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;border-radius:9px;background:color-mix(in srgb,var(--encre) 28%,transparent)}
+.pg-poignee>*{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-poignee .muted{font-size:12.5px}.pg-poignee .muted:empty{display:none}.pg-poignee b:has(+:empty){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;font-size:14.5px;line-height:1.25}
+.ouverte .pg-poignee{height:56px}.ouverte .pg-poignee b::before{content:"";display:inline-block;width:8px;height:8px;margin:0 10px 3px 2px;border:solid;border-width:0 1.7px 1.7px 0;rotate:45deg}
+.pg-barre{padding:8px 8px 0 0;gap:4px}.pg-barre .pg-btn{min-width:40px;min-height:40px;font-size:16px}.pg-barre .pg-etat{display:none}
+.pg-fiche:not(.ouverte) .pg-barre :is(.seg,.pg-pas>.muted){display:none}.pg-barre .pg-pas{margin-left:auto}
+.miroir .ouverte .pg-barre{grid-area:2/1/auto/-1;padding:0 10px 8px 14px}.miroir .ouverte .pg-barre .seg button{min-height:36px}
+#app .side.pg-fiche .detail{grid-area:3/1/auto/-1;border:0;border-top:1px solid var(--trait);border-radius:0;box-shadow:none}
+.pg-fiche:not(.ouverte,.tire) .detail{visibility:hidden}
+.pg #detailCorps{padding-bottom:40px}.pg #detailCorps .detail-head{margin:0 -14px 8px;border:0}.pg #detailCorps .fiche-fermer{display:none}
 #app .side .card.pg-suite{max-height:none;margin-top:14px;border-width:1px 0 0;border-radius:0;box-shadow:none;padding-inline:0}
-.pg-poignee{display:flex;flex:none;align-items:center;gap:10px;min-height:52px;padding:6px 14px;border:0;background:none;color:var(--encre);font:inherit;text-align:left;cursor:pointer}
-.pg-poignee{flex-wrap:wrap;align-content:center;gap:0 10px;padding-right:38px;position:relative}.pg-poignee>*{flex:0 0 100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-poignee .muted{font-size:12.5px}.pg-poignee .muted:empty{display:none}
-.pg-poignee::after{content:"";position:absolute;right:16px;top:50%;margin-top:-5px;width:9px;height:9px;border:solid var(--encre);border-width:1.6px 0 0 1.6px;rotate:45deg;translate:0 3px}.ouverte .pg-poignee::after{rotate:225deg;translate:0 -2px}
-.ouverte .pg-poignee{border-bottom:1px solid var(--trait)}
-.pg-texte{padding-inline:26px 14px}}
-@media (max-width:860px) and (prefers-reduced-motion:no-preference){.ouverte .detail{animation:pg-monte .2s ease-out}@keyframes pg-monte{from{opacity:0;translate:0 14px}}}
+/* les listes : tout l'écran sous la barre */
+.pg-menu{inset:0;width:auto;max-height:none;border:0;border-radius:0;box-shadow:none;z-index:8}.pg-menu input{min-height:44px;font-size:16px}.pg-menu li>button{min-height:46px}
+.pg-ruban{transition:none}.plein:not(:has(.pg-ruban :focus-visible)) .pg-ruban{transform:translateY(-102%)}}
+@media (max-width:860px) and (prefers-reduced-motion:no-preference){
+.pg-ruban{transition:transform .2s ease-out}.pg .side.pg-fiche:not(.tire){transition:transform .26s cubic-bezier(.2,.8,.3,1),visibility 0s .26s}.pg .side.pg-fiche:not(.vide){transition-delay:0s}
+.pg-fiche:not(.ouverte,.tire) .detail{transition:visibility 0s .26s}
+.pg-doc{animation:pg-rentre .2s ease-out}.plein .pg-doc{animation-name:pg-sort}@keyframes pg-rentre{from{transform:translateY(-48px)}}@keyframes pg-sort{from{transform:translateY(48px)}}}
 @media print{.pg-corps{height:auto;overflow:visible}.pg-actions,.pg-fiche,.pg-l3{display:none}}

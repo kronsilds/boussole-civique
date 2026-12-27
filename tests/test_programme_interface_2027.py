@@ -73,7 +73,7 @@ class ProgrammeTests(unittest.TestCase):
         page.goto(f"{self.base}/programme/{self.cles.get(doc, doc)}?" + "&".join(f"{k}={self.cles.get(v, v)}" for k, v in q.items()))
         page.locator("main.pret").wait_for()
         page.locator(".pg-doc:visible .pg-calque").first.wait_for(state="attached")
-        page.locator("#detail :is(.fiche-titre, .guide-titre)").wait_for(state="attached")
+        page.locator(":is(#detail .fiche-titre, #detail .guide-titre, .pg-fiche.vide)").first.wait_for(state="attached")
         page.locator("#detailCorps > .muted:only-child", has_text="Chargement").wait_for(state="detached")   # la fiche lit l'export entier
         return page
 
@@ -350,6 +350,7 @@ class ProgrammeTests(unittest.TestCase):
         # le contour est redessine quand B prend sa largeur : mesurer celui du moment, pas un element retenu avant
         self.attendre("""(() => { const g = document.querySelector('.pg-doc[data-cote="B"] .pg-trace.garde'), d = document.querySelector('.pg-doc[data-cote="B"] .pg-defile').getBoundingClientRect();
             const r = g?.getBoundingClientRect(); return !!r && r.height > 0 && r.top >= d.top - 1 && r.bottom <= d.bottom + 1 })()""")
+        self.assertIn("Catégorie de réponse opposée", page.locator(".pg-poignee").inner_text())
         page.locator(".pg-poignee").tap()
         self.assertIn("Catégorie de réponse opposée", page.locator("#detail").inner_text())
         for b in page.locator(".pg button:visible, .pg select:visible").all():
@@ -417,6 +418,107 @@ class ProgrammeTests(unittest.TestCase):
         self.page.locator(".pg-doc[data-cote=B] .pg-ouvre-liste").click()
         ligne = self.page.locator('.pg-menu button[data-rel=oppose]').first
         self.assertEqual((ligne.locator("b").inner_text(), ligne.locator("b").get_attribute("title")), ("≠", "Catégorie de réponse opposée"))
+
+    def telephone(self, **q):
+        self.page = self.ouvrir(viewport={"width": 414, "height": 715}, is_mobile=True, has_touch=True)
+        self.aller("pdf", **q)
+        return self.page
+
+    def test_au_telephone_le_document_a_tout_l_ecran_pendant_le_defilement(self):
+        page = self.telephone(vue="original")
+        haut = lambda: page.locator(".pg-doc:visible").bounding_box()["height"]
+        self.assertEqual((haut(), page.locator(".pg-fiche.vide").count(), page.locator(".site:visible").count()), (715 - 48, 1, 0))   # ni tiroir, ni bandeau
+        defile = "([dy, n]) => { const d = document.querySelector('.pg-doc .pg-defile'); d.dispatchEvent(new WheelEvent('wheel')); d.scrollBy(0, dy); }"
+        for _ in range(4):
+            page.evaluate(defile, [40, 0])
+            page.wait_for_timeout(60)
+        self.attendre("document.querySelector('.pg').matches('.plein.defile')")
+        self.assertEqual(haut(), 715)
+        self.attendre("!document.querySelector('.pg').matches('.defile')")   # arrete : le tiroir pourrait revenir, la barre reste au loin
+        self.assertEqual(haut(), 715)
+        for _ in range(3):
+            page.evaluate(defile, [-25, 0])
+            page.wait_for_timeout(60)
+        self.attendre("!document.querySelector('.pg').matches('.plein')")   # remonter un peu la ramene
+
+    def test_au_telephone_le_tiroir_apparait_s_ouvre_en_grand_et_se_referme(self):
+        page = self.telephone()
+        page.locator('.pg-trace[data-id="m-a-1"] .pg-forme').first.tap()
+        poignee = page.locator(".pg-poignee", has_text="Impôt sur les grandes entreprises")
+        poignee.wait_for()
+        self.assertEqual((page.locator(".pg-fiche.ouverte").count(), round(715 - poignee.bounding_box()["y"])), (0, 63))   # le document reste devant
+        poignee.tap()
+        page.locator(".pg-fiche.ouverte #detail .fiche-titre").wait_for()
+        self.assertGreater(page.locator("#detailCorps").bounding_box()["height"], 600)   # les details ont l'ecran
+        page.locator(".pg-poignee", has_text="Revenir au programme").tap()
+        self.attendre("!document.querySelector('.pg-fiche.ouverte')")
+        self.assertEqual(self.param("proposition"), "m-a-1")
+        page.locator('.pg-trace[data-id="m-a-1"] .pg-forme').first.tap()   # retoucher la proposition gardee l'ouvre aussi
+        page.locator(".pg-fiche.ouverte").wait_for()
+        for dy, etat in ((200, ".pg-fiche:not(.ouverte,.vide)"), (-120, ".pg-fiche.ouverte"), (200, ".pg-fiche:not(.ouverte,.vide)"), (60, ".pg-fiche.vide")):   # au doigt : baisser, monter, puis renvoyer
+            b = page.locator(".pg-poignee").bounding_box()
+            page.mouse.move(b["x"] + 60, b["y"] + 30)
+            page.mouse.down()
+            page.mouse.move(b["x"] + 60, b["y"] + 30 + dy, steps=4)
+            page.mouse.up()
+            self.attendre(f"document.querySelector('{etat}')")
+        self.assertIsNone(self.param("proposition"))
+
+    def test_au_telephone_les_commandes_sont_derriere_un_bouton(self):
+        page = self.telephone()
+        page.locator(".pg-ruban .pg-petit").last.tap()
+        for role, texte in (("button", "Texte"), ("button", "Miroir"), ("link", "Constellation")):
+            self.assertTrue(page.locator(".pg-reglages").get_by_role(role, name=texte, exact=True).first.is_visible())
+        page.locator(".pg-reglages").get_by_role("button", name="Miroir").tap()
+        page.locator(".pg-ruban .pg-cotes").wait_for()
+        self.assertEqual(page.locator(".pg-reglages:visible").count(), 0)
+        self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 414)
+
+    def test_long_programme_au_telephone_n_ecrit_que_les_pages_voisines(self):
+        """Deux cents pages de texte ecrites d'un coup font planter un telephone : la place visee arrive sans elles, et ne bouge pas quand on remonte."""
+        self.page = page = self.ouvrir(viewport={"width": 414, "height": 715}, is_mobile=True, has_touch=True)
+        def document(route):
+            d = route.fetch().json()
+            d["pages"] = [{**d["pages"][0], "n": n + 1} for n in range(60)]
+            for p in d["propositions"]:
+                for f in p["f"]:
+                    f["p"] = 40 if f["p"] == 1 else 60
+            route.fulfill(json=d)
+        lus = []
+        def texte(route):
+            lus.append(route.request.url)
+            route.fulfill(response=route.fetch(url=f"{self.base}/programme/donnees/{self.cles['pdf']}/1.json"))
+        page.route(f"**/programme/donnees/{self.cles['pdf']}.json", document)
+        page.route(f"**/programme/donnees/{self.cles['pdf']}/*.json", texte)
+        self.aller("pdf", page, proposition="m-a-8")
+        ou = "document.querySelector('.pg-page[data-n=\"40\"] .pg-trace.garde .pg-forme')?.getBoundingClientRect().top"
+        self.attendre(f"{ou} > 60 && {ou} < 400")
+        page.wait_for_timeout(1100)   # la derniere correction est passee
+        self.assertLess(len(lus), 20)
+        pire = page.evaluate("""async () => { const d = document.querySelector('.pg-doc .pg-defile'), image = () => new Promise(requestAnimationFrame); let pire = 0;
+          for (let i = 0; i < 60; i++) { const e = document.elementFromPoint(200, 300)?.closest('.pg-texte p, .pg-texte h3'), a = e?.getBoundingClientRect().top; d.scrollTop -= 60; await image(); await image();
+            if (e) pire = Math.max(pire, Math.abs(e.getBoundingClientRect().top - a - 60)); } return pire; }""")
+        self.assertLess(pire, 3)
+
+    def test_choisir_un_document_par_candidat(self):
+        self.aller("pdf")
+        self.page.locator(".pg-choix").click()
+        self.assertEqual([x.split("\n")[0] for x in self.page.locator(".pg-menu .pg-qui").all_inner_texts()], ["Ada Alpha", "Bob Bravo", "Dan Delta"])
+        self.assertEqual(self.page.locator(".pg-menu .pg-un").count(), 1)   # seul le candidat lu est deplie
+        self.page.locator(".pg-menu [data-c=b]").click()
+        self.assertIn("10 propositions", self.page.locator(".pg-menu .pg-un").text_content().replace("\u00a0", " "))
+        self.page.locator(".pg-menu input").fill("delta")
+        self.assertEqual(self.page.locator(".pg-menu .pg-qui").count(), 1)
+        self.page.locator(".pg-menu .pg-un button").click()
+        self.page.locator(".pg-l1 b", has_text="Dan Delta").wait_for()
+        self.assertTrue(self.page.url.split("?")[0].endswith(self.cles["delta"]))
+
+    def test_choisir_b_dit_qui_parle_du_sujet(self):
+        self.aller("pdf", miroir="web", proposition="m-a-1")
+        self.page.locator(".pg-doc[data-cote=B] .pg-choix").click()
+        self.assertIn("rien sur ce sujet", self.page.locator(".pg-menu [data-c=d]").inner_text())
+        self.page.locator(".pg-menu [data-c=a]").click()
+        self.assertIn("2 sur ce sujet", self.page.locator(".pg-menu .pg-un").text_content())
 
     def test_liste_au_telephone_sans_ouvrir_la_feuille(self):
         page = self.ouvrir(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)

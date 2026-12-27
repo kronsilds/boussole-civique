@@ -29,6 +29,8 @@ Non vérifié : le texte des articles L122-4 et L122-5 du code de la propriété
 
 **Consigne technique de trois sites.** Relevée le 2026-12-27 dans leurs réponses : republicains.fr et melenchon2027.fr (`X-Frame-Options: SAMEORIGIN`), attalpresident.fr (`DENY`) demandent à ne pas être montrés dans une autre page. L'essai « page réelle » de la branche `programme-direct` ne la transmet pas, pour un aperçu privé sur ce PC. Le faire en public serait passer outre : à exclure sans accord.
 
+**Depuis le 27 décembre au soir, la branche `programme-direct` prépare 508 documents de 22 candidats** et ouvre la page réelle de 19 sites, sur ce PC. Seules les mentions du tableau ont été lues ; pour tous les autres documents, traiter comme réservé. La consigne d'affichage n'a pas été relevée pour les quinze nouveaux sites.
+
 ## Trois façons de publier
 
 1. **Sans le document (la plus prudente).** La page montre les citations dans l'ordre, leur numéro de page et un lien vers l'original. Aucune image ni texte intégral ne sort. Le code sait déjà le faire pour un visiteur sans JavaScript.
