@@ -95,13 +95,15 @@ class ContratTests(unittest.TestCase):
         with self.assertRaisesRegex(AP.MaximumInconnu, "palier"):
             AP.Contrat("m", {**TEXTE, "palier": 900}).maximum(bon, 10)
 
-    def test_les_vrais_contrats_ne_sont_pas_encore_etablis(self):
-        """Prix et limites ne sont pas revérifiés : aucun modèle ne peut partir pour de bon. À changer le jour où quelqu'un les établit."""
+    def test_les_vrais_contrats_exigent_une_verification_en_cours(self):
+        """Sans vérification, ou une fois sa date passée, aucun modèle ne peut partir pour de bon."""
         contrats = AP.lire_contrats(RACINE / "donnees" / "contrats_appels_2027.json")
         self.assertGreaterEqual(len(contrats), 8)
         for m, b in contrats.items():
             with self.assertRaises(AP.MaximumInconnu, msg=m):
-                AP.Contrat(m, b)
+                AP.Contrat(m, {**b, "verifie_par": None})
+            with self.assertRaises(AP.MaximumInconnu, msg=m):
+                AP.Contrat(m, b, "2100-01-01")
 
     def test_montants(self):
         self.assertEqual((AP.pico("1e-13"), AP.pico(0), AP.pico(.1 + .2)), (1, 0, 300000000001))   # toujours arrondi au-dessus
@@ -127,6 +129,42 @@ class PlafondTests(Base):
         m = self.moteur()
         self.assertEqual(m.demander(self.envoi(m))["answers"], {"q": 1})   # la réponse payée sert, sans nouvel appel
         self.assertEqual(len(self.partis), 1)
+
+    ATTENTE = {"billing": {"status": "pending", "billed_cost_usd": None}}
+
+    def test_facture_en_attente_comptee_au_maximum(self):
+        """Arrêt du 28 décembre 2026 : réponse complète, facture « pending ». La réserve compte et la lecture continue."""
+        m = self.moteur(rendu(**self.ATTENTE), rendu())
+        self.assertEqual(m.demander(self.envoi(m))["answers"], {"q": 1})
+        m.demander(self.envoi(m, "b"))
+        un, deux = self.R.lignes("SELECT * FROM appels ORDER BY id")
+        self.assertEqual((un["etat"], un["cout"], un["douteux"], un["detail"]), ("recu", None, None, AP.ATTENTE))
+        self.assertEqual(self.R.compte(m.passage), un["reserve"] + deux["cout"])
+        self.assertEqual(self.R.etat()["factures_en_attente"], 1)
+        m = self.moteur()
+        m.demander(self.envoi(m))
+        self.assertEqual(len(self.partis), 2)                       # la réponse gardée n'est pas rachetée
+        self.R.rapprocher(1, .0000002, "relevé")                    # la vraie facture, quand elle est connue
+        self.assertEqual((self.R.etat()["factures_en_attente"], self.R.lignes("SELECT cout FROM appels WHERE id = 1")[0][0]), (0, AP.pico(.0000002)))
+
+    def test_factures_en_attente_bornees_par_le_plafond(self):
+        """Un appel réserve 4e-7 $ : sous 1e-6 $, deux factures en attente passent, la troisième demande ne part pas."""
+        m = self.moteur(rendu(**self.ATTENTE), plafond=1e-6)
+        m.demander(self.envoi(m, "a"))
+        m.demander(self.envoi(m, "b"))
+        with self.assertRaises(AP.Arret):
+            m.demander(self.envoi(m, "c"))
+        self.assertEqual((len(self.partis), self.R.compte()), (2, AP.pico(8e-7)))
+
+    def test_en_attente_ne_couvre_rien_d_autre(self):
+        for i, b in enumerate(({"status": "settled", "billed_cost_usd": None}, {"billed_cost_usd": None}, {"status": "pending"}, {"status": "pending", "billed_cost_usd": 0},
+                               {"status": "PENDING", "billed_cost_usd": None}, {"status": "pending", "billed_cost_usd": 8e-7})):
+            with self.subTest(b=b):
+                m = self.moteur(rendu(billing=b))
+                with self.assertRaises(AP.FactureDouteuse):
+                    m.demander(self.envoi(m, f"t{i}"))
+                self.R.rapprocher(self.R.lignes("SELECT MAX(id) FROM appels")[0][0], .0000002, "relevé")
+        self.assertFalse(AP.en_attente("arbitre", self.ATTENTE))    # OpenRouter ne connaît pas cet état
 
     def test_facture_absente_ou_impossible(self):
         for i, (cout, mot) in enumerate(((None, "absent"), ("abc", "illisible"), (-1, "impossible"), ("NaN", "impossible"), ("Infinity", "impossible"), (True, "illisible"), (0, "nul"))):

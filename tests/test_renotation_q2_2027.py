@@ -142,14 +142,18 @@ class PassageTests(Base):
         self.assertIn("--plafond-total", s)
         self.assertFalse((d / SIM.RELEVE).exists())
 
-    def test_les_vrais_contrats_arretent_avant_tout_envoi(self):
-        """Sans --simuler : les contrats de production ne sont pas établis. Le refus vient avant la lecture d'une clé et avant toute connexion."""
+    def test_des_contrats_non_etablis_arretent_avant_tout_envoi(self):
+        """Sans --simuler, contrats de production vidés de leur vérification (le vrai fichier est rempli pendant une campagne : ce test a
+        alors payé 48 appels, 0,0034 $, le 28 décembre 2026). `SIM.lancer` donne aussi des clés inventées. Le refus vient avant la lecture d'une clé et avant toute connexion."""
         d = self.copie("reel")
         code, s = cli(d, "annoter", "--q2", *FINI)
         self.assertNotEqual(code, 0)
         self.assertIn("Copie de simulation", s)   # une copie marquée ne sert jamais à payer
         (d / SIM.TEMOIN).unlink()
-        shutil.copy(RACINE / "donnees" / "contrats_appels_2027.json", d / "donnees")
+        contrats = json.loads((RACINE / "donnees" / "contrats_appels_2027.json").read_text(encoding="utf-8"))
+        for c in contrats["modeles"].values():
+            c["verifie_par"] = c["valable_jusqu_au"] = None
+        (d / "donnees" / "contrats_appels_2027.json").write_text(json.dumps(contrats), encoding="utf-8")
         code, s = cli(d, "annoter", "--q2", *FINI)
         self.assertEqual(code, 2, s)
         self.assertIn("coût maximal non prouvé", s)

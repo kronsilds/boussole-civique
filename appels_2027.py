@@ -56,6 +56,8 @@ PICO = 10 ** 12
 ESSAIS_MAX = 2          # réponses illisibles pour un même envoi, puis décision humaine
 REFUS_MAX = 4           # refus de débit de suite pour un même envoi, puis arrêt
 ATTENTES = (10, 30, 60)   # secondes avant de redemander après un refus de débit
+ATTENTE = "facture en attente chez le fournisseur, comptée au maximum"
+SANS_COUT = "coût absent de la réponse"
 INCERTAINS_MAX = 5      # par passage : au-delà, le fournisseur ne répond plus
 DELAI = 180             # secondes d'attente d'une réponse
 OUVERTS = ("recu", "parti", "depose", "incertain")
@@ -197,12 +199,18 @@ def facture(modele: str, reponse: dict[str, Any], gratuit: bool = False) -> tupl
     bloc, champ = ("billing", "billed_cost_usd") if chez_ci(modele) else ("usage", "cost")
     brut = reponse[bloc].get(champ) if isinstance(reponse.get(bloc), dict) else None
     if brut is None:
-        return None, "coût absent de la réponse"
+        return None, SANS_COUT
     try:
         cout = pico(brut)
     except ValueError as exc:
         return None, str(exc)
     return (cout, None) if cout or gratuit else (None, "coût nul pour un modèle payant")
+
+
+def en_attente(modele: str, reponse: dict[str, Any]) -> bool:
+    """CheaperInference dit lui-même que la facture n'est pas encore établie. Tout autre prix absent reste un motif d'arrêt."""
+    b = reponse.get("billing")
+    return chez_ci(modele) and isinstance(b, dict) and b.get("status") == "pending" and "billed_cost_usd" in b and b["billed_cost_usd"] is None
 
 
 # --- Envoi --------------------------------------------------------------------------------------------------------------------------
@@ -525,9 +533,12 @@ class Registre:
             raise Epuise(f"{n} réponses illisibles : décision humaine")
 
     def conclure(self, appel: int, etat: str, cout: int | None = None, reponse: bytes | None = None, detail: str | None = None,
-                 douteux: str | None = None, arret: str | None = None) -> None:
-        """Fin d'un appel : réponse, facture et arrêt éventuel dans la même transaction."""
+                 douteux: str | None = None, arret: str | None = None, attente: bool = False) -> None:
+        """Fin d'un appel : réponse, facture et arrêt éventuel dans la même transaction. `attente` : facture pas encore établie, la réserve
+        compte et la lecture continue (décision d'Olivier, 28 décembre 2026) ; seul le plafond borne leur nombre."""
         with self._transaction() as c:
+            if attente and not douteux:
+                detail = f"{detail} ; {ATTENTE}" if detail else ATTENTE
             n = c.execute("UPDATE appels SET etat = ?, cout = ?, reponse = ?, detail = ?, douteux = ?, fini_le = ? WHERE id = ? AND etat IN ('parti', 'depose')",
                           (etat, cout, None if reponse is None else zlib.compress(reponse), detail, douteux, maintenant(), appel)).rowcount
             if n != 1:
@@ -536,6 +547,8 @@ class Registre:
                 c.execute("UPDATE passages SET arret = COALESCE(arret, ?) WHERE id = (SELECT passage FROM appels WHERE id = ?)", (arret, appel))
             if etat != "recu" or douteux:
                 self._dire(c, etat if not douteux else "facture douteuse", appel, douteux or detail)
+            elif attente:
+                self._dire(c, "facture en attente", appel, detail)
 
     def deposer(self, appels: list[int], batch: str) -> None:
         with self._transaction() as c:
@@ -548,7 +561,7 @@ class Registre:
         montant, preuve = pico(cout), _preuve(preuve)
         with self._transaction() as c:
             x = c.execute("SELECT * FROM appels WHERE id = ?", (appel,)).fetchone()
-            if x is None or not (x["etat"] in ("incertain", "refuse", "abandonne") or x["douteux"]):
+            if x is None or not (x["etat"] in ("incertain", "refuse", "abandonne") or x["douteux"] or ATTENTE in (x["detail"] or "")):
                 raise ValueError(f"Appel {appel} : rien à rapprocher.")
             c.execute("UPDATE appels SET cout = ?, rapproche = ? WHERE id = ?", (montant, preuve, appel))
             avant = "inconnue, comptée au maximum" if x["cout"] is None else f"{dollars(x['cout'])} $"
@@ -590,6 +603,7 @@ class Registre:
                 "compte": dollars(self.compte()), "facture_connue": dollars(self.lignes("SELECT COALESCE(SUM(cout), 0) FROM appels")[0][0]),
                 "comptes_justes": tenus == self.compte(), "integrite": self.lignes("PRAGMA integrity_check")[0][0],
                 "campagne": camp and {"id": camp["id"], "plafond": dollars(camp["plafond"]), "ouverte_le": camp["ouverte_le"]},
+                "factures_en_attente": self.lignes("SELECT COUNT(*) FROM appels WHERE detail LIKE ? AND rapproche IS NULL", f"%{ATTENTE}")[0][0],
                 "a_trancher": [{"id": x["id"], "etat": x["etat"], "modele": x["modele"], "ids": json.loads(x["ids"])[:3], "reserve": dollars(x["reserve"]),
                                 "cout": dollars(x["cout"]), "pourquoi": x["douteux"] or x["detail"], "parti_le": x["parti_le"]}
                                for x in self.lignes("SELECT * FROM appels WHERE etat = 'incertain' OR (douteux IS NOT NULL AND rapproche IS NULL) ORDER BY id")],
@@ -763,12 +777,13 @@ class Moteur:
             if not isinstance(reponse, dict):
                 raise ValueError("objet JSON attendu")
         except ValueError as exc:
-            reponse, cout, doute, etat = None, None, f"réponse sans facture lisible ({exc})", "illisible"
+            reponse, cout, doute, etat, attente = None, None, f"réponse sans facture lisible ({exc})", "illisible", False
         else:
             cout, doute = facture(e.modele, reponse, e.contrat is not None and e.contrat.gratuit)
-            etat, doute = self._juger(e, reponse, cout, doute)
+            attente = doute == SANS_COUT and en_attente(e.modele, reponse)
+            etat, doute = self._juger(e, reponse, cout, None if attente else doute)
         R.conclure(appel, etat, cout, brut, detail=None if etat == "recu" else "réponse inutilisable", douteux=doute,
-                   arret=f"{e.modele}, appel {appel} : {doute}." if doute else None)
+                   arret=f"{e.modele}, appel {appel} : {doute}." if doute else None, attente=attente)
         self._noter("api_response", e, appel, http_status=statut, reponse=reponse, compte=e.maximum if cout is None else cout)
         if doute:
             raise self._arreter(FactureDouteuse(f"{e.modele}, appel {appel} : {doute}. Réponse et facture gardées, plus aucun envoi."))

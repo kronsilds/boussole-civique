@@ -305,14 +305,16 @@ def controler(copie: Path) -> dict[str, Any]:
 # --- Répétition ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 def lancer(copie: Path, *args: str, scenario: dict[str, Any] | None = None) -> tuple[int, str]:
-    """La commande telle qu'on la lance, dans son propre programme, sans clé ni réglage de modèle hérités. « @ » : le scénario. Rend (code, sortie)."""
+    """La commande telle qu'on la lance, dans son propre programme, sans réglage de modèle hérité et avec des clés
+    inventées, que le `.env` ne remplace pas : rien ne peut être payé. « @ » : le scénario. Rend (code, sortie)."""
     if scenario is not None:
         f = copie / "scenario.json"
         f.write_text(json.dumps(scenario), encoding="utf-8")
         args = tuple(str(f) if a == "@" else a for a in args)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("BOUSSOLE_", "OPENROUTER_", "CHEAPER_"))}
     r = subprocess.run([sys.executable, "-X", "utf8", "boussole_2027.py", "--racine", str(copie), *args], cwd=Path(__file__).resolve().parent,
-                       env={**env, "PYTHONDONTWRITEBYTECODE": "1"}, capture_output=True, text=True, encoding="utf-8")
+                       env={**env, "PYTHONDONTWRITEBYTECODE": "1", "OPENROUTER_API_KEY": "cle-inventee", "CHEAPER_API_KEY": "cle-inventee"},
+                       capture_output=True, text=True, encoding="utf-8")
     return r.returncode, r.stdout + r.stderr
 
 

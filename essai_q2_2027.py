@@ -72,7 +72,7 @@ COUT_PAR_MESURE = {"openai/gpt-6.1-terra": .006, "nace-ai/drex-max": .0015, "per
                    "ci/drex-max-v1.1": .0015, "ci/pplx-decider-v1.2": .0006,
                    "ci/drex-max-v1.2": .0015, "ci/pplx-decider-v1.3": .0006}
 PAUSE = {"perplexity/pplx-decider-v1.2": 1.0,   # secondes entre deux appels : ce fournisseur limite le debit
-         "ci/pplx-decider-v1.2": 1.0}
+         "ci/pplx-decider-v1.2": .8}    # 1 s jusqu'au 28 décembre 2026 : 18 000 appels sans aucun refus de débit
 GROUPES_NEUFS = {"neuf_alliances": 15, "neuf_menages": 15, "neuf_representatif": 50}   # tires dans cet ordre
 MOTS_ALLIANCES = re.compile(r"\bOTAN\b|atlanti|non[- ]align|États-Unis|Ukrain|Russie|opérations? extérieure|"
                             r"défense européenne|armée européenne|Europe de la défense|autonomie stratégique|\balliés\b|"
