@@ -3,7 +3,7 @@
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
 > [24](24_2026-12-25_mise_a_jour_programmes.md).
 
-**Fusionné en local dans `pipeline-unifie` le 2026-12-28, ni poussé, ni publié. Aucun appel payant.** Commandes, résultats, limites et étapes suivantes : [note de passation](../notes/programme_augmente_2027.md). Droits : [note](../notes/programme_augmente_droits_2027.md).
+**Fusionné dans `pipeline-unifie` et poussé sur GitHub le 2026-12-28 ; rien n'est publié (ni site, ni magasin). Aucun appel payant.** Commandes, résultats, limites et étapes suivantes : [note de passation](../notes/programme_augmente_2027.md). Droits : [note](../notes/programme_augmente_droits_2027.md).
 
 ## Fait
 
@@ -107,7 +107,11 @@ Olivier voulait montrer les vraies pages en public, par un relais sur le serveur
 
 **Données séparées du code (même jour, validé par Olivier)** : l'extension (1.1.0, bêta) prend ses données dans un lot unique et daté que l'Atlas pourra publier, contrôlé puis rangé en une fois ; coupure, erreur ou refus gardent les données d'avant. Mini guide : [extension_donnees_2027.md](../notes/extension_donnees_2027.md). Zoom du lecteur de PDF rendu visible (pourcentage, largeur, Ctrl + molette). Rien n'est en ligne : le paquet du site ne prend ces données qu'avec `--extension`.
 
-**Miroir, sens B vers A (même jour, signalé par Olivier)** : A ne bougeait que si sa page parlait du même sujet, rare sur les sites. Il va maintenant à la page du même site qui en parle, ou le panneau propose le PDF. `extension-navigateur` fusionnée ensuite en local dans `pipeline-unifie`, à sa demande ; rien n'est poussé.
+**Miroir, sens B vers A (même jour, signalé par Olivier)** : A ne bougeait que si sa page parlait du même sujet, rare sur les sites. Il va maintenant à la page du même site qui en parle, ou le panneau propose le PDF. `extension-navigateur` fusionnée ensuite en local dans `pipeline-unifie`, à sa demande.
+
+**Panneau de l'extension (même jour, à la demande d'Olivier)** : liste des programmes aussi du côté A ; le bouton d'inversion échange les onglets à l'écran (essayé dans Chrome 159, pas dans Edge) ; la citation se replie quand son passage est entouré dans la page, et reste affichée quand il ne l'est pas ou qu'elle en diffère (4 % des propositions). La carte ne change pas.
+
+**Fusion et envoi (même jour)** : `extension-navigateur` fusionnée dans `pipeline-unifie` (`baef94c`), après y avoir repris le chantier Q3. GitHub est à jour depuis 17 h 56 (`30bbdc7`), extension et Q3 comprises.
 
 Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/extension_2027.md).
 
