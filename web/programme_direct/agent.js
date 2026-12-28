@@ -65,7 +65,7 @@ function commencer() {
   // les fenêtres de consentement connues sont masquées, sans rien accepter (voir aussi `refuser`)
   const bandeaux = document.createElement("style"); bandeaux.textContent = "#cmplz-cookiebanner-container,#cmplz-manage-consent,.cmplz-cookiebanner,#tarteaucitronRoot,#didomi-host,#axeptio_overlay,#onetrust-consent-sdk,#CybotCookiebotDialog,.cky-consent-container,#cookie-law-info-bar,#iubenda-cs-banner,#sliding-popup.sliding-popup-bottom{display:none!important}";
   style.textContent = STYLES + ".pg-page{position:absolute;inset:0;width:auto;margin:0;background:none;box-shadow:none}.pg-calque{inset:0 auto auto 0}" + (LUI ? ".pg-forme{pointer-events:none}" : "");
-  const page = document.createElement("div"); page.className = "pg-page"; page.dataset.vue = "original"; page.style.cssText = `--cc:${regle.teinte};--cc-clair:${regle.teinte}`;
+  const page = document.createElement("div"); page.className = "pg-page"; page.dataset.vue = "original"; page.style.cssText = `--cc:${regle.teinte};--cc-clair:${regle.teinte};--cc-nuit:${regle.nuit || regle.teinte}`;
   svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "pg-calque"); svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Propositions relevées par l’Atlas dans cette page. Flèches pour passer de l’une à l’autre, Entrée pour garder.");
   cadre.className = regle.contours ? "" : "sans-contours"; page.append(svg); cadre.append(page); arbre.append(style, cadre);
   brancher(); devancer();
@@ -172,6 +172,17 @@ function niveau() {
   }
   hote.style.zIndex = z;
 }
+// Un texte clair est écrit sur un fond sombre : son contour prend les couleurs du thème sombre, sinon il ne se verrait pas.
+const encres = new Map(); let goutte = null;
+function clair(e) {
+  const c = getComputedStyle(e).color;
+  if (!encres.has(c)) {   // une couleur s'écrit de bien des façons (rgb, oklch…) : la peindre dit laquelle c'est
+    goutte ||= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+    goutte.clearRect(0, 0, 1, 1); goutte.fillStyle = c; goutte.fillRect(0, 0, 1, 1);
+    const [r, v, b] = goutte.getImageData(0, 0, 1, 1).data; encres.set(c, .299 * r + .587 * v + .114 * b > 150);
+  }
+  return encres.get(c);
+}
 function tour() {
   if (fini) return;
   if (document.hidden || !hote.isConnected) return void (hote.isConnected || document.documentElement.append(hote));
@@ -183,6 +194,7 @@ function tour() {
   const l = [...par.values()].flat(2), actif = arbre.activeElement?.dataset.id;
   svg.style.cssText = `width:${Math.max(0, ...l.map(r => r[2])) + 4}px;height:${Math.max(0, ...l.map(r => r[3])) + 4}px`;
   Formes.calque(svg, [...par].map(([id, boites]) => ({ id, boites })), { marge: 2, coule: true, lisere: true, etoile: regle.etoile });
+  for (const g of svg.children) { const c = CITATIONS.find(c => c.id === g.dataset.id && par.get(c.id) && c.l?.[0]?.startContainer.parentElement); if (c) g.classList.toggle("fonce", clair(c.l[0].startContainer.parentElement)); }
   niveau(); peindre();
   if (actif) svg.querySelector(`.pg-forme[data-id="${CSS.escape(actif)}"]`)?.focus({ preventScroll: true });
   const vus = JSON.stringify([...par.keys()]); if (vus !== visibles) { visibles = vus; dire("vus", { ids: [...par.keys()] }); }

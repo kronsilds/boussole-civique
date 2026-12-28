@@ -38,7 +38,8 @@ class Dossier(unittest.TestCase):
         cls.addClassCleanup(shutil.rmtree, cls.dir, ignore_errors=True)
         cls.cles = X.atelier(cls.dir)
         X.generer(cls.dir)
-        cls.fichiers = EX.fichiers(cls.dir, ("exemple.invalid",), ATLAS)
+        with unittest.mock.patch.object(EX, "SITES", ("exemple.invalid",)):
+            cls.fichiers = EX.fichiers(cls.dir, ("exemple.invalid",), ATLAS)
         cls.ext = cls.dir / "extension"
         EX.ecrire(cls.ext, cls.fichiers)
 
@@ -47,7 +48,7 @@ class ContenuTests(Dossier):
     def test_une_seule_permission_et_seulement_les_sites_choisis(self):
         m = json.loads(self.fichiers["manifest.json"])
         self.assertEqual(m["permissions"], ["sidePanel"])
-        self.assertEqual([c["matches"] for c in m["content_scripts"]], [["https://exemple.invalid/*"]])
+        self.assertEqual([c["matches"] for c in m["content_scripts"]], [["https://exemple.invalid/*", "https://www.exemple.invalid/*"]])
         for cle in ("host_permissions", "optional_permissions", "optional_host_permissions", "web_accessible_resources", "externally_connectable"):
             self.assertNotIn(cle, m)
         csp = m["content_security_policy"]["extension_pages"]
@@ -93,6 +94,29 @@ class ContenuTests(Dossier):
             self.assertEqual(EX.adresse_nue(url), "exemple.invalid/web")
         self.assertTrue(all("ou" not in x for x in p["pages"]))   # dit seulement quand deux pages ont le meme titre
         self.assertEqual(EX.adresse_nue("https://exemple.invalid/web?p=2"), "exemple.invalid/web?p=2")
+
+    def test_tous_les_candidats_y_sont_par_leur_site_ou_par_l_atlas(self):
+        """Un PDF ne s'annote pas dans le lecteur du navigateur : il est liste avec un lien vers la page de lecture."""
+        p = json.loads(self.fichiers["donnees/pages.json"])
+        self.assertEqual([c["id"] for c in p["candidats"]], ["a", "b", "d"])
+        self.assertEqual([(x["c"], x["url"], x.get("pdf")) for x in p["pages"] if x["c"] == "a"], [("a", f"{ATLAS}/programme/{self.cles['pdf']}", 1)])
+
+    def test_la_liste_des_sites_couvre_les_documents_prepares(self):
+        self.assertEqual(EX.sites_absents(self.dir), ["exemple.invalid"])
+        self.assertEqual(len(EX.SITES), len(set(EX.SITES)))
+        self.assertFalse([s for s in EX.SITES if s.startswith("www.") or not re.fullmatch(r"[a-z0-9-]+\.[a-z]+", s)])
+        self.assertLessEqual({s.removeprefix("www.") for s in EX.RL.FOURNISSEURS}, set(EX.SITES))
+
+    def test_un_media_n_est_touche_que_sur_ses_pages_connues(self):
+        ou = EX.manifeste(("lcp.fr", "upr.fr"), ["lcp.fr/actualites/debat", "upr.fr/programme"])["content_scripts"][0]["matches"]
+        self.assertEqual(ou, ["https://upr.fr/*", "https://www.upr.fr/*", "https://lcp.fr/actualites/debat*", "https://www.lcp.fr/actualites/debat*"])
+
+    def test_plusieurs_documents_a_la_meme_adresse_font_une_page(self):
+        une = {"cle": "x-1", "titre": "Un", "propositions": [{"id": "m1", "f": [{"q": "a"}]}, {"id": "m2", "f": [{"q": "b"}]}]}
+        deux = {"cle": "x-2", "titre": "Deux", "propositions": [{"id": "m1", "f": [{"q": "a"}, {"q": "c"}]}]}
+        page = EX.reunir([deux, une])
+        self.assertEqual((page["cle"], [p["id"] for p in page["propositions"]]), ("x-1", ["m1", "m2"]))
+        self.assertEqual([f["q"] for f in page["propositions"][0]["f"]], ["a", "c"])
 
     def test_un_autre_dossier_n_est_jamais_efface(self):
         autre = self.dir / "autre"
@@ -225,6 +249,19 @@ class SiteTests(Dossier):
         self.assertEqual(sans, page.evaluate("t => new DOMParser().parseFromString(t, 'text/html').documentElement.outerHTML", CORPS))
         self.assertEqual(page.evaluate("[typeof Formes, typeof Ancrage, typeof CHEZ_LUI, typeof PORTE, localStorage.length, document.cookie]"), ["undefined"] * 4 + [0, ""])
         self.assertEqual(p.js(f"fetch('{SITE}/fuite').then(() => 'parti', () => 'refuse')"), "refuse")
+
+    def test_sur_un_fond_sombre_le_contour_prend_les_couleurs_sombres(self):
+        """L'arbre des contours est ferme : la couleur se lit sur l'image, a l'endroit du filet."""
+        import io
+        from PIL import Image
+        page, p = self.ouvrir()
+        page.evaluate("p1.style.cssText = 'background:#000;color:#fff;padding:12px;margin:0'")
+        page.mouse.click(*self.dans(page, "#p1"))   # garde, le filet a deux pixels pleins
+        self.attendre(p.ouvert, page)
+        page.wait_for_timeout(2000)
+        im = Image.open(io.BytesIO(page.locator("#p1").screenshot())).convert("RGB")
+        filet = max(max(im.getpixel((x, y))) for x in range(60, 200, 20) for y in range(8, 17))   # au-dessus des lettres
+        self.assertGreater(filet, 180)   # la couleur claire du candidat n'y donnerait que 154
 
     def test_le_panneau_mene_dans_la_page(self):
         page, p = self.ouvrir()

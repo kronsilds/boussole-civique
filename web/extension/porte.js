@@ -28,13 +28,13 @@ function lancer(porte) {
 }
 
 function ouvrir(page) {
-  const V = { garde: null, survol: null, contours: true, places: {} }, porte = { onmessage: null, postMessage: m => queueMicrotask(() => PAGE === moi && entendre(m)) };
+  const V = { garde: null, survol: null, contours: true, places: {}, ordre: {} }, porte = { onmessage: null, postMessage: m => queueMicrotask(() => PAGE === moi && entendre(m)) };
   const par = new Map(page.propositions.map((x, i) => [x.id, { ...x, rang: i }])), connue = id => (par.has(id) ? id : null);
   const dire = (quoi, plus) => porte.onmessage?.({ data: { quoi, ...plus } });
   const etats = () => Object.fromEntries([...par.values()].map(x => [x.id, { garde: x.id === V.garde, vu: x.id === V.survol, sans: !!x.sans, mots: x.title, rang: x.rang }]));
   const colorer = () => dire("etats", { etats: etats(), contours: V.contours });
   let canal = null;
-  const raconter = () => { try { canal?.postMessage({ quoi: "etat", cle: page.cle, garde: V.garde, contours: V.contours, places: V.places }); } catch { canal = null; } };
+  const raconter = () => { try { canal?.postMessage({ quoi: "etat", cle: page.cle, garde: V.garde, contours: V.contours, places: V.places, ordre: V.ordre }); } catch { canal = null; } };
 
   // La languette, dans un arbre fermé que les styles du site n'atteignent pas. Elle s'efface quand le panneau est ouvert.
   const hote = document.createElement("atlas-porte"), arbre = hote.attachShadow({ mode: "closed" }), style = document.createElement("style"), cadre = document.createElement("div");
@@ -51,7 +51,8 @@ function ouvrir(page) {
   const montrerPanneau = () => { if (!canal) chrome.runtime.sendMessage({ quoi: "panneau" }).catch(() => {}); };
   languette.addEventListener("click", montrerPanneau);
 
-  const trouvees = () => [...par.keys()].filter(id => V.places[id]?.some(r => r === null));
+  // Dans l'ordre de la page d'aujourd'hui, pas dans celui du document lu.
+  const trouvees = () => [...par.keys()].filter(id => V.places[id]?.some(r => r === null)).sort((a, b) => V.ordre[a] - V.ordre[b]);
   function choisir(id, { viser = false, focus = false } = {}) {
     V.garde = id; V.survol = null; colorer();
     if (id) { montrerPanneau(); dire(...(viser ? ["montrer", { id, doux: !CALME.matches && !TACTILE, focus }] : ["signer", { id }])); }
@@ -59,7 +60,11 @@ function ouvrir(page) {
   }
   const pas = (id, sens, focus) => { const l = trouvees(), i = l.indexOf(id), x = l[i < 0 ? (sens > 0 ? 0 : l.length - 1) : i + sens]; if (x) choisir(x, { viser: true, focus }); };
   function entendre(m) {
-    if (m.quoi === "places") { V.places = {}; for (const [id, , raison] of m.l) (V.places[id] ||= []).push(raison || null); raconter(); }
+    if (m.quoi === "places") {
+      V.places = {}; V.ordre = {};
+      for (const [id, , raison, ou] of m.l) { (V.places[id] ||= []).push(raison || null); if (!raison && ou) V.ordre[id] = Math.min(V.ordre[id] ?? Infinity, ou[1]); }
+      raconter();
+    }
     else if (m.quoi === "survol") { if (V.survol !== connue(m.id)) { V.survol = connue(m.id); colorer(); } }
     else if (m.quoi === "clic") { const l = m.ids.filter(connue); if (l.length) choisir(l[(l.indexOf(V.garde) + 1) % l.length]); }
     else if (m.quoi === "pas") pas(m.id, m.pas < 0 ? -1 : 1, true);
@@ -78,8 +83,8 @@ function ouvrir(page) {
     get libre() { return !canal; },
     fermer() { dire("fin"); arreter(); SOMBRE.removeEventListener("change", theme); hote.remove(); canal?.disconnect(); canal = null; } };
   PAGE = moi;
-  const arreter = lancer(porte), teinte = page.candidat.color;
-  dire("regle", { citations: page.propositions.map(x => ({ id: x.id, f: x.f })), etats: etats(), voulue: null, contours: true, teinte, etoile: ETOILE_ATLAS, doux: !CALME.matches, ouverture: true, site: location.origin });
+  const arreter = lancer(porte), { color: teinte, color_sombre: nuit } = page.candidat;
+  dire("regle", { citations: page.propositions.map(x => ({ id: x.id, f: x.f })), etats: etats(), voulue: null, contours: true, teinte, nuit, etoile: ETOILE_ATLAS, doux: !CALME.matches, ouverture: true, site: location.origin });
   const poser = () => { if (PAGE === moi) document.documentElement.append(hote); };
   if (document.readyState === "complete") setTimeout(poser, 120); else addEventListener("load", () => setTimeout(poser, 120), { once: true });   // après l'agent : un site qui se construit lui-même relit sa page en arrivant
 }

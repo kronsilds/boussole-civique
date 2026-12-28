@@ -87,9 +87,13 @@ Olivier trouvait l'entrée trop cachée : le lien se perdait après un titre de 
 Olivier voulait montrer les vraies pages en public, par un relais sur le serveur. Douze des dix-neuf sites demandent à ne pas être montrés ailleurs (et non trois, comme noté d'abord). Il a choisi une extension, en essai local : rien n'est publié.
 
 - **La personne reste sur le site du candidat.** Les propositions y sont entourées ; la fiche de la carte s'ouvre dans le panneau latéral du navigateur, à côté du site.
-- **Essayée sur trois vrais sites** : de Villepin (31 propositions), Mélenchon (101) et Attal (28 sur 29), sans erreur. Deux des trois refusent d'être montrés ailleurs.
+- **Essayée d'abord sur trois vrais sites** : de Villepin (31 propositions), Mélenchon (101) et Attal (28 sur 29), sans erreur. Deux des trois refusent d'être montrés ailleurs.
 - **Elle n'envoie rien** et ne touche ni aux liens, ni aux formulaires, ni aux cookies du site.
 - Chrome et Edge sur ordinateur seulement ; ni les PDF, ni l'iPhone.
+
+**Tous les candidats (même jour, à la demande d'Olivier)** : 19 sites, 380 pages, 17 candidats ; les cinq qui n'ont que des PDF ont un lien vers la page de lecture. Une page par site essayée : 2 477 propositions sur 2 484 entourées. Contours lisibles sur fond sombre, dans l'extension et dans l'aperçu local.
+
+**Miroir** : possible, essayé dans Chrome 159 (deux vrais sites côte à côte, un seul panneau), pas construit.
 
 Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/extension_2027.md).
 

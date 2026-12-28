@@ -610,7 +610,7 @@
         const c = new MessageChannel(); canal?.close(); canal = c.port1; canal.onmessage = m => p.jeton === jeton && p.site === moi && entendre(m.data);
         f.contentWindow.postMessage({ atlas: 1 }, "*", [c.port2]);
         dire("regle", { citations: d.propositions.map(x => ({ id: x.id, f: x.f.map(({ q, av, ap }) => ({ q, av, ap })) })), etats: etatsDe(p), voulue: p.prop, contours: V.contours,
-          teinte: CANDS.get(d.c).color, etoile: ETOILE, doux: DOUX !== "auto", ouverture: !p.prop && !OUVERTS.has(d.cle) && !!OUVERTS.add(d.cle), site: u.origin });
+          teinte: CANDS.get(d.c).color, nuit: CANDS.get(d.c).color_sombre, etoile: ETOILE, doux: DOUX !== "auto", ouverture: !p.prop && !OUVERTS.has(d.cle) && !!OUVERTS.add(d.cle), site: u.origin });
       };
       const moi = p.site = { dire, fermer: () => { removeEventListener("message", repondre); clearTimeout(tard); canal?.close(); fini(); } };
       const tard = setTimeout(() => rate({ site: d.cle }), 25000);

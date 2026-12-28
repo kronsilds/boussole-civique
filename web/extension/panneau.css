@@ -14,3 +14,4 @@ body{display:flex;flex-direction:column;background:var(--fond);color:var(--encre
 #app .px-fiche #detailCorps{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;padding:12px 14px 18px}
 .px-pied{flex:none;margin:0;padding:7px 14px 9px;font-size:11.5px;line-height:1.4;color:var(--gris)}
 [hidden]{display:none!important}
+.px-fiche .sg-mot{flex:none;white-space:nowrap}

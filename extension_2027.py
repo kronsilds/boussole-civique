@@ -25,7 +25,7 @@ import shutil
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 from urllib.parse import unquote, urlsplit
 
 import pages_candidats_2027 as PC
@@ -34,9 +34,14 @@ import relais_site_2027 as RL
 
 ICI = Path(__file__).parent
 SOURCES = ICI / "web/extension"
-SITES = ("lafrancehumaniste.fr", "melenchon2027.fr", "attalpresident.fr")   # l'essai : un site ouvert, deux qui refusent d'etre montres ailleurs
+# Liste fermee, sans « www. » (les deux formes sont acceptees) : l'extension n'agit nulle part ailleurs. `plan` dit les sites qui y manquent.
+SITES = ("attalpresident.fr", "budget2027.fr", "debout-la-france.fr", "edouardphilippe.fr", "horizonsleparti.fr", "lafrancehumaniste.fr", "lcp.fr",
+         "les-ecologistes-mei.org", "lutte-ouvriere.org", "melenchon2027.fr", "nouspresident.fr", "parti-animaliste.fr", "parti-renaissance.fr",
+         "rassemblementnational.fr", "republicains.fr", "revolutionpermanente.fr", "ruches.org", "unenouvelleenergie.fr", "upr.fr")
+TITRES = {"attalpresident.fr/programme/france-puissante": "Une France puissante", "edouardphilippe.fr/programme": "Le programme"}   # plusieurs documents, un titre
+MEDIAS = {"lcp.fr"}   # un media, pas le site d'un candidat : seulement ses pages connues
 SORTIE, ATLAS = "runs/extension_atlas", "http://127.0.0.1:8032"
-NOM, VERSION = "Atlas des programmes 2027 (essai)", "0.1.0"
+NOM, VERSION = "Atlas des programmes 2027 (essai)", "0.2.0"
 COMMUNS = RL.SCRIPTS   # ancrage, formes, finition, agent
 SCRIPTS_FICHE = tuple(s for s in PG.SCRIPTS if not s.startswith("programme_") and s != "programme.js") + ("programme_liens.js",)
 FEUILLES_FICHE = (*PG.FEUILLES, "programme.css")
@@ -56,8 +61,13 @@ def adresse_nue(url: str) -> str:
     return re.sub(r"/+$", "", re.sub(r"^www\.", "", (u.hostname or "")) + u.path) + (f"?{u.query}" if u.query else "")
 
 
-def manifeste(sites: tuple[str, ...]) -> dict[str, Any]:
-    ou = [f"https://{s}/*" for s in sites]
+def site(url: str) -> str:
+    return (urlsplit(url).hostname or "").removeprefix("www.")
+
+
+def manifeste(sites: tuple[str, ...], adresses: Iterable[str] = ()) -> dict[str, Any]:
+    ou = [f"https://{w}{s}/*" for s in sites if s not in MEDIAS for w in ("", "www.")]
+    ou += [f"https://{w}{a}*" for a in sorted(adresses) if a.partition("/")[0] in MEDIAS for w in ("", "www.")]
     return {"manifest_version": 3, "name": NOM, "version": VERSION, "minimum_chrome_version": "116",
             "description": "Entoure, sur le site d'un candidat, les propositions relevées par l'Atlas des programmes. N'envoie rien.",
             "icons": {str(n): f"icone-{n}.png" for n in (16, 32, 48, 128)},
@@ -101,10 +111,22 @@ def page_extension(pg: PG.Programmes, cle: str) -> dict[str, Any]:
                              for p in d["propositions"]]}
 
 
-def choisir(pg: PG.Programmes, sites: tuple[str, ...]) -> list[str]:
-    """Les pages web de ces sites, dans leur derniere version, qui portent au moins une citation."""
-    return [cle for cle, d in pg.documents.items()
-            if d["format"] == "html" and not d.get("suivante") and urlsplit(d["url"]).hostname in sites and any(p["f"] for p in d["propositions"])]
+def reunir(pages: list[dict[str, Any]]) -> dict[str, Any]:
+    """Une adresse, une page : plusieurs documents ont pu y etre lus (onglets, versions). Le plus fourni passe d'abord ; une proposition n'y
+    est qu'une fois, avec les passages que les autres documents lui ajoutent. Celles que la page n'a plus restent sans contour, et c'est dit."""
+    premiere, *autres = sorted(pages, key=lambda p: -len(p["propositions"]))
+    par = {p["id"]: p for p in premiere["propositions"]}
+    for page in autres:
+        for p in page["propositions"]:
+            deja = par.setdefault(p["id"], p)
+            if deja is not p:
+                deja["f"] += [f for f in p["f"] if f["q"] not in {x["q"] for x in deja["f"]}]
+    return {**premiere, "propositions": list(par.values())}
+
+
+def lisibles(pg: PG.Programmes, format_: str) -> dict[str, dict[str, Any]]:
+    """Les documents de ce format, dans leur derniere version, qui portent au moins une citation."""
+    return {cle: d for cle, d in pg.documents.items() if d["format"] == format_ and not d.get("suivante") and any(p["f"] for p in d["propositions"])}
 
 
 def fichiers(racine: Path, sites: tuple[str, ...], atlas: str) -> dict[str, bytes]:
@@ -113,24 +135,38 @@ def fichiers(racine: Path, sites: tuple[str, ...], atlas: str) -> dict[str, byte
     pictos = PC.pictos((ICI / "web/constellation_2027.html").read_text(encoding="utf-8"))
     pg = PG.Programmes(racine)
     pg.actualiser(PC.Corpus(data, pictos), data)
-    cles = choisir(pg, sites)
-    if not cles:
+    groupes: dict[str, list[dict[str, Any]]] = {}
+    for cle, d in lisibles(pg, "html").items():
+        if site(d["url"]) in sites:
+            groupes.setdefault(adresse_nue(d["url"]), []).append(page_extension(pg, cle))
+    if not groupes:
         raise SystemExit("Aucune page préparée pour ces sites : lancer d'abord « programmes_2027.py generer » dans ce dossier.")
-    pages = {cle: page_extension(pg, cle) for cle in cles}
+    adresses = {a: reunir(g) | ({"titre": TITRES[a]} if a in TITRES else {}) for a, g in groupes.items()}
+    pages = {p["cle"]: p for p in adresses.values()}
+    # Un PDF s'ouvre dans le lecteur du navigateur, ou rien ne se dessine : il se lit dans l'Atlas.
+    pdf = [{"c": d["c"], "titre": d["titre"], "url": f"{atlas}{PG.RACINE}{cle}", "n": sum(bool(p["f"]) for p in d["propositions"]), "pdf": 1}
+           for cle, d in lisibles(pg, "pdf").items() if set(sites) == set(SITES) or d["c"] in {p["candidat"]["id"] for p in pages.values()}]
     js = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     # Un livre en ligne a un seul titre pour toutes ses pages : la fin de l'adresse dit alors laquelle.
     titres = Counter((p["candidat"]["id"], p["titre"]) for p in pages.values())
     ou = lambda p: {"ou": " › ".join(unquote(urlsplit(p["url"]).path).strip("/").replace("-", " ").split("/")[-2:])} if titres[p["candidat"]["id"], p["titre"]] > 1 else {}
-    candidats = sorted({p["candidat"]["id"]: p["candidat"]["name"] for p in pages.values()}.items(), key=lambda x: PC.cle_nom(pg.corpus.candidats[x[0]]))
-    out = {"manifest.json": json.dumps(manifeste(sites), ensure_ascii=False, indent=1).encode("utf-8"), "contenu.js": contenu().encode("utf-8"),
+    candidats = sorted({c: pg.corpus.candidats[c]["name"] for c in {p["candidat"]["id"] for p in pages.values()} | {p["c"] for p in pdf}}.items(),
+                       key=lambda x: PC.cle_nom(pg.corpus.candidats[x[0]]))
+    out = {"manifest.json": json.dumps(manifeste(sites, adresses), ensure_ascii=False, indent=1).encode("utf-8"), "contenu.js": contenu().encode("utf-8"),
            "panneau.html": panneau(pictos).encode("utf-8"), "couleurs.css": PC.COULEURS.strip().encode("utf-8"), "adresse.js": f"const ATLAS = {json.dumps(atlas)};\n".encode("utf-8"),
-           "donnees/pages.json": js({"adresses": {adresse_nue(p["url"]): c for c, p in pages.items()}, "candidats": [{"id": i, "name": n} for i, n in candidats],
-                                     "pages": [{"c": p["candidat"]["id"], "titre": p["titre"], "url": p["url"], "n": len(p["propositions"]), **ou(p)} for p in pages.values()]}),
+           "donnees/pages.json": js({"adresses": {a: p["cle"] for a, p in adresses.items()}, "candidats": [{"id": i, "name": n} for i, n in candidats],
+                                     "pages": [{"c": p["candidat"]["id"], "titre": p["titre"], "url": p["url"], "n": len(p["propositions"]), **ou(p)} for p in pages.values()] + pdf}),
            "donnees/atlas.json.gz": gzip.compress(export, 9, mtime=0)}
     out |= {f"donnees/pages/{c}.json": js(p) for c, p in pages.items()}
     out |= {f.name: f.read_bytes() for f in sorted(SOURCES.iterdir()) if f.is_file() and f.name != "porte.js"}
     out |= {f"atlas/{f}": (ICI / "web/constellation" / f).read_bytes() for f in (*FEUILLES_FICHE, *SCRIPTS_FICHE)}
     return out
+
+
+def sites_absents(racine: Path) -> list[str]:
+    """Sites des documents prepares que la liste ne connait pas : un nouveau candidat, un site qui a change d'adresse."""
+    docs = json.loads((racine / PG.DOSSIER / PG.INDEX).read_text(encoding="utf-8"))["documents"]
+    return sorted({site(d["url"]) for d in docs if d["format"] == "html" and not d.get("suivante")} - set(SITES))
 
 
 def ecrire(dossier: Path, contenus: dict[str, bytes]) -> None:
@@ -157,15 +193,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sortie", type=Path)
     args = parser.parse_args(argv)
     sites = tuple(s.strip().lower() for s in args.sites.split(",") if s.strip())
-    if not sites or not set(sites) <= set(RL.FOURNISSEURS):
-        parser.error("site inconnu ; sites possibles : " + ", ".join(sorted(RL.FOURNISSEURS)))
+    if not sites or not set(sites) <= set(SITES):
+        parser.error("site inconnu ; sites possibles : " + ", ".join(SITES))
     if not re.fullmatch(r"https://[a-z0-9.-]+|http://127\.0\.0\.1:\d{2,5}", args.atlas):
         parser.error("--atlas : une adresse https, ou celle de ce PC, sans chemin.")
     contenus = fichiers(args.racine, sites, args.atlas)
     pages = json.loads(contenus["donnees/pages.json"])["pages"]
     for s in sites:
-        ici = [p for p in pages if urlsplit(p["url"]).hostname == s]
-        print(f"  {s} : {len(ici)} pages, {sum(p['n'] for p in ici)} propositions")
+        ici = [p for p in pages if not p.get("pdf") and site(p["url"]) == s]
+        print(f"  {s} : {len(ici)} page{'s' * (len(ici) > 1)}, {sum(p['n'] for p in ici)} propositions")
+    print(f"{len({p['c'] for p in pages if not p.get('pdf')})} candidats sur leur site ; {sum(p.get('pdf', 0) for p in pages)} PDF, lus dans l'Atlas ; {len({p['c'] for p in pages})} candidats en tout")
+    if oubli := sites_absents(args.racine):
+        print("Sites absents de la liste, donc sans contours : " + ", ".join(oubli))
     print(f"{len(contenus)} fichiers, {sum(map(len, contenus.values())) / 1e6:.1f} Mo ; liens de la fiche vers {args.atlas}")
     if args.action == "assembler":
         dossier = args.sortie or args.racine / SORTIE

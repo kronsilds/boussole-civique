@@ -5,4 +5,5 @@ h2{margin:14px 0 2px;font-size:14px}h2 span,li span{color:var(--gris);font-weigh
 #liste{min-height:0;margin-right:-10px;padding-right:10px;overflow:auto;scrollbar-width:thin}
 ul{margin:0;padding:0;list-style:none}li{padding:4px 0;border-bottom:1px solid var(--creux)}a{color:var(--encre);text-decoration-color:var(--trait);text-underline-offset:3px}a:hover{text-decoration-color:currentColor}
 li small{display:block;color:var(--gris);font-size:12px;overflow-wrap:anywhere}
+button{padding:5px 0;border:0;background:none;color:var(--texte);font:inherit;font-size:13px;text-decoration:underline;text-decoration-color:var(--trait);text-underline-offset:3px;cursor:pointer}
 .note{margin:14px 0 0;font-size:12px;color:var(--gris)}[hidden]{display:none!important}

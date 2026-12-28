@@ -25,11 +25,12 @@
   }
   const petit = (texte, titre, action) => { const b = bouton(texte, action, "pg-btn pg-petit"); b.title = titre; b.setAttribute("aria-label", titre); return b; };
   const de = id => FICHE?.propositions.find(x => x.id === id) || null, trouvee = x => V.places[x.id]?.some(r => r === null);
+  const rangees = () => FICHE.propositions.filter(trouvee).sort((a, b) => V.ordre[a.id] - V.ordre[b.id]);   // l'ordre de la page
   const lignePubliee = x => PAR_UID.get(x.id) || null;
 
   function dessiner() {
     if (!FICHE || !V) return;
-    const c = FICHE.candidat, x = LISTE ? null : de(V.garde), l = FICHE.propositions.filter(trouvee), i = l.findIndex(y => y.id === V.garde);
+    const c = FICHE.candidat, x = LISTE ? null : de(V.garde), l = rangees(), i = l.findIndex(y => y.id === V.garde);
     const nom = creer("b", "", c.name), qui = creer("div", "px-qui"), n = l.length;
     qui.append(etoileEl(c.id), nom); TETE.replaceChildren(qui);
     const contours = bouton("Contours", () => dire("contours", { oui: !V.contours }), "pg-btn"), liste = bouton(x ? `${n} proposition${n > 1 ? "s" : ""}` : "Revenir à la fiche", () => { LISTE = !!x; dessiner(); $("detailCorps").focus({ preventScroll: true }); }, "pg-btn"), pas = creer("span", "pg-pas");
@@ -60,7 +61,7 @@
     if (manques.length) box.append(creer("p", "pg-avis", `${trouvee(x) ? "Contour partiel" : "Sans contour ici"} : ${manques.map(r => RAISONS[r] || RAISONS.absent).join(" ; ")}.`));
   }
   function sommaire(box) {
-    const la = FICHE.propositions.filter(trouvee), non = FICHE.propositions.filter(x => !trouvee(x)), liste = creer("div", "axlist pg-liste"), ul = creer("ul");
+    const la = rangees(), non = FICHE.propositions.filter(x => !trouvee(x)), liste = creer("div", "axlist pg-liste"), ul = creer("ul");
     const ligne = x => { const li = creer("li"), b = bouton(x.title, () => { LISTE = false; dire("choisir", { id: x.id }); }, ""); if (x.id === V.garde) b.setAttribute("aria-current", "true"); li.append(b); return li; };
     box.classList.add("guide"); ul.append(...la.map(ligne)); liste.append(ul);
     box.append(creer("h2", "guide-titre", "Dans cette page"), creer("p", "muted", FICHE.titre));
