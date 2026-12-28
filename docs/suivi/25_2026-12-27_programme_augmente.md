@@ -73,6 +73,15 @@ Détails : [programme_direct_2027.md](../notes/programme_direct_2027.md#tous-les
 - Fusion en avance rapide de `programme-direct` (donc aussi de `programme-augmente`) dans `pipeline-unifie`, en local. Ni poussé, ni publié ; la rubrique reste fermée par défaut. La question des droits reste ouverte.
 - Le dossier préparé `donnees/programmes/` (1,3 Go) reste dans la copie de travail `programme-direct` : le garder tant qu'il n'est pas refait ailleurs.
 
+## Entrer par la source d'une fiche (2026-12-28, après la fusion)
+
+Olivier trouvait l'entrée trop cachée : le lien se perdait après un titre de source souvent long.
+
+- **Dans la fiche de la carte**, le titre de la source ouvre la page annotée, sur le passage ; « Document d'origine ↗ » reste juste à côté. Même chose pour les « Autres passages de ses documents ».
+- **Le titre ne mène jamais à un autre document que celui qu'il nomme.** 15 111 passages sont annotés dans le document cité ; 105 ne le sont qu'à une autre adresse et gardent la ligne d'avant.
+- **Rubrique fermée ou noms masqués** : rien ne change, donc rien ne change sur le site public.
+- Les pages fixes (candidats, thèmes, sujets) gardent leur bouton « Dans le document ».
+
 ## Choix faits, réversibles
 
 - Page web sans ses styles : le texte restitué d'abord, la page partielle à côté.

@@ -12,7 +12,7 @@ python serveur_constellation_2027.py --port 8031 --sans-contributions --programm
 
 - Une lecture simple : <http://127.0.0.1:8031/programme/dupont-aignan-5091a9?proposition=m-dupont-aignan-0432>
 - La liste des sept documents : <http://127.0.0.1:8031/programme/>
-- Depuis la carte : ouvrir une proposition d'un de ces documents, puis « Lire dans le document ».
+- Depuis la carte : ouvrir une proposition d'un de ces documents, puis cliquer sur le titre de sa source.
 
 L'export (`donnees/donnees_interface_2027.json`) doit être dans la copie de travail ; il y a été copié depuis le dossier principal, qui n'est que lu.
 
@@ -20,7 +20,7 @@ L'export (`donnees/donnees_interface_2027.json`) doit être dans la copie de tra
 
 | Demande | Réponse |
 |---|---|
-| Accès | « Lire dans le document » dans la fiche d'une proposition (carte), « Dans le document » sur les pages candidats, thèmes et sujets, « Lire un document annoté » dans la fiche d'un candidat. Jamais en noms masqués |
+| Accès | Fiche d'une proposition (carte) : le titre de la source ouvre le passage annoté, « Document d'origine » reste à côté ; si le passage n'est annoté que dans un autre document, le titre garde l'adresse d'origine et « Lire dans le document » s'ajoute ; « Dans le document » sur les pages candidats, thèmes et sujets, « Lire un document annoté » dans la fiche d'un candidat. Jamais en noms masqués |
 | Lecture | Un contour par proposition, au plus près des lignes. Survol : aperçu. Clic : gardé. Échap : relâché. Flèches et Entrée au clavier |
 | Fiche | Celle de la carte : même code (`propDetail`), mêmes styles, mêmes données. Au-dessus, la position dans le document ; dessous, ce que le document ajoute (passage redit, contour partiel, mêmes mots, même sujet en miroir) |
 | Fiche en miroir | Les deux candidats dans le même panneau : relation, question et deux réponses, deux extraits, deux repères sur chaque axe. « A » et « B » ouvrent la fiche entière de l'un ou de l'autre |

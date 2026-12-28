@@ -29,12 +29,28 @@ function lienProgrammeVers(cle, uid, mots) {
   for (const e of ["pointerdown", "focus", "click"]) a.addEventListener(e, aller);   // la vue peut avoir bougé sans que la fiche soit redessinée
   return a;
 }
-// Le document d'une proposition : de préférence celui que la fiche nomme comme source.
-function lireDansDocument(p) {
-  const l = (!state.masked && PROGRAMMES?.propositions[p.id]) || [];
-  if (!l.length) return [];
-  const url = (p.url || "").split("#")[0], cle = l.find(c => PROGRAMMES.documents.find(d => d.cle === c)?.url === url) || l[0];
-  return [" · ", lienProgrammeVers(cle, p.id, "Lire dans le document →")];
+// La page annotée où lire une proposition. `meme` : c'est bien le document que la fiche nomme comme source.
+function pageAnnotee(p) {
+  const l = (!state.masked && PROGRAMMES?.propositions[p.id]) || [], url = (p.url || "").split("#")[0];
+  const cle = url && l.find(c => PROGRAMMES.documents.find(d => d.cle === c)?.url === url);
+  return cle ? { cle, meme: true } : l.length ? { cle: l[0], meme: false } : null;
+}
+function lienOrigine(p, mots, cls = "") {
+  const a = creer("a", cls, mots); a.href = p.url; a.target = "_blank"; a.rel = "noopener";
+  return a;
+}
+// La source d'une fiche : son titre mène au passage, dans la page annotée, et le document d'origine reste juste à côté, car c'est lui la
+// preuve. Le titre garde l'adresse d'origine quand la rubrique est fermée, ou quand le passage n'est annoté que dans un autre document.
+function titreSource(p, mots) {
+  const l = pageAnnotee(p);
+  if (!l?.meme) return p.url ? lienOrigine(p, mots) : mots;
+  const a = lienProgrammeVers(l.cle, p.id, mots);
+  a.title = "Lire le passage dans le document, annoté par l’Atlas";
+  return a;
+}
+function suiteSource(p) {
+  const l = pageAnnotee(p);
+  return l ? [" · ", l.meme ? lienOrigine(p, "Document d’origine", "source-origine") : lienProgrammeVers(l.cle, p.id, "Lire dans le document →")] : [];
 }
 // Le programme annoté d'un candidat, le plus fourni s'il y en a plusieurs.
 function lireProgrammeDe(c) {

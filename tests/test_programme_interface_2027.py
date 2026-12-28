@@ -141,16 +141,18 @@ class ProgrammeTests(unittest.TestCase):
         self.assertNotEqual(repos[0], garde[0])    # et plus pâle
 
     def test_la_fiche_est_celle_de_la_carte(self):
-        """Une seule fiche pour tout le site : pour chaque proposition, la page écrit exactement ce qu'écrit la carte, avec le même style."""
+        """Une seule fiche pour tout le site : pour chaque proposition, la page écrit exactement ce qu'écrit la carte, avec le même style.
+        Seule la source diffère quand la carte connaît la page annotée (`test_la_source_mene_a_la_page_annotee`) : on l'oublie ici."""
         lire = """() => { const d = document.getElementById('detail').cloneNode(true);
-          d.querySelectorAll('.backchart, .vers-document, #unrated').forEach(e => e.remove());
+          d.querySelectorAll('.backchart, #unrated').forEach(e => e.remove());
           d.querySelectorAll('a[href^="#"]').forEach(a => a.setAttribute('href', '/' + a.getAttribute('href')));
-          return [d.querySelector('.detail-head').innerHTML, d.querySelector('#detailCorps').innerHTML.replaceAll(' · </div>', '</div>')] }"""
-        styles = """() => [...document.querySelectorAll('#detail, #detail *')].filter(e => !e.closest('#unrated, .backchart, .vers-document'))
+          return [d.querySelector('.detail-head').innerHTML, d.querySelector('#detailCorps').innerHTML] }"""
+        styles = """() => [...document.querySelectorAll('#detail, #detail *')].filter(e => !e.closest('#unrated, .backchart'))
           .map(e => { const s = getComputedStyle(e); return [e.localName, e.className.baseVal ?? e.className, s.font, s.color, s.backgroundColor, s.margin, s.padding, s.border, s.display].join('|') })"""
         carte = self.ouvrir()
         carte.goto(f"{self.base}/#carte?affichage=sujet&proposition=m-a-1")
-        carte.locator("#detail .fiche-titre").wait_for()
+        carte.locator("#detail .vers-document").first.wait_for()
+        carte.evaluate("() => { PROGRAMMES = null; }")
         for doc, uid in (("pdf", "m-a-1"), ("pdf", "m-a-2"), ("pdf", "m-a-7"), ("web", "m-b-1"), ("web", "m-b-6")):
             with self.subTest(uid):
                 carte.evaluate("u => { const p = propositionDe(u); state.selected = { prop: p.id, star: p.c + '|' + p.t }; renderDetail(); }", uid)
@@ -316,6 +318,27 @@ class ProgrammeTests(unittest.TestCase):
         self.aller("web", vue="texte", proposition="m-b-8")
         self.assertEqual(self.page.locator('.pg-trace[data-id="m-b-8"]').count(), 1)
 
+    def test_la_source_mene_a_la_page_annotee(self):
+        """Le titre de la source ouvre le passage annoté, et le document d'origine reste à côté. Le titre ne mène jamais à un autre
+        document que celui qu'il nomme."""
+        self.page.goto(f"{self.base}/#carte?affichage=sujet&sujet=impots&proposition=m-a-1")
+        source = self.page.locator("#detail .fiche-source").first
+        titre, origine = source.locator("a").nth(0), source.locator("a").nth(1)
+        source.locator(".vers-document").wait_for()
+        p = self.page.evaluate("(({ src, url }) => ({ src, url }))(D.proposals.find(p => p.id === 'm-a-1'))")
+        self.assertEqual(source.locator("a").count(), 2)
+        self.assertEqual(titre.text_content(), p["src"])
+        self.assertRegex(titre.get_attribute("href"), rf"^/programme/{self.cles['pdf']}\?.*proposition=m-a-1")
+        self.assertIsNone(titre.get_attribute("target"))
+        self.assertEqual([origine.text_content(), origine.get_attribute("href"), origine.get_attribute("target"), origine.get_attribute("rel")],
+                         ["Document d’origine", p["url"], "_blank", "noopener"])
+        ailleurs = self.page.evaluate("""() => { const p = { ...D.proposals.find(p => p.id === 'm-a-1'), url: 'https://ailleurs.example/x#page=2' };
+          return [titreSource(p, 'T').getAttribute('href'), suiteSource(p).at(-1).textContent, titreSource({ ...p, id: 'inconnue' }, 'T').getAttribute('href'), suiteSource({ ...p, id: 'inconnue' }).length, titreSource({ ...p, url: '' }, 'T')] }""")
+        self.assertEqual(ailleurs, ["https://ailleurs.example/x#page=2", "Lire dans le document →", "https://ailleurs.example/x#page=2", 0, "T"])
+        titre.click()
+        self.page.locator("main.pret").wait_for()
+        self.assertEqual(self.param("proposition"), "m-a-1")
+
     def test_aller_et_retour_avec_la_carte(self):
         self.page.goto(f"{self.base}/#carte?affichage=sujet&sujet=impots&candidats=a,b&proposition=m-a-1")
         lien = self.page.locator("#detail .vers-document").first
@@ -341,10 +364,11 @@ class ProgrammeTests(unittest.TestCase):
         page.goto(f"{ferme}/#carte?affichage=sujet&sujet=impots&proposition=m-a-1")
         page.locator("#detail .fiche-source").first.wait_for()
         page.wait_for_load_state("networkidle")
-        self.assertEqual(page.locator(".vers-document").count(), 0)
+        self.assertEqual(page.locator(".vers-document, .source-origine").count(), 0)
+        self.assertEqual(page.locator("#detail .fiche-source a").first.get_attribute("target"), "_blank")   # le titre mène à l'original, comme avant
         self.page.goto(f"{self.base}/#carte?noms=masques&affichage=sujet&sujet=impots")
         self.page.wait_for_load_state("networkidle")
-        self.assertEqual(self.page.evaluate("[lireDansDocument(D.proposals.find(p => p.id === 'm-a-1')).length, lireProgrammeDe('a').length]"), [0, 0])
+        self.assertEqual(self.page.evaluate("[pageAnnotee(D.proposals.find(p => p.id === 'm-a-1')), lireProgrammeDe('a').length]"), [None, 0])
 
     def test_parametres_hostiles_ignores(self):
         self.page.goto(f"{self.base}/programme/{self.cles['pdf']}?miroir=https://{X.TIERS}/&proposition=%3Cimg%20src=x%3E&zoom=9999&page=-3&carte=x%3Deco%22%3E%3Cscript%3E&vue=data:")
