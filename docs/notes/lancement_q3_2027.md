@@ -16,6 +16,8 @@ Cas haut du devis : 21 $. Dans ce cas le programme s'arrête à son plafond, gar
 ## Avant le jour du lancement
 
 - [ ] Olivier relit les 34 fiches du tri.
+- [ ] **Tri à corriger avant de l'appliquer.** Le contrôle du 28 décembre a trouvé des engagements perdus et des doubles comptes. Constats à ouvrir après la relecture : `D:\Temp\tri-q3-2026-12-28\controle-conservation\constats_apres_relecture.md`. Olivier tranche, puis le contrôle est refait sur une copie.
+- [ ] Reprendre `pipeline-unifie` dans `grille-q3` (l'extension de navigateur y est entrée depuis), puis rejouer tous les tests. Essayé à blanc le 28 décembre avec `054ed46` : aucun conflit, 1 188 tests réussis sur le résultat, aucune branche modifiée. À refaire si l'une des deux avance. Les tests de l'extension demandent le Chromium de Playwright : le Chrome ordinaire refuse de la charger.
 - [ ] Olivier vérifie ses soldes : 10 $ chez CheaperInference, 3 $ chez OpenRouter ; 18 $ et 4 $ dans le cas haut.
 - [ ] Remises affichées jusqu'au 4 janvier 2027, vers 1 h 50 à Paris. Le passage complet dure de 18 à 22 heures : partir **le 2 janvier au plus tard**. Après, environ 6 $ de plus, donc plafond à revoir.
 
@@ -32,11 +34,12 @@ BOUSSOLE_MODELE_ARBITRE=meta/muse-ember-1.1
 BOUSSOLE_EFFORT_ARBITRE=low
 ```
 
-La renotation part du dossier principal, pas de la copie de travail : c'est là que sont les clés. Fusion locale d'abord, sans envoi ni publication. Elle passe sans conflit au 28 décembre.
+La renotation part du dossier principal, pas de la copie de travail : c'est là que sont les clés. Fusion locale d'abord, sans envoi ni publication. Les deux branches ont avancé chacune de leur côté : `--ff-only` ne marche qu'après la reprise de `pipeline-unifie` dans `grille-q3`.
 
 ```powershell
 python .\tri_q3_2027.py preparer D:\Temp\tri-q3-2026-12-28\decisions.json --reponses REPONSES.json   # dans la copie de travail, puis commit
-git merge --ff-only grille-q3
+git merge pipeline-unifie                         # dans la copie de travail, puis tous les tests
+git merge --ff-only grille-q3                     # dans le dossier principal
 python .\boussole_2027.py modeles                 # le trio doit s'afficher, origine .env
 python .\prevol_renotation_2027.py constats       # 16 sur 16
 python .\boussole_2027.py sauvegarder
