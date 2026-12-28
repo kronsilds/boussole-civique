@@ -1,0 +1,161 @@
+/* /programme/<document> : un programme et ses propositions en contour, seul ou en miroir. Variables et bandeau des pages fixes
+   (pages_candidats_2027.STYLE). L'interface n'a pas de couleur : l'encre dit ce qu'on lit, et seules les relations entre réponses en
+   ont une, toujours avec un signe et des mots. */
+:root{--rel-meme:#1f7a5c;--rel-oppose:#b23b3d;--rel-autre:#94600f;--rel-categorie:#3f6f8f;--rel-mixte:#7c4d9c;--rel-gris:#6f6a5f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--rel-meme:#5cc49c;--rel-oppose:#ee8482;--rel-autre:#dba04c;--rel-categorie:#86b6d6;--rel-mixte:#c39be0;--rel-gris:#a39b8d}}
+:root[data-theme=dark]{--rel-meme:#5cc49c;--rel-oppose:#ee8482;--rel-autre:#dba04c;--rel-categorie:#86b6d6;--rel-mixte:#c39be0;--rel-gris:#a39b8d}
+[data-rel=meme]{--rel:var(--rel-meme)}[data-rel=oppose]{--rel:var(--rel-oppose)}[data-rel=autre]{--rel:var(--rel-autre)}
+[data-rel=categorie]{--rel:var(--rel-categorie)}[data-rel=mixte]{--rel:var(--rel-mixte)}[data-rel=sans],[data-rel=noq]{--rel:var(--rel-gris)}
+.pg-corps{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.pg-corps .site{flex:none;padding-block:8px}
+main.pg{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.pg-corps .site a,.pg-doc a{color:inherit}
+.pg-fil .fil{display:flex;align-items:center;gap:8px;margin:0;padding:0;list-style:none;white-space:nowrap;color:var(--gris)}
+.pg-fil li{display:flex;align-items:center;gap:8px;min-width:0}.pg-fil li>*{min-width:0;overflow:hidden;text-overflow:ellipsis}.pg-fil li+li::before{content:"›"}
+.pg-fil [aria-current]{color:var(--encre);font-weight:600}.pg-fil .etoile{width:1em;height:1em;fill:var(--cc)}
+main.pg:not(.pret) .pg-repli{overflow:auto;max-width:820px;margin:0 auto}
+.pg [hidden]{display:none!important}
+.docs .muted{display:block}
+
+.pg-tete{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;min-height:34px}
+.pg-fil{flex:1 1 220px;min-width:0}.pg-fil .fil{font-size:13px}.pg-fil .fil a{text-decoration:underline;text-decoration-color:var(--trait)}
+:is(.pg-doc,.pg-tete) .fiche-etoile{width:17px;height:17px;flex:none;vertical-align:-.2em;margin-right:4px}
+.pg-actions,.pg-l3,.pg-seg,.pg-zoom,.pg-pas{display:flex;align-items:center;gap:6px}
+.pg-actions{flex-wrap:wrap}
+.pg-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:4px 11px;border:1px solid var(--trait);border-radius:10px;
+background:var(--carte);color:var(--encre);font:500 13px/1.35 "Segoe UI",system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.pg-btn:hover{background:var(--creux)}.pg-btn[aria-pressed=true]{border-color:var(--encre);box-shadow:inset 0 0 0 1px var(--encre)}
+.pg :is(.pg-doc,.pg-tete,.pg-cotes,.pg-barre) :is(button,select,a,.pg-defile):focus-visible{outline:2px solid var(--encre);outline-offset:2px}
+.pg-petit{min-width:32px;padding:4px 8px}.pg-zoom output{min-width:44px;text-align:center;color:var(--gris);font-size:12px;font-variant-numeric:tabular-nums}
+.pg-zoom,.pg-seg{gap:4px}.pg-zoom{margin-left:auto}
+.pg-doc select{min-height:32px;max-width:100%;font:inherit;font-size:13px;color:var(--encre);background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:4px 8px}
+.pg-doc .linkbtn{font:inherit;color:var(--encre);background:none;border:0;padding:4px 2px;text-decoration:underline;text-decoration-color:var(--trait);text-underline-offset:3px;cursor:pointer}
+
+.pg-plan{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(342px,28vw,420px);gap:12px}
+.miroir .pg-plan{grid-template-columns:minmax(0,1fr) minmax(300px,350px) minmax(0,1fr)}
+.pg-doc,.pg-fiche{min-width:0;min-height:0;display:flex;flex-direction:column}
+.pg-doc{background:var(--carte);border:1px solid var(--trait);border-radius:16px;box-shadow:var(--ombre);overflow:hidden}
+.pg-doc-tete{flex:none;padding:9px 12px;border-bottom:1px solid var(--trait);display:grid;gap:6px}
+.pg-l1{display:flex;align-items:center;gap:6px;min-width:0}.pg-l1 b{white-space:nowrap}.pg-l1 .pg-choix{flex:1;min-width:0}
+.pg-l2{margin:0;font-size:12.5px;color:var(--gris);overflow-wrap:anywhere}
+.pg-l3{flex-wrap:wrap}
+.pg-lettre{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:6px;border:1px solid var(--encre);font:600 12px/1 "Segoe UI",system-ui,sans-serif;color:var(--encre);background:var(--carte)}
+.pg-avis{margin:0;padding:6px 10px;border-radius:8px;background:var(--creux);color:var(--texte);font-size:12.5px;line-height:1.45}
+.pg-defile{position:relative;flex:1;min-height:0;overflow:auto;padding:12px;background:var(--creux);overscroll-behavior:contain;overflow-anchor:none}
+.pg-pied{flex:none;padding:5px 12px;border-top:1px solid var(--trait);font-size:12px;color:var(--gris)}
+.pg-attente{text-align:center;color:var(--gris);padding:24px}
+
+/* Une page : l'image, le texte ou la page archivée, et son calque de contours exactement par-dessus. */
+.pg-page{position:relative;width:calc(100% * var(--z,1));margin:0 auto 12px;background:#fff}
+.pg-page[data-vue=original]{box-shadow:0 1px 3px rgb(40 30 10/.18);--rel-meme:#1f7a5c;--rel-oppose:#b23b3d;--rel-autre:#94600f;--rel-categorie:#3f6f8f;--rel-mixte:#7c4d9c;--rel-gris:#6f6a5f;--trace:#1d1b17;--signe-fond:#fff}
+.pg-page[data-vue=texte]{width:100%;max-width:calc(740px * max(1,var(--z,1)));background:var(--carte);--trace:var(--encre);--signe-fond:var(--carte);min-height:40px}
+.pg-page[data-vue=texte]:empty{min-height:60vh}.pg-page>img{display:block;width:100%;height:100%}
+.pg-doc:not(.miroir) .pg-page[data-vue=original]{max-width:none}
+.pg-texte{padding:18px clamp(16px,5%,44px) 22px clamp(28px,7%,48px);font:calc(16px * var(--z,1))/1.7 var(--titre);overflow-wrap:break-word}
+.pg-texte p{margin:.55em 0}.pg-texte h3{margin:1.3em 0 .4em;font-size:1.2em}
+.pg-num{margin:0;font:600 12px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--gris)}
+.pg-cadre{position:relative;overflow:hidden}.pg-cadre iframe{display:block;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
+.pg-calque{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pg-forme{pointer-events:all;cursor:pointer;fill:color-mix(in srgb,var(--trace) 5%,transparent);stroke:color-mix(in srgb,var(--trace) 42%,transparent);stroke-width:1;stroke-linejoin:round;outline:none}
+.vu>.pg-forme{fill:color-mix(in srgb,var(--trace) 12%,transparent);stroke:var(--trace);stroke-width:1.5}
+.garde>.pg-forme{fill:color-mix(in srgb,var(--trace) 10%,transparent);stroke:var(--trace);stroke-width:2.4}
+.pg-forme:focus-visible{stroke:var(--trace);stroke-width:3;stroke-dasharray:none}
+.sans-mesure:not(.ailleurs)>.pg-forme{stroke-dasharray:2 4}
+.pg-trace[data-rel]>.pg-forme{fill:color-mix(in srgb,var(--rel) 13%,transparent);stroke:var(--rel);stroke-width:1.7}
+.pg-trace[data-rel].vu>.pg-forme,.pg-trace[data-rel].garde>.pg-forme{fill:color-mix(in srgb,var(--rel) 22%,transparent);stroke-width:3}
+/* Rien à comparer : un voile et un filet continu, jamais de tirets, qui se lisaient avec les lettres. Le « ? » et les mots le disent. */
+.pg-trace:is([data-rel=sans],[data-rel=noq]):not(.vu,.garde)>.pg-forme:not(:focus-visible){fill:color-mix(in srgb,var(--rel) 9%,transparent);stroke:color-mix(in srgb,var(--rel) 45%,transparent);stroke-width:1}
+.pg-trace.ailleurs>.pg-forme{fill:transparent;stroke:color-mix(in srgb,var(--trace) 20%,transparent)}
+.pg-trace.ailleurs.vu>.pg-forme,.pg-trace.ailleurs.garde>.pg-forme{stroke:var(--trace)}
+.pg-signe{display:none}.pg-trace[data-rel]>.pg-signe{display:block}
+.pg-signe circle{fill:var(--rel);stroke:var(--signe-fond);stroke-width:1.5}.pg-signe text{fill:var(--signe-fond);font:700 12px/1 "Segoe UI",system-ui,sans-serif;text-anchor:middle}
+.pg-trace:is([data-rel=sans],[data-rel=noq])>.pg-signe circle{fill:var(--signe-fond);stroke:var(--rel);stroke-width:1.2}.pg-trace:is([data-rel=sans],[data-rel=noq])>.pg-signe text{fill:var(--rel)}
+.sans-contours .pg-trace:not(.garde,.vu)>.pg-forme:not(:focus-visible){fill:transparent;stroke:transparent}.sans-contours .pg-trace:not(.garde,.vu)>.pg-signe{display:none}
+@media (prefers-reduced-motion:no-preference){.pg-forme{transition:fill .12s,stroke .12s,stroke-width .12s}.pg-etoile{transition:opacity .16s}}
+/* Signature de l'Atlas : étoile creuse au coin du contour lu ; elle le trace quand on le garde (signer, programme.js). */
+.pg-etoile{fill:var(--signe-fond);stroke:var(--trace);stroke-width:1.2;stroke-linejoin:round;opacity:0;pointer-events:none}
+.pg-trace:is(.vu,.garde):not([data-rel])>.pg-etoile{opacity:1}
+.pg-plume{fill:none;stroke:var(--rel,var(--trace));stroke-width:2.6;stroke-linejoin:round;pointer-events:none}
+.ecrit>.pg-forme{stroke-width:1!important;stroke-opacity:.35}
+.pg-signature{width:13px;height:13px;margin-right:6px;vertical-align:-2px;overflow:visible;fill:var(--carte);stroke:var(--encre);stroke-width:1.3;stroke-linejoin:round}
+
+.pg-cles{display:flex;flex-wrap:wrap;gap:5px;font-size:12.5px;min-height:28px;align-items:center}
+.pg-rel{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 10px;border:1px solid var(--rel,var(--trait));border-radius:999px;background:var(--carte);color:var(--encre);font:inherit;text-align:left;cursor:pointer}
+.pg-rel b{color:var(--rel);font-weight:700}.pg-rel:hover{background:var(--creux)}.pg-rel.vide{cursor:default;color:var(--texte)}
+
+/* Les titres des propositions du document, sous le bouton qui en donne le nombre. */
+.pg-ouvre-liste{gap:.35em;flex:none}.pg-ouvre-liste::after{content:"";width:6px;height:6px;margin:-3px 0 0 4px;border:solid;border-width:0 1.6px 1.6px 0;rotate:45deg}.pg-ouvre-liste[aria-expanded=true]::after{rotate:225deg;margin-top:3px}
+.pg-doc{position:relative}.pg-menu{position:absolute;right:10px;z-index:4;display:flex;flex-direction:column;width:min(560px,100% - 20px);max-height:min(70%,100% - var(--haut,60px) - 12px);padding:8px;gap:6px;border:1px solid var(--trait);border-radius:14px;background:var(--carte);box-shadow:0 10px 34px rgb(30 22 8/.2)}
+.pg-menu input{flex:none;min-height:36px;padding:6px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);color:var(--encre);font:inherit;font-size:14px}
+.pg-menu ul{position:relative;flex:1;min-height:0;margin:0;padding:0;overflow:auto;list-style:none;overscroll-behavior:contain;scrollbar-width:thin;outline:none}.pg-menu .longue>li{content-visibility:auto;contain-intrinsic-size:auto 36px}.pg-menu li[hidden]{display:none}.pg-menu p{margin:4px 10px 8px}
+.pg-menu li>button{display:flex;align-items:baseline;gap:10px;width:100%;min-height:36px;padding:7px 10px;border:0;border-radius:9px;background:none;color:var(--encre);font:inherit;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
+.pg-menu li>button>span{flex:1}.pg-menu li>button:hover{background:var(--creux)}.pg-menu :is(button,input):focus-visible{outline:2px solid var(--encre);outline-offset:-2px}
+.pg-menu [aria-current]{background:var(--creux);font-weight:600}.pg-menu small{flex:none;color:var(--gris);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}.pg-menu b{flex:none;color:var(--rel)}
+@media (max-width:860px){.pg-ouvre-liste>span{display:none}}
+/* Choisir un document : un candidat, ses documents. */
+.pg-choix{flex:1;min-width:0;justify-content:flex-start;gap:.5em}.pg-choix>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}.pg-choix::after{content:"";flex:none;width:6px;height:6px;margin:-3px 2px 0 4px;border:solid;border-width:0 1.6px 1.6px 0;rotate:45deg}
+.pg-choix[aria-expanded=true]::after{rotate:225deg;margin-top:3px}.pg-choix .fiche-etoile{margin:0}
+.pg-menu .pg-qui>button{align-items:center;font-weight:600}.pg-menu .pg-qui .fiche-etoile{margin:0}.pg-menu .pg-un>button{padding-left:38px}.pg-menu .pg-plus>button{color:var(--gris);text-decoration:underline;text-decoration-color:var(--trait);text-underline-offset:3px}
+
+/* La fiche est celle de la carte (style.css, affichages.css) : ici, sa place dans la page et ce qui l'entoure. */
+.pg .side.pg-fiche{position:static;align-self:stretch;height:auto;gap:8px}
+#app .side.pg-fiche .detail{flex:1;min-height:0;display:flex;flex-direction:column;padding:0;overflow:clip}
+.pg #detail .detail-head{flex:none;position:relative;top:auto;margin:0;border:0;border-bottom:var(--separateur);border-radius:0}
+.pg #detailCorps{flex:1;min-height:0;position:relative;overflow:auto;overscroll-behavior:contain;padding:4px 14px 14px;scrollbar-width:thin;outline-offset:-3px}
+.pg .guide #detailCorps{padding-top:12px}
+.pg-barre{flex:none;display:flex;align-items:center;gap:8px;min-height:32px}.pg-etat{flex:1;font-size:12.5px;color:var(--text-muted)}
+.side .card.pg-suite{flex:none;max-height:34%;overflow:auto;padding:8px 14px 10px;scrollbar-width:thin}
+.pg-suite p{margin:4px 0;font-size:12.5px;line-height:1.45;color:var(--text-secondary)}.pg-suite .fiche-voix{margin:0;font:400 12.5px/1.4 var(--font-ui);color:var(--text-muted)}
+.pg-suite .linkbtn{padding:0;font-size:12.5px;text-align:left}.pg-ailleurs{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.pg-ailleurs .sj-btn{min-height:28px;padding:2px 9px;gap:5px;font-size:12.5px}.pg-ailleurs .fiche-etoile{margin:0}
+.detail .pg-lettre{align-self:center}
+.pg-cote .fiche-groupe,.pg-absence .fiche-groupe{display:flex;align-items:center;gap:6px}.pg-cote .fiche-etoile,.pg-absence .fiche-etoile{margin:0}
+.pg-signe-mot{color:var(--rel);font-weight:700}.detail .pg-verdict{padding:7px 0}
+.sj-reponse .pg-rep{display:flex;align-items:baseline;gap:7px;margin-top:4px}
+.pg-poignee,.pg-cotes{display:none}
+
+@media (max-width:1180px){.miroir .pg-plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(170px,34%)}
+.miroir .pg-doc[data-cote=B]{order:2}.miroir .pg-fiche{order:3;grid-column:1/-1}}
+/* Au téléphone, une seule chose défile, et elle prend l'écran : le document sous une barre fine, ou la fiche dans un tiroir ouvert en grand.
+   Le document ne change de taille qu'une fois par geste, quand la barre s'en va ou revient ; tout le reste glisse par-dessus. */
+.pg-ruban,.pg-reglages{display:none}
+@media (max-width:860px){
+html:has(>.pg-corps),.pg-corps{overscroll-behavior:none}
+main.pg{--ruban:48px;position:relative;display:block;padding:0;overflow:clip}
+.pg-ruban{display:flex;align-items:center;gap:6px;position:absolute;inset:0 0 auto;z-index:6;height:var(--ruban);padding:0 6px;border-bottom:1px solid var(--trait);background:var(--fond,var(--carte))}
+.pg-ruban .pg-btn{min-height:38px}.pg-ruban .pg-petit{flex:none;min-width:38px;font-size:18px;line-height:1}.pg-ruban .pg-choix{flex:1}.pg-ruban .pg-ouvre-liste{padding-inline:10px}
+.pg-ruban .pg-cotes{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:1;min-width:0}.pg-ruban .pg-cotes .pg-btn{display:block;padding-inline:6px;overflow:hidden;text-overflow:ellipsis}
+.pg-reglages{position:absolute;inset:var(--ruban) 0 auto;z-index:6;max-height:calc(100% - var(--ruban) - 20px);overflow:auto;overscroll-behavior:contain;padding:10px 10px 12px;gap:12px;flex-direction:column;border-bottom:1px solid var(--trait);border-radius:0 0 16px 16px;background:var(--carte);box-shadow:0 14px 34px rgb(30 22 8/.24)}
+.regle .pg-reglages{display:flex}
+.pg-reglages .pg-doc-tete{padding:0;border:0;gap:8px}.pg-reglages .pg-tete{gap:0}.pg-reglages .pg-fil{display:none}.pg-reglages .pg-actions{width:100%;gap:6px}
+.pg-reglages .pg-btn{min-height:42px}.pg-reglages .pg-actions .pg-btn{flex:1 1 30%}.pg-l3 .pg-btn.pg-pas-page,.pg-l1 b,main:not(.miroir) .pg-l1{display:none}.pg-l3 .pg-btn{padding-inline:10px}
+main:not(.miroir) .pg-reglages .pg-doc-tete:nth-child(2),.miroir[data-cote=A] .pg-reglages .pg-doc-tete:nth-child(2),.miroir[data-cote=B] .pg-reglages .pg-doc-tete:nth-child(1){display:none}
+.pg-reglages .site{padding:10px 0 0;border-top:1px solid var(--trait);gap:4px}.pg-corps .site-titre{font-size:16px}.pg-corps .logo{width:24px}.pg-reglages .site-nav a,.pg-reglages .nav-plus{min-height:38px;display:inline-flex;align-items:center}.pg-reglages .nav-plus[aria-expanded=false]~a{display:none}
+.pg-plan,.miroir .pg-plan{display:block;position:absolute;inset:0}
+.pg-doc{position:absolute;inset:var(--ruban) 0 0;border:0;border-radius:0;box-shadow:none}.plein .pg-doc{inset:0}
+.miroir[data-cote=A] .pg-doc[data-cote=B],.miroir[data-cote=B] .pg-doc[data-cote=A]{display:none}
+.pg-defile{padding:8px 6px 90px}.pg-pied{display:none}.pg-texte{padding-inline:26px 14px}
+.pg-lien{bottom:76px}
+/* le tiroir */
+.pg .side.pg-fiche{position:absolute;inset:8px 0 0;z-index:5;height:auto;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) auto;gap:0;overflow:hidden;border:1px solid var(--trait);border-width:1px 0 0;border-radius:18px 18px 0 0;background:var(--carte);box-shadow:0 -8px 28px rgb(30 22 8/.2);transform:translateY(calc(100% - 64px))}
+.pg .side.pg-fiche.ouverte{transform:none;z-index:7}.pg .side.pg-fiche.vide{transform:translateY(calc(100% + 30px));visibility:hidden}
+.defile .side.pg-fiche:not(.ouverte,.tire){transform:translateY(calc(100% + 30px))}
+.pg-poignee{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;height:64px;padding:8px 6px 0 16px;border:0;background:none;color:var(--encre);font:inherit;text-align:left;cursor:pointer;touch-action:none}
+.pg-poignee::before{content:"";position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;border-radius:9px;background:color-mix(in srgb,var(--encre) 28%,transparent)}
+.pg-poignee>*{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-poignee .muted{font-size:12.5px}.pg-poignee .muted:empty{display:none}.pg-poignee b:has(+:empty){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;font-size:14.5px;line-height:1.25}
+.ouverte .pg-poignee{height:56px}.ouverte .pg-poignee b::before{content:"";display:inline-block;width:8px;height:8px;margin:0 10px 3px 2px;border:solid;border-width:0 1.7px 1.7px 0;rotate:45deg}
+.pg-barre{padding:8px 8px 0 0;gap:4px}.pg-barre .pg-btn{min-width:40px;min-height:40px;font-size:16px}.pg-barre .pg-etat{display:none}
+.pg-fiche:not(.ouverte) .pg-barre :is(.seg,.pg-pas>.muted){display:none}.pg-barre .pg-pas{margin-left:auto}
+.miroir .ouverte .pg-barre{grid-area:2/1/auto/-1;padding:0 10px 8px 14px}.miroir .ouverte .pg-barre .seg button{min-height:36px}
+#app .side.pg-fiche .detail{grid-area:3/1/auto/-1;border:0;border-top:1px solid var(--trait);border-radius:0;box-shadow:none}
+.pg-fiche:not(.ouverte,.tire) .detail{visibility:hidden}
+.pg #detailCorps{padding-bottom:40px}.pg #detailCorps .detail-head{margin:0 -14px 8px;border:0}.pg #detailCorps .fiche-fermer{display:none}
+#app .side .card.pg-suite{max-height:none;margin-top:14px;border-width:1px 0 0;border-radius:0;box-shadow:none;padding-inline:0}
+/* les listes : tout l'écran sous la barre */
+.pg-menu{inset:0;width:auto;max-height:none;border:0;border-radius:0;box-shadow:none;z-index:8}.pg-menu input{min-height:44px;font-size:16px}.pg-menu li>button{min-height:46px}.pg-menu .longue>li{contain-intrinsic-size:auto 46px}
+.pg-ruban{transition:none}.plein:not(:has(.pg-ruban :focus-visible)) .pg-ruban{transform:translateY(-102%)}}
+@media (max-width:860px) and (prefers-reduced-motion:no-preference){
+.pg-ruban{transition:transform .2s ease-out}.pg .side.pg-fiche:not(.tire){transition:transform .26s cubic-bezier(.2,.8,.3,1),visibility 0s .26s}.pg .side.pg-fiche:not(.vide){transition-delay:0s}
+.pg-fiche:not(.ouverte,.tire) .detail{transition:visibility 0s .26s}
+.pg-doc{animation:pg-rentre .2s ease-out}.plein .pg-doc{animation-name:pg-sort}@keyframes pg-rentre{from{transform:translateY(-48px)}}@keyframes pg-sort{from{transform:translateY(48px)}}}
+@media print{.pg-corps{height:auto;overflow:visible}.pg-actions,.pg-fiche,.pg-l3{display:none}}

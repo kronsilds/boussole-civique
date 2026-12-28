@@ -1,0 +1,25 @@
+/* Finition des contours (essai). La teinte est celle du candidat, comme son étoile : elle dit de qui est le texte, rien d'autre. Dans
+   le document B, elle laisse la place aux couleurs de relation dès qu'elles s'affichent. Le filet mêle la teinte à l'encre : même les
+   couleurs claires restent lisibles. Une page de document est blanche en clair comme en sombre, elle garde donc la couleur claire. */
+.pg-page{--teinte:var(--cc);--filet:color-mix(in srgb,var(--teinte) 60%,var(--trace));--fort:color-mix(in srgb,var(--teinte) 70%,var(--trace))}
+.pg-page[data-vue=original]{--teinte:var(--cc-clair,var(--cc))}
+:root:not([data-finition=brute]) .pg-trace:not([data-rel],.ailleurs)>.pg-forme{fill:color-mix(in srgb,var(--teinte) 8%,transparent);stroke:color-mix(in srgb,var(--filet) 62%,transparent)}
+:root:not([data-finition=brute]) .pg-trace:not([data-rel]).vu>.pg-forme{fill:color-mix(in srgb,var(--teinte) 17%,transparent);stroke:var(--fort);stroke-width:1.6}
+:root:not([data-finition=brute]) .pg-trace:not([data-rel]).garde>.pg-forme{fill:color-mix(in srgb,var(--teinte) 13%,transparent);stroke:var(--fort);stroke-width:2}
+:root:not([data-finition=brute]) .pg-trace:not([data-rel])>.pg-forme:focus-visible{stroke:var(--trace);stroke-width:3}
+:root:not([data-finition=brute]) .pg-trace:not([data-rel])>.pg-plume{stroke:var(--fort);stroke-width:2}
+/* Relations : couleurs et signes inchangés ; seul le trait s'affine un peu, la forme arrondie se lit mieux ainsi. */
+:root:not([data-finition=brute]) .pg-trace[data-rel]>.pg-forme{fill:color-mix(in srgb,var(--rel) 11%,transparent);stroke-width:1.5}
+:root:not([data-finition=brute]) .pg-trace:is([data-rel=sans],[data-rel=noq]):not(.vu,.garde)>.pg-forme:not(:focus-visible){fill:color-mix(in srgb,var(--rel) 9%,transparent);stroke:color-mix(in srgb,var(--rel) 45%,transparent);stroke-width:1}
+:root:not([data-finition=brute]) .pg-trace[data-rel]:is(.vu,.garde)>.pg-forme{fill:color-mix(in srgb,var(--rel) 19%,transparent);stroke-width:2.6}
+:root:not([data-finition=brute]) .pg-trace:is([data-rel=sans],[data-rel=noq]):is(.vu,.garde)>.pg-forme{fill:color-mix(in srgb,var(--rel) 15%,transparent);stroke-width:1.8}
+:root:not([data-finition=brute]) .pg-trace.double:not(.vu,.garde)>.pg-forme:not(:focus-visible){fill:transparent;stroke:transparent}
+/* Un mince filet clair autour du contour lu, pour qu'il se détache aussi sur un fond de couleur du document. */
+.pg-lisere{display:none;fill:none;stroke:var(--signe-fond);stroke-opacity:.8;stroke-linejoin:round;pointer-events:none}
+.pg-trace.garde>.pg-lisere{display:block;stroke-width:3.4}.pg-trace.garde[data-rel]>.pg-lisere{stroke-width:4}
+:root[data-finition=brute] .pg-lisere{display:none!important}
+/* Variante « voile » : la teinte seule au repos, le filet n'apparaît qu'à la lecture. */
+:root[data-finition=voile] .pg-trace:not([data-rel],.ailleurs,.vu,.garde)>.pg-forme:not(:focus-visible){fill:color-mix(in srgb,var(--teinte) 14%,transparent);stroke:transparent}
+.sans-contours .pg-trace:not(.garde,.vu)>.pg-forme:not(:focus-visible){fill:transparent!important;stroke:transparent!important}
+@media (prefers-reduced-motion:no-preference){.pg-forme{transition:fill .18s ease-out,stroke .18s ease-out,stroke-width .18s ease-out}}
+@media (forced-colors:active){.pg-forme{stroke:CanvasText!important;fill:transparent!important}.pg-trace:is(.vu,.garde)>.pg-forme{stroke:Highlight!important}}

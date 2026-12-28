@@ -31,33 +31,16 @@ MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août
 
 # Habillage « encre et papier » de la constellation : l'interface n'a pas de couleur a elle, seules les donnees (les
 # candidats : etoile, filet des citations, barres) en ont. L'ancrage en haut est fait en CSS (sticky).
-STYLE = """
+# Couleurs et bandeau servent aussi a la page d'un programme annote (programmes_site_2027.py), qui prend le reste a la carte.
+COULEURS = """
 :root{color-scheme:light;--fond:#f2eee4;--carte:#fbf9f3;--creux:#ebe6d9;--encre:#1d1b17;--texte:#4f4b43;--gris:#6f6a5f;--trait:#d6cebd;
 --ombre:0 6px 20px rgb(40 30 10/.08);--titre:"Spectral",Georgia,serif;--haut:54px;--logo-bleu:#2a4fc4;--logo-rouge:#dc3540;--logo-contour:#55544f}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--fond:#161412;--carte:#1e1b18;--creux:#29251f;--encre:#efe9dd;--texte:#c5bdae;
 --gris:#978f81;--trait:#3a352d;--ombre:0 8px 24px rgb(0 0 0/.3);--logo-bleu:#6f8ff0;--logo-rouge:#f06470;--logo-contour:#978f81}}
 :root[data-theme=dark]{color-scheme:dark;--fond:#161412;--carte:#1e1b18;--creux:#29251f;--encre:#efe9dd;--texte:#c5bdae;
 --gris:#978f81;--trait:#3a352d;--ombre:0 8px 24px rgb(0 0 0/.3);--logo-bleu:#6f8ff0;--logo-rouge:#f06470;--logo-contour:#978f81}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
-.coul{--cc:var(--c,#8a8376)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .coul{--cc:var(--cs,var(--c,#8a8376))}}
-:root[data-theme=dark] .coul{--cc:var(--cs,var(--c,#8a8376))}
-main,.cadre{max-width:820px;margin:0 auto;padding:0 18px}main{padding-bottom:48px}
-a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--trait)}a:hover{text-decoration-color:currentColor}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--encre);outline-offset:2px;border-radius:4px}
-b,strong,th,h4,h5{font-weight:560}h1,h2,h3{font-family:var(--titre);font-weight:600;line-height:1.25;text-wrap:balance}
-.muted{color:var(--gris);font-size:14px}
-.etoile{width:1em;height:1em;flex:none;fill:var(--cc);vertical-align:-.12em}
-.pi{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.haut{position:sticky;top:0;z-index:5;height:var(--haut);background:var(--carte);border-bottom:1px solid var(--trait)}
-.haut .cadre{display:flex;align-items:center;gap:12px;height:100%}
-.haut a{font-size:14px;text-decoration:none;white-space:nowrap}
-.fil{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin:0;padding:0;list-style:none;white-space:nowrap;font-size:14px;color:var(--gris)}
-.fil li{display:flex;align-items:center;gap:8px;min-width:0}.fil li>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.fil li+li::before{content:"›"}.haut .fil a{text-decoration:underline}.fil [aria-current]{color:var(--encre);font-weight:520}.fil .etoile{margin-right:4px}
-.bouton{border:1px solid var(--trait);border-radius:999px;padding:3px 13px}.bouton:hover{background:var(--creux)}
-/* Bandeau du site, le même que sur la carte : logo et titre, menu des pages, bouton clair ou sombre au bout. */
+"""
+BANDEAU = """/* Bandeau du site, le même que sur la carte : logo et titre, menu des pages, bouton clair ou sombre au bout. */
 .site{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:12px clamp(12px,1.8vw,28px)}
 .site-titre{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;font:600 clamp(22px,1.85vw,27px)/1.2 var(--titre);letter-spacing:-.01em}
 .logo{flex:none;overflow:visible}.logo-trait{fill:none;stroke:var(--gris);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -77,7 +60,27 @@ button.theme-btn:focus-visible{outline:2px solid var(--encre);outline-offset:2px
 .nav-plus[aria-expanded=false]~a{display:none}.nav-plus~a{order:2}}
 @media(max-width:370px){.site-nav>a:first-child{font-size:0}.site-nav>a:first-child::before{content:"Atlas";font-size:12px}}
 @media (max-width:760px){.site-titre{font-size:clamp(18px,4.9vw,22px)}.logo{width:30px}}
-.tete{padding:20px 0 4px;text-align:center}.tete h1{font-size:clamp(26px,4vw,36px);margin:6px 0 0}
+"""
+STYLE = COULEURS + """*{box-sizing:border-box}html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
+.coul{--cc:var(--c,#8a8376)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .coul{--cc:var(--cs,var(--c,#8a8376))}}
+:root[data-theme=dark] .coul{--cc:var(--cs,var(--c,#8a8376))}
+main,.cadre{max-width:820px;margin:0 auto;padding:0 18px}main{padding-bottom:48px}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--trait)}a:hover{text-decoration-color:currentColor}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--encre);outline-offset:2px;border-radius:4px}
+b,strong,th,h4,h5{font-weight:560}h1,h2,h3{font-family:var(--titre);font-weight:600;line-height:1.25;text-wrap:balance}
+.muted{color:var(--gris);font-size:14px}
+.etoile{width:1em;height:1em;flex:none;fill:var(--cc);vertical-align:-.12em}
+.pi{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.haut{position:sticky;top:0;z-index:5;height:var(--haut);background:var(--carte);border-bottom:1px solid var(--trait)}
+.haut .cadre{display:flex;align-items:center;gap:12px;height:100%}
+.haut a{font-size:14px;text-decoration:none;white-space:nowrap}
+.fil{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin:0;padding:0;list-style:none;white-space:nowrap;font-size:14px;color:var(--gris)}
+.fil li{display:flex;align-items:center;gap:8px;min-width:0}.fil li>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fil li+li::before{content:"›"}.haut .fil a{text-decoration:underline}.fil [aria-current]{color:var(--encre);font-weight:520}.fil .etoile{margin-right:4px}
+.bouton{border:1px solid var(--trait);border-radius:999px;padding:3px 13px}.bouton:hover{background:var(--creux)}
+""" + BANDEAU + """.tete{padding:20px 0 4px;text-align:center}.tete h1{font-size:clamp(26px,4vw,36px);margin:6px 0 0}
 .tete>.etoile,.tete>.pi{font-size:52px}.tete>.pi{width:44px;height:44px}.tete p{margin:4px 0;color:var(--texte)}
 .chiffres{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 34px;margin:18px 0 4px;padding:0;list-style:none}
 .chiffres b{display:block;font:600 28px/1.1 var(--titre)}.chiffres span{font-size:13px;color:var(--gris)}
@@ -285,6 +288,8 @@ class Corpus:
 
     def __init__(self, export: dict, dessins: dict[str, str] | None = None):
         self.pictos = dessins or {}
+        self.programmes: dict[str, list[str]] = {}   # proposition -> documents ou la lire (programmes_site_2027) ; vide si la rubrique est fermee
+        self.lisibles: dict[str, str] = {}           # adresse d'un document -> sa cle dans cette rubrique
         self.genere = date_fr((export.get("meta") or {}).get("genere_le"))
         self.themes = {t["id"]: t.get("label") or t["id"] for t in export.get("themes") or []}
         self.sources = export.get("sources") or []
@@ -721,6 +726,13 @@ def rattachees(corpus: Corpus, p: dict) -> str:
             '<p class="muted">Comptés une seule fois, avec cette proposition.</p></details>')
 
 
+def dans_document(corpus: Corpus, p: dict) -> str:
+    """Bouton vers le document ou la citation est entouree : celui que cite la fiche, sinon le premier qui la porte."""
+    cles = corpus.programmes.get(p.get("id")) or []
+    cle = next((c for c in cles if corpus.lisibles.get(str(p.get("url") or "").split("#")[0]) == c), cles[0] if cles else None)
+    return f'<a class="bouton" href="/programme/{e(cle)}?proposition={e(p["id"])}">Dans le document</a>' if cle else ""
+
+
 def fiche(corpus: Corpus, p: dict, sujet: bool = True, sur: str | None = None) -> str:
     """`sur` : sous-theme de la page qui montre la fiche, pour que « Voir sur la carte » garde ce sujet."""
     badge = BADGES.get(p.get("badge"))
@@ -736,7 +748,7 @@ def fiche(corpus: Corpus, p: dict, sujet: bool = True, sur: str | None = None) -
     carte = f'data-prop="{e(p.get("id"))}" href="/#carte?sujet={e(sur)}&amp;proposition={e(p.get("id"))}"' if sur else f'href="/#carte?proposition={e(p.get("id"))}"'
     suite = reponses(corpus, p)
     return (f"<article id=\"{e(p.get('id'))}\"><h3>{e(p.get('title'))}</h3>{citation}<p class=\"pied\">"
-            f'<span class="source">{details}</span><a class="bouton" {carte}>Voir sur la carte</a>'
+            f'<span class="source">{details}</span>{dans_document(corpus, p)}<a class="bouton" {carte}>Voir sur la carte</a>'
             f"</p>{rattachees(corpus, p)}{voisins(corpus, p) if suite is None else suite}</article>")
 
 
@@ -854,9 +866,12 @@ def page_candidat(corpus: Corpus, cid: str, adresse: str | None) -> str:
                       f'<span class="comptes"><span><b>{len(liste)}</b></span></span></span></summary><p class="muted">{note}</p>'
                       f'<ul class="passages">{"".join(passage(corpus, q) for q in liste)}</ul></details>')
     if docs:
+        def lire(s: dict) -> str:
+            cle = corpus.lisibles.get(str(s.get("url") or "").split("#")[0])
+            return f' <a href="/programme/{e(cle)}">Lire avec ses propositions</a>' if cle else ""
         corps += f'<h2>Documents lus ({nb(len(docs))})</h2><ul class="docs">' + "".join(
             f'<li>{lien(s.get("url"), e(s.get("titre") or s.get("url") or "Document sans titre"))} <span class="muted">'
-            f'{e(date_fr(s.get("date")))}{" · " if date_fr(s.get("date")) else ""}{pluriel(s["n"])}</span></li>'
+            f'{e(date_fr(s.get("date")))}{" · " if date_fr(s.get("date")) else ""}{pluriel(s["n"])}</span>{lire(s)}</li>'
             for s in docs) + "</ul>"
     return gabarit(f"Programme de {c['name']} pour la présidentielle 2027",
                    f"{pluriel(total)} de {c['name']}, citées mot pour mot avec le lien vers la source, sur {pluriel(len(themes), 'thème')}.",
@@ -1035,10 +1050,10 @@ def page_sous_theme(corpus: Corpus, s: str, adresse: str | None) -> str:
                    corpus.adresse_sous(s), adresse, barre_haut, corps, corpus.genere)
 
 
-def pages(export: dict, adresse: str | None = None, dessins: dict[str, str] | None = None) -> dict[str, str]:
+def pages(export: dict, adresse: str | None = None, dessins: dict[str, str] | None = None, corpus: Corpus | None = None) -> dict[str, str]:
     """Toutes les pages : chemin publie -> HTML. `adresse` : adresse canonique du site, terminee par /.
-    `dessins` : pictos des themes (`pictos(page)`)."""
-    corpus = Corpus(export, dessins)
+    `dessins` : pictos des themes (`pictos(page)`). `corpus` : celui de l'export s'il est deja construit."""
+    corpus = corpus or Corpus(export, dessins)
     if not corpus.candidats:
         return {}
     out = {RACINE: page_liste(corpus, adresse)}

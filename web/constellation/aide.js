@@ -80,6 +80,7 @@ const AIDE_INTERFACE = [
   ["#detail .fiche-statut", "Relecture", "Dit si une validation humaine est enregistrée pour cette version de la proposition. Le classement par sujet n’est pas concerné."],
   ["#detail .fiche-repli", "Détail de l’analyse", "Ce que demande la mesure, ses autres axes et la façon dont les modèles l’ont lue. Un clic déplie les explications."],
   ["#detail blockquote", "L’extrait", "Les mots exacts du document. Le document peut parler du candidat à la troisième personne : ce n’est pas toujours lui qui s’exprime."],
+  ["#detail .fiche-source .vers-document", "Lire le passage dans son document", "Ouvre le document à cet endroit, avec la citation entourée par l’Atlas. « Document d’origine » mène au site où il a été publié ; « Sur la carte » ramène ici."],
   ["#detail a[href^='http']", "La source", "Le document d’où vient la citation, sur le site où il a été publié."],
   [".sl-axe, .sl-choix", "Changer d’axe", "Montre cet axe dans la vue : à l’horizontale ou à la verticale sur la carte, de gauche à droite dans les rangées."],
   [".sl-count", "Combien de propositions", "Le nombre de propositions notées sur cet axe. Un clic les affiche."],

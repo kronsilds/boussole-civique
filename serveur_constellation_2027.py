@@ -17,6 +17,8 @@ Seules ecritures (fermees par --sans-contributions) :
 En lecture aussi : les pages fixes /candidats/... construites depuis l'export (pages_candidats_2027.py).
 - POST /api/relecture (page /relecture, seconde lecture humaine) enregistre les reponses d'un volontaire, reconnu au lien
   personnel qu'il a recu, dans donnees/relectures/ ; GET rend ses fiches et ses reponses (relecture_site_2027.py).
+- /programme/... (lire un document de campagne avec ses propositions) est ferme sauf avec --programmes, et seulement pour cette
+  machine : ces documents ne sont pas a nous (programmes_site_2027.py, docs/notes/programme_augmente_2027.md).
 - POST /api/mesure (mesure d'audience, fermee sauf avec --mesure) ajoute des compteurs d'une liste fermee a des totaux par
   jour, sans rien garder de l'envoi (mesure_2027.py, docs/notes/mesure_audience_2027.md).
 Aucune donnee personnelle gardee (l'adresse IP ne sert qu'a limiter le debit, en memoire).
@@ -41,6 +43,7 @@ from urllib.parse import urlparse
 import contributions_2027 as CT
 import mesure_2027 as MS
 import pages_candidats_2027 as PC
+import programmes_site_2027 as PG
 import recherche_semantique_2027 as RC
 import relecture_site_2027 as RS
 
@@ -53,9 +56,10 @@ ANNEXES = tuple(f"web/constellation/{n}" for n in (
     "polices.css", "style.css", "visite.css", "affichages.css", "tableaux.css", "etat.js", "donnees.js", "commandes.js", "adresse-vue.js",
     "rendu.js", "scene.js", "etiquettes.js", "camera.js", "infobulle.js", "fiche.js", "tableaux.js", "choix.js", "sujets.js", "reponses.js",
     "rangees.js", "rangees_sujets.js", "voisinage.js", "affichage.js", "survol.js", "sens.js", "accueil.js", "visite.js", "aide.js", "pages.js",
-    "mesure.js", "demarrage.js"))
+    "programme_liens.js", "mesure.js", "demarrage.js"))
 ANNEXES_PAGES = ("web/constellation/pages_recherche.css", "web/constellation/pages_recherche.js",  # pages /candidats/
-                 "web/constellation/pages_sujet.js")  # pages des sujets precis
+                 "web/constellation/pages_sujet.js",  # pages des sujets precis
+                 "web/constellation/programme.css", "web/constellation/programme_formes.js", "web/constellation/programme.js")  # /programme/
 TYPES_ANNEXES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 RESSOURCES_PRESSE = {
     "atlas-2027.csv": "text/csv; charset=utf-8",
@@ -192,6 +196,7 @@ class Publication:
         self.export_depots: dict | None = None
         self.moteur: RC.EnLigne | None = None
         self.mesure: MS.Reglage | None = None
+        self.programmes: PG.Programmes | None = None
 
     def lire(self, chemin: str) -> dict | None:
         fichier = self.racine / FICHIERS[chemin][0]
@@ -219,9 +224,11 @@ class Publication:
         if not export.is_file():
             return None
         cherche = self.moteur is not None and self.moteur.disponible()
+        if self.programmes:
+            self.programmes.actualiser(None)
         modele = page.stat() if page.is_file() else None
         cle = (export.stat().st_mtime_ns, export.stat().st_size, cherche,
-               (modele.st_mtime_ns, modele.st_size) if modele else None)
+               (modele.st_mtime_ns, modele.st_size) if modele else None, self.programmes and self.programmes.cle_index)
         with self.verrou:
             if self.pages_cle != cle:
                 source = page.read_text(encoding="utf-8") if page.is_file() else ""
@@ -229,6 +236,10 @@ class Publication:
                 data = CT.lire_json(export, {}) or {}
                 dessins = PC.pictos(source)
                 self.corpus = PC.Corpus(data, dessins)
+                if self.programmes:   # avant les pages : elles renvoient aux documents ou la proposition est situee
+                    self.programmes.actualiser(self.corpus, data)
+                    self.corpus.programmes = self.programmes.places
+                    self.corpus.lisibles = {PG.sans_ancre(d["url"]): c for c, d in self.programmes.documents.items()}
                 accueil = MS.notice(PC.accueil(source, self.corpus, data, adresse), self.mesure is not None)
                 balise = self.balise_mesure(adresse)
 
@@ -236,7 +247,7 @@ class Publication:
                     t = t.replace("</body>", AJOUT_RECHERCHE, 1) if cherche else t
                     return MS.ajouter_meta(t, balise).replace("</body>", AJOUT_MESURE, 1) if balise else t
 
-                self.pages = {c: {"brut": finir(t).encode("utf-8")} for c, t in PC.pages(data, adresse, dessins).items()}
+                self.pages = {c: {"brut": finir(t).encode("utf-8")} for c, t in PC.pages(data, adresse, dessins, self.corpus).items()}
                 self.pages[PAGE] = {"brut": (MS.ajouter_meta(accueil, balise) if balise else accueil).encode("utf-8")}
                 # Partager les lignes déjà décodées avec les deux formulaires. Relire le gros JSON au
                 # premier POST crée un second corpus en mémoire en plus des pages et de la recherche.
@@ -247,6 +258,18 @@ class Publication:
                 entree.update(gzip=gzip.compress(entree["brut"], 6, mtime=0),
                               etag=hashlib.sha256(entree["brut"]).hexdigest()[:24])
             return entree
+
+    def programme(self, chemin: str, direct: bool = False) -> tuple[bytes, str] | None:
+        """Une page, une donnee ou une image de la rubrique /programme/ ; None si elle est fermee ou l'adresse inconnue."""
+        if self.programmes is None:
+            return None
+        self.page_candidat(PC.RACINE)   # export et index a jour
+        if self.corpus is None:
+            return None
+        if chemin.startswith(PG.DIRECT):
+            return self.programmes.repondre_direct(chemin)
+        page = self.programmes.page(chemin, direct)
+        return (page.encode("utf-8"), "text/html; charset=utf-8") if page else self.programmes.repondre(chemin)
 
     def balise_mesure(self, adresse: str | None) -> str:
         """Balise qui active mesure.js, ou rien si la mesure est fermee. Hote accepte : celui de l'adresse canonique."""
@@ -349,12 +372,13 @@ class Contributions:
 
 
 def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = False, recherche: RC.EnLigne | bool = True,
-                      mesure: MS.Reglage | None = None):
+                      mesure: MS.Reglage | None = None, programmes: bool = False, archive: Path | None = None):
     moteur = RC.EnLigne(racine) if recherche is True else recherche or None
     debits = Contributions(racine)  # limite de debit de la recherche, meme quand les contributions sont fermees
     publication = Publication(racine)
     publication.moteur = moteur
     publication.mesure = mesure
+    publication.programmes = PG.Programmes(racine, archive) if programmes else None
     compteur = MS.Compteur(racine, mesure.intervalle) if mesure else None
     if compteur:
         compteur.demarrer()
@@ -403,7 +427,10 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
             if chemin == "/api/contributions" and corps:
                 return self._json({"ouvertes": depot is not None, "types": list(CT.TYPES_SOURCE),
                                    "signalements": depot is not None,
-                                   "recherche": moteur is not None and moteur.disponible()})
+                                   "recherche": moteur is not None and moteur.disponible(),
+                                   **({"programmes": True} if publication.programmes else {})})
+            if chemin.startswith(PG.RACINE) or chemin == PG.RACINE.rstrip("/"):
+                return self._programme(chemin, corps)
             if chemin == "/api/relecture" and corps:
                 return self._relecture(None)
             if chemin in (PC.RACINE.rstrip("/"), PC.THEMES.rstrip("/"), "/presse/"):
@@ -453,6 +480,51 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
             if compresse:
                 entetes["Content-Encoding"] = "gzip"
             self._envoyer(200, entree["gzip" if compresse else "brut"], type_, corps, entetes)
+
+        def _programme(self, chemin: str, corps: bool) -> None:
+            """Documents annotes : seulement pour cette machine, et seulement les adresses connues d'avance."""
+            contenu = None
+            if publication.programmes and PG.hote_local(self.headers.get("Host")):
+                if chemin == PG.RACINE.rstrip("/"):
+                    self.send_response(301)
+                    self.send_header("Location", PG.RACINE)
+                    self.send_header("Content-Length", "0")
+                    return self.end_headers()
+                if chemin.startswith(f"{PG.DIRECT}original/"):
+                    return self._original(chemin, corps)
+                contenu = publication.programme(chemin, "moteur=prepare" not in urlparse(self.path).query.split("&"))
+            if contenu is None:
+                return self._envoyer(404, "Introuvable.".encode("utf-8"), "text/plain; charset=utf-8", corps)
+            brut, mime = contenu
+            h = {**PG.entetes(chemin, CSP, PG.cadres_reels(self.headers.get("Host"), publication.programmes.reels)), "ETag": f'"{hashlib.sha256(brut).hexdigest()[:24]}"', "Vary": "Accept-Encoding"}
+            if self.headers.get("If-None-Match") == h["ETag"]:
+                return self._envoyer(304, b"", mime, False, h)
+            compresse = PG.compresser(brut, mime) if accepte_gzip(self.headers.get("Accept-Encoding")) else None
+            if compresse:
+                h["Content-Encoding"] = "gzip"
+            self._envoyer(200, compresse or brut, mime, corps, h)
+
+        def _original(self, chemin: str, corps: bool) -> None:
+            """PDF archive, lu par tranches : le lecteur ne demande que les pages qu'il montre."""
+            publication.page_candidat(PC.RACINE)   # liste des documents a jour, meme si c'est la premiere demande
+            trouve, mime = publication.programmes.original(chemin), "application/pdf"
+            if trouve is None:
+                return self._envoyer(404, "Introuvable.".encode("utf-8"), "text/plain; charset=utf-8", corps)
+            fichier, empreinte = trouve
+            taille = fichier.stat().st_size
+            h = {**PG.entetes(chemin + ".pdf", CSP), "ETag": f'"{empreinte[:24]}"', "Accept-Ranges": "bytes"}
+            if self.headers.get("If-None-Match") == h["ETag"]:
+                return self._envoyer(304, b"", mime, False, h)
+            try:
+                partie = tranche(self.headers.get("Range"), taille) if self.headers.get("If-Range", h["ETag"]) == h["ETag"] else None
+            except ValueError:
+                return self._envoyer(416, b"", mime, False, {"Content-Range": f"bytes */{taille}"})
+            if partie:
+                h["Content-Range"] = f"bytes {partie[0]}-{partie[1] - 1}/{taille}"
+            debut, fin = partie or (0, taille)
+            with fichier.open("rb") as f:
+                f.seek(debut)
+                self._envoyer(206 if partie else 200, f.read(fin - debut), mime, corps, h)
 
         def _recherche(self, corps: dict) -> dict:
             """La constellation recoit des identifiants ; les pages des candidats (`pages`), des fiches en HTML."""
@@ -577,7 +649,19 @@ def main() -> int:
                         help="Avec --mesure : autre hote ou la page compte (apercu, essai) ; ne pas utiliser en ligne")
     parser.add_argument("--mesure-automates", action="store_true",
                         help="Avec --mesure : compte aussi les navigateurs pilotes (tests seulement, jamais en ligne)")
+    parser.add_argument("--programmes", action="store_true", help="Ouvre /programme/ : documents de campagne archives, avec leurs "
+                        "propositions en contour. Apercu local seulement (docs/notes/programme_augmente_2027.md)")
+    parser.add_argument("--programmes-direct", metavar="DOSSIER", help="Avec --programmes : ouvre aussi l'essai « en direct » (contours calcules "
+                        "dans le navigateur, PDF d'origine), avec les PDF archives de ce dossier (docs/notes/programme_direct_2027.md)")
+    parser.add_argument("--programmes-reels", metavar="PORT", type=int, help="Avec --programmes-direct : montre aussi chaque page web telle que "
+                        "son site la sert, avec ses scripts, par un relais sur cette machine (un port par site a partir de PORT ; relais_site_2027.py)")
     args = parser.parse_args()
+    if args.programmes_reels is not None and not args.programmes_direct:
+        parser.error("--programmes-reels demande --programmes-direct.")
+    if args.programmes_direct and not args.programmes:
+        parser.error("--programmes-direct demande --programmes.")
+    if args.programmes and (args.proxy or args.reseau):
+        parser.error("--programmes montre des documents dont la publication n'est pas autorisee : pas avec --proxy ni --reseau.")
     if (args.mesure_hote or args.mesure_automates) and not args.mesure:
         parser.error("--mesure-hote et --mesure-automates demandent --mesure.")
     if args.proxy and args.reseau:
@@ -585,12 +669,22 @@ def main() -> int:
     racine = Path(args.racine)
     recherche = None if args.sans_recherche else RC.EnLigne(Path(args.recherche_de or racine))
     mesure = MS.Reglage(tuple(args.mesure_hote), args.mesure_automates) if args.mesure else None
-    handler = fabriquer_handler(racine, not args.sans_contributions, args.proxy, recherche, mesure)
+    handler = fabriquer_handler(racine, not args.sans_contributions, args.proxy, recherche, mesure, args.programmes,
+                                 Path(args.programmes_direct) if args.programmes_direct else None)
     try:
         serveur = Serveur(("0.0.0.0" if args.reseau else "127.0.0.1", args.port), handler)
     except OSError as exc:
         print(f"Erreur serveur constellation : {exc}")
         return 2
+    relais = []
+    if args.programmes_reels is not None:
+        import relais_site_2027 as RL   # hors du paquet : jamais en ligne
+        pg = handler.publication.programmes
+        pg.charger()
+        try:
+            pg.reels, relais = RL.ouvrir(pg.documents.values(), args.programmes_reels, args.port)
+        except OSError as exc:
+            print(f"Pages reelles : fermees, un port est deja pris ({exc}).", flush=True)
     handler.publication.prechauffer()
     print(f"Constellation : http://127.0.0.1:{args.port}/  (Ctrl+C pour arreter)", flush=True)
     print("Contributions : " + ("fermees." if args.sans_contributions
@@ -598,6 +692,10 @@ def main() -> int:
     manque = "--sans-recherche" if recherche is None else recherche.manque()
     print("Recherche par le sens : " + (f"FERMEE, le choix « Sens » n'apparait pas ({manque})." if manque else "ouverte."), flush=True)
     print("Mesure d'audience : " + (f"OUVERTE, totaux par jour dans {MS.FICHIER}." if mesure else "fermee (--mesure pour l'ouvrir)."), flush=True)
+    if args.programmes:
+        print(f"Programmes annotes : OUVERTS ici seulement, {len(handler.publication.programmes.documents)} documents dans /programme/.", flush=True)
+    for serveur_reel in relais:
+        print(f"  page reelle : http://127.0.0.1:{serveur_reel.server_address[1]}/ pour {serveur_reel.site}", flush=True)
     if mesure:  # systemd arrete le service par SIGTERM : ecrire d'abord les totaux en memoire
         def arreter(*_):
             raise KeyboardInterrupt

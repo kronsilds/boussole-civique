@@ -31,7 +31,7 @@ CAPTURES = {"captures_le": "2026-12-24", "corpus": "2026-12-23T21:42:57+00:00",
 class PaquetTests(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
-        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"), ("pages_candidats_2027.py", "# p"), ("recherche_semantique_2027.py", "# q"), ("mesure_2027.py", "# m"),
+        for f, texte in (("serveur_constellation_2027.py", "# s"), ("contributions_2027.py", "# c"), ("relecture_site_2027.py", "# r"), ("pages_candidats_2027.py", "# p"), ("recherche_semantique_2027.py", "# q"), ("mesure_2027.py", "# m"), ("programmes_site_2027.py", "# g"),
                          ("web/constellation_2027.html", PAGE), ("web/partage_2027.png", "png"),
                          ("donnees/donnees_interface_2027.json", json.dumps(exemple())),
                          *((f, "exemple") for f in P.presse.ENTREES), (P.presse.CAPTURES, json.dumps(CAPTURES)),

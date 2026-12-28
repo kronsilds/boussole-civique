@@ -2,3 +2,6 @@
 deploiement/*.sh text eol=lf
 deploiement/*.service text eol=lf
 deploiement/Caddyfile.modele text eol=lf
+
+# Bibliotheque tierce figee : octets d'origine, leurs empreintes sont verifiees par un test.
+web/programme_direct/pdfjs-6.5.438/** -text

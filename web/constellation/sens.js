@@ -95,5 +95,5 @@ function initSens() {
   $("sensBtn").addEventListener("click", lancerRecherche);
   $("search").addEventListener("keydown", e => { if (e.key === "Enter" && state.sens) { e.preventDefault(); lancerRecherche(); } });
   fetch("/api/contributions", { cache: "no-store" }).then(r => r.ok ? r.json() : null)
-    .then(j => { SENS_OUVERTE = !!(j && j.recherche); if (D) syncSens(); }).catch(() => {});
+    .then(j => { SENS_OUVERTE = !!(j && j.recherche); if (D) syncSens(); if (j?.programmes) ouvrirProgrammes(); }).catch(() => {});
 }

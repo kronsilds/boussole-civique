@@ -565,6 +565,7 @@ function candDetail(box, id, stars) {
   ligneFiche(box, [ident, estRetire(id) ? retraitTexte(id).replace(/\.$/, "") : "", mine.length
     ? `${nProps.toLocaleString("fr-FR")} proposition${nProps > 1 ? "s" : ""} sur ${mine.length} thème${mine.length > 1 ? "s" : ""}`
     : "Aucune proposition affichée : candidat ou thèmes masqués, ou recherche sans résultat"], mine.length ? lienProgramme(id) : null);
+  box.lastChild.append(...lireProgrammeDe(id));   // programme_liens.js
   if (!mine.length) return;
   // Un seul axe renseigné suffit pour la fiche, même quand il en faut deux pour placer l'étoile sur la carte.
   const actifs = axesAffiches(), vides = [], ici = document.createDocumentFragment();
@@ -1161,10 +1162,10 @@ function sourceDe(p) {
   if (state.masked) { src.append("Source masquée pour préserver l’anonymat."); return src; }
   const titre = p.src || "Document source", ou = [pagesDe(p), p.date && dateFr(p.date)].filter(Boolean).join(", ");
   src.append("Source\u00a0: ");
-  if (p.url) { const a = creer("a", "", titre); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; src.append(a); }
-  else src.append(titre);
+  src.append(titreSource(p, titre));   // programme_liens.js
   if (ou) src.append(", " + ou);
   if (!p.url) src.append(" · sans lien public");
+  src.append(...suiteSource(p));
   return src;
 }
 // La fiche dit-elle « Non relue » ? Pas si une validation est enregistrée, même du seul résumé. Même compte dans les pages.
@@ -1296,9 +1297,9 @@ function rattacheesDetail(box, p) {
       if (q.quote) li.append(creer("blockquote", "", `« ${maskText(citationDe(q))} »`));
       const src = creer("div", "fiche-source"), ou = (q.src || "Document source") + (q.page ? ", " + pagesDe(q) : "");
       if (state.masked) src.append("Source masquée.");
-      else if (q.url) { const a = creer("a", "", ou); a.href = q.url; a.target = "_blank"; a.rel = "noopener"; src.append(a); }
-      else src.append(ou);
+      else src.append(titreSource(q, ou));
       if (!state.masked && dateFr(q.date)) src.append(", " + dateFr(q.date));
+      src.append(...suiteSource(q));
       li.append(src); ul.append(li);
     }
     d.append(creer("h5", "", titre), ul);

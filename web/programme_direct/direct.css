@@ -1,0 +1,26 @@
+/* Essai « en direct » : page réelle, liste des propositions, page dessinée et couche de mots. Les règles de .textLayer reprennent celles de PDF.js
+   (web/pdf_viewer.css, 6.5.438, licence Apache 2.0), réduites à ce qui place les mots. */
+.pg-toile{display:block;width:100%;height:100%}
+.pg-page[data-vue=original]:not(:has(.pg-toile,iframe,img,.pg-attente))::before{content:"La page se dessine…";position:absolute;inset:0;display:grid;place-items:center;color:#6f6a5f;font-size:14px}
+.pg-page[data-vue=original]:has(.pg-toile)>.pg-calque{z-index:1}
+.textLayer{position:absolute;inset:0;overflow:clip;line-height:1;text-align:initial;letter-spacing:normal;word-spacing:normal;transform-origin:0 0;z-index:2;
+  -webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;--scale-round-x:1px;--scale-round-y:1px;--min-font-size:1;
+  --text-scale-factor:calc(var(--total-scale-factor)*var(--min-font-size));--min-font-size-inv:calc(1/var(--min-font-size))}
+.textLayer :is(span,br){position:absolute;color:transparent;white-space:pre;cursor:text;transform-origin:0 0;user-select:text;-webkit-user-select:text}
+.textLayer>:not(.markedContent),.textLayer .markedContent span:not(.markedContent){--font-height:0;--scale-x:1;--rotate:0deg;
+  font-size:calc(var(--text-scale-factor)*var(--font-height));transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.textLayer .markedContent{display:contents}
+.textLayer[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+.textLayer[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+.textLayer[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
+.textLayer ::selection{background:color-mix(in srgb,#3f6f8f 35%,transparent)}
+.sur-contour .textLayer :is(span,br){cursor:pointer}
+
+/* La page réelle : le site a son propre défilement et ses propres contours (agent.js) ; ici, seulement sa place. */
+.pg-reel .pg-defile{padding:0;overflow:hidden}
+.pg-reel .pg-page{width:100%;height:100%;margin:0;overflow:hidden;box-shadow:none}
+.pg-site{display:block;border:0;width:calc(100%/var(--z,1));height:calc(100%/var(--z,1));transform:scale(var(--z,1));transform-origin:0 0;background:#fff}
+.pg-page[data-vue=site] .pg-attente{position:absolute;inset:0;display:grid;place-items:center;margin:0;background:var(--carte);z-index:1}
+.pg-lien{position:absolute;left:10px;right:10px;bottom:36px;z-index:3;display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px 6px 14px;border:1px solid var(--trait);border-radius:12px;background:var(--carte);box-shadow:var(--ombre);font-size:13px}
+.pg-lien a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
