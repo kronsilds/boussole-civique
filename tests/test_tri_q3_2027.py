@@ -19,12 +19,17 @@ DECISIONS = {U[0]: {"decision": "nouveau", "raison": "r"}, U[1]: {"decision": "a
              U[3]: {"decision": "attente", "raison": "r"}, U[4]: {"decision": "relire", "raison": "r"}}
 
 
+def tri(decisions=None, **k):   # la phrase de la 1 n'est plus citée : accepté
+    return {"decisions": DECISIONS if decisions is None else decisions, "separees": [], "roles": {}, "lies": {}, "acceptes": {U[0]: "r"}, **k}
+
+
 class TriTests(unittest.TestCase):
     """1, 2 et 5 : texte changé, le site montre l'ancien. 3 et 4 : cachées comme doublons possibles. 6 : ordinaire, rattachée à la 2."""
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
         self.c = BO.chemins(types.SimpleNamespace(racine=str(self.dir)))
         base, _ = B.migrer(data(*(prop(i, title=f"Ancien titre {i}") for i in range(1, 7))))
+        base["mesures"][0]["versions"][0]["sources"][0]["quote"] = base["mesures"][0]["proposition"]["source_evidence"][0]["quote"] = "Une phrase que la 1 est seule à citer"
         for i in (2, 3):
             base["mesures"][i]["rapprochement"] = {"etat": "incertain"}
         B.ecrire_json(self.c["base"], base)
@@ -59,7 +64,7 @@ class TriTests(unittest.TestCase):
         self.assertEqual([r[u]["title"] for u in (U[0], U[1])], ["Ancien titre 1", "Ancien titre 2"])
 
     def test_application(self):
-        x, r = TQ.appliquer(self.c, DECISIONS), self.lignes()
+        x, r = TQ.appliquer(self.c, tri()), self.lignes()
         self.assertEqual(x["faits"], {"nouveau": 1, "ancien": 1, "publier": 1})
         self.assertEqual({u: r[u]["title"] for u in r}, {U[0]: "Nouveau titre 1", U[1]: "Ancien titre 2", U[2]: "Ancien titre 3", U[4]: "Ancien titre 5", U[5]: "Ancien titre 6"})
         self.assertEqual(r[U[4]]["badge"], "en_revision")   # « à relire » : rien ne change
@@ -69,18 +74,18 @@ class TriTests(unittest.TestCase):
         self.assertEqual((r[U[1]]["st"], r[U[5]].get("ro"), r[U[5]].get("rv")), ("s", "reprise", U[1]))   # sujet et rattachement suivent le texte revenu
 
     def test_journal_dit_qui_a_decide(self):
-        TQ.appliquer(self.c, DECISIONS)
+        TQ.appliquer(self.c, tri())
         self.assertEqual([(d["uid"], d["type"], d["valeur"], d["auteur"]) for d in B.lire_json(self.c["decisions"])],
                          [(U[0], "tri", "nouveau", "tri-q3"), (U[1], "tri", "ancien", "olivier"), (U[2], "tri", "publier", "tri-q3")])
 
     def test_texte_ecarte_reconnu_a_la_collecte_suivante(self):
-        TQ.appliquer(self.c, DECISIONS)
+        TQ.appliquer(self.c, tri())
         v = B.lire_json(self.c["base"])["mesures"][1]["versions"]
         self.assertEqual([x.get("nature") for x in v], [None, "texte", "retour"])
         self.assertTrue(B.texte_connu(v[-1], v[-2]["empreinte"]) and B.texte_connu(v[-1], v[0]["empreinte"]))
 
     def test_un_texte_nouveau_repasse_en_revision(self):
-        TQ.appliquer(self.c, DECISIONS)
+        TQ.appliquer(self.c, tri())
         base = B.lire_json(self.c["base"])
         RP._nouvelle_version(base["mesures"][0], prop(1, title="Troisième titre"), "texte", "2027-01-20")
         B.ecrire_json(self.c["base"], base)
@@ -89,13 +94,13 @@ class TriTests(unittest.TestCase):
 
     def test_plan_second_passage_et_annulation(self):
         avant = self.octets()
-        self.assertEqual(TQ.appliquer(self.c, DECISIONS, ecrire=False)["faits"]["publier"], 1)
+        self.assertEqual(TQ.appliquer(self.c, tri(), ecrire=False)["faits"]["publier"], 1)
         self.assertEqual(self.octets(), avant)
         B.ecrire_json(self.c["decisions"], [])
         avant = self.octets()
-        TQ.appliquer(self.c, DECISIONS)
+        TQ.appliquer(self.c, tri())
         with self.assertRaisesRegex(ValueError, "déjà appliqué"):
-            TQ.appliquer(self.c, DECISIONS)
+            TQ.appliquer(self.c, tri())
         TQ.annuler(self.c)
         self.assertEqual(self.octets(), avant)
         with self.assertRaises(ValueError):
@@ -103,7 +108,7 @@ class TriTests(unittest.TestCase):
 
     def test_annulation_refusee_si_la_base_a_bouge(self):
         B.ecrire_json(self.c["decisions"], [])
-        TQ.appliquer(self.c, DECISIONS)
+        TQ.appliquer(self.c, tri())
         base = B.lire_json(self.c["base"])
         base["mesures"][5]["theme_id"] = "autre"
         B.ecrire_json(self.c["base"], base)
@@ -114,16 +119,118 @@ class TriTests(unittest.TestCase):
         for faux in ({U[5]: {"decision": "nouveau", "raison": "r"}}, {U[0]: {"decision": "publier", "raison": "r"}}, {"m-x-1": {"decision": "nouveau", "raison": "r"}}):
             avant = self.octets()
             with self.assertRaisesRegex(ValueError, "Refaire le tri"):
-                TQ.appliquer(self.c, faux)
+                TQ.appliquer(self.c, tri(faux))
             self.assertEqual(self.octets(), avant)
 
     def test_verification_refuse_un_changement_ailleurs(self):
-        TQ.appliquer(self.c, DECISIONS)
+        TQ.appliquer(self.c, tri())
         x = B.lire_json(self.c["export"])
         y = json.loads(json.dumps(x))
         next(r for r in y["proposals"] if r["id"] == U[5])["imp"] = 1
         with self.assertRaises(AQ.Ecarts):
-            TQ.verifier(x, y, {}, B.lire_json(self.c["base"]))
+            TQ.verifier(x, y, tri({}), B.lire_json(self.c["base"]))
+
+
+    def separees(self):
+        """La 5 porte deux textes de la même intégration : le second a écrasé le premier."""
+        base = B.lire_json(self.c["base"])
+        m = base["mesures"][4]
+        for k, q in ((1, "Première phrase écrasée du programme"), (2, "Seconde phrase gardée du programme")):
+            RP._nouvelle_version(m, {**prop(5, title=f"Texte {k}"), "source_evidence": [{"quote": q, "source_url": "https://x.fr/c", "start": 10, "end": 10 + len(q)}]}, "modifiee", "2026-12-25")
+            m["historique"].setdefault("alias", []).append(f"c-{k}")
+            m.setdefault("rapprochements", []).append({"corpus_id": f"c-{k}", "date": "2026-12-25", "verdict": "modifiee"})
+        B.ecrire_json(self.c["base"], base)
+        self.executer_reference()
+        return m["versions"][-2]["n"]
+
+    def test_une_version_ecrasee_redevient_une_fiche(self):
+        n = self.separees()
+        x = TQ.appliquer(self.c, tri(separees=[{"de": U[4], "version": n, "vu": None} | {"vu": self.vu(U[4])}]))
+        neuve, = x["fiches_separees"]
+        r, base = self.lignes()[neuve], {m["uid"]: m for m in B.lire_json(self.c["base"])["mesures"]}
+        self.assertEqual((neuve, r["title"], r["quote"], r["url"], r["badge"]), ("m-roussel-0007", "Texte 1", "Première phrase écrasée du programme", "https://x.fr/c", "non_relue"))
+        # l'identifiant du corpus suit l'engagement : la prochaine intégration la reconnaît et ne touche pas l'ancienne
+        self.assertEqual((base[neuve]["historique"]["corpus_id"], base[U[4]]["historique"]["alias"], base[U[4]]["historique"]["alias_retires"]), ("c-1", ["c-2"], ["c-1"]))
+        self.assertIs(RP._connues({"mesures": list(base.values())})["c-1"], base[neuve])
+        self.assertTrue(base[neuve]["a_annoter"] and base[neuve]["annotation"] is None)
+
+    def test_la_collecte_suivante_ne_reperd_pas_l_engagement(self):
+        n = self.separees()
+        neuve, = TQ.appliquer(self.c, tri(separees=[{"de": U[4], "version": n, "vu": self.vu(U[4])}]))["fiches_separees"]
+        base = B.lire_json(self.c["base"])
+        avant = {m["uid"]: (len(m["versions"]), m["versions"][-1]["title"]) for m in base["mesures"]}
+        relues = [{**prop(5, title=f"Texte {k}"), "id": f"c-{k}", "source_evidence": m["versions"][-1]["sources"]}
+                  for k, u in ((2, U[4]), (1, neuve)) for m in base["mesures"] if m["uid"] == u]
+        for ordre in (relues, relues[::-1]):
+            d = data(*ordre)
+            RP.integrer(base, d, RP.plan(base, d))
+            self.assertEqual({m["uid"]: (len(m["versions"]), m["versions"][-1]["title"]) for m in base["mesures"]}, avant)
+
+    def vu(self, u):
+        base = {m["uid"]: m for m in B.lire_json(self.c["base"])["mesures"]}
+        return TQ._vu(base[u], self.lignes().get(u))
+
+    def test_premiere_version_separee_l_ancienne_garde_l_identifiant_de_son_texte(self):
+        self.separees()
+        base = B.lire_json(self.c["base"])
+        m = base["mesures"][4]
+        premier = m["historique"]["corpus_id"]
+        neuve = TQ.separer(base, {"de": U[4], "version": 1}, "2026-12-28")
+        self.assertEqual((base["mesures"][-1]["uid"], base["mesures"][-1]["historique"]["corpus_id"]), (neuve, premier))
+        self.assertEqual((m["historique"]["corpus_id"], m["historique"]["alias"]), ("c-2", ["c-1"]))
+
+    def test_un_morceau_de_phrase_jamais_extrait_devient_une_fiche(self):
+        self.separees()
+        base = B.lire_json(self.c["base"])
+        x = {"de": U[4], "texte": {"titre": "T", "resume": "R", "citation": "phrase gardée"}}
+        TQ.separer(base, x, "2026-12-28")
+        s, h = base["mesures"][-1]["versions"][0]["sources"][0], base["mesures"][-1]["historique"]
+        self.assertEqual((s["quote"], s["start"], s["end"], s["source_url"]), ("phrase gardée", 18, 31, "https://x.fr/c"))
+        self.assertEqual(h["conservee"], "2026-12-28")   # introuvable par une collecte : ne pas la croire retirée
+        with self.assertRaisesRegex(ValueError, "aucune de ses citations"):
+            TQ.separer(base, {**x, "texte": {**x["texte"], "citation": "jamais écrit"}}, "2026-12-28")
+
+    def test_un_doublon_parait_rattache_sans_peser(self):
+        roles = self.c["donnees"] / "roles_propositions_2027.json"
+        avant = roles.read_bytes()
+        d = {**DECISIONS, U[2]: {"decision": "rattacher", "raison": "r", "role": "reprise", "vers": [U[0]]}}
+        x, r = TQ.appliquer(self.c, tri(d)), self.lignes()[U[2]]
+        self.assertEqual((r["ro"], r["rv"], r["title"]), ("reprise", U[0], "Ancien titre 3"))
+        self.assertEqual((x["comptent_avant"], x["comptent"]), (3, 3))   # une fiche de plus à lire, aucune de plus qui compte
+        self.assertFalse(self.c["donnees"].joinpath("roles_tri.tmp").exists())
+        TQ.annuler(self.c)
+        self.assertEqual(roles.read_bytes(), avant)
+
+    def test_rattachement_sans_fiche_qui_porte_l_engagement(self):
+        roles = self.c["donnees"] / "roles_propositions_2027.json"
+        avant = (roles.read_bytes(), self.octets())
+        d = {**DECISIONS, U[2]: {"decision": "rattacher", "raison": "r", "role": "reprise", "vers": [U[3]]}}   # la 4 reste cachée
+        with self.assertRaises(AQ.Ecarts):
+            TQ.appliquer(self.c, tri(d))
+        self.assertEqual((roles.read_bytes(), self.octets()), avant)
+
+    def test_une_phrase_perdue_arrete_tout(self):
+        avant = self.octets()
+        with self.assertRaises(AQ.Ecarts) as e:
+            TQ.appliquer(self.c, tri(acceptes={}))
+        self.assertIn("plus citée nulle part", str(e.exception))
+        self.assertEqual(self.octets(), avant)
+
+    def test_retour_a_une_version_choisie(self):
+        n = self.separees()
+        TQ.appliquer(self.c, tri({**DECISIONS, U[4]: {"decision": "ancien", "raison": "r", "version": n}}, acceptes={U[0]: "r", U[4]: "r"}))
+        self.assertEqual((self.lignes()[U[4]]["title"], self.lignes()[U[4]]["quote"]), ("Texte 1", "Première phrase écrasée du programme"))
+
+    def test_apres_une_collecte_seules_les_fiches_changees_sont_a_reprendre(self):
+        base, export = B.lire_json(self.c["base"]), B.lire_json(self.c["export"])
+        t = TQ.marquer(tri(json.loads(json.dumps(DECISIONS))), base, export)
+        self.assertEqual(TQ.etat(base, export, t), {"a_reprendre": {}, "jamais_triees": {}})
+        RP._nouvelle_version(base["mesures"][0], prop(1, title="Arrivé avec la collecte"), "texte", "2026-12-29")
+        del t["decisions"][U[3]]
+        self.assertEqual(TQ.etat(base, export, t), {"a_reprendre": {U[0]: "le texte a changé"}, "jamais_triees": {U[3]: "Ancien titre 4"}})
+        B.ecrire_json(self.c["base"], base)
+        with self.assertRaisesRegex(ValueError, "Refaire le tri"):
+            TQ.appliquer(self.c, t)
 
 
 class PreparerTests(unittest.TestCase):
@@ -141,6 +248,19 @@ class PreparerTests(unittest.TestCase):
             self.lu(z="nouveau")
         with self.assertRaises(ValueError):
             self.lu(a="publier")
+
+    def test_corrections_et_reponses(self):
+        def corrige(choix, **k):
+            return TQ.preparer(self.TRI, {"reponses": [{"id": "d", "choix": choix}]}, {"d": k})["d"]
+        rattacher = {"decision": "rattacher", "role": "reprise", "vers": ["a"]}
+        self.assertEqual(corrige("deja", **rattacher)["vers"], ["a"])   # « déjà dite » : rattachée à celle qui la dit
+        with self.assertRaisesRegex(ValueError, "contredit"):
+            corrige("publier", **rattacher)
+        self.assertEqual(corrige("publier", **rattacher, a_confirmer="?")["a_confirmer"], "?")
+        with self.assertRaisesRegex(ValueError, "impossible"):
+            corrige("deja", decision="rattacher")
+        with self.assertRaisesRegex(ValueError, "absentes"):
+            TQ.preparer(self.TRI, None, {"z": rattacher})
 
     def test_texte_decoupe_et_morceaux_ensemble(self):
         self.assertEqual(self.lu(a="ancien"), {"a": "ancien", "b": "attente", "c": "ancien", "d": "deja"})

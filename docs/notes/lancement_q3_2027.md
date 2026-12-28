@@ -15,8 +15,11 @@ Cas haut du devis : 21 $. Dans ce cas le programme s'arrête à son plafond, gar
 
 ## Avant le jour du lancement
 
-- [ ] Olivier relit les 34 fiches du tri.
-- [ ] **Tri à corriger avant de l'appliquer.** Le contrôle du 28 décembre a trouvé des engagements perdus et des doubles comptes. Constats à ouvrir après la relecture : `D:\Temp\tri-q3-2026-12-28\controle-conservation\constats_apres_relecture.md`. Olivier tranche, puis le contrôle est refait sur une copie.
+- [x] Olivier a relu les 34 fiches du tri (28 décembre) : 23 accords, 11 « égal », aucun désaccord. Ce n'est plus une mesure à l'aveugle : ma réponse s'affichait après le premier clic, et trois fiches avaient été citées avant.
+- [x] Olivier a dit oui aux [trois questions](tri_q3_a_trancher_2027.md) (28 décembre, 10 h 17), pour le contenu seulement. **Plus rien ne bloque `appliquer` tant que la base ne change pas : ne pas le lancer avant la fin de l'intégration.**
+- [ ] **Collecte du 28 décembre finie et intégrée** (session « Mise à jour des programmes Q3 »), avec la correction de `rapprochement_2027.integrer` (commit `48233cc`, branche `claude/suspicious-kilby-d10d5e`, à reprendre dans `pipeline-unifie` avec l'accord d'Olivier) : sans elle, deux nouveaux textes de la même fiche s'effacent. Ne pas lancer la lecture q2 des nouveautés à cette occasion (`--sans-annotation`) : Q3 relit tout.
+- [ ] Garder une copie de la base et de l'export d'avant l'intégration, puis comparer : `python conservation_2027.py AVANT.json APRES.json --corpus corpus_programmes`. Lire chaque phrase qui n'est plus citée. Lancer aussi `versions_effacees_2027.py`.
+- [ ] `tri_q3_2027.py plan` sur cet état final : reprendre les décisions dont le texte a changé, décider des textes jamais triés, relire les phrases perdues.
 - [ ] Reprendre `pipeline-unifie` dans `grille-q3` (l'extension de navigateur y est entrée depuis), puis rejouer tous les tests. Essayé à blanc le 28 décembre avec `054ed46` : aucun conflit, 1 188 tests réussis sur le résultat, aucune branche modifiée. À refaire si l'une des deux avance. Les tests de l'extension demandent le Chromium de Playwright : le Chrome ordinaire refuse de la charger.
 - [ ] Olivier vérifie ses soldes : 10 $ chez CheaperInference, 3 $ chez OpenRouter ; 18 $ et 4 $ dans le cas haut.
 - [ ] Remises affichées jusqu'au 4 janvier 2027, vers 1 h 50 à Paris. Le passage complet dure de 18 à 22 heures : partir **le 2 janvier au plus tard**. Après, environ 6 $ de plus, donc plafond à revoir.
@@ -34,10 +37,11 @@ BOUSSOLE_MODELE_ARBITRE=meta/muse-ember-1.1
 BOUSSOLE_EFFORT_ARBITRE=low
 ```
 
+`donnees/tri_q3_2027.json` est déjà préparé, avec les réponses d'Olivier et les corrections (fichiers et scripts dans `D:\Temp\tri-q3-2026-12-28\apres-relecture\`).
+
 La renotation part du dossier principal, pas de la copie de travail : c'est là que sont les clés. Fusion locale d'abord, sans envoi ni publication. Les deux branches ont avancé chacune de leur côté : `--ff-only` ne marche qu'après la reprise de `pipeline-unifie` dans `grille-q3`.
 
 ```powershell
-python .\tri_q3_2027.py preparer D:\Temp\tri-q3-2026-12-28\decisions.json --reponses REPONSES.json   # dans la copie de travail, puis commit
 git merge pipeline-unifie                         # dans la copie de travail, puis tous les tests
 git merge --ff-only grille-q3                     # dans le dossier principal
 python .\boussole_2027.py modeles                 # le trio doit s'afficher, origine .env
@@ -52,11 +56,11 @@ Relire les prix des trois modèles, puis remplir `verifie_par` et `valable_jusqu
 ```powershell
 python .\boussole_2027.py mise-a-jour                       # l'export repart du code actuel
 python .\tri_q3_2027.py plan --racine .
-python .\tri_q3_2027.py appliquer --racine .                # refusé sans les réponses d'Olivier
+python .\tri_q3_2027.py appliquer --racine .                # refusé s'il reste une question, un texte changé ou une phrase perdue
 python .\controle_q3_2027.py tirer --racine .               # 200 propositions, graine fixée
 ```
 
-Jusqu'à la fin de la renotation, l'export local montre les nouveaux textes avec leurs anciennes notes : **ne rien publier entre les deux**. Retour : `python .\tri_q3_2027.py annuler --racine .`
+Jusqu'à la fin de la renotation, l'export local montre les nouveaux textes avec leurs anciennes notes : **ne rien publier entre les deux**. Le tri écrit aussi `donnees/roles_propositions_2027.json` (versionné) : à enregistrer dans git. Retour : `python .\tri_q3_2027.py annuler --racine .`
 
 ## 3. Premier lot (payant, 1 $ au plus)
 

@@ -138,7 +138,7 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         if (alea or {}).get("publiable"):   # pas de taux provisoires dans un export public
             export["meta"]["relecture_aleatoire"] = alea
         import roles_2027 as RO   # reprises, incluses, sans mesure ; sans effet tant que son fichier n'est pas dans donnees/
-        migre = RO.poser_roles(export, base, c["donnees"])
+        migre = RO.poser_roles(export, base, c.get("roles") or c["donnees"])   # « roles » : dossier provisoire du tri de Q3
         import recherche_semantique_2027 as RS  # « meme sujet chez d'autres candidats » : sans appel, facultatif
         rapproches = RS.completer_export(export, base, c["donnees"])
         import sous_themes_2027 as ST   # sous-theme de chaque proposition : lu du classement applique, sans appel
