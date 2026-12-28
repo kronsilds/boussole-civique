@@ -10,7 +10,7 @@
   const COFFRE = await Coffre.pret(), FICHES = new Map(), lirePage = cle => FICHES.get(cle) || FICHES.set(cle, COFFRE.part(`page:${cle}`)).get(cle);   // une seule version, du début à la fin
   // Un côté : l'onglet suivi, le canal vers sa porte, l'état qu'elle raconte (V) et les propositions de sa page. SEUL suit l'onglet affiché ;
   // A et B sont ceux du miroir, et restent branchés si l'on va voir un autre onglet.
-  const cote = lettre => ({ cote: lettre, tab: null, canal: null, V: null, page: null, dits: "", attendu: null, fait: "", voulus: new Set() });   // voulus : choix demandés par le panneau, à ne pas prendre pour ceux du visiteur
+  const cote = lettre => ({ cote: lettre, tab: null, canal: null, V: null, page: null, dits: "", attendu: null, fait: "", saut: "", voulus: new Set() });   // voulus : choix demandés par le panneau, à ne pas prendre pour ceux du visiteur
   const SEUL = cote("A"), A = cote("A"), B = cote("B");
   let ACTIF = null, MIROIR = null, PRET = false, ECHEC = false, VUE = "", LU = "", SUIVRE = true;   // VUE : "", "liste" ou "choix" ; LU : "" compare, "A" ou "B"
   const { pages: TOUTES, candidats, date: DATE } = await COFFRE.part("index"), INDEX = await COFFRE.part("miroir"), PAGES = TOUTES.filter(Coffre.connue), DONNEES = Coffre.jour(DATE);
@@ -50,7 +50,7 @@
   // ---------- les onglets ----------
   function quitter(p) { const c = p.canal; p.canal = p.V = p.page = null; p.dits = ""; c?.disconnect(); }
   function relier(p, tab) {
-    quitter(p); p.tab = tab; p.fait = ""; p.voulus.clear();
+    quitter(p); p.tab = tab; p.fait = ""; p.saut = ""; p.voulus.clear();
     if (tab === null) return;
     const c = p.canal = chrome.tabs.connect(tab, { name: "panneau", frameId: 0 });
     c.onMessage.addListener(m => p.canal === c && entendre(p, m));
@@ -82,6 +82,10 @@
     if (p.page?.cle !== m.cle) { p.page = null; const page = await lirePage(m.cle); if (p.V?.cle !== m.cle) return; p.page = page; }
     const change = p.V.garde !== avant, demande = p.voulus.delete(p.V.garde);
     if (change && p.V.garde && VUE === "liste") VUE = "";
+    if (p === A && A.attendu) {   // A vient de changer de page pour suivre B : y choisir le passage dès qu'il est trouvé
+      if (p.V.garde && !demande) A.attendu = null;   // le visiteur a déjà choisi
+      else if (trouvee(A, { id: A.attendu })) { const id = A.attendu; A.attendu = null; colorer(); mener(A, id); return dessiner(); }
+    }
     if (MIROIR) { colorer(); if (p === B && connu && change && !demande && p.V.garde) ramener(); else if (p === A && demande) B.fait = but(); else if (p === A ? change : p === B) aligner(); }
     dessiner();
     if (change && p.V.garde) { const rel = enMiroir() && PRET && Miroir.REL.get(M.relationDe(vu(A), vu(B))); DIRE.textContent = `Proposition gardée : ${de(p, p.V.garde)?.title}.${rel ? ` ${rel.mots}.` : ""}`; }
@@ -105,21 +109,41 @@
   const but = () => `${A.V?.cle}|${A.V?.garde}|${B.V?.cle}`, mener = (p, id) => { p.voulus.add(id); dire(p, "choisir", { id }); };
   // La première proposition du même sujet qui se compare à `x`, à défaut la première du sujet.
   const pareille = (x, l) => { const memes = l.filter(y => M.relationDe(x, y)); return memes.find(y => !["sans", "noq"].includes(M.relationDe(x, y))) || memes[0]; };
-  // Dans l'autre sens : le visiteur choisit dans B, A va au même sujet. S'il n'y est pas, A reste où il est et la comparaison le dit.
+  // Une page de site ne parle souvent que de quelques sujets. Quand celui de `x` n'est pas dans la page de `p`, son candidat en parle peut-être dans
+  // une autre : la plus fournie, d'abord sur le même site.
+  const deSite = d => !d.pdf && new URL(d.url).host, pageDe = p => PAGES.find(d => d.cle === p.page?.cle);
+  function autrePage(p, x) {
+    const s = M.sujetDe(x), ici = pageDe(p); if (!s || !ici || p.page.propositions.some(y => M.sujetDe(y) === s)) return null;
+    const meme = d => +!!(deSite(ici) && deSite(d) === deSite(ici));
+    return PAGES.filter(d => d.c === ici.c && d.cle !== ici.cle && d.s[s]).sort((a, b) => meme(b) - meme(a) || b.s[s] - a.s[s])[0] || null;
+  }
+  async function allerPage(p, d, x) {
+    p.saut = x.id; const page = await lirePage(d.cle), y = page && pareille(x, page.propositions); if (!y || !enMiroir()) return;
+    quitter(p); p.attendu = y.id; p.fait = ""; if (LU === p.cote) LU = ""; dessiner(); await chrome.tabs.update(p.tab, { url: d.url });
+  }
+  // Suivre un sujet jusqu'à une autre page du même site : une seule fois par choix. Un PDF ou un autre site ne s'ouvre que sur le bouton.
+  function suivrePage(p, x) {
+    const d = p.saut !== x.id && autrePage(p, x); if (!d || !deSite(d) || deSite(d) !== deSite(pageDe(p))) return false;
+    allerPage(p, d, x).catch(console.warn); return true;
+  }
+  // Dans l'autre sens : le visiteur choisit dans B, A va au même sujet, au besoin dans une autre page de son site. Si A y est déjà, il montre le passage.
   function ramener() {
     B.attendu = null; B.fait = but();
     if (!SUIVRE || !PRET || !A.page || !B.page) return;
     const b = de(B, B.V.garde), s = M.sujetDe(b);
-    if (!s || M.sujetDe(de(A, A.V.garde)) === s) return;
-    const x = pareille(b, rangees(A)); if (x) mener(A, x.id);
+    if (!s) return;
+    const a = de(A, A.V.garde), comparable = y => !!y && !["sans", "noq", undefined, null].includes(M.relationDe(b, y)), x = comparable(a) ? a : pareille(b, rangees(A)) || (M.sujetDe(a) === s ? a : null);
+    if (x) mener(A, x.id); else suivrePage(A, b);
   }
   function aligner(force) {
     if (!PRET || !B.page || !A.page) return;
     const la = rangees(B), a = de(A, A.V.garde), s = M.sujetDe(a);
+    if (A.attendu) return;   // A change de page : il choisira tout à l'heure
     if (B.attendu) { const x = la.find(x => x.id === B.attendu); if (x) { B.attendu = null; B.fait = but(); mener(B, x.id); } if (x || !la.length) return; }
     if (!SUIVRE || !a || !la.length || (!force && B.fait === but())) return;
     if (!force && s && M.sujetDe(de(B, B.V.garde)) === s) { B.fait = but(); return; }
     const x = pareille(a, la);
+    if (!x && suivrePage(B, a)) return;
     if (x) B.fait = but();
     if (x || B.V.garde) mener(B, x ? x.id : null);
   }
@@ -213,11 +237,20 @@
     else if (!x) sommaire(box, p);
     else if (ECHEC) box.append(creer("p", "pg-avis", "Fiche indisponible : les données de l’Atlas n’ont pas pu être lues."));
     else if (!PRET) box.append(creer("p", "muted", "Chargement de la fiche…"));
-    else if (enMiroir() && !LU) { const k = creer("div", "px-cles"); M.cles(k, a, B.V.garde, id => dire(B, "choisir", { id })); box.append(k); M.comparer(box, a, b); }
+    else if (enMiroir() && !LU) { const k = creer("div", "px-cles"); M.cles(k, a, B.V.garde, id => dire(B, "choisir", { id })); box.append(k); proposerPage(box, a, b); M.comparer(box, a, b); }
     else { lireProposition(box, p, x); if (!enMiroir()) ailleurs(box, x); }
     corps.replaceChildren(...[...box.childNodes].filter(e => e !== box.head)); box.append(corps); corps.scrollTop = haut; corps.dataset.cle = cle;
     if (foyer && !foyer.isConnected) ([...corps.querySelectorAll("a, button, summary")].find(e => nom(e) === quoi) || corps).focus({ preventScroll: true });
     versAtlas(box);
+  }
+  // Rien à comparer dans une des deux pages, mais le candidat en parle ailleurs : le dire en haut, avec de quoi y aller.
+  function proposerPage(box, a, b) {
+    if (M.relationDe(a, b)) return;
+    for (const [p, x] of [[A, b], [B, a]]) {
+      const d = x && autrePage(p, x); if (!d) continue;
+      const e = creer("div", "px-autre"), nom = CANDS.get(d.c).name;
+      e.append(creer("p", "", `${nom} parle de ce sujet dans ${d.pdf ? "un PDF" : "une autre page"} : ${d.titre}.`), bouton(`L’ouvrir en ${p.cote}`, () => allerPage(p, d, x), "sj-btn")); box.append(e);
+    }
   }
   function attente(box) {
     const p = A.page ? B : A;

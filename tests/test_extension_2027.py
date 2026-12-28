@@ -338,6 +338,39 @@ class Navigateur(Dossier):
         self.addCleanup(self.fermer_panneau, page, p)   # il est a la fenetre : il survivrait au test
         return page, p
 
+    def en_face(self, titre="Impôt sur la fortune"):
+        """La page de Bob, une proposition gardee, puis Dan en face, choisi parmi ceux qui parlent du sujet."""
+        page, p = self.ouvrir()
+        page.mouse.click(page.evaluate("innerWidth") - 16, page.evaluate("innerHeight") * .38 + 22)
+        self.attendre(p.ouvert, page)
+        self.attendre(lambda: p.js("document.querySelectorAll('.pg-liste li button').length") == 4, page)
+        p.js(f"[...document.querySelectorAll('.pg-liste li button')].find(b => b.textContent === {json.dumps(titre)}).click()")
+        self.attendre(lambda: p.js("!!document.querySelector('.pg-ailleurs button')"), page)
+        p.js("document.querySelector('.px-tete button').click()")
+        self.assertIn("Qui mettre en face de Bob Bravo", p.js("document.querySelector('#detail').innerText"))
+        p.js("[...document.querySelectorAll('#detail .pg-ailleurs button')].find(b => b.textContent.includes('Delta')).click()")
+        self.attendre(lambda: any(x.url.endswith("/autre") for x in self.ctx.pages), page)
+        b = next(x for x in self.ctx.pages if x.url.endswith("/autre"))
+        self.addCleanup(lambda: b.is_closed() or b.close())
+        self.attendre(lambda: p.js("!!document.querySelector('.pg-verdict')"), page)
+        return page, b, p
+
+    def traces(self, page):
+        """Contours d'une page : identifiant -> (relation, classes). Le protocole de Chrome voit dans l'arbre ferme, le site non."""
+        def noeuds(n):
+            yield n
+            for k in ("children", "shadowRoots"):
+                for x in n.get(k, ()):
+                    yield from noeuds(x)
+        out = {}
+        cdp = page.context.new_cdp_session(page)
+        for n in noeuds(cdp.send("DOM.getDocument", {"depth": -1, "pierce": True})["root"]):
+            a = dict(zip(*[iter(n.get("attributes", []))] * 2))
+            if "pg-trace" in a.get("class", "").split():
+                out[a["data-id"]] = (a.get("data-rel"), set(a["class"].split()) - {"pg-trace"})
+        cdp.detach()
+        return out
+
     def identifiant(self):
         if not self.ctx.service_workers:
             self.ctx.wait_for_event("serviceworker")
@@ -450,38 +483,6 @@ class SiteTests(Navigateur):
 
     # --- miroir
 
-    def traces(self, page):
-        """Contours d'une page : identifiant -> (relation, classes). Le protocole de Chrome voit dans l'arbre ferme, le site non."""
-        def noeuds(n):
-            yield n
-            for k in ("children", "shadowRoots"):
-                for x in n.get(k, ()):
-                    yield from noeuds(x)
-        out = {}
-        cdp = page.context.new_cdp_session(page)
-        for n in noeuds(cdp.send("DOM.getDocument", {"depth": -1, "pierce": True})["root"]):
-            a = dict(zip(*[iter(n.get("attributes", []))] * 2))
-            if "pg-trace" in a.get("class", "").split():
-                out[a["data-id"]] = (a.get("data-rel"), set(a["class"].split()) - {"pg-trace"})
-        cdp.detach()
-        return out
-
-    def en_face(self, titre="Impôt sur la fortune"):
-        """La page de Bob, une proposition gardee, puis Dan en face, choisi parmi ceux qui parlent du sujet."""
-        page, p = self.ouvrir()
-        page.mouse.click(page.evaluate("innerWidth") - 16, page.evaluate("innerHeight") * .38 + 22)
-        self.attendre(p.ouvert, page)
-        self.attendre(lambda: p.js("document.querySelectorAll('.pg-liste li button').length") == 4, page)
-        p.js(f"[...document.querySelectorAll('.pg-liste li button')].find(b => b.textContent === {json.dumps(titre)}).click()")
-        self.attendre(lambda: p.js("!!document.querySelector('.pg-ailleurs button')"), page)
-        p.js("document.querySelector('.px-tete button').click()")
-        self.assertIn("Qui mettre en face de Bob Bravo", p.js("document.querySelector('#detail').innerText"))
-        p.js("[...document.querySelectorAll('#detail .pg-ailleurs button')].find(b => b.textContent.includes('Delta')).click()")
-        self.attendre(lambda: any(x.url.endswith("/autre") for x in self.ctx.pages), page)
-        b = next(x for x in self.ctx.pages if x.url.endswith("/autre"))
-        self.addCleanup(lambda: b.is_closed() or b.close())
-        self.attendre(lambda: p.js("!!document.querySelector('.pg-verdict')"), page)
-        return page, b, p
 
     def test_miroir_compare_et_colore_le_second_site(self):
         page, b, p = self.en_face()
@@ -840,6 +841,27 @@ class DonneesTests(Navigateur):
         cles = self.service("Coffre.ouvrir().then(b => Coffre.attendre(b.transaction('lots').objectStore('lots').getAllKeys()))")
         self.assertFalse([c for c in cles if c.startswith("2027-02-02")])
         self.assertIn(avant["actif"] + "/index", cles)
+
+    def test_miroir_un_choix_dans_b_ouvre_en_a_la_page_du_site_qui_en_parle(self):
+        """La page ouverte en A n'a pas ce sujet, une autre du meme site l'a : A y va, choisit le passage et la comparaison se fait."""
+        def changer(l):
+            next(x for x in l["atlas"]["proposals"] if x["id"] == "m-b-4").update(st="logement")
+            next(x for x in l["pages"] if x["cle"] == self.cles["web"])["s"].update(logement=1)
+        v = self.nouveau(changer)
+        self.assertEqual(self.actualiser()["actif"], v)
+        page, b, p = self.en_face()   # Bob en A, Dan en B, a la page qui parle des impots
+        p.js("document.querySelector('.px-tete [aria-label=\"Inverser A et B\"]').click()")
+        self.attendre(lambda: self.traces(page)["m-b-2"][0], page)
+        garde = lambda q, i: "garde" in (self.traces(q).get(i) or (None, ""))[1]
+        page.mouse.click(*self.dans(page, "#p4"))
+        self.attendre(lambda: garde(page, "m-b-4"), page)
+        self.attendre(lambda: b.url.endswith("/delta") and garde(b, "m-d-1"), page)
+        self.attendre(lambda: p.js("!!document.querySelector('.pg-verdict')"), page)
+        page.wait_for_timeout(800)
+        self.assertTrue(garde(page, "m-b-4"))   # B, qui a choisi, ne bouge pas
+        page.mouse.click(*self.dans(page, "#p2"))   # et retour : le sujet d'avant est sur l'autre page
+        self.attendre(lambda: b.url.endswith("/autre") and garde(b, "m-d-2"), page)
+        self.assertEqual(self.erreurs, [])
 
     def test_un_refus_n_est_pas_retelecharge_a_chaque_heure(self):
         def faux(l): l["nombres"]["fiches"] += 1

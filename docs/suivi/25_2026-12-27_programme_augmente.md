@@ -107,6 +107,8 @@ Olivier voulait montrer les vraies pages en public, par un relais sur le serveur
 
 **Données séparées du code (même jour, validé par Olivier)** : l'extension (1.1.0, bêta) prend ses données dans un lot unique et daté que l'Atlas pourra publier, contrôlé puis rangé en une fois ; coupure, erreur ou refus gardent les données d'avant. Mini guide : [extension_donnees_2027.md](../notes/extension_donnees_2027.md). Zoom du lecteur de PDF rendu visible (pourcentage, largeur, Ctrl + molette). Rien n'est en ligne : le paquet du site ne prend ces données qu'avec `--extension`.
 
+**Miroir, sens B vers A (même jour, signalé par Olivier)** : A ne bougeait que si sa page parlait du même sujet, rare sur les sites. Il va maintenant à la page du même site qui en parle, ou le panneau propose le PDF. `extension-navigateur` fusionnée ensuite en local dans `pipeline-unifie`, à sa demande ; rien n'est poussé.
+
 Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/extension_2027.md).
 
 ## Choix faits, réversibles
