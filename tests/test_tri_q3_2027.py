@@ -1,5 +1,6 @@
 """Tri des textes avant la renotation : ce qui paraît, ce qui revient, et rien d'annoncé comme relu. Aucun appel."""
 import hashlib
+import importlib.util
 import json
 import tempfile
 import types
@@ -10,6 +11,7 @@ import application_q2_2027 as AQ
 import base_2027 as B
 import boussole_2027 as BO
 import rapprochement_2027 as RP
+import recherche_semantique_2027 as RS
 import sous_themes_2027 as ST
 import tri_q3_2027 as TQ
 from test_base_2027 import data, prop
@@ -213,6 +215,26 @@ class TriTests(unittest.TestCase):
         self.assertFalse(self.c["donnees"].joinpath("roles_tri.tmp").exists())
         TQ.annuler(self.c)
         self.assertEqual(roles.read_bytes(), avant)
+
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "numpy absent")
+    def test_l_index_de_recherche_ne_change_qu_a_l_application(self):
+        import numpy as np
+        base, index = B.lire_json(self.c["base"]), self.c["donnees"] / RS.API.fichier_index
+        cles = sorted({RS.cle(RS.texte_mesure({**m, "versions": m["versions"][:n]})) for m in base["mesures"] for n in (1, len(m["versions"]))})
+        np.save(index.with_suffix(".npy"), np.random.default_rng(1).random((len(cles), RS.API.dim), dtype=np.float32).astype(np.float16))
+        index.with_suffix(".json").write_text(json.dumps({"modele": RS.API.modele, "cles": cles}), encoding="utf-8")
+        self.executer_reference()
+        f = [self.c["donnees"] / f"{RS.INDEX_SITE}{s}" for s in (".npy", ".json")]
+        lu = lambda: [(p.read_bytes(), p.stat().st_mtime_ns) for p in f]
+        avant = lu()
+        TQ.appliquer(self.c, tri(), ecrire=False)
+        with self.assertRaises(AQ.Ecarts):
+            TQ.appliquer(self.c, tri(acceptes={}))
+        self.assertEqual(lu(), avant)   # ni un aperçu, ni un refus
+        TQ.appliquer(self.c, tri())
+        self.assertIn(U[2], json.loads(f[1].read_bytes())["uids"])
+        TQ.annuler(self.c)
+        self.assertEqual([x for x, _ in lu()], [x for x, _ in avant])
 
     def test_un_rattachement_tombe_se_voit_et_peut_etre_garde(self):
         f, base = self.c["donnees"] / "roles_propositions_2027.json", B.lire_json(self.c["base"])

@@ -140,7 +140,7 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         import roles_2027 as RO   # reprises, incluses, sans mesure ; sans effet tant que son fichier n'est pas dans donnees/
         migre = RO.poser_roles(export, base, c.get("roles") or c["donnees"])   # « roles » : dossier provisoire du tri de Q3
         import recherche_semantique_2027 as RS  # « meme sujet chez d'autres candidats » : sans appel, facultatif
-        rapproches = RS.completer_export(export, base, c["donnees"])
+        rapproches = RS.completer_export(export, base, c["donnees"], publier=not verifier)
         import sous_themes_2027 as ST   # sous-theme de chaque proposition : lu du classement applique, sans appel
         ST.completer_export(export, base, c["donnees"])
         roles = RO.poser_categories(export, base) if migre else None   # `t` devient la categorie du sujet
@@ -154,6 +154,7 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         nouv = B.nouveautes(precedent, export)
         if verifier:
             verifier(base, export)
+            RS.publier(export, base, c["donnees"])   # rien n'est ecrit avant : un refus ou un apercu laisse tout en place
         B.ecrire_json(c["export"], export, compact=True)
         B.ecrire_json(c["nouveautes"], nouv)
     B.ecrire_json(c["base"], base, c["sauvegardes"])

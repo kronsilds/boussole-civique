@@ -359,6 +359,8 @@ def annuler(c: dict[str, Path]) -> str:
     AQ._remettre(AQ.dossier(c) / x["copie"], c, AQ.FICHIERS)
     if roles:
         f.write_bytes(roles["avant"].encode("utf-8"))
+    import recherche_semantique_2027 as RS
+    RS.publier(B.lire_json(c["export"]), B.lire_json(c["base"]), c["donnees"])   # l'index de la recherche suit l'export
     _apres(c).unlink()
     return x["copie"]
 

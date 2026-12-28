@@ -515,17 +515,28 @@ class EnLigne:
                     "faible": haut < self.moteur.score_faible}
 
 
-def completer_export(export: dict[str, Any], base: dict[str, Any], donnees: Path) -> dict[str, int] | None:
+def completer_export(export: dict[str, Any], base: dict[str, Any], donnees: Path, publier: bool = True) -> dict[str, int] | None:
     """Rapprochements poses dans l'export avec l'index de l'API deja calcule (aucun appel). None, et rien n'est ajoute,
-    sans numpy ou sans index : l'export reste valable sans eux."""
+    sans numpy ou sans index : l'export reste valable sans eux. `publier` False : l'index du serveur n'est pas ecrit
+    (export encore a verifier ; `publier` ensuite)."""
     try:
         index = Index(donnees / API.fichier_index, API)
     except ImportError:
         return None
     if not index.cles:
         return None
-    publier_index(export, base, index, donnees)
+    if publier:
+        publier_index(export, base, index, donnees)
     return rapprocher(export, base, index)
+
+
+def publier(export: dict[str, Any], base: dict[str, Any], donnees: Path) -> int:
+    """Index du serveur pour cet export ; 0, et rien n'est ecrit, sans numpy ou sans index."""
+    try:
+        index = Index(donnees / API.fichier_index, API)
+    except ImportError:
+        return 0
+    return publier_index(export, base, index, donnees) if index.cles else 0
 
 
 # --- Recherche et rangement par direction ----------------------------------------------------------------------------
