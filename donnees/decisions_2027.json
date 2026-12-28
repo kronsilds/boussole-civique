@@ -1979,5 +1979,8095 @@
   "version": 2,
   "type": "rejet",
   "motif": "Hors politique publique : vie interne ou strategie du parti (organisation, adhesions, formation de cadres, campagnes militantes, strategie electorale), sans acte de gouvernement ni position programmatique. Decision du 2026-12-17, meme critere que m-arthaud-0022."
+ },
+ {
+  "id": "d-000211",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0043",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000212",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0044",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancien texte faisait décider l'eau par le maire ; trois fiches à la place d'une"
+ },
+ {
+  "id": "d-000213",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0045",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000214",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0046",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000215",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0047",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000216",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-attal-0048",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "ancien texte découpé : l'autre morceau est caché et doit paraître avec"
+ },
+ {
+  "id": "d-000217",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0078",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000218",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0101",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000219",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-attal-0103",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "découpée : écart technologique ici, présence sur le terrain dans 0115, prévention à part"
+ },
+ {
+  "id": "d-000220",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0104",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000221",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0208",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000222",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0291",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000223",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0013",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000224",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0019",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000225",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0022",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000226",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0037",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000227",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0039",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000228",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0057",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000229",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0081",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000230",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0082",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000231",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0085",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000232",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0107",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000233",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0181",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000234",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0190",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000235",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0206",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000236",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0235",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000237",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0240",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000238",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0255",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000239",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0305",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000240",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0329",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000241",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0349",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000242",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0352",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000243",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0398",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000244",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0063",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000245",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0067",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000246",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0068",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000247",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0102",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000248",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0167",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte parle d'un autre engagement"
+ },
+ {
+  "id": "d-000249",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0225",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000250",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0001",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000251",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0002",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000252",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0006",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000253",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0019",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Remplacement du principe de précaution »"
+ },
+ {
+  "id": "d-000254",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0048",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000255",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-lisnard-0087",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Suppression de Parcoursup »"
+ },
+ {
+  "id": "d-000256",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0214",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000257",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0223",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est dit à part par 0601"
+ },
+ {
+  "id": "d-000258",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-lisnard-0225",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000259",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0242",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000260",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0247",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000261",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0251",
+  "version": 5,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000262",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0260",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000263",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-lisnard-0263",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000264",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0267",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000265",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0279",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000266",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0290",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000267",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0294",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000268",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0005",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000269",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0040",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Isolation de 700 000 logements par an »"
+ },
+ {
+  "id": "d-000270",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0104",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000271",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0113",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000272",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0116",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000273",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0135",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000274",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0138",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000275",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-melenchon-0147",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000276",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0149",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000277",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0164",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000278",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0173",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000279",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0181",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000280",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0187",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000281",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0211",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000282",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0212",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000283",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0003",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000284",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0017",
+  "version": 7,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Division par deux de l’immigration légale »"
+ },
+ {
+  "id": "d-000285",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0052",
+  "version": 6,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000286",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0079",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000287",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0095",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000288",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0104",
+  "version": 5,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000289",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0145",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000290",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0146",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000291",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0154",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000292",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0155",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000293",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0157",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000294",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0150",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000295",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0160",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000296",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0194",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000297",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0195",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000298",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0200",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000299",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0217",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait les poursuites systématiques, comptées ici pour 1028"
+ },
+ {
+  "id": "d-000300",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-retailleau-0227",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000301",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0055",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000302",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0130",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000303",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0140",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000304",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0012",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000305",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0020",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000306",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0194",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait la participation publique dans des pôles d'entreprises"
+ },
+ {
+  "id": "d-000307",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0206",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000308",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-ruffin-0212",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "ancien texte découpé : les autres morceaux sont publiés"
+ },
+ {
+  "id": "d-000309",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0221",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait l'application des règles françaises à tout projet installé en France"
+ },
+ {
+  "id": "d-000310",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-0052",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait le plan de partenariat national régional"
+ },
+ {
+  "id": "d-000311",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-0279",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000312",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-0650",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000313",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-0692",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000314",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-0737",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000315",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-0738",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000316",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-0752",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000317",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-0766",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000318",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-0788",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000319",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-0871",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000320",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-villepin-0007",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000321",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0009",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000322",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0033",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000323",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0054",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000324",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0080",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000325",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0163",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000326",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0269",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000327",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-zemmour-0019",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000328",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0385",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est dit à part par 0969"
+ },
+ {
+  "id": "d-000329",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0386",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000330",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0471",
+  "version": 7,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Revaloriser les enseignants de 200 à 500 euros nets »"
+ },
+ {
+  "id": "d-000331",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0478",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000332",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0483",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000333",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0484",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000334",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0487",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Investir 200 milliards d'euros pour l'IA »"
+ },
+ {
+  "id": "d-000335",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0488",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000336",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0491",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000337",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0494",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000338",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0560",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000339",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0412",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Programme de réacteurs à neutrons rapides »"
+ },
+ {
+  "id": "d-000340",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0413",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000341",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0414",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000342",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-dupont-aignan-0417",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000343",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0419",
+  "version": 5,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000344",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0426",
+  "version": 6,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000345",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0429",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000346",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0433",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000347",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0465",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000348",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0467",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000349",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0491",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000350",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0559",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000351",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0578",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000352",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0592",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000353",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0599",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000354",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0624",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000355",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0629",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000356",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0665",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000357",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0688",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000358",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0699",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000359",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0702",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000360",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0710",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000361",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0756",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000362",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0759",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000363",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0779",
+  "version": 5,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000364",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0797",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000365",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0809",
+  "version": 5,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000366",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0818",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000367",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0830",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000368",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0832",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000369",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0843",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000370",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0850",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000371",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0858",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000372",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0862",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000373",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-glucksmann-0347",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000374",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0240",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000375",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0253",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000376",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-le-pen-0257",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000377",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0305",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000378",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0306",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000379",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0310",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000380",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0312",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000381",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0313",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000382",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0314",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000383",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0322",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000384",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0326",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000385",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0327",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000386",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0328",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000387",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0337",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000388",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0368",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte parle d'un autre engagement"
+ },
+ {
+  "id": "d-000389",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0303",
+  "version": 6,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000390",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0304",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000391",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0357",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000392",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0358",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000393",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0465",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000394",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0511",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000395",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0513",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000396",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0271",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000397",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0296",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000398",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0323",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000399",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0392",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000400",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0426",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000401",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0433",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000402",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0441",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000403",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0464",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000404",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0473",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000405",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0475",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Abolition de la réforme du corps diplomatique »"
+ },
+ {
+  "id": "d-000406",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0482",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000407",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0487",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000408",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0489",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000409",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0513",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000410",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0526",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000411",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0538",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000412",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0544",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000413",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0575",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000414",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0179",
+  "version": 7,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le programme dit « en maternelle et en primaire »"
+ },
+ {
+  "id": "d-000415",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0201",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000416",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0203",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000417",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0212",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000418",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0214",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000419",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0233",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000420",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0272",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000421",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0315",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000422",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0480",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000423",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0527",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000424",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0535",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000425",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0619",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000426",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0641",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000427",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0698",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000428",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0717",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "ancien texte découpé : l'autre morceau est caché et doit paraître avec"
+ },
+ {
+  "id": "d-000429",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0744",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000430",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0785",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000431",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0829",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000432",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0316",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000433",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0324",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000434",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0326",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000435",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0334",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000436",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0337",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000437",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0351",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000438",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0467",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000439",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0601",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000440",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0645",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000441",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0656",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte parle d'un autre engagement"
+ },
+ {
+  "id": "d-000442",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0678",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait la maintenance des ascenseurs, déjà dite par 0677"
+ },
+ {
+  "id": "d-000443",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0777",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000444",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0879",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000445",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0904",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000446",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0322",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000447",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0329",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000448",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0358",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000449",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0486",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000450",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0643",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000451",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-0904",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000452",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1132",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000453",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1133",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000454",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1168",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000455",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1176",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Interdire les ultra-transformés en cantine »"
+ },
+ {
+  "id": "d-000456",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1192",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000457",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1202",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000458",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1243",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000459",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1308",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000460",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1331",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000461",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1361",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000462",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1488",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte parle d'un autre engagement"
+ },
+ {
+  "id": "d-000463",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1546",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000464",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1554",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000465",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1565",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000466",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-tondelier-1566",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000467",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1584",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000468",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1585",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000469",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1686",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000470",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1688",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000471",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1837",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Clarification du signalement par les médecins »"
+ },
+ {
+  "id": "d-000472",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1856",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000473",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1941",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000474",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2036",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000475",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2169",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait 2170 et perdrait la défense"
+ },
+ {
+  "id": "d-000476",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2287",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000477",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2361",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000478",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2577",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte parle d'un autre engagement"
+ },
+ {
+  "id": "d-000479",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2593",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000480",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2597",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000481",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2626",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000482",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2661",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000483",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2768",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000484",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2808",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000485",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2815",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000486",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2891",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "ancien texte découpé : l'autre morceau est caché et doit paraître avec"
+ },
+ {
+  "id": "d-000487",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0442",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000488",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0557",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000489",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0634",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000490",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0715",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000491",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0853",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000492",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1022",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000493",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1313",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000494",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1406",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000495",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1451",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000496",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1479",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000497",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1507",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000498",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1533",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000499",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0884",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000500",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0885",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000501",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0240",
+  "version": 8,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000502",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-philippe-0243",
+  "version": 5,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000503",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0247",
+  "version": 5,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000504",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0250",
+  "version": 7,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Soutien au véhicule électrique d'occasion »"
+ },
+ {
+  "id": "d-000505",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0251",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000506",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0253",
+  "version": 6,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000507",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0254",
+  "version": 10,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Moratoire total sur l’immigration à Mayotte »"
+ },
+ {
+  "id": "d-000508",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0258",
+  "version": 8,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000509",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0263",
+  "version": 8,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000510",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0266",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000511",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0900",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000512",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0932",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000513",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0934",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000514",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0277",
+  "version": 6,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000515",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0281",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000516",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0284",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000517",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0288",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000518",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0291",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000519",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0294",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000520",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0295",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000521",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0352",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000522",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0362",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000523",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0363",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000524",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0364",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000525",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0371",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000526",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0437",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000527",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0004",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000528",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0005",
+  "version": 6,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000529",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-branco-0008",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000530",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0015",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000531",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0016",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000532",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0026",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000533",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0042",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000534",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0048",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000535",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0049",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000536",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-branco-0051",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000537",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0055",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000538",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0056",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000539",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0059",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000540",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0061",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000541",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0062",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000542",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0064",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000543",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0065",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000544",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0067",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000545",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0083",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000546",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0085",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000547",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0087",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000548",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0114",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000549",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0116",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000550",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0121",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000551",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0122",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000552",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0186",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000553",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0194",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000554",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0205",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000555",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0207",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000556",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0231",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000557",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0254",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000558",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0255",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000559",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0258",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000560",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0276",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000561",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0277",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000562",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0285",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000563",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0303",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000564",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0309",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000565",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0323",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000566",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0332",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000567",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0334",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000568",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0337",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000569",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0340",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000570",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0347",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000571",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0350",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000572",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-branco-0352",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000573",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0355",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000574",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0358",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000575",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0379",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000576",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0387",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000577",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0389",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000578",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0393",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000579",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0402",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000580",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0405",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000581",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0428",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000582",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0448",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000583",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0470",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000584",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0471",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000585",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0485",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000586",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0516",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000587",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0525",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000588",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0528",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000589",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0533",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000590",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0534",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000591",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0539",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000592",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0540",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000593",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0569",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000594",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0576",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000595",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0579",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000596",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0581",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000597",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0596",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000598",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0627",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000599",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0631",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000600",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0632",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000601",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0634",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000602",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0635",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000603",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0664",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000604",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0672",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000605",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0677",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000606",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0688",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000607",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0697",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000608",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0703",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000609",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0704",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000610",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0712",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000611",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0719",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000612",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0723",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000613",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0725",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000614",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0726",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000615",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0727",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000616",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0732",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000617",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0737",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000618",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0743",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000619",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0745",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000620",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0749",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000621",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0757",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000622",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0774",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000623",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0775",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000624",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0776",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000625",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0785",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000626",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0793",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000627",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0799",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000628",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0807",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000629",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0809",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000630",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0810",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000631",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0815",
+  "version": 5,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000632",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-cazeneuve-0012",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000633",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-cazeneuve-0023",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait une partie de l'engagement"
+ },
+ {
+  "id": "d-000634",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-cazeneuve-0052",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000635",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-cazeneuve-0063",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000636",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-cazeneuve-0114",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000637",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-cazeneuve-0124",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "ancien texte découpé : l'autre morceau est caché et doit paraître avec"
+ },
+ {
+  "id": "d-000638",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-cazeneuve-0126",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000639",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-kazib-0011",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000640",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0444",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000641",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0445",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000642",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0753",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000643",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0575",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000644",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0583",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000645",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0590",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000646",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0592",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000647",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-villepin-0593",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000648",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0594",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000649",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0595",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000650",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0597",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000651",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0598",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000652",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0599",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000653",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0601",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000654",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0602",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000655",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0603",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000656",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0605",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000657",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-villepin-0612",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000658",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0614",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000659",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0615",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000660",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0622",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000661",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0625",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000662",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0626",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000663",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0627",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000664",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0628",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000665",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0629",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000666",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0632",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000667",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0635",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000668",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0637",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000669",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0638",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000670",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0640",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000671",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0646",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000672",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0650",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000673",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0653",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000674",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0654",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000675",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-villepin-0655",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000676",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0658",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000677",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0662",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000678",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0672",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000679",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0679",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000680",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0681",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Accès au prix de production nucléaire »"
+ },
+ {
+  "id": "d-000681",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0685",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000682",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0686",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000683",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0690",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000684",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0691",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000685",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0698",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000686",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0703",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000687",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0704",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000688",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0705",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000689",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0706",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000690",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0712",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000691",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0713",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000692",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0717",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000693",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0718",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000694",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0719",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000695",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0723",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000696",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0729",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000697",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0734",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000698",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0737",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000699",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0738",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000700",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0740",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000701",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0742",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000702",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0743",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000703",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0750",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000704",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0757",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000705",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-villepin-0758",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000706",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0759",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000707",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0763",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000708",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0765",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000709",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0774",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000710",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0776",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000711",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0780",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000712",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0782",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000713",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0784",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000714",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0788",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000715",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0790",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000716",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0792",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000717",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0797",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000718",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0798",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000719",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0803",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000720",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0806",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000721",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0936",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000722",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0962",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000723",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0976",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000724",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0982",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte est coupé ou résumé, l'ancien est complet"
+ },
+ {
+  "id": "d-000725",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0763",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000726",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0813",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000727",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0839",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "les chiffres diffèrent"
+ },
+ {
+  "id": "d-000728",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0871",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000729",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0849",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000730",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0887",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000731",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-1029",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "l'ancienne citation n'est plus dans le programme"
+ },
+ {
+  "id": "d-000732",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0558",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est déjà dans une autre proposition publiée"
+ },
+ {
+  "id": "d-000733",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0589",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte mélange plusieurs engagements"
+ },
+ {
+  "id": "d-000734",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1152",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000735",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0885",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait « Plan d'urgence de climatisation »"
+ },
+ {
+  "id": "d-000736",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-1143",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000737",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0897",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "rien de perdu"
+ },
+ {
+  "id": "d-000738",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0010",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000739",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0047",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000740",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0075",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000741",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0105",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000742",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0113",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000743",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0137",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000744",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0140",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000745",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0162",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000746",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0191",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000747",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0234",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000748",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0438",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000749",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0452",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000750",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0492",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000751",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0551",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000752",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0559",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000753",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0669",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000754",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0670",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000755",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0681",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000756",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0682",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000757",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0685",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000758",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0686",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000759",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0690",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000760",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0709",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000761",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0713",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000762",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0716",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000763",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0717",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000764",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0722",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000765",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0729",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000766",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0730",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000767",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0752",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000768",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0796",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000769",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0802",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000770",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0884",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000771",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0216",
+  "version": 5,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000772",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0233",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000773",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0249",
+  "version": 5,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000774",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0270",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000775",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0492",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000776",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0582",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000777",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0583",
+  "version": 2,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000778",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0088",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000779",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0888",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "même engagement, reformulé"
+ },
+ {
+  "id": "d-000780",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0111",
+  "version": 4,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est dit à part par les fiches de chaque ministère (0831, 0832, 0862, 0863, 0923)"
+ },
+ {
+  "id": "d-000781",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0261",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est dit à part par 0925"
+ },
+ {
+  "id": "d-000782",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0312",
+  "version": 5,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est dit à part par 0926"
+ },
+ {
+  "id": "d-000783",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0313",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est dit à part par 0927"
+ },
+ {
+  "id": "d-000784",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0318",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est dit à part par 0928"
+ },
+ {
+  "id": "d-000785",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0335",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est dit à part par 0929"
+ },
+ {
+  "id": "d-000786",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0353",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est dit à part par 0930"
+ },
+ {
+  "id": "d-000787",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0231",
+  "version": 3,
+  "type": "tri",
+  "valeur": "nouveau",
+  "motif": "le reste est dit à part par 0602"
+ },
+ {
+  "id": "d-000788",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0069",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait la transparence électorale, dite par 0070"
+ },
+ {
+  "id": "d-000789",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0232",
+  "version": 6,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait 0886 et perdrait les intérêts économiques"
+ },
+ {
+  "id": "d-000790",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0325",
+  "version": 5,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte perdrait la commande publique au service du besoin de l'administration"
+ },
+ {
+  "id": "d-000791",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0900",
+  "version": 3,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "le nouveau texte répéterait 0470"
+ },
+ {
+  "id": "d-000792",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0127",
+  "version": 4,
+  "type": "tri",
+  "valeur": "ancien",
+  "motif": "« restriction » est toujours dans le programme ; le moratoire est dit par 0019"
+ },
+ {
+  "id": "d-000793",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0836",
+  "version": 3,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000794",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0851",
+  "version": 4,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure ; trois ans ici, cinq dans le document le plus récent (12 novembre 2026)"
+ },
+ {
+  "id": "d-000795",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0339",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000796",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0358",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000797",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0384",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000798",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0380",
+  "version": 3,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000799",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0385",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000800",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0439",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000801",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0462",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000802",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0489",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000803",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0303",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000804",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0488",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000805",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0492",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000806",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0542",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000807",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0546",
+  "version": 3,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000808",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0556",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000809",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0613",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000810",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0724",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000811",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0726",
+  "version": 3,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000812",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0757",
+  "version": 3,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "engagement absent du site aujourd'hui"
+ },
+ {
+  "id": "d-000813",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0823",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000814",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0496",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "dite à deux par ces fiches"
+ },
+ {
+  "id": "d-000815",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-roussel-0531",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même dispositif ; Olivier note une nuance de contexte, lisible sur la fiche"
+ },
+ {
+  "id": "d-000816",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0536",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000817",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0667",
+  "version": 3,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000818",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0815",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "engagement absent du site aujourd'hui"
+ },
+ {
+  "id": "d-000819",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0818",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000820",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0843",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000821",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-0850",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000822",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0482",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000823",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0509",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000824",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0607",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000825",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0633",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000826",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-1241",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000827",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2272",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000828",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2382",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000829",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2383",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000830",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2385",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000831",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2409",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000832",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2517",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000833",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2567",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000834",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2913",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000835",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0542",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000836",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-melenchon-0872",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000837",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-0996",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000838",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1034",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000839",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1327",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000840",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1525",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000841",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1539",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000842",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0720",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000843",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0741",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000844",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0262",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000845",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0903",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000846",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0907",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000847",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0918",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000848",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0955",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000849",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0299",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000850",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-philippe-0307",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000851",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0308",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000852",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0311",
+  "version": 3,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000853",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0330",
+  "version": 3,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000854",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0331",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000855",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0335",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000856",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0347",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000857",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0348",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000858",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0354",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000859",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0358",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000860",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0360",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000861",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-philippe-0376",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000862",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0383",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000863",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0413",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000864",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0418",
+  "version": 4,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000865",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0434",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000866",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0441",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000867",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0058",
+  "version": 3,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000868",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0513",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000869",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0812",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000870",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-cazeneuve-0137",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000871",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0812",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000872",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0841",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000873",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0849",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000874",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0921",
+  "version": 2,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000875",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0928",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000876",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0974",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000877",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-0987",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000878",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1005",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000879",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0724",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000880",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0452",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000881",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0469",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000882",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0473",
+  "version": 3,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000883",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0474",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000884",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0478",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000885",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0483",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000886",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0487",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000887",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-asselineau-0119",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000888",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-attal-0764",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "équilibre en 2037 et 150 milliards déjà dits"
+ },
+ {
+  "id": "d-000889",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0807",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000890",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-attal-0814",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000891",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0773",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000892",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0880",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000893",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-cazeneuve-0169",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "morceau d'un ancien texte découpé"
+ },
+ {
+  "id": "d-000894",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-0998",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000895",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-1018",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000896",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-1039",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000897",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-dupont-aignan-1043",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000898",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-glucksmann-0426",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000899",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0526",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000900",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-le-pen-0558",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000901",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-lisnard-0588",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000902",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-markovic-0236",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000903",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1634",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000904",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1636",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000905",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0495",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000906",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0497",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000907",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0500",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000908",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0537",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000909",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0503",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000910",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-philippe-0504",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000911",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0505",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000912",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0506",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000913",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0507",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000914",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0508",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000915",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0509",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000916",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0511",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000917",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0549",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000918",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0561",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000919",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0520",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000920",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0521",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000921",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0522",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000922",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0523",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000923",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0526",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000924",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0531",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000925",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippot-0192",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000926",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0888",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000927",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-retailleau-0889",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000928",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0960",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000929",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-retailleau-0961",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000930",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0962",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000931",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-0993",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000932",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-retailleau-0995",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "champions européens déjà dits"
+ },
+ {
+  "id": "d-000933",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-retailleau-1019",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000934",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-1012",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000935",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-1013",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000936",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-roussel-1079",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000937",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0815",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000938",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0816",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000939",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0788",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000940",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0791",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000941",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-ruffin-0841",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "le débat porte sur l'opportunité même du projet : dit nulle part ailleurs"
+ },
+ {
+  "id": "d-000942",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2974",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000943",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3106",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000944",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-2988",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même plafonnement ; l'assiette et la durée de conservation des titres se lisent sur la fiche"
+ },
+ {
+  "id": "d-000945",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3133",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000946",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3207",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000947",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3208",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000948",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3214",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000949",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3055",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000950",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3216",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000951",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3218",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000952",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3226",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000953",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3059",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000954",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3241",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000955",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3258",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "morceau d'un ancien texte découpé"
+ },
+ {
+  "id": "d-000956",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-tondelier-3263",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000957",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1133",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "habitats inclusifs déjà cités"
+ },
+ {
+  "id": "d-000958",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1143",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000959",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1077",
+  "version": 3,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000960",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-zemmour-0066",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000961",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1726",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000962",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1658",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "engagement absent du site aujourd'hui"
+ },
+ {
+  "id": "d-000963",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1659",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "engagement absent du site aujourd'hui"
+ },
+ {
+  "id": "d-000964",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1663",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000965",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-melenchon-1664",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000966",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1158",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000967",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1166",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000968",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1168",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000969",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1170",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000970",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1176",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000971",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1083",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000972",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1178",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000973",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1179",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000974",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1180",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000975",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1181",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000976",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1086",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000977",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1089",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "plan déjà cité"
+ },
+ {
+  "id": "d-000978",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1208",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000979",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1212",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000980",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1214",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000981",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1215",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "engagement absent du site aujourd'hui"
+ },
+ {
+  "id": "d-000982",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1217",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000983",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1218",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "engagement absent du site aujourd'hui"
+ },
+ {
+  "id": "d-000984",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-villepin-1219",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "engagement absent du site aujourd'hui"
+ },
+ {
+  "id": "d-000985",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0897",
+  "version": 2,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000986",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0908",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "eau disponible à la campagne : dite nulle part ailleurs"
+ },
+ {
+  "id": "d-000987",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0911",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000988",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0914",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000989",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0936",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-000990",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0938",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000991",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0945",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000992",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-lisnard-0593",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000993",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "olivier",
+  "uid": "m-ruffin-0895",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000994",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-zemmour-0076",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000995",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-zemmour-0077",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "distincte de tout ce qui est publié"
+ },
+ {
+  "id": "d-000996",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-zemmour-0078",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000997",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-zemmour-0080",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000998",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0948",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-000999",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0962",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "proposition des jeunes de la Convention : la fiche de référence le dit"
+ },
+ {
+  "id": "d-001000",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0963",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001001",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0966",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001002",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0586",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001003",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0595",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001004",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0591",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001005",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0592",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001006",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0601",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001007",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0593",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001008",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0594",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001009",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0597",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001010",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0598",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001011",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0599",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001012",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0600",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "comprise dans une fiche publiée"
+ },
+ {
+  "id": "d-001013",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0602",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001014",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0603",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001015",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0605",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001016",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-philippe-0608",
+  "version": 1,
+  "type": "tri",
+  "valeur": "rattacher",
+  "motif": "même mesure qu'une fiche publiée"
+ },
+ {
+  "id": "d-001017",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-attal-0975",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "poids lourds : dit nulle part ailleurs"
+ },
+ {
+  "id": "d-001018",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0920",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "inscription automatique : dite nulle part ailleurs"
+ },
+ {
+  "id": "d-001019",
+  "date": "2026-12-28T14:09:12+00:00",
+  "auteur": "tri-q3",
+  "uid": "m-branco-0924",
+  "version": 1,
+  "type": "tri",
+  "valeur": "publier",
+  "motif": "patrimoines et agendas des hauts fonctionnaires : dits nulle part ailleurs"
  }
 ]

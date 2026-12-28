@@ -837,7 +837,7 @@
     "m-lisnard-0511"
    ],
    "textes": {
-    "m-lisnard-0088": "e1155f414c533e3d",
+    "m-lisnard-0088": "56d2a458baa0c249",
     "m-lisnard-0511": "629c07932a206a82"
    }
   },
@@ -1166,7 +1166,7 @@
     "m-philippe-0140"
    ],
    "textes": {
-    "m-philippe-0003": "c996016abb7a5e88",
+    "m-philippe-0003": "f1a98ea9bd5737ee",
     "m-philippe-0140": "a8df837b80ee91e5"
    }
   },
@@ -2932,7 +2932,7 @@
    ],
    "textes": {
     "m-attal-0352": "d7ae5bfa8a3c5374",
-    "m-attal-0386": "c66b2d9a76ed0c93"
+    "m-attal-0386": "f7a624cfb14530c7"
    }
   },
   "m-attal-0377": {
@@ -2975,7 +2975,7 @@
     "m-attal-0018"
    ],
    "textes": {
-    "m-attal-0471": "aab6e470b4895c70",
+    "m-attal-0471": "90ce1343a3833b48",
     "m-attal-0018": "ee5489794bd31f21"
    }
   },
@@ -2995,7 +2995,7 @@
     "m-attal-0338"
    ],
    "textes": {
-    "m-attal-0487": "0b18cc520fcfe474",
+    "m-attal-0487": "88d527c5ba37e564",
     "m-attal-0338": "d23ed35db2fb8f2f"
    }
   },
@@ -3718,7 +3718,7 @@
     "m-lisnard-0368"
    ],
    "textes": {
-    "m-lisnard-0465": "8e4e1fc8e202796d",
+    "m-lisnard-0465": "7daac479e3ace4b8",
     "m-lisnard-0368": "544874b04ddf4604"
    }
   },
@@ -5379,11 +5379,11 @@
   "m-tondelier-0904": {
    "role": "reprise",
    "vers": [
-    "m-tondelier-3124"
+    "m-tondelier-1342"
    ],
    "textes": {
     "m-tondelier-0904": "0fc3f223b83f3975",
-    "m-tondelier-3124": "8c4ca28e4735c781"
+    "m-tondelier-1342": "93bc465ed394d504"
    }
   },
   "m-tondelier-0937": {
@@ -6409,7 +6409,7 @@
     "m-philippe-0068"
    ],
    "textes": {
-    "m-philippe-0233": "266b43063fcd3073",
+    "m-philippe-0233": "7db7639cc5953977",
     "m-philippe-0068": "6f439a07e1387998"
    }
   },
@@ -6823,7 +6823,7 @@
     "m-philippe-0382"
    ],
    "textes": {
-    "m-philippe-0249": "93569aa1669b0e8c",
+    "m-philippe-0249": "d6d5bd4011f20ab8",
     "m-philippe-0382": "f327d110e602c602"
    }
   },
@@ -6921,7 +6921,7 @@
     "m-dupont-aignan-0016"
    ],
    "textes": {
-    "m-dupont-aignan-0900": "6b346d7bdc24100a",
+    "m-dupont-aignan-0900": "f754bb17d0b1145d",
     "m-dupont-aignan-0016": "8950b610f0e85355"
    }
   },
@@ -6979,7 +6979,7 @@
    "role": "sans_mesure",
    "vers": [],
    "textes": {
-    "m-dupont-aignan-0934": "c8f49147699c07f7"
+    "m-dupont-aignan-0934": "22ae295b5de5fa69"
    }
   },
   "m-dupont-aignan-0938": {
@@ -7260,7 +7260,7 @@
    "role": "sans_mesure",
    "vers": [],
    "textes": {
-    "m-branco-0004": "4f28e1b4e9c39139"
+    "m-branco-0004": "848fa6c6542fe39c"
    }
   },
   "m-branco-0005": {
@@ -7269,7 +7269,7 @@
     "m-branco-0877"
    ],
    "textes": {
-    "m-branco-0005": "ffa3517475b91559",
+    "m-branco-0005": "d3c130a0717791aa",
     "m-branco-0877": "35fa1ed55ab8d4ec"
    }
   },
@@ -7309,7 +7309,7 @@
     "m-branco-0852"
    ],
    "textes": {
-    "m-branco-0335": "7b9a5fc0c5449657",
+    "m-branco-0335": "06ee4ae3d2076e67",
     "m-branco-0852": "8a7abfc9af82b52a"
    }
   },
@@ -7360,7 +7360,7 @@
    ],
    "textes": {
     "m-branco-0481": "8268f9bdc172f6f3",
-    "m-branco-0438": "68f0b6085d1f40f6"
+    "m-branco-0438": "cc773ac0ad775a6d"
    }
   },
   "m-branco-0484": {
@@ -7630,7 +7630,7 @@
     "m-kazib-0001"
    ],
    "textes": {
-    "m-kazib-0006": "aaa605409b44bead",
+    "m-kazib-0006": "f4fc1a2ddca31c5f",
     "m-kazib-0001": "fc7ce57cb47275c5"
    }
   },
@@ -7780,7 +7780,7 @@
    ],
    "textes": {
     "m-ruffin-0754": "b384b2c077173400",
-    "m-ruffin-0206": "ed484a6f7b12b0fa"
+    "m-ruffin-0206": "15025ac675a76f2a"
    }
   },
   "m-ruffin-0755": {
@@ -7939,7 +7939,7 @@
     "m-villepin-0352"
    ],
    "textes": {
-    "m-villepin-0719": "6ac5e4f6076ffc3a",
+    "m-villepin-0719": "72f60785c9f91659",
     "m-villepin-0352": "f998061a885e4073"
    }
   },
@@ -8270,7 +8270,7 @@
    ],
    "textes": {
     "m-branco-0830": "5cded34034fad836",
-    "m-branco-0077": "2ae192d7e9c57601"
+    "m-branco-0077": "1bc3dbb8e295d7ca"
    }
   },
   "m-philippe-0458": {
@@ -8464,7 +8464,7 @@
     "m-attal-0343"
    ],
    "textes": {
-    "m-attal-0813": "fbc3a7d310ac23ff",
+    "m-attal-0813": "661401ee38de4529",
     "m-attal-0343": "dec6f39c9b3eaec4"
    }
   },
@@ -9210,7 +9210,7 @@
     "m-philippe-0282"
    ],
    "textes": {
-    "m-philippe-0492": "dac6fa5e94d33e14",
+    "m-philippe-0492": "9cf3f9b34e32411c",
     "m-philippe-0282": "bea9de011af5b3d6"
    }
   },
@@ -10290,7 +10290,7 @@
     "m-villepin-0789"
    ],
    "textes": {
-    "m-villepin-1152": "7c617d73c3c5daa5",
+    "m-villepin-1152": "8290ad1df13cf53a",
     "m-villepin-0789": "d5b5ad061a35e158"
    }
   },
@@ -10444,7 +10444,7 @@
     "m-philippe-0349"
    ],
    "textes": {
-    "m-philippe-0582": "9bb7ad480b63e456",
+    "m-philippe-0582": "4833535d142b8b06",
     "m-philippe-0349": "4833535d142b8b06"
    }
   },
@@ -11244,7 +11244,7 @@
     "m-villepin-0324"
    ],
    "textes": {
-    "m-villepin-0976": "0123d8a85b5aa818",
+    "m-villepin-0976": "8ab7e872046c4c85",
     "m-villepin-0324": "1c1b55c60c1d9003"
    }
   },
@@ -11304,7 +11304,7 @@
     "m-villepin-0842"
    ],
    "textes": {
-    "m-villepin-0599": "55db305e62f81633",
+    "m-villepin-0599": "986377ddb76daa0c",
     "m-villepin-0842": "8abe414b18bd7073"
    }
   },
@@ -11445,7 +11445,7 @@
    ],
    "textes": {
     "m-villepin-0760": "8ecd529bc79dfd38",
-    "m-villepin-0759": "043fae735ffe7ebb"
+    "m-villepin-0759": "3c71fba058aa4f4c"
    }
   },
   "m-villepin-0989": {
@@ -11516,6 +11516,2105 @@
    "textes": {
     "m-villepin-1013": "7020fc5319de9e9f",
     "m-villepin-0807": "adee52ef5d931009"
+   }
+  },
+  "m-dupont-aignan-0836": {
+   "role": "reprise",
+   "vers": [
+    "m-dupont-aignan-0312"
+   ],
+   "textes": {
+    "m-dupont-aignan-0836": "7fbaea254ad894f3",
+    "m-dupont-aignan-0312": "fd987dca75fbfa89"
+   }
+  },
+  "m-dupont-aignan-0851": {
+   "role": "reprise",
+   "vers": [
+    "m-dupont-aignan-1024"
+   ],
+   "textes": {
+    "m-dupont-aignan-0851": "a34f78b781cc3288",
+    "m-dupont-aignan-1024": "187c4a63c881e61b"
+   }
+  },
+  "m-le-pen-0339": {
+   "role": "reprise",
+   "vers": [
+    "m-le-pen-0297"
+   ],
+   "textes": {
+    "m-le-pen-0339": "7dee411f1be1ea8e",
+    "m-le-pen-0297": "c834c62f1211abd8"
+   }
+  },
+  "m-le-pen-0358": {
+   "role": "reprise",
+   "vers": [
+    "m-le-pen-0124"
+   ],
+   "textes": {
+    "m-le-pen-0358": "cc6e01da9794c1e1",
+    "m-le-pen-0124": "bf9ac98ffb31326e"
+   }
+  },
+  "m-le-pen-0384": {
+   "role": "reprise",
+   "vers": [
+    "m-le-pen-0007"
+   ],
+   "textes": {
+    "m-le-pen-0384": "ef4680294952fb9b",
+    "m-le-pen-0007": "97e6f1a5c38e408b"
+   }
+  },
+  "m-lisnard-0380": {
+   "role": "reprise",
+   "vers": [
+    "m-lisnard-0155"
+   ],
+   "textes": {
+    "m-lisnard-0380": "dc12cdd1abe76659",
+    "m-lisnard-0155": "56fef85933baecef"
+   }
+  },
+  "m-lisnard-0385": {
+   "role": "reprise",
+   "vers": [
+    "m-lisnard-0155"
+   ],
+   "textes": {
+    "m-lisnard-0385": "f788190e15059f57",
+    "m-lisnard-0155": "56fef85933baecef"
+   }
+  },
+  "m-lisnard-0439": {
+   "role": "reprise",
+   "vers": [
+    "m-lisnard-0104"
+   ],
+   "textes": {
+    "m-lisnard-0439": "ee3ed3302446460e",
+    "m-lisnard-0104": "5cd5d3c5426bcf89"
+   }
+  },
+  "m-lisnard-0462": {
+   "role": "incluse",
+   "vers": [
+    "m-lisnard-0463"
+   ],
+   "textes": {
+    "m-lisnard-0462": "1ab34e2d39aca2c3",
+    "m-lisnard-0463": "c9c3f7ea874686cf"
+   }
+  },
+  "m-melenchon-0303": {
+   "role": "incluse",
+   "vers": [
+    "m-melenchon-0302"
+   ],
+   "textes": {
+    "m-melenchon-0303": "dc6e4588701e3f42",
+    "m-melenchon-0302": "fa0e179d17467673"
+   }
+  },
+  "m-retailleau-0488": {
+   "role": "reprise",
+   "vers": [
+    "m-retailleau-0974"
+   ],
+   "textes": {
+    "m-retailleau-0488": "153d61c665d162e5",
+    "m-retailleau-0974": "9d901d300838de97"
+   }
+  },
+  "m-retailleau-0492": {
+   "role": "incluse",
+   "vers": [
+    "m-retailleau-0263"
+   ],
+   "textes": {
+    "m-retailleau-0492": "ed10bda92d1854fc",
+    "m-retailleau-0263": "0f3d3e927ba5d55c"
+   }
+  },
+  "m-retailleau-0542": {
+   "role": "reprise",
+   "vers": [
+    "m-retailleau-0269"
+   ],
+   "textes": {
+    "m-retailleau-0542": "2c4ccdf2c93217b8",
+    "m-retailleau-0269": "8f039a6e38326cfb"
+   }
+  },
+  "m-retailleau-0546": {
+   "role": "reprise",
+   "vers": [
+    "m-retailleau-0484"
+   ],
+   "textes": {
+    "m-retailleau-0546": "4901e3267084460c",
+    "m-retailleau-0484": "8e2cd8c80b00b03d"
+   }
+  },
+  "m-retailleau-0724": {
+   "role": "reprise",
+   "vers": [
+    "m-retailleau-0160"
+   ],
+   "textes": {
+    "m-retailleau-0724": "0be0ed26dc725967",
+    "m-retailleau-0160": "3378fbc3c03a76f4"
+   }
+  },
+  "m-retailleau-0726": {
+   "role": "reprise",
+   "vers": [
+    "m-retailleau-0161"
+   ],
+   "textes": {
+    "m-retailleau-0726": "3bee09cc7d753c67",
+    "m-retailleau-0161": "682a110ec14594d9"
+   }
+  },
+  "m-roussel-0496": {
+   "role": "incluse",
+   "vers": [
+    "m-roussel-0537",
+    "m-roussel-1010"
+   ],
+   "textes": {
+    "m-roussel-0496": "c6c1d1bad3dd0bfd",
+    "m-roussel-0537": "388d030a88957abe",
+    "m-roussel-1010": "70bd494e534c6de9"
+   }
+  },
+  "m-roussel-0531": {
+   "role": "reprise",
+   "vers": [
+    "m-roussel-1009"
+   ],
+   "textes": {
+    "m-roussel-0531": "33bff1b6c8e6a979",
+    "m-roussel-1009": "b180b32c275bacb5"
+   }
+  },
+  "m-roussel-0536": {
+   "role": "reprise",
+   "vers": [
+    "m-roussel-0202"
+   ],
+   "textes": {
+    "m-roussel-0536": "fc9fbec692a36207",
+    "m-roussel-0202": "8084b6c9481d6015"
+   }
+  },
+  "m-roussel-0818": {
+   "role": "reprise",
+   "vers": [
+    "m-roussel-1051"
+   ],
+   "textes": {
+    "m-roussel-0818": "abf39a8cb28c57f1",
+    "m-roussel-1051": "096d49a060ced9c9"
+   }
+  },
+  "m-roussel-0843": {
+   "role": "reprise",
+   "vers": [
+    "m-roussel-0361"
+   ],
+   "textes": {
+    "m-roussel-0843": "37754cb7a0f234db",
+    "m-roussel-0361": "f5b8e1f10462a2de"
+   }
+  },
+  "m-roussel-0850": {
+   "role": "reprise",
+   "vers": [
+    "m-roussel-0367"
+   ],
+   "textes": {
+    "m-roussel-0850": "15a8cd0cef474153",
+    "m-roussel-0367": "b2b1fdb03bc15083"
+   }
+  },
+  "m-ruffin-0482": {
+   "role": "incluse",
+   "vers": [
+    "m-ruffin-0481"
+   ],
+   "textes": {
+    "m-ruffin-0482": "81d1a950c60bfa0b",
+    "m-ruffin-0481": "b02a1412c481afb6"
+   }
+  },
+  "m-ruffin-0509": {
+   "role": "reprise",
+   "vers": [
+    "m-ruffin-0277"
+   ],
+   "textes": {
+    "m-ruffin-0509": "e36beb23d12e8102",
+    "m-ruffin-0277": "b7c4bd44390d9c21"
+   }
+  },
+  "m-ruffin-0607": {
+   "role": "incluse",
+   "vers": [
+    "m-ruffin-0176",
+    "m-ruffin-0606"
+   ],
+   "textes": {
+    "m-ruffin-0607": "d19f92978fc5cb35",
+    "m-ruffin-0176": "81c6f98b25f21338",
+    "m-ruffin-0606": "35a69ab5a69cf66d"
+   }
+  },
+  "m-ruffin-0633": {
+   "role": "reprise",
+   "vers": [
+    "m-ruffin-0464"
+   ],
+   "textes": {
+    "m-ruffin-0633": "03e6596ef9505be7",
+    "m-ruffin-0464": "dcd211749becc2e1"
+   }
+  },
+  "m-tondelier-1241": {
+   "role": "incluse",
+   "vers": [
+    "m-tondelier-0651",
+    "m-tondelier-1600"
+   ],
+   "textes": {
+    "m-tondelier-1241": "5259287886b0210b",
+    "m-tondelier-0651": "1d7e24f0c7d752fa",
+    "m-tondelier-1600": "3d2237d0ff1de356"
+   }
+  },
+  "m-tondelier-2272": {
+   "role": "reprise",
+   "vers": [
+    "m-tondelier-1342"
+   ],
+   "textes": {
+    "m-tondelier-2272": "693b2549c0f1dc12",
+    "m-tondelier-1342": "93bc465ed394d504"
+   }
+  },
+  "m-tondelier-2382": {
+   "role": "reprise",
+   "vers": [
+    "m-tondelier-1176"
+   ],
+   "textes": {
+    "m-tondelier-2382": "64695d2e5f886a73",
+    "m-tondelier-1176": "1c0d7a625d7822bb"
+   }
+  },
+  "m-tondelier-2383": {
+   "role": "reprise",
+   "vers": [
+    "m-tondelier-0194"
+   ],
+   "textes": {
+    "m-tondelier-2383": "b154a32c89d25e4d",
+    "m-tondelier-0194": "27aab93180fc6202"
+   }
+  },
+  "m-tondelier-2517": {
+   "role": "reprise",
+   "vers": [
+    "m-tondelier-2475"
+   ],
+   "textes": {
+    "m-tondelier-2517": "4f949de50a7d8f0e",
+    "m-tondelier-2475": "4ccbc79091c43ec3"
+   }
+  },
+  "m-tondelier-2567": {
+   "role": "reprise",
+   "vers": [
+    "m-tondelier-2475"
+   ],
+   "textes": {
+    "m-tondelier-2567": "ff038a1e50d9672f",
+    "m-tondelier-2475": "4ccbc79091c43ec3"
+   }
+  },
+  "m-tondelier-2913": {
+   "role": "reprise",
+   "vers": [
+    "m-tondelier-0651"
+   ],
+   "textes": {
+    "m-tondelier-2913": "b2bff128094ea964",
+    "m-tondelier-0651": "1d7e24f0c7d752fa"
+   }
+  },
+  "m-villepin-0542": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0259"
+   ],
+   "textes": {
+    "m-villepin-0542": "5e1e6609b8d508d7",
+    "m-villepin-0259": "a1174cff5a341f96"
+   }
+  },
+  "m-melenchon-0996": {
+   "role": "reprise",
+   "vers": [
+    "m-melenchon-0135"
+   ],
+   "textes": {
+    "m-melenchon-0996": "45c3a3080760cd53",
+    "m-melenchon-0135": "37c7a3788c5a1576"
+   }
+  },
+  "m-melenchon-1327": {
+   "role": "reprise",
+   "vers": [
+    "m-melenchon-0147"
+   ],
+   "textes": {
+    "m-melenchon-1327": "4a8b1332c3cbd4cb",
+    "m-melenchon-0147": "f092c77dbdd9182f"
+   }
+  },
+  "m-melenchon-1525": {
+   "role": "reprise",
+   "vers": [
+    "m-melenchon-0116"
+   ],
+   "textes": {
+    "m-melenchon-1525": "3fcbc417f4b3ac15",
+    "m-melenchon-0116": "0fab3992f9e8f6a0"
+   }
+  },
+  "m-ruffin-0720": {
+   "role": "reprise",
+   "vers": [
+    "m-ruffin-0391"
+   ],
+   "textes": {
+    "m-ruffin-0720": "3fa3bbe5aa461d19",
+    "m-ruffin-0391": "77aa71e5d4e1bfb4"
+   }
+  },
+  "m-philippe-0262": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0259"
+   ],
+   "textes": {
+    "m-philippe-0262": "d7ba2e5a01daba9d",
+    "m-philippe-0259": "a8ae256de8f66a3a"
+   }
+  },
+  "m-dupont-aignan-0903": {
+   "role": "reprise",
+   "vers": [
+    "m-dupont-aignan-0017"
+   ],
+   "textes": {
+    "m-dupont-aignan-0903": "18cff4050f1f52ba",
+    "m-dupont-aignan-0017": "327e6950da2e6f79"
+   }
+  },
+  "m-dupont-aignan-0907": {
+   "role": "reprise",
+   "vers": [
+    "m-dupont-aignan-0432"
+   ],
+   "textes": {
+    "m-dupont-aignan-0907": "a8acfad67045a307",
+    "m-dupont-aignan-0432": "5fc598dc18c4964a"
+   }
+  },
+  "m-dupont-aignan-0918": {
+   "role": "reprise",
+   "vers": [
+    "m-dupont-aignan-0012"
+   ],
+   "textes": {
+    "m-dupont-aignan-0918": "dc6fe96acdb5908a",
+    "m-dupont-aignan-0012": "1d56678b134c7649"
+   }
+  },
+  "m-dupont-aignan-0955": {
+   "role": "reprise",
+   "vers": [
+    "m-dupont-aignan-1087"
+   ],
+   "textes": {
+    "m-dupont-aignan-0955": "2c4e24ce7cd3595e",
+    "m-dupont-aignan-1087": "cd4d931af4e771f3"
+   }
+  },
+  "m-philippe-0299": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0494"
+   ],
+   "textes": {
+    "m-philippe-0299": "ead52120815f62bd",
+    "m-philippe-0494": "3bcbc042d698e6b9"
+   }
+  },
+  "m-philippe-0307": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0145"
+   ],
+   "textes": {
+    "m-philippe-0307": "2f27dd3652ced3d3",
+    "m-philippe-0145": "6376d9a762b73695"
+   }
+  },
+  "m-philippe-0308": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0011"
+   ],
+   "textes": {
+    "m-philippe-0308": "de11db0c55a3011d",
+    "m-philippe-0011": "ce53b88791cc6f91"
+   }
+  },
+  "m-philippe-0311": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0029"
+   ],
+   "textes": {
+    "m-philippe-0311": "03fe0b736fdb892c",
+    "m-philippe-0029": "de5dcb43a6cdc064"
+   }
+  },
+  "m-philippe-0330": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0067"
+   ],
+   "textes": {
+    "m-philippe-0330": "0b1fbfab93ad5513",
+    "m-philippe-0067": "3e71601dafb034ea"
+   }
+  },
+  "m-philippe-0331": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0067"
+   ],
+   "textes": {
+    "m-philippe-0331": "eec2b53afacf6cd2",
+    "m-philippe-0067": "3e71601dafb034ea"
+   }
+  },
+  "m-philippe-0335": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0184"
+   ],
+   "textes": {
+    "m-philippe-0335": "16fa0332e35f189e",
+    "m-philippe-0184": "9b1f069e816db670"
+   }
+  },
+  "m-philippe-0347": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0074"
+   ],
+   "textes": {
+    "m-philippe-0347": "4f9e75c61712b269",
+    "m-philippe-0074": "094b163cdbc9d43c"
+   }
+  },
+  "m-philippe-0348": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0075"
+   ],
+   "textes": {
+    "m-philippe-0348": "b2a012c93d78f7a5",
+    "m-philippe-0075": "1084b032a7359847"
+   }
+  },
+  "m-philippe-0354": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0447"
+   ],
+   "textes": {
+    "m-philippe-0354": "a9c5d3d4712aeed6",
+    "m-philippe-0447": "c3aa78d4074ea129"
+   }
+  },
+  "m-philippe-0358": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0232"
+   ],
+   "textes": {
+    "m-philippe-0358": "dc0a7cfab84e2f6e",
+    "m-philippe-0232": "478208ea82b981f8"
+   }
+  },
+  "m-philippe-0360": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0086",
+    "m-philippe-0258"
+   ],
+   "textes": {
+    "m-philippe-0360": "b43158e61e37a60e",
+    "m-philippe-0086": "4260bf83d36461d5",
+    "m-philippe-0258": "60d1a7af2f2fc59c"
+   }
+  },
+  "m-philippe-0383": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0052"
+   ],
+   "textes": {
+    "m-philippe-0383": "8baaf67a9bb9ea0e",
+    "m-philippe-0052": "18f537384b5e9cab"
+   }
+  },
+  "m-philippe-0413": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0083"
+   ],
+   "textes": {
+    "m-philippe-0413": "4fd0a893ebeaf104",
+    "m-philippe-0083": "9364d38f31e857f7"
+   }
+  },
+  "m-philippe-0418": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0247"
+   ],
+   "textes": {
+    "m-philippe-0418": "e906568379f4ba35",
+    "m-philippe-0247": "d6a108378bf4359b"
+   }
+  },
+  "m-philippe-0434": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0170"
+   ],
+   "textes": {
+    "m-philippe-0434": "a2784b59138f6298",
+    "m-philippe-0170": "1899499bedae5287"
+   }
+  },
+  "m-branco-0058": {
+   "role": "reprise",
+   "vers": [
+    "m-branco-0284"
+   ],
+   "textes": {
+    "m-branco-0058": "a3e4460b7543a615",
+    "m-branco-0284": "40e6eabd5bf38c9c"
+   }
+  },
+  "m-cazeneuve-0137": {
+   "role": "reprise",
+   "vers": [
+    "m-cazeneuve-0021"
+   ],
+   "textes": {
+    "m-cazeneuve-0137": "76d65e623472082c",
+    "m-cazeneuve-0021": "7e41fee01c925d7e"
+   }
+  },
+  "m-villepin-0812": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0638"
+   ],
+   "textes": {
+    "m-villepin-0812": "0451ac8d149eea17",
+    "m-villepin-0638": "af81d01226ce7785"
+   }
+  },
+  "m-villepin-0849": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0571"
+   ],
+   "textes": {
+    "m-villepin-0849": "65290c793d918bea",
+    "m-villepin-0571": "a593f29cec3b4ebf"
+   }
+  },
+  "m-villepin-0928": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0299",
+    "m-villepin-0929"
+   ],
+   "textes": {
+    "m-villepin-0928": "54cc93e62c4aef4b",
+    "m-villepin-0299": "a969216b64e79b0c",
+    "m-villepin-0929": "e4cf43611fad720b"
+   }
+  },
+  "m-villepin-0987": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0055"
+   ],
+   "textes": {
+    "m-villepin-0987": "74f2181da21cc07a",
+    "m-villepin-0055": "73ed72c4a39dedf4"
+   }
+  },
+  "m-villepin-1005": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0107"
+   ],
+   "textes": {
+    "m-villepin-1005": "41cdc3060c1c6607",
+    "m-villepin-0107": "7e9e7dbd3d4adab6"
+   }
+  },
+  "m-attal-0724": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0941"
+   ],
+   "textes": {
+    "m-attal-0724": "e87122c68e5723ee",
+    "m-attal-0941": "343dfe7952df9f32"
+   }
+  },
+  "m-philippe-0452": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0195"
+   ],
+   "textes": {
+    "m-philippe-0452": "e06d95af828ca3e5",
+    "m-philippe-0195": "3bc2794432714079"
+   }
+  },
+  "m-philippe-0469": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0030"
+   ],
+   "textes": {
+    "m-philippe-0469": "b688abd407529965",
+    "m-philippe-0030": "23a7eb3134ec619f"
+   }
+  },
+  "m-philippe-0473": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0280"
+   ],
+   "textes": {
+    "m-philippe-0473": "b1dfbc1dc1a5a1cf",
+    "m-philippe-0280": "8402dfd540764378"
+   }
+  },
+  "m-philippe-0474": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0068"
+   ],
+   "textes": {
+    "m-philippe-0474": "ce39cee897a278e5",
+    "m-philippe-0068": "6f439a07e1387998"
+   }
+  },
+  "m-philippe-0478": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0189"
+   ],
+   "textes": {
+    "m-philippe-0478": "c3ba295492ac1dbc",
+    "m-philippe-0189": "266e0a67c710ab9e"
+   }
+  },
+  "m-philippe-0483": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0391"
+   ],
+   "textes": {
+    "m-philippe-0483": "0ee42d245242f83b",
+    "m-philippe-0391": "0533ae72f77c9359"
+   }
+  },
+  "m-philippe-0487": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0253"
+   ],
+   "textes": {
+    "m-philippe-0487": "63da414ddc71b49a",
+    "m-philippe-0253": "1b350e10bb70e35f"
+   }
+  },
+  "m-attal-0764": {
+   "role": "incluse",
+   "vers": [
+    "m-attal-0432"
+   ],
+   "textes": {
+    "m-attal-0764": "2ecf5a658a40094c",
+    "m-attal-0432": "bec67fd93a58f29f"
+   }
+  },
+  "m-attal-0807": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0743"
+   ],
+   "textes": {
+    "m-attal-0807": "aa773128d574afde",
+    "m-attal-0743": "bc2b3e72fde7b912"
+   }
+  },
+  "m-attal-0814": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0115"
+   ],
+   "textes": {
+    "m-attal-0814": "4073c83938516bb5",
+    "m-attal-0115": "dee8c5a85a95732f"
+   }
+  },
+  "m-dupont-aignan-0998": {
+   "role": "reprise",
+   "vers": [
+    "m-dupont-aignan-0842"
+   ],
+   "textes": {
+    "m-dupont-aignan-0998": "7f6a7d2ac81c46e5",
+    "m-dupont-aignan-0842": "86552aea50337de4"
+   }
+  },
+  "m-dupont-aignan-1018": {
+   "role": "reprise",
+   "vers": [
+    "m-dupont-aignan-0588"
+   ],
+   "textes": {
+    "m-dupont-aignan-1018": "283097cf971d958e",
+    "m-dupont-aignan-0588": "d4efe08bd9949d75"
+   }
+  },
+  "m-dupont-aignan-1039": {
+   "role": "incluse",
+   "vers": [
+    "m-dupont-aignan-0893"
+   ],
+   "textes": {
+    "m-dupont-aignan-1039": "9167b3252c59a861",
+    "m-dupont-aignan-0893": "422cfeb81f29ffec"
+   }
+  },
+  "m-dupont-aignan-1043": {
+   "role": "reprise",
+   "vers": [
+    "m-dupont-aignan-0021"
+   ],
+   "textes": {
+    "m-dupont-aignan-1043": "9c5b51ea4478f453",
+    "m-dupont-aignan-0021": "331563d8f4d116f8"
+   }
+  },
+  "m-le-pen-0526": {
+   "role": "reprise",
+   "vers": [
+    "m-le-pen-0124"
+   ],
+   "textes": {
+    "m-le-pen-0526": "f549e9647174d2e0",
+    "m-le-pen-0124": "bf9ac98ffb31326e"
+   }
+  },
+  "m-le-pen-0558": {
+   "role": "reprise",
+   "vers": [
+    "m-le-pen-0094"
+   ],
+   "textes": {
+    "m-le-pen-0558": "4a49844ba287c443",
+    "m-le-pen-0094": "94298578cc8ca9ca"
+   }
+  },
+  "m-lisnard-0588": {
+   "role": "reprise",
+   "vers": [
+    "m-lisnard-0087"
+   ],
+   "textes": {
+    "m-lisnard-0588": "14e3f26672a3ad42",
+    "m-lisnard-0087": "0c1eb539a5db3f0b"
+   }
+  },
+  "m-melenchon-1634": {
+   "role": "reprise",
+   "vers": [
+    "m-melenchon-0517"
+   ],
+   "textes": {
+    "m-melenchon-1634": "f0ab9dbea532af59",
+    "m-melenchon-0517": "4515e28a2119eb53"
+   }
+  },
+  "m-melenchon-1636": {
+   "role": "incluse",
+   "vers": [
+    "m-melenchon-0047"
+   ],
+   "textes": {
+    "m-melenchon-1636": "18af5468b432a2f6",
+    "m-melenchon-0047": "1b452496b63dffb0"
+   }
+  },
+  "m-philippe-0495": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0256"
+   ],
+   "textes": {
+    "m-philippe-0495": "6318ff51c139b763",
+    "m-philippe-0256": "488f5d8fb22d1606"
+   }
+  },
+  "m-philippe-0497": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0259"
+   ],
+   "textes": {
+    "m-philippe-0497": "d80073f9b58ce1ac",
+    "m-philippe-0259": "a8ae256de8f66a3a"
+   }
+  },
+  "m-philippe-0500": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0252"
+   ],
+   "textes": {
+    "m-philippe-0500": "c08dfb1efcdbdf33",
+    "m-philippe-0252": "fa284c59add87924"
+   }
+  },
+  "m-philippe-0537": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0009"
+   ],
+   "textes": {
+    "m-philippe-0537": "5e1796f88128b2a8",
+    "m-philippe-0009": "5239f95e540abf58"
+   }
+  },
+  "m-philippe-0503": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0585"
+   ],
+   "textes": {
+    "m-philippe-0503": "239a880b0986f22f",
+    "m-philippe-0585": "8a1b99161f73927f"
+   }
+  },
+  "m-philippe-0505": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0280"
+   ],
+   "textes": {
+    "m-philippe-0505": "088a4c50faed99ea",
+    "m-philippe-0280": "8402dfd540764378"
+   }
+  },
+  "m-philippe-0506": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0071"
+   ],
+   "textes": {
+    "m-philippe-0506": "01ffcbcee364275a",
+    "m-philippe-0071": "93c0393aa211e8bb"
+   }
+  },
+  "m-philippe-0507": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0266"
+   ],
+   "textes": {
+    "m-philippe-0507": "e20ea5a950eb83a2",
+    "m-philippe-0266": "b68a8fa37e7a6b1d"
+   }
+  },
+  "m-philippe-0508": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0052"
+   ],
+   "textes": {
+    "m-philippe-0508": "9112aa9f60970a4b",
+    "m-philippe-0052": "18f537384b5e9cab"
+   }
+  },
+  "m-philippe-0509": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0382"
+   ],
+   "textes": {
+    "m-philippe-0509": "92fb21a73f985797",
+    "m-philippe-0382": "f327d110e602c602"
+   }
+  },
+  "m-philippe-0511": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0035"
+   ],
+   "textes": {
+    "m-philippe-0511": "1f93a21c06470024",
+    "m-philippe-0035": "9ffa5a01913d783b"
+   }
+  },
+  "m-philippe-0549": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0210"
+   ],
+   "textes": {
+    "m-philippe-0549": "cb03ceae763bfdee",
+    "m-philippe-0210": "929a399def49ca7e"
+   }
+  },
+  "m-philippe-0561": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0504"
+   ],
+   "textes": {
+    "m-philippe-0561": "972a34d0dc870c3b",
+    "m-philippe-0504": "87d248a6f0cedeb7"
+   }
+  },
+  "m-philippe-0520": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0184"
+   ],
+   "textes": {
+    "m-philippe-0520": "6e101beb82203ed5",
+    "m-philippe-0184": "9b1f069e816db670"
+   }
+  },
+  "m-philippe-0521": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0074"
+   ],
+   "textes": {
+    "m-philippe-0521": "2f713fc2d99a5ec5",
+    "m-philippe-0074": "094b163cdbc9d43c"
+   }
+  },
+  "m-philippe-0522": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0342",
+    "m-philippe-0396"
+   ],
+   "textes": {
+    "m-philippe-0522": "82e3bdd981b00f51",
+    "m-philippe-0342": "b690f65c5345fda3",
+    "m-philippe-0396": "3980ef1dc30f99e2"
+   }
+  },
+  "m-philippe-0523": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0259"
+   ],
+   "textes": {
+    "m-philippe-0523": "5061d84d09c2e5f1",
+    "m-philippe-0259": "a8ae256de8f66a3a"
+   }
+  },
+  "m-philippe-0526": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0087"
+   ],
+   "textes": {
+    "m-philippe-0526": "7742ffad47a73b63",
+    "m-philippe-0087": "06485dc38ab780b2"
+   }
+  },
+  "m-philippe-0531": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0252"
+   ],
+   "textes": {
+    "m-philippe-0531": "04b32e51110f4394",
+    "m-philippe-0252": "fa284c59add87924"
+   }
+  },
+  "m-philippot-0192": {
+   "role": "incluse",
+   "vers": [
+    "m-philippot-0007"
+   ],
+   "textes": {
+    "m-philippot-0192": "7c22492882bd0728",
+    "m-philippot-0007": "b28dc956821a430d"
+   }
+  },
+  "m-retailleau-0888": {
+   "role": "incluse",
+   "vers": [
+    "m-retailleau-0262"
+   ],
+   "textes": {
+    "m-retailleau-0888": "f69a2d663fd037bb",
+    "m-retailleau-0262": "5ce6fdad5b1e54b8"
+   }
+  },
+  "m-retailleau-0889": {
+   "role": "reprise",
+   "vers": [
+    "m-retailleau-0271"
+   ],
+   "textes": {
+    "m-retailleau-0889": "67d95141bf3dae79",
+    "m-retailleau-0271": "d245d25cad94d3e9"
+   }
+  },
+  "m-retailleau-0960": {
+   "role": "reprise",
+   "vers": [
+    "m-retailleau-0024"
+   ],
+   "textes": {
+    "m-retailleau-0960": "5820775734f88108",
+    "m-retailleau-0024": "c87763a78cb97f93"
+   }
+  },
+  "m-retailleau-0961": {
+   "role": "reprise",
+   "vers": [
+    "m-retailleau-0237"
+   ],
+   "textes": {
+    "m-retailleau-0961": "ae6136bdc96ef8ec",
+    "m-retailleau-0237": "ce978cf9c5d253cc"
+   }
+  },
+  "m-retailleau-0962": {
+   "role": "incluse",
+   "vers": [
+    "m-retailleau-0322"
+   ],
+   "textes": {
+    "m-retailleau-0962": "d5492ed03e51054c",
+    "m-retailleau-0322": "5ef588164ae25bd2"
+   }
+  },
+  "m-retailleau-0993": {
+   "role": "incluse",
+   "vers": [
+    "m-retailleau-0194"
+   ],
+   "textes": {
+    "m-retailleau-0993": "1055a1f6025c22f8",
+    "m-retailleau-0194": "be1d940e20b007c1"
+   }
+  },
+  "m-retailleau-0995": {
+   "role": "reprise",
+   "vers": [
+    "m-retailleau-0279"
+   ],
+   "textes": {
+    "m-retailleau-0995": "f707459e73aa1cdd",
+    "m-retailleau-0279": "9693f4b993667381"
+   }
+  },
+  "m-retailleau-1019": {
+   "role": "incluse",
+   "vers": [
+    "m-retailleau-0746",
+    "m-retailleau-0747"
+   ],
+   "textes": {
+    "m-retailleau-1019": "aa2b3fe120bd2172",
+    "m-retailleau-0746": "975ea1f4acc40739",
+    "m-retailleau-0747": "43118ef605a7b8bd"
+   }
+  },
+  "m-roussel-1012": {
+   "role": "reprise",
+   "vers": [
+    "m-roussel-0541"
+   ],
+   "textes": {
+    "m-roussel-1012": "e9837cd74c079944",
+    "m-roussel-0541": "657d88f309fdf82a"
+   }
+  },
+  "m-roussel-1013": {
+   "role": "reprise",
+   "vers": [
+    "m-roussel-0594"
+   ],
+   "textes": {
+    "m-roussel-1013": "37a4000750fa9b56",
+    "m-roussel-0594": "b4ea2bbd64e1cdd8"
+   }
+  },
+  "m-roussel-1079": {
+   "role": "incluse",
+   "vers": [
+    "m-roussel-0879"
+   ],
+   "textes": {
+    "m-roussel-1079": "3f085410a1f54b5e",
+    "m-roussel-0879": "3ef8ae08bd16f274"
+   }
+  },
+  "m-ruffin-0815": {
+   "role": "incluse",
+   "vers": [
+    "m-ruffin-0323"
+   ],
+   "textes": {
+    "m-ruffin-0815": "9af952f73748b676",
+    "m-ruffin-0323": "e1d9117e19d1b26a"
+   }
+  },
+  "m-ruffin-0816": {
+   "role": "incluse",
+   "vers": [
+    "m-ruffin-0323"
+   ],
+   "textes": {
+    "m-ruffin-0816": "d5dfbc5c3489b8a6",
+    "m-ruffin-0323": "e1d9117e19d1b26a"
+   }
+  },
+  "m-ruffin-0788": {
+   "role": "reprise",
+   "vers": [
+    "m-ruffin-0363"
+   ],
+   "textes": {
+    "m-ruffin-0788": "5a0279a3ce5cd06c",
+    "m-ruffin-0363": "549f9189cffd1499"
+   }
+  },
+  "m-ruffin-0791": {
+   "role": "incluse",
+   "vers": [
+    "m-ruffin-0518"
+   ],
+   "textes": {
+    "m-ruffin-0791": "b91f83c9d5499cce",
+    "m-ruffin-0518": "0ea1ed2a98802bc3"
+   }
+  },
+  "m-tondelier-3106": {
+   "role": "incluse",
+   "vers": [
+    "m-tondelier-3131"
+   ],
+   "textes": {
+    "m-tondelier-3106": "5a2f5ca76ceae245",
+    "m-tondelier-3131": "8f0d4ab3a7cb1396"
+   }
+  },
+  "m-tondelier-2988": {
+   "role": "reprise",
+   "vers": [
+    "m-tondelier-0638"
+   ],
+   "textes": {
+    "m-tondelier-2988": "3caa18c094a2a1b5",
+    "m-tondelier-0638": "e91cae53fd571d94"
+   }
+  },
+  "m-tondelier-3133": {
+   "role": "incluse",
+   "vers": [
+    "m-tondelier-1488"
+   ],
+   "textes": {
+    "m-tondelier-3133": "1cca883f680b9940",
+    "m-tondelier-1488": "ea2bd4b95cb03533"
+   }
+  },
+  "m-tondelier-3207": {
+   "role": "reprise",
+   "vers": [
+    "m-tondelier-1544"
+   ],
+   "textes": {
+    "m-tondelier-3207": "4b9a0b38b79ba78c",
+    "m-tondelier-1544": "3a581c81571209f5"
+   }
+  },
+  "m-tondelier-3208": {
+   "role": "incluse",
+   "vers": [
+    "m-tondelier-1552",
+    "m-tondelier-1553",
+    "m-tondelier-1554"
+   ],
+   "textes": {
+    "m-tondelier-3208": "a17f363c9afb2243",
+    "m-tondelier-1552": "128164b0e72702a7",
+    "m-tondelier-1553": "f640b3efd1fcb260",
+    "m-tondelier-1554": "bf98bea13873f157"
+   }
+  },
+  "m-tondelier-3214": {
+   "role": "reprise",
+   "vers": [
+    "m-tondelier-2271"
+   ],
+   "textes": {
+    "m-tondelier-3214": "76e126af4c606cef",
+    "m-tondelier-2271": "f98792517967f801"
+   }
+  },
+  "m-tondelier-3216": {
+   "role": "reprise",
+   "vers": [
+    "m-tondelier-1255"
+   ],
+   "textes": {
+    "m-tondelier-3216": "29dde87b6ffeaddb",
+    "m-tondelier-1255": "2008889759146d3c"
+   }
+  },
+  "m-tondelier-3226": {
+   "role": "incluse",
+   "vers": [
+    "m-tondelier-1151"
+   ],
+   "textes": {
+    "m-tondelier-3226": "edb5ffa00889590d",
+    "m-tondelier-1151": "257919cc54f76f52"
+   }
+  },
+  "m-tondelier-3241": {
+   "role": "incluse",
+   "vers": [
+    "m-tondelier-2577"
+   ],
+   "textes": {
+    "m-tondelier-3241": "28cf44bcd6b7b18e",
+    "m-tondelier-2577": "2395b47616ea5627"
+   }
+  },
+  "m-tondelier-3263": {
+   "role": "incluse",
+   "vers": [
+    "m-tondelier-0879"
+   ],
+   "textes": {
+    "m-tondelier-3263": "7a162606650cc24a",
+    "m-tondelier-0879": "15149ddebabae0e6"
+   }
+  },
+  "m-villepin-1133": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0269"
+   ],
+   "textes": {
+    "m-villepin-1133": "c40b4c89746d202a",
+    "m-villepin-0269": "f4cc68c80fef46be"
+   }
+  },
+  "m-villepin-1143": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0641"
+   ],
+   "textes": {
+    "m-villepin-1143": "27e789f9e1f80bb8",
+    "m-villepin-0641": "43fc7b6831b9061a"
+   }
+  },
+  "m-villepin-1077": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0322"
+   ],
+   "textes": {
+    "m-villepin-1077": "4352fc23830e4b92",
+    "m-villepin-0322": "07dba3b3ad421f6e"
+   }
+  },
+  "m-zemmour-0066": {
+   "role": "reprise",
+   "vers": [
+    "m-zemmour-0077"
+   ],
+   "textes": {
+    "m-zemmour-0066": "32d1100ac4658507",
+    "m-zemmour-0077": "db4983abf5d167d0"
+   }
+  },
+  "m-melenchon-1726": {
+   "role": "incluse",
+   "vers": [
+    "m-melenchon-0292"
+   ],
+   "textes": {
+    "m-melenchon-1726": "c97bd27ec8c7e275",
+    "m-melenchon-0292": "b82120130055cdd5"
+   }
+  },
+  "m-melenchon-1663": {
+   "role": "incluse",
+   "vers": [
+    "m-melenchon-1451"
+   ],
+   "textes": {
+    "m-melenchon-1663": "57721bb6700ff309",
+    "m-melenchon-1451": "2019643c35530755"
+   }
+  },
+  "m-melenchon-1664": {
+   "role": "incluse",
+   "vers": [
+    "m-melenchon-1451"
+   ],
+   "textes": {
+    "m-melenchon-1664": "e77a3e25d8537054",
+    "m-melenchon-1451": "2019643c35530755"
+   }
+  },
+  "m-villepin-1158": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0826"
+   ],
+   "textes": {
+    "m-villepin-1158": "bf1c52c3cd589d83",
+    "m-villepin-0826": "81fb16af61bbe48c"
+   }
+  },
+  "m-villepin-1166": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0600"
+   ],
+   "textes": {
+    "m-villepin-1166": "6cfe91a7b2712f56",
+    "m-villepin-0600": "1b1a1adb76aa9fee"
+   }
+  },
+  "m-villepin-1168": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0598"
+   ],
+   "textes": {
+    "m-villepin-1168": "70e35ef3ee7aff39",
+    "m-villepin-0598": "d3071fed1fdb4dec"
+   }
+  },
+  "m-villepin-1170": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-1073",
+    "m-villepin-0616"
+   ],
+   "textes": {
+    "m-villepin-1170": "0023284481261f50",
+    "m-villepin-1073": "7926b7b17db08677",
+    "m-villepin-0616": "4122cee4dab8d3ba"
+   }
+  },
+  "m-villepin-1176": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0622"
+   ],
+   "textes": {
+    "m-villepin-1176": "a164d3e15dbd6f7b",
+    "m-villepin-0622": "9d904f6f7ec8e594"
+   }
+  },
+  "m-villepin-1083": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0623"
+   ],
+   "textes": {
+    "m-villepin-1083": "fb4a4915ea95ed7c",
+    "m-villepin-0623": "f2071f88db4f3344"
+   }
+  },
+  "m-villepin-1178": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0857"
+   ],
+   "textes": {
+    "m-villepin-1178": "7cb96cb4dca4185e",
+    "m-villepin-0857": "df12e8f369569afd"
+   }
+  },
+  "m-villepin-1179": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0627"
+   ],
+   "textes": {
+    "m-villepin-1179": "1e10074c64f68bed",
+    "m-villepin-0627": "3d34c68df208f297"
+   }
+  },
+  "m-villepin-1180": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0628"
+   ],
+   "textes": {
+    "m-villepin-1180": "9ad386476c1754e5",
+    "m-villepin-0628": "4da4a590dcaaf92f"
+   }
+  },
+  "m-villepin-1181": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0629"
+   ],
+   "textes": {
+    "m-villepin-1181": "38a25c8c7005b95c",
+    "m-villepin-0629": "c77066312a0227ab"
+   }
+  },
+  "m-villepin-1086": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-1085"
+   ],
+   "textes": {
+    "m-villepin-1086": "9d775fda085454a4",
+    "m-villepin-1085": "4b2625cec53f5ee3"
+   }
+  },
+  "m-villepin-1089": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0962"
+   ],
+   "textes": {
+    "m-villepin-1089": "bd5da6abe2d95cbe",
+    "m-villepin-0962": "08914aa7830045ed"
+   }
+  },
+  "m-villepin-1208": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0758"
+   ],
+   "textes": {
+    "m-villepin-1208": "ac880d62451af6d7",
+    "m-villepin-0758": "faafca2828b55515"
+   }
+  },
+  "m-villepin-1212": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0764"
+   ],
+   "textes": {
+    "m-villepin-1212": "89abba38ce2e8a67",
+    "m-villepin-0764": "a8edc00189ae334e"
+   }
+  },
+  "m-villepin-1214": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0771",
+    "m-villepin-0986"
+   ],
+   "textes": {
+    "m-villepin-1214": "6a842a48945e6873",
+    "m-villepin-0771": "acd507e0ba86fd85",
+    "m-villepin-0986": "bf1e3f6b41bdba49"
+   }
+  },
+  "m-villepin-1217": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0784"
+   ],
+   "textes": {
+    "m-villepin-1217": "8b1e26bc1991c0f8",
+    "m-villepin-0784": "23ed7676843154fd"
+   }
+  },
+  "m-attal-0897": {
+   "role": "incluse",
+   "vers": [
+    "m-attal-0761"
+   ],
+   "textes": {
+    "m-attal-0897": "6e395001d0a5bab4",
+    "m-attal-0761": "44dfb31fa8316f3a"
+   }
+  },
+  "m-attal-0911": {
+   "role": "incluse",
+   "vers": [
+    "m-attal-0049"
+   ],
+   "textes": {
+    "m-attal-0911": "97139832889673e4",
+    "m-attal-0049": "a6ebbff88dc95980"
+   }
+  },
+  "m-attal-0914": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0375"
+   ],
+   "textes": {
+    "m-attal-0914": "9c792a872af85e3c",
+    "m-attal-0375": "7a71c0f4f6bfa373"
+   }
+  },
+  "m-attal-0936": {
+   "role": "incluse",
+   "vers": [
+    "m-attal-0749"
+   ],
+   "textes": {
+    "m-attal-0936": "68d9886ee89aaf61",
+    "m-attal-0749": "2d0f0cb390024ae4"
+   }
+  },
+  "m-attal-0938": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0336"
+   ],
+   "textes": {
+    "m-attal-0938": "97d4591b0643f093",
+    "m-attal-0336": "4877b66099215197"
+   }
+  },
+  "m-attal-0945": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0096"
+   ],
+   "textes": {
+    "m-attal-0945": "d624e2948242b88b",
+    "m-attal-0096": "98beadde25b3ee4a"
+   }
+  },
+  "m-ruffin-0895": {
+   "role": "reprise",
+   "vers": [
+    "m-ruffin-0645"
+   ],
+   "textes": {
+    "m-ruffin-0895": "b1a981459f5788cc",
+    "m-ruffin-0645": "e668db6c443be86c"
+   }
+  },
+  "m-zemmour-0076": {
+   "role": "reprise",
+   "vers": [
+    "m-zemmour-0042"
+   ],
+   "textes": {
+    "m-zemmour-0076": "13f92390979e68e6",
+    "m-zemmour-0042": "de4126c35ff0c099"
+   }
+  },
+  "m-zemmour-0078": {
+   "role": "reprise",
+   "vers": [
+    "m-zemmour-0043"
+   ],
+   "textes": {
+    "m-zemmour-0078": "e50fa982298411f1",
+    "m-zemmour-0043": "5c283e986f388d90"
+   }
+  },
+  "m-zemmour-0080": {
+   "role": "reprise",
+   "vers": [
+    "m-zemmour-0071"
+   ],
+   "textes": {
+    "m-zemmour-0080": "67a3ca8ba29f2859",
+    "m-zemmour-0071": "2d9e0208f907dac2"
+   }
+  },
+  "m-attal-0948": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0329"
+   ],
+   "textes": {
+    "m-attal-0948": "19c262c7cbcb7f3e",
+    "m-attal-0329": "c8bb72d2eac878fd"
+   }
+  },
+  "m-attal-0962": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0865"
+   ],
+   "textes": {
+    "m-attal-0962": "a38794011fadd1fc",
+    "m-attal-0865": "e8ebf1cf933fbc32"
+   }
+  },
+  "m-attal-0963": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0433"
+   ],
+   "textes": {
+    "m-attal-0963": "32d57fd1361adf9b",
+    "m-attal-0433": "f6e137ef52a6fcb0"
+   }
+  },
+  "m-attal-0966": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0011"
+   ],
+   "textes": {
+    "m-attal-0966": "66ed8f74be142045",
+    "m-attal-0011": "e7cca0c28b1b1797"
+   }
+  },
+  "m-philippe-0586": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0019"
+   ],
+   "textes": {
+    "m-philippe-0586": "a3c11c839a251028",
+    "m-philippe-0019": "3e381d8c2e8fa22a"
+   }
+  },
+  "m-philippe-0595": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0019"
+   ],
+   "textes": {
+    "m-philippe-0595": "98d4247c80a01993",
+    "m-philippe-0019": "3e381d8c2e8fa22a"
+   }
+  },
+  "m-philippe-0591": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0071"
+   ],
+   "textes": {
+    "m-philippe-0591": "55c178253f682345",
+    "m-philippe-0071": "93c0393aa211e8bb"
+   }
+  },
+  "m-philippe-0592": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0266"
+   ],
+   "textes": {
+    "m-philippe-0592": "ac3a15a6ed80afba",
+    "m-philippe-0266": "b68a8fa37e7a6b1d"
+   }
+  },
+  "m-philippe-0601": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0266"
+   ],
+   "textes": {
+    "m-philippe-0601": "f899652cc99aafde",
+    "m-philippe-0266": "b68a8fa37e7a6b1d"
+   }
+  },
+  "m-philippe-0593": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0382"
+   ],
+   "textes": {
+    "m-philippe-0593": "0e80862af97c2b90",
+    "m-philippe-0382": "f327d110e602c602"
+   }
+  },
+  "m-philippe-0594": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0585"
+   ],
+   "textes": {
+    "m-philippe-0594": "da967bd66e8726de",
+    "m-philippe-0585": "8a1b99161f73927f"
+   }
+  },
+  "m-philippe-0597": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0583"
+   ],
+   "textes": {
+    "m-philippe-0597": "589b7d54c37e0287",
+    "m-philippe-0583": "cd3eb8ea6211bfed"
+   }
+  },
+  "m-philippe-0598": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0349"
+   ],
+   "textes": {
+    "m-philippe-0598": "0e65c66fc5c735de",
+    "m-philippe-0349": "4833535d142b8b06"
+   }
+  },
+  "m-philippe-0599": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0504"
+   ],
+   "textes": {
+    "m-philippe-0599": "f4c6dcf0b66031ab",
+    "m-philippe-0504": "87d248a6f0cedeb7"
+   }
+  },
+  "m-philippe-0600": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0184"
+   ],
+   "textes": {
+    "m-philippe-0600": "73cdb103c7d1b7a4",
+    "m-philippe-0184": "9b1f069e816db670"
+   }
+  },
+  "m-philippe-0602": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0195"
+   ],
+   "textes": {
+    "m-philippe-0602": "4b67ea89e78127df",
+    "m-philippe-0195": "3bc2794432714079"
+   }
+  },
+  "m-philippe-0603": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0253"
+   ],
+   "textes": {
+    "m-philippe-0603": "1053b39131abfd10",
+    "m-philippe-0253": "1b350e10bb70e35f"
+   }
+  },
+  "m-philippe-0605": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0247"
+   ],
+   "textes": {
+    "m-philippe-0605": "3326ddd84beb2f10",
+    "m-philippe-0247": "d6a108378bf4359b"
+   }
+  },
+  "m-philippe-0608": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0068"
+   ],
+   "textes": {
+    "m-philippe-0608": "f0176c8808858918",
+    "m-philippe-0068": "6f439a07e1387998"
+   }
+  },
+  "m-attal-0960": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0872"
+   ],
+   "textes": {
+    "m-attal-0960": "c94699845629df1e",
+    "m-attal-0872": "d39ed34b7ef24d13"
+   }
+  },
+  "m-attal-0961": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0844"
+   ],
+   "textes": {
+    "m-attal-0961": "5bbbe88efa29fac2",
+    "m-attal-0844": "d4b132fe5737cc98"
+   }
+  },
+  "m-attal-0964": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0719"
+   ],
+   "textes": {
+    "m-attal-0964": "4001447ebc469d11",
+    "m-attal-0719": "43d39fba7e9490ea"
+   }
+  },
+  "m-attal-0965": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0467"
+   ],
+   "textes": {
+    "m-attal-0965": "9e59e7a82ef9a034",
+    "m-attal-0467": "eb8b28a9df621cd7"
+   }
+  },
+  "m-attal-0967": {
+   "role": "incluse",
+   "vers": [
+    "m-attal-0042"
+   ],
+   "textes": {
+    "m-attal-0967": "664f8640170fbe6a",
+    "m-attal-0042": "8befa003e10249ed"
+   }
+  },
+  "m-attal-0763": {
+   "role": "incluse",
+   "vers": [
+    "m-attal-0974"
+   ],
+   "textes": {
+    "m-attal-0763": "fd6aeb9d3929c495",
+    "m-attal-0974": "6ab4ea25e70f3a81"
+   }
+  },
+  "m-attal-0888": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0941"
+   ],
+   "textes": {
+    "m-attal-0888": "83d2ae19b8f16065",
+    "m-attal-0941": "343dfe7952df9f32"
+   }
+  },
+  "m-branco-0929": {
+   "role": "incluse",
+   "vers": [
+    "m-branco-0852"
+   ],
+   "textes": {
+    "m-branco-0929": "a9a85a8116b169dc",
+    "m-branco-0852": "8a7abfc9af82b52a"
+   }
+  },
+  "m-branco-0044": {
+   "role": "reprise",
+   "vers": [
+    "m-branco-0922"
+   ],
+   "textes": {
+    "m-branco-0044": "c307d6cb4bd7296f",
+    "m-branco-0922": "1ba41f3ba3d9b9bb"
+   }
+  },
+  "m-branco-0453": {
+   "role": "incluse",
+   "vers": [
+    "m-branco-0847"
+   ],
+   "textes": {
+    "m-branco-0453": "829b561837b4f91c",
+    "m-branco-0847": "403b742c54344747"
+   }
+  },
+  "m-kazib-0012": {
+   "role": "reprise",
+   "vers": [
+    "m-kazib-0013"
+   ],
+   "textes": {
+    "m-kazib-0012": "6d6d9e9ad244e199",
+    "m-kazib-0013": "579cd81234751d4f"
+   }
+  },
+  "m-lisnard-0605": {
+   "role": "reprise",
+   "vers": [
+    "m-lisnard-0302"
+   ],
+   "textes": {
+    "m-lisnard-0605": "1369848ba81de307",
+    "m-lisnard-0302": "a2f0bca08554fe48"
+   }
+  },
+  "m-lisnard-0606": {
+   "role": "reprise",
+   "vers": [
+    "m-lisnard-0155"
+   ],
+   "textes": {
+    "m-lisnard-0606": "d3876b922169df4c",
+    "m-lisnard-0155": "56fef85933baecef"
+   }
+  },
+  "m-roussel-1083": {
+   "role": "incluse",
+   "vers": [
+    "m-roussel-0109"
+   ],
+   "textes": {
+    "m-roussel-1083": "051dbd28f3833bf7",
+    "m-roussel-0109": "48ae16d8a3a80a93"
+   }
+  },
+  "m-philippe-0587": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0018"
+   ],
+   "textes": {
+    "m-philippe-0587": "142b26988c8b4ed9",
+    "m-philippe-0018": "47a619d4fd00d77e"
+   }
+  },
+  "m-philippe-0596": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0018"
+   ],
+   "textes": {
+    "m-philippe-0596": "e3e754b5569ab368",
+    "m-philippe-0018": "47a619d4fd00d77e"
+   }
+  },
+  "m-philippe-0588": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0583"
+   ],
+   "textes": {
+    "m-philippe-0588": "56ab895e35554c37",
+    "m-philippe-0583": "cd3eb8ea6211bfed"
+   }
+  },
+  "m-philippe-0589": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0504"
+   ],
+   "textes": {
+    "m-philippe-0589": "737af912666cb3e5",
+    "m-philippe-0504": "87d248a6f0cedeb7"
+   }
+  },
+  "m-philippe-0590": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0184"
+   ],
+   "textes": {
+    "m-philippe-0590": "2a34d4fe3bd81fd7",
+    "m-philippe-0184": "9b1f069e816db670"
+   }
+  },
+  "m-philippe-0604": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0256"
+   ],
+   "textes": {
+    "m-philippe-0604": "368b8565233dd762",
+    "m-philippe-0256": "488f5d8fb22d1606"
+   }
+  },
+  "m-philippe-0606": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0216"
+   ],
+   "textes": {
+    "m-philippe-0606": "2bdfe2416cfa936d",
+    "m-philippe-0216": "9f92c3bc2caba397"
+   }
+  },
+  "m-philippe-0607": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0533"
+   ],
+   "textes": {
+    "m-philippe-0607": "3fc6c5aca739be44",
+    "m-philippe-0533": "f6025071a8eceecb"
+   }
+  },
+  "m-philippe-0609": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0444"
+   ],
+   "textes": {
+    "m-philippe-0609": "fb64b5d158ac33ab",
+    "m-philippe-0444": "95eed812b38b9a14"
+   }
+  },
+  "m-philippe-0127": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0019"
+   ],
+   "textes": {
+    "m-philippe-0127": "5a0d49b9c3cc5e07",
+    "m-philippe-0019": "3e381d8c2e8fa22a"
+   }
+  },
+  "m-attal-0971": {
+   "role": "sans_mesure",
+   "vers": [],
+   "textes": {
+    "m-attal-0971": "435b8bfb86909b02"
    }
   }
  }

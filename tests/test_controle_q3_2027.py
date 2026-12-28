@@ -1,6 +1,8 @@
 """Contrôle du premier lot q3 : tirage, choix des questions, règle d'arrêt. Aucun appel."""
+import tempfile
 import unittest
 from collections import Counter
+from unittest import mock
 
 import controle_q3_2027 as C
 import questionnaire_q2_2027 as Q2
@@ -15,6 +17,18 @@ def lecture(i):
     k = list(Q2.QUESTIONS_SENS)[i % len(Q2.QUESTIONS_SENS)]
     rep = {**dict.fromkeys(Q2.QUESTIONS), k: next(iter(Q2.QUESTIONS[k]["options"]))}
     return {"reponses": rep, "arbitrage": ["sens"] if i % 3 == 0 else [], "arbitrages": {k: {"choix": "lecteur1"}} if i % 3 == 0 else {}}
+
+
+class ModelesTests(unittest.TestCase):
+    def test_les_modeles_du_env_sont_lus(self):
+        """Le bilan et la page retrouvent les lectures par le nom des modèles : ceux du .env, pas ceux du code."""
+        noms = {"lecteur1": "ci/un", "lecteur2": "ci/deux", "arbitre": "x/trois", "effort_arbitre": "low"}
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(C.L, "LECTEURS", ()), mock.patch.object(C.L, "ARBITRE", ""), mock.patch.object(C.L, "EFFORT_ARBITRE", ""), \
+                mock.patch("modeles_2027.charger_env") as env, mock.patch("modeles_2027.modele", side_effect=noms.get):
+            with self.assertRaises(FileNotFoundError):   # dossier vide : aucun lot, on s'arrête après le choix des modèles
+                C.main(["page", "--racine", t])
+            env.assert_called_once()
+            self.assertEqual((C.L.LECTEURS, C.L.ARBITRE, C.L.EFFORT_ARBITRE), (("ci/un", "ci/deux"), "x/trois", "low"))
 
 
 class TirageTests(unittest.TestCase):
@@ -70,6 +84,11 @@ class RegleTests(unittest.TestCase):
     def test_je_ne_sais_pas_ne_compte_pas(self):
         x = C.bilan(self.T, [{"id": f"q{i + 1:02d}", "choix": "?" if i == 0 else "encadre"} for i in range(40)])
         self.assertEqual((x["sans_avis"], x["par_strate"]["accord"], x["verdict"]), (["q01"], [0, 19], "continuer"))
+
+    def test_reponse_changee_apres_coup_est_dite(self):
+        premieres = {0: "inchange", 1: "?", 2: "encadre"}
+        x = C.bilan(self.T, [{"id": f"q{i + 1:02d}", "choix": "encadre", **({"premiere": premieres[i]} if i in premieres else {})} for i in range(40)])
+        self.assertEqual((x["alignees"], x["verdict"]), (["q01"], "continuer"))
 
     def test_chances_annoncees(self):
         self.assertEqual([round(C.chances(t), 2) for t in (.03, .10, .15)], [.97, .42, .13])

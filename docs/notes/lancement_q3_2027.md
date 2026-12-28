@@ -1,6 +1,6 @@
 # Lancer la renotation Q3 : marche à suivre
 
-Écrite le 28 décembre 2026. **Rien n'est lancé.** Accord d'Olivier : 15 $ au plus, au total. Chaque passage payant demande encore son « oui ».
+Écrite le 28 décembre 2026. **Fait le même jour : fusion locale, sauvegarde, tri (étapes 1 et 2), premier lot et contrôle (étape 3). Le passage complet n'est pas lancé.** Accord d'Olivier : 15 $ au plus, au total. Chaque passage payant demande encore son « oui ».
 
 Le plafond du programme est compté **par campagne**. Le premier lot et le passage complet en font deux : les 15 $ sont donc partagés.
 
@@ -23,7 +23,7 @@ Cas haut du devis : 21 $. Dans ce cas le programme s'arrête à son plafond, gar
 - [x] Garder une copie de la base et de l'export d'avant l'intégration, puis comparer : `python conservation_2027.py AVANT.json APRES.json --corpus corpus_programmes`. Lire chaque phrase qui n'est plus citée. Lancer aussi `versions_effacees_2027.py`.
 - [x] `tri_q3_2027.py plan` sur cet état final : 29 décisions reprises, 76 fiches triées, 6 phrases relues (28 décembre, voir le [suivi 32](../suivi/32_2026-12-28_grille_q3.md)). **Si la base change encore avant le lancement, le relancer.**
 - [x] `pipeline-unifie` repris dans `grille-q3` (`610c417`, commit local `b1d3f9f`) : aucun conflit, 1 251 tests réussis. À refaire si l'une des deux avance. Les tests de l'extension demandent le Chromium de Playwright : le Chrome ordinaire refuse de la charger.
-- [ ] Olivier vérifie ses soldes : 10 $ chez CheaperInference, 3 $ chez OpenRouter ; 18 $ et 4 $ dans le cas haut.
+- [x] Olivier a vérifié ses soldes le 28 décembre, ils suffisent. Il fallait 10 $ chez CheaperInference, 3 $ chez OpenRouter ; 18 $ et 4 $ dans le cas haut.
 - [ ] Remises affichées jusqu'au 4 janvier 2027, vers 1 h 50 à Paris. Le passage complet dure de 18 à 22 heures : partir **le 2 janvier au plus tard**. Après, environ 6 $ de plus, donc plafond à revoir.
 
 ## 1. Préparer (gratuit)
@@ -80,6 +80,8 @@ Olivier répond à 40 questions, puis :
 python .\controle_q3_2027.py bilan --racine . --reponses REPONSES.json
 ```
 
+**Résultat du 28 décembre** : 200 propositions lues sur 200, 0,16 $ comptés, 72 % arbitrées, un appel perdu puis redemandé sur accord. Contrôle : aucune erreur confirmée, verdict « continuer ». 22 premières réponses identiques à celles des modèles, 2 « je ne sais pas », 16 différentes : 2 gardées (réponse des modèles jugée défendable), 14 changées après avoir vu celle des modèles. Olivier dit avoir été convaincu à chaque fois. Ce n'est donc pas un accord à l'aveugle de 40 sur 40 : ne jamais l'écrire ainsi. Claude garde un doute sur trois réponses (contrôles agricoles, aide aux victimes de la prostitution, défense limitée aux besoins de la nation) ; comptées comme erreurs, la règle passerait encore, tout juste. `bilan` liste maintenant ces réponses changées (`alignees`).
+
 **Règle fixée d'avance** : on continue avec 3 erreurs au plus sur 40, et 2 au plus parmi les 20 où les deux lecteurs sont d'accord. Sinon, on s'arrête et on cherche pourquoi. Avec 3 % d'erreurs réelles, le lot passe 97 fois sur 100 ; avec 10 %, 42 fois ; avec 15 %, 13 fois. Ce contrôle attrape un problème général, il ne mesure pas la justesse.
 
 ## 4. Passage complet (payant, 13,70 $ au plus)
@@ -89,7 +91,7 @@ python .\boussole_2027.py annoter --q2 --max-cost 13.7 --plafond-total 13.7 --no
 ```
 
 - Les 200 premières sont reprises sans être repayées (vérifié en simulation).
-- Environ 104 000 appels : de 18 à 22 heures à 4 appels simultanés, sans doute la moitié à 8 si CheaperInference l'accepte. Le PC doit rester allumé, sans mise en veille.
+- Environ 104 000 appels : de 17 à 20 heures. 8 appels simultanés ne divisent pas la durée par deux : le programme envoie un appel PPLX par seconde. Le PC doit rester allumé, sans mise en veille, avec D: branché directement dessus (décrochages et accès relancés le 28 décembre sur le hub).
 - Après une coupure : la même commande, sans `--nouvelle-campagne`.
 - Quand tout est lu, la base est copiée, vérifiée, puis changée en une fois.
 

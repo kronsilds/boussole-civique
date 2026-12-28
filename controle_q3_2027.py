@@ -104,7 +104,7 @@ def chances(taux: float, n: int = 40, maximum: int = MAX_ERREURS) -> float:
 
 def bilan(tires: list[dict[str, Any]], reponses: list[dict[str, Any]]) -> dict[str, Any]:
     """Une réponse différente ne compte comme erreur que si Olivier le confirme après avoir vu la réponse retenue."""
-    par, out = {r["id"]: r for r in reponses}, {"erreurs": [], "sans_avis": [], "a_repondre": [], "par_strate": {k: [0, 0] for k in PLAN}}
+    par, out = {r["id"]: r for r in reponses}, {"erreurs": [], "sans_avis": [], "a_repondre": [], "alignees": [], "par_strate": {k: [0, 0] for k in PLAN}}
     for n, x in enumerate(tires, 1):
         r, i = par.get(f"q{n:02d}") or {}, f"q{n:02d}"
         choix, juge = r.get("choix"), r.get("juge")
@@ -114,6 +114,8 @@ def bilan(tires: list[dict[str, Any]], reponses: list[dict[str, Any]]) -> dict[s
         if choix == "?":
             out["sans_avis"].append(i)
             continue
+        if choix == x["retenue"] and r.get("premiere") not in (None, "?", choix):
+            out["alignees"].append(i)   # première réponse différente, changée après avoir vu celle des modèles : à faire confirmer, le verdict ne le voit pas
         c = out["par_strate"][x["strate"]]
         c[1] += 1
         if choix != x["retenue"] and juge == "erreur":
@@ -156,6 +158,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--simulation", action="store_true", help="Registre d'une copie de simulation")
     a = p.parse_args(argv)
     import boussole_2027 as BO
+    import modeles_2027 as M
+    if not a.simulation:
+        M.charger_env()   # les réponses du lot se retrouvent par le nom des modèles : ceux du .env, lus après l'import de lecture_q2_2027
+        L.LECTEURS, L.ARBITRE, L.EFFORT_ARBITRE = (M.modele("lecteur1"), M.modele("lecteur2")), M.modele("arbitre"), M.modele("effort_arbitre")
     c, d = BO.chemins(types.SimpleNamespace(racine=str(a.racine))), dossier(a.racine)
     if a.action == "tirer":
         if (d / "lot1.txt").exists():

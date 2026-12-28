@@ -1,7 +1,7 @@
 {
  "meta": {
   "but": "Ce qu'un appel peut coûter au plus, par modèle. Lu par appels_2027.Contrat avant chaque envoi : un champ à null interdit l'envoi.",
-  "etat": "Trio de q3 relevé le 28 décembre 2026 dans les catalogues et documentations publics, et recoupé avec 3 061 de nos factures. Aucun contrat n'est ouvert pour autant : `verifie_par` et `valable_jusqu_au` restent à null jusqu'au jour du lancement, après relecture des prix du jour. Les autres modèles n'ont pas été relevés.",
+  "etat": "Trio de q3 relevé le 28 décembre 2026 dans les catalogues et documentations publics, recoupé avec nos factures, relu avant le lot de 200 puis à 16 h 50 avant le passage complet : prix publics inchangés. Contrats ouverts jusqu'au 29 décembre inclus, le temps de ce passage (accord d'Olivier : 13,70 $ au plus). À relire et à redater pour toute reprise plus tardive. Les autres modèles n'ont pas été relevés.",
   "champs": {
    "entree, sortie": "dollars par million de jetons, au prix public le plus cher, sans remise",
    "par_appel": "frais fixes par appel, 0 s'il n'y en a pas",
@@ -55,10 +55,10 @@
     "pplx-decider-v1.2"
    ],
    "hebergeurs_rendus": null,
-   "preuve": "https://api.cheaperinference.com/public/models/pplx-decider-v1.2 (prix public, contexte, aucun palier, écriture en cache à 0) ; spécification api.cheaperinference.com/openapi.json, /v1/decisions : « Billed on input tokens only » ; 1 504 factures du 25 au 28 décembre : aucun frais fixe, au plus 6 666 jetons lus. Prix remisé du jour : 0,014492 $ par million, valable jusqu'au 4 janvier 2027. Sortie gratuite, sans maximum publié (16 jetons au plus dans nos factures) : borne = contexte, sans effet sur le coût. Le catalogue affiche aussi l'étiquette « context-128k » : la plus grande valeur est retenue. Plafond de prix : `min_discount_percent: 0` accepté le 28 décembre (runs/essai_contrats_2027) ; à 99,99, l'appel est refusé (503 min_discount_unavailable) sans facture.",
+   "preuve": "https://api.cheaperinference.com/public/models/pplx-decider-v1.2 (prix public, contexte, aucun palier, écriture en cache à 0) ; spécification api.cheaperinference.com/openapi.json, /v1/decisions : « Billed on input tokens only » ; 1 504 factures du 25 au 28 décembre : aucun frais fixe, au plus 6 666 jetons lus. Prix remisé du jour : 0,014492 $ par million, valable jusqu'au 4 janvier 2027. Sortie gratuite, sans maximum publié (16 jetons au plus dans nos factures) : borne = contexte, sans effet sur le coût. Le catalogue affiche aussi l'étiquette « context-128k » : la plus grande valeur est retenue. Plafond de prix : `min_discount_percent: 0` accepté le 28 décembre (runs/essai_contrats_2027) ; à 99,99, l'appel est refusé (503 min_discount_unavailable) sans facture. Relu le même jour avant le lot : prix public inchangé, prix remisé passé à 0,01518 $ (remise de 24,1 %).",
    "releve_le": "2026-12-28",
-   "verifie_par": null,
-   "valable_jusqu_au": null
+   "verifie_par": "Claude, catalogues publics relus le 28 décembre 2026 à 16 h 50, avant le passage complet",
+   "valable_jusqu_au": "2026-12-29"
   },
   "ci/jev-1.16.0": {
    "adresse": "https://api.cheaperinference.com/v1/decisions",
@@ -80,8 +80,8 @@
    "hebergeurs_rendus": null,
    "preuve": "https://api.cheaperinference.com/public/models/jev-1.16.0 (prix public, contexte, aucun palier, écriture en cache à 0) ; spécification api.cheaperinference.com/openapi.json, /v1/decisions : « Billed on input tokens only » ; 1 504 factures du 25 au 28 décembre : aucun frais fixe, au plus 8 335 jetons lus. Prix remisé du jour : 0,02079 $ par million, valable jusqu'au 4 janvier 2027. Sortie gratuite, sans maximum publié (653 jetons au plus dans nos factures) : borne = contexte, sans effet sur le coût. La plus grosse requête des 15 628 mesures fait 31 073 octets : elle tient, même à un jeton par octet. Plafond de prix : `min_discount_percent: 0` accepté le 28 décembre (runs/essai_contrats_2027).",
    "releve_le": "2026-12-28",
-   "verifie_par": null,
-   "valable_jusqu_au": null
+   "verifie_par": "Claude, catalogues publics relus le 28 décembre 2026 à 16 h 50, avant le passage complet",
+   "valable_jusqu_au": "2026-12-29"
   },
   "nace-ai/drex-max": {
    "adresse": "https://openrouter.ai/api/alpha/decisions",
@@ -214,8 +214,8 @@
    ],
    "preuve": "https://openrouter.ai/api/v1/models/meta/muse-ember-1.1/endpoints, hébergeur Meta (prix, contexte, sortie maximale ; ni frais par appel, ni palier, ni écriture en cache au tarif) ; 53 factures du 26 au 28 décembre égales au tarif, lecture en cache à 0,002 $ par million. `max_tokens` borne aussi le raisonnement : à 300, Meta s'est arrêté à 300 jetons, tous de raisonnement (runs/essai_contrats_2027, 28 décembre).",
    "releve_le": "2026-12-28",
-   "verifie_par": null,
-   "valable_jusqu_au": null
+   "verifie_par": "Claude, catalogues publics relus le 28 décembre 2026 à 16 h 50, avant le passage complet",
+   "valable_jusqu_au": "2026-12-29"
   }
  }
 }
