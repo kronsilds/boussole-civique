@@ -12,7 +12,7 @@
   // A et B sont ceux du miroir, et restent branchés si l'on va voir un autre onglet.
   const cote = lettre => ({ cote: lettre, tab: null, canal: null, V: null, page: null, dits: "", attendu: null, fait: "", saut: "", voulus: new Set() });   // voulus : choix demandés par le panneau, à ne pas prendre pour ceux du visiteur
   const SEUL = cote("A"), A = cote("A"), B = cote("B");
-  let ACTIF = null, MIROIR = null, PRET = false, ECHEC = false, VUE = "", LU = "", SUIVRE = true;   // VUE : "", "liste" ou "choix" ; LU : "" compare, "A" ou "B"
+  let ACTIF = null, MIROIR = null, PRET = false, ECHEC = false, VUE = "", LU = "", SUIVRE = true;   // VUE : "", "liste", "choix" (le programme d'en face) ou "choixA" (celui d'ici) ; LU : "" compare, "A" ou "B"
   const { pages: TOUTES, candidats, date: DATE } = await COFFRE.part("index"), INDEX = await COFFRE.part("miroir"), PAGES = TOUTES.filter(Coffre.connue), DONNEES = Coffre.jour(DATE);
   for (const d of PAGES) d.url = Coffre.adresseDe(d);   // le lecteur de l'extension, qui va chercher l'original
   const FENETRE = (await chrome.windows.getCurrent()).id;
@@ -63,7 +63,7 @@
     for (const p of MIROIR ? [A, B, SEUL] : [SEUL]) if (p.tab === qui.tab.id && !p.canal) relier(p, p.tab);
   });
   function suivreOnglet(tab) {
-    ACTIF = tab; VUE = VUE === "choix" ? "" : VUE;
+    ACTIF = tab; VUE = VUE.startsWith("choix") ? "" : VUE;
     if (enMiroir()) relier(SEUL, null); else if (SEUL.tab !== tab || !SEUL.canal) relier(SEUL, tab);
     dessiner();
   }
@@ -121,6 +121,14 @@
     p.saut = x.id; const page = await lirePage(d.cle), y = page && pareille(x, page.propositions); if (!y || !enMiroir()) return;
     quitter(p); p.attendu = y.id; p.fait = ""; if (LU === p.cote) LU = ""; dessiner(); await chrome.tabs.update(p.tab, { url: d.url });
   }
+  // Un autre programme dans l'onglet lu : seul, ou en A face à B, où l'on va au passage du sujet choisi dans B s'il y en a un.
+  async function changerIci(d, x) {
+    VUE = "";
+    if (!enMiroir()) return void await chrome.tabs.update(ACTIF, { url: d.url });
+    if (A.page?.cle === d.cle) return dessiner();
+    const page = x && (await lirePage(d.cle)), y = page && pareille(x, page.propositions);
+    quitter(A); LU = ""; A.attendu = y?.id || null; A.saut = x?.id || ""; A.fait = ""; dessiner(); await chrome.tabs.update(A.tab, { url: d.url });
+  }
   // Suivre un sujet jusqu'à une autre page du même site : une seule fois par choix. Un PDF ou un autre site ne s'ouvre que sur le bouton.
   function suivrePage(p, x) {
     const d = p.saut !== x.id && autrePage(p, x); if (!d || !deSite(d) || deSite(d) !== deSite(pageDe(p))) return false;
@@ -128,7 +136,7 @@
   }
   // Dans l'autre sens : le visiteur choisit dans B, A va au même sujet, au besoin dans une autre page de son site. Si A y est déjà, il montre le passage.
   function ramener() {
-    B.attendu = null; B.fait = but();
+    A.attendu = B.attendu = null; B.fait = but();
     if (!SUIVRE || !PRET || !A.page || !B.page) return;
     const b = de(B, B.V.garde), s = M.sujetDe(b);
     if (!s) return;
@@ -176,7 +184,7 @@
   }
   // Le miroir s'arrête, ici ou parce qu'un des deux onglets a disparu : les sites reprennent leurs couleurs, la fenêtre sa taille.
   async function finMiroir() {
-    const { avant } = MIROIR; MIROIR = null; LU = ""; if (VUE === "choix") VUE = "";
+    const { avant } = MIROIR; MIROIR = null; LU = ""; if (VUE.startsWith("choix")) VUE = "";
     for (const p of [A, B]) relier(p, null);
     if (avant) { const { state, ...bornes } = avant; await chrome.windows.update(FENETRE, bornes).catch(() => {}); if (state !== "normal") await chrome.windows.update(FENETRE, { state }).catch(() => {}); }
     const [t] = await chrome.tabs.query({ active: true, windowId: FENETRE }); if (t) suivreOnglet(t.id);
@@ -191,7 +199,7 @@
     if (connue) await chrome.tabs.remove(ouvert).catch(() => {});
     await finMiroir();
   }
-  function inverser() { const a = A.tab, b = B.tab; LU = LU && (LU === "A" ? "B" : "A"); relier(A, b); relier(B, a); dessiner(); }
+  function inverser() { A.attendu = B.attendu = null; const a = A.tab, b = B.tab; LU = LU && (LU === "A" ? "B" : "A"); relier(A, b); relier(B, a); dessiner(); }
 
   // ---------- dessiner ----------
   const petit = (texte, titre, action) => { const b = bouton(texte, action, "pg-btn pg-petit"); b.title = titre; b.setAttribute("aria-label", titre); return b; };
@@ -199,12 +207,13 @@
   const voir = vue => { VUE = VUE === vue ? "" : vue; dessiner(); if (VUE) (document.querySelector("#detail input") || $("detailCorps")).focus({ preventScroll: true }); };
   function tete() {
     const qui = p => { const e = creer("div", "px-qui"), c = p.page?.candidat; if (enMiroir()) e.append(Miroir.lettre(p)); if (c) e.append(etoileEl(c.id)); e.append(creer("b", "", c ? (enMiroir() ? candShort(c.id) : c.name) : enMiroir() ? "…" : "Atlas des programmes")); return e; };
-    if (!enMiroir()) return void TETE.replaceChildren(qui(SEUL), ...(SEUL.page ? [appuye(bouton("Miroir", () => voir("choix"), "pg-btn"), VUE === "choix")] : []));
-    const face = appuye(bouton("", () => voir("choix"), "pg-btn px-face"), VUE === "choix"); face.append(qui(B)); face.title = "Mettre un autre programme en face"; face.setAttribute("aria-label", `En face : ${B.page?.candidat.name || "page en chargement"}. Changer`);
-    TETE.replaceChildren(qui(A), petit("⇄", "Inverser A et B", inverser), face, petit("×", "Quitter le miroir", fermerMiroir));
+    // Le nom ouvre la liste des programmes, des deux côtés.
+    const choix = (p, vue, titre, dit) => { const b = appuye(bouton("", () => voir(vue), "pg-btn px-face"), VUE === vue); b.append(qui(p)); b.title = titre; b.setAttribute("aria-label", `${dit} : ${p.page?.candidat.name || "page en chargement"}. Changer`); return b; };
+    if (!enMiroir()) return void TETE.replaceChildren(...(SEUL.page ? [choix(SEUL, "choixA", "Lire un autre programme", "Programme lu"), appuye(bouton("Miroir", () => voir("choix"), "pg-btn"), VUE === "choix")] : [qui(SEUL)]));
+    TETE.replaceChildren(choix(A, "choixA", "Mettre un autre programme en A", "En A"), petit("⇄", "Inverser A et B", inverser), choix(B, "choix", "Mettre un autre programme en face", "En face"), petit("×", "Quitter le miroir", fermerMiroir));
   }
   function barre() {
-    const p = ici(), l = rangees(p), n = l.length, i = l.findIndex(y => y.id === p.V?.garde), pas = creer("span", "pg-pas"), choix = VUE === "choix";
+    const p = ici(), l = rangees(p), n = l.length, i = l.findIndex(y => y.id === p.V?.garde), pas = creer("span", "pg-pas"), choix = VUE.startsWith("choix");
     BARRE.replaceChildren(); BARRE.hidden = choix || (!enMiroir() && !p.page);
     if (BARRE.hidden) return;
     const contours = appuye(bouton("Contours", () => { const oui = !p.V?.contours; for (const q of enMiroir() ? [A, B] : [p]) dire(q, "contours", { oui }); }, "pg-btn"), p.V?.contours);
@@ -227,12 +236,12 @@
     const p = ici(), a = enMiroir() ? vu(A) : null, b = enMiroir() ? vu(B) : null, x = VUE ? null : enMiroir() ? (LU ? vu(p) : a || b) : de(p, p.V?.garde);
     const cle = [VUE, LU, enMiroir(), p.page?.cle, ...(enMiroir() && !LU ? [a?.id, b?.id] : [x?.id])].join("|");
     const box = $("detail"), corps = $("detailCorps"), foyer = document.activeElement?.closest?.("#detail") ? document.activeElement : null, nom = e => e.getAttribute("aria-label") || e.textContent, quoi = foyer && nom(foyer);
-    if (VUE === "choix" && corps.dataset.cle === cle) return;   // une page qui bouge ne doit pas effacer ce qu'on tape
+    if (VUE.startsWith("choix") && corps.dataset.cle === cle) return;   // une page qui bouge ne doit pas effacer ce qu'on tape
     const haut = corps.dataset.cle === cle ? corps.scrollTop : 0;
     hideTip(); box.replaceChildren(); box.classList.remove("guide", "a-cand"); box.style.removeProperty("--cand"); box.head = null;
     if (x) { box.head = creer("div", "detail-head"); box.append(box.head); }
-    if (VUE === "choix") choisirPage(box, true);
-    else if (!enMiroir() && !p.page) { if (p.canal) box.append(creer("p", "muted", "Lecture de la page…")); else choisirPage(box, false); }
+    if (VUE.startsWith("choix")) choisirPage(box, VUE === "choix" ? "B" : "A");
+    else if (!enMiroir() && !p.page) { if (p.canal) box.append(creer("p", "muted", "Lecture de la page…")); else choisirPage(box, ""); }
     else if (enMiroir() && (!A.page || !B.page) && !(LU && p.page)) attente(box);
     else if (!x) sommaire(box, p);
     else if (ECHEC) box.append(creer("p", "pg-avis", "Fiche indisponible : les données de l’Atlas n’ont pas pu être lues."));
@@ -255,7 +264,7 @@
   function attente(box) {
     const p = A.page ? B : A;
     box.append(creer("p", "muted", `Le document ${p.cote} se charge…`), creer("p", "pg-avis", `Si rien ne vient, la page ouverte en ${p.cote} n’est pas une page annotée par l’Atlas : choisissez-en une autre, ou revenez en arrière sur le site. Pour un PDF, c’est là que l’extension demande à pouvoir le lire.`));
-    if (p === B) box.append(bouton("Choisir une autre page", () => voir("choix"), "sj-btn"));
+    box.append(bouton("Choisir une autre page", () => voir(p === B ? "choix" : "choixA"), "sj-btn"));
   }
   function lireProposition(box, p, x) {
     const q = lignePubliee(x), r = porteuse(q), manques = [...new Set((p.V.places[x.id] || []).filter(Boolean))];
@@ -286,8 +295,8 @@
     for (const d of PAGES) if (d.c !== c && d.s[s] && !(par.get(d.c)?.s[s] >= d.s[s])) par.set(d.c, d);
     return [...par.values()].sort((a, b) => b.s[s] - a.s[s] || b.n - a.n);
   }
-  function puce(d, n) {
-    const b = bouton("", () => ouvrirMiroir(d), "sj-btn"); b.append(etoileEl(d.c), candShort(d.c), creer("span", "muted", String(n)));
+  function puce(d, n, aller = ouvrirMiroir) {
+    const b = bouton("", () => aller(d), "sj-btn"); b.append(etoileEl(d.c), candShort(d.c), creer("span", "muted", String(n)));
     b.title = `${CANDS.get(d.c).name}, ${d.titre} : ${n} proposition${n > 1 ? "s" : ""}`; return b;
   }
   function ailleurs(box, x) {
@@ -295,13 +304,16 @@
     if (l.length) { const e = creer("p", "pg-ailleurs", "Même sujet, en miroir : "); e.append(...l.map(d => puce(d, d.s[s]))); box.append(e); }
   }
   // `face` : pour mettre en regard ; sinon, pour ouvrir dans l'onglet affiché.
-  function choisirPage(box, face) {
-    const p = enMiroir() ? A : SEUL, moi = face ? p.page?.candidat.id : null, x = face && PRET ? de(p, p.V?.garde) : null, s = x && M.sujetDe(x), l = s ? surLeSujet(s, moi) : [];
-    const aller = d => (face ? ouvrirMiroir(d) : chrome.tabs.update(ACTIF, { url: d.url }));
+  // `ou` : le côté dont on choisit le programme, "B" en face, "A" ici ; vide quand l'onglet n'a pas de page connue. En miroir, le candidat de
+  // l'autre côté n'y est pas, et les documents qui parlent du sujet choisi en face passent d'abord.
+  function choisirPage(box, ou) {
+    const autre = ou === "B" ? (enMiroir() ? A : SEUL) : ou === "A" && enMiroir() ? B : null, moi = autre?.page?.candidat.id || null;
+    const x = autre && PRET ? de(autre, autre.V?.garde) : null, s = x && M.sujetDe(x), l = s ? surLeSujet(s, moi) : [];
+    const aller = d => (ou === "B" ? ouvrirMiroir(d) : changerIci(d, x)), nom = CANDS.get(moi)?.name;
     box.classList.add("guide");
-    box.append(creer("h2", "guide-titre", face ? `Qui mettre en face de ${CANDS.get(moi)?.name || "A"} ?` : "Lire un programme sur le site du candidat"));
-    if (!face) box.append(creer("p", "", "Aucune proposition de l’Atlas dans cet onglet. Voici les pages où il les entoure."));
-    if (l.length) { const e = creer("p", "pg-ailleurs"); e.append(...l.map(d => puce(d, d.s[s]))); box.append(creer("h4", "fiche-groupe", `Sur le même sujet : ${sujets().get(s).label}`), e); }
+    box.append(creer("h2", "guide-titre", nom ? `Qui mettre en face de ${nom} ?` : ou === "A" ? "Lire un autre programme" : "Lire un programme sur le site du candidat"));
+    if (!ou) box.append(creer("p", "", "Aucune proposition de l’Atlas dans cet onglet. Voici les pages où il les entoure."));
+    if (l.length) { const e = creer("p", "pg-ailleurs"); e.append(...l.map(d => puce(d, d.s[s], aller))); box.append(creer("h4", "fiche-groupe", `Sur le même sujet : ${sujets().get(s).label}`), e); }
     const q = creer("input", "px-chercher"), tous = creer("div", "px-tous"), rien = creer("p", "muted", "Aucune page ne contient ces mots."); rien.hidden = true;
     q.type = "search"; q.placeholder = "Chercher un candidat ou une page"; q.setAttribute("aria-label", q.placeholder); q.autocomplete = "off";
     for (const c of candidats) if (c.id !== moi) {

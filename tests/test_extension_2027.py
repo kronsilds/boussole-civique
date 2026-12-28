@@ -346,7 +346,7 @@ class Navigateur(Dossier):
         self.attendre(lambda: p.js("document.querySelectorAll('.pg-liste li button').length") == 4, page)
         p.js(f"[...document.querySelectorAll('.pg-liste li button')].find(b => b.textContent === {json.dumps(titre)}).click()")
         self.attendre(lambda: p.js("!!document.querySelector('.pg-ailleurs button')"), page)
-        p.js("document.querySelector('.px-tete button').click()")
+        p.js("[...document.querySelectorAll('.px-tete button')].find(b => b.textContent === 'Miroir').click()")
         self.assertIn("Qui mettre en face de Bob Bravo", p.js("document.querySelector('#detail').innerText"))
         p.js("[...document.querySelectorAll('#detail .pg-ailleurs button')].find(b => b.textContent.includes('Delta')).click()")
         self.attendre(lambda: any(x.url.endswith("/autre") for x in self.ctx.pages), page)
@@ -508,7 +508,7 @@ class SiteTests(Navigateur):
         self.attendre(b.is_closed, page)
         self.assertFalse(page.is_closed())
         self.attendre(lambda: {rel for rel, _ in self.traces(page).values()} == {None}, page)
-        self.attendre(lambda: "Bob Bravo" in p.js("document.querySelector('.px-tete').innerText") and p.js("!document.querySelector('.px-face')"), page)
+        self.attendre(lambda: "Bob Bravo" in p.js("document.querySelector('.px-tete').innerText") and p.js("document.querySelectorAll('.px-face').length === 1"), page)
 
     def test_miroir_un_choix_dans_b_mene_a_au_meme_sujet(self):
         """Et rien ne revient en arriere : A, mene par B, ne reprend pas la main sur ce qui vient d'y etre choisi."""
@@ -533,10 +533,33 @@ class SiteTests(Navigateur):
         self.assertEqual(garde(b), set())
         self.assertEqual(self.erreurs, [])
 
+    def test_miroir_le_programme_de_a_se_change_comme_celui_de_b(self):
+        page, b, p = self.en_face()
+        self.assertEqual(p.js("[...document.querySelectorAll('.px-face')].map(x => x.getAttribute('aria-label'))"), ["En A : Bob Bravo. Changer", "En face : Dan Delta. Changer"])
+        p.js("document.querySelector('.px-face').click()")
+        texte = p.js("document.querySelector('#detail').innerText")
+        self.assertIn("Qui mettre en face de Dan Delta", texte)
+        self.assertIn("SUR LE MÊME SUJET", texte.upper())
+        self.assertEqual(p.js("[...document.querySelectorAll('.px-tous summary b')].map(x => x.textContent)"), ["Ada Alpha", "Bob Bravo"])   # pas celui d'en face
+        p.js("[...document.querySelectorAll('#detail .pg-ailleurs button')].find(x => x.textContent.includes('Alpha')).click()")
+        self.attendre(lambda: "lecteur.html" in page.url and page.locator('.pg-trace.garde[data-id="m-a-1"]').count(), page)   # et tout de suite au meme sujet
+        self.attendre(lambda: "En A : Ada Alpha. Changer" == p.js("document.querySelector('.px-face').getAttribute('aria-label')") and p.js("!!document.querySelector('.pg-verdict')"), page)
+        self.assertIn("garde", self.traces(b)["m-d-2"][1])   # B n'a pas bouge
+
+    def test_sans_miroir_le_nom_ouvre_la_liste_des_programmes(self):
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p2"))
+        self.fiche(page, p)
+        p.js("document.querySelector('.px-face').click()")
+        self.assertIn("Lire un autre programme", p.js("document.querySelector('#detail').innerText"))
+        p.js("[...document.querySelectorAll('.px-tous button')].find(b => b.closest('details').textContent.includes('Delta')).click()")
+        self.attendre(lambda: page.url.endswith(("/delta", "/autre")) and "Dan Delta" in p.js("document.querySelector('.px-tete').innerText"), page)
+        self.assertEqual(len([x for x in self.ctx.pages if "exemple" in x.url]), 1)   # le meme onglet
+
     def test_miroir_s_arrete_si_le_second_onglet_est_ferme(self):
         page, b, p = self.en_face()
         b.close()
-        self.attendre(lambda: p.js("!document.querySelector('.px-face')") and "Impôt sur la fortune" in p.js("document.querySelector('#detail').innerText"), page)
+        self.attendre(lambda: p.js("document.querySelectorAll('.px-face').length === 1") and "Impôt sur la fortune" in p.js("document.querySelector('#detail').innerText"), page)
         self.assertEqual(self.erreurs, [])
 
     def test_miroir_dans_la_meme_fenetre_quand_le_navigateur_le_permet(self):
@@ -638,7 +661,7 @@ class SiteTests(Navigateur):
         page.mouse.click(*self.dans(page, "#p2"))
         self.fiche(page, p)
         self.attendre(lambda: p.js("!!document.querySelector('.pg-ailleurs button')"), page)
-        self.assertIn("PDF", p.js("document.querySelector('.px-tete button').click(), document.querySelector('.px-tous').innerText"))
+        self.assertIn("PDF", p.js("[...document.querySelectorAll('.px-tete button')].find(b => b.textContent === 'Miroir').click(), document.querySelector('.px-tous').innerText"))
         p.js("[...document.querySelectorAll('.px-tous button')].find(b => b.closest('details').textContent.includes('Alpha')).click()")
         self.attendre(lambda: any("lecteur.html" in x.url for x in self.ctx.pages), page)
         b = next(x for x in self.ctx.pages if "lecteur.html" in x.url)
