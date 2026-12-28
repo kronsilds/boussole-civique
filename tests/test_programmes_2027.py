@@ -175,7 +175,7 @@ class PageInerte(Avec):
         import programmes_site_2027 as PG
         page = (Path(PG.__file__).parent / "web/constellation_2027.html").read_text(encoding="utf-8")
         scripts = [s for s in re.findall(r'<script src="/web/constellation/([\w.-]+)"', page) if s not in ("mesure.js", "demarrage.js")]
-        self.assertEqual(list(PG.SCRIPTS), [*scripts, "programme_formes.js", "programme.js"])
+        self.assertEqual(list(PG.SCRIPTS), [*scripts, "programme_formes.js", "programme_miroir.js", "programme.js"])
         self.assertEqual(list(PG.FEUILLES), re.findall(r'<link rel="stylesheet" href="/web/constellation/([\w.-]+)"', page))
 
     def test_page_dite_complete_seulement_si_rien_ne_manque(self):

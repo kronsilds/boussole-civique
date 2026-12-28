@@ -46,7 +46,7 @@ La comparaison en miroir garde les deux candidats dans le même panneau, écrite
 
 **Page réelle et liste des propositions, le soir même.** Olivier garde les contours en direct et leur tracé arrondi, et demande deux choses.
 
-- La page du candidat avec ses scripts : un relais local la montre dans un cadre fermé, contours dedans. Quatre sites, 236 passages sur 236 retrouvés. Mesure d'audience, formulaires, vidéos et liens coupés. Refusé en ligne : trois sites interdisent d'être montrés dans une autre page.
+- La page du candidat avec ses scripts : un relais local la montre dans un cadre fermé, contours dedans. Quatre sites, 236 passages sur 236 retrouvés. Mesure d'audience, formulaires, vidéos et liens coupés. Refusé en ligne : douze sites sur dix-neuf interdisent d'être montrés dans une autre page (« trois » dans la première version de cette fiche).
 - La liste des titres d'un document, dans un menu toujours présent.
 - PDF d'origine : revérifié sur ordinateur avec Le Pen, Attal et Dupont-Aignan (environ 1 s). Il n'existe pas au téléphone, d'où l'essai impossible d'Olivier sur son iPhone.
 - Vu en passant : le site des Républicains annonce le programme de Bruno Retailleau sur avecretailleau.fr, adresse absente du registre. À examiner.
@@ -82,6 +82,35 @@ Olivier trouvait l'entrée trop cachée : le lien se perdait après un titre de 
 - **Rubrique fermée ou noms masqués** : rien ne change, donc rien ne change sur le site public.
 - Les pages fixes (candidats, thèmes, sujets) gardent leur bouton « Dans le document ».
 
+## Extension de navigateur, à l'essai (2026-12-28, branche `extension-navigateur`)
+
+Olivier voulait montrer les vraies pages en public, par un relais sur le serveur. Douze des dix-neuf sites demandent à ne pas être montrés ailleurs (et non trois, comme noté d'abord). Il a choisi une extension, en essai local : rien n'est publié.
+
+- **La personne reste sur le site du candidat.** Les propositions y sont entourées ; la fiche de la carte s'ouvre dans le panneau latéral du navigateur, à côté du site.
+- **Essayée d'abord sur trois vrais sites** : de Villepin (31 propositions), Mélenchon (101) et Attal (28 sur 29), sans erreur. Deux des trois refusent d'être montrés ailleurs.
+- **Elle n'envoie rien** et ne touche ni aux liens, ni aux formulaires, ni aux cookies du site.
+- Chrome et Edge sur ordinateur seulement ; ni les PDF, ni l'iPhone.
+
+**Tous les candidats (même jour, à la demande d'Olivier)** : 19 sites, 380 pages, 17 candidats ; les cinq qui n'ont que des PDF ont un lien vers la page de lecture. Une page par site essayée : 2 477 propositions sur 2 484 entourées. Contours lisibles sur fond sombre, dans l'extension et dans l'aperçu local.
+
+**Miroir** : possible, essayé dans Chrome 159 (deux vrais sites côte à côte, un seul panneau), pas construit.
+
+**Le miroir (même jour, à la demande d'Olivier)** : deux vrais sites côte à côte, la comparaison dans le panneau, les couleurs de relation dans le second. Le code de comparaison est sorti de `programme.js` vers `programme_miroir.js`, commun à la page de lecture et à l'extension ; la page de lecture ne change pas (ses tests passent tels quels). Le panneau appartient maintenant à la fenêtre. Essayé sur de vrais sites dans Chrome 159, Edge 159 et Chromium 153 : ouvrir, inverser, changer d'onglet et revenir, quitter de trois façons. Sept suites, 188 tests.
+
+**Fusion (même jour, à la demande d'Olivier)** : `extension-navigateur` dans `pipeline-unifie`, en avance rapide, puis `pipeline-unifie` poussée sur GitHub (dépôt public) le même jour, à sa demande : du code, des notes, des titres et des adresses, aucun document de candidat. Rien n'est mis en ligne : l'extension n'est dans aucun magasin, le paquet du site ne la contient pas, et `/programme/` reste fermé par défaut.
+
+**Version publique préparée (même jour, à la demande d'Olivier)** : archive de 5,6 Mo faite avec les données du site en ligne (celles du PC ont 412 propositions de plus), liens vers le site public, PDF vers l'original, mots autour des citations retirés sauf pour 89 passages sur 6 129, page `/extension/confidentialite`, textes et images du magasin. Essayée sur les sites de Villepin et de Dupont-Aignan. Rien n'est déposé ni en ligne : [extension_publication_2027.md](../notes/extension_publication_2027.md).
+
+**Suite (même jour, à la demande d'Olivier)** : cette version fusionnée en local dans `pipeline-unifie`. Le miroir va maintenant dans les deux sens : un choix dans B mène A au même sujet, dans l'extension et dans la page de lecture (branche `extension-navigateur`).
+
+**PDF d'origine (même jour, à la demande d'Olivier)** : l'extension a son lecteur. Il demande le PDF à celui qui le publie, après accord de la personne, et le montre avec les contours, le panneau et le miroir ; l'Atlas n'en sert aucune copie. Page de confidentialité et textes du magasin mis à jour. Essayé sur un PDF de chacun des 18 hôtes : 17 lus, un disparu (404). En local, rien de publié.
+
+**Données séparées du code (même jour, validé par Olivier)** : l'extension (1.1.0, bêta) prend ses données dans un lot unique et daté que l'Atlas pourra publier, contrôlé puis rangé en une fois ; coupure, erreur ou refus gardent les données d'avant. Mini guide : [extension_donnees_2027.md](../notes/extension_donnees_2027.md). Zoom du lecteur de PDF rendu visible (pourcentage, largeur, Ctrl + molette). Rien n'est en ligne : le paquet du site ne prend ces données qu'avec `--extension`.
+
+**Miroir, sens B vers A (même jour, signalé par Olivier)** : A ne bougeait que si sa page parlait du même sujet, rare sur les sites. Il va maintenant à la page du même site qui en parle, ou le panneau propose le PDF. `extension-navigateur` fusionnée ensuite en local dans `pipeline-unifie`, à sa demande ; rien n'est poussé.
+
+Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/extension_2027.md).
+
 ## Choix faits, réversibles
 
 - Page web sans ses styles : le texte restitué d'abord, la page partielle à côté.
@@ -91,6 +120,7 @@ Olivier trouvait l'entrée trop cachée : le lien se perdait après un titre de 
 
 ## Reste
 
+- Extension : essayer à la main la demande d'accord du premier PDF ; l'essayer dans le Chrome d'Olivier, puis décider si elle doit sortir de ce PC.
 - Décider des droits, document par document, et de l'archivage des styles des quatre autres pages web.
 - Lire les mentions légales de Dupont-Aignan et du Rassemblement national, et les articles L122-4 et L122-5, non lus.
 - Essayer dans Safari, sur un vrai téléphone et avec un lecteur d'écran (Firefox et WebKit : essayés sur la variante seulement).

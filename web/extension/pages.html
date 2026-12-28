@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; script-src 'self'">
+<meta name="viewport" content="width=device-width">
+<title>Atlas des programmes : pages annotées</title>
+<link rel="stylesheet" href="couleurs.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<h1>Lire les programmes, sur les sites des candidats</h1>
+<p>Sur ces pages, l’Atlas entoure les propositions qu’il a relevées. Un clic sur le texte entouré ouvre la fiche. Un programme en PDF s’ouvre dans le lecteur de l’extension.</p>
+<input type="search" placeholder="Chercher une page ou un candidat" aria-label="Chercher une page ou un candidat">
+<div id="liste"></div>
+<p id="rien" hidden>Aucune page ne contient ces mots.</p>
+<p class="etat"><span id="etat" role="status"></span> <button id="actualiser" type="button">Actualiser</button></p>
+<p class="note">L’extension n’envoie rien : ni les pages que vous ouvrez, ni ce que vous lisez. Les données viennent de l’Atlas, en entier et pour tous les candidats. Un PDF est demandé directement au site qui le publie (<a id="confidentialite" target="_blank" rel="noopener">confidentialité</a>). L’Atlas est indépendant : aucun candidat n’y participe.</p>
+<script src="adresse.js"></script>
+<script src="coffre.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>

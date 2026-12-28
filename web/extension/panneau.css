@@ -1,0 +1,31 @@
+/* Le panneau de l'extension : la fiche de la carte et rien autour, dans une colonne étroite. */
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--fond);color:var(--encre);font:14px/1.5 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+.px-tete{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.px-qui{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:15px}.px-qui b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-tete .fiche-etoile{width:20px;height:20px;flex:none}
+/* La fiche a sa largeur de colonne sur la carte, mais le panneau est étroit : les règles du téléphone ne doivent pas la prendre. */
+#app.px-plan{display:flex;flex:1;min-height:0;margin:0;padding:0 8px;max-width:none}
+#app .side.px-fiche{position:static;flex:1;min-width:0;min-height:0;width:auto;height:auto;max-height:none;display:flex;flex-direction:column;gap:0;overflow:visible}
+.px-fiche>.pg-barre{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 4px 8px;padding:0}.px-fiche .pg-pas{display:flex;align-items:center;gap:6px;margin-left:auto}
+#app .side.px-fiche #detail{flex:1;min-height:0;max-height:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:clip}
+#app .px-fiche #detail>.detail-head{flex:none;position:relative;top:auto;margin:0;padding:10px 40px 10px 14px;border:0;border-bottom:var(--separateur);border-radius:0}
+.px-fiche .pg-btn{min-height:32px;font-size:13px}
+#app .px-fiche #detailCorps{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;padding:12px 14px 18px}
+.px-pied{flex:none;margin:0;padding:7px 14px 9px;font-size:11.5px;line-height:1.4;color:var(--gris)}
+[hidden]{display:none!important}
+.px-fiche .sg-mot{flex:none;white-space:nowrap}
+/* Miroir : les deux auteurs en tête, la comparaison dessous. Les couleurs de relation sont celles de programme.css. */
+.px-tete .px-qui{flex:0 1 auto}.px-tete>.px-qui:first-child{flex:1 1 0}.px-face{flex:1 1 0;min-width:0;justify-content:flex-start}.px-face::after{content:"";flex:none;width:6px;height:6px;margin:-3px 3px 0 auto;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);opacity:.7}.px-face[aria-pressed=true]::after{margin-top:3px;transform:rotate(225deg)}.px-face .px-qui{font-size:14px}.px-face .fiche-etoile,.px-tete .fiche-etoile{margin:0}
+.px-fiche .seg button{min-height:32px;padding:4px 9px}
+.px-cles{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;font-size:12.5px}.px-cles .pg-rel{min-height:28px;font-size:12.5px}
+.px-chercher{box-sizing:border-box;width:100%;min-height:36px;margin:4px 0 6px;padding:6px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--fond);color:var(--encre);font:inherit}
+.px-tous summary{display:flex;align-items:center;gap:7px;min-height:34px;cursor:pointer;list-style:none}.px-tous summary::-webkit-details-marker{display:none}.px-tous summary .muted{margin-left:auto;font-size:12px}
+.px-tous .fiche-etoile{width:16px;height:16px;flex:none;margin:0}.px-tous details{border-bottom:1px solid var(--creux)}
+.px-tous ul{margin:0 0 8px;padding:0 0 0 23px;list-style:none}.px-tous li{display:flex;align-items:baseline;gap:8px;padding:4px 0}.px-tous li[hidden]{display:none}.px-tous small{flex:none;margin-left:auto;color:var(--gris);font-size:12px}
+.px-tous li>:is(button,a){min-width:0;padding:0;border:0;background:none;color:var(--encre);font:inherit;font-size:13px;line-height:1.35;text-align:left;text-decoration:underline;text-decoration-color:var(--trait);text-underline-offset:3px;cursor:pointer}.px-tous li>:is(button,a):hover{text-decoration-color:currentColor}
+.px-fiche :is(button,summary,input,a):focus-visible,.px-tete button:focus-visible{outline:2px solid var(--encre);outline-offset:2px}
+.px-tete:has(.px-face){gap:6px;padding-inline:10px}.px-tete:has(.px-face) .px-qui{gap:5px;font-size:14px}.px-tete:has(.px-face) .fiche-etoile{width:16px;height:16px}.px-face.pg-btn{padding:4px 8px}.px-tete:has(.px-face) .pg-petit{min-width:28px;padding:4px 6px}
+.px-fiche .pg-barre .pg-btn[aria-pressed=true],.px-tete .pg-btn[aria-pressed=true]{background:var(--carte);color:var(--encre);border-color:var(--encre);box-shadow:inset 0 0 0 1px var(--encre)}
+.px-signaler{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--creux);font-size:12.5px}.px-signaler a,.px-pied a{color:inherit}
+.px-autre{margin:0 0 14px;padding:10px 12px;border:1px solid var(--trait);border-radius:12px;background:var(--creux)}.px-autre p{margin:0 0 8px}

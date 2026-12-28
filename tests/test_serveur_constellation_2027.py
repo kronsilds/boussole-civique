@@ -36,6 +36,30 @@ class ServeurConstellationTests(unittest.TestCase):
         c.close()
         return out
 
+    def test_donnees_de_l_extension_seulement_si_elles_suivent_l_export(self):
+        import hashlib
+        adresse, dossier = "/extension/donnees/1/manifeste.json", self.dir / SC.DOSSIER_EXTENSION / "1"
+        self.assertEqual(self.get(adresse)[0], 404)   # rien par defaut
+        dossier.mkdir(parents=True)
+        lot = gzip.compress(b'{"schema": 1}')
+        export = (self.dir / SC.EXPORT).read_bytes()
+        dit = {"sha256": hashlib.sha256(lot).hexdigest(), "instantane": hashlib.sha256(export).hexdigest()}
+        (dossier / "lot.json.gz").write_bytes(lot)
+        (dossier / "manifeste.json").write_text(json.dumps(dit), encoding="utf-8")
+        status, entetes, corps = self.reponse(adresse, {})
+        self.assertEqual((status, json.loads(corps), entetes["Access-Control-Allow-Origin"]), (200, dit, "*"))
+        status, entetes, corps = self.reponse("/extension/donnees/1/lot.json.gz", {"Accept-Encoding": "gzip"})
+        self.assertEqual((status, corps, entetes["Content-Type"], entetes.get("Content-Encoding")), (200, lot, "application/gzip", None))   # les octets de l'empreinte, tels quels
+        self.assertEqual(self.reponse("/extension/donnees/1/lot.json.gz", {"If-None-Match": entetes["ETag"]})[0], 304)
+        for ailleurs in ("/extension/donnees/2/manifeste.json", "/extension/donnees/1/autre.json", "/extension/donnees/1/../../base_2027.json", "/extension/donnees/"):
+            self.assertEqual(self.get(ailleurs)[0], 404, ailleurs)
+        (dossier / "lot.json.gz").write_bytes(lot + b"x")   # un envoi a moitie fait : ni l'un ni l'autre
+        self.assertEqual(self.get(adresse)[0], 404)
+        (dossier / "lot.json.gz").write_bytes(lot)
+        self.assertEqual(self.get(adresse)[0], 200)
+        (self.dir / SC.EXPORT).write_text('{"proposals": [], "neuf": 1}', encoding="utf-8")   # l'Atlas a change, pas elles
+        self.assertEqual(self.get(adresse)[0], 404)
+
     def test_burst_of_visitors_is_served(self):
         self.assertGreaterEqual(SC.Serveur.request_queue_size, 64)
         with ThreadPoolExecutor(max_workers=60) as pool:
@@ -193,6 +217,16 @@ class ServeurConstellationTests(unittest.TestCase):
         for chemin in ("/candidats/b", "/candidats/a/logement", "/candidats/../.env", "/candidats/a/"):
             with self.subTest(chemin):
                 self.assertEqual(self.get(chemin)[0], 404)
+
+    def test_confidentialite_de_l_extension_sans_script_externe_ni_plan_du_site(self):
+        status, h, corps = self.reponse(SC.PC.CONFIDENTIALITE, {})
+        page = corps.decode("utf-8")
+        self.assertEqual((status, h["Content-Security-Policy"]), (200, SC.CSP))
+        self.assertIn("n’envoie rien de ce que vous lisez", page)
+        self.assertNotRegex(page, r"<script[^>]+src=|atlas-mesure")
+        self.assertIn('content="noindex"', page)
+        self.assertNotIn(SC.PC.CONFIDENTIALITE, SC.PC.chemins(json.loads((self.dir / SC.EXPORT).read_text(encoding="utf-8"))))
+        self.assertEqual(self.get("/extension")[0], 404)
 
     def test_only_page_and_export_are_served(self):
         self.assertEqual(self.get("/")[0], 200)  # la page est servie a son adresse canonique

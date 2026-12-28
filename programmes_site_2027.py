@@ -49,7 +49,7 @@ FEUILLES = ("polices.css", "style.css", "visite.css", "affichages.css", "tableau
 SCRIPTS = ("etat.js", "donnees.js", "commandes.js", "adresse-vue.js", "rendu.js", "scene.js", "etiquettes.js",
            "camera.js", "infobulle.js", "fiche.js", "tableaux.js", "choix.js", "sujets.js", "reponses.js", "rangees.js",
            "rangees_sujets.js", "voisinage.js", "affichage.js", "survol.js", "sens.js", "accueil.js", "visite.js",
-           "aide.js", "pages.js", "programme_liens.js", "programme_formes.js", "programme.js")
+           "aide.js", "pages.js", "programme_liens.js", "programme_formes.js", "programme_miroir.js", "programme.js")
 DIRECT = RACINE + "direct/"
 DOSSIER_DIRECT = Path(__file__).parent / "web/programme_direct"
 PDFJS = "pdfjs-6.5.438"   # version officielle figee ; empreintes dans PROVENANCE.json, verifiees par un test

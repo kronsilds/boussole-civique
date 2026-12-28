@@ -59,7 +59,10 @@ ANNEXES = tuple(f"web/constellation/{n}" for n in (
     "programme_liens.js", "mesure.js", "demarrage.js"))
 ANNEXES_PAGES = ("web/constellation/pages_recherche.css", "web/constellation/pages_recherche.js",  # pages /candidats/
                  "web/constellation/pages_sujet.js",  # pages des sujets precis
-                 "web/constellation/programme.css", "web/constellation/programme_formes.js", "web/constellation/programme.js")  # /programme/
+                 "web/constellation/programme.css", "web/constellation/programme_formes.js", "web/constellation/programme_miroir.js", "web/constellation/programme.js")  # /programme/
+# Donnees de l'extension de navigateur (extension_2027.py donnees) : deux fichiers prepares sur le PC, absents par defaut. Ils sont lus par une
+# extension, donc depuis une autre origine : tout le monde peut les lire, sans cookie ni identifiant.
+DONNEES_EXTENSION, DOSSIER_EXTENSION = "/extension/donnees/", "donnees/extension"
 TYPES_ANNEXES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 RESSOURCES_PRESSE = {
     "atlas-2027.csv": "text/csv; charset=utf-8",
@@ -197,6 +200,7 @@ class Publication:
         self.moteur: RC.EnLigne | None = None
         self.mesure: MS.Reglage | None = None
         self.programmes: PG.Programmes | None = None
+        self.dossier_extension, self.extension = racine / DOSSIER_EXTENSION, {}
 
     def lire(self, chemin: str) -> dict | None:
         fichier = self.racine / FICHIERS[chemin][0]
@@ -248,6 +252,7 @@ class Publication:
                     return MS.ajouter_meta(t, balise).replace("</body>", AJOUT_MESURE, 1) if balise else t
 
                 self.pages = {c: {"brut": finir(t).encode("utf-8")} for c, t in PC.pages(data, adresse, dessins, self.corpus).items()}
+                self.pages[PC.CONFIDENTIALITE] = {"brut": PC.page_confidentialite(adresse).encode("utf-8")}   # sans recherche ni mesure d'audience
                 self.pages[PAGE] = {"brut": (MS.ajouter_meta(accueil, balise) if balise else accueil).encode("utf-8")}
                 # Partager les lignes déjà décodées avec les deux formulaires. Relire le gros JSON au
                 # premier POST crée un second corpus en mémoire en plus des pages et de la recherche.
@@ -270,6 +275,26 @@ class Publication:
             return self.programmes.repondre_direct(chemin)
         page = self.programmes.page(chemin, direct)
         return (page.encode("utf-8"), "text/html; charset=utf-8") if page else self.programmes.repondre(chemin)
+
+    def donnees_extension(self, chemin: str) -> tuple[bytes, str, str] | None:
+        """Le manifeste ou le lot : seulement s'ils vont ensemble et s'ils viennent de l'export que l'Atlas montre en ce moment."""
+        m = re.fullmatch(re.escape(DONNEES_EXTENSION) + r"(\d{1,2})/(manifeste\.json|lot\.json\.gz)", chemin)
+        atlas = self.lire("/" + EXPORT) if m else None
+        if not atlas:
+            return None
+        dossier = self.dossier_extension / m[1]
+        try:
+            cle = (atlas["etag"], *((f.stat().st_mtime_ns, f.stat().st_size) for f in (dossier / "manifeste.json", dossier / "lot.json.gz")))
+            with self.verrou:
+                if self.extension.get(m[1], (None,))[0] != cle:
+                    brut, lot = (dossier / "manifeste.json").read_bytes(), (dossier / "lot.json.gz").read_bytes()
+                    dit = json.loads(brut)
+                    bon = dit["sha256"] == hashlib.sha256(lot).hexdigest() and dit["instantane"] == hashlib.sha256(atlas["brut"]).hexdigest()
+                    self.extension[m[1]] = (cle, {"manifeste.json": (brut, "application/json; charset=utf-8", hashlib.sha256(brut).hexdigest()[:24]),
+                                                  "lot.json.gz": (lot, "application/gzip", dit["sha256"][:24])} if bon else {})
+                return self.extension[m[1]][1].get(m[2])
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
 
     def balise_mesure(self, adresse: str | None) -> str:
         """Balise qui active mesure.js, ou rien si la mesure est fermee. Hote accepte : celui de l'adresse canonique."""
@@ -438,6 +463,15 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
                 self.send_header("Location", "/presse" if chemin == "/presse/" else chemin + "/")
                 self.send_header("Content-Length", "0")
                 return self.end_headers()
+            if chemin.startswith(DONNEES_EXTENSION):
+                fichier = publication.donnees_extension(chemin)
+                entetes = {"Access-Control-Allow-Origin": "*", "X-Robots-Tag": "noindex", **({"ETag": f'"{fichier[2]}"'} if fichier else {})}
+                if fichier and self.headers.get("If-None-Match", "").removeprefix("W/") == entetes["ETag"]:
+                    self.send_response(304)
+                    for nom, valeur in {**entetes, "Cache-Control": "no-cache"}.items():
+                        self.send_header(nom, valeur)
+                    return self.end_headers()
+                return self._envoyer(200, *fichier[:2], corps, entetes) if fichier else self._envoyer(404, b"Introuvable.", "text/plain; charset=utf-8", corps, entetes)
             candidat = PC.est_page(chemin)
             entree = publication.page_candidat(chemin) if candidat else publication.lire(chemin) if chemin in FICHIERS else None
             vers = publication.corpus.redirection(chemin) if candidat and entree is None and publication.corpus else None
@@ -653,6 +687,8 @@ def main() -> int:
                         "propositions en contour. Apercu local seulement (docs/notes/programme_augmente_2027.md)")
     parser.add_argument("--programmes-direct", metavar="DOSSIER", help="Avec --programmes : ouvre aussi l'essai « en direct » (contours calcules "
                         "dans le navigateur, PDF d'origine), avec les PDF archives de ce dossier (docs/notes/programme_direct_2027.md)")
+    parser.add_argument("--donnees-extension", metavar="DOSSIER", help="Donnees de l'extension de navigateur ecrites par « extension_2027.py donnees » "
+                        f"(par defaut {DOSSIER_EXTENSION}, absent : rien n'est servi)")
     parser.add_argument("--programmes-reels", metavar="PORT", type=int, help="Avec --programmes-direct : montre aussi chaque page web telle que "
                         "son site la sert, avec ses scripts, par un relais sur cette machine (un port par site a partir de PORT ; relais_site_2027.py)")
     args = parser.parse_args()
@@ -671,6 +707,8 @@ def main() -> int:
     mesure = MS.Reglage(tuple(args.mesure_hote), args.mesure_automates) if args.mesure else None
     handler = fabriquer_handler(racine, not args.sans_contributions, args.proxy, recherche, mesure, args.programmes,
                                  Path(args.programmes_direct) if args.programmes_direct else None)
+    if args.donnees_extension:
+        handler.publication.dossier_extension = Path(args.donnees_extension)
     try:
         serveur = Serveur(("0.0.0.0" if args.reseau else "127.0.0.1", args.port), handler)
     except OSError as exc:

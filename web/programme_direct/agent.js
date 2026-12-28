@@ -3,10 +3,15 @@
 // Ajouté en tête de la page par relais_site_2027.py, dans une fonction à part, avec ancrage.js, programme_formes.js et contours.js : la page
 // n'y gagne aucun nom. Il cherche les citations dans ce qu'elle affiche, dessine les contours par-dessus sans toucher à son texte, et suit
 // ce qui bouge. Il ne parle qu'à la page de lecture, par un canal que les scripts du site ne voient pas passer.
+//
+// Le même code sert à l'extension de navigateur (web/extension/, extension_2027.py) : là, `CHEZ_LUI` et `PORTE` existent, et la page est la
+// vraie, sur le site du candidat, dans le navigateur du visiteur. Rien n'y est coupé ni détourné : liens, formulaires, sélection du texte et
+// demandes de cookies restent au site et au visiteur.
+const LUI = typeof CHEZ_LUI !== "undefined";
 
 // La page n'a pas d'origine (bac à sable) : ce que le navigateur lui refuse, elle le reçoit en mémoire, le temps de la visite. Beaucoup de
 // scripts s'arrêteraient sinon au premier « localStorage ». Rien n'est gardé, rien n'est partagé avec l'Atlas.
-{
+if (!LUI) {
   const poser = (objet, nom, quoi) => { try { Object.defineProperty(objet, nom, { configurable: true, ...quoi }); } catch {} };
   const manque = lire => { try { lire(); return false; } catch { return true; } };
   const magasin = () => {
@@ -25,9 +30,9 @@
 }
 
 const PARENT = window.parent;
-try { window.parent = window; } catch {}   // la page se croit seule, comme chez elle : ses scripts ne cherchent pas à lire celle qui la montre
+if (!LUI) try { window.parent = window; } catch {}   // la page se croit seule, comme chez elle : ses scripts ne cherchent pas à lire celle qui la montre
 const CITATIONS = [], coupants = new Map();
-let port = null, regle = null, etats = {}, derniere = null, hote, arbre, svg, cadre, touche = 0, dits = "", visibles = "";
+let port = null, fini = false, regle = null, etats = {}, derniere = null, hote, arbre, svg, cadre, touche = 0, dits = "", visibles = "";
 const dire = (quoi, plus) => port?.postMessage({ quoi, ...plus });
 
 // Le canal : la page de lecture répond au premier appel par un port, que cet écouteur, posé avant tout script du site, garde pour lui.
@@ -37,10 +42,11 @@ addEventListener("message", e => {
   if (port) return;
   port = e.ports[0]; port.onmessage = m => recevoir(m.data);
 }, true);
-if (PARENT !== window) PARENT.postMessage({ atlas: 1 }, "*");
+if (LUI) { port = PORTE; port.onmessage = m => recevoir(m.data); } else if (PARENT !== window) PARENT.postMessage({ atlas: 1 }, "*");
 
 function recevoir(m) {
-  if (m.quoi === "regle") {
+  if (m.quoi === "fin") { fini = true; hote?.remove(); }   // l'extension s'en va, ou le site est passé à une autre page
+  else if (m.quoi === "regle") {
     regle = m; etats = m.etats; if (m.voulue) voulue = { m: { id: m.voulue }, touche };
     for (const { id, f } of m.citations) f.forEach((c, k) => CITATIONS.push({ id, k, f: c, l: null, raison: "absent" }));
     if (document.readyState === "loading") addEventListener("DOMContentLoaded", commencer, { once: true }); else commencer();
@@ -58,20 +64,20 @@ function commencer() {
   const style = document.createElement("style"); cadre = document.createElement("div");
   // les fenêtres de consentement connues sont masquées, sans rien accepter (voir aussi `refuser`)
   const bandeaux = document.createElement("style"); bandeaux.textContent = "#cmplz-cookiebanner-container,#cmplz-manage-consent,.cmplz-cookiebanner,#tarteaucitronRoot,#didomi-host,#axeptio_overlay,#onetrust-consent-sdk,#CybotCookiebotDialog,.cky-consent-container,#cookie-law-info-bar,#iubenda-cs-banner,#sliding-popup.sliding-popup-bottom{display:none!important}";
-  style.textContent = STYLES + ".pg-page{position:absolute;inset:0;width:auto;margin:0;background:none;box-shadow:none}.pg-calque{inset:0 auto auto 0}";
-  const page = document.createElement("div"); page.className = "pg-page"; page.dataset.vue = "original"; page.style.cssText = `--cc:${regle.teinte};--cc-clair:${regle.teinte}`;
+  style.textContent = STYLES + ".pg-page{position:absolute;inset:0;width:auto;margin:0;background:none;box-shadow:none}.pg-calque{inset:0 auto auto 0}" + (LUI ? ".pg-forme{pointer-events:none}" : "");
+  const page = document.createElement("div"); page.className = "pg-page"; page.dataset.vue = "original"; page.style.cssText = `--cc:${regle.teinte};--cc-clair:${regle.teinte};--cc-nuit:${regle.nuit || regle.teinte}`;
   svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "pg-calque"); svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Propositions relevées par l’Atlas dans cette page. Flèches pour passer de l’une à l’autre, Entrée pour garder.");
   cadre.className = regle.contours ? "" : "sans-contours"; page.append(svg); cadre.append(page); arbre.append(style, cadre);
   brancher(); devancer();
   // Une page qui se construit elle-même (React) relit <html> en arrivant : ne rien y ajouter avant qu'elle ait fini.
-  const placer = () => { document.head.append(bandeaux); document.documentElement.append(hote); situer(); setInterval(tour, 250); refuser(); setTimeout(() => { muet = false; situer(false); }, 4000); };
+  const placer = () => { if (fini) return; if (!LUI) document.head.append(bandeaux); document.documentElement.append(hote); situer(); setInterval(tour, 250); if (!LUI) refuser(); setTimeout(() => { muet = false; situer(false); }, 4000); };
   if (document.readyState === "complete") setTimeout(placer, 60);
   else { let fait = false; const une = () => { if (!fait) { fait = true; setTimeout(placer, 60); } }; addEventListener("load", une, { once: true }); setTimeout(une, 4000); }
 }
 
 // Images et polices peuvent tarder plusieurs secondes : le texte est là avant. Aller tout de suite au passage demandé, sans rien écrire dans la page.
 function devancer() {
-  if (hote.isConnected) return;
+  if (fini || hote.isConnected) return;
   const lot = CITATIONS.filter(c => c.id === voulue?.m.id && voulue.touche === touche);
   if (lot.length && !lot.some(c => c.l && intacte(c))) { coupants.clear(); chercher(lot); }
   const c = lot.find(c => boites(c).length), de = c ? boites(c)[0][1] - but() : 0;
@@ -166,7 +172,19 @@ function niveau() {
   }
   hote.style.zIndex = z;
 }
+// Un texte clair est écrit sur un fond sombre : son contour prend les couleurs du thème sombre, sinon il ne se verrait pas.
+const encres = new Map(); let goutte = null;
+function clair(e) {
+  const c = getComputedStyle(e).color;
+  if (!encres.has(c)) {   // une couleur s'écrit de bien des façons (rgb, oklch…) : la peindre dit laquelle c'est
+    goutte ||= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+    goutte.clearRect(0, 0, 1, 1); goutte.fillStyle = c; goutte.fillRect(0, 0, 1, 1);
+    const [r, v, b] = goutte.getImageData(0, 0, 1, 1).data; encres.set(c, .299 * r + .587 * v + .114 * b > 150);
+  }
+  return encres.get(c);
+}
 function tour() {
+  if (fini) return;
   if (document.hidden || !hote.isConnected) return void (hote.isConnected || document.documentElement.append(hote));
   const o = hote.getBoundingClientRect(), par = new Map();
   for (const c of CITATIONS) { const b = boites(c, o); if (b.length) (par.get(c.id) || par.set(c.id, []).get(c.id)).push(b); }
@@ -176,6 +194,7 @@ function tour() {
   const l = [...par.values()].flat(2), actif = arbre.activeElement?.dataset.id;
   svg.style.cssText = `width:${Math.max(0, ...l.map(r => r[2])) + 4}px;height:${Math.max(0, ...l.map(r => r[3])) + 4}px`;
   Formes.calque(svg, [...par].map(([id, boites]) => ({ id, boites })), { marge: 2, coule: true, lisere: true, etoile: regle.etoile });
+  for (const g of svg.children) { const c = CITATIONS.find(c => c.id === g.dataset.id && par.get(c.id) && c.l?.[0]?.startContainer.parentElement); if (c) g.classList.toggle("fonce", clair(c.l[0].startContainer.parentElement)); }
   niveau(); peindre();
   if (actif) svg.querySelector(`.pg-forme[data-id="${CSS.escape(actif)}"]`)?.focus({ preventScroll: true });
   const vus = JSON.stringify([...par.keys()]); if (vus !== visibles) { visibles = vus; dire("vus", { ids: [...par.keys()] }); }
@@ -226,6 +245,21 @@ function dessous(e) {
   const opaque = a => { const s = getComputedStyle(a); return s.backgroundImage !== "none" || !/^(rgba\(.*, 0\)|transparent)$/.test(s.backgroundColor) || /^(img|svg|video|canvas|iframe)$/i.test(a.localName) || [...a.childNodes].some(n => n.nodeType === 3 && n.data.trim()); };
   return rang > 0 && !pile.slice(0, rang).some(opaque) ? ids : [];
 }
+// Chez le visiteur, les contours laissent passer la souris : le texte se sélectionne et les liens s'ouvrent comme si l'Atlas n'était pas là. Ce
+// qu'il y a sous le pointeur se retrouve par sa place, si le texte cité est bien ce qu'on voit là. L'étoile, au coin du contour, se clique toujours.
+const PRISE = 13;
+function sousLui(e) {
+  const o = hote.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top, rien = { ids: [], etoile: false }, haut = e.target;
+  if (!(haut instanceof Element) || !places.length) return rien;
+  const pres = places.find(([id, l]) => (etats[id]?.vu || etats[id]?.garde) && !etats[id].rel && l[0] && Math.hypot(x - l[0][0] + 4, y - l[0][1]) <= PRISE);
+  if (pres) return { ids: [pres[0]], etoile: true };
+  const texte = id => CITATIONS.some(c => c.id === id && c.l?.some(i => { const p = i.startContainer.parentElement; return p && (haut.contains(p) || p.contains(haut)); }));
+  const aire = l => l.reduce((s, r) => s + (r[2] - r[0]) * (r[3] - r[1]), 0);
+  return { ids: places.filter(([id, l]) => l.some(r => x >= r[0] - 2 && x <= r[2] + 2 && y >= r[1] - 2 && y <= r[3] + 2) && texte(id)).sort((a, b) => aire(a[1]) - aire(b[1])).map(([id]) => id), etoile: false };
+}
+// Ce que le site rend cliquable lui revient : lien, bouton, champ, volet, ou tout élément sur lequel il montre une main.
+const auSite = e => !!e.closest("a[href],button,input,select,textarea,label,summary,video,audio,[role=button],[role=tab],[contenteditable]") || getComputedStyle(e).cursor === "pointer";
+
 let voulue = null;   // la proposition demandée avant que la page ait écrit son texte : on y va dès qu'elle paraît, sauf si le visiteur a pris la main
 let visee = 0, geste = false, dite = 0;   // geste : le visiteur fait défiler lui-même
 // Une place entière, pas un écart : c'est ce que Safari suit le mieux. « instant » passe outre le défilement animé que le site aurait choisi.
@@ -251,7 +285,7 @@ async function montrer(m) {
   for (const [i, ms] of (doux ? [600, 900] : [150, 450, 900, 1500]).entries()) {
     await pause(ms); if (moi !== visee || touche !== avant) return;
     const reste = ecart(); if (Math.abs(reste) > 60 && (reste < 0 || d.scrollTop + d.clientHeight < d.scrollHeight - 2)) aller(d, reste);
-    if (i === (doux ? 0 : 1)) { decouvrir(c); finir(); }
+    if (i === (doux ? 0 : 1)) { if (!LUI) decouvrir(c); finir(); }
   }
   function finir() {
     tour();
@@ -277,9 +311,16 @@ function brancher() {
   let survole = null, S = 0;
   addEventListener("pointermove", e => {
     if (e.pointerType === "touch" || e.buttons || S) return;
-    S = requestAnimationFrame(() => { S = 0; if (e.target === hote) { survole = null; return; } const id = dessous(e)[0] || null; if (id !== survole) { survole = id; dire("survol", { id }); } });
+    S = requestAnimationFrame(() => { S = 0; if (fini) return; if (e.target === hote) { survole = null; return; } const id = (LUI ? sousLui(e).ids : dessous(e))[0] || null; if (id !== survole) { survole = id; dire("survol", { id }); } });
   }, { capture: true, passive: true });
-  addEventListener("click", e => {
+  if (LUI) addEventListener("click", e => {
+    const { ids, etoile } = e.isTrusted && !e.button ? sousLui(e) : { ids: [] };
+    suivre();
+    if (!ids.length || (!etoile && (auSite(e.target) || String(getSelection())))) return;
+    if (etoile) { e.preventDefault(); e.stopImmediatePropagation(); }
+    dire("clic", { ids });
+  }, true);
+  else addEventListener("click", e => {
     const ids = e.isTrusted ? dessous(e) : [];
     if (ids.length) { e.preventDefault(); e.stopImmediatePropagation(); return dire("clic", { ids }); }
     const a = e.target.closest?.("a[href],area[href]"); suivre();
@@ -288,7 +329,7 @@ function brancher() {
     if (u.href.split("#")[0] === location.href.split("#")[0] || !/^https?:$/.test(u.protocol)) { if (!/^(https?|javascript):$/.test(u.protocol)) e.preventDefault(); return; }
     e.preventDefault(); dire("lien", { url: u.origin === location.origin ? regle.site + u.pathname + u.search + u.hash : u.href });
   }, true);
-  addEventListener("submit", e => e.preventDefault(), true);
+  if (!LUI) addEventListener("submit", e => e.preventDefault(), true);
   // Ce qui bouge : la page elle-même, une zone qui défile à part, un volet qui s'ouvre.
   let T = 0; const suivre = () => { const fin = performance.now() + 700; cancelAnimationFrame(T); const pas = () => { tour(); if (performance.now() < fin) T = requestAnimationFrame(pas); }; T = requestAnimationFrame(pas); };
   addEventListener("scroll", e => {

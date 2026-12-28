@@ -3,6 +3,8 @@
    couleurs claires restent lisibles. Une page de document est blanche en clair comme en sombre, elle garde donc la couleur claire. */
 .pg-page{--teinte:var(--cc);--filet:color-mix(in srgb,var(--teinte) 60%,var(--trace));--fort:color-mix(in srgb,var(--teinte) 70%,var(--trace))}
 .pg-page[data-vue=original]{--teinte:var(--cc-clair,var(--cc))}
+/* Texte clair sur fond sombre, sur le site d'un candidat (agent.js) : les couleurs du thème sombre. */
+.pg-trace.fonce{--teinte:var(--cc-nuit,var(--cc));--trace:#f4efe4;--signe-fond:#1d1b17;--rel-meme:#5cc49c;--rel-oppose:#ee8482;--rel-autre:#dba04c;--rel-categorie:#86b6d6;--rel-mixte:#c39be0;--rel-gris:#a39b8d;--filet:color-mix(in srgb,var(--teinte) 60%,var(--trace));--fort:color-mix(in srgb,var(--teinte) 70%,var(--trace))}
 :root:not([data-finition=brute]) .pg-trace:not([data-rel],.ailleurs)>.pg-forme{fill:color-mix(in srgb,var(--teinte) 8%,transparent);stroke:color-mix(in srgb,var(--filet) 62%,transparent)}
 :root:not([data-finition=brute]) .pg-trace:not([data-rel]).vu>.pg-forme{fill:color-mix(in srgb,var(--teinte) 17%,transparent);stroke:var(--fort);stroke-width:1.6}
 :root:not([data-finition=brute]) .pg-trace:not([data-rel]).garde>.pg-forme{fill:color-mix(in srgb,var(--teinte) 13%,transparent);stroke:var(--fort);stroke-width:2}

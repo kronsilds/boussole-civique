@@ -118,7 +118,7 @@ Contours affichés en 2 à 3 secondes à la première ouverture, puis en 1 à 2 
 
 **Limites.** C'est le site d'aujourd'hui, pas celui que l'Atlas a lu : la vue « Archive » reste la référence. Le script anti-robot de Cloudflare, chez Mélenchon et Attal, ne tourne pas dans le cadre ; si un site bloquait le relais pour cela, on ne contournerait pas. Les sites sont réellement visités : une page, ses fichiers, jamais les pages liées.
 
-**Pour une mise en ligne, c'est non en l'état.** Au moins les Républicains, Mélenchon et Attal (les quinze autres sites n'ont pas été examinés sur ce point) envoient une consigne qui interdit de montrer leurs pages dans une autre (`X-Frame-Options`, `frame-ancestors`). Le relais ne la transmet pas : sans conséquence pour un aperçu privé, sans cookie ni compte, mais ce serait passer outre en public. S'y ajoutent les droits sur les pages. L'option est refusée avec `--proxy` et `--reseau`, et le module n'est pas dans le paquet.
+**Pour une mise en ligne, c'est non en l'état.** Douze des dix-neuf sites, dont ceux des Républicains, de Mélenchon et d'Attal, envoient une consigne qui interdit de montrer leurs pages dans une autre (`X-Frame-Options`, `frame-ancestors` ; liste dans la [note sur les droits](programme_augmente_droits_2027.md), relevée le 2026-12-28). Le relais ne la transmet pas : sans conséquence pour un aperçu privé, sans cookie ni compte, mais ce serait passer outre en public. S'y ajoutent les droits sur les pages. L'option est refusée avec `--proxy` et `--reseau`, et le module n'est pas dans le paquet. Autre voie, à l'essai : une [extension de navigateur](extension_2027.md), où la personne est sur le site lui-même.
 
 ## Au téléphone
 
