@@ -199,7 +199,15 @@
     if (connue) await chrome.tabs.remove(ouvert).catch(() => {});
     await finMiroir();
   }
-  function inverser() { A.attendu = B.attendu = null; const a = A.tab, b = B.tab; LU = LU && (LU === "A" ? "B" : "A"); relier(A, b); relier(B, a); dessiner(); }
+  function inverser() { A.attendu = B.attendu = null; const a = A.tab, b = B.tab; LU = LU && (LU === "A" ? "B" : "A"); relier(A, b); relier(B, a); dessiner(); placer().catch(console.warn); }
+  // A est à gauche : à l'écran, les documents suivent leur lettre. Dans une vue partagée, changer l'ordre des onglets les échange sans la défaire ;
+  // sinon, ce sont les deux fenêtres qui changent de place, chacune gardant sa largeur.
+  async function placer() {
+    const [a, b] = await Promise.all([A, B].map(p => chrome.tabs.get(p.tab)));
+    if (a.windowId === b.windowId) return void (a.index > b.index && (await chrome.tabs.move(a.id, { index: b.index })));
+    const [f, g] = await Promise.all([a, b].map(t => chrome.windows.get(t.windowId)));
+    if (f.left > g.left) { await chrome.windows.update(f.id, { left: g.left }); await chrome.windows.update(g.id, { left: g.left + f.width }); }
+  }
 
   // ---------- dessiner ----------
   const petit = (texte, titre, action) => { const b = bouton(texte, action, "pg-btn pg-petit"); b.title = titre; b.setAttribute("aria-label", titre); return b; };

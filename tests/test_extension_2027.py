@@ -510,6 +510,21 @@ class SiteTests(Navigateur):
         self.attendre(lambda: {rel for rel, _ in self.traces(page).values()} == {None}, page)
         self.attendre(lambda: "Bob Bravo" in p.js("document.querySelector('.px-tete').innerText") and p.js("document.querySelectorAll('.px-face').length === 1"), page)
 
+    def test_miroir_inverser_echange_aussi_les_places(self):
+        """A reste a gauche. Ici, deux fenetres ; dans une vue partagee, l'onglet de droite passe avant l'autre."""
+        page, b, p = self.en_face()
+        places = "chrome.windows.getAll({ populate: true }).then(l => l.filter(f => f.tabs.length).map(f => [f.id, f.left, f.width]))"
+        avant = {i: (x, l) for i, x, l in p.js(places)}
+        gauche, droite = sorted(avant, key=lambda i: avant[i][0])[-2:]
+        p.js("document.querySelector('.px-tete [aria-label=\"Inverser A et B\"]').click()")
+        def echangees():
+            f = {i: (x, l) for i, x, l in p.js(places)}
+            return f[droite][0] < f[gauche][0] and (f[droite][1], f[gauche][1]) == (avant[droite][1], avant[gauche][1])
+        self.attendre(echangees, page)
+        self.assertEqual(p.js("document.querySelector('.px-face').getAttribute('aria-label')"), "En A : Dan Delta. Changer")
+        p.js("document.querySelector('.px-tete [aria-label=\"Inverser A et B\"]').click()")
+        self.attendre(lambda: {i: x for i, x, _ in p.js(places)}[gauche] == avant[gauche][0], page)
+
     def test_miroir_un_choix_dans_b_mene_a_au_meme_sujet(self):
         """Et rien ne revient en arriere : A, mene par B, ne reprend pas la main sur ce qui vient d'y etre choisi."""
         page, b, p = self.en_face()
