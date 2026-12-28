@@ -12,16 +12,6 @@
   // au doigt, on va droit à la place, puis on vérifie qu'on y est.
   const AU_DOIGT = TELEPHONE || matchMedia("(pointer: coarse)").matches, GLISSE = AU_DOIGT ? "auto" : DOUX;
   const ZOOMS = [50, 75, 100, 125, 150, 200, 250];
-  // Signes et mots : ceux de RELATIONS (reponses.js), et les cas que la carte dit par l'absence de trait.
-  const REL = new Map([...RELATIONS.map(([k, mots, signe]) => [k, { signe, mots }]),
-    ["mixte", { signe: "±", mots: "Résultat différent selon la question" }],
-    ["sans", { signe: "?", mots: "Même sujet, réponses non comparables" }],
-    ["noq", { signe: "?", mots: "Même sujet, sans question commune" }]]);
-  const SENS = { sans: "L’une des deux propositions au moins n’a pas de réponse classée sur une question commune. Ce n’est ni un accord, ni un désaccord.",
-    noq: "L’Atlas ne pose pas de question sur ce sujet : il ne dit pas si les deux propositions s’accordent.",
-    categorie: "Une catégorie descriptive n’a pas de catégorie opposée : la partager ne suffit pas à établir un accord.",
-    meme: "Une même catégorie ne veut pas dire une même mesure : lisez les deux extraits.",
-    mixte: "Le sujet a plusieurs questions, et les réponses ne se rapprochent pas de la même façon : voyez chacune." };
   const RAISONS = { lu_sur_image: "texte lu sur l’image de la page, sans place exacte", texte_different: "document lu autrement que le texte collecté",
     cachee: "présent dans le fichier, mais invisible sur la page", hors_page: "dans le titre de la page, pas dans son contenu", page_pivotee: "page tournée",
     citation_absente: "citation introuvable à la place notée",
@@ -52,16 +42,14 @@
   // Une reprise ou une fiche incluse se lit avec l'analyse de sa fiche de référence, comme partout sur le site. Un passage sans
   // mesure, ou pas encore classé, n'est comparé à rien.
   const lue = p => (p.ro ? p.ref || null : p);
-  const sujetDe = p => { const s = p && lue(p)?.st; return s && sujets().has(s) ? s : null; };
+  // Relations, comparaison, jauges et absences : programme_miroir.js, le même code que dans l'extension de navigateur.
+  const { REL, lettre } = Miroir;
+  const M = Miroir.entre({ A: V.A, B: V.B, lue, c: p => fiche(p).c, propositions: p => fiche(p).propositions, ligne: x => lignePubliee(x), ficheDe: x => ficheDe(x), total: (c, s) => INDEX.sujets[c]?.[s] || 0,
+    carte: a => versCarte(a, true), entiere: p => { V.lu = p.cote; dessinerFiche(); }, dansA: x => epingler(V.A, x.id, { viser: true, suivre: false }), lieu: "ce document" });
+  const { sujetDe, relationDe, comparer } = M;
   const jour = d => dateFr((d || "").slice(0, 10));
   const nomDoc = d => (d.ancienne ? `Version du ${jour(d.collecte)} : ` : "") + d.titre.replace(/\s*\(.*$/, "").slice(0, 70);
   const docs = () => INDEX.documents;
-
-  function relationDe(a, b) {
-    const s = sujetDe(a);
-    if (!s || s !== sujetDe(b)) return null;
-    return questionsDe(s) ? relation(lue(a), lue(b)) : "noq";
-  }
 
   // ---------- données ----------
   async function ouvrirFiche(cle) {
@@ -799,33 +787,13 @@
     OUVERTS.add(p.doc);
     Formes.ecrire(ici.map(([f]) => f));
   }
-  // États des contours : gardé, aperçu, et dans le document B la relation à la proposition lue dans A.
-  function etatDe(p) {
-    const a = enMiroir() && p === V.B ? vu(V.A) : null, s = sujetDe(a);
-    return id => {
-      const x = de(p, id), rel = a && x && relationDe(a, x), R = REL.get(rel);
-      return x && { garde: x.id === p.prop, vu: x.id === p.survol, sans: !lue(x), ailleurs: !!s && !rel, ...(R ? { rel, signe: R.signe } : {}), mots: x.title + (R ? `. ${R.mots}` : ""), rang: x.i };
-    };
-  }
+  const etatDe = p => { const etat = M.etats(enMiroir() && p === V.B ? vu(V.A) : null); return id => { const x = de(p, id); return x && { garde: x.id === p.prop, vu: x.id === p.survol, ...etat(x), rang: x.i }; }; };
   const etatsDe = p => { const etat = etatDe(p); return Object.fromEntries(fiche(p).propositions.map(x => [x.id, etat(x.id)])); };
   function colorer(p) {
     if (p.site && fiche(p)) return p.site.dire("etats", { etats: etatsDe(p), contours: V.contours });
     Formes.peindre(p.defile.querySelectorAll(".pg-trace"), etatDe(p), fiche(p)?.direct ? g => g.closest(".pg-page").dataset.n : null);
   }
-  function cles() {
-    const box = V.B.cles, a = vu(V.A), s = sujetDe(a);
-    if (!box || !fiche(V.B)) return;
-    box.replaceChildren();
-    if (!a) return void box.append(creer("span", "muted", "Choisissez une proposition dans A : celles du même sujet ressortent ici."));
-    if (!s) return void box.append(creer("span", "muted", lue(a) ? "Cette proposition n’est rangée dans aucun sujet." : "Ce passage de A n’est pas une mesure : rien à comparer."));
-    const par = new Map();
-    for (const x of fiche(V.B).propositions) { const r = relationDe(a, x); if (r) (par.get(r) || par.set(r, []).get(r)).push(x); }
-    if (!par.size) return void box.append(creer("span", "pg-rel vide", "Aucune proposition sur ce sujet dans ce document"));
-    for (const [r, { signe, mots }] of REL) if (par.has(r)) {
-      const l = par.get(r), b = bouton("", () => epingler(V.B, l[(l.findIndex(x => x.id === V.B.prop) + 1) % l.length].id, { viser: true }), "pg-rel");
-      b.dataset.rel = r; b.append(creer("b", "", signe), `${mots} · ${l.length}`); b.title = l.length > 1 ? "Aller à la suivante" : "Y aller"; box.append(b);
-    }
-  }
+  const cles = () => { if (V.B.cles && fiche(V.B)) M.cles(V.B.cles, vu(V.A), V.B.prop, id => epingler(V.B, id, { viser: true })); };
 
   // ---------- lire, garder, suivre ----------
   let APERCU_T = 0;
@@ -985,7 +953,6 @@
   let PRET = false;   // l'export complet est lu ; les contours, eux, ne l'attendent pas
   const lignePubliee = x => (x ? PAR_UID.get(x.id) || null : null);
   const ficheDe = x => porteuse(lignePubliee(x));   // une reprise ouvre la fiche de sa référence, comme sur la carte
-  const lettre = p => { const e = creer("span", "pg-lettre", p.cote); e.title = `Document ${p.cote}`; return e; };
   const LU = new Map();   // où on en était dans chaque fiche : survoler un contour puis revenir ne fait pas perdre sa ligne
   function dessinerFiche() {
     const a = vu(V.A), b = enMiroir() ? vu(V.B) : null, lu = enMiroir() ? V.lu : "A", x = lu === "B" ? b : a, box = $("detail"), corps = $("detailCorps");
@@ -1126,89 +1093,6 @@
     }
     box.append(creer("h2", "guide-titre", "Lire ce programme"), pas, creer("h4", "fiche-groupe", nbProps(d.propositions.length - sans.length) + ", dans l’ordre du document"), liste);
     if (sans.length) { const u = creer("ul"); for (const x of sans) u.append(creer("li", "", `${x.title} : ${raison(x)}`)); box.append(replie("sans-place", `${nbProps(sans.length)} sans place connue`, u)); }
-  }
-
-  // ---------- deux passages en regard, avec les blocs de la même fiche ----------
-  function verdict(rel, petit) {
-    const { signe, mots } = REL.get(rel), e = creer("div", "sj-rel pg-verdict" + (petit ? " petit" : "")), b = creer("b"); e.dataset.rel = rel;
-    b.append(creer("span", "pg-signe-mot", signe), " " + mots); e.append(b); return e;
-  }
-  function comparer(box, a, b) {
-    const s = sujetDe(a), su = s && sujets().get(s), rel = relationDe(a, b), c = p => fiche(p).c, ref = lignePubliee(a || b);
-    enteteFiche(box, { c: c(V.A), t: su?.t || ref.t, st: "", titre: su ? su.label : a ? "Passage sans sujet" : "Choisissez une proposition dans A" });
-    // l'en-tête de la fiche, avec ses deux auteurs
-    const qui = box.head.querySelector(".fil-qui"), autre = { head: creer("div") };
-    enteteFiche(autre, { c: c(V.B), t: su?.t || ref.t, titre: "B" });
-    const nomB = creer("p", "fil-titre fil-haut fil-qui"); nomB.append(lettre(V.B), autre.head.querySelector(".fil-qui > *"));
-    qui.prepend(lettre(V.A)); qui.after(nomB);
-    if (rel) questions(box, ficheDe(a), ficheDe(b), rel);
-    for (const [p, x] of [[V.A, a], [V.B, b]]) {
-      const abs = p === V.B && !x && s && absence(s);
-      if (abs) { box.append(abs); continue; }
-      const d = creer("div", "pg-cote"), h = creer("h4", "fiche-groupe"), q = lignePubliee(x);
-      h.append(lettre(p), etoileEl(c(p)), candName(c(p))); d.append(h); couleurFiche(d, c(p));
-      if (q) { const t = creer("p", "fiche-texte"); t.append(creer("b", "", q.title)); d.append(t); extraitDetail(d, q); d.append(bouton("Lire la fiche entière", () => { V.lu = p.cote; dessinerFiche(); }, "linkbtn contexte")); }
-      else d.append(creer("p", "muted", "Aucune proposition choisie."));
-      box.append(d);
-    }
-    if (a && b && s !== sujetDe(b)) {
-      const t = sujetDe(b), x = t && fiche(V.A).propositions.find(x => x.f.length && sujetDe(x) === t);
-      box.append(creer("p", "muted", t ? `Autre sujet dans B : ${sujets().get(t).label}. Rien n’est comparé.` : "Le passage de B n’a pas de sujet : rien n’est comparé."));
-      if (x) box.append(bouton("Suivre ce sujet dans A", () => epingler(V.A, x.id, { viser: true, suivre: false }), "sj-btn"));
-    }
-    if (rel) jauges(box, ficheDe(a), ficheDe(b));
-    if (!s) return;
-    const actions = creer("div", "sj-actions"), tous = creer("a", "sj-btn", "Comparer les candidats sur ce sujet"), page = lienPage(su);
-    tous.href = versCarte(a, true); actions.append(...[tous, page].filter(Boolean)); box.append(actions);
-  }
-  // Question par question, comme dans la fiche d'une proposition. Un silence n'est pas une réponse : il garde ses mots.
-  function questions(box, a, b, rel) {
-    const qs = questionsDe(a.st) || [], regles = creer("div");
-    box.append(creer("h4", "fiche-groupe", qs.length ? "Classement par l’Atlas" : "Le même sujet"));
-    if (qs.length) box.append(noteCodage());
-    box.append(verdict(rel), creer("p", "muted sj-regle", SENS[rel] || "Le même sujet, pas forcément le même avis."));
-    const mot = (x, Q, i) => Q.options[x.rp?.[i]] || { N: SILENCES.indeterminees[0](), X: "Ne touche pas à cette question" }[x.rp?.[i]] || SILENCES.nonLues[0]();
-    qs.forEach((Q, i) => {
-      const r = relation(a, b, Q.cle || String(i + 1)), d = creer("div", "sj-reponse");
-      d.append(creer("span", "", Q.question));
-      for (const [p, x] of [[V.A, a], [V.B, b]]) { const e = creer(x.rp?.[i] in Q.options ? "b" : "span", "pg-rep"); e.append(lettre(p), creer("span", "", mot(x, Q, i))); d.append(e); }
-      box.append(d);
-      if (qs.length > 1) box.append(verdict(r, true));
-      if (Q.camps?.length >= 2) regles.append(creer("p", "muted sj-regle", (Q.court || Q.question) + " · " + texteCamps(Q) + "."));
-    });
-    if (regles.childNodes.length) box.append(replie("regles", "Comment lire les rapprochements ?", regles));
-  }
-  // La jauge de la fiche (slider), avec les deux propositions sur la même piste : chacune un rond, de la couleur de son candidat.
-  function jauges(box, a, b) {
-    const zone = creer("div"), reste = creer("div"), autres = [], notes = k => [[V.A, a], [V.B, b]].map(([p, x]) => [p, x, AXES[k].get(x)]);
-    for (const k of tousLesAxes([])) {
-      const l = notes(k), [premier, second] = l.filter(([, , v]) => v != null);
-      if (!premier) continue;
-      const s = slider(k, { value: premier[2], p: premier[1] }), mots = l.map(([p, , v]) => `${p.cote} ${v == null ? "sans note" : motAxe(k, v)}`);
-      if (second) s.querySelector(".sl-track").append(slider(k, { value: second[2], p: second[1] }).querySelector(".sl-mark"));
-      [premier, second].filter(Boolean).forEach(([p, x], i) => { const m = s.querySelectorAll(".sl-mark")[i]; m.style.setProperty("--cand", candColor(x.c)); m.dataset.cote = p.cote; });
-      s.querySelector(".sl-val").textContent = mots.join(" · ");
-      s.setAttribute("aria-label", `${uiOf(k).title}, de « ${uiOf(k).poles[0]} » à « ${uiOf(k).poles[1]} ». ${mots.join(". ")}`);
-      if (AXES_RANGEES.includes(k)) zone.append(s); else { reste.append(s); autres.push(uiOf(k).title); }
-    }
-    if (!zone.childNodes.length && !autres.length) return;
-    if (!zone.childNodes.length) zone.append(creer("p", "muted", "Aucune note d’orientation. Une absence de note n’est pas une position neutre."));
-    const cle = creer("p", "sl-cle");
-    for (const [p, x] of [[V.A, a], [V.B, b]]) { const e = creer("span"), r = creer("span", "sl-rond"); r.style.setProperty("--cand", candColor(x.c)); e.append(r, `${p.cote}, ${candShort(x.c)}`); cle.append(e); }
-    box.append(creer("h4", "fiche-groupe", "Où elles se placent"), zone, cle);
-    if (autres.length) box.append(repliAnalyse("axes", "Autres axes", autres.join(" · "), reste));
-  }
-  // Trois absences différentes : pas dans ce document, pas dans les documents lus, et jamais « pas de position ».
-  function absence(s) {
-    const c = fiche(V.B).c, nom = CANDS.get(c).name, total = INDEX.sujets[c]?.[s] || 0, su = sujets().get(s);
-    if (fiche(V.B).propositions.some(x => sujetDe(x) === s)) return null;
-    const d = creer("div", "pg-absence"), h = creer("h4", "fiche-groupe");
-    h.append(lettre(V.B), etoileEl(c), nom); d.append(h, creer("p", "fiche-texte", "Aucune proposition sur ce sujet dans ce document."));
-    if (total) {
-      d.append(creer("p", "muted", `Dans l’ensemble des textes de ${nom} lus par l’Atlas : ${nbProps(total)}.`));
-      if (su.page) { const a = creer("a", "", "Les lire"); a.href = `/themes/${su.t}/${s}#c-${c}`; d.lastChild.append(" ", a); }
-    } else d.append(creer("p", "muted", `Aucune non plus dans les autres textes de ${nom} lus par l’Atlas. Cela ne dit pas que ${nom} n’a pas de position : elle peut être ailleurs.`));
-    return d;
   }
 
   // ---------- les commandes de la fiche, ici ----------

@@ -30,6 +30,10 @@ const aller=(u,h)=>{history.pushState({},'',u);document.querySelector('h1').text
 hors.onclick=()=>aller('/contact','Contact');passer.onclick=()=>{aller('/delta','Dan Delta');const p=document.createElement('p');p.textContent='Isoler tous les logements du pays en dix ans.';document.querySelector('h1').after(p)}</script></body></html>"""
 
 
+AUTRE = """<!doctype html><html lang="fr"><head><title>Autre</title></head><body><h1>Le programme de Dan Delta</h1><div style="height:1500px"></div>
+<p id="d2">Baisser tous les impots.</p><div style="height:900px"></div></body></html>"""
+
+
 @unittest.skipUnless(OUTILS, "pdfplumber, pypdfium2 et Pillow sont facultatifs")
 class Dossier(unittest.TestCase):
     @classmethod
@@ -37,6 +41,12 @@ class Dossier(unittest.TestCase):
         cls.dir = Path(tempfile.mkdtemp())
         cls.addClassCleanup(shutil.rmtree, cls.dir, ignore_errors=True)
         cls.cles = X.atelier(cls.dir)
+        # un second candidat sur le meme sujet, dans une page web : de quoi faire un miroir
+        docs = PR.lire(cls.dir / "corpus_programmes/manifest.json")["documents"]
+        liste = PR.lire(cls.dir / PR.LISTE)
+        autre = PR.fiche_de(next(d["content_hash"] for k, d in docs.items() if k.startswith("61")), PR.Sources(cls.dir))
+        X.ecrire(cls.dir / PR.LISTE, {**liste, "documents": [*liste["documents"], autre]})
+        cls.cles["autre"] = autre["cle"]
         X.generer(cls.dir)
         with unittest.mock.patch.object(EX, "SITES", ("exemple.invalid",)):
             cls.fichiers = EX.fichiers(cls.dir, ("exemple.invalid",), ATLAS)
@@ -49,6 +59,7 @@ class ContenuTests(Dossier):
         m = json.loads(self.fichiers["manifest.json"])
         self.assertEqual(m["permissions"], ["sidePanel"])
         self.assertEqual([c["matches"] for c in m["content_scripts"]], [["https://exemple.invalid/*", "https://www.exemple.invalid/*"]])
+        self.assertEqual(m["side_panel"], {"default_path": "panneau.html"})
         for cle in ("host_permissions", "optional_permissions", "optional_host_permissions", "web_accessible_resources", "externally_connectable"):
             self.assertNotIn(cle, m)
         csp = m["content_security_policy"]["extension_pages"]
@@ -89,7 +100,7 @@ class ContenuTests(Dossier):
 
     def test_les_pages_se_retrouvent_par_leur_adresse(self):
         p = json.loads(self.fichiers["donnees/pages.json"])
-        self.assertEqual(set(p["adresses"].values()), {self.cles["web"], self.cles["delta"]})   # jamais le PDF
+        self.assertEqual(set(p["adresses"].values()), {self.cles["web"], self.cles["delta"], self.cles["autre"]})   # jamais le PDF
         for url in ("https://www.exemple.invalid/web/", "https://exemple.invalid/web#haut"):
             self.assertEqual(EX.adresse_nue(url), "exemple.invalid/web")
         self.assertTrue(all("ou" not in x for x in p["pages"]))   # dit seulement quand deux pages ont le meme titre
@@ -117,6 +128,16 @@ class ContenuTests(Dossier):
         page = EX.reunir([deux, une])
         self.assertEqual((page["cle"], [p["id"] for p in page["propositions"]]), ("x-1", ["m1", "m2"]))
         self.assertEqual([f["q"] for f in page["propositions"][0]["f"]], ["a", "c"])
+
+    def test_de_quoi_choisir_le_second_document(self):
+        """Les sujets de chaque page, ceux d'un candidat dans tous ses textes, et ou lire une proposition : des comptes et des identifiants."""
+        pages = {p["cle"]: p for p in json.loads(self.fichiers["donnees/pages.json"])["pages"]}
+        self.assertEqual(pages[self.cles["autre"]]["s"], {"impots": 1})
+        self.assertEqual(pages[self.cles["web"]]["s"]["impots"], 4)   # la reprise compte avec sa reference
+        m = json.loads(self.fichiers["donnees/miroir.json"])
+        self.assertEqual(set(m), {"sujets", "propositions"})
+        self.assertEqual((m["sujets"]["d"]["impots"], m["propositions"]["m-d-2"]), (1, [self.cles["autre"]]))
+        self.assertNotIn("sujets", json.loads(self.fichiers[f"donnees/pages/{self.cles['web']}.json"]))
 
     def test_un_autre_dossier_n_est_jamais_efface(self):
         autre = self.dir / "autre"
@@ -178,11 +199,11 @@ class SiteTests(Dossier):
         if not Path(executable).is_file():
             raise unittest.SkipTest("Chromium absent, installer le navigateur Playwright ou définir PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
         cls.ctx = pw.chromium.launch_persistent_context(str(cls.dir / "profil"), executable_path=executable, headless=False, no_viewport=True, locale="fr-FR", args=[
-            "--headless=new", "--window-size=1300,900", f"--disable-extensions-except={cls.ext}", f"--load-extension={cls.ext}"])
+            "--headless=new", "--screen-info={1900x1000}", "--window-size=1300,900", f"--disable-extensions-except={cls.ext}", f"--load-extension={cls.ext}"])
         cls.addClassCleanup(cls.ctx.close)
         cls.demandes = []
         cls.ctx.on("request", lambda r: cls.demandes.append(r.url))
-        cls.ctx.route("**/*", lambda r: r.fulfill(content_type="text/html; charset=utf-8", body=CORPS if r.request.url.endswith("/web") else X.DELTA))
+        cls.ctx.route("**/*", lambda r: r.fulfill(content_type="text/html; charset=utf-8", body=CORPS if r.request.url.endswith("/web") else AUTRE if r.request.url.endswith("/autre") else X.DELTA))
 
     def ouvrir(self, chemin="/web"):
         page = self.ctx.new_page()
@@ -193,7 +214,14 @@ class SiteTests(Dossier):
         page.goto(SITE + chemin)
         self.attendre(lambda: page.locator("atlas-porte").count() and page.locator("atlas-contours").count(), page)
         page.wait_for_timeout(700)   # les contours se posent au tour suivant
-        return page, Panneau(page)
+        p = Panneau(page)
+        self.addCleanup(self.fermer_panneau, page, p)   # il est a la fenetre : il survivrait au test
+        return page, p
+
+    def fermer_panneau(self, page, p):
+        if not page.is_closed() and p.ouvert():
+            p.cdp.send("Target.closeTarget", {"targetId": p.ouvert()[0]})
+            self.attendre(lambda: not p.ouvert(), page)
 
     def attendre(self, condition, page, duree=8000):
         for _ in range(duree // 100):
@@ -290,8 +318,102 @@ class SiteTests(Dossier):
         self.attendre(lambda: "Isolation" in p.js("document.body.innerText"), page)
         self.assertEqual(page.evaluate("['atlas-contours','atlas-porte'].map(n => document.querySelectorAll(n).length)"), [1, 1])
         page.locator("#hors").click()
-        self.attendre(lambda: not p.ouvert() and not page.locator("atlas-porte, atlas-contours").count(), page)
+        self.attendre(lambda: "Aucune proposition de l’Atlas dans cet onglet" in p.js("document.body.innerText") and not page.locator("atlas-porte, atlas-contours").count(), page)
         self.assertEqual(self.erreurs, [])
+
+    # --- miroir
+
+    def traces(self, page):
+        """Contours d'une page : identifiant -> (relation, classes). Le protocole de Chrome voit dans l'arbre ferme, le site non."""
+        def noeuds(n):
+            yield n
+            for k in ("children", "shadowRoots"):
+                for x in n.get(k, ()):
+                    yield from noeuds(x)
+        out = {}
+        cdp = page.context.new_cdp_session(page)
+        for n in noeuds(cdp.send("DOM.getDocument", {"depth": -1, "pierce": True})["root"]):
+            a = dict(zip(*[iter(n.get("attributes", []))] * 2))
+            if "pg-trace" in a.get("class", "").split():
+                out[a["data-id"]] = (a.get("data-rel"), set(a["class"].split()) - {"pg-trace"})
+        cdp.detach()
+        return out
+
+    def en_face(self, titre="Impôt sur la fortune"):
+        """La page de Bob, une proposition gardee, puis Dan en face, choisi parmi ceux qui parlent du sujet."""
+        page, p = self.ouvrir()
+        page.mouse.click(page.evaluate("innerWidth") - 16, page.evaluate("innerHeight") * .38 + 22)
+        self.attendre(p.ouvert, page)
+        self.attendre(lambda: p.js("document.querySelectorAll('.pg-liste li button').length") == 4, page)
+        p.js(f"[...document.querySelectorAll('.pg-liste li button')].find(b => b.textContent === {json.dumps(titre)}).click()")
+        self.attendre(lambda: p.js("!!document.querySelector('.pg-ailleurs button')"), page)
+        p.js("document.querySelector('.px-tete button').click()")
+        self.assertIn("Qui mettre en face de Bob Bravo", p.js("document.querySelector('#detail').innerText"))
+        p.js("[...document.querySelectorAll('#detail .pg-ailleurs button')].find(b => b.textContent.includes('Delta')).click()")
+        self.attendre(lambda: any(x.url.endswith("/autre") for x in self.ctx.pages), page)
+        b = next(x for x in self.ctx.pages if x.url.endswith("/autre"))
+        self.addCleanup(lambda: b.is_closed() or b.close())
+        self.attendre(lambda: p.js("!!document.querySelector('.pg-verdict')"), page)
+        return page, b, p
+
+    def test_miroir_compare_et_colore_le_second_site(self):
+        page, b, p = self.en_face()
+        texte = p.js("document.querySelector('#detail').innerText")
+        for mots in ("Bob Bravo", "Dan Delta", "Catégorie de réponse opposée", "Créer ou relever", "Supprimer", "non vérifié par une personne"):
+            self.assertIn(mots.lower(), texte.lower())
+        self.attendre(lambda: self.traces(b).get("m-d-2", (None,))[0] == "oppose", page)
+        self.assertIn("garde", self.traces(b)["m-d-2"][1])
+        self.assertEqual({rel for rel, _ in self.traces(page).values()}, {None})   # les couleurs de relation ne sont que dans B
+        self.attendre(lambda: b.evaluate("(() => { const r = d2.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight })()"), page)
+        # une autre proposition de A : B suit, et la couleur change
+        page.mouse.click(*self.dans(page, "#p1"))
+        self.attendre(lambda: self.traces(b)["m-d-2"][0] == "meme", page)
+        self.attendre(lambda: "Même catégorie de réponse" in p.js("document.querySelector('.pg-verdict').innerText"), page)
+        self.assertEqual({u for u in self.demandes if not u.endswith("/favicon.ico")}, {SITE + "/web", SITE + "/autre"})
+        self.assertEqual(self.erreurs, [])
+
+    def test_miroir_inverse_puis_quitte_en_gardant_l_onglet_d_origine(self):
+        page, b, p = self.en_face()
+        p.js("document.querySelector('.px-tete [aria-label=\"Inverser A et B\"]').click()")
+        self.attendre(lambda: self.traces(page).get("m-b-2", (None,))[0] == "oppose" and self.traces(b)["m-d-2"][0] is None, page)
+        p.js("document.querySelector('.px-tete [aria-label=\"Quitter le miroir\"]').click()")
+        self.attendre(b.is_closed, page)
+        self.assertFalse(page.is_closed())
+        self.attendre(lambda: {rel for rel, _ in self.traces(page).values()} == {None}, page)
+        self.attendre(lambda: "Bob Bravo" in p.js("document.querySelector('.px-tete').innerText") and p.js("!document.querySelector('.px-face')"), page)
+
+    def test_miroir_s_arrete_si_le_second_onglet_est_ferme(self):
+        page, b, p = self.en_face()
+        b.close()
+        self.attendre(lambda: p.js("!document.querySelector('.px-face')") and "Impôt sur la fortune" in p.js("document.querySelector('#detail').innerText"), page)
+        self.assertEqual(self.erreurs, [])
+
+    def test_miroir_dans_la_meme_fenetre_quand_le_navigateur_le_permet(self):
+        """Chrome 155 et suivants. Le Chromium des tests est plus ancien : la commande est remplacee, on verifie ce qu'on lui demande."""
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p2"))
+        self.fiche(page, p)
+        p.js("chrome.tabs.createSplit = async l => { window.DEMANDE = await Promise.all(l.map(async id => { const t = await chrome.tabs.get(id); return [t.index, t.windowId, t.active] })); return 7 }; 1")
+        self.attendre(lambda: p.js("!!document.querySelector('.pg-ailleurs button')"), page)
+        fenetres, avant = p.js("chrome.windows.getAll().then(l => l.length)"), len(self.ctx.pages)
+        p.js("document.querySelector('.pg-ailleurs button').click()")
+        self.attendre(lambda: p.js("!!window.DEMANDE"), page)
+        (i, f, actif), (j, g, second) = p.js("DEMANDE")
+        self.assertEqual((j, g, actif, second, p.js("chrome.windows.getAll().then(l => l.length)")), (i + 1, f, True, False, fenetres))
+        self.attendre(lambda: len(self.ctx.pages) == avant + 1, page)
+        b = self.ctx.pages[-1]
+        self.addCleanup(lambda: b.is_closed() or b.close())
+        b.goto(SITE + "/autre")   # le faux site n'est pas servi a un onglet ouvert derriere : la page arrive en retard, le panneau s'y branche
+        self.attendre(lambda: self.traces(b).get("m-d-2", (None,))[0] == "oppose", page)
+
+    def test_un_programme_en_pdf_se_compare_dans_l_atlas(self):
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p2"))
+        self.fiche(page, p)
+        p.js("document.querySelector('.px-tete button').click()")
+        lien = p.js("[...document.querySelectorAll('.px-tous a')].map(a => a.href)")
+        self.assertEqual(lien, [f"{ATLAS}/programme/{self.cles['web']}?proposition=m-b-2&miroir={self.cles['pdf']}"])
+        self.assertNotIn("Bob Bravo", p.js("document.querySelector('.px-tous').innerText"))   # pas en face de soi-meme
 
 
 if __name__ == "__main__":

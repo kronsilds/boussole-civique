@@ -52,7 +52,7 @@ Quand la place n'est pas sûre, il n'y a pas de contour et la fiche en donne la 
 
 - [programmes_2027.py](../../programmes_2027.py) : prépare tout, hors ligne (`plan`, `generer`, `controler`, `ressources`, `ajouter`). Demande pdfplumber, pypdfium2 et Pillow.
 - [programmes_site_2027.py](../../programmes_site_2027.py) : routes `/programme/…`, bibliothèque standard seule.
-- `web/constellation/programme.js`, `programme_formes.js`, `programme.css` : la page. `programme_liens.js` : les liens depuis la carte.
+- `web/constellation/programme.js`, `programme_formes.js`, `programme.css` : la page. `programme_miroir.js` : la comparaison de deux passages, commune avec l'extension de navigateur. `programme_liens.js` : les liens depuis la carte.
 - `donnees/programmes_2027.json` : la liste versionnée (adresse, empreinte, date ; aucun texte).
 - `donnees/programmes/` : ce qui est généré (11,4 Mo), ignoré par git.
 - Tests : `tests/test_programmes_2027.py` (31) et `tests/test_programme_interface_2027.py` (24, dans un navigateur), sur un petit dossier fabriqué.

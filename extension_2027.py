@@ -41,9 +41,9 @@ SITES = ("attalpresident.fr", "budget2027.fr", "debout-la-france.fr", "edouardph
 TITRES = {"attalpresident.fr/programme/france-puissante": "Une France puissante", "edouardphilippe.fr/programme": "Le programme"}   # plusieurs documents, un titre
 MEDIAS = {"lcp.fr"}   # un media, pas le site d'un candidat : seulement ses pages connues
 SORTIE, ATLAS = "runs/extension_atlas", "http://127.0.0.1:8032"
-NOM, VERSION = "Atlas des programmes 2027 (essai)", "0.2.0"
+NOM, VERSION = "Atlas des programmes 2027 (essai)", "0.3.0"
 COMMUNS = RL.SCRIPTS   # ancrage, formes, finition, agent
-SCRIPTS_FICHE = tuple(s for s in PG.SCRIPTS if not s.startswith("programme_") and s != "programme.js") + ("programme_liens.js",)
+SCRIPTS_FICHE = tuple(s for s in PG.SCRIPTS if not s.startswith("programme_") and s != "programme.js") + ("programme_liens.js", "programme_miroir.js")
 FEUILLES_FICHE = (*PG.FEUILLES, "programme.css")
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self'; "
        "base-uri 'none'; form-action 'none'")
@@ -76,6 +76,7 @@ def manifeste(sites: tuple[str, ...], adresses: Iterable[str] = ()) -> dict[str,
             "content_scripts": [{"matches": ou, "js": ["contenu.js"], "run_at": "document_idle"}],
             # Panneau lateral du navigateur, a cote du site : aucun fichier de l'extension n'est ouvert aux pages.
             "permissions": ["sidePanel"],
+            "side_panel": {"default_path": "panneau.html"},
             "content_security_policy": {"extension_pages": CSP}}
 
 
@@ -144,7 +145,7 @@ def fichiers(racine: Path, sites: tuple[str, ...], atlas: str) -> dict[str, byte
     adresses = {a: reunir(g) | ({"titre": TITRES[a]} if a in TITRES else {}) for a, g in groupes.items()}
     pages = {p["cle"]: p for p in adresses.values()}
     # Un PDF s'ouvre dans le lecteur du navigateur, ou rien ne se dessine : il se lit dans l'Atlas.
-    pdf = [{"c": d["c"], "titre": d["titre"], "url": f"{atlas}{PG.RACINE}{cle}", "n": sum(bool(p["f"]) for p in d["propositions"]), "pdf": 1}
+    pdf = [{"cle": cle, "c": d["c"], "titre": d["titre"], "url": f"{atlas}{PG.RACINE}{cle}", "n": sum(bool(p["f"]) for p in d["propositions"]), "pdf": 1, "s": pg.sujets_de(cle)}
            for cle, d in lisibles(pg, "pdf").items() if set(sites) == set(SITES) or d["c"] in {p["candidat"]["id"] for p in pages.values()}]
     js = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     # Un livre en ligne a un seul titre pour toutes ses pages : la fin de l'adresse dit alors laquelle.
@@ -152,10 +153,20 @@ def fichiers(racine: Path, sites: tuple[str, ...], atlas: str) -> dict[str, byte
     ou = lambda p: {"ou": " › ".join(unquote(urlsplit(p["url"]).path).strip("/").replace("-", " ").split("/")[-2:])} if titres[p["candidat"]["id"], p["titre"]] > 1 else {}
     candidats = sorted({c: pg.corpus.candidats[c]["name"] for c in {p["candidat"]["id"] for p in pages.values()} | {p["c"] for p in pdf}}.items(),
                        key=lambda x: PC.cle_nom(pg.corpus.candidats[x[0]]))
+    # Pour choisir le second document du miroir : les sujets de chaque page, ceux de chaque candidat dans tous ses textes, et ou lire une proposition.
+    sujets, places = pg.index()["sujets"], {}
+    for cle, p in pages.items():
+        vus: dict[str, set[str]] = {}
+        for x in p["propositions"]:
+            places.setdefault(x["id"], []).append(cle)
+            if (r := pg.corpus.porteuse(x["id"])) and r.get("st"):
+                vus.setdefault(r["st"], set()).add(r["id"])
+        p["sujets"] = {s: len(l) for s, l in sorted(vus.items())}
     out = {"manifest.json": json.dumps(manifeste(sites, adresses), ensure_ascii=False, indent=1).encode("utf-8"), "contenu.js": contenu().encode("utf-8"),
            "panneau.html": panneau(pictos).encode("utf-8"), "couleurs.css": PC.COULEURS.strip().encode("utf-8"), "adresse.js": f"const ATLAS = {json.dumps(atlas)};\n".encode("utf-8"),
-           "donnees/pages.json": js({"adresses": {a: p["cle"] for a, p in adresses.items()}, "candidats": [{"id": i, "name": n} for i, n in candidats],
-                                     "pages": [{"c": p["candidat"]["id"], "titre": p["titre"], "url": p["url"], "n": len(p["propositions"]), **ou(p)} for p in pages.values()] + pdf}),
+           "donnees/pages.json": js({"adresses": {a: p["cle"] for a, p in adresses.items()}, "candidats": [{"id": i, **{k: pg.corpus.candidats[i].get(k) for k in ("name", "last_name", "color", "color_sombre", "status")}} for i, _ in candidats],
+                                     "pages": [{"cle": c, "c": p["candidat"]["id"], "titre": p["titre"], "url": p["url"], "n": len(p["propositions"]), "s": p.pop("sujets"), **ou(p)} for c, p in pages.items()] + pdf}),
+           "donnees/miroir.json": js({"sujets": sujets, "propositions": places}),
            "donnees/atlas.json.gz": gzip.compress(export, 9, mtime=0)}
     out |= {f"donnees/pages/{c}.json": js(p) for c, p in pages.items()}
     out |= {f.name: f.read_bytes() for f in sorted(SOURCES.iterdir()) if f.is_file() and f.name != "porte.js"}

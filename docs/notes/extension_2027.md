@@ -75,16 +75,25 @@ En tout, 2 477 propositions sur 2 484. Une erreur de script vue une fois chez Ho
 - Pour aller à un passage rangé dans un volet fermé du site, elle ouvre ce volet, comme le ferait un clic.
 - Peu de monde installera une extension : elle complète le site, elle ne le remplace pas.
 
-## Un mode miroir ? Oui, essayé mais pas construit
+## Le miroir : deux vrais sites côte à côte
 
-Depuis Chrome 155, une extension peut mettre deux onglets côte à côte dans la même fenêtre (`chrome.tabs.createSplit`). Essai jetable du 2026-12-28 dans Chrome 159, fenêtre de 1 900 pixels : le site de Villepin et celui d'Attal, 734 pixels chacun, et un seul panneau à droite qui commande les deux.
+Demandé par Olivier le 2026-12-28 : « Second candidat, comparaison dans le panneau et couleurs de relation, en local. »
 
-- **Le panneau doit être attaché à la fenêtre.** Attaché à un onglet, comme aujourd'hui, il disparaît quand on passe à l'autre site. Attaché à la fenêtre, il reste (essayé).
-- **Avant Chrome 155**, deux fenêtres côte à côte font l'affaire (essayé avec Chromium 153).
-- **Aucune permission de plus.**
-- **À construire** : choisir le second candidat, la comparaison des deux dans le panneau (celle de la page de lecture, `comparer`), les couleurs et les signes de relation dans le second site (les contours savent déjà les dessiner), et la sortie du mode.
-- **Limites** : il faut un écran large, et un candidat qui n'a que des PDF ne peut pas être en face sur son site.
-- Edge n'a pas été essayé.
+- **L'ouvrir** : le bouton « Miroir » en haut du panneau, ou les noms sous une fiche (« Même sujet, en miroir »). Le panneau propose d'abord les candidats dont une page parle du sujet qu'on lit, puis tous les autres, avec une recherche.
+- **Les deux sites** se mettent côte à côte dans la même fenêtre (`chrome.tabs.createSplit`, Chrome 155 et suivants, et Edge). Dans un navigateur plus ancien, ce sont deux fenêtres. Chaque site porte sa lettre, A ou B, au bord droit.
+- **Le panneau compare** les deux passages, avec les blocs de la page de lecture : questions et réponses, extraits, axes, et les mots quand il manque quelque chose. « A » et « B » ouvrent la fiche entière de chacun.
+- **Les couleurs de relation** ne sont que dans B, toujours avec un signe, et en mots dans le panneau. En haut, le nombre de propositions par relation : un clic va à la suivante.
+- **B suit A** : une proposition choisie dans A amène B sur le même sujet. « Suivre le sujet » coupe ce lien ; ⇄ inverse les côtés ; le nom de B change de candidat.
+- **Le quitter** : ×, ou fermer un des deux onglets, ou défaire la vue partagée du navigateur. × ne ferme que l'onglet que l'Atlas a ouvert, et seulement s'il montre encore une page annotée. Aller voir un autre onglet suspend le miroir ; il reprend au retour.
+
+Essais sur les vrais sites : Villepin face à Branco puis Mélenchon (Chrome 159, Edge 159, Chromium 153), Dupont-Aignan face à Mélenchon (Chrome 159). Dans une fenêtre de 1 900 pixels, chaque site a environ 735 pixels.
+
+Limites du miroir :
+
+- Il faut un écran large. Plus étroit, les sites passent à leur version de téléphone.
+- Un programme en PDF ne peut pas être en face sur son site : son lien ouvre la même comparaison dans l'Atlas.
+- Les demandes de cookies des deux sites restent à l'écran tant qu'on n'y répond pas. L'extension n'y répond jamais.
+- Toutes les paires de sites n'ont pas été essayées.
 
 ## À décider avant toute diffusion
 
@@ -94,4 +103,4 @@ Depuis Chrome 155, une extension peut mettre deux onglets côte à côte dans la
 
 ## Pour le code
 
-[extension_2027.py](../../extension_2027.py) assemble ; `web/extension/` a ce qui lui est propre : `porte.js` (dans la page du site), `fond.js`, `panneau.js`, `pages.*`. Les contours viennent de `web/programme_direct/agent.js`, commun avec le relais : `CHEZ_LUI` y marque l'extension, où rien du site n'est coupé. Une nouvelle interception dans `agent.js` doit donc être réservée au relais (`!LUI`). Tests : `tests/test_extension_2027.py` (17, dont 6 dans un vrai navigateur, sur un site fabriqué).
+[extension_2027.py](../../extension_2027.py) assemble ; `web/extension/` a ce qui lui est propre : `porte.js` (dans la page du site), `fond.js`, `panneau.js`, `pages.*`. La comparaison est `web/constellation/programme_miroir.js`, le même fichier que pour la page de lecture : une règle ou un mot se change là, pour les deux. Le panneau est celui de la fenêtre, pas d'un onglet, sinon il disparaîtrait en passant d'un site à l'autre. Les contours viennent de `web/programme_direct/agent.js`, commun avec le relais : `CHEZ_LUI` y marque l'extension, où rien du site n'est coupé. Une nouvelle interception dans `agent.js` doit donc être réservée au relais (`!LUI`). Tests : `tests/test_extension_2027.py` (23, dont 11 dans un vrai navigateur, sur un site fabriqué).

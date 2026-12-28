@@ -59,7 +59,7 @@ ANNEXES = tuple(f"web/constellation/{n}" for n in (
     "programme_liens.js", "mesure.js", "demarrage.js"))
 ANNEXES_PAGES = ("web/constellation/pages_recherche.css", "web/constellation/pages_recherche.js",  # pages /candidats/
                  "web/constellation/pages_sujet.js",  # pages des sujets precis
-                 "web/constellation/programme.css", "web/constellation/programme_formes.js", "web/constellation/programme.js")  # /programme/
+                 "web/constellation/programme.css", "web/constellation/programme_formes.js", "web/constellation/programme_miroir.js", "web/constellation/programme.js")  # /programme/
 TYPES_ANNEXES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 RESSOURCES_PRESSE = {
     "atlas-2027.csv": "text/csv; charset=utf-8",
