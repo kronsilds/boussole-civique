@@ -7,9 +7,11 @@ Le plafond du programme est compté **par campagne**. Le premier lot et le passa
 | Dépense | Plafond | Attendu |
 |---|---|---|
 | Premier lot, 200 propositions | 1,00 $ | 0,15 $ |
-| Passage complet, 15 428 autres | 13,80 $ | 11,80 $ |
-| Sujets et réponses des propositions qui paraissent | 0,20 $ | 0,09 $ |
-| **Total** | **15,00 $** | **12,00 $** |
+| Passage complet, 15 433 autres | 13,70 $ | 11,80 $ |
+| Sujets et réponses des propositions qui paraissent | 0,30 $ | 0,24 $ |
+| **Total** | **15,00 $** | **12,20 $** |
+
+Partage revu le 28 décembre, total inchangé : les doublons rattachés paraissent, il faut donc les classer aussi (209 fiches). Nombres à refaire après la collecte.
 
 Cas haut du devis : 21 $. Dans ce cas le programme s'arrête à son plafond, garde tout ce qui est payé, et Olivier décide.
 
@@ -80,10 +82,10 @@ python .\controle_q3_2027.py bilan --racine . --reponses REPONSES.json
 
 **Règle fixée d'avance** : on continue avec 3 erreurs au plus sur 40, et 2 au plus parmi les 20 où les deux lecteurs sont d'accord. Sinon, on s'arrête et on cherche pourquoi. Avec 3 % d'erreurs réelles, le lot passe 97 fois sur 100 ; avec 10 %, 42 fois ; avec 15 %, 13 fois. Ce contrôle attrape un problème général, il ne mesure pas la justesse.
 
-## 4. Passage complet (payant, 13,80 $ au plus)
+## 4. Passage complet (payant, 13,70 $ au plus)
 
 ```powershell
-python .\boussole_2027.py annoter --q2 --max-cost 13.8 --plafond-total 13.8 --nouvelle-campagne --simultanes 8
+python .\boussole_2027.py annoter --q2 --max-cost 13.7 --plafond-total 13.7 --nouvelle-campagne --simultanes 8
 ```
 
 - Les 200 premières sont reprises sans être repayées (vérifié en simulation).
@@ -94,7 +96,7 @@ python .\boussole_2027.py annoter --q2 --max-cost 13.8 --plafond-total 13.8 --no
 ## 5. Vérifier, puis publier
 
 1. `python .\prevol_renotation_2027.py comparer AVANT.json APRES.json` : positions qui bougent, candidat par candidat.
-2. `python .\boussole_2027.py sujets --max-cost 0.2` : 37 propositions sans sujet, 23 réponses à lire. Sans cela, les 37 ne comptent pas sur la carte.
+2. `python .\boussole_2027.py sujets --max-cost 0.3` : 209 fiches à classer, 23 réponses à lire. Sans cela, 103 propositions ne comptent pas sur la carte.
 3. Relire les pages Méthode et Coulisses. Ne jamais écrire que le banc a « validé » ce trio.
 4. Vérifier la recherche « Sens », la carte et quelques fiches.
 5. Publier seulement sur accord séparé d'Olivier.
