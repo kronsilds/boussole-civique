@@ -1,4 +1,4 @@
-# Tri de Q3 : trois questions tranchées, une dernière à trancher
+# Tri de Q3 : toutes les questions sont tranchées
 
 28 décembre 2026, après la relecture des 34 fiches. **Olivier a dit oui aux trois à 10 h 17.** Son accord porte sur le contenu, pas sur un appel payant ni sur une publication. Il est inscrit dans `donnees/tri_q3_2027.json` (`accord`). Rien n'est encore appliqué. Le tri a été repris l'après-midi sur l'état d'après la collecte : voir « Tri repris après la collecte », plus bas.
 
@@ -54,7 +54,7 @@ Le lot est tiré au hasard dans l'état final. Il faut donc, dans l'ordre :
 1. la fin de la collecte, puis l'accord d'Olivier sur le plafond de l'extraction s'il y a du nouveau (fait) ;
 2. la correction de l'intégration, reprise dans `pipeline-unifie` (fait) ;
 3. l'intégration, **sans** la lecture payante des nouveautés : Q3 relit tout (fait) ;
-4. le tri revérifié sur cet état (fait, à une question près) ;
+4. le tri revérifié sur cet état (fait) ;
 5. la fusion, le `.env`, les prix du jour, puis le tri appliqué ;
 6. l'accord d'Olivier pour le lot : **1 $ au plus**, attendu 0,15 $.
 
@@ -67,9 +67,11 @@ Le lot est tiré au hasard dans l'état final. Il faut donc, dans l'ordre :
 - Trois engagements cachés paraissent : poids lourds électriques (Attal), inscription automatique sur les listes et patrimoines des hauts fonctionnaires (Branco).
 - Pas tranché, à voir après Q3 : Roussel, « fonds d'avenir » et « plan de relance », tous deux de 500 milliards. Même somme, mots et documents différents : les deux comptent.
 
-## La question qui reste
+## La dernière question : oui aussi (28 décembre, après-midi)
 
-- **Le Pen, suppression entière de la C3S** (`m-le-pen-0528`, version 1) : effacée par la suppression de la CFE lors de l'intégration du 9 décembre. Le site ne dit plus que la suppression dans certaines zones ; la phrase est toujours dans le document. Trouvée avec `versions_effacees_2027.py`, l'outil de la session de correction. **Je propose de la rétablir.** Source : contre-budget 2027 du groupe RN, page 11, 5,3 milliards. Le programme, lui, ne parle que de certaines zones : les deux fiches se liront côte à côte. Prête dans le tri, elle attend l'accord d'Olivier (`a_confirmer`).
+Olivier accepte le tri complété après la collecte, avec la C3S rétablie. Toujours le contenu seulement : ni appel payant, ni publication.
+
+- **Le Pen, suppression entière de la C3S** (`m-le-pen-0528`, version 1) : effacée par la suppression de la CFE lors de l'intégration du 9 décembre. Le site ne dit plus que la suppression dans certaines zones ; la phrase est toujours dans le document. Trouvée avec `versions_effacees_2027.py`, l'outil de la session de correction. **Rétablie par le tri.** Source : contre-budget 2027 du groupe RN, page 11, 5,3 milliards. Le programme, lui, ne parle que de certaines zones : les deux fiches se liront côte à côte. Accord inscrit dans le tri (`accord`).
 - Les 69 autres textes effacés dont la citation ne se lit plus nulle part ont été parcourus : surtout des reformulations, parfois un détail en moins. Aucun autre engagement entier ne m'a paru perdu.
 - `m-attal-0386` : « une école qui hisse le niveau » reparaît comme objectif sans mesure. Visible, elle ne compte pas.
 

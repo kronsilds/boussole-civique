@@ -1,6 +1,6 @@
 {
  "meta": {
-  "date": "2026-12-28T12:25:09+00:00",
+  "date": "2026-12-28T13:23:15+00:00",
   "reponses": 34,
   "comptes": {
    "nouveau": 404,
@@ -8773,7 +8773,7 @@
    "de": "m-le-pen-0528",
    "version": 1,
    "raison": "suppression de la C3S, effacée par l'intégration du 9 décembre",
-   "a_confirmer": "rétablir la suppression de la C3S (contre-budget 2027 du groupe RN)",
+   "accord": "Olivier, 28 décembre 2026, après-midi : oui au tri complété après la collecte, avec la C3S (contenu seulement)",
    "vu": [
     "cca7d92b26fb589e",
     "47b8e2135809b805"
