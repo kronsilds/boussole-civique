@@ -97,6 +97,8 @@ Olivier voulait montrer les vraies pages en public, par un relais sur le serveur
 
 **Le miroir (même jour, à la demande d'Olivier)** : deux vrais sites côte à côte, la comparaison dans le panneau, les couleurs de relation dans le second. Le code de comparaison est sorti de `programme.js` vers `programme_miroir.js`, commun à la page de lecture et à l'extension ; la page de lecture ne change pas (ses tests passent tels quels). Le panneau appartient maintenant à la fenêtre. Essayé sur de vrais sites dans Chrome 159, Edge 159 et Chromium 153 : ouvrir, inverser, changer d'onglet et revenir, quitter de trois façons. Sept suites, 188 tests.
 
+**Fusion (même jour, à la demande d'Olivier)** : `extension-navigateur` dans `pipeline-unifie`, en avance rapide, en local. Ni poussé, ni publié : l'extension n'est dans aucun magasin et le paquet du site ne la contient pas.
+
 Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/extension_2027.md).
 
 ## Choix faits, réversibles

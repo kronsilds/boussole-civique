@@ -1,6 +1,6 @@
 # Extension de navigateur : l'Atlas sur le vrai site des candidats (essai local)
 
-2026-12-28, branche `extension-navigateur`. Demandé par Olivier : « Prépare l'extension. Essai local sur deux ou trois vrais sites ; rien n'est publié ni mis sur le VPS. »
+2026-12-28, branche `extension-navigateur`, fusionnée en local dans `pipeline-unifie` le même jour. Demandé par Olivier : « Prépare l'extension. Essai local sur deux ou trois vrais sites ; rien n'est publié ni mis sur le VPS. »
 
 ## Pourquoi une extension
 
@@ -17,7 +17,7 @@ Douze des dix-neuf sites demandent aux navigateurs de ne pas être montrés dans
 
 ## L'essayer
 
-1. Fabriquer l'extension (gratuit, hors ligne) : `python extension_2027.py assembler`. Elle est écrite dans `runs/extension_atlas/` (ignoré par git).
+1. Fabriquer l'extension (gratuit, hors ligne) : `python extension_2027.py assembler`, dans la copie de travail `programme-direct`, la seule qui a les documents préparés (`donnees/programmes/`). Elle est écrite dans `runs/extension_atlas/` (ignoré par git).
 2. Dans Chrome ou Edge, ouvrir `chrome://extensions` et activer le « Mode développeur ».
 3. « Charger l'extension non empaquetée », puis choisir le dossier `runs/extension_atlas`.
 4. Ouvrir une page, par exemple <https://lafrancehumaniste.fr/programme/economie.html>.
