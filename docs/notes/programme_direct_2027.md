@@ -160,7 +160,7 @@ Demande d'Olivier : des contours arrondis, avec un brin de couleur. Deux variant
 
 - **Forme.** Une citation, une forme : les lignes se rejoignent, les coins sont arrondis, les petits décalages de bout de ligne s'effacent. Le début et la fin restent au mot près. Quand une citation finit une ligne et commence la suivante sans se toucher, un fil relie les deux morceaux.
 - **Couleur.** Celle du candidat, comme son étoile, mêlée à l'encre pour rester lisible. Le contour lu garde un contraste d'au moins 3 pour 1 avec tous les candidats, en clair et en sombre (vérifié par un test).
-- **Miroir.** Dans B, les couleurs, les signes et les tirets de relation sont inchangés. La couleur du candidat s'y efface dès qu'une relation s'affiche.
+- **Miroir.** Dans B, les couleurs et les signes de relation sont inchangés. « Rien à comparer » (`?`) n'a plus de tirets depuis le 28 décembre : au ras des lettres, ils gênaient la lecture. Un voile gris, un filet fin et continu et un « ? » en creux les remplacent ; les mots de la fiche le disent toujours. Les passages sans mesure y perdent aussi leurs points. La couleur du candidat s'y efface dès qu'une relation s'affiche.
 - **Mêmes mots, plusieurs propositions.** Leur fond n'est peint qu'une fois. Sinon la teinte s'additionnait et ressemblait à une nuance qui voudrait dire quelque chose.
 - **Mouvement.** Un fondu de 0,18 s, et l'étoile trace le contour une fois quand on le garde. Rien ne bouge si le système demande moins de mouvement.
 

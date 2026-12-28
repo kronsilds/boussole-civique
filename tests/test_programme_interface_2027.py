@@ -77,10 +77,10 @@ class ProgrammeTests(unittest.TestCase):
         page.locator("#detailCorps > .muted:only-child", has_text="Chargement").wait_for(state="detached")   # la fiche lit l'export entier
         return page
 
-    def attendre(self, condition):
+    def attendre(self, condition, page=None):
         """`wait_for_function` evalue du code dans la page, ce que sa politique de securite interdit."""
         fin = time.monotonic() + 6
-        while not self.page.evaluate(condition):
+        while not (page or self.page).evaluate(condition):
             self.assertLess(time.monotonic(), fin, condition)
             self.page.wait_for_timeout(40)
 
@@ -124,6 +124,21 @@ class ProgrammeTests(unittest.TestCase):
         self.assertEqual(self.param("propositionB"), "m-b-5")   # B suit le sujet de A
         self.assertIn("sans question commune", self.fiche())
         self.assertEqual(self.page.locator(".pg-verdict[data-rel=meme], .pg-verdict[data-rel=oppose]").count(), 0)
+
+    def test_rien_a_comparer_se_dit_sans_tirets(self):
+        """Des tirets au ras des lettres gênaient la lecture : un filet continu et plus pâle, et le « ? » reste."""
+        self.aller("pdf", proposition="m-a-2", miroir="web")
+        self.page.mouse.move(2, 2)
+        b = self.page.locator('.pg-doc[data-cote="B"]')
+        self.assertEqual(b.locator('.pg-trace[data-rel=noq] .pg-signe text').first.text_content(), "?")
+        self.assertEqual(set(b.locator(".pg-forme").evaluate_all("l => l.map(e => getComputedStyle(e).strokeDasharray)")), {"none"})
+        gris = lambda: b.locator('.pg-trace[data-rel=noq] > .pg-forme').first.evaluate("e => { const s = getComputedStyle(e); return [s.stroke, parseFloat(s.strokeWidth)] }")
+        self.page.add_style_tag(content=".pg-forme{transition:none!important}")
+        garde = gris()
+        b.locator(".pg-trace[data-rel=noq]").first.evaluate("e => e.classList.remove('garde', 'vu')")
+        repos = gris()
+        self.assertLess(repos[1], garde[1])        # au repos, plus fin que le passage lu
+        self.assertNotEqual(repos[0], garde[0])    # et plus pâle
 
     def test_la_fiche_est_celle_de_la_carte(self):
         """Une seule fiche pour tout le site : pour chaque proposition, la page écrit exactement ce qu'écrit la carte, avec le même style."""

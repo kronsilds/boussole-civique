@@ -60,14 +60,16 @@ background:var(--carte);color:var(--encre);font:500 13px/1.35 "Segoe UI",system-
 .vu>.pg-forme{fill:color-mix(in srgb,var(--trace) 12%,transparent);stroke:var(--trace);stroke-width:1.5}
 .garde>.pg-forme{fill:color-mix(in srgb,var(--trace) 10%,transparent);stroke:var(--trace);stroke-width:2.4}
 .pg-forme:focus-visible{stroke:var(--trace);stroke-width:3;stroke-dasharray:none}
-.sans-mesure>.pg-forme{stroke-dasharray:2 4}
+.sans-mesure:not(.ailleurs)>.pg-forme{stroke-dasharray:2 4}
 .pg-trace[data-rel]>.pg-forme{fill:color-mix(in srgb,var(--rel) 13%,transparent);stroke:var(--rel);stroke-width:1.7}
-.pg-trace[data-rel=sans]>.pg-forme,.pg-trace[data-rel=noq]>.pg-forme{stroke-dasharray:5 3}
 .pg-trace[data-rel].vu>.pg-forme,.pg-trace[data-rel].garde>.pg-forme{fill:color-mix(in srgb,var(--rel) 22%,transparent);stroke-width:3}
+/* Rien à comparer : un voile et un filet continu, jamais de tirets, qui se lisaient avec les lettres. Le « ? » et les mots le disent. */
+.pg-trace:is([data-rel=sans],[data-rel=noq]):not(.vu,.garde)>.pg-forme:not(:focus-visible){fill:color-mix(in srgb,var(--rel) 9%,transparent);stroke:color-mix(in srgb,var(--rel) 45%,transparent);stroke-width:1}
 .pg-trace.ailleurs>.pg-forme{fill:transparent;stroke:color-mix(in srgb,var(--trace) 20%,transparent)}
 .pg-trace.ailleurs.vu>.pg-forme,.pg-trace.ailleurs.garde>.pg-forme{stroke:var(--trace)}
 .pg-signe{display:none}.pg-trace[data-rel]>.pg-signe{display:block}
 .pg-signe circle{fill:var(--rel);stroke:var(--signe-fond);stroke-width:1.5}.pg-signe text{fill:var(--signe-fond);font:700 12px/1 "Segoe UI",system-ui,sans-serif;text-anchor:middle}
+.pg-trace:is([data-rel=sans],[data-rel=noq])>.pg-signe circle{fill:var(--signe-fond);stroke:var(--rel);stroke-width:1.2}.pg-trace:is([data-rel=sans],[data-rel=noq])>.pg-signe text{fill:var(--rel)}
 .sans-contours .pg-trace:not(.garde,.vu)>.pg-forme:not(:focus-visible){fill:transparent;stroke:transparent}.sans-contours .pg-trace:not(.garde,.vu)>.pg-signe{display:none}
 @media (prefers-reduced-motion:no-preference){.pg-forme{transition:fill .12s,stroke .12s,stroke-width .12s}.pg-etoile{transition:opacity .16s}}
 /* Signature de l'Atlas : étoile creuse au coin du contour lu ; elle le trace quand on le garde (signer, programme.js). */

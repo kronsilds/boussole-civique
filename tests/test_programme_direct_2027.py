@@ -206,7 +206,7 @@ class Navigateur(TI.ProgrammeTests):
                 self.page.wait_for_timeout(250)
                 ref = self.traces()
                 self.direct(doc, vue=vue, finition="brute", **plus)
-                self.page.wait_for_function("n => document.querySelectorAll('.pg-forme').length >= n", arg=len(ref))
+                self.attendre(f"document.querySelectorAll('.pg-forme').length >= {len(ref)}")
                 self.page.wait_for_timeout(250)
                 lu = self.traces()
                 self.assertEqual(set(lu), set(ref))
@@ -238,7 +238,7 @@ class Navigateur(TI.ProgrammeTests):
         for toile, large in (la, lb):
             self.assertLess(abs(toile - large), 3)   # dessinée à la taille montrée, pas étirée
         b.get_by_role("button", name="Agrandir").click()
-        self.page.wait_for_function("() => { const c = document.querySelector('.pg-doc[data-cote=B] .pg-page[data-n=\"3\"] .pg-toile'); return Math.abs(c.width - c.parentElement.clientWidth) < 3 }")
+        self.attendre("() => { const c = document.querySelector('.pg-doc[data-cote=B] .pg-page[data-n=\"3\"] .pg-toile'); return Math.abs(c.width - c.parentElement.clientWidth) < 3 }")
         self.assertEqual(self.param("zoomB"), "250")
 
     def test_pages_eloignees_eteintes_sans_boucle(self):
@@ -264,7 +264,7 @@ class Navigateur(TI.ProgrammeTests):
         self.assertLess(allumees, 16)
         self.assertGreater(avant, allumees)
         page.evaluate("document.querySelector('.pg-doc[data-cote=A] .pg-defile').scrollTop = 0")   # y revenir la redessine
-        page.wait_for_function("document.querySelector('.pg-page[data-n=\"1\"] .pg-toile').width > 0")
+        self.attendre("document.querySelector('.pg-page[data-n=\"1\"] .pg-toile').width > 0", page)
 
     def test_citation_douteuse_sans_contour_et_dite(self):
         def changer(route):

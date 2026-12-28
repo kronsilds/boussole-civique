@@ -8,9 +8,11 @@
 :root:not([data-finition=brute]) .pg-trace:not([data-rel]).garde>.pg-forme{fill:color-mix(in srgb,var(--teinte) 13%,transparent);stroke:var(--fort);stroke-width:2}
 :root:not([data-finition=brute]) .pg-trace:not([data-rel])>.pg-forme:focus-visible{stroke:var(--trace);stroke-width:3}
 :root:not([data-finition=brute]) .pg-trace:not([data-rel])>.pg-plume{stroke:var(--fort);stroke-width:2}
-/* Relations : couleurs, signes et tirets inchangés ; seul le trait s'affine un peu, la forme arrondie se lit mieux ainsi. */
+/* Relations : couleurs et signes inchangés ; seul le trait s'affine un peu, la forme arrondie se lit mieux ainsi. */
 :root:not([data-finition=brute]) .pg-trace[data-rel]>.pg-forme{fill:color-mix(in srgb,var(--rel) 11%,transparent);stroke-width:1.5}
+:root:not([data-finition=brute]) .pg-trace:is([data-rel=sans],[data-rel=noq]):not(.vu,.garde)>.pg-forme:not(:focus-visible){fill:color-mix(in srgb,var(--rel) 9%,transparent);stroke:color-mix(in srgb,var(--rel) 45%,transparent);stroke-width:1}
 :root:not([data-finition=brute]) .pg-trace[data-rel]:is(.vu,.garde)>.pg-forme{fill:color-mix(in srgb,var(--rel) 19%,transparent);stroke-width:2.6}
+:root:not([data-finition=brute]) .pg-trace:is([data-rel=sans],[data-rel=noq]):is(.vu,.garde)>.pg-forme{fill:color-mix(in srgb,var(--rel) 15%,transparent);stroke-width:1.8}
 :root:not([data-finition=brute]) .pg-trace.double:not(.vu,.garde)>.pg-forme:not(:focus-visible){fill:transparent;stroke:transparent}
 /* Un mince filet clair autour du contour lu, pour qu'il se détache aussi sur un fond de couleur du document. */
 .pg-lisere{display:none;fill:none;stroke:var(--signe-fond);stroke-opacity:.8;stroke-linejoin:round;pointer-events:none}
