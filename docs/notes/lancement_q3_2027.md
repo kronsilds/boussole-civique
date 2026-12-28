@@ -1,6 +1,6 @@
 # Lancer la renotation Q3 : marche à suivre
 
-Écrite le 28 décembre 2026. **Fait le même jour : fusion locale, sauvegarde, tri (étapes 1 et 2), premier lot et contrôle (étape 3). Le passage complet n'est pas lancé.** Accord d'Olivier : 15 $ au plus, au total. Chaque passage payant demande encore son « oui ».
+Écrite le 28 décembre 2026. **Fait le même jour : fusion locale, sauvegarde, tri (étapes 1 et 2), premier lot et contrôle (étape 3). Passage complet (étape 4) lancé à 17 h 07, en cours.** Accord d'Olivier : 15 $ au plus, au total. Chaque passage payant demande encore son « oui ».
 
 Le plafond du programme est compté **par campagne**. Le premier lot et le passage complet en font deux : les 15 $ sont donc partagés.
 
