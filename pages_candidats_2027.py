@@ -23,6 +23,11 @@ THEMES = "/themes/"
 PAR_CANDIDAT = 3  # propositions montrees par candidat sur la page d'un theme
 PAR_THEME = 5  # propositions montrees par theme sur la page d'un candidat
 SCRIPT_SUJET = "/web/constellation/pages_sujet.js"
+# Sites ou agit l'extension de navigateur (extension_2027.py), sans « www. ». Ici parce que sa page de confidentialite les nomme tous.
+CONFIDENTIALITE = "/extension/confidentialite"
+SITES_EXTENSION = ("attalpresident.fr", "budget2027.fr", "debout-la-france.fr", "edouardphilippe.fr", "horizonsleparti.fr", "lafrancehumaniste.fr", "lcp.fr",
+                   "les-ecologistes-mei.org", "lutte-ouvriere.org", "melenchon2027.fr", "nouspresident.fr", "parti-animaliste.fr", "parti-renaissance.fr",
+                   "rassemblementnational.fr", "republicains.fr", "revolutionpermanente.fr", "ruches.org", "unenouvelleenergie.fr", "upr.fr")
 # Rapprochement des reponses a la question d'un sujet (export : `q` et `rp`), avec les regles de web/constellation/reponses.js.
 RELATIONS = (("meme", "=", "Même catégorie de réponse"), ("oppose", "≠", "Catégorie de réponse opposée"),
              ("categorie", "≈", "Même catégorie descriptive"), ("autre", "·", "Autre catégorie"))  # mêmes mots que reponses.js
@@ -119,6 +124,7 @@ linear-gradient(90deg,var(--trait),transparent) 0/12px 100% no-repeat,linear-gra
 .badge{display:inline-block;border:1px solid var(--trait);border-radius:6px;padding:0 7px;font-size:12px;margin-left:6px}
 details{margin-top:12px;border-top:1px solid var(--trait);padding-top:10px;font-size:14px}
 summary{cursor:pointer;color:var(--texte)}
+main>ul:not([class]){margin:10px 0;padding-left:22px}main>ul:not([class])>li{margin:6px 0}
 details ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
 details li{display:flex;gap:8px;align-items:baseline;background:var(--creux);border-radius:10px;padding:7px 12px}
 details li span{color:var(--gris);font-size:12px;display:block}
@@ -455,8 +461,8 @@ def accueil(page: str, corpus: Corpus, export: dict, adresse: str | None) -> str
 
 
 def est_page(chemin: str) -> bool:
-    """Chemin d'une page fixe construite ici (candidats ou themes)."""
-    return chemin.startswith((RACINE, THEMES))
+    """Chemin d'une page fixe construite ici (candidats, themes, confidentialite de l'extension)."""
+    return chemin.startswith((RACINE, THEMES)) or chemin == CONFIDENTIALITE
 
 
 LOGO = ('<svg class="logo" viewBox="0 0 40 28" width="40" height="28" aria-hidden="true" focusable="false">'
@@ -1048,6 +1054,62 @@ def page_sous_theme(corpus: Corpus, s: str, adresse: str | None) -> str:
                    f"{pluriel(total)} sur « {nom} » de {pluriel(len(qui), 'candidat')} à la présidentielle 2027, "
                    "citées mot pour mot avec le lien vers la source.",
                    corpus.adresse_sous(s), adresse, barre_haut, corps, corpus.genere)
+
+
+def page_confidentialite(adresse: str | None) -> str:
+    """Page de confidentialite de l'extension de navigateur (extension_2027.py), que les magasins demandent. Chaque phrase dit ce que le code fait :
+    la relire avant toute permission, tout site ou tout envoi ajoute a l'extension. Ni recherche, ni mesure d'audience, ni entree au plan du site."""
+    sites = ", ".join(s for s in SITES_EXTENSION if s != "lcp.fr")
+    canonique = f'<link rel="canonical" href="{e(adresse.rstrip("/") + CONFIDENTIALITE)}">\n' if adresse else ""
+    return f"""<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidentialité de l’extension de navigateur | Atlas des programmes 2027</title>
+<meta name="description" content="Ce que l’extension de navigateur de l’Atlas des programmes lit, et ce qu’elle ne fait pas : elle n’envoie rien et n’enregistre rien.">
+<meta name="robots" content="noindex">
+{canonique}{THEME_TETE}
+<link rel="stylesheet" href="/web/constellation/polices.css">
+<style>{STYLE}</style>
+</head>
+<body>
+{bandeau(CONFIDENTIALITE)}
+<main>
+<div class="tete"><h1>Confidentialité de l’extension de navigateur</h1><p>« Atlas des programmes 2027 ». Version du 28 décembre 2026.</p></div>
+<p><b>En bref : l’extension n’envoie rien, n’enregistre rien et ne vous suit pas.</b> Tout ce dont elle a besoin est dans son dossier, sur votre appareil.</p>
+<h2>À quoi elle sert</h2>
+<p>À une seule chose : lire les programmes sur les sites des candidats à l’élection présidentielle de 2027, avec les repères de l’Atlas. Sur une page qu’elle connaît, elle entoure les propositions déjà relevées par l’Atlas ; un clic ouvre leur fiche dans le panneau latéral du navigateur.</p>
+<h2>Ce qu’elle lit</h2>
+<ul>
+<li><b>L’adresse et le texte des pages de ces sites seulement :</b> {sites}, et une page de lcp.fr. L’adresse lui dit si la page est connue. Le texte lui sert à y retrouver les citations. Si la page n’est pas connue, son texte n’est pas lu.</li>
+<li><b>Vos gestes sur les passages entourés</b> (pointer, cliquer, choisir au clavier), pour savoir quelle fiche montrer.</li>
+</ul>
+<p>Tout cela reste dans la mémoire du navigateur, le temps d’afficher la page et le panneau. Rien n’est transmis à l’Atlas, au candidat ni à personne d’autre.</p>
+<h2>Ce qu’elle ne fait pas</h2>
+<ul>
+<li>Elle n’envoie aucune donnée. La politique de sécurité de ses pages leur interdit de joindre un serveur.</li>
+<li>Elle n’enregistre rien : ni historique, ni préférence, ni cookie, ni identifiant.</li>
+<li>Elle ne mesure pas son usage et n’affiche aucune publicité.</li>
+<li>Elle ne lit pas ce que vous écrivez dans les formulaires et ne répond pas aux demandes de cookies à votre place.</li>
+<li>Elle n’agit sur aucun autre site, et ne connaît ni votre historique ni l’adresse de vos autres onglets.</li>
+</ul>
+<h2>Ce que votre navigateur annonce</h2>
+<p>À l’installation, il prévient que l’extension peut lire et modifier les données de ces sites. C’est exact : il faut lire le texte pour y retrouver une citation, et ajouter un contour pour l’entourer. Les mots et les balises du site ne sont pas changés. Sa seule autre autorisation sert à ouvrir le panneau latéral.</p>
+<h2>Les liens que vous ouvrez</h2>
+<p>Un lien ne s’ouvre que si vous cliquez. Vous êtes alors sur un site ordinaire, avec ses propres règles : celui du candidat, ou l’Atlas, dont les règles sont dans les <a href="/#mentions">mentions légales</a>. Le miroir ouvre de la même façon la page d’un second candidat que vous avez choisi.</p>
+<h2>Installation et mises à jour</h2>
+<p>Elles passent par le magasin d’extensions de votre navigateur, selon ses règles. Il nous donne des nombres globaux, comme le nombre d’installations, sans dire qui l’utilise.</p>
+<h2>Usage limité des données</h2>
+<p>L’usage des informations auxquelles l’extension accède respecte le règlement du Chrome Web Store sur les données des utilisateurs, y compris ses exigences d’usage limité. Elles ne sont ni vendues, ni transmises, ni utilisées pour autre chose que l’affichage décrit ci-dessus.</p>
+<h2>Qui en répond</h2>
+<p>L’éditeur de l’Atlas des programmes : <a href="mailto:contact@atlasdesprogrammes.fr">contact@atlasdesprogrammes.fr</a>, <a href="/#mentions">mentions légales</a>. L’Atlas est un projet indépendant, sans lien avec un candidat, un parti, un média ou une institution. Les sites des candidats ne participent pas à cette extension. Si elle devait un jour lire ou envoyer autre chose, cette page serait changée et datée avant.</p>
+<h2 lang="en">In English</h2>
+<p lang="en">This extension outlines, on the listed French presidential candidates’ websites, the proposals already recorded by the Atlas, and shows their details in the browser side panel. It reads the address and text of those pages locally, only to find the quotations. It does not collect, store, transmit, share or sell any user data. The use of information it accesses complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+</main>
+</body>
+</html>
+"""
 
 
 def pages(export: dict, adresse: str | None = None, dessins: dict[str, str] | None = None, corpus: Corpus | None = None) -> dict[str, str]:

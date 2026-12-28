@@ -248,6 +248,7 @@ class Publication:
                     return MS.ajouter_meta(t, balise).replace("</body>", AJOUT_MESURE, 1) if balise else t
 
                 self.pages = {c: {"brut": finir(t).encode("utf-8")} for c, t in PC.pages(data, adresse, dessins, self.corpus).items()}
+                self.pages[PC.CONFIDENTIALITE] = {"brut": PC.page_confidentialite(adresse).encode("utf-8")}   # sans recherche ni mesure d'audience
                 self.pages[PAGE] = {"brut": (MS.ajouter_meta(accueil, balise) if balise else accueil).encode("utf-8")}
                 # Partager les lignes déjà décodées avec les deux formulaires. Relire le gros JSON au
                 # premier POST crée un second corpus en mémoire en plus des pages et de la recherche.

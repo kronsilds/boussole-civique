@@ -99,6 +99,8 @@ Olivier voulait montrer les vraies pages en public, par un relais sur le serveur
 
 **Fusion (même jour, à la demande d'Olivier)** : `extension-navigateur` dans `pipeline-unifie`, en avance rapide, puis `pipeline-unifie` poussée sur GitHub (dépôt public) le même jour, à sa demande : du code, des notes, des titres et des adresses, aucun document de candidat. Rien n'est mis en ligne : l'extension n'est dans aucun magasin, le paquet du site ne la contient pas, et `/programme/` reste fermé par défaut.
 
+**Version publique préparée (même jour, à la demande d'Olivier)** : archive de 5,6 Mo faite avec les données du site en ligne (celles du PC ont 412 propositions de plus), liens vers le site public, PDF vers l'original, mots autour des citations retirés sauf pour 89 passages sur 6 129, page `/extension/confidentialite`, textes et images du magasin. Essayée sur les sites de Villepin et de Dupont-Aignan. Rien n'est déposé ni en ligne : [extension_publication_2027.md](../notes/extension_publication_2027.md).
+
 Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/extension_2027.md).
 
 ## Choix faits, réversibles

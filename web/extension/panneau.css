@@ -27,3 +27,4 @@ body{display:flex;flex-direction:column;background:var(--fond);color:var(--encre
 .px-fiche :is(button,summary,input,a):focus-visible,.px-tete button:focus-visible{outline:2px solid var(--encre);outline-offset:2px}
 .px-tete:has(.px-face){gap:6px;padding-inline:10px}.px-tete:has(.px-face) .px-qui{gap:5px;font-size:14px}.px-tete:has(.px-face) .fiche-etoile{width:16px;height:16px}.px-face.pg-btn{padding:4px 8px}.px-tete:has(.px-face) .pg-petit{min-width:28px;padding:4px 6px}
 .px-fiche .pg-barre .pg-btn[aria-pressed=true],.px-tete .pg-btn[aria-pressed=true]{background:var(--carte);color:var(--encre);border-color:var(--encre);box-shadow:inset 0 0 0 1px var(--encre)}
+.px-signaler{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--creux);font-size:12.5px}.px-signaler a,.px-pied a{color:inherit}

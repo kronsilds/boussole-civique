@@ -22,7 +22,8 @@
     const TETE = creer("header", "px-tete"), BARRE = creer("div", "pg-barre"), DIRE = creer("p", "sr"), pied = creer("p", "px-pied");
     app.id = "app"; detail.id = "detail"; detail.tabIndex = -1; corps.id = "detailCorps"; corps.tabIndex = 0; corps.setAttribute("role", "region"); corps.setAttribute("aria-label", "Contenu de la fiche");
     bulle.id = "tooltip"; bulle.setAttribute("role", "status"); vides.type = "checkbox"; vides.id = "axesVides"; vides.hidden = true; DIRE.setAttribute("aria-live", "polite");
-    pied.append("Ajouté par l’Atlas des programmes dans votre navigateur. Les sites n’y participent pas, et l’Atlas ne sait pas ce que vous lisez.");
+    const conf = creer("a", "", "Confidentialité"); conf.href = `${ATLAS}/extension/confidentialite`; conf.target = "_blank"; conf.rel = "noopener";
+    pied.append(`Ajouté par l’Atlas des programmes dans votre navigateur${DONNEES ? `, avec ses données du ${DONNEES}` : ""}. Les sites n’y participent pas, et l’Atlas ne sait pas ce que vous lisez. `, conf);
     detail.append(corps); cadre.append(BARRE, detail); app.append(cadre); document.body.append(TETE, app, pied, DIRE, vides, bulle);
     return { TETE, BARRE, DIRE };
   }
@@ -251,10 +252,16 @@
     q.type = "search"; q.placeholder = "Chercher un candidat ou une page"; q.setAttribute("aria-label", q.placeholder); q.autocomplete = "off";
     for (const c of candidats) if (c.id !== moi) {
       const d = creer("details"), t = creer("summary"), ul = creer("ul"), pages = PAGES.filter(y => y.c === c.id).sort((a, b) => (a.pdf || 0) - (b.pdf || 0) || (s ? (b.s[s] || 0) - (a.s[s] || 0) : 0) || b.n - a.n), web = pages.filter(y => !y.pdf).length;
-      t.append(etoileEl(c.id), creer("b", "", c.name), creer("span", "muted", web ? `${web} page${web > 1 ? "s" : ""}` : "en PDF, dans l’Atlas"));
+      t.append(etoileEl(c.id), creer("b", "", c.name), creer("span", "muted", web ? `${web} page${web > 1 ? "s" : ""}` : LECTURE ? "en PDF, dans l’Atlas" : "en PDF"));
+      if (!web && !LECTURE) {   // rien à montrer sur son site : l'Atlas a ses propositions, et la même question posée aux deux
+        const li = creer("li"), a = creer("a", "", face ? "Comparer dans l’Atlas" : "Ses propositions, dans l’Atlas");
+        a.href = face ? `/#carte?${new URLSearchParams({ ...(s ? { affichage: "sujet", sujet: s } : {}), comparer: `${moi},${c.id}` })}` : `/candidats/${c.id}`;
+        li.append(a); li.dataset.mots = foldText(c.name); ul.append(li);
+      }
       for (const y of pages) {
         const li = creer("li"), mots = y.titre + (y.ou ? ` (${y.ou})` : "");
-        if (y.pdf) { const a = creer("a", "", mots); a.href = face && p.page ? `/programme/${p.page.cle}?${new URLSearchParams({ ...(p.V?.garde ? { proposition: p.V.garde } : {}), miroir: y.cle })}` : `/programme/${y.cle}`; li.append(a, creer("small", "", "PDF, dans l’Atlas")); }
+        if (y.pdf && !LECTURE) { const a = creer("a", "", mots); a.href = y.url; a.target = "_blank"; a.rel = "noopener"; li.append(a, creer("small", "", "PDF d’origine")); }
+        else if (y.pdf) { const a = creer("a", "", mots); a.href = face && p.page ? `/programme/${p.page.cle}?${new URLSearchParams({ ...(p.V?.garde ? { proposition: p.V.garde } : {}), miroir: y.cle })}` : `/programme/${y.cle}`; li.append(a, creer("small", "", "PDF, dans l’Atlas")); }
         else li.append(bouton(mots, () => aller(y), ""), creer("small", "", s && y.s[s] ? `${y.s[s]} sur ce sujet` : String(y.n)));
         li.dataset.mots = foldText(`${c.name} ${mots}`); ul.append(li);
       }
@@ -280,6 +287,8 @@
   selectCand = c => carte({ fiche: c });
   allerTheme = t => carte({ themeOuvert: t });
   ouvrirSujet = id => carte({ sujet: id, affichage: "sujet" });
+  // Le formulaire écrit au serveur de l'Atlas ; d'ici, rien ne part : le signalement se fait sur la carte, à la même proposition.
+  signalerDetail = (box, p) => { const a = creer("a", "", "Signaler une erreur, sur l’Atlas"), l = creer("p", "px-signaler"); a.href = `/#carte?${new URLSearchParams({ proposition: p.id })}`; l.append(a); box.append(l); };
   allerAffichage = () => { const r = ficheDe(vu(ici())); carte(r ? { proposition: r.id } : {}); };
   // Une autre proposition : dans une page à l'écran, sinon en miroir sur le site de son candidat, sinon sur la carte.
   goToProp = (_, r) => {

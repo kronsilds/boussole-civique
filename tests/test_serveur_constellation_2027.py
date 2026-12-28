@@ -194,6 +194,16 @@ class ServeurConstellationTests(unittest.TestCase):
             with self.subTest(chemin):
                 self.assertEqual(self.get(chemin)[0], 404)
 
+    def test_confidentialite_de_l_extension_sans_script_externe_ni_plan_du_site(self):
+        status, h, corps = self.reponse(SC.PC.CONFIDENTIALITE, {})
+        page = corps.decode("utf-8")
+        self.assertEqual((status, h["Content-Security-Policy"]), (200, SC.CSP))
+        self.assertIn("n’envoie rien, n’enregistre rien", page)
+        self.assertNotRegex(page, r"<script[^>]+src=|atlas-mesure")
+        self.assertIn('content="noindex"', page)
+        self.assertNotIn(SC.PC.CONFIDENTIALITE, SC.PC.chemins(json.loads((self.dir / SC.EXPORT).read_text(encoding="utf-8"))))
+        self.assertEqual(self.get("/extension")[0], 404)
+
     def test_only_page_and_export_are_served(self):
         self.assertEqual(self.get("/")[0], 200)  # la page est servie a son adresse canonique
         self.assertEqual(self.get("/")[2], self.get(SC.PAGE)[2])

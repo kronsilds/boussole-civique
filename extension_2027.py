@@ -1,7 +1,8 @@
-"""Extension de navigateur : les contours et la fiche de l'Atlas sur le vrai site d'un candidat. Essai local, rien n'est publie.
+"""Extension de navigateur : les contours et la fiche de l'Atlas sur le vrai site d'un candidat. Rien n'est publie d'ici.
 
     python extension_2027.py plan        [--sites a,b]                          ce qu'elle contiendrait (gratuit, rien n'est ecrit)
-    python extension_2027.py assembler   [--sites a,b] [--atlas URL] [--sortie DOSSIER]
+    python extension_2027.py assembler   [--sites a,b] [--atlas URL] [--sortie DOSSIER]      essai sur ce PC, liens vers l'apercu local
+    python extension_2027.py publique    [--export FICHIER] [--sortie DOSSIER]               version a deposer dans un magasin, et son archive zip
 
 Le visiteur est sur le site du candidat, dans son propre navigateur : aucune page n'est recopiee, aucun relais, aucune consigne du site n'est
 contournee. L'extension cherche dans la page affichee les citations deja publiees par l'Atlas, les entoure, et montre la fiche de la carte
@@ -10,6 +11,9 @@ dans le panneau lateral du navigateur. Ce qu'elle garantit, et que tests/test_ex
 - elle n'envoie rien : tout est dans son dossier, et sa politique de securite interdit au panneau de parler a un serveur ;
 - le site garde ses liens, ses formulaires, ses demandes de cookies et ses scripts ; ni son texte ni ses balises ne sont changes ;
 - aucun document de candidat n'est dans le dossier : des citations courtes et quelques mots autour, pour les situer.
+
+La version publique est faite avec les donnees du site en ligne (telechargees de son adresse, ou --export), pas avec celles de ce PC : une fiche
+et ses liens doivent dire la meme chose que l'Atlas. Le site public n'a pas la page de lecture (/programme/) : un PDF y mene a l'original.
 
 Le code des contours est celui de la page de lecture (ancrage.js, programme_formes.js, contours.js, agent.js), celui de la fiche est celui
 de la carte. Bibliotheque standard seule ; les donnees viennent de donnees/programmes/ (programmes_2027.py) et de l'export.
@@ -23,6 +27,9 @@ import math
 import re
 import shutil
 import sys
+import unicodedata
+import urllib.request
+import zipfile
 from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable
@@ -35,13 +42,17 @@ import relais_site_2027 as RL
 ICI = Path(__file__).parent
 SOURCES = ICI / "web/extension"
 # Liste fermee, sans « www. » (les deux formes sont acceptees) : l'extension n'agit nulle part ailleurs. `plan` dit les sites qui y manquent.
-SITES = ("attalpresident.fr", "budget2027.fr", "debout-la-france.fr", "edouardphilippe.fr", "horizonsleparti.fr", "lafrancehumaniste.fr", "lcp.fr",
-         "les-ecologistes-mei.org", "lutte-ouvriere.org", "melenchon2027.fr", "nouspresident.fr", "parti-animaliste.fr", "parti-renaissance.fr",
-         "rassemblementnational.fr", "republicains.fr", "revolutionpermanente.fr", "ruches.org", "unenouvelleenergie.fr", "upr.fr")
+# Ecrite dans pages_candidats_2027.py, parce que la page de confidentialite, sur le site, la montre.
+SITES = PC.SITES_EXTENSION
 TITRES = {"attalpresident.fr/programme/france-puissante": "Une France puissante", "edouardphilippe.fr/programme": "Le programme"}   # plusieurs documents, un titre
 MEDIAS = {"lcp.fr"}   # un media, pas le site d'un candidat : seulement ses pages connues
 SORTIE, ATLAS = "runs/extension_atlas", "http://127.0.0.1:8032"
-NOM, VERSION = "Atlas des programmes 2027 (essai)", "0.3.0"
+PUBLIQUE = "runs/extension_atlas_publique"
+NOM_PUBLIC, VERSION = "Atlas des programmes 2027", "1.0.0"
+NOM = f"{NOM_PUBLIC} (essai)"
+DESCRIPTION = "Sur les sites des candidats à la présidentielle, entoure les propositions relevées par l'Atlas et ouvre leur fiche. N'envoie rien."   # 132 signes au plus
+EXPORT = "donnees/donnees_interface_2027.json"
+MOTS = 44   # lettres gardees de chaque cote d'une citation ambigue : ancrage.js en compare 40
 COMMUNS = RL.SCRIPTS   # ancrage, formes, finition, agent
 SCRIPTS_FICHE = tuple(s for s in PG.SCRIPTS if not s.startswith("programme_") and s != "programme.js") + ("programme_liens.js", "programme_miroir.js")
 FEUILLES_FICHE = (*PG.FEUILLES, "programme.css")
@@ -65,11 +76,11 @@ def site(url: str) -> str:
     return (urlsplit(url).hostname or "").removeprefix("www.")
 
 
-def manifeste(sites: tuple[str, ...], adresses: Iterable[str] = ()) -> dict[str, Any]:
+def manifeste(sites: tuple[str, ...], adresses: Iterable[str] = (), nom: str = NOM, atlas: str = "") -> dict[str, Any]:
     ou = [f"https://{w}{s}/*" for s in sites if s not in MEDIAS for w in ("", "www.")]
     ou += [f"https://{w}{a}*" for a in sorted(adresses) if a.partition("/")[0] in MEDIAS for w in ("", "www.")]
-    return {"manifest_version": 3, "name": NOM, "version": VERSION, "minimum_chrome_version": "116",
-            "description": "Entoure, sur le site d'un candidat, les propositions relevées par l'Atlas des programmes. N'envoie rien.",
+    return {"manifest_version": 3, "name": nom, "version": VERSION, "minimum_chrome_version": "116",
+            "description": DESCRIPTION, **({"homepage_url": atlas + "/"} if atlas else {}),
             "icons": {str(n): f"icone-{n}.png" for n in (16, 32, 48, 128)},
             "action": {"default_title": "Pages annotées par l'Atlas", "default_popup": "pages.html"},
             "background": {"service_worker": "fond.js"},
@@ -101,15 +112,32 @@ def panneau(pictos: dict[str, str]) -> str:
             f'<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{symboles}</svg>\n</body>\n</html>\n')
 
 
+def lettres(t: str) -> str:
+    """Sans blancs, signes invisibles ni traits d'union : ce qui peut s'ecrire autrement d'une page a l'autre ne distingue rien."""
+    return re.sub(r"[\s\u00ad\u200b\u2060\ufeff\u2010-\u2014-]+", "", re.sub("[\u2018\u2019]", "'", unicodedata.normalize("NFKC", t)))
+
+
+def autour(f: dict[str, Any], texte: str) -> dict[str, str]:
+    """Les mots de chaque cote d'une citation, seulement s'ils servent : citation tres courte, repetee dans le document, introuvable telle quelle,
+    ou qui coupe un mot. Partout ailleurs la citation suffit, et rien de plus du document n'est emporte."""
+    av, ap, q = f.get("av", ""), f.get("ap", ""), lettres(f["q"])
+    coupe = (av[-1:] + f["q"][:1]).isalnum() and av or (f["q"][-1:] + ap[:1]).isalnum() and ap
+    if len(q) >= 12 and not coupe and texte.find(q) >= 0 and texte.find(q) == texte.rfind(q):
+        return {}
+    droite = re.compile(r"\s*(?:\S\s*){0,%d}" % MOTS)
+    return {"av": droite.match(av[::-1])[0][::-1], "ap": droite.match(ap)[0]}
+
+
 def page_extension(pg: PG.Programmes, cle: str) -> dict[str, Any]:
-    """Une page : ses propositions dans l'ordre, chacune avec sa citation et quelques mots autour. Rien d'autre du document."""
+    """Une page : ses propositions dans l'ordre, chacune avec sa citation. Rien d'autre du document, sauf les mots qui departagent deux passages."""
     d = pg.citations(cle)
+    texte = lettres("".join(s["t"] for n in range(1, len(d["pages"]) + 1) for s in json.loads((pg.dossier / cle / f"texte-{n}.json").read_text(encoding="utf-8"))))
     c = pg.corpus.candidats[d["c"]]
     return {"cle": cle, "titre": d["titre"], "url": d["url"], "collecte": (d["collecte"] or "")[:10],
             "candidat": {"id": d["c"], **{k: c.get(k) for k in ("name", "last_name", "color", "color_sombre", "status")}},
             "propositions": [{"id": p["id"], "title": p["title"], **({"ro": p["ro"]} if p.get("ro") else {}), **({"ref": p["ref"]["title"]} if p.get("ref") else {}),
-                              **({"sans": 1} if p.get("ro") and not p.get("ref") else {}), "f": [{k: f[k] for k in ("q", "av", "ap") if k in f} for f in p["f"]]}
-                             for p in d["propositions"]]}
+                              **({"sans": 1} if p.get("ro") and not p.get("ref") else {}), "f": [{"q": f["q"], **autour(f, texte)} for f in p["f"]]}
+                             for p in d["propositions"] if p["f"]]}   # sans passage : citation changee depuis, la page n'a rien a montrer
 
 
 def reunir(pages: list[dict[str, Any]]) -> dict[str, Any]:
@@ -125,28 +153,32 @@ def reunir(pages: list[dict[str, Any]]) -> dict[str, Any]:
     return {**premiere, "propositions": list(par.values())}
 
 
-def lisibles(pg: PG.Programmes, format_: str) -> dict[str, dict[str, Any]]:
-    """Les documents de ce format, dans leur derniere version, qui portent au moins une citation."""
-    return {cle: d for cle, d in pg.documents.items() if d["format"] == format_ and not d.get("suivante") and any(p["f"] for p in d["propositions"])}
+def lisibles(pg: PG.Programmes, format_: str) -> dict[str, int]:
+    """Les documents de ce format, dans leur derniere version, et le nombre de propositions de l'export qu'on y retrouve (une au moins)."""
+    n = Counter(cle for cles in pg.places.values() for cle in set(cles))
+    return {cle: n[cle] for cle, d in pg.documents.items() if d["format"] == format_ and not d.get("suivante") and n[cle]}
 
 
-def fichiers(racine: Path, sites: tuple[str, ...], atlas: str) -> dict[str, bytes]:
-    export = (racine / "donnees/donnees_interface_2027.json").read_bytes()
+def fichiers(racine: Path, sites: tuple[str, ...], atlas: str, export: bytes | None = None, publique: bool = False) -> dict[str, bytes]:
+    """`publique` : l'Atlas en ligne n'a pas de page de lecture, un PDF mene donc au document d'origine."""
+    export = export or (racine / EXPORT).read_bytes()
     data = json.loads(export)
     pictos = PC.pictos((ICI / "web/constellation_2027.html").read_text(encoding="utf-8"))
     pg = PG.Programmes(racine)
     pg.actualiser(PC.Corpus(data, pictos), data)
     groupes: dict[str, list[dict[str, Any]]] = {}
-    for cle, d in lisibles(pg, "html").items():
-        if site(d["url"]) in sites:
-            groupes.setdefault(adresse_nue(d["url"]), []).append(page_extension(pg, cle))
+    for cle in lisibles(pg, "html"):
+        url = pg.documents[cle]["url"]
+        if site(url) in sites:
+            groupes.setdefault(adresse_nue(url), []).append(page_extension(pg, cle))
     if not groupes:
         raise SystemExit("Aucune page préparée pour ces sites : lancer d'abord « programmes_2027.py generer » dans ce dossier.")
     adresses = {a: reunir(g) | ({"titre": TITRES[a]} if a in TITRES else {}) for a, g in groupes.items()}
     pages = {p["cle"]: p for p in adresses.values()}
-    # Un PDF s'ouvre dans le lecteur du navigateur, ou rien ne se dessine : il se lit dans l'Atlas.
-    pdf = [{"cle": cle, "c": d["c"], "titre": d["titre"], "url": f"{atlas}{PG.RACINE}{cle}", "n": sum(bool(p["f"]) for p in d["propositions"]), "pdf": 1, "s": pg.sujets_de(cle)}
-           for cle, d in lisibles(pg, "pdf").items() if set(sites) == set(SITES) or d["c"] in {p["candidat"]["id"] for p in pages.values()}]
+    # Un PDF s'ouvre dans le lecteur du navigateur, ou rien ne se dessine : il se lit dans l'Atlas, ou tel quel si l'Atlas ne le montre pas.
+    pdf = [{"cle": cle, "c": d["c"], "titre": d["titre"], "url": PG.sans_ancre(d["url"]) if publique else f"{atlas}{PG.RACINE}{cle}", "n": n, "pdf": 1, "s": pg.sujets_de(cle)}
+           for (cle, n), d in ((x, pg.documents[x[0]]) for x in lisibles(pg, "pdf").items())
+           if set(sites) == set(SITES) or d["c"] in {p["candidat"]["id"] for p in pages.values()}]
     js = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     # Un livre en ligne a un seul titre pour toutes ses pages : la fin de l'adresse dit alors laquelle.
     titres = Counter((p["candidat"]["id"], p["titre"]) for p in pages.values())
@@ -162,8 +194,11 @@ def fichiers(racine: Path, sites: tuple[str, ...], atlas: str) -> dict[str, byte
             if (r := pg.corpus.porteuse(x["id"])) and r.get("st"):
                 vus.setdefault(r["st"], set()).add(r["id"])
         p["sujets"] = {s: len(l) for s, l in sorted(vus.items())}
-    out = {"manifest.json": json.dumps(manifeste(sites, adresses), ensure_ascii=False, indent=1).encode("utf-8"), "contenu.js": contenu().encode("utf-8"),
-           "panneau.html": panneau(pictos).encode("utf-8"), "couleurs.css": PC.COULEURS.strip().encode("utf-8"), "adresse.js": f"const ATLAS = {json.dumps(atlas)};\n".encode("utf-8"),
+    marque = manifeste(sites, adresses, *((NOM_PUBLIC, atlas) if publique else ()))
+    reglages = {"ATLAS": atlas, "LECTURE": not publique, "DONNEES": PC.date_fr((data.get("meta", {}).get("genere_le") or "")[:10])}   # LECTURE : l'Atlas a la page /programme/
+    out = {"manifest.json": json.dumps(marque, ensure_ascii=False, indent=1).encode("utf-8"), "contenu.js": contenu().encode("utf-8"),
+           "panneau.html": panneau(pictos).encode("utf-8"), "couleurs.css": PC.COULEURS.strip().encode("utf-8"), 
+           "adresse.js": "".join(f"const {k} = {json.dumps(v, ensure_ascii=False)};\n" for k, v in reglages.items()).encode("utf-8"),
            "donnees/pages.json": js({"adresses": {a: p["cle"] for a, p in adresses.items()}, "candidats": [{"id": i, **{k: pg.corpus.candidats[i].get(k) for k in ("name", "last_name", "color", "color_sombre", "status")}} for i, _ in candidats],
                                      "pages": [{"cle": c, "c": p["candidat"]["id"], "titre": p["titre"], "url": p["url"], "n": len(p["propositions"]), "s": p.pop("sujets"), **ou(p)} for c, p in pages.items()] + pdf}),
            "donnees/miroir.json": js({"sujets": sujets, "propositions": places}),
@@ -184,43 +219,68 @@ def ecrire(dossier: Path, contenus: dict[str, bytes]) -> None:
     """Remplace un assemblage precedent, jamais un autre dossier."""
     if dossier.exists() and any(dossier.iterdir()):
         try:
-            sien = json.loads((dossier / "manifest.json").read_text(encoding="utf-8")).get("name") == NOM
+            sien = json.loads((dossier / "manifest.json").read_text(encoding="utf-8")).get("name") in (NOM, NOM_PUBLIC)
         except (OSError, ValueError):
             sien = False
         if not sien:
-            raise SystemExit(f"{dossier} contient autre chose qu'un essai de l'extension : choisir un autre dossier.")
+            raise SystemExit(f"{dossier} contient autre chose que l'extension : choisir un autre dossier.")
         shutil.rmtree(dossier)
     for nom, brut in contenus.items():
         (dossier / nom).parent.mkdir(parents=True, exist_ok=True)
         (dossier / nom).write_bytes(brut)
 
 
+def archiver(cible: Path, contenus: dict[str, bytes]) -> None:
+    """Le zip que demandent les magasins, manifest.json a la racine. Memes fichiers, meme archive : les dates n'y sont pas."""
+    with zipfile.ZipFile(cible, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for nom, brut in sorted(contenus.items()):
+            z.writestr(zipfile.ZipInfo(nom, (2027, 1, 1, 0, 0, 0)), brut, zipfile.ZIP_DEFLATED)
+
+
+def export_en_ligne(atlas: str) -> bytes:
+    """L'export que le site montre aujourd'hui. Une seule demande, a notre propre site."""
+    demande = urllib.request.Request(f"{atlas}/{EXPORT}", headers={"Accept-Encoding": "gzip"})
+    with urllib.request.urlopen(demande, timeout=60) as r:
+        brut = r.read()
+        return gzip.decompress(brut) if r.headers.get("Content-Encoding") == "gzip" else brut
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("action", choices=("plan", "assembler"))
+    parser.add_argument("action", choices=("plan", "assembler", "publique"))
     parser.add_argument("--racine", type=Path, default=ICI)
     parser.add_argument("--sites", default=",".join(SITES))
-    parser.add_argument("--atlas", default=ATLAS, help="adresse ouverte par les liens de la fiche")
+    parser.add_argument("--atlas", help=f"adresse ouverte par les liens de la fiche ({ATLAS}, ou celle du site pour « publique »)")
+    parser.add_argument("--export", type=Path, help="export deja telecharge du site public, pour « publique »")
     parser.add_argument("--sortie", type=Path)
     args = parser.parse_args(argv)
+    publique = args.action == "publique"
+    atlas = args.atlas or ((PC.adresse_canonique((ICI / "web/constellation_2027.html").read_text(encoding="utf-8")) or "").rstrip("/") if publique else ATLAS)
     sites = tuple(s.strip().lower() for s in args.sites.split(",") if s.strip())
     if not sites or not set(sites) <= set(SITES):
         parser.error("site inconnu ; sites possibles : " + ", ".join(SITES))
-    if not re.fullmatch(r"https://[a-z0-9.-]+|http://127\.0\.0\.1:\d{2,5}", args.atlas):
-        parser.error("--atlas : une adresse https, ou celle de ce PC, sans chemin.")
-    contenus = fichiers(args.racine, sites, args.atlas)
+    if not re.fullmatch(r"https://[a-z0-9.-]+" + ("" if publique else r"|http://127\.0\.0\.1:\d{2,5}"), atlas):
+        parser.error("--atlas : une adresse https, ou celle de ce PC pour un essai, sans chemin.")
+    export = (args.export.read_bytes() if args.export else export_en_ligne(atlas)) if publique else None
+    contenus = fichiers(args.racine, sites, atlas, export, publique)
     pages = json.loads(contenus["donnees/pages.json"])["pages"]
     for s in sites:
         ici = [p for p in pages if not p.get("pdf") and site(p["url"]) == s]
         print(f"  {s} : {len(ici)} page{'s' * (len(ici) > 1)}, {sum(p['n'] for p in ici)} propositions")
-    print(f"{len({p['c'] for p in pages if not p.get('pdf')})} candidats sur leur site ; {sum(p.get('pdf', 0) for p in pages)} PDF, lus dans l'Atlas ; {len({p['c'] for p in pages})} candidats en tout")
+    print(f"{len({p['c'] for p in pages if not p.get('pdf')})} candidats sur leur site ; {sum(p.get('pdf', 0) for p in pages)} PDF, {'sans contours' if publique else "lus dans l'Atlas"} ; {len({p['c'] for p in pages})} candidats en tout")
     if oubli := sites_absents(args.racine):
         print("Sites absents de la liste, donc sans contours : " + ", ".join(oubli))
-    print(f"{len(contenus)} fichiers, {sum(map(len, contenus.values())) / 1e6:.1f} Mo ; liens de la fiche vers {args.atlas}")
-    if args.action == "assembler":
-        dossier = args.sortie or args.racine / SORTIE
+    print(f"{len(contenus)} fichiers, {sum(map(len, contenus.values())) / 1e6:.1f} Mo ; liens de la fiche vers {atlas}")
+    passages = [f for n, v in contenus.items() if n.startswith("donnees/pages/") for p in json.loads(v)["propositions"] for f in p["f"]]
+    print(f"{len(passages)} passages, dont {sum('av' in f for f in passages)} avec quelques mots autour, pour les départager")
+    if args.action != "plan":
+        dossier = args.sortie or args.racine / (PUBLIQUE if publique else SORTIE)
         ecrire(dossier, contenus)
         print(f"Extension assemblée dans {dossier}")
+    if publique:
+        archive = dossier.with_name(f"{dossier.name}-{VERSION}.zip")
+        archiver(archive, contenus)
+        print(f"Archive à déposer : {archive} ({archive.stat().st_size / 1e6:.1f} Mo)")
     return 0
 
 

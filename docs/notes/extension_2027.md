@@ -57,12 +57,16 @@ En tout, 2 477 propositions sur 2 484. Une erreur de script vue une fois chez Ho
 - **Une adresse, une page.** Cinq documents ont été lus à la même adresse chez Philippe, deux chez Attal : ils sont réunis. Sur la page « Une France puissante » d'Attal, 11 propositions sur 21 n'y sont plus ; le panneau le dit.
 - **budget2027.fr** ouvre sa propre fenêtre à l'arrivée. Tant qu'elle est là, le premier clic lui revient.
 
+## La version publique
+
+Préparée le 2026-12-28, pas déposée : `python extension_2027.py publique`. Elle prend les données du site en ligne, pas celles de ce PC ; ses liens vont sur le site public ; un PDF y mène au document d'origine, parce que `/programme/` y est fermé. Textes du magasin et marche à suivre : [extension_publication_2027.md](extension_publication_2027.md). Page de confidentialité : `/extension/confidentialite`, écrite dans `pages_candidats_2027.py`, à relire avant toute permission ou tout site ajouté.
+
 ## Ce qu'elle garantit
 
 - **Elle n'envoie rien.** Tout est dans son dossier. Son script n'a aucun appel à un serveur, et la politique de sécurité du panneau l'interdit au navigateur.
 - **Une seule permission**, le panneau latéral, et elle n'agit que sur les sites de sa liste. Le navigateur annonce quand même qu'elle peut lire et modifier ces sites : c'est vrai, il faut ça pour entourer le texte.
 - **Le site garde tout** : liens, formulaires, scripts, demandes de cookies, sélection du texte. Elle ajoute deux éléments à la page, dans des arbres fermés, et ne change ni les mots ni les balises.
-- **Aucun document de candidat dans le dossier** : les citations déjà publiées, et au plus 90 caractères de chaque côté pour les situer.
+- **Aucun document de candidat dans le dossier** : les citations déjà publiées. Quelques mots autour (44 lettres de chaque côté) ne sont gardés que si la citation ne suffit pas : 89 passages sur 6 129. Mesuré sur une page de chacun des 19 sites : 2 contours perdus sur plus de 2 300.
 - **La fiche et les contours sont ceux de l'Atlas**, copiés tels quels à l'assemblage ; un test le vérifie.
 - Une citation introuvable ou répétée n'a pas de contour, et le panneau dit pourquoi.
 
@@ -97,10 +101,10 @@ Limites du miroir :
 
 ## À décider avant toute diffusion
 
-- Le droit : les 90 caractères autour des citations et le fait d'ajouter des contours au site d'un candidat sont à relire avec une personne compétente. Ce n'est pas un avis juridique.
+- Le droit : les citations, les captures du magasin et le fait d'ajouter des contours au site d'un candidat sont à relire avec une personne compétente. Ce n'est pas un avis juridique.
 - Le nom, la fiche de présentation et le compte de publication (Chrome Web Store).
 - L'adresse publique de l'Atlas dans les liens, et un export publié de la même date.
 
 ## Pour le code
 
-[extension_2027.py](../../extension_2027.py) assemble ; `web/extension/` a ce qui lui est propre : `porte.js` (dans la page du site), `fond.js`, `panneau.js`, `pages.*`. La comparaison est `web/constellation/programme_miroir.js`, le même fichier que pour la page de lecture : une règle ou un mot se change là, pour les deux. Le panneau est celui de la fenêtre, pas d'un onglet, sinon il disparaîtrait en passant d'un site à l'autre. Les contours viennent de `web/programme_direct/agent.js`, commun avec le relais : `CHEZ_LUI` y marque l'extension, où rien du site n'est coupé. Une nouvelle interception dans `agent.js` doit donc être réservée au relais (`!LUI`). Tests : `tests/test_extension_2027.py` (23, dont 11 dans un vrai navigateur, sur un site fabriqué).
+[extension_2027.py](../../extension_2027.py) assemble ; `web/extension/` a ce qui lui est propre : `porte.js` (dans la page du site), `fond.js`, `panneau.js`, `pages.*`. La comparaison est `web/constellation/programme_miroir.js`, le même fichier que pour la page de lecture : une règle ou un mot se change là, pour les deux. Le panneau est celui de la fenêtre, pas d'un onglet, sinon il disparaîtrait en passant d'un site à l'autre. Les contours viennent de `web/programme_direct/agent.js`, commun avec le relais : `CHEZ_LUI` y marque l'extension, où rien du site n'est coupé. Une nouvelle interception dans `agent.js` doit donc être réservée au relais (`!LUI`). Tests : `tests/test_extension_2027.py` (31, dont 13 dans un vrai navigateur, sur un site fabriqué).
