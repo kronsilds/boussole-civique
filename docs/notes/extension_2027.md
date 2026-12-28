@@ -66,7 +66,7 @@ Préparée le 2026-12-28, pas déposée : `python extension_2027.py publique`. E
 - **Elle n'envoie rien** sur la personne ou sa lecture. Son seul appel à un serveur est la demande d'un PDF que la personne ouvre, à celui qui le publie. La politique de sécurité interdit tout autre serveur au lecteur, et tous au panneau et à la liste.
 - **Une permission à l'installation**, le panneau latéral. L'accès aux hôtes des PDF est demandé plus tard, un par un. Son script n'agit que sur les sites de sa liste. Le navigateur annonce quand même qu'elle peut lire et modifier ces sites : c'est vrai, il faut ça pour entourer le texte.
 - **Le site garde tout** : liens, formulaires, scripts, demandes de cookies, sélection du texte. Elle ajoute deux éléments à la page, dans des arbres fermés, et ne change ni les mots ni les balises.
-- **Aucun document de candidat dans le dossier** : les citations déjà publiées. Quelques mots autour (44 lettres de chaque côté) ne sont gardés que si la citation ne suffit pas : 89 passages sur 6 129. Mesuré sur une page de chacun des 19 sites : 2 contours perdus sur plus de 2 300.
+- **Aucun document de candidat dans le dossier** : les citations déjà publiées. Quelques mots autour (44 lettres de chaque côté) ne sont gardés que si la citation ne suffit pas : 545 passages sur 15 605. Mesuré sur une page de chacun des 19 sites : 2 contours perdus sur plus de 2 300.
 - **La fiche et les contours sont ceux de l'Atlas**, copiés tels quels à l'assemblage ; un test le vérifie.
 - Une citation introuvable ou répétée n'a pas de contour, et le panneau dit pourquoi.
 

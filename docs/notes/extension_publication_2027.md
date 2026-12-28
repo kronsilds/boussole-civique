@@ -4,7 +4,7 @@
 
 ## Avant de déposer
 
-1. **Les droits.** Faire relire par une personne compétente : les citations dans l'extension, les contours ajoutés au site d'un candidat, et les captures ci-dessous. Ce qui a été réduit : les mots autour d'une citation ne sont gardés que pour 89 passages sur 6 129, ceux qu'il faut départager ou qu'on ne retrouve pas tels quels, avec 44 lettres au plus de chaque côté.
+1. **Les droits.** Faire relire par une personne compétente : les citations dans l'extension, les contours ajoutés au site d'un candidat, et les captures ci-dessous. Ce qui a été réduit : les mots autour d'une citation ne sont gardés que pour 545 passages sur 15 605, ceux qu'il faut départager ou qu'on ne retrouve pas tels quels, avec 44 lettres au plus de chaque côté.
 2. **La page de confidentialité en ligne** : `/extension/confidentialite` est servie par le site dès la prochaine mise à jour du VPS. Les magasins vérifient que l'adresse répond.
 3. **Refaire l'archive le jour du dépôt**, après toute mise à jour des données du site, dans la copie de travail `programme-direct` :
 
