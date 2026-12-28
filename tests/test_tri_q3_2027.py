@@ -166,6 +166,19 @@ class TriTests(unittest.TestCase):
             RP.integrer(base, d, RP.plan(base, d))
             self.assertEqual({m["uid"]: (len(m["versions"]), m["versions"][-1]["title"]) for m in base["mesures"]}, avant)
 
+    @unittest.skipUnless(hasattr(RP, "_deja_jugee_meme"), "demande la correction de l'intégration du 28 décembre (f40c52d)")
+    def test_une_redite_relue_ne_remplace_pas_le_texte_retabli(self):
+        base = B.lire_json(self.c["base"])
+        m = next(m for m in base["mesures"] if m["uid"] == U[1])
+        redite = {**prop(2, title="Ancien titre 2, dit autrement"), "id": "c-redite", "source_evidence": m["versions"][0]["sources"]}
+        m["historique"]["alias"] = ["c-redite"]
+        m["rapprochements"] = [{"methode": "texte", "score": .9, "date": "2026-12-10", "corpus_id": "c-redite", "verdict": "meme", "cible": U[1]}]
+        B.ecrire_json(self.c["base"], base)
+        TQ.appliquer(self.c, tri())
+        base = B.lire_json(self.c["base"])
+        RP.integrer(base, data(redite), RP.plan(base, data(redite)))
+        self.assertEqual(next(m for m in base["mesures"] if m["uid"] == U[1])["versions"][-1]["title"], "Ancien titre 2")
+
     def vu(self, u):
         base = {m["uid"]: m for m in B.lire_json(self.c["base"])["mesures"]}
         return TQ._vu(base[u], self.lignes().get(u))

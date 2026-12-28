@@ -19,7 +19,7 @@ Cas haut du devis : 21 $. Dans ce cas le programme s'arrête à son plafond, gar
 
 - [x] Olivier a relu les 34 fiches du tri (28 décembre) : 23 accords, 11 « égal », aucun désaccord. Ce n'est plus une mesure à l'aveugle : ma réponse s'affichait après le premier clic, et trois fiches avaient été citées avant.
 - [x] Olivier a dit oui aux [trois questions](tri_q3_a_trancher_2027.md) (28 décembre, 10 h 17), pour le contenu seulement. **Plus rien ne bloque `appliquer` tant que la base ne change pas : ne pas le lancer avant la fin de l'intégration.**
-- [ ] **Collecte du 28 décembre finie et intégrée** (session « Mise à jour des programmes Q3 »), avec la correction de `rapprochement_2027.integrer` (commit `48233cc`, branche `claude/suspicious-kilby-d10d5e`, à reprendre dans `pipeline-unifie` avec l'accord d'Olivier) : sans elle, deux nouveaux textes de la même fiche s'effacent. Ne pas lancer la lecture q2 des nouveautés à cette occasion (`--sans-annotation`) : Q3 relit tout.
+- [ ] **Collecte du 28 décembre finie et intégrée** (session « Mise à jour des programmes Q3 »), avec la correction de `rapprochement_2027.integrer` (commits `f40c52d` et `2977769` pour la documentation, branche `claude/suspicious-kilby-d10d5e`, à reprendre dans `pipeline-unifie` avec l'accord d'Olivier) : sans elle, deux nouveaux textes de la même fiche s'effacent. Ne pas lancer la lecture q2 des nouveautés à cette occasion (`--sans-annotation`) : Q3 relit tout.
 - [ ] Garder une copie de la base et de l'export d'avant l'intégration, puis comparer : `python conservation_2027.py AVANT.json APRES.json --corpus corpus_programmes`. Lire chaque phrase qui n'est plus citée. Lancer aussi `versions_effacees_2027.py`.
 - [ ] `tri_q3_2027.py plan` sur cet état final : reprendre les décisions dont le texte a changé, décider des textes jamais triés, relire les phrases perdues.
 - [ ] Reprendre `pipeline-unifie` dans `grille-q3` (l'extension de navigateur y est entrée depuis), puis rejouer tous les tests. Essayé à blanc le 28 décembre avec `054ed46` : aucun conflit, 1 188 tests réussis sur le résultat, aucune branche modifiée. À refaire si l'une des deux avance. Les tests de l'extension demandent le Chromium de Playwright : le Chrome ordinaire refuse de la charger.
@@ -62,7 +62,7 @@ python .\tri_q3_2027.py appliquer --racine .                # refusé s'il reste
 python .\controle_q3_2027.py tirer --racine .               # 200 propositions, graine fixée
 ```
 
-Jusqu'à la fin de la renotation, l'export local montre les nouveaux textes avec leurs anciennes notes : **ne rien publier entre les deux**. Le tri écrit aussi `donnees/roles_propositions_2027.json` (versionné) : à enregistrer dans git. Retour : `python .\tri_q3_2027.py annuler --racine .`
+Jusqu'à la fin de la renotation, l'export local montre les nouveaux textes avec leurs anciennes notes : **ne rien publier entre les deux**. Le tri écrit aussi `donnees/roles_propositions_2027.json` (versionné) : à enregistrer dans git. Retour : `python .\tri_q3_2027.py annuler --racine .`, tout de suite après seulement : il refuse dès que la base a été recalculée, même par un plan gratuit de `sujets`. Ensuite, repartir de la sauvegarde.
 
 ## 3. Premier lot (payant, 1 $ au plus)
 

@@ -210,6 +210,10 @@ def revenir(m: dict[str, Any], v: dict[str, Any], date: str, citation: str = "")
          "source_url": s.get("source_url"), "source_title": s.get("source_title"), "source_date": s.get("source_date"), "source_page": s.get("page")}
     RP._nouvelle_version(m, p, "retour", date)
     m["versions"][-1]["complete"] = ecarte["empreinte"]
+    # Les redites déjà jugées « même » le restent face au texte rétabli : sans cela, relire leur document lui donnerait leur formulation.
+    verdicts = {r["corpus_id"]: r for r in m.get("rapprochements") or [] if r.get("corpus_id")}
+    m.setdefault("rapprochements", []).extend({"methode": "tri", "score": None, "date": date, "corpus_id": c, "verdict": "meme", "cible": m["uid"]}
+                                              for c, r in verdicts.items() if r["verdict"] == "meme")
 
 
 def trier(base: dict[str, Any], journal: list[dict[str, Any]], export: dict[str, Any], tri: dict[str, Any], date: str) -> tuple[Counter, dict[str, dict[str, Any]]]:
