@@ -30,7 +30,7 @@ import questionnaire_2027 as Q1
 import questionnaire_q2_2027 as Q2
 from scoring_context_2027 import digest, number
 
-METHODE = "arbitrage-q2-v3"   # v2 : condition montree dans « sans_objet », ampleur sans montant ; v3 : portee calculee (v8)
+METHODE = "arbitrage-q3-v1"   # q2-v3 : portee calculee (v8) ; q3-v1 : plus de revenus, donc plus de consigne sur leur ampleur, contraire a `degre`
 SANS_OBJET = "sans_objet"
 CLASSES = tuple(Q1.CLASSES_REVENU)
 # Litige -> questions posees a l'arbitre. La portee est calculee : il repond sur les deux tailles de public.
@@ -50,8 +50,7 @@ CONSIGNE = (
     "ne se pose pas pour cette mesure (sa condition n'est pas remplie).\n"
     "Choisis la réponse la mieux fondée d'après le texte de la mesure et les définitions des options : celle de A, celle "
     "de B, ou une autre option si les deux ont tort. La probabilité d'un modèle dit seulement s'il hésitait, pas s'il a "
-    "raison : ne la suis pas, vérifie la définition. Un montant non précisé n'empêche pas de juger une ampleur : juge "
-    "l'ordre de grandeur que le dispositif implique, sans choisir par prudence le niveau le plus faible. Un litige avec `doute` : les deux lectures sont d'accord, mais une "
+    "raison : ne la suis pas, vérifie la définition. Un litige avec `doute` : les deux lectures sont d'accord, mais une "
     "règle de cohérence les met en doute ; confirme-les ou corrige-les. Pour un litige à plusieurs questions, réponds à "
     "chacune.\n"
     "Pour chaque litige, donne `confiance` (de 0 à 1 : ta certitude que ta réponse est la bonne) et `raison` (une ou deux "

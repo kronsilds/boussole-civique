@@ -60,7 +60,7 @@ function parasLecture(p) {
         out.push(`Les questions de moyen (coût, instrument juridique, financement, chiffrage, moyen d’action) ne sont pas arbitrées : la réponse retenue est celle du premier modèle (${l.m[0]}).`);
       }
     } else {
-      out.push("Ils ont donné les mêmes réponses aux questions qui décident des positions : sens de la mesure, public touché, ampleur du changement, effet sur les revenus.");
+      out.push("Ils ont donné les mêmes réponses aux questions qui décident des positions : sens de la mesure, public touché, ampleur du changement" + (sansRevenus() ? "." : ", effet sur les revenus."));
       out.push(`Pour les questions de moyen (coût, instrument juridique, financement, chiffrage, moyen d’action), la réponse retenue est celle du premier modèle (${l.m[0]}), sans arbitrage.`);
     }
   } else out.push(`Lue à l’aveugle, sans le nom du candidat, par un modèle (${l.m[0]}) qui répond au questionnaire.`);
@@ -839,7 +839,7 @@ function couvertures() {
   for (const p of D.proposals) {
     const f = par.get(p.c) || { n: 0, sans: 0, v5: 0, eco: 0, prog: 0, charge: 0 };
     f.n++; if (sansAxe(p)) f.sans++; if (p.lec && p.lec.v5) f.v5++;
-    const e = p.v.ecolo, r = p.v.revenu_redistrib, ef = p.v.revenu_effet;
+    const e = p.v.ecolo, r = sansRevenus() ? null : p.v.revenu_redistrib, ef = p.v.revenu_effet;
     if (e != null && e > 10 && r != null) { f.eco++; if (r < -10) f.prog++; else if (ef != null && ef < 0) f.charge++; }
     par.set(p.c, f);
   }

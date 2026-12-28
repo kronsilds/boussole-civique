@@ -1,0 +1,160 @@
+{
+ "protocole": "docs/notes/referentiel_q2_v8_2027.md",
+ "date": "2026-12-25T10:42:10+00:00",
+ "commit": "98b4717d011f369f9673a66187452182f2e88c0f",
+ "questionnaire": "058e4fa9765ec1033874f91d17125545d95e98978fe9fc74904cb80d889885dc",
+ "methode": "essai-q2-v8",
+ "questions_v8": "b94a4368cc76c3fb3b8b86938710897f30949e28f196eda3b6e276e7510cb13b",
+ "code": {
+  "questionnaire_q2_2027.py": "88de402e63bda008ddacebcae5a8fc2b90a8c5fb4b779d120e5b05357d192771",
+  "questionnaire_2027.py": "50040c63ba20f1715ad90f7a7f4bbaacf986e97ec6d0b6f1d2c19f73fe8cf042",
+  "descripteurs_2027.py": "96db76c771e65b4705a18e3959a2c7337290cbfaca0f958304371954e8d1d173",
+  "essai_q2_2027.py": "699a3d081bd6897a626524abcfc17abfa4d9ec9d96026fdf4ac8d3e4ec13118b",
+  "lecture_q2_2027.py": "7ffb0084cf4b74a5d6c8c468b75ac6fb47d4d3e08486d8e5133900148aa6e1a7",
+  "decisions_2027.py": "e4240dc9e21e644d63b80cfa5e9225277924f05d92c0c6f807e2c6d2b9c28302",
+  "contexte_2027.py": "6088b710314ad56eb98247ab7a02c9f5f9d2f76b99e2818bc875ad3e1c0f4cba",
+  "annotation_2027.py": "7fc70990822d153e4962fa334dfacb6533368423163d8d6e6c53cd5d0c5df7ce",
+  "commun_2027.py": "086239e2ac7c8416e15480da8e9b068ab992faca6d7df29c1ee0f3f51b94bfb3",
+  "texte_lecture_2027.py": "75a9d9be1a50226cdf3d63c1ab2ab9d9aeca5b011e2e10c217f1e00b2654ffed",
+  "pagination_2027.py": "5a4f2a622ceda5369060e1fa22255dfc92545bf4268317b47b3e673683c49ca5",
+  "lexique_2027.py": "6614dcc902ea2fff2e73421ebbad9950a091ffa34aa404d3e90bfb3aaeedeb63",
+  "arbitrage_q2_2027.py": "d3a3eb6796d9c35f41b52a82bf7e432ead2cd80a0280b2f0b5356aa9f342ae76",
+  "destination_q2_2027.py": "9c1c7dbc25a972b2b182b940241113f4ddcd9449bc8259d361f0b86a554ac3fa",
+  "essai_destination_2027.py": "80d505e4720de668fd7aff8fde861a91cb602978f20ac5b74539528e8fccb3ea",
+  "donnees/graphies_lecture_2027.txt": "14e23832f28656dd8e7505a605d5de2cad5d3d2e6edc5f72c34aa0514c936be1",
+  "donnees/reperes_pagination_2027.json": "d4467f4d6c90108f4db5cb4aee85bcddcd99425ef6fa7836ac5fca4564546bfa",
+  "donnees/etalons_q2_a12_2027.json": "d5406dcea6fd838e830f974d79219552413daa0754366852ff7d8661f14b41e6"
+ },
+ "donnees": {
+  "base_2027.json": "738f59e8a7628e1ccc603d1d64dba1d26532151ae84759d92368300d3585b0e5",
+  "donnees_interface_2027.json": "5575f6fac8c18521520da732d1838b439891725e8b49136f4b131817eb6c1122",
+  "lexique_2027.json": "bcdf71bda7005bd1525816ac3f4da0e71bce424bd1b388836161515be18d64a7",
+  "roles_propositions_2027.json": "9bc54fa14c5e1a5db7e3b0b81919e6624ff46081ea158fef9a17d2e49e886422",
+  "recherche_sens_2027.json": "3beba359b96f426cb39f353a09a858d92f81642869f166e76d010168c07ab03e",
+  "recherche_sens_2027.npy": "1644fccc3c05ca31af91eb2e9dcec94c9d1c56dd288f94c0ccc2c80a2648952a",
+  "controle_base_2027.json": "8e0ae55348f565353580923b0826d4ca222ef426372bfa73c9406068707bab9b"
+ },
+ "lots": {
+  "difficulte-01": {
+   "fiches": 12,
+   "empreinte": "3295b5dfbab3e753687697bcaaca9aa34d9f6320d6ae8656dd75e9a082ee9193"
+  },
+  "lot-01": {
+   "fiches": 12,
+   "empreinte": "d26d60fffd25fb7724a413c45950db38aeebf00921d59588b1f6f1d8f945d3f9"
+  },
+  "lot-02": {
+   "fiches": 12,
+   "empreinte": "9f6510a822b82e7e2f1dd03968408b886cd16ccebedfd89cc85ccfd5902f1b15"
+  },
+  "lot-03": {
+   "fiches": 12,
+   "empreinte": "ab72c49350f4f4e52a3116477593be62a89bc90a78fe3aede860035c0d1f11fb"
+  },
+  "lot-04": {
+   "fiches": 12,
+   "empreinte": "e9535a75e196a13ccd366da6de0646facc3f7bd7192055022e5e72e24140d958"
+  },
+  "lot-05": {
+   "fiches": 12,
+   "empreinte": "303bf69234466488f8c2bd743b89391c19ba18f880db400d12f67753a1f87631"
+  },
+  "lot-06": {
+   "fiches": 12,
+   "empreinte": "b8babfc385eeee0cce7f68ae7cba4076e86bba4d5bd5e300dd99b9cdabf0e8d0"
+  },
+  "lot-07": {
+   "fiches": 12,
+   "empreinte": "c9b365856056561656ddf924fd067ca7de8305b34d42336007bbd246a6bacffb"
+  },
+  "lot-08": {
+   "fiches": 12,
+   "empreinte": "27d3bfbff9008066cca0082989abe5b637d9d56115e195d235d7a3a50657ee72"
+  },
+  "lot-09": {
+   "fiches": 12,
+   "empreinte": "aaab8be4c6401c2a12b17a2f08a2cf4ce52694ab59386e7f98c7629219f9aeda"
+  },
+  "lot-10": {
+   "fiches": 12,
+   "empreinte": "c8683c0b18e88d97df17be07a01bd4976bf5bdc89044449491275588f8804082"
+  },
+  "lot-11": {
+   "fiches": 12,
+   "empreinte": "74b1f451c273c6983100ba05c9b5332e0ff1f51c93c352d4689ab3fec8c51b5c"
+  },
+  "lot-12": {
+   "fiches": 12,
+   "empreinte": "89b47d9319f29dccfee6bbc9aeb4c3d7135685f0eabe044f6ec85d87384ab0aa"
+  },
+  "lot-13": {
+   "fiches": 12,
+   "empreinte": "708a1e748d94247580253ba6973bf48393f160928b2b4d118b0c2ea14cae4b9b"
+  },
+  "lot-14": {
+   "fiches": 12,
+   "empreinte": "3fd6719cc75fc9ea5781bff94cf9fe107fbcce54c16a7abd2433a247bc1e6727"
+  },
+  "lot-15": {
+   "fiches": 12,
+   "empreinte": "38afbb76709d4b18e73efcd61473277333cef445d22e7af3735c93c576afdac8"
+  },
+  "pilote-01": {
+   "fiches": 12,
+   "empreinte": "190bc4d859ef4d179c9ec1e786ad36ce40de0c121a58051ae2f9ba88a08275f8"
+  }
+ },
+ "jeux": {
+  "pilote": [
+   "pilote-01"
+  ],
+  "developpement": [
+   "lot-01",
+   "lot-02",
+   "lot-03",
+   "lot-04",
+   "lot-05",
+   "lot-06",
+   "lot-07",
+   "lot-08",
+   "lot-09",
+   "lot-10"
+  ],
+  "confirmation_scellee": [
+   "lot-11",
+   "lot-12",
+   "lot-13",
+   "lot-14",
+   "lot-15"
+  ],
+  "difficulte": [
+   "difficulte-01"
+  ]
+ },
+ "fichiers_prives": {
+  "base_de_sondage.json": "27c436d938a6e5041d182d67455e5137aedf67ad8fa7c7337ffb9288cec48a46",
+  "correspondances.json": "9152991c01043db3323f4dd1897b3c110f615f95afef12baaf817d264b70bfea",
+  "couverture.json": "34ae68e2d31c474f7781772e9e5b09b98a50ed8d66559dbbfc1047211cc1f82c",
+  "gel_v8.json": "c531eb7e0a2c1583d251336565f76f47d5f0c66ae7f28c0052602ea25e009bf0",
+  "items.json": "4f64cd0b0d15c99175e2a452b1c354d49ea8d6c820509492758edede53767f2f",
+  "lots/difficulte-01.json": "d554c74a52068a188d84feae1e8b09022a4a0b81fff8968de7a83a1b7400fe0a",
+  "lots/lot-01.json": "41ad2b8d3c0cf1a360f84d03cb2f4b9fb74aa1772f559496a42c41b025eb00b5",
+  "lots/lot-02.json": "80378f421801fe245a565e2fddddef823d983a1e3b0b5a4ca5c38ef344ebd7b6",
+  "lots/lot-03.json": "686be18bb48d0d2d989b158c48efd8f8178cf53f8972e07eff021d450bb401c9",
+  "lots/lot-04.json": "13dca0451260cd16e82d3808d9540d4176f426bdf01a3cb93859a687891bb71d",
+  "lots/lot-05.json": "2de1e361afd774e5e845525fa5f9b060da1db5afe9c7e256321899ad55f1af22",
+  "lots/lot-06.json": "8fec1c5d04d3d432f82df6634811602f7ccf1ebd1797d26b2859a2273acaa8ff",
+  "lots/lot-07.json": "7b85267afccf5a21f58ba1b28b88b3965293b1877b434320cbfb81036ad4bd6b",
+  "lots/lot-08.json": "ecdd5affc953c20b51a4bf7c6e93a24bc671f947d3b14d99e7703354dfda891f",
+  "lots/lot-09.json": "f839e18a463b82676b5edff1b4007a96d59c0f5148142b6ed442c93c6cfc2654",
+  "lots/lot-10.json": "8c710028272f8f4674be3dbbd0d431eb3bcd63fc02fbc44e70ebc8525c4a969b",
+  "lots/lot-11.json": "7f9baf237a1356b2e701c93ab2b53c7bcfaae335f5db693d2c7dcb1e0cb80f9a",
+  "lots/lot-12.json": "4ab888cc99ea7fa91d02f992cea7c3f5a47fdff031e28c9dd27e1a2e1b941818",
+  "lots/lot-13.json": "a08719755404b4592b3155c16989d62b81784a2c675386d26ef3a2ae4fe83a4e",
+  "lots/lot-14.json": "46cc37d52824e0891e2021880a55f2b66e3e604bda78ea887117cbda30b69563",
+  "lots/lot-15.json": "e9af7e9578b053a12eda9ff7f8ef552f2b4f44eee8d92e4dfec33d38eb53c060",
+  "lots/pilote-01.json": "2215ae4c47834a2510519a8dd22744f00cdde03e3375fd1752776d7c446d842c",
+  "tirage.json": "53eac863e715fa648db6e97d06a5b0187690a70037e2a27a5f38dc8c7793de23"
+ },
+ "fiches": 204
+}

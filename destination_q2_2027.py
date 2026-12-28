@@ -20,7 +20,6 @@ from typing import Any
 import annotation_2027 as A
 import base_2027 as B
 import contexte_2027 as CX
-import decisions_2027 as DX
 import essai_destination_2027 as ED
 import questionnaire_q2_2027 as Q2
 from commun_2027 import blind_names, masquer_alias
@@ -105,40 +104,6 @@ def etat(its: list[dict[str, Any]], caches: list[dict[str, Any]], lecteurs: tupl
         else:
             finales[it["id"]] = {"valeur": x["value"], "confiance": round(float(x.get("confidence") or 0.0), 2), "arbitre": True}
     return {"lues": lues, "finales": finales, "file": file}
-
-
-def cout_de(modele: str) -> float:
-    return ED.COUTS.get(modele, ED.COUT_INCONNU)
-
-
-def plan(its: list[dict[str, Any]], et: dict[str, Any], lecteurs: tuple[str, ...], arbitre: str) -> dict[str, Any]:
-    """Ce qui reste a lire et son cout estime au plus (le desaccord compte pour une part fixe des mesures encore inconnues)."""
-    a_lire_par = {m: sum(1 for it in its if m not in et["lues"].get(it["id"], {})) for m in lecteurs}
-    inconnues = sum(len(et["lues"].get(it["id"], {})) < len(lecteurs) for it in its)
-    arbitrage = len(et["file"]) + round(ED.PART_DESACCORD * inconnues)
-    cout = sum(n * cout_de(m) for m, n in a_lire_par.items()) + arbitrage * cout_de(arbitre)
-    return {"mesures": len(its), "reponses_deja_la": len(et["finales"]), "a_lire": a_lire_par,
-            "litiges_sans_arbitre": len(et["file"]), "arbitrage_estime": arbitrage, "cout_estime": round(cout, 4)}
-
-
-def lire(its: list[dict[str, Any]], caches: list[dict[str, Any]], ecrire, cle_de, journal: Any, max_cost: float,
-         lecteurs: tuple[str, ...], arbitre: str, effort: str, appel=None) -> dict[str, Any]:
-    """Lecteurs puis arbitre, en direct, sous plafond. `ecrire(dict)` : nouvelles lectures a ranger dans le cache de
-    production (le premier de `caches`) ; `cle_de(modele)` : cle API du modele. Rend les statistiques de chaque appel."""
-    q = question()
-    lecteur, juge = ED.methode_lecteur(q), ED.methode_arbitre(q)
-    stats: dict[str, Any] = {}
-    for m in lecteurs:
-        a_faire = [it for it in its if _cherche(caches, lecteur.cle(m, it)) is None]
-        if a_faire:
-            stats[m] = DX.lire_direct(a_faire, m, cle_de(m), journal, max_cost, ecrire, cout_estime=cout_de(m),
-                                      methode=lecteur, appel=appel or ED.E_appel(m))
-    file = etat(its, caches, lecteurs, arbitre, effort)["file"]
-    if file:
-        lots = [file[i:i + ED.TAILLE_LOT] for i in range(0, len(file), ED.TAILLE_LOT)]
-        stats[arbitre] = CX.relire_direct(lots, arbitre, effort, cle_de(arbitre), journal, caches[0], max_cost,
-                                          ecrire=ecrire, appel=appel, cout_estime=cout_de(arbitre), methode=juge)
-    return stats
 
 
 def appliquer(m: dict[str, Any], x: dict[str, Any], lecteurs: tuple[str, ...], arbitre: str, date: str) -> None:

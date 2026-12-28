@@ -1,5 +1,14 @@
-"""Questionnaire q2, redaction v8 (docs/spec_q2_v8_2027.md). La production est en q2 depuis la renotation du
-2026-11-16 ; les textes de la v7 sont figes dans donnees/gel_q2_v7_2027.json.
+"""Questionnaire q2, redaction v8 (docs/spec_q2_v8_2027.md), devenue la grille q3 (docs/notes/grille_q3_2027.md). La production
+est en q2 depuis la renotation du 2026-11-16 ; les textes de la v7 sont figes dans donnees/gel_q2_v7_2027.json.
+
+q3 (projet du 2026-12-28, methode q3-v1) = v8 + A15 + textes de `degre` et d'`eco_marche` acceptes le 2026-12-26 (A16), sans les
+revenus (decision d'Olivier du 2026-12-28) : les questions sur les classes de revenu restent dans leur appel, pour ne pas changer
+la lecture des autres, mais leurs reponses ne sont ni arbitrees, ni calculees, ni publiees (`REVENUS_RETENUS`). La nouvelle
+question « qui gagne, qui paie » sera lue plus tard, dans un appel a part.
+
+A15 (2026-12-25, methode essai-q2-v8-a15) : `a_eco` s'ouvre sur un levier (impot, aide, travail, prix, propriete, offre
+publique, argent annonce) et plus sur un domaine ; un resultat sans levier ou un cout que le texte n'annonce pas ne
+l'ouvre pas. Textes de la v8 d'origine figes dans donnees/gel_q2_v8_2027.json.
 
 v8 (A1 a A10) : condition « societe » etendue a la police et a la vie en ligne ; contre-pouvoirs sans les cours
 europeennes ; la portee est calculee depuis deux publics (particuliers, professionnels) et leur taille ; questions
@@ -95,17 +104,27 @@ CONDITIONS: dict[str, dict[str, str]] = {
                "particuliers ; ou son effet sur le budget des ménages est indirect ou lointain (croissance, emploi, "
                "construction, qualité d'un service, équipement public ouvert à tous) ; ou elle annonce un objectif sans "
                "qu'on puisse dire quels particuliers paieraient ou recevraient (« une fiscalité plus juste »)."},
-    "a_eco": {
+    "a_eco": {   # amendement A15 : textes testes par deux juges, docs/notes/referentiel_q2_v8_2027/a15/proposition.json
         "question": "La mesure tranche-t-elle un choix de politique économique ou sociale ?",
-        "oui": "Elle change les impôts ou les cotisations, la redistribution des revenus ou du patrimoine, le droit du "
-               "travail, la régulation d'un marché ou des prix, les aides aux entreprises, la propriété publique ou privée "
-               "d'une activité, le niveau d'un service public ou d'une protection sociale (santé, école, retraites, "
-               "logement, transports), le nombre d'agents publics ou le volume de la dépense publique.",
-        "non": "Son objet est ailleurs : sécurité, justice, défense, immigration, institutions, culture, diplomatie, "
-               "mœurs ; ou une règle de sécurité ou de protection des personnes imposée à des entreprises ou à des "
-               "services (contenus en ligne, algorithmes, encadrement des enfants) sans but économique ; ou une norme, "
-               "une interdiction ou un investissement dont l'objet est de protéger l'environnement, sans changer un "
-               "impôt, un prix ni la propriété d'une activité. Le seul fait qu'elle coûte de l'argent ne suffit pas."},
+        "oui": "Quel que soit son domaine, elle change l'un de ces leviers : impôts ou cotisations ; revenus, "
+               "prestations ou aides, y compris aux entreprises ; droit du travail, prix ou règles d'un marché ; "
+               "propriété publique ou privée d'une activité, y compris la création d'une activité publique, ou "
+               "passage de sa gestion du privé au public ou l'inverse ; offre d'un service public ou d'une "
+               "protection sociale (ouverture, fermeture, places, agents, tarif, conditions générales d'accès) ; "
+               "argent public que le texte engage ou retire lui-même (montant, budget, moyens, recrutements, "
+               "programme d'investissement), y compris pour la sécurité, la justice, la défense, la culture ou "
+               "l'environnement. Un objectif sans moyen suffit s'il dit dans quel sens irait l'un de ces leviers (« "
+               "réduire la dépense publique », « sortir du tout-marché », « développer les transports publics »), ou"
+               " s'il reconnaît un droit social à une prestation ou à l'accès à un service, même si les modalités "
+               "restent à préciser (« faire du logement un droit »).",
+        "non": "Elle ne change aucun de ces leviers, ou on ne peut pas dire lequel : un résultat à atteindre, sans "
+               "moyen, droit formulé ni modification directe de l'offre ou de l'accès (« relever le niveau en maths "
+               "», « en finir avec les déserts médicaux », « garantir un médecin à chacun ») ; une règle de "
+               "discipline, de fonctionnement ou de gouvernance, un contrôle, une peine, un organisme, une action de"
+               " formation ou d'information, une réorganisation, dont le coût n'est qu'une conséquence que le texte "
+               "n'annonce pas ; une norme ou une interdiction qui protège l'environnement ou les personnes (contenus"
+               " en ligne, algorithmes, encadrement des enfants), sans changer le droit du travail, un impôt, un "
+               "prix, une aide ni la propriété d'une activité."},
     "a_soc": {
         "question": "La mesure change-t-elle ce que les personnes ont le droit de faire, ou la façon dont l'État les "
                     "contrôle et les sanctionne ?",
@@ -296,29 +315,24 @@ QUESTIONS: dict[str, dict[str, Any]] = {
                          "une date propres à la mesure",
                     NON: "Aucun chiffre, ou seulement un chiffre de constat ou de contexte (situation actuelle, "
                          "comparaison)"}),
-    "degre": _q("Degré de changement", "echelle", "vise",
-                "Quel changement la mesure vise-t-elle par rapport à ce qui existe aujourd'hui dans son domaine ? Juge "
-                "l'ambition affichée, même si les moyens ne sont pas précisés ; une intention générale qui ne nomme "
-                "aucun changement est un ajustement. Dans le doute entre deux niveaux, choisis le plus bas.",
-                {"ajustement": "Ajustement : ce qui existe reste en place ; la mesure en change un paramètre dans des "
-                               "proportions ordinaires (montant, taux, seuil, effectifs, moyens ou calendrier changés de "
-                               "quelques pour cent, gel, prolongation), l'applique mieux, fixe un objectif chiffré sans "
-                               "moyen nouveau (« construire 400 000 logements »), prend position ou refuse sans acte "
-                               "nouveau, ou affiche une intention générale (« renforcer », « étendre », « achever »)",
-                 "notable": "Changement notable : crée ou supprime un dispositif, un droit, une obligation, une peine ou un "
-                            "organisme, ou change un paramètre dans une grande proportion (un tiers, la moitié, un "
-                            "doublement : non-remplacement d'un fonctionnaire sur trois, point d'indice relevé de 30 %), "
-                            "sans toucher aux principes du domaine (nouvelle allocation, taxe sectorielle, peines "
-                            "planchers, quota, nouveau service public, suppression d'une agence, nouvelles règles "
-                            "imposées à un secteur, droit nouveau ouvert sous conditions comme l'aide à mourir, "
-                            "rattachement d'une autorité à une autre)",
+    "degre": _q("Degré de changement", "echelle", "vise",   # texte A16, accepte par Olivier le 2026-12-26 : dans le doute, le plus bas
+                "Quel changement la mesure décrit-elle par rapport aux règles et aux services qui existent aujourd'hui ? "
+                "Juge l'acte décrit, pas la force des mots ni l'importance du sujet. Dans le doute entre deux niveaux, "
+                "choisis le plus bas.",
+                {"ajustement": "Ajustement : aucun acte précis (intention, objectif chiffré sans moyen, « renforcer », "
+                               "« refonder », prise de position) ; ou ce qui existe est appliqué, prolongé, gelé, ou "
+                               "modifié de moins d'un quart (montant, taux, durée, effectif) ou sans que le texte dise de "
+                               "combien ; ou un plan, une étude, une campagne, une instance consultative",
+                 "notable": "Changement notable : crée ou supprime un droit, une obligation, une interdiction, une peine, un "
+                            "impôt, une prestation, un service ou un organisme doté de pouvoirs ; ou change un montant, un "
+                            "taux, une durée ou un effectif d'un quart ou plus ; sans mettre fin à un principe du domaine. "
+                            "Un dispositif nouveau, même coûteux ou ambitieux, est un changement notable",
                  "rupture": "Rupture : met fin, pour tout un secteur ou toute la population, à un principe ou à un système "
-                            "en vigueur (nationalisation ou privatisation d'un secteur, sortie d'un traité ou de l'OTAN, "
-                            "dénonciation d'accords internationaux, fin du droit du sol, régularisation générale, retraite "
-                            "par capitalisation, suppression d'un impôt majeur ou d'un échelon de collectivités, nouvelle "
-                            "République ou assemblée constituante, légalisation ou interdiction générale d'une pratique "
-                            "jusque-là interdite ou permise à tous, comme l'interdiction des écoles hors contrat). Créer "
-                            "un dispositif nouveau, même coûteux ou ambitieux, reste un changement notable"}),
+                            "en vigueur que le texte désigne : nationalisation ou privatisation d'un secteur, sortie d'un "
+                            "traité ou de l'OTAN, fin du droit du sol, régularisation générale, retraite par "
+                            "capitalisation, suppression d'un impôt majeur ou d'un échelon de collectivités, nouvelle "
+                            "République, légalisation ou interdiction générale d'une pratique jusque-là interdite ou "
+                            "permise à tous"}),
     # --- dispositif : seulement si la mesure en decrit un -------------------------------------------------------------------
     "levier": _q("Levier", "choix", "moyen",
                  "Par quel moyen principal la mesure agit-elle ? Choisis celui qui porte l'essentiel de l'effet.",
@@ -387,9 +401,11 @@ QUESTIONS: dict[str, dict[str, Any]] = {
                       "impôts et cotisations ?",
                       {"augmente": "Plus de dépenses, de services, d'agents publics ou de prestations ; ou plus d'impôts et "
                                    "de cotisations (y compris la fin d'une exonération)",
-                       "inchange": "Pas d'effet sur le volume des dépenses ni des prélèvements : règle sans coût, charge "
-                                   f"déplacée d'un public à un autre, {_COMPENSE} ; aide ou avantage recentré, ciblé ou "
-                                   "redirigé vers d'autres bénéficiaires ou d'autres usages, sans que le total baisse ou "
+                       "inchange": "Pas d'effet sur le volume des dépenses ni des prélèvements : règle sans coût, frais de "
+                                   "mise en œuvre que le texte n'annonce pas, charge déplacée d'un public à un autre, ou "
+                                   "effets qui se compensent ; service existant repris en gestion publique ou confié au "
+                                   "privé, sans changement de volume étayé par le texte ; aide ou avantage recentré, ciblé "
+                                   "ou redirigé vers d'autres bénéficiaires ou d'autres usages, sans que le total baisse ou "
                                    "augmente",
                        "reduit": "Moins de dépenses, de services, d'agents publics ou de prestations ; ou moins d'impôts et "
                                  "de cotisations (y compris une nouvelle exonération)"}, "a_eco"),
@@ -397,13 +413,19 @@ QUESTIONS: dict[str, dict[str, Any]] = {
                      "La mesure renforce-t-elle ou allège-t-elle les règles imposées aux entreprises et aux marchés, ou la "
                      "part du public dans la propriété des activités ?",
                      {"encadre": "Plus de règles ou de propriété publique : obligations des employeurs et droits des "
-                                 "salariés dans l'entreprise, prix, loyers ou salaires encadrés, normes et autorisations, "
-                                 "nationalisation, monopole ou pôle public",
-                      "inchange": "Ne change ni les règles du marché ni la propriété : simple dépense, prestation ou "
-                                  f"impôt ; {_COMPENSE}",
+                                 "salariés dans l'entreprise, prix, loyers ou salaires fixés ou plafonnés, normes et "
+                                 "autorisations imposées aux entreprises ; quota ou obligation sur l'offre d'un bien ou "
+                                 "d'un service, même imposé à des collectivités ou à des opérateurs publics (part de "
+                                 "logements sociaux) ; activité du privé reprise par le public, entreprise ou producteur "
+                                 "public créé (nationalisation, régie, monopole, pôle public)",
+                      "inchange": "Ne change ni les règles du marché ni la propriété : dépense, aide, prestation, impôt, "
+                                  "cotisation ou exonération ; service public créé, étendu ou mieux doté sans reprendre une "
+                                  "activité privée ; organisation interne d'une administration ou d'une collectivité ; "
+                                  f"règle pour les particuliers ; {_COMPENSE}",
                       "liberalise": "Moins de règles ou de propriété publique : droit du travail assoupli, prix ou loyers "
-                                    "libérés, normes et autorisations allégées, ouverture à la concurrence, privatisation, "
-                                    "délégation au privé"}, "a_eco"),
+                                    "libérés, normes et autorisations allégées pour les entreprises, quota ou obligation "
+                                    "sur l'offre supprimé (même pour des collectivités), ouverture à la concurrence, "
+                                    "privatisation, délégation au privé"}, "a_eco"),
     "eco_transfert": _q("Qui gagne, qui paie", "echelle", "vise",
                         "La mesure fait-elle gagner un groupe aux dépens d'un autre, entre d'un côté les ménages modestes "
                         "et les salariés, de l'autre les ménages aisés, les détenteurs de capital et les entreprises ? "
@@ -611,6 +633,10 @@ QUESTIONS: dict[str, dict[str, Any]] = {
                       "augmente": "Augmente les moyens militaires : hausse du budget ou des effectifs, nouveaux armements, "
                                   "renforcement de la dissuasion, service militaire"}, "a_defense"),
 }
+# Revenus separes de q3 (decision d'Olivier du 2026-12-28) : les cinq classes et le statut des menages sont encore demandes, car
+# les retirer changerait le premier appel et donc la lecture des autres questions, mais rien n'en sort (ni arbitrage, ni note, ni
+# page). True : comportement d'avant q3. Aucun des huit axes (`AXES`) n'en depend ; `eco_transfert` est une question d'economie.
+REVENUS_RETENUS = False
 # Effet par classe de revenu : memes classes et memes cles que q1 (questionnaire_2027.CLASSES_REVENU). La question dit qui
 # juger (les menages de la classe que la mesure touche, pas la classe entiere) et donne un ordre de grandeur a chaque
 # niveau : au premier essai, un modele comptait un service ouvert a tous comme un gain, l'autre repondait « pas concernee ».
@@ -809,7 +835,7 @@ def calculer(r: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
                          "financement": r.get("financement") if cout in COUTS else None, "feasibility": faisabilite(r),
                          "rights_status": Q1.DROITS.get(r.get("droits_statut"))}
     expl: dict[str, str] = {}
-    profil = Q1.profil_revenu(r)
+    profil = Q1.profil_revenu(r) if REVENUS_RETENUS else None
     v.update({champ: r.get(champ) if garde else None for champ, garde in (
         ("statut_menages", profil), ("soc_domaine", r.get("soc_autorite")), ("sov_objet", r.get("sov_niveau")),
         ("inst_domaine", r.get("inst_objet") == "pouvoir"), ("ecolo_voie", r.get("env_sens")),
@@ -930,7 +956,7 @@ AIDES = re.compile(r"\b(?:AME|APL|RSA|ASPA|AAH|HLM|[Aa]ides? (?:médicales?|soci
 
 def aide_sans_effet(r: dict[str, Any], texte: str) -> bool:
     """Acces a une aide change selon le statut, mais aucune classe de revenu ne gagne ni ne perd."""
-    return (r.get("droits_statut") not in (None, "inchange") and sans_effet_menages(r)
+    return (REVENUS_RETENUS and r.get("droits_statut") not in (None, "inchange") and sans_effet_menages(r)
             and bool(AIDES.search(texte)))
 
 
@@ -940,7 +966,9 @@ def motifs_arbitrage(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
     motifs = []
     if any(a.get(k) != b.get(k) for k in QUESTIONS_SENS):
         motifs.append("sens")
-    if any(a.get(k) != b.get(k) for k in Q1.CLASSES_REVENU):
+    if not REVENUS_RETENUS:
+        pass
+    elif any(a.get(k) != b.get(k) for k in Q1.CLASSES_REVENU):
         motifs.append("revenus")
     elif sans_effet_menages(a) and (signal_menages(a) or signal_menages(b)):
         motifs.append("revenus_coherence")

@@ -134,33 +134,6 @@ class LectureTests(unittest.TestCase):
         essai = {lecteur.cle(m, self.its[1]): lecture("regalien") for m in LECTEURS}
         et = DE.etat(self.its, [{}, essai], LECTEURS, ARBITRE, EFFORT)
         self.assertEqual(et["finales"]["b2"]["valeur"], "regalien")
-        plan = DE.plan(self.its, et, LECTEURS, ARBITRE)
-        self.assertEqual((plan["mesures"], plan["reponses_deja_la"], plan["a_lire"][LECTEURS[0]]), (2, 1, 1))
-
-    def test_lire_avec_une_api_simulee(self):
-        reponses = {"a1": (lecture("entreprises_filieres"), lecture("services_personnes")), "b2": (lecture("regalien"), lecture("regalien"))}
-        appels = []
-
-        def appel(req, delai, journal=None, stage=None, proposal_ids=None):
-            corps = json.loads(req.data.decode("utf-8"))
-            appels.append((stage, corps["model"], tuple(proposal_ids)))
-            if stage == "essai_destination_arbitre":
-                mesure = json.loads(corps["messages"][0]["content"].split("\n", 1)[1])["mesures"][0]
-                return {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(
-                    {"reviews": [{"id": proposal_ids[0], "value": "entreprises_filieres", "confidence": .8}]})}}]}
-            i = LECTEURS.index(corps["model"])
-            v = reponses[proposal_ids[0]][i]
-            return {"answers": {DE.K: {"type": "choice", "choice": v["value"], "confidence": v["confidence"]}}}
-
-        cache: dict = {}
-        stats = DE.lire(self.its, [cache], lambda d: cache.update(d), lambda m: "cle", None, 5.0, LECTEURS, ARBITRE, EFFORT, appel=appel)
-        self.assertEqual({k: v.get("lues", v.get("relues")) for k, v in stats.items()}, {LECTEURS[0]: 2, LECTEURS[1]: 2, ARBITRE: 1})
-        et = DE.etat(self.its, [cache], LECTEURS, ARBITRE, EFFORT)
-        self.assertEqual({k: v["valeur"] for k, v in et["finales"].items()}, {"a1": "entreprises_filieres", "b2": "regalien"})
-        self.assertEqual(sum(s == "essai_destination_arbitre" for s, *_ in appels), 1)
-        n = len(appels)
-        DE.lire(self.its, [cache], lambda d: cache.update(d), lambda m: "cle", None, 5.0, LECTEURS, ARBITRE, EFFORT, appel=appel)
-        self.assertEqual(len(appels), n)   # tout est en cache : aucun appel de plus
 
 
 class ApplicationTests(unittest.TestCase):

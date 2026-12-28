@@ -1,0 +1,406 @@
+{
+ "population": 13694,
+ "exclusions": {
+  "deja_vue": 1484,
+  "proche_d_une_vue": 68,
+  "doublon": 231,
+  "nom_non_masque": 52,
+  "defaut_de_texte": 146
+ },
+ "eligibles": 11713,
+ "defauts": {
+  "tableau_aplati": 122,
+  "citation_coupee": 20,
+  "texte_sans_rapport": 28,
+  "cesure_ou_caractere": 4,
+  "passage_repete": 2
+ },
+ "defauts_parmi_non_vues": 146,
+ "themes": {
+  "economie": {
+   "population": 1305,
+   "eligibles": 1157,
+   "attendu_P": 10.7,
+   "P": 9,
+   "E": 4
+  },
+  "education": {
+   "population": 1212,
+   "eligibles": 1088,
+   "attendu_P": 10.0,
+   "P": 10,
+   "E": 2
+  },
+  "ecologie": {
+   "population": 1113,
+   "eligibles": 1005,
+   "attendu_P": 9.3,
+   "P": 12,
+   "E": 3
+  },
+  "sante": {
+   "population": 1061,
+   "eligibles": 915,
+   "attendu_P": 8.4,
+   "P": 7,
+   "E": 7
+  },
+  "institutions": {
+   "population": 1050,
+   "eligibles": 831,
+   "attendu_P": 7.7,
+   "P": 5,
+   "E": 11
+  },
+  "securite": {
+   "population": 1032,
+   "eligibles": 863,
+   "attendu_P": 8.0,
+   "P": 8,
+   "E": 9
+  },
+  "international": {
+   "population": 818,
+   "eligibles": 692,
+   "attendu_P": 6.4,
+   "P": 8,
+   "E": 10
+  },
+  "emploi": {
+   "population": 771,
+   "eligibles": 680,
+   "attendu_P": 6.3,
+   "P": 8,
+   "E": 3
+  },
+  "logement": {
+   "population": 694,
+   "eligibles": 610,
+   "attendu_P": 5.6,
+   "P": 7,
+   "E": 4
+  },
+  "fiscalite": {
+   "population": 628,
+   "eligibles": 514,
+   "attendu_P": 4.7,
+   "P": 3,
+   "E": 6
+  },
+  "agriculture": {
+   "population": 602,
+   "eligibles": 528,
+   "attendu_P": 4.9,
+   "P": 5,
+   "E": 0
+  },
+  "numerique": {
+   "population": 560,
+   "eligibles": 487,
+   "attendu_P": 4.5,
+   "P": 4,
+   "E": 1
+  },
+  "services_publics": {
+   "population": 522,
+   "eligibles": 460,
+   "attendu_P": 4.2,
+   "P": 3,
+   "E": 2
+  },
+  "energie": {
+   "population": 505,
+   "eligibles": 420,
+   "attendu_P": 3.9,
+   "P": 4,
+   "E": 1
+  },
+  "europe": {
+   "population": 440,
+   "eligibles": 358,
+   "attendu_P": 3.3,
+   "P": 3,
+   "E": 3
+  },
+  "famille": {
+   "population": 427,
+   "eligibles": 364,
+   "attendu_P": 3.4,
+   "P": 4,
+   "E": 0
+  },
+  "culture": {
+   "population": 331,
+   "eligibles": 255,
+   "attendu_P": 2.4,
+   "P": 3,
+   "E": 1
+  },
+  "immigration": {
+   "population": 325,
+   "eligibles": 246,
+   "attendu_P": 2.3,
+   "P": 3,
+   "E": 5
+  },
+  "retraites": {
+   "population": 180,
+   "eligibles": 146,
+   "attendu_P": 1.3,
+   "P": 1,
+   "E": 0
+  },
+  "outre_mer": {
+   "population": 118,
+   "eligibles": 94,
+   "attendu_P": 0.9,
+   "P": 1,
+   "E": 0
+  }
+ },
+ "candidats": {
+  "tondelier": {
+   "population": 3049,
+   "eligibles": 2714,
+   "attendu_P": 25.0,
+   "P": 25,
+   "E": 8
+  },
+  "melenchon": {
+   "population": 1604,
+   "eligibles": 1405,
+   "attendu_P": 13.0,
+   "P": 13,
+   "E": 9
+  },
+  "dupont-aignan": {
+   "population": 998,
+   "eligibles": 811,
+   "attendu_P": 7.5,
+   "P": 7,
+   "E": 7
+  },
+  "villepin": {
+   "population": 912,
+   "eligibles": 810,
+   "attendu_P": 7.5,
+   "P": 8,
+   "E": 8
+  },
+  "retailleau": {
+   "population": 878,
+   "eligibles": 753,
+   "attendu_P": 6.9,
+   "P": 7,
+   "E": 2
+  },
+  "roussel": {
+   "population": 861,
+   "eligibles": 761,
+   "attendu_P": 7.0,
+   "P": 7,
+   "E": 5
+  },
+  "ruffin": {
+   "population": 857,
+   "eligibles": 761,
+   "attendu_P": 7.0,
+   "P": 7,
+   "E": 4
+  },
+  "branco": {
+   "population": 827,
+   "eligibles": 774,
+   "attendu_P": 7.1,
+   "P": 7,
+   "E": 4
+  },
+  "attal": {
+   "population": 813,
+   "eligibles": 696,
+   "attendu_P": 6.4,
+   "P": 6,
+   "E": 6
+  },
+  "lisnard": {
+   "population": 521,
+   "eligibles": 419,
+   "attendu_P": 3.9,
+   "P": 4,
+   "E": 2
+  },
+  "le-pen": {
+   "population": 489,
+   "eligibles": 309,
+   "attendu_P": 2.8,
+   "P": 3,
+   "E": 7
+  },
+  "glucksmann": {
+   "population": 426,
+   "eligibles": 333,
+   "attendu_P": 3.1,
+   "P": 3,
+   "E": 3
+  },
+  "philippe": {
+   "population": 344,
+   "eligibles": 283,
+   "attendu_P": 2.6,
+   "P": 3,
+   "E": 1
+  },
+  "markovic": {
+   "population": 260,
+   "eligibles": 227,
+   "attendu_P": 2.1,
+   "P": 2,
+   "E": 0
+  },
+  "asselineau": {
+   "population": 248,
+   "eligibles": 225,
+   "attendu_P": 2.1,
+   "P": 2,
+   "E": 3
+  },
+  "philippot": {
+   "population": 192,
+   "eligibles": 149,
+   "attendu_P": 1.4,
+   "P": 1,
+   "E": 2
+  },
+  "cazeneuve": {
+   "population": 146,
+   "eligibles": 121,
+   "attendu_P": 1.1,
+   "P": 1,
+   "E": 0
+  },
+  "egger": {
+   "population": 77,
+   "eligibles": 59,
+   "attendu_P": 0.5,
+   "P": 1,
+   "E": 0
+  },
+  "zemmour": {
+   "population": 70,
+   "eligibles": 27,
+   "attendu_P": 0.2,
+   "P": 1,
+   "E": 0
+  },
+  "rohou": {
+   "population": 66,
+   "eligibles": 50,
+   "attendu_P": 0.5,
+   "P": 0,
+   "E": 0
+  },
+  "arthaud": {
+   "population": 42,
+   "eligibles": 22,
+   "attendu_P": 0.2,
+   "P": 0,
+   "E": 1
+  },
+  "kazib": {
+   "population": 14,
+   "eligibles": 4,
+   "attendu_P": 0.0,
+   "P": 0,
+   "E": 0
+  }
+ },
+ "domaines": {
+  "droits_statut": {
+   "eligibles": 38,
+   "P": 0,
+   "E": 6
+  },
+  "alliances": {
+   "eligibles": 92,
+   "P": 1,
+   "E": 6
+  },
+  "defense": {
+   "eligibles": 203,
+   "P": 1,
+   "E": 6
+  },
+  "moeurs_libertes": {
+   "eligibles": 151,
+   "P": 0,
+   "E": 6
+  },
+  "police_peines": {
+   "eligibles": 295,
+   "P": 3,
+   "E": 6
+  },
+  "etrangers": {
+   "eligibles": 240,
+   "P": 2,
+   "E": 6
+  },
+  "europe": {
+   "eligibles": 226,
+   "P": 3,
+   "E": 6
+  },
+  "institutions": {
+   "eligibles": 373,
+   "P": 5,
+   "E": 6
+  },
+  "montant": {
+   "eligibles": 314,
+   "P": 3,
+   "E": 6
+  },
+  "revenus": {
+   "eligibles": 612,
+   "P": 9,
+   "E": 6
+  },
+  "vague": {
+   "eligibles": 1268,
+   "P": 14,
+   "E": 6
+  },
+  "composee": {
+   "eligibles": 153,
+   "P": 1,
+   "E": 6
+  },
+  "None": {
+   "eligibles": 7748,
+   "P": 66,
+   "E": 0
+  }
+ },
+ "sujets_distincts": 115,
+ "remplacees_meme_passage": 3,
+ "jeux": {
+  "confirmation": 60,
+  "developpement": 120,
+  "pilote": 12,
+  "difficulte": 12
+ },
+ "poids_E": {
+  "droits_statut": 6.3,
+  "alliances": 15.2,
+  "defense": 33.7,
+  "moeurs_libertes": 25.2,
+  "police_peines": 48.7,
+  "etrangers": 39.7,
+  "europe": 37.2,
+  "institutions": 61.3,
+  "montant": 51.8,
+  "revenus": 100.5,
+  "vague": 209.0,
+  "composee": 25.3
+ }
+}

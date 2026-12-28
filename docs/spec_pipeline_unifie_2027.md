@@ -151,7 +151,7 @@ Pour chaque mesure extraite d'une source nouvelle ou modifiée, on cherche une m
    - au-dessus de 0,85, ou citation identique → **même mesure** : la source est ajoutée, pas de nouvelle version ;
    - entre 0,5 et 0,85 → **arbitrage** par un modèle chat sur la paire. Verdicts possibles : `meme`, `precisee` (même engagement, plus de détails), `modifiee` (engagement changé, par exemple un montant), `differente`. Coût infime, en cache ;
    - en dessous de 0,5 → **nouvelle mesure**.
-3. `precisee` ou `modifiee` → nouvelle version de la mesure, réannotée. `modifiee` entre dans la file avec le motif `mesure_modifiee`.
+3. `precisee` ou `modifiee` → nouvelle version de la mesure, réannotée. `modifiee` entre dans la file avec le motif `mesure_modifiee`. Une mesure ne change de texte qu'une fois par intégration (2026-12-28) : une seconde proposition du même export qui dit autre chose devient une mesure à part ; si elle redit la première, elle n'ajoute que sa source. Seule une précision peut suivre un texte tout juste entré, parce qu'elle le contient. Relancer la même intégration ne change rien : une proposition jugée « même » ne donne jamais son texte à la mesure, hors réextraction.
 4. Une mesure `active` dont toutes les sources ont disparu, ou qui n'apparaît pas dans un document remplaçant explicitement le précédent (nouvelle version du programme), passe en `non_reprise` et entre dans la file. Elle n'est jamais supprimée automatiquement.
 
 ### 5.4 Annotation (payant, plafonné)

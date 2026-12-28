@@ -1,0 +1,221 @@
+{
+ "meta": {
+  "but": "Ce qu'un appel peut coûter au plus, par modèle. Lu par appels_2027.Contrat avant chaque envoi : un champ à null interdit l'envoi.",
+  "etat": "Trio de q3 relevé le 28 décembre 2026 dans les catalogues et documentations publics, et recoupé avec 3 061 de nos factures. Aucun contrat n'est ouvert pour autant : `verifie_par` et `valable_jusqu_au` restent à null jusqu'au jour du lancement, après relecture des prix du jour. Les autres modèles n'ont pas été relevés.",
+  "champs": {
+   "entree, sortie": "dollars par million de jetons, au prix public le plus cher, sans remise",
+   "par_appel": "frais fixes par appel, 0 s'il n'y en a pas",
+   "ecriture_cache": "multiplicateur du prix d'entrée quand le fournisseur écrit le cache, 1 s'il ne le facture pas",
+   "contexte": "jetons d'entrée que le modèle accepte au plus (au-delà, le fournisseur refuse)",
+   "jetons_hors_texte": "facultatif : jetons ajoutés par le fournisseur à notre texte ; documenté, il permet de borner l'entrée par la taille envoyée (un jeton par octet au plus)",
+   "palier": "jetons d'entrée au-delà desquels le prix change, ou « aucun »",
+   "sortie_max": "jetons de sortie au plus, raisonnement compris",
+   "max_tokens_borne_tout": "true si max_tokens borne aussi le raisonnement ; sinon c'est sortie_max qui compte",
+   "imposer": "ajouté à la requête : hébergeur et prix maximal que le fournisseur doit respecter (obligatoire pour un modèle de texte chez OpenRouter)",
+   "modeles_rendus, hebergeurs_rendus": "facultatif : valeurs admises de `model` et `provider` dans la réponse ; une autre arrête tout",
+   "verifie_par, valable_jusqu_au": "qui a relevé ces valeurs, et jusqu'à quel jour elles valent (AAAA-MM-JJ)",
+   "a_confirmer": "facultatif, non lu par le code : ce qu'un premier appel réel doit encore prouver"
+  }
+ },
+ "modeles": {
+  "ci/drex-max-v2": {
+   "adresse": "https://api.cheaperinference.com/v1/decisions",
+   "entree": 0.04,
+   "sortie": 0,
+   "par_appel": null,
+   "ecriture_cache": null,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": null,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": null,
+   "modeles_rendus": null,
+   "hebergeurs_rendus": null,
+   "preuve": "prix public ; facturé 0,0346 après remise",
+   "releve_le": "2026-12-25",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "ci/pplx-decider-v1.2": {
+   "adresse": "https://api.cheaperinference.com/v1/decisions",
+   "entree": 0.02,
+   "sortie": 0,
+   "par_appel": 0,
+   "ecriture_cache": 1,
+   "contexte": 262144,
+   "jetons_hors_texte": null,
+   "palier": "aucun",
+   "sortie_max": 262144,
+   "max_tokens_borne_tout": null,
+   "imposer": {
+    "min_discount_percent": 0
+   },
+   "modeles_rendus": [
+    "pplx-decider-v1.2"
+   ],
+   "hebergeurs_rendus": null,
+   "preuve": "https://api.cheaperinference.com/public/models/pplx-decider-v1.2 (prix public, contexte, aucun palier, écriture en cache à 0) ; spécification api.cheaperinference.com/openapi.json, /v1/decisions : « Billed on input tokens only » ; 1 504 factures du 25 au 28 décembre : aucun frais fixe, au plus 6 666 jetons lus. Prix remisé du jour : 0,014492 $ par million, valable jusqu'au 4 janvier 2027. Sortie gratuite, sans maximum publié (16 jetons au plus dans nos factures) : borne = contexte, sans effet sur le coût. Le catalogue affiche aussi l'étiquette « context-128k » : la plus grande valeur est retenue. Plafond de prix : `min_discount_percent: 0` accepté le 28 décembre (runs/essai_contrats_2027) ; à 99,99, l'appel est refusé (503 min_discount_unavailable) sans facture.",
+   "releve_le": "2026-12-28",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "ci/jev-1.16.0": {
+   "adresse": "https://api.cheaperinference.com/v1/decisions",
+   "entree": 0.042,
+   "sortie": 0,
+   "par_appel": 0,
+   "ecriture_cache": 1,
+   "contexte": 32000,
+   "jetons_hors_texte": null,
+   "palier": "aucun",
+   "sortie_max": 32000,
+   "max_tokens_borne_tout": null,
+   "imposer": {
+    "min_discount_percent": 0
+   },
+   "modeles_rendus": [
+    "jev-1.16.0"
+   ],
+   "hebergeurs_rendus": null,
+   "preuve": "https://api.cheaperinference.com/public/models/jev-1.16.0 (prix public, contexte, aucun palier, écriture en cache à 0) ; spécification api.cheaperinference.com/openapi.json, /v1/decisions : « Billed on input tokens only » ; 1 504 factures du 25 au 28 décembre : aucun frais fixe, au plus 8 335 jetons lus. Prix remisé du jour : 0,02079 $ par million, valable jusqu'au 4 janvier 2027. Sortie gratuite, sans maximum publié (653 jetons au plus dans nos factures) : borne = contexte, sans effet sur le coût. La plus grosse requête des 15 628 mesures fait 31 073 octets : elle tient, même à un jeton par octet. Plafond de prix : `min_discount_percent: 0` accepté le 28 décembre (runs/essai_contrats_2027).",
+   "releve_le": "2026-12-28",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "nace-ai/drex-max": {
+   "adresse": "https://openrouter.ai/api/alpha/decisions",
+   "entree": 0.06,
+   "sortie": 0,
+   "par_appel": null,
+   "ecriture_cache": null,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": null,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": null,
+   "modeles_rendus": null,
+   "hebergeurs_rendus": null,
+   "preuve": "facture",
+   "releve_le": "2026-12-14",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "perplexity/pplx-decider-v1.2": {
+   "adresse": "https://openrouter.ai/api/alpha/decisions",
+   "entree": 0.02,
+   "sortie": 0,
+   "par_appel": null,
+   "ecriture_cache": null,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": null,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": null,
+   "modeles_rendus": null,
+   "hebergeurs_rendus": null,
+   "preuve": "facture",
+   "releve_le": "2026-12-13",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "openai/gpt-6.1-terra": {
+   "adresse": "https://openrouter.ai/api/v1/chat/completions",
+   "entree": 1.0,
+   "sortie": 5.0,
+   "par_appel": null,
+   "ecriture_cache": 1.25,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": 272000,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": {
+    "provider": {
+     "only": [
+      "openai"
+     ],
+     "require_parameters": true,
+     "max_price": {
+      "prompt": 1.0,
+      "completion": 5.0
+     }
+    }
+   },
+   "modeles_rendus": null,
+   "hebergeurs_rendus": [
+    "OpenAI"
+   ],
+   "preuve": "facture ; écriture en cache facturée 1,25 sans être demandée",
+   "releve_le": "2026-12-26",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "openai/gpt-6.1-terra (batch)": {
+   "adresse": "https://openrouter.ai/api/v1/chat/completions",
+   "entree": 0.5,
+   "sortie": 2.5,
+   "par_appel": null,
+   "ecriture_cache": null,
+   "contexte": null,
+   "jetons_hors_texte": null,
+   "palier": 272000,
+   "sortie_max": null,
+   "max_tokens_borne_tout": null,
+   "imposer": {
+    "provider": {
+     "only": [
+      "openai"
+     ],
+     "require_parameters": true,
+     "max_price": {
+      "prompt": 0.5,
+      "completion": 2.5
+     }
+    }
+   },
+   "modeles_rendus": null,
+   "hebergeurs_rendus": null,
+   "preuve": "catalogue, jamais facturé à ce prix",
+   "releve_le": "2026-12-14",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  },
+  "meta/muse-ember-1.1": {
+   "adresse": "https://openrouter.ai/api/v1/chat/completions",
+   "entree": 0.07,
+   "sortie": 0.35,
+   "par_appel": 0,
+   "ecriture_cache": 1,
+   "contexte": 1048576,
+   "jetons_hors_texte": null,
+   "palier": "aucun",
+   "sortie_max": 943718,
+   "max_tokens_borne_tout": true,
+   "imposer": {
+    "provider": {
+     "only": [
+      "meta"
+     ],
+     "require_parameters": true,
+     "max_price": {
+      "prompt": 0.07,
+      "completion": 0.35
+     }
+    }
+   },
+   "modeles_rendus": [
+    "meta/muse-ember-1.1"
+   ],
+   "hebergeurs_rendus": [
+    "Meta"
+   ],
+   "preuve": "https://openrouter.ai/api/v1/models/meta/muse-ember-1.1/endpoints, hébergeur Meta (prix, contexte, sortie maximale ; ni frais par appel, ni palier, ni écriture en cache au tarif) ; 53 factures du 26 au 28 décembre égales au tarif, lecture en cache à 0,002 $ par million. `max_tokens` borne aussi le raisonnement : à 300, Meta s'est arrêté à 300 jetons, tous de raisonnement (runs/essai_contrats_2027, 28 décembre).",
+   "releve_le": "2026-12-28",
+   "verifie_par": null,
+   "valable_jusqu_au": null
+  }
+ }
+}

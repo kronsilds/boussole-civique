@@ -1,0 +1,130 @@
+{
+ "version": 1,
+ "statut": "proposes par Claude, valides par Olivier le 2026-12-28 (13 reponses sur 13, police municipale comprise) avant tout resultat de l'essai ; fiches deja vues (chantier des dimensions), jamais une preuve de qualite",
+ "lecture": "Reponses attendues pour les seuls textes changes par q3 (`degre`, `eco_marche`). Meme forme que etalons_q2_2027.json ; a y verser apres validation.",
+ "etalons": {
+  "m-roussel-0570": {
+   "titre": "Porter à 30 % le seuil de logements sociaux (loi SRU)",
+   "attendu": {
+    "eco_marche": [
+     "encadre"
+    ]
+   },
+   "pourquoi": "Quota relevé"
+  },
+  "m-melenchon-0267": {
+   "titre": "Renforcement de la loi SRU",
+   "attendu": {
+    "eco_marche": [
+     "encadre"
+    ]
+   },
+   "pourquoi": "Quota relevé, sanctions renforcées"
+  },
+  "m-roussel-0603": {
+   "titre": "Taux obligatoire de places d'hébergement par commune",
+   "attendu": {
+    "eco_marche": [
+     "encadre"
+    ],
+    "degre": [
+     "notable"
+    ]
+   },
+   "pourquoi": "Obligation nouvelle sur l'offre d'hébergement"
+  },
+  "m-lisnard-0494": {
+   "titre": "Supprimer l'article 55 de la loi SRU",
+   "attendu": {
+    "eco_marche": [
+     "liberalise"
+    ]
+   },
+   "pourquoi": "Quota supprimé"
+  },
+  "m-retailleau-0543": {
+   "titre": "Suppression des quotas de logements sociaux imposés aux maires",
+   "attendu": {
+    "eco_marche": [
+     "liberalise"
+    ]
+   },
+   "pourquoi": "Quota supprimé"
+  },
+  "m-tondelier-0215": {
+   "titre": "Places d'hébergement inconditionnel",
+   "attendu": {
+    "eco_marche": [
+     "inchange"
+    ]
+   },
+   "pourquoi": "Service public étendu, sans reprise du privé"
+  },
+  "m-roussel-0910": {
+   "titre": "Plateforme publique d'orientation",
+   "attendu": {
+    "eco_marche": [
+     "inchange"
+    ]
+   },
+   "pourquoi": "Service public créé, sans reprise du privé"
+  },
+  "m-le-pen-0023": {
+   "titre": "Police municipale obligatoire",
+   "attendu": {
+    "eco_marche": [
+     "inchange"
+    ],
+    "degre": [
+     "notable"
+    ]
+   },
+   "pourquoi": "Tranché par Olivier : obligation régalienne, pas une règle de marché. Exception à la clause sur les obligations imposées aux communes"
+  },
+  "m-lisnard-0288": {
+   "titre": "Nouveau partage des compétences",
+   "attendu": {
+    "degre": [
+     "ajustement"
+    ]
+   },
+   "pourquoi": "Réforme annoncée sans dire ce qui change"
+  },
+  "m-tondelier-0176": {
+   "titre": "Protection des langues régionales et enseignement bilingue",
+   "attendu": {
+    "degre": [
+     "ajustement"
+    ]
+   },
+   "pourquoi": "Intention, sans acte précis"
+  },
+  "m-dupont-aignan-0661": {
+   "titre": "Examen de fin de primaire",
+   "attendu": {
+    "degre": [
+     "notable"
+    ]
+   },
+   "pourquoi": "Obligation nouvelle"
+  },
+  "m-ruffin-0007": {
+   "titre": "Fin de Parcoursup",
+   "attendu": {
+    "degre": [
+     "notable"
+    ]
+   },
+   "pourquoi": "Dispositif supprimé"
+  },
+  "m-dupont-aignan-0054": {
+   "titre": "Suppression des régions",
+   "attendu": {
+    "degre": [
+     "rupture"
+    ]
+   },
+   "pourquoi": "Échelon de collectivités supprimé"
+  }
+ }
+}

@@ -1,0 +1,236 @@
+{
+ "meta": {
+  "but": "Formes masquées dans le texte envoyé aux lecteurs q2 (masquage_2027.py). La base et les citations publiées ne changent pas.",
+  "ecriture": "Mots nus, sans accent, séparés par un blanc : tout signe ou fin de ligne entre deux mots est accepté. <...> : seule cette partie est masquée. casse : motif cherché tel quel, casse et accents compris.",
+  "degre": "sur : désigne le candidat ou son parti, masqué. faible : adjectif d'un courant, slogan, lieu ou fonction, laissé et compté.",
+  "origine": "Audit du 26 décembre 2026, environ 170 extraits relus à la main. À compléter à chaque nouveau document ; une personne ou un slogan absent d'ici n'est pas masqué.",
+  "mots_courants": "Noms de partis qui sont aussi des mots ordinaires : masqués seulement si leur premier mot, article mis à part, porte une majuscule, et pas devant les mots indiqués."
+ },
+ "mots_courants": {
+  "debout": [],
+  "renaissance": [],
+  "reconquete": [],
+  "horizons": [],
+  "place publique": [],
+  "nouvelle energie": [],
+  "les ruches": [],
+  "ruches": [],
+  "rec": [],
+  "hor": [],
+  "mei": [],
+  "solution democratique": [],
+  "revolution permanente": [],
+  "la convention": [
+   "citoyennes?",
+   "collective",
+   "europeenne",
+   "internationale",
+   "nationale",
+   "fiscale",
+   "relative",
+   "cadre",
+   "unique",
+   "medicale",
+   "de",
+   "des",
+   "du",
+   "d",
+   "sur",
+   "pour",
+   "avec",
+   "qui"
+  ]
+ },
+ "formes": [
+  {
+   "type": "adresse abîmée",
+   "degre": "sur",
+   "remplace": "[adresse]",
+   "formes": [
+    "lesecologistes(?:fr)?",
+    "lesecologiste",
+    "marinetondelier",
+    "eelv(?:fr)?",
+    "(?:courrier|www) debout la france",
+    "mlafrance",
+    "vivementle[a-z0-9]* juin",
+    "vivementle9juin",
+    "parti reconquete",
+    "urgence votre sante fr",
+    "soutien agriculteurs fr",
+    "budget2026 fr",
+    "commissionnationalesantepcf",
+    "attalpresident",
+    "la convention fr",
+    "nvention fr",
+    "dereglementer republicains(?: fr)?",
+    "nouspresident(?: fr)?",
+    "unenouvelleenergie"
+   ]
+  },
+  {
+   "type": "parti",
+   "degre": "sur",
+   "remplace": "[parti]",
+   "formes": [
+    "les verts",
+    "france verte ecologie",
+    "france insoumise",
+    "dupont aignan",
+    "rassemblement national",
+    "front national",
+    "parti communiste(?! cubain)",
+    "cahiers? communistes?",
+    "france humaniste"
+   ]
+  },
+  {
+   "type": "parti",
+   "degre": "sur",
+   "remplace": "[le candidat]",
+   "formes": [
+    "<edouard>(?=\\s+le candidat|\\s+philippe)"
+   ]
+  },
+  {
+   "type": "parti",
+   "degre": "sur",
+   "remplace": "[parti]",
+   "formes": [
+    "N ?OUVELLE\\s+[EÉ]NERGIE|Nouvelle\\s+[EÉ]nergie",
+    "PATRIOTES|Les\\s+Patriotes",
+    "[Ll]es\\s+R[ée]publicains|LES\\s+R[ÉE]PUBLICAINS",
+    "CommunisteS",
+    "(?<=[Gg]roupe )GDR\\b",
+    "\\bCRCE-K\\b",
+    "(?<=étais )JC\\b"
+   ],
+   "casse": true
+  },
+  {
+   "type": "programme",
+   "degre": "sur",
+   "remplace": "[parti]",
+   "formes": [
+    "avenir en commun",
+    "nous president",
+    "jours ?heureux",
+    "40 ?e congres",
+    "union fait la france"
+   ]
+  },
+  {
+   "type": "personne",
+   "degre": "sur",
+   "remplace": "[personnalité]",
+   "formes": [
+    "nicolas thierry",
+    "sandra regol",
+    "arnaud bonnet",
+    "francois thiollet",
+    "damien girard",
+    "hendrik davi",
+    "guillaume gontard",
+    "anne souyris",
+    "majdouline sbai",
+    "gregory doucet",
+    "marion emi alix",
+    "catherine hervieu",
+    "anne claire boux",
+    "sabrina sebai?hi",
+    "baptiste pegeon",
+    "taille polian",
+    "zelie geneix",
+    "vincent burnand",
+    "maxime dumargne",
+    "laure miller",
+    "flore pardo",
+    "violette spillebout",
+    "mathieu lefevre",
+    "lionel royer perreaut",
+    "jean terlier",
+    "herve berville",
+    "marc ferracci",
+    "paul midy",
+    "stephanie rist",
+    "thomas cazenave",
+    "sandrine le feur",
+    "stephane travert",
+    "nadia hai",
+    "aurore berge",
+    "fanta berete",
+    "xavier iacovelli",
+    "pascal canfin",
+    "antoine pellion",
+    "rene revol",
+    "clemence guette",
+    "hadrien clouet",
+    "vinceneux",
+    "samir amziane",
+    "yannick monnet",
+    "stephane peu",
+    "claude gayssot",
+    "andre chassaigne",
+    "marie george buffet",
+    "andre rouge",
+    "leggeri",
+    "marine jordan",
+    "(?:sarah )?knafo"
+   ]
+  },
+  {
+   "type": "le parti se nomme",
+   "degre": "sur",
+   "remplace": "[parti]",
+   "formes": [
+    "(?:les|des|aux|nous|que|de) <communistes>",
+    "(?:elue?s?|parlementaires|deputee?s?|senat[a-z]*|ministres?|maires?|groupes?|candidats?|votez|militant[a-z]*) <communistes?>",
+    "en tant que <communistes>",
+    "insoumis[a-z]*",
+    "(?:elue?s?|parlementaires|deputee?s?|senat[a-z]*|ministres?|maires?|groupes?|gouvernement|candidate?s?|nous) <ecologistes?>"
+   ]
+  },
+  {
+   "type": "adjectif du courant",
+   "degre": "faible",
+   "remplace": "",
+   "formes": [
+    "communistes?",
+    "ecologistes?"
+   ]
+  },
+  {
+   "type": "adjectif du courant",
+   "degre": "faible",
+   "remplace": "",
+   "formes": [
+    "\\bpatriotes?\\b"
+   ],
+   "casse": true
+  },
+  {
+   "type": "slogan",
+   "degre": "faible",
+   "remplace": "",
+   "formes": [
+    "premiere republique ecologique"
+   ]
+  },
+  {
+   "type": "fonction ou lieu",
+   "degre": "faible",
+   "remplace": "",
+   "formes": [
+    "(?:au|du|le) havre",
+    "je suis (?:republicain et )?maire",
+    "lorsque j etais premier ministre",
+    "maire d une grande",
+    "j ai ete premier ministre",
+    "cannes",
+    "yerres",
+    "je suis devenu maire",
+    "apprise de jacques chirac"
+   ]
+  }
+ ]
+}

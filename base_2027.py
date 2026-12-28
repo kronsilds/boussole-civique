@@ -37,7 +37,7 @@ from scoring_context_2027 import dimension_value, update_importance
 VERSION_BASE = 1
 CHAMPS_EXCLUS = ("scoring_context",)  # 32 Mo de contexte d'audit, conserve dans les fichiers d'origine
 STATUTS = ("active", "non_reprise", "remplacee", "rejetee")
-TYPES_DECISION = ("validation", "correction", "rejet", "fusion", "separation", "retraiter", "note")
+TYPES_DECISION = ("validation", "correction", "rejet", "fusion", "separation", "retraiter", "note", "tri")   # tri : texte débloqué par tri_q3_2027, sans relecture humaine
 PRIORITES = {"mesure_modifiee": 1, "decision_a_revoir": 1, "rapprochement_incertain": 1, "deplacement_fort": 2,
              "axe_perdu_ou_gagne": 2, "nouvelle_mesure": 2, "aide_sans_effet": 2, "confiance_basse": 3, "divergence_lectures": 3, "non_reprise": 3}
 BLOQUANTS = frozenset({"mesure_modifiee", "rapprochement_incertain"})  # la version publiee precedente reste affichee
@@ -93,12 +93,16 @@ def ecrire_json(path: Path, data: Any, sauvegardes: Path | None = None, garder: 
         sauvegardes.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         shutil.copy2(path, sauvegardes / f"{path.stem}_{stamp}{path.suffix}")
-        anciennes = sorted(sauvegardes.glob(f"{path.stem}_*{path.suffix}"))
+        # copies datees par cette fonction seulement : une copie mise de cote a la main (« ..._avant_x ») n'entre pas dans la rotation
+        date = re.compile(re.escape(path.stem) + r"_\d{8}_\d{6}" + re.escape(path.suffix))
+        anciennes = sorted(f for f in sauvegardes.glob(f"{path.stem}_*{path.suffix}") if date.fullmatch(f.name))
         for vieille in anciennes[:-garder]:
             vieille.unlink()
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":") if compact else None,
-                              indent=None if compact else 1), encoding="utf-8")
+    with tmp.open("w", encoding="utf-8") as f:
+        f.write(json.dumps(data, ensure_ascii=False, separators=(",", ":") if compact else None, indent=None if compact else 1))
+        f.flush()
+        os.fsync(f.fileno())   # sur le disque avant de remplacer l'ancien : une coupure ne laisse pas un fichier vide
     _patienter(lambda: os.replace(tmp, path))
 
 
@@ -260,7 +264,7 @@ def importance_structurelle(p: dict[str, Any], precision: str | None) -> int:
 def vue(m: dict[str, Any], decisions: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
     """Proposition affichable (format historique) avec decisions appliquees, et etat de relecture."""
     version = len(m["versions"])
-    etat = {"validee_le": None, "a_revoir": False, "rejetee": None, "fusion": None, "retraiter": False, "corrections": {}}
+    etat = {"validee_le": None, "a_revoir": False, "rejetee": None, "fusion": None, "retraiter": False, "corrections": {}, "triee": False}
     for d in decisions:
         if d["version"] != version:
             if d["type"] in ("validation", "correction"):
@@ -277,7 +281,9 @@ def vue(m: dict[str, Any], decisions: list[dict[str, Any]]) -> tuple[dict[str, A
             etat["fusion"] = d["cible"]
         elif d["type"] == "retraiter":
             etat["retraiter"] = True
-    p = dict(m["proposition"])
+        elif d["type"] == "tri":
+            etat["triee"] = True
+    p = {k: dict(v) if isinstance(v, dict) else v for k, v in m["proposition"].items()}   # les champs derives s'ecrivent dans la copie, pas dans la base
     p["id"] = m["uid"]
     a = m.get("annotation")
     precision = m["affichage"].get("precision")
@@ -440,16 +446,18 @@ def divergences_ouvertes(a: dict[str, Any], corrections: dict[str, Any]) -> list
 
 def construire_file(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[str, Any]]],
                     precedent: dict[str, dict[str, Any]], date: str | None = None,
-                    changement_methode: bool = False) -> Counter:
+                    changement_methode: bool | set[str] = False) -> Counter:
     """Motifs par mesure ; un motif garde sa date d'apparition et disparait avec une validation posterieure.
 
     changement_methode : run de renotation voulue (nouvelle methode, nouveau questionnaire) ; les deplacements qui en
-    resultent ne sont pas des changements de programme et ne sont pas signales (ceux deja en file sont retires).
+    resultent ne sont pas des changements de programme et ne sont pas signales (ceux deja en file sont retires). Un ensemble
+    d'uid : ces mesures seulement.
     """
     date = date or maintenant()
     compte: Counter = Counter()
     for m in base["mesures"]:
         p, etat = vues[m["uid"]]
+        voulu = m["uid"] in changement_methode if isinstance(changement_methode, set) else changement_methode
         anciens = {f["motif"]: f["depuis"] for f in m.get("file") or []}
         motifs = set()
         if m["statut"] in ("rejetee", "remplacee"):
@@ -465,6 +473,8 @@ def construire_file(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], 
             motifs.add("mesure_modifiee")  # une version « precisee » ne change pas l'engagement : pas de relecture
         if (m.get("rapprochement") or {}).get("etat") == "incertain":
             motifs.add("rapprochement_incertain")
+        if etat["triee"]:   # publiable sous son texte courant, mais personne ne l'a validée : pas de date de validation, badge « non relue »
+            motifs -= BLOQUANTS
         a = m.get("annotation")
         q2 = (a or {}).get("version") == Q2.VERSION
         # q2 : une question fermee par sa condition (null) n'est pas un doute de sens
@@ -481,13 +491,13 @@ def construire_file(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], 
                                            f"{m['versions'][-1]['title']} {m['versions'][-1]['description']}"):
             motifs.add("aide_sans_effet")
         avant = (precedent.get(m["uid"]) or {}).get("v") or {}
-        for k in AXES_SUIVIS if not changement_methode else ():
+        for k in AXES_SUIVIS if not voulu else ():
             x, y = avant.get(k), (m["calculs"]["axes"] or {}).get(k)
             if m["uid"] in precedent and (x is None) != (y is None):
                 motifs.add("axe_perdu_ou_gagne")
             elif x is not None and y is not None and abs(x - y) > SEUIL_DEPLACEMENT:
                 motifs.add("deplacement_fort")
-        if "deplacement_fort" in anciens and not changement_methode:  # transitoire : garde jusqu'a validation
+        if "deplacement_fort" in anciens and not voulu:  # transitoire : garde jusqu'a validation
             motifs.add("deplacement_fort")
         file = []
         for motif in sorted(motifs, key=lambda x: (PRIORITES[x], x)):
@@ -772,7 +782,7 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
             lec = resume_lecture(m.get("annotation"), motifs, etat)
             if lec:
                 row["lec"] = lec
-            if motifs & NON_RELUE:
+            if motifs & NON_RELUE or etat["triee"] and not etat["validee_le"]:
                 row["badge"] = "non_relue"
             if m["statut"] == "non_reprise":
                 row["badge"] = "non_reprise"
@@ -813,7 +823,8 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
                                     "degre_ampleur": Q2.DEGRE_AMPLEUR, "degre_force": Q2.DEGRE_FORCE,
                                     "declaration": Q2.DECLARATION, "portee": Q2.PORTEE, "axes_portee": list(Q2.AXES_PORTEE),
                                     "ampleur_min": Q2.D.AMPLEUR_MIN, "base_faisabilite": Q2.BASE_FAISABILITE,
-                                    "motifs_arbitrage": Q2.MOTIFS_ARBITRAGE}
+                                    "revenus": Q2.REVENUS_RETENUS,   # False : axes de revenu non proposes par la page
+                                    "motifs_arbitrage": {k: v for k, v in Q2.MOTIFS_ARBITRAGE.items() if Q2.REVENUS_RETENUS or not k.startswith("revenus")}}
     methodes = Counter((m.get("annotation") or {}).get("methode") for m in base["mesures"] if m["uid"] in publiees)
     shell["meta"]["methodes"] = {k: v for k, v in methodes.items() if k}
     shell["journal"] = journal(base, publiees)

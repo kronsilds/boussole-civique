@@ -1,0 +1,98 @@
+[
+ {
+  "propriete": "Plafond vérifié avant chaque appel, sur le coût maximal",
+  "tenu": false,
+  "detail": "plafond 0,0007 $, dépensé 0.0009 $ : le contrôle se fait par mesure (3 appels) ou par lot, sur un coût moyen ; le dépassement reste borné à cette mesure ou à ce lot",
+  "ou": "decisions_2027.lire_direct, contexte_2027.relire_direct"
+ },
+ {
+  "propriete": "Une réponse payée n'est jamais redemandée",
+  "tenu": false,
+  "detail": "panne au 3e appel d'une mesure : ses 2 réponses payées sont perdues, 3 appels refaits",
+  "ou": "decisions_2027.lire_direct (cache écrit par mesure)"
+ },
+ {
+  "propriete": "Un appel sans facture reçue reste compté",
+  "tenu": false,
+  "detail": "3 appels partis, 0.0004 $ comptés, soit les 2 réponses reçues : un délai dépassé vaut 0 $",
+  "ou": "update_corpus_2027.journal_cost"
+ },
+ {
+  "propriete": "Coût connu si la facture manque",
+  "tenu": false,
+  "detail": "ci/drex-max-v2 n'a pas de prix de secours dans TARIFS_CI",
+  "ou": "decisions_2027.TARIFS_CI"
+ },
+ {
+  "propriete": "La base d'avant survit à toute la renotation",
+  "tenu": false,
+  "detail": "après 8 écritures il reste 3 copies datées : les copies nommées « avant_… » occupent des places sur les 5",
+  "ou": "base_2027.ecrire_json (garder=5)"
+ },
+ {
+  "propriete": "La clé porte le texte réellement envoyé",
+  "tenu": false,
+  "detail": "le nettoyage est fait après le calcul de la clé : changer la liste des graphies change le texte envoyé, pas la clé",
+  "ou": "essai_q2_2027.methode_decision, texte_lecture_2027.lecture"
+ },
+ {
+  "propriete": "La clé porte le découpage des questions en appels",
+  "tenu": false,
+  "detail": "réunir autrement les questions change les réponses (essai du 26 novembre), pas la clé",
+  "ou": "essai_q2_2027.methode_decision"
+ },
+ {
+  "propriete": "La clé distingue modèle, fournisseur, texte et contexte",
+  "tenu": true,
+  "detail": "modèle avec son préfixe, titre, description, citation, passage et lexique",
+  "ou": "essai_q2_2027.methode_decision"
+ },
+ {
+  "propriete": "Une mesure lue par d'autres modèles est à relire",
+  "tenu": false,
+  "detail": "l'état « lue » ne regarde que la méthode et la version du texte : changer de lecteur en route mélange deux systèmes sans le dire",
+  "ou": "lecture_q2_2027.a_lire"
+ },
+ {
+  "propriete": "Les réponses précédentes restent dans l'historique",
+  "tenu": true,
+  "detail": "réponses, confiances, modèle et date gardés",
+  "ou": "lecture_q2_2027.appliquer"
+ },
+ {
+  "propriete": "L'annotation précédente est gardée entière",
+  "tenu": false,
+  "detail": "perdus : arbitrage, arbitrages, divergences, lecteurs, version_mesure",
+  "ou": "lecture_q2_2027.appliquer"
+ },
+ {
+  "propriete": "Rien ne s'applique avant que tout soit lu",
+  "tenu": false,
+  "detail": "une partie lue est rangée dans la base puis exportée : anciennes et nouvelles notes se mélangent",
+  "ou": "boussole_2027.cmd_lecture_q2"
+ },
+ {
+  "propriete": "L'arbitre a un fournisseur et un prix maximal imposés",
+  "tenu": false,
+  "detail": "un même modèle se vend jusqu'à deux fois plus cher selon le fournisseur choisi par OpenRouter",
+  "ou": "arbitrage_q2_2027.requete"
+ },
+ {
+  "propriete": "Un batch est refusé si son coût maximal dépasse le plafond",
+  "tenu": false,
+  "detail": "comparé à un coût moyen : 0.025 $ par lot de 10 pour un maximum de 0.031 $, et un batch ne s'annule pas",
+  "ou": "commun_2027.batch_submit"
+ },
+ {
+  "propriete": "Les probabilités de CheaperInference sont gardées",
+  "tenu": false,
+  "detail": "celle des conditions est perdue en cache : pas de nouveau seuil sans repayer, et l'arbitre ne voit pas l'hésitation sur les questions oui ou non",
+  "ou": "essai_q2_2027.GARDE"
+ },
+ {
+  "propriete": "Aucun nom ne réapparaît après le masquage",
+  "tenu": false,
+  "detail": "un nom coupé en fin de ligne est recollé après le masquage",
+  "ou": "contexte_2027.masqueur puis texte_lecture_2027.lecture"
+ }
+]

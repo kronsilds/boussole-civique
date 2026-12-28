@@ -1,7 +1,7 @@
 # Suivi : mise à jour des programmes et intégration partielle (2026-12-25)
 
 > Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
-> [23](23_2026-12-24_phrases_coupees.md).
+> [23](23_2026-12-24_phrases_coupees.md). Suivant : [25](25_2026-12-25_referentiel_q2_v8.md).
 
 **Commité sur `pipeline-unifie`, ni poussé ni publié. Dépense : 1,15 $, sous les plafonds donnés (1,50 $ puis 0,80 $).**
 
@@ -16,6 +16,40 @@
 La chaîne n'envoie à l'intégration que les propositions des documents nouveaux ou changés. Une proposition redite dans un autre document rendait cet autre document « couvert » : ses mesures, absentes de l'export partiel, passaient en « non reprise ». Ce run en a marqué 62 à tort (Villepin 53, Dupont-Aignan 9), rétablies dans la base.
 
 Correction : l'export partiel porte `documents_relus`, seuls documents qu'il peut couvrir (`rapprochement_2027.integrer`, `chaine_2027`). Test : `test_partial_integration_covers_only_reread_documents`. Aucune des 181 mesures « non reprises » d'avant n'a la trace du défaut (identifiant encore présent dans le corpus).
+
+## Second défaut de l'intégration : une proposition en effaçait une autre (2026-12-28)
+
+**Commité sur `claude/suspicious-kilby-d10d5e`, ni fusionné ni poussé. Aucun appel payant, base non modifiée.**
+
+Une mesure n'a qu'un texte courant. Dans une même intégration, deux propositions rattachées à la même mesure pouvaient le changer l'une après l'autre : la seconde restait, la première disparaissait du site. Quatre chemins, corrigés dans `rapprochement_2027` :
+
+- deux verdicts « modifiée » ou « précisée » contre l'ancien texte (la protection n'existait que pour une réextraction) ;
+- une proposition citant le même passage qu'une mesure créée juste avant par le même export : `plan` la prenait pour la « principale » de cette mesure, qui avait déjà son texte ; elle est maintenant soumise à l'arbitre ;
+- la proposition d'origine, lue après le document nouveau, remettait l'ancien texte : les propositions déjà connues sont lues d'abord ;
+- une proposition « même » et une autre « modifiée » : la première n'était plus dite nulle part.
+
+Règle : la seconde devient une mesure à part, sauf si elle redit la première. Une précision peut toujours suivre un texte ancien ou tout juste créé, parce qu'elle le contient. En contrepartie, quelques doublons visibles sont possibles.
+
+La mesure à part garde sa source, sa citation, son cadre et son identifiant de corpus, qui ne pointe que vers elle.
+
+Relancer la même intégration ne change plus rien. Avant, une proposition jugée « même » laissait son texte à la mesure au premier passage, puis lui donnait le sien à la lecture suivante, avec une notation à refaire. Elle n'ajoute maintenant que sa source, sauf pour une réextraction (`--adopter-textes`).
+
+Vérification : intégration du 25 décembre rejouée en mémoire avec les verdicts en cache.
+
+| | Ancien code | Nouveau code |
+|---|---|---|
+| Mesures à deux textes dans la même intégration | 24, comme dans la base | 8, toutes des précisions d'une mesure tout juste créée |
+| Textes remplacés par une proposition déjà connue | 144 | 93 |
+| Textes changés en relançant la même intégration | 1 075 | 0, et aucun autre champ |
+
+Avec les propositions dans l'ordre inverse : aucun texte effacé, aucun identifiant perdu, relance sans effet. Les 299 paires communes à arbitrer ont la même clé de cache ; 3 paires de plus à arbitrer (0,0015 $).
+
+`python versions_effacees_2027.py --racine DOSSIER` liste ce qui a été effacé depuis l'origine : 527 textes, dont 81 dont la citation n'est plus affichée (13 du 25 décembre). Rien n'est réparé.
+
+Deux défauts voisins, non corrigés :
+
+- quand une proposition ressemble surtout à une autre du même export et que cette autre a rejoint une mesure existante, sa cible est introuvable : jugée identique, elle devient un doublon (8 cas le 25 décembre) ; jugée par l'arbitre, elle est mise en attente malgré un verdict sûr (22 cas, dont 12 « différente ») ;
+- d'une intégration à l'autre, un document relu seul peut remettre l'ancien texte d'une mesure à la place d'un texte plus récent.
 
 ## Reste
 

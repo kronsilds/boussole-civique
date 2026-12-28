@@ -99,6 +99,7 @@ class QuestionnaireTests(unittest.TestCase):
         self.assertIs(ad(soc_autorite="renforce", soc_libertes="inchange", soc_egalite=Q2.NON), False)
         self.assertIsNone(ad())   # a_soc fermee
 
+    @mock.patch.object(Q2, "REVENUS_RETENUS", True)   # comportement d'avant q3, garde pour la suite
     def test_rights_by_status_feed_the_immigration_axis_and_feasibility_is_computed(self):
         v = Q2.calculer(reponses(droits_statut="reserve_nationaux"))[0]
         self.assertGreater(v["ouverture"], 0)
@@ -309,6 +310,7 @@ if __name__ == "__main__":
 class ArbitrageTests(unittest.TestCase):
     """File du troisieme lecteur : desaccords entre deux lectures, et erreur commune sur les revenus."""
 
+    @mock.patch.object(Q2, "REVENUS_RETENUS", True)   # comportement d'avant q3, garde pour la suite
     def test_motifs(self):
         a = reponses(levier="controle_prix_ou_revenus", eco_transfert="vers_modestes_ou_salaries",
                      eco_depense="inchange", eco_marche="encadre")
@@ -322,6 +324,7 @@ class ArbitrageTests(unittest.TestCase):
         sanction = reponses(levier="sanction_ou_controle")                            # expulsion : aucun menage, a raison
         self.assertEqual(Q2.motifs_arbitrage(sanction, dict(sanction)), [])
 
+    @mock.patch.object(Q2, "REVENUS_RETENUS", True)   # comportement d'avant q3, garde pour la suite
     def test_aide_selon_le_statut_sans_effet_sur_les_menages(self):
         r = reponses(droits_statut="reserve_nationaux", **{k: "non_concernee" for k in Q1.CLASSES_REVENU})
         self.assertTrue(Q2.aide_sans_effet(r, "Réserver le logement social aux Français"))

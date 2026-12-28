@@ -10,10 +10,10 @@ import base_2027 as B
 import boussole_2027 as BO
 import essai_q2_2027 as E
 from commun_2027 import masquer_alias
-from llm_logging_2027 import LLMJournal as Journal
 import lecture_q2_2027 as L
 import questionnaire_2027 as Q1
 import questionnaire_q2_2027 as Q2
+import simulation_q2_2027 as SIM
 from test_base_2027 import data, prop
 from test_q2_2027 import api
 
@@ -64,6 +64,7 @@ class CombinaisonTests(unittest.TestCase):
         self.assertEqual((r["reponses"]["eco_depense"], r["confiances"]["eco_depense"], r["divergences"]),
                          ("augmente", .3, ["eco_depense"]))
 
+    @mock.patch.object(Q2, "REVENUS_RETENUS", True)   # comportement d'avant q3, garde pour la suite
     def test_revenus_d_un_bloc_et_coherence(self):
         stages = dict(levier="controle_prix_ou_revenus", eco_transfert="vers_modestes_ou_salaries")
         gagne = {k: "gagne" for k in Q1.CLASSES_REVENU}
@@ -97,6 +98,7 @@ class CombinaisonTests(unittest.TestCase):
         B.construire_file(base, vues, {})
         self.assertNotIn("divergence_lectures", {f["motif"] for f in m["file"]})
 
+    @mock.patch.object(Q2, "REVENUS_RETENUS", True)   # comportement d'avant q3, garde pour la suite
     def test_aide_sans_effet_va_en_validation_humaine(self):
         def motifs(decisions):
             B.construire_file(base, B.calculer(base, decisions), {})
@@ -178,69 +180,54 @@ class ChaineTests(unittest.TestCase):
         self.sortie = "\n".join(" ".join(map(str, c.args)) for c in p.call_args_list)
         return code
 
-    def requete(self, req, timeout, **k):
-        corps = json.loads(req.data)
+    def envoyer(self, adresse, brut, cle, delai=0):
+        """A la place de la seule connexion : tout le reste est le chemin de production, registre vide sur le disque compris."""
+        corps = json.loads(brut)
+        self.assertEqual(cle, "test")
         self.appels.append(corps["model"])
-        titre = corps["state"]["title"]
+        if "messages" in corps:
+            contenu = json.loads(corps["messages"][0]["content"].split("\n", 4)[-1])
+            self.recu = contenu["mesures"]
+            rendu = {"arbitrages": [{"id": x["id"], "litiges": [{"litige": y["litige"], "confiance": .9, "raison": "R", "reponses": [{"question": k, "reponse": "rupture"} for k in y["questions"]]}
+                                                                for y in x["litiges"]]} for x in contenu["mesures"]]}
+            return 200, json.dumps({**chat(rendu), "usage": {"cost": .000001}}).encode()
+        if "eco_destination" in corps["questions"]:
+            return 200, json.dumps({"answers": {"eco_destination": {"type": "choice", "choice": "regalien", "confidence": .9}}, "usage": {"cost": .000001}}).encode()
         # Mesure 1 : memes lectures. Mesure 2 : degre different -> arbitre.
-        degre = "rupture" if titre == "Mesure 2" and corps["model"] == L.LECTEUR2 else "notable"
-        return api(ouvertes=("a_dispositif", "a_eco", "a_menages"), valeurs={**ECO, "degre": degre})
+        degre = "rupture" if corps["state"]["title"] == "Mesure 2" and corps["model"] == L.LECTEUR2 else "notable"
+        return 200, json.dumps({**api(ouvertes=("a_dispositif", "a_eco", "a_menages"), valeurs={**ECO, "degre": degre}), "usage": {"cost": .000001}}).encode()
 
     def test_plan_puis_lecture(self):
         self.assertEqual(self.run_cli("annoter", "--q2"), 0)
-        self.assertIn("Aucun appel lance", self.sortie)
+        self.assertIn("Aucun appel lancé", self.sortie)
         self.assertEqual(self.appels, [])
-
-        def arbitre(lots, modele, effort, cle, journal, cache, reste, ecrire=None, methode=None, **k):
-            for lot in lots:
-                for it in lot:
-                    cache[methode.cle(modele, it, effort)] = arbitrage(it["litiges"], degre="rupture")
-            ecrire(cache)
-            return {"lots": len(lots), "echecs": 0, "relues": sum(map(len, lots))}
-
-        with mock.patch("scoring_context_2027.request_json", side_effect=self.requete), mock.patch("time.sleep"), \
-                mock.patch("contexte_2027.relire_direct", side_effect=arbitre) as terra, \
-                mock.patch.dict("os.environ", {"OPENROUTER_API_KEY": "test"}), \
-                mock.patch("llm_logging_2027.LLMJournal", side_effect=lambda secrets=(): Journal(self.dir / "j.jsonl", secrets)), \
-                mock.patch("update_corpus_2027.journal_cost", return_value=0.01):   # depense deja faite (journal)
+        self.assertFalse((self.dir / "donnees" / "appels_2027.sqlite").exists())   # un plan ne cree rien
+        with mock.patch("appels_2027.envoyer_http", side_effect=self.envoyer), mock.patch("modeles_2027.charger_env"), mock.patch("time.sleep"), \
+                mock.patch.dict("os.environ", {"OPENROUTER_API_KEY": "test", "CHEAPER_API_KEY": "test"}):
+            self.assertEqual(self.run_cli("annoter", "--q2", "--max-cost", "1"), 2)   # aucun contrat : refus avant tout envoi
+            self.assertIn("coût maximal non prouvé", self.sortie)
+            self.assertEqual(self.appels, [])
+            (self.dir / "donnees" / "contrats_appels_2027.json").write_text(json.dumps({"modeles": SIM.contrats()}).replace("Simul\\u00e9", "x").replace('"hebergeurs_rendus": ["x"], ', ""), encoding="utf-8")
+            self.assertEqual(self.run_cli("annoter", "--q2", "--max-cost", "1"), 0, self.sortie)
+            self.assertEqual([[y["litige"] for y in x["litiges"]] for x in self.recu], [["degre"]])   # seule la mesure 2 va a l'arbitre
+            self.assertEqual(len(self.appels), 2 * 2 * 3 + 1 + 2 * 2)                                    # lecteurs, arbitre, destination des deux mesures
+            base = json.loads((self.dir / "donnees" / "base_2027.json").read_text(encoding="utf-8"))
+            self.assertEqual(base["meta"]["questionnaire"], "q2")
+            a1, a2 = (m["annotation"] for m in base["mesures"])
+            self.assertEqual((a1["version"], a1["arbitrage"], a1["lecteurs"]), ("q2", [], [L.LECTEUR1, L.LECTEUR2]))
+            self.assertEqual((a2["arbitrage"], a2["reponses"]["degre"]), (["degre"], "rupture"))
+            self.assertEqual(a2["arbitrages"]["degre"]["choix"], "lecteur2")
+            self.assertEqual((a1["reponses"]["eco_destination"], a1["destination"]["arbitre"]), ("regalien", False))
+            export = json.loads((self.dir / "donnees" / "donnees_interface_2027.json").read_text(encoding="utf-8"))
+            self.assertEqual(export["meta"]["questionnaires"], {"q2": 2})
+            for f in (self.dir / "donnees" / "appels_2027.sqlite", *(self.dir / "logs").glob("*.jsonl")):
+                self.assertNotIn(b"Bearer", f.read_bytes())
+            # deuxieme run : tout est lu, rien n'est relu ; les lectures q1 sont refusees
+            n = len(self.appels)
             self.assertEqual(self.run_cli("annoter", "--q2", "--max-cost", "1"), 0)
-        (it,) = terra.call_args.args[0][0]                                   # seule la mesure 2 va a l'arbitre
-        self.assertEqual([x["litige"] for x in it["litiges"]], ["degre"])
-        self.assertEqual(terra.call_args.args[6], 1.0)                        # plafond du run, pas le reste
-        self.assertIn(L.LECTEUR2, self.appels)                                # le lecteur 2 lit malgre la depense du 1
-        base = json.loads((self.dir / "donnees" / "base_2027.json").read_text(encoding="utf-8"))
-        self.assertEqual(base["meta"]["questionnaire"], "q2")
-        a1, a2 = (m["annotation"] for m in base["mesures"])
-        self.assertEqual((a1["version"], a1["arbitrage"], a1["lecteurs"]), ("q2", [], [L.LECTEUR1, L.LECTEUR2]))
-        self.assertEqual((a2["arbitrage"], a2["reponses"]["degre"]), (["degre"], "rupture"))
-        self.assertEqual(a2["arbitrages"]["degre"]["choix"], "lecteur2")
-        export = json.loads((self.dir / "donnees" / "donnees_interface_2027.json").read_text(encoding="utf-8"))
-        self.assertEqual(export["meta"]["questionnaires"], {"q2": 2})
-        # deuxieme run : tout est lu, rien n'est relu ; les lectures q1 sont refusees
-        n = len(self.appels)
-        with mock.patch("scoring_context_2027.request_json", side_effect=self.requete):
-            self.assertEqual(self.run_cli("annoter", "--q2", "--max-cost", "1"), 0)
-        self.assertEqual(len(self.appels), n)
+            self.assertEqual(len(self.appels), n)
         self.assertEqual(self.run_cli("annoter", "--contexte", "--tous", "--max-cost", "1"), 0)
         self.assertIn("Base passee au questionnaire q2", self.sortie)
-
-
-
-class EcritureEspaceeTests(unittest.TestCase):
-    def test_cache_is_written_at_intervals_and_at_the_end(self):
-        import boussole_2027 as BO
-        cache, ecrits = {}, []
-        e = BO.EcritureEspacee(cache, lambda: ecrits.append(dict(cache)), delai=3600)
-        e({"a": 1})
-        e({"b": 2})
-        self.assertEqual((cache, ecrits), ({"a": 1, "b": 2}, []))
-        e.vider()
-        e.vider()   # rien de neuf : pas de seconde ecriture
-        self.assertEqual(ecrits, [{"a": 1, "b": 2}])
-        e.delai = 0
-        cache["c"] = 3
-        e(cache)    # l'arbitre direct rend le cache lui-meme
-        self.assertEqual(ecrits[1:], [{"a": 1, "b": 2, "c": 3}])
 
 
 if __name__ == "__main__":

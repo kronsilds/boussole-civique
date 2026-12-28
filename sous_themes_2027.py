@@ -208,7 +208,11 @@ def classer_direct(paquets: list[list[dict[str, Any]]], modele: str, effort: str
 
 
 def empreinte_texte(m: dict[str, Any]) -> str:
+    """Texte courant. Après un « retour » (tri_q3_2027), celui qui a été écarté : le sujet et les rattachements ont été décidés dessus et le site
+    les montre déjà avec le texte revenu."""
     v = m["versions"][-1]
+    if v.get("nature") == "retour":
+        v = m["versions"][-2]
     return digest([v.get("title"), v.get("description")])[:16]
 
 

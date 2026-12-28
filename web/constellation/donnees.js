@@ -84,6 +84,7 @@ function buildAxes(schema) {
   for (const k of numeric) {
     const s = schema[k]; if (!s) continue;
     if (AXES_Q2.includes(k) && !D.proposals.some(p => p.v[k] != null)) continue;  // q2 : axe sans aucune note, pas proposé
+    if (sansRevenus() && AXES_REVENU.includes(k)) continue;  // q3 : revenus séparés, lus plus tard avec une autre question
     AXES[k] = { label: s.label, range: s.range, low: s.low_label, high: s.high_label, signed: s.range[0] < 0,
       get: k === "precision_llm" ? p => p.prec_llm : p => p.v[k] };
   }
@@ -99,6 +100,10 @@ function buildAxes(schema) {
   AXES.n = { label: "Nombre de propositions", range: [0, 1], signed: false, haloOnly: true };
 }
 
+// Revenus séparés de la grille q3 (questionnaire_q2_2027.REVENUS_RETENUS) : aucun de ces axes n'est proposé, même si une
+// proposition en révision garde une ancienne valeur dans l'export.
+const AXES_REVENU = ["income_direction", "revenu_position", "revenu_redistrib", "revenu_effet"];
+const sansRevenus = () => ((D.meta || {}).formules_q2 || {}).revenus === false;
 const AXES_Q2 = ["inst", "inter", "defense"];  // contre-pouvoirs, alliances, défense (questionnaire q2)
 // Axes de position d'une proposition : une proposition qui n'en a aucun n'est pas sur la carte (taux par candidat dans sa fiche).
 const AXES_POSITION = ["eco", "soc", "sov", "ouverture", "ecolo", ...AXES_Q2];

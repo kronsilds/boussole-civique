@@ -16,6 +16,7 @@ import json
 import re
 import sys
 import urllib.request
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -133,13 +134,19 @@ def masqueur(noms: set[str]):
     return lambda t: motif.sub("[le candidat]", t) if motif and t else t
 
 
+@lru_cache(maxsize=32)
+def _segments(f: Path) -> list[dict[str, Any]]:
+    """Le nom du fichier est l'empreinte de son contenu : il ne change pas."""
+    return json.loads(f.read_text(encoding="utf-8"))["segments"]
+
+
 def passage(m: dict[str, Any], textes: Path, masque) -> str:
     """Extrait du document autour de la premiere citation (pages voisines comprises si la citation est en bord de page)."""
     src = (m["versions"][-1].get("sources") or [{}])[0] or {}
     f = textes / f"{src.get('content_hash')}.json"
     if not f.exists():
         return ""
-    segs = json.loads(f.read_text(encoding="utf-8"))["segments"]
+    segs = _segments(f)
     i = next((n for n, s in enumerate(segs) if s["id"] == src.get("segment_id")), None)
     if i is None:
         return ""
