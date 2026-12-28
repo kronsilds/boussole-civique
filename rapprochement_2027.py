@@ -346,7 +346,9 @@ def plan(base: dict[str, Any], data: dict[str, Any], noms: set[str] | None = Non
             par_uid[p["id"]] = provisoire
             cand_pool.ajouter(provisoire)
     # Une mesure ne prend qu'un texte : parmi les propositions « meme » d'une cible, la plus proche est la principale ; les
-    # autres la repetent (meme texte, source de plus) ou sont un autre engagement de la meme phrase (a arbitrer).
+    # autres la repetent (meme texte, source de plus) ou sont un autre engagement de la meme phrase (a arbitrer). Une mesure
+    # toute nouvelle a deja son texte, celui de la proposition qui la cree : sans cela, la suivante etait sa « principale » et
+    # le lui prenait (reextraction du 2026-12-09).
     textes = {p["id"]: p for p in data["proposals"]}
     par_cible: dict[str, list[str]] = {}
     for cid, r in out.items():
@@ -355,7 +357,7 @@ def plan(base: dict[str, Any], data: dict[str, Any], noms: set[str] | None = Non
     emp = lambda p: empreinte_texte(p.get("title"), p.get("description"))
     prises = {m["uid"]: _texte_courant(m, textes, connues) for m in {id(m): m for c, m in connues.items() if c in textes}.values()}
     for uid, cids in par_cible.items():
-        tete = prises.get(uid)
+        tete = prises.get(uid) or textes.get(uid)
         if tete is None:
             principale = max(cids, key=lambda c: out[c]["score"])
             out[principale]["principale"] = True
@@ -404,6 +406,30 @@ def _alias_coherent(m: dict[str, Any], cid: str, p: dict[str, Any]) -> bool:
     return any(_memes_mots(normaliser(ev.get("quote")), q) for ev in p.get("source_evidence") or [] for q in principales)
 
 
+def _deja_jugee_meme(m: dict[str, Any], cid: str) -> bool:
+    """L'identifiant a ete rattache comme « meme » que le texte actuel de la mesure (aucune version depuis) : une integration a
+    deja choisi de garder ce texte. Relire la proposition n'y change rien ; sans cela, relancer l'integration du 2026-12-25
+    donnait a 1 076 mesures la formulation de leur redite, avec une notation a refaire."""
+    return any(r.get("corpus_id") == cid and r.get("verdict") == "meme" and (r.get("date") or "") >= (m["versions"][-1].get("date") or "")
+               for r in m.get("rapprochements") or [])
+
+
+def _se_disputent(verdict_a: str, a: dict[str, Any], verdict_b: str, b: dict[str, Any]) -> bool:
+    """Deux propositions d'un meme export rattachees a la meme mesure : la seconde en effacerait-elle la premiere ?
+
+    Une mesure n'a qu'un texte, et chaque verdict a ete rendu contre celui qu'elle avait avant l'integration (ou celui de
+    la proposition qui l'a creee, « creee »). « meme » et « precisee » contiennent ce texte : elles peuvent se suivre.
+    « modifiee » s'en ecarte : elle ne partage la mesure avec aucune autre, sauf une redite. Deux precisions ajoutent
+    chacune leur detail : elles ne la partagent que si elles se redisent."""
+    if "modifiee" in (verdict_a, verdict_b):
+        if "meme" not in (verdict_a, verdict_b):
+            return True
+    elif (verdict_a, verdict_b) != ("precisee", "precisee"):
+        return False
+    return similarite(empreinte_texte(a.get("title"), a.get("description")),
+                      empreinte_texte(b.get("title"), b.get("description"))) < SEUIL_REDITE
+
+
 def conserver_non_reprises(base: dict, uids, date: str) -> int:
     """Remet « active » une mesure que la reextraction n'a pas retrouvee (ancien texte, sans cadre) et la marque
     `historique.conservee` : les integrations suivantes ne la repassent pas en « non reprise » ; une integration qui la
@@ -430,6 +456,8 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
 
     - identifiant corpus connu : mise a jour (nouvelle version si le texte change) ;
     - inconnu : verdict du pre-tri, ou de l'arbitre pour les paires douteuses ;
+    - une proposition n'en efface jamais une autre du meme export : la seconde a changer le texte d'une mesure devient une
+      mesure a part (`_se_disputent`), sauf si elle redit la premiere (une source de plus) ;
     - une mesure non retrouvee dont tous les documents sont couverts par l'export (ou remplaces) passe en non reprise ; un export
       partiel donne dans `documents_relus` les documents dont il porte toutes les propositions, seuls a etre couverts.
     """
@@ -442,16 +470,28 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
     provisoires: dict[str, dict[str, Any]] = {}  # identifiant corpus d'une nouvelle mesure -> mesure creee
     touchees: set[str] = set()
     creees: set[str] = set()
+    changees: set[str] = set()   # mesures dont cette integration a change le texte
+    recues: dict[str, list[tuple[str, dict[str, Any]]]] = {}   # mesure -> propositions de cet export qu'elle porte, avec leur verdict
     rapport = {k: 0 for k in ("connues", "nouvelles_versions", "meme", "precisee", "modifiee", "nouvelles", "incertaines",
                               "non_reprises", "reprises", "reecrites")}
     rapport.update(alias_incoherents=[], remplacements_eloignes=[])   # a verifier a la main avant toute notation
 
-    def remplacer(m: dict[str, Any], p: dict[str, Any], nature: str) -> None:
+    def decrire(m: dict[str, Any], p: dict[str, Any]) -> None:
+        """La proposition qui donne son texte a la mesure en donne aussi le cadre et les metadonnees."""
+        m["proposition"] = {**{k: v for k, v in p.items() if k not in B.CHAMPS_EXCLUS},
+                            **{k: m["versions"][-1][k] for k in ("title", "description")}}   # la precision ajoutee reste
+
+    def remplacer(m: dict[str, Any], p: dict[str, Any], nature: str) -> float:
+        """Donne a la mesure le texte de la proposition ; rend sa ressemblance avec l'ancien."""
         v = m["versions"][-1]
-        if similarite(empreinte_texte(v.get("title"), v.get("description")),
-                      empreinte_texte(p.get("title"), p.get("description"))) < SEUIL_DIFFERENTE:
+        score = similarite(empreinte_texte(v.get("title"), v.get("description")),
+                           empreinte_texte(p.get("title"), p.get("description")))
+        if score < SEUIL_DIFFERENTE:
             rapport["remplacements_eloignes"].append({"uid": m["uid"], "avant": v.get("title"), "apres": p.get("title")})
         _nouvelle_version(m, p, nature, date)
+        decrire(m, p)
+        changees.add(m["uid"])
+        return score
 
     def jumelle_creee(p: dict[str, Any]) -> dict[str, Any] | None:
         """Mesure creee par cette integration avec le meme texte : deux propositions identiques, ecartees d'une meme
@@ -488,6 +528,7 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
         base["mesures"].append(m)
         par_uid[m["uid"]] = m
         creees.add(m["uid"])
+        recues[m["uid"]] = [("creee", p)]
         touchees.add(m["uid"])  # creee par cette integration : jamais « non reprise »
         return m
 
@@ -497,7 +538,9 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
     # mesures dont cet export donne deja le texte : une autre proposition ne le remplace pas
     prises = {u for u, p in textes_connus.items() if p is not None} | {r["cible"] for r in prerapport.values() if r.get("principale")}
 
-    for p in data["proposals"]:
+    # Les propositions deja connues d'abord : lue apres un document nouveau, celle d'origine remettait l'ancien texte a la
+    # place du nouveau. L'ordre des autres, donc les uid, ne change pas.
+    for p in sorted(data["proposals"], key=lambda p: p["id"] not in connues):
         cid = p["id"]
         m = connues.get(cid)
         if m is not None:  # deja connue : comme migrer
@@ -506,13 +549,15 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
                 rapport["alias_incoherents"].append({"uid": m["uid"], "corpus_id": cid, "titre": p.get("title")})
                 touchees.add(m["uid"])
                 continue
-            if textes_connus[m["uid"]] is not p or B.a_une_fiche(m):   # autre identifiant, ou fiche : une source de plus
+            garde = not adopter_textes and _deja_jugee_meme(m, cid) and \
+                not B.texte_connu(m["versions"][-1], B.empreinte(p.get("title"), p.get("description")))
+            if textes_connus[m["uid"]] is not p or B.a_une_fiche(m) or garde:   # autre identifiant, fiche ou redite : une source de plus
                 touchees.add(m["uid"])
                 if not _alias_coherent(m, cid, p):   # ni son texte ni ses preuves : un autre engagement
                     rapport["alias_incoherents"].append({"uid": m["uid"], "corpus_id": cid, "titre": p.get("title")})
                     continue
                 _ajouter_sources(m, p)
-                if B.a_une_fiche(m) and m["statut"] == "non_reprise":
+                if (B.a_une_fiche(m) or garde) and m["statut"] == "non_reprise":
                     m["statut"] = "active"
                     rapport["reprises"] += 1
                 continue
@@ -520,10 +565,10 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
                 m["statut"] = "active"
                 rapport["reprises"] += 1
             if not B.texte_connu(m["versions"][-1], B.empreinte(p.get("title"), p.get("description"))):
-                remplacer(m, p, "texte")
+                if remplacer(m, p, "texte") < SEUIL_MEME:   # les verdicts portaient sur un autre texte
+                    recues.setdefault(m["uid"], []).append(("modifiee", p))
                 rapport["nouvelles_versions"] += 1
-            m["proposition"] = {**{k: v for k, v in p.items() if k not in B.CHAMPS_EXCLUS},
-                                **{k: m["versions"][-1][k] for k in ("title", "description")}}   # la precision ajoutee reste
+            decrire(m, p)
             touchees.add(m["uid"])
             continue
         r = dict(prerapport.get(cid) or {"verdict": "nouvelle", "cible": None, "score": 0.0, "methode": "texte"})
@@ -541,25 +586,38 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
                 provisoires[cid], creee = nouvelle(p, trace)
                 rapport["incertaines"] += creee
                 continue
+        fiche = cible is not None and B.a_une_fiche(cible)
+        # la mesure porte deja une proposition de cet export : un autre engagement reste a part, une redite est une source de plus
+        deja = recues.get(cible["uid"], []) if cible is not None and not fiche else []
+        if verdict in ("meme", "precisee", "modifiee") and any(_se_disputent(v, a, verdict, p) for v, a in deja):
+            verdict = "differente"
+        elif verdict == "precisee" and any(v == "precisee" for v, _ in deja):
+            verdict = "meme"
         # reextraction : la cible a deja son texte dans cet export ; hors reextraction, un document nouveau peut la preciser
-        occupee = adopter_textes and cible is not None and not r.get("principale") and (cible["uid"] in prises or cible["uid"] in creees)
+        occupee = adopter_textes and cible is not None and (
+            cible["uid"] in creees or not r.get("principale") and cible["uid"] in prises)
         if occupee and verdict == "modifiee":   # le texte de la cible est toujours dans l'export : un autre engagement
             verdict = "differente"
         elif occupee and verdict == "precisee":
             verdict = "meme"
-        fiche = cible is not None and B.a_une_fiche(cible)
         if fiche and verdict in ("precisee", "modifiee"):
             verdict = "meme"
         if verdict in ("meme", "precisee", "modifiee") and cible is not None:
             cible.setdefault("historique", {}).setdefault("alias", []).append(cid)
             cible.setdefault("rapprochements", []).append({**trace, "corpus_id": cid, "verdict": verdict})
+            recues.setdefault(cible["uid"], []).append((verdict, p))
             if verdict == "meme" and adopter_textes and not occupee and not fiche and                     not B.texte_connu(cible["versions"][-1], B.empreinte(p.get("title"), p.get("description"))):
                 remplacer(cible, p, "reextraction")
                 prises.add(cible["uid"])
                 rapport["reecrites"] += 1
             elif verdict == "meme":
                 _ajouter_sources(cible, p)
-                if p.get("context"):   # cadre de la proposition : metadonnee d'affichage, sans nouvelle version
+                if cible["uid"] in creees | changees or textes_connus.get(cible["uid"]) is not None:
+                    pass   # cet export donne le texte de la mesure, et son cadre avec
+                elif not fiche and B.texte_connu(cible["versions"][-1], B.empreinte(p.get("title"), p.get("description"))):
+                    decrire(cible, p)   # le meme texte sous un autre identifiant (theme different)
+                    textes_connus[cible["uid"]] = p
+                elif p.get("context"):   # cadre de la proposition : metadonnee d'affichage, sans nouvelle version
                     cible["proposition"] = {**cible["proposition"], "context": p["context"]}
             else:
                 remplacer(cible, p, verdict)
@@ -571,6 +629,14 @@ def integrer(base: dict[str, Any], data: dict[str, Any], prerapport: dict[str, d
             continue
         provisoires[cid], creee = nouvelle(p, {**trace, "verdict": "differente" if verdict == "differente" else "nouvelle"})
         rapport["nouvelles"] += creee
+
+    # Un nouveau texte n'arrive qu'avec ses preuves : celles des autres propositions de la mesure le rejoignent des maintenant,
+    # comme a la relecture, pour que relancer la meme integration ne change rien.
+    porteuses = _connues(base)
+    for p in data["proposals"]:
+        m = porteuses[p["id"]]
+        if m["uid"] in changees and _alias_coherent(m, p["id"], p):
+            _ajouter_sources(m, p)
 
     for m in base["mesures"]:   # retrouvee : la marque n'a plus lieu d'etre
         if m["uid"] in touchees:

@@ -255,6 +255,186 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual((appels, len(out)), ([2, 1], 3))  # seules les paires hors cache sont envoyees
 
 
+LOGEMENT = {
+    "deux": ("Gel des loyers et rénovation des logements",
+             "Geler les loyers pendant trois ans et rénover un million de logements par an."),
+    "loyers": ("Gel des loyers", "Geler les loyers pendant deux ans."),
+    "loyers_bis": ("Gel des loyers", "Geler tous les loyers pendant deux ans."),           # 0.98 de « loyers »
+    "renov": ("Rénovation des logements", "Rénover un million de logements par an."),      # 0.25 de « loyers »
+    "loyers_precis": ("Gel des loyers et rénovation des logements", "Geler les loyers pendant trois ans, sauf dans le parc "
+                      "neuf, et rénover un million de logements par an."),
+    "reformule": ("Gel des loyers et logements rénovés",
+                  "Pendant trois ans, geler les loyers ; chaque année, rénover un million de logements."),
+}
+
+
+class EcrasementTests(unittest.TestCase):
+    """Dans une meme integration, une proposition n'en efface jamais une autre (2026-12-28)."""
+
+    def integrer(self, avant, propositions, verdicts, adopter=False):
+        """Base d'une seule mesure (ou vide) ; `verdicts` : ceux de l'arbitre, par texte. Rend la base, le rapport et les
+        textes courants. Relancer la meme integration ne doit rien changer, dans aucun champ."""
+        base, _ = B.migrer(data(*avant))
+        export = data(*propositions)
+        pre = R.plan(base, export)
+        avis = {p["id"]: {"verdict": verdicts[p["title"], p["description"]], "confiance": .95, "note": ""}
+                for p in export["proposals"] if (p["title"], p["description"]) in verdicts}
+        rapport = R.integrer(base, export, pre, avis, adopter_textes=adopter)
+        textes = self.textes(base)
+        self.relancer(base, export, adopter)
+        return base, rapport, textes
+
+    def relancer(self, base, export, adopter=False):
+        avant = copy.deepcopy((base["mesures"], base["compteurs"]))
+        self.assertEqual(R.plan(base, export), {})
+        R.integrer(base, export, {}, adopter_textes=adopter)
+        self.assertEqual((base["mesures"], base["compteurs"]), avant)
+
+    def textes(self, base):
+        return sorted((m["versions"][-1]["title"], m["versions"][-1]["description"]) for m in base["mesures"]
+                      if m["statut"] == "active")
+
+    def test_deux_engagements_tires_d_une_meme_mesure_restent_tous_les_deux(self):
+        # l'ancien texte en disait deux ; le document relu les separe : chacun est « modifiee » (ou « precisee ») de l'ancien
+        ancien = mesure(1, *LOGEMENT["deux"])
+        a, b = LOGEMENT["loyers"], LOGEMENT["renov"]
+        for ordre in ((a, b), (b, a)):
+            for va, vb in (("modifiee", "modifiee"), ("modifiee", "precisee"), ("precisee", "modifiee"), ("precisee", "precisee")):
+                for adopter in (False, True):
+                    with self.subTest(ordre=[x[0] for x in ordre], verdicts=(va, vb), adopter=adopter):
+                        base, rapport, textes = self.integrer(
+                            [ancien], [mesure(10 + i, *x, doc="doc-c", seg=f"s{i}") for i, x in enumerate(ordre)],
+                            {a: va, b: vb}, adopter)
+                        self.assertEqual(textes, sorted([a, b]))
+                        self.assertEqual([len(m["versions"]) for m in base["mesures"]], [2, 1])   # le premier garde l'uid
+                        self.assertEqual(rapport["nouvelles"], 1)
+
+    def test_la_mesure_a_part_garde_sa_preuve_son_cadre_et_son_identifiant(self):
+        origine = mesure(1, *LOGEMENT["deux"])
+        a = mesure(10, *LOGEMENT["loyers"], doc="doc-c", seg="s1", quote="nous gèlerons les loyers pendant deux ans")
+        b = mesure(11, *LOGEMENT["renov"], doc="doc-c", seg="s2", quote="un million de logements rénovés chaque année")
+        a["context"], b["context"] = "Se loger moins cher", "Se loger mieux"
+        for ordre in ((a, b), (b, a)):
+            for adopter in (False, True):
+                with self.subTest(premier=ordre[0]["title"], adopter=adopter):
+                    base, _, _ = self.integrer([origine], ordre, {LOGEMENT["loyers"]: "modifiee", LOGEMENT["renov"]: "modifiee"}, adopter)
+                    ancienne, a_part = base["mesures"]
+                    connues = R._connues(base)
+                    for m, p in zip((ancienne, a_part), ordre):   # chaque texte avec sa preuve, son cadre et son identifiant
+                        v = m["versions"][-1]
+                        self.assertEqual((v["title"], v["description"], v["sources"]), (p["title"], p["description"], p["source_evidence"]))
+                        self.assertEqual((m["proposition"]["context"], m["proposition"]["source_evidence"]), (p["context"], p["source_evidence"]))
+                        self.assertIs(connues[p["id"]], m)
+                    self.assertEqual((a_part["historique"]["corpus_id"], a_part["rapprochement"]["cible"]), (ordre[1]["id"], ancienne["uid"]))
+                    self.assertNotIn(ordre[1]["id"], ancienne["historique"]["alias"])
+                    # une integration suivante qui n'a que cette proposition la retrouve a sa place
+                    avant = copy.deepcopy(ancienne)
+                    self.relancer(base, {**data(ordre[1]), "documents_relus": []}, adopter)
+                    self.assertEqual(ancienne, avant)
+
+    def test_relancer_une_integration_ne_donne_pas_a_la_mesure_le_texte_de_sa_redite(self):
+        # « meme » : la mesure garde son texte, au second passage comme au premier (1 076 textes changes le 2026-12-25)
+        redite = mesure(10, *LOGEMENT["reformule"], doc="doc-c")
+        base, rapport, textes = self.integrer([mesure(1, *LOGEMENT["deux"])], [redite], {LOGEMENT["reformule"]: "meme"})
+        self.assertEqual((textes, rapport["meme"]), ([LOGEMENT["deux"]], 1))
+        self.assertEqual({s["document_id"] for s in base["mesures"][0]["versions"][-1]["sources"]}, {"doc-a", "doc-c"})
+        base["mesures"][0]["statut"] = "non_reprise"   # relue : elle redevient active sans changer de texte
+        R.integrer(base, data(redite), {})
+        self.assertEqual((self.textes(base), len(base["mesures"][0]["versions"])), ([LOGEMENT["deux"]], 1))
+        # une reextraction, elle, prend la nouvelle formulation
+        R.integrer(base, data(redite), {}, adopter_textes=True)
+        self.assertEqual(self.textes(base), [LOGEMENT["reformule"]])
+
+    def test_une_mesure_qui_change_de_texte_garde_les_preuves_de_ses_redites(self):
+        redite, precis = mesure(10, *LOGEMENT["reformule"], doc="doc-c"), mesure(11, *LOGEMENT["loyers_precis"], doc="doc-d")
+        for ordre in ((redite, precis), (precis, redite)):
+            base, _, textes = self.integrer([mesure(1, *LOGEMENT["deux"])], [mesure(1, *LOGEMENT["deux"]), *ordre],
+                                            {LOGEMENT["reformule"]: "meme", LOGEMENT["loyers_precis"]: "precisee"})
+            self.assertEqual(textes, [LOGEMENT["loyers_precis"]])
+            sources = base["mesures"][0]["versions"][-1]["sources"]
+            self.assertEqual((sources[0]["document_id"], {s["document_id"] for s in sources}), ("doc-d", {"doc-a", "doc-c", "doc-d"}))
+
+    def test_une_proposition_qui_redit_l_ancien_texte_n_est_pas_effacee_par_une_modification(self):
+        # « meme » que l'ancien texte d'un cote, « modifiee » de l'autre : les deux engagements restent, dans les deux ordres
+        redite, modif = mesure(10, *LOGEMENT["reformule"], doc="doc-c"), mesure(11, *LOGEMENT["loyers"], doc="doc-d")
+        for ordre in ((redite, modif), (modif, redite)):
+            for adopter in (False, True):
+                with self.subTest(premier=ordre[0]["title"], adopter=adopter):
+                    _, _, textes = self.integrer([mesure(1, *LOGEMENT["deux"])], ordre,
+                                                 {LOGEMENT["reformule"]: "meme", LOGEMENT["loyers"]: "modifiee"}, adopter)
+                    self.assertIn(LOGEMENT["loyers"], textes)
+                    self.assertEqual(len(textes), 2)
+                    self.assertTrue(any("rénov" in d.casefold() for _, d in textes))
+
+    def test_une_nouvelle_mesure_n_est_pas_effacee_par_une_modification(self):
+        # l'engagement vient d'entrer dans la base : un autre passage du meme export qui le change est un autre engagement
+        for ordre in (("deux", "renov"), ("renov", "deux")):
+            with self.subTest(ordre=ordre):
+                _, _, textes = self.integrer([], [mesure(10 + i, *LOGEMENT[k], doc="doc-c", seg=f"s{i}")
+                                                  for i, k in enumerate(ordre)], {LOGEMENT[ordre[1]]: "modifiee"})
+                self.assertEqual(textes, sorted(LOGEMENT[k] for k in ordre))
+
+    def test_la_proposition_d_origine_ne_reprend_pas_la_place_du_document_nouveau(self):
+        # la proposition d'origine est encore dans l'export : lue apres la nouvelle, elle remettait l'ancien texte
+        origine, modif = mesure(1, *LOGEMENT["deux"]), mesure(10, *LOGEMENT["loyers"], doc="doc-c")
+        for verdict in ("modifiee", "precisee"):
+            vus = []
+            for ordre in ((origine, modif), (modif, origine)):
+                base, _, textes = self.integrer([origine], ordre, {LOGEMENT["loyers"]: verdict})
+                self.assertEqual((len(base["mesures"]), len(base["mesures"][0]["versions"])), (1, 2))
+                vus.append(textes)
+            self.assertEqual(vus, [[LOGEMENT["loyers"]]] * 2)
+
+    def test_un_document_nouveau_precise_toujours_une_mesure(self):
+        # cas legitime : le second texte contient le premier, rien n'est perdu ; mesure ancienne, redite ou toute nouvelle
+        precis = mesure(11, *LOGEMENT["loyers_precis"], doc="doc-d")
+        for avant, autre in (([mesure(1, *LOGEMENT["deux"])], mesure(10, *LOGEMENT["reformule"], doc="doc-c")),
+                             ([], mesure(10, *LOGEMENT["deux"], doc="doc-c"))):
+            with self.subTest(base=len(avant)):
+                base, rapport, textes = self.integrer(avant, [autre, precis],
+                                                      {LOGEMENT["reformule"]: "meme", LOGEMENT["loyers_precis"]: "precisee"})
+                self.assertEqual((textes, rapport["precisee"]), ([LOGEMENT["loyers_precis"]], 1))
+                self.assertEqual((len(base["mesures"]), len(base["mesures"][0]["versions"])), (1, 2))
+        # la meme precision dite deux fois : une source de plus, pas une mesure de plus
+        base, _, textes = self.integrer([mesure(1, *LOGEMENT["deux"])],
+                                        [precis, mesure(12, *LOGEMENT["reformule"], doc="doc-e")],
+                                        {LOGEMENT["loyers_precis"]: "precisee", LOGEMENT["reformule"]: "precisee"})
+        self.assertEqual(textes, [LOGEMENT["loyers_precis"]])
+
+    def test_deux_nouvelles_propositions_de_la_meme_phrase(self):
+        # second chemin : la seconde cite le meme passage qu'une mesure creee juste avant par le meme export ; prise pour sa
+        # « principale », elle la reecrivait (reextraction) ou n'y laissait que sa citation
+        cantines = ("Gratuité des cantines", "Rendre les cantines gratuites, dans le cadre du plan pour l'enfance et la jeunesse.")
+        creches = ("Ouverture de crèches", "Ouvrir des crèches, dans le cadre du plan pour l'enfance et la jeunesse.")   # 0.53
+        a, b = mesure(10, *cantines, start=0), mesure(11, *creches, start=30)
+        for adopter in (False, True):
+            for ordre in ((a, b), (b, a)):
+                with self.subTest(adopter=adopter, premier=ordre[0]["title"]):
+                    base, _ = B.migrer(data(mesure(1, *SMIC, doc="doc-z")))
+                    pre = R.plan(base, data(*ordre))
+                    second = pre[ordre[1]["id"]]
+                    self.assertEqual((second["verdict"], second["cible"]), ("a_arbitrer", ordre[0]["id"]))
+                    self.assertIn("existante", second["paire"])
+                    sans_avis = copy.deepcopy(base)
+                    R.integrer(sans_avis, data(*ordre), pre, adopter_textes=adopter)   # sans arbitre : en attente, rien d'efface
+                    self.assertEqual(self.textes(sans_avis), sorted([SMIC, cantines, creches]))
+                    self.assertEqual(sans_avis["mesures"][-1]["rapprochement"]["etat"], "incertain")
+                    R.integrer(base, data(*ordre), pre, {ordre[1]["id"]: {"verdict": "differente", "confiance": .95, "note": ""}},
+                               adopter_textes=adopter)
+                    self.assertEqual(self.textes(base), sorted([SMIC, cantines, creches]))
+                    self.assertTrue(all(len(m["versions"]) == 1 for m in base["mesures"]))
+                    for x in (base, sans_avis):
+                        self.relancer(x, data(*ordre), adopter)
+
+    def test_le_texte_d_une_mesure_creee_n_est_pas_repris_par_sa_redite(self):
+        base, _ = B.migrer(data(mesure(1, *SMIC, doc="doc-z")))
+        export = data(mesure(10, *LOGEMENT["loyers"], start=0), mesure(11, *LOGEMENT["loyers_bis"], start=30))
+        pre = R.plan(base, export)
+        self.assertEqual((pre[export["proposals"][1]["id"]]["verdict"], pre[export["proposals"][1]["id"]]["principale"]), ("meme", False))
+        rapport = R.integrer(base, export, pre, adopter_textes=True)
+        self.assertEqual((rapport["reecrites"], self.textes(base)), (0, sorted([SMIC, LOGEMENT["loyers"]])))
+
+
 class CommandTests(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
