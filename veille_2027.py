@@ -233,7 +233,7 @@ def releve(c: dict[str, Path], ids: list[str] | None = None, jours: int = JOURS_
     bilan: dict[str, Any] = {"le": B.maintenant(), "flux": 0, "erreurs": [], "nouveaux": 0, "ignores_retires": []}
     resultats: list[tuple[dict[str, Any], dict[str, Any], tuple[str, list[dict[str, Any]]] | Exception]] = []
     for cand in candidats:
-        if cand.get("status") == "retire":
+        if cand.get("status") == "retire" and not ids:  # un retire nomme explicitement est releve
             if cand.get("veille"):
                 bilan["ignores_retires"].append(cand["id"])
             continue

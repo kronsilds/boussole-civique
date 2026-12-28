@@ -111,6 +111,7 @@ Décisions datées depuis le 2026-11-05 :
 - **Résumés réécrits** (2026-12-24, publié, index « Sens » complété) : rien à faire ([23](docs/suivi/23_2026-12-24_phrases_coupees.md)).
 - **Renotation** (2026-12-27, code fiabilisé en simulation, NO-GO ; fiabilisation validée par Dot en simulation) : relever les contrats de prix avec leur preuve ; minuscule essai réel sous plafond écrit ; choisir la grille et les lecteurs ; refaire le prévol avec la grille finale ([31](docs/suivi/31_2026-12-27_fiabilisation_renotation.md)).
 - **Référentiel q2 v8 à deux juges** (2026-12-25, version gelée avec A15) : 16 lots clos, phase 1 du banc faite (lecteurs, 0,22 $) ; **attend l'accord écrit pour la phase 2** (arbitres, plafond 1,30 $), puis confirmation (0,80 $), à part ([conduite](docs/notes/referentiel_q2_v8_2027/banc.md)) ; avant la renotation, essayer A15 avec les lecteurs de production (payant, accord à part), mettre à jour les pages de relecture, et corriger le masquage d'un nom coupé en fin de ligne (9 fiches) ([25](docs/suivi/25_2026-12-25_referentiel_q2_v8.md)).
+- **Mise à jour avant Q3 du 2026-12-28** (non publiée) : relire les réponses lues et les 9 cas du contrôle ; décider des 138 sous-pages de Branco et des 119 fiches d'Attal ([26](docs/suivi/26_2026-12-28_mise_a_jour_avant_q3.md)).
 - **Mise à jour du 2026-12-25** (non publiée) : relire les 83 mesures « non reprises » dont la citation est encore en ligne et les 35 réponses lues ; décider des trois nouveaux déclarés, du retrait de Bouamrane et des annonces à ajouter comme sources ([24](docs/suivi/24_2026-12-25_mise_a_jour_programmes.md)).
 - **Sommaire de Villepin** (2026-12-24, publié) : trancher `m-villepin-0163` dans la file de validation ([note](docs/notes/sommaire_villepin_2027/README.md)).
 
@@ -226,6 +227,7 @@ Décisions datées depuis le 2026-11-05 :
 | [24](docs/suivi/24_2026-12-25_mise_a_jour_programmes.md) | 2026-12-25 | Mise à jour des programmes, défaut corrigé de l'intégration partielle |
 | [25](docs/suivi/25_2026-12-25_referentiel_q2_v8.md) | 2026-12-25 | Référentiel q2 v8 à deux juges IA : protocole, tirage, 16 lots clos, banc des modèles en trois phases |
 | [25](docs/suivi/25_2026-12-27_programme_augmente.md) | 2026-12-27 | Lire un programme avec ses propositions en contour, seul ou en miroir : place exacte des citations, page archivée inerte, liens avec la carte |
+| [26](docs/suivi/26_2026-12-28_mise_a_jour_avant_q3.md) | 2026-12-28 | Mise à jour des programmes avant Q3 : 4 annonces ajoutées, intégration sans notation |
 | [30](docs/suivi/30_2026-12-27_prevol_renotation.md) | 2026-12-27 | Prévol de la renotation : inventaire, devis, garanties du code, lots, reprise, checklist GO/NO-GO |
 | [31](docs/suivi/31_2026-12-27_fiabilisation_renotation.md) | 2026-12-27 | Fiabilisation de la renotation : registre des appels, masquage, application en une fois, retour arrière, simulation |
 | [32](docs/suivi/32_2026-12-28_grille_q3.md) | 2026-12-28 | Grille q3 sans les revenus : textes A15 et A16, page, étalons proposés, devis |

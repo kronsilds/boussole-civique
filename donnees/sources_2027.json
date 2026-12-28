@@ -74,6 +74,66 @@
    "id": "s-0004",
    "document_id": "3dfb8ba2c8e76a3f2a1e43a4",
    "erreur": null
+  },
+  {
+   "candidate_id": "roussel",
+   "type": "communique",
+   "titre": "Au siège du PCF, Fabien Roussel a présenté ses propositions pour l'énergie et le climat",
+   "date": "2026-12-16",
+   "note": "Annonce reprise de la veille, ajout demandé par Olivier le 28 décembre.",
+   "ajoutee_le": "2026-12-28T10:31:50+00:00",
+   "ajoutee_par": "local",
+   "statut": "traitee",
+   "url": "https://www.fabienroussel2027.fr/posts/6AwVIiXVdx385n9Dzcybjp/au-siege-du-pcf-fabien-roussel-a-presente-ses-propositions-pour-l-energie-et-le-climat",
+   "id": "s-0005",
+   "veille": "v-0971",
+   "document_id": "0f65f2cd3685c3110d20b9e4",
+   "erreur": null
+  },
+  {
+   "candidate_id": "attal",
+   "type": "communique",
+   "titre": "Électrifier la France : le plan Messmer II de Gabriel Attal",
+   "date": "2026-12-23",
+   "note": "Annonce reprise de la veille, ajout demandé par Olivier le 28 décembre.",
+   "ajoutee_le": "2026-12-28T10:31:50+00:00",
+   "ajoutee_par": "local",
+   "statut": "traitee",
+   "url": "https://attalpresident.fr/actualites/electrifier-la-france-plan-messmer-gabriel-attal",
+   "id": "s-0006",
+   "veille": "v-0982",
+   "document_id": "71f065d2449df4ca7538c2d1",
+   "erreur": null
+  },
+  {
+   "candidate_id": "lisnard",
+   "type": "entretien",
+   "titre": "Sur RTL, David Lisnard précise son projet",
+   "date": "2026-12-18",
+   "note": "Annonce reprise de la veille, ajout demandé par Olivier le 28 décembre.",
+   "ajoutee_le": "2026-12-28T10:31:50+00:00",
+   "ajoutee_par": "local",
+   "statut": "traitee",
+   "url": "https://www.unenouvelleenergie.fr/sur-rtl-david-lisnard-precise-son-projet-liberer-le-travail-sauver-notre-modele-social-et-restaurer-lautorite/",
+   "id": "s-0007",
+   "veille": "v-1181",
+   "document_id": "515438eb606c4117095f6de9",
+   "erreur": null
+  },
+  {
+   "candidate_id": "philippe",
+   "type": "communique",
+   "titre": "À l'Institut Curie, Édouard Philippe présente ses mesures pour la santé",
+   "date": "2026-11-26",
+   "note": "Annonce reprise de la veille, ajout demandé par Olivier le 28 décembre.",
+   "ajoutee_le": "2026-12-28T10:31:51+00:00",
+   "ajoutee_par": "local",
+   "statut": "traitee",
+   "url": "https://www.edouardphilippe.fr/actualites/a-linstitut-curie-edouard-philippe-presente-ses-cinq-mesures-phares-pour-la-sante",
+   "id": "s-0008",
+   "veille": "v-1207",
+   "document_id": "9b3b56950bd1d6f87fad3226",
+   "erreur": null
   }
  ]
 }

@@ -138,6 +138,11 @@ def nom_de(candidat: dict[str, Any]) -> str:
     return " ".join(x for x in (candidat.get("first_name"), candidat.get("last_name")) if x) or str(candidat.get("id"))
 
 
+def statut_amont(a: dict[str, Any]) -> Any:
+    """Statut d'un candidat de l'amont : un bloc `withdrawal` (retrait) l'emporte, l'amont gardant `status` inchange."""
+    return "retire" if isinstance(a.get("withdrawal"), dict) and a["withdrawal"].get("date") else a.get("status")
+
+
 def ecarts(registre: dict[str, Any], themes: dict[str, Any], amont: dict[str, Any]) -> list[dict[str, Any]]:
     """Differences entre l'amont et le registre, du point de vue « que propose l'amont » (aucune n'est appliquee)."""
     trouves: list[dict[str, Any]] = []
@@ -156,7 +161,7 @@ def ecarts(registre: dict[str, Any], themes: dict[str, Any], amont: dict[str, An
     amo = {str(x["id"]): x for x in amont.get("candidates", []) if isinstance(x, dict) and x.get("id")}
     for cid in sorted(set(amo) - set(reg)):
         x = amo[cid]
-        ajouter("candidat_nouveau", cid, cid, nom=nom_de(x), statut=x.get("status"), liens=len(liens_de(x)),
+        ajouter("candidat_nouveau", cid, cid, nom=nom_de(x), statut=statut_amont(x), liens=len(liens_de(x)),
                 source=x.get("status_source_url"))
     for cid in sorted(set(reg) - set(amo)):
         if reg[cid].get("origine") == "registre":
@@ -165,8 +170,8 @@ def ecarts(registre: dict[str, Any], themes: dict[str, Any], amont: dict[str, An
                 note="Absent de l'amont (retire de sa liste ?). Non applicable : changer le statut a la main si besoin.")
     for cid in sorted(set(reg) & set(amo)):
         r, a = reg[cid], amo[cid]
-        if r.get("status") != a.get("status"):
-            ajouter("statut", cid, a.get("status"), avant=r.get("status"), apres=a.get("status"),
+        if r.get("status") != statut_amont(a):
+            ajouter("statut", cid, statut_amont(a), avant=r.get("status"), apres=statut_amont(a),
                     note_amont=a.get("status_note"), source=a.get("status_source_url"))
         pr, pa = r.get("program") or {}, a.get("program") or {}
         avant = {k: pr.get(k) for k in CHAMPS_PROGRAMME}
@@ -232,6 +237,11 @@ def appliquer(registre: dict[str, Any], amont: dict[str, Any], ecart: dict[str, 
         for k in CHAMPS_STATUT:
             if k in amo[cid]:
                 cand[k] = copy.deepcopy(amo[cid][k])
+        cand["status"] = statut_amont(amo[cid])
+        retrait = amo[cid].get("withdrawal")
+        if isinstance(retrait, dict) and cand["status"] == "retire":
+            cand["retrait"] = {"date": retrait.get("date"), "source_url": retrait.get("source_url"),
+                               "note": retrait.get("note"), "statut_avant": amo[cid].get("status")}
     elif t == "programme":
         prog = cand.setdefault("program", {})
         prog.update(copy.deepcopy(ecart["apres"]))

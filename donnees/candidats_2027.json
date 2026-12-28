@@ -3521,8 +3521,12 @@
    "last_verified": "2026-10-16",
    "veille": [
     {
+     "type": "rss",
+     "url": "https://www.fabienroussel2027.fr/rss.xml"
+    },
+    {
      "type": "sitemap",
-     "url": "https://www.fabienroussel2027.fr/sitemap_index.xml"
+     "url": "https://www.fabienroussel2027.fr/sitemap.xml"
     }
    ]
   },
@@ -3664,6 +3668,20 @@
       "url": "https://nouspresident.fr/wp-content/uploads/2026/10/Plan-de-redressement-2026-mise-en-page.pdf",
       "format": "pdf",
       "page_range": "p. 1-60"
+     },
+     {
+      "theme": "numerique",
+      "title": "Cahier n°10 – De la colonie numérique aux souverainetés numériques",
+      "url": "https://nouspresident.fr/wp-content/uploads/2026/11/Debout-Livret-Campagne-10-IA-Vdef.pdf",
+      "format": "pdf",
+      "page_range": null
+     },
+     {
+      "theme": "famille",
+      "title": "Cahier n°11 – Redonner aux jeunes les clefs de leur avenir",
+      "url": "https://nouspresident.fr/wp-content/uploads/2026/11/Debout-Livret-Campagne-11-Jeunesses-vWeb.pdf",
+      "format": "pdf",
+      "page_range": null
      }
     ],
     "archive_url": "https://web.archive.org/web/20261015155357/https://nouspresident.fr/notre-programme/"
@@ -4905,6 +4923,33 @@
    "action": "autres_declares_recherche",
    "noms": 15,
    "programmes": 11
+  },
+  {
+   "le": "2026-12-20T23:27:53+00:00",
+   "action": "reprendre",
+   "ecart": "f83511c3bf",
+   "type": "lien_nouveau",
+   "candidat": "ruffin",
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/11/Debout-Livret-Campagne-10-IA-Vdef.pdf",
+   "commit": "a2131af31f91352f413363cf5e8e108a3ba040ea"
+  },
+  {
+   "le": "2026-12-20T23:27:53+00:00",
+   "action": "reprendre",
+   "ecart": "3312c6f233",
+   "type": "lien_nouveau",
+   "candidat": "ruffin",
+   "url": "https://nouspresident.fr/wp-content/uploads/2026/11/Debout-Livret-Campagne-11-Jeunesses-vWeb.pdf",
+   "commit": "a2131af31f91352f413363cf5e8e108a3ba040ea"
+  },
+  {
+   "le": "2026-12-21T23:17:50+00:00",
+   "action": "veille_flux",
+   "candidat": "roussel",
+   "flux": [
+    "https://www.fabienroussel2027.fr/rss.xml",
+    "https://www.fabienroussel2027.fr/sitemap.xml"
+   ]
   }
  ]
 }
