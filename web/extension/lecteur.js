@@ -12,11 +12,11 @@ const creer = (nom, cls, texte) => { const e = document.createElement(nom); if (
 const vers = (texte, url) => { const a = creer("a", "", texte); a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; };
 const bouton = (texte, action, titre) => { const b = creer("button", "lc-btn", texte); b.type = "button"; b.onclick = action; if (titre) { b.title = titre; b.setAttribute("aria-label", titre); } return b; };
 const TETE = creer("header", "lc-tete"), CORPS = creer("main", "lc-pages"), PAGES_N = creer("span", "lc-n");
-let ZOOM = 1;
+let ZOOM = 1, PLACE = null;   // PLACE : la ligne qu'on lit, avec la largeur où elle a été relevée
 // Le zoom : la taille de départ montre la page entière en largeur, 960 pixels au plus. « Largeur » prend toute la fenêtre.
 const LOUPE = creer("div", "lc-loupe"), POUR_CENT = bouton("100 %", () => zoomer(1), "Revenir à 100 %"), LARGEUR = bouton("Largeur", () => zoomer(enLargeur()), "Ajuster à la largeur de la fenêtre");
 // La barre prend la fenêtre, pas la page agrandie : elle reste sous les yeux quand on se déplace sur le côté.
-new ResizeObserver(() => document.documentElement.style.setProperty("--vue", document.documentElement.clientWidth + "px")).observe(document.documentElement);
+new ResizeObserver(() => { document.documentElement.style.setProperty("--vue", document.documentElement.clientWidth + "px"); replacer(); }).observe(document.documentElement);
 LOUPE.setAttribute("role", "group"); LOUPE.setAttribute("aria-label", "Taille du document"); LOUPE.title = "Ctrl + molette, ou Ctrl et + ou −";
 LOUPE.append(bouton("−", () => zoomer(ZOOM / 1.25), "Réduire"), POUR_CENT, bouton("+", () => zoomer(ZOOM * 1.25), "Agrandir"), LARGEUR);
 
@@ -54,7 +54,7 @@ async function lire() {
       b.append(svg); return b;
     });
     CORPS.style.setProperty("--cc", page().candidat.color); CORPS.style.setProperty("--cc-clair", page().candidat.color);
-    CORPS.replaceChildren(...DOC.blocs); numero(); addEventListener("scroll", numero, { passive: true });
+    CORPS.replaceChildren(...DOC.blocs); numero(); retenir(); addEventListener("scroll", () => { numero(); retenir(); }, { passive: true });
   } catch (e) {
     console.warn(e);
     return message("Ce PDF n’a pas pu être lu", [e?.status ? `Le site qui le publie a répondu « ${e.status} » : le document a pu être déplacé ou retiré.` : NOMS_ERREUR[e?.name] || "Le site qui le publie n’a pas répondu.",
@@ -79,6 +79,17 @@ function zoomer(z, x = innerWidth / 2, y = innerHeight / 2) {
   const r = b.getBoundingClientRect(), px = (x - r.left) / r.width, py = (y - r.top) / r.height;
   ZOOM = z; CORPS.style.setProperty("--z", z); POUR_CENT.textContent = `${Math.round(z * 100)} %`;
   const q = b.getBoundingClientRect(); scrollBy({ left: q.left + px * q.width - x, top: q.top + py * q.height - y, behavior: "instant" }); numero();
+}
+// Le panneau ou le miroir change la largeur, donc la taille des pages : la ligne qu'on lisait reste à sa hauteur.
+function retenir() {
+  if (PLACE && PLACE.l !== document.documentElement.clientWidth) return;   // le navigateur a défilé de lui-même : `replacer` n'est pas encore passé
+  const y = innerHeight * .28, b = DOC.blocs.find(b => b.getBoundingClientRect().bottom > y) || DOC.blocs.at(-1), r = b.getBoundingClientRect();
+  PLACE = { b, l: document.documentElement.clientWidth, part: (y - r.top) / r.height };
+}
+function replacer() {
+  if (!PLACE || PLACE.l === document.documentElement.clientWidth) return;
+  const r = PLACE.b.getBoundingClientRect(); PLACE.l = document.documentElement.clientWidth;
+  scrollBy({ top: r.top + PLACE.part * r.height - innerHeight * .28, behavior: "instant" }); numero();
 }
 addEventListener("wheel", e => { if (!e.ctrlKey || !DOC.n) return; e.preventDefault(); zoomer(ZOOM * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 300), e.clientX, e.clientY); }, { passive: false });
 addEventListener("keydown", e => {

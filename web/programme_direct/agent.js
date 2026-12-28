@@ -186,6 +186,7 @@ function clair(e) {
 function tour() {
   if (fini) return;
   if (document.hidden || !hote.isConnected) return void (hote.isConnected || document.documentElement.append(hote));
+  tenir();
   const o = hote.getBoundingClientRect(), par = new Map();
   for (const c of CITATIONS) { const b = boites(c, o); if (b.length) (par.get(c.id) || par.set(c.id, []).get(c.id)).push(b); }
   const cle = JSON.stringify([...par].map(([id, l]) => [id, l.map(b => b.map(r => r.map(Math.round)))]));
@@ -267,7 +268,7 @@ const but = () => Math.max(96, innerHeight * .28);
 const aller = (d, de, doux) => d.scrollTo({ top: d.scrollTop + de, behavior: doux ? "smooth" : "instant" });
 async function montrer(m) {
   const { id, k, doux, focus, reste } = m;
-  geste = false; voulue = null;
+  geste = false; voulue = tenue = null;
   if (reste) {   // un tiroir va couvrir le bas de l'écran : remonter le passage touché, s'il est dessous
     const r = CITATIONS.filter(c => c.id === id && c.l).flatMap(c => boites(c)), trop = Math.min(Math.max(0, ...r.map(b => b[3])) - innerHeight + reste, Math.min(...r.map(b => b[1])) - 12);   // sans faire sortir le début par le haut
     if (r.length && trop > 0) aller(defileur(CITATIONS.find(c => c.id === id && c.l).l[0].startContainer.parentElement), trop, doux);
@@ -278,7 +279,7 @@ async function montrer(m) {
   if (!boites(c).length) { await ouvrirVolets(c); if (moi !== visee) return; tour(); }
   const e = c.l[0].startContainer.parentElement, avant = touche;
   const ecart = () => { const b = boites(c)[0] || (r => [r.left, r.top])(e.getBoundingClientRect()); return b[1] - but(); };
-  const d = defileur(e), loin = ecart();
+  const d = defileur(e), loin = ecart(); route = performance.now() + 1600;
   if (doux && Math.abs(loin) > 4 * innerHeight) aller(d, loin - Math.sign(loin) * 1.2 * innerHeight);   // on s'approche, puis on glisse
   aller(d, ecart(), doux);
   // des images arrivent en chemin et poussent le texte : des corrections, sauf si le visiteur a pris la main
@@ -292,6 +293,29 @@ async function montrer(m) {
     const g = traces(id);
     if (focus) g[0]?.querySelector(".pg-forme").focus({ preventScroll: true }); else if (regle.doux) Formes.signer(g);
   }
+}
+
+// Le panneau ou le miroir s'ouvre ou se ferme : la page change de largeur, son texte se remet en lignes, et le navigateur garde la hauteur de
+// défilement, plus le passage. Ce qu'on lisait revient où il était : le passage gardé s'il était à l'écran, sinon le plus proche de la lecture.
+let vue = { l: 0, y: 0 }, tenue = null, route = 0;   // vue : largeur et place du haut du document avant le changement ; route : `montrer` est en chemin
+function tenir() {
+  if (!LUI) return;
+  const l = innerWidth, avant = vue, y = hote.getBoundingClientRect().top;
+  if (l === avant.l) { avant.y = y; return; }
+  vue = { l, y };
+  if (tenue) return replacer(tenue);   // le panneau s'ouvre par étapes : toujours la même place
+  if (!avant.l || performance.now() < route) return;
+  const h = innerHeight, pres = places.map(([id, r]) => ({ id, y: r[0][1] + avant.y })), garde = pres.find(p => etats[p.id]?.garde && p.y > 0 && p.y < h);
+  const p = garde || pres.filter(p => Math.abs(p.y - but()) < 1.5 * h).sort((a, b) => Math.abs(a.y - but()) - Math.abs(b.y - but()))[0];
+  if (!p) return;
+  const moi = tenue = { id: p.id, y: garde ? Math.min(Math.max(p.y, 96), h * .7) : p.y, touche };
+  replacer(moi);
+  for (const ms of [150, 450, 900]) setTimeout(() => { if (tenue !== moi) return; replacer(moi); if (ms === 900) tenue = null; }, ms);   // le site finit de se remettre en place
+}
+function replacer(t) {
+  if (t.touche !== touche) return void (tenue = null);   // le visiteur a pris la main
+  const c = CITATIONS.find(c => c.id === t.id && c.l && boites(c).length); if (!c) return;
+  const de = boites(c)[0][1] - t.y; if (Math.abs(de) > 2) aller(defileur(c.l[0].startContainer.parentElement), de);
 }
 
 // ---------- souris, doigt, clavier ----------
@@ -333,7 +357,7 @@ function brancher() {
   // Ce qui bouge : la page elle-même, une zone qui défile à part, un volet qui s'ouvre.
   let T = 0; const suivre = () => { const fin = performance.now() + 700; cancelAnimationFrame(T); const pas = () => { tour(); if (performance.now() < fin) T = requestAnimationFrame(pas); }; T = requestAnimationFrame(pas); };
   addEventListener("scroll", e => {
-    if (e.target !== document) tour();
+    if (e.target !== document) tour(); else if (hote.isConnected) tenir();
     const d = e.target === document ? document.scrollingElement : e.target, t = performance.now();
     if (geste && d.clientHeight > innerHeight / 2 && t - dite > 50) { dite = t; dire("defile", { y: d.scrollTop }); }
   }, { capture: true, passive: true });

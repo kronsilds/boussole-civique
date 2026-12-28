@@ -588,6 +588,30 @@ class SiteTests(Navigateur):
         self.attendre(lambda: page.url.endswith(("/delta", "/autre")) and "Dan Delta" in p.js("document.querySelector('.px-tete').innerText"), page)
         self.assertEqual(len([x for x in self.ctx.pages if "exemple" in x.url]), 1)   # le meme onglet
 
+    def test_le_passage_lu_reste_en_place_quand_la_page_change_de_largeur(self):
+        """Panneau ou miroir ouvert puis ferme : le texte du dessus se remet en lignes, le passage garde ne part ni plus bas ni plus haut."""
+        page, p = self.ouvrir()
+        page.evaluate("""() => { document.body.style.width = 'auto'; for (const q of ['#p2', '#f']) { const t = document.createElement('div'); t.textContent = 'Un texte assez long pour changer de hauteur avec la largeur. '.repeat(160); document.querySelector(q).before(t) } }""")
+        page.wait_for_timeout(900)
+        haut, dehors = lambda: page.locator("#p2").bounding_box()["y"], lambda: page.evaluate("document.querySelector('#p2').offsetTop")
+        x, y = self.dans(page, "#p2")
+        avant, place = haut(), dehors()
+        page.mouse.click(x, y)
+        self.fiche(page, p)   # le panneau prend sa largeur
+        self.attendre(lambda: dehors() > place + 200, page)
+        page.wait_for_timeout(1100)
+        self.assertAlmostEqual(haut(), avant, delta=6)
+        self.fermer_panneau(page, p)
+        self.attendre(lambda: abs(dehors() - place) < 5, page)
+        page.wait_for_timeout(1100)
+        self.assertAlmostEqual(haut(), avant, delta=6)
+        page.mouse.move(300, 300)   # le visiteur est parti lire ailleurs : on ne le ramene pas au passage
+        page.mouse.wheel(0, -1200)
+        page.wait_for_timeout(400)
+        ailleurs = haut()
+        self.assertGreater(ailleurs, avant + 1000)
+        self.assertEqual(self.erreurs, [])
+
     def test_miroir_s_arrete_si_le_second_onglet_est_ferme(self):
         page, b, p = self.en_face()
         b.close()
@@ -647,6 +671,24 @@ class SiteTests(Navigateur):
         p.js("[...document.querySelectorAll('.pg-liste li button')].find(b => b.textContent === 'Deux réacteurs par région').click()")
         self.attendre(lambda: page.evaluate("""(() => { const r = document.querySelector('.pg-trace.garde[data-id="m-a-2"] .pg-forme')?.getBoundingClientRect(); return !!r && r.top > 52 && r.bottom < innerHeight })()"""), page)
         self.assertEqual(self.erreurs, [])
+
+    def test_pdf_la_ligne_lue_reste_en_place_quand_la_largeur_change(self):
+        page, p = self.ouvrir_pdf()
+        self.clic(page, "m-a-1")
+        self.fiche(page, p)
+        self.fermer_panneau(page, p)
+        page.wait_for_timeout(900)
+        lire = "(() => { const r = document.querySelectorAll('.pg-page')[1].getBoundingClientRect(); return [(innerHeight * .28 - r.top) / r.height, r.width] })()"
+        page.evaluate("(() => { const r = document.querySelectorAll('.pg-page')[1].getBoundingClientRect(); scrollBy({ top: r.top + r.height * .5 - innerHeight * .28, behavior: 'instant' }) })()")
+        page.wait_for_timeout(300)
+        part, large = page.evaluate(lire)
+        cdp = page.context.new_cdp_session(page)
+        f = cdp.send("Browser.getWindowForTarget")
+        self.addCleanup(cdp.send, "Browser.setWindowBounds", {"windowId": f["windowId"], "bounds": {"width": f["bounds"]["width"]}})
+        cdp.send("Browser.setWindowBounds", {"windowId": f["windowId"], "bounds": {"width": 640}})
+        self.attendre(lambda: page.evaluate(lire)[1] < large - 100, page)
+        page.wait_for_timeout(300)
+        self.assertAlmostEqual(page.evaluate(lire)[0], part, delta=.01)
 
     def test_pdf_un_seul_contour_autour_des_mots_cites(self):
         """Le contour entoure les mots que le lecteur a poses, a l'echelle de depart et agrandi."""

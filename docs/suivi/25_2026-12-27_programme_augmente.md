@@ -114,6 +114,10 @@ Olivier voulait montrer les vraies pages en public, par un relais sur le serveur
 
 **Fusion et envoi (même jour)** : `extension-navigateur` fusionnée dans `pipeline-unifie` (`baef94c`), après y avoir repris le chantier Q3. GitHub est à jour depuis 17 h 56 (`30bbdc7`), extension et Q3 comprises.
 
+**Place de lecture (même jour, signalé par Olivier)** : ouvrir ou quitter le miroir faisait perdre le passage lu, parfois jusqu'au bas de la page. Il reste maintenant à la même hauteur, sur les sites et dans les PDF ; mesuré sur la page de Villepin.
+
+**Vidéo de démonstration (même jour, à la demande d'Olivier)** : une prise dans un vrai Chrome, dans `runs/teaser_extension/` (ignoré par git). Rien de publié.
+
 Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/extension_2027.md).
 
 ## Choix faits, réversibles
