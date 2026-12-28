@@ -731,6 +731,7 @@ python .\boussole_2027.py integrer --input .\nouvel_export.json --plan          
 python .\boussole_2027.py integrer --input .\nouvel_export.json --max-cost 0.10     # arbitre les paires douteuses (payant, plafonné)
 python .\boussole_2027.py integrer --input .\nouvel_export.json --sans-arbitrage    # paires douteuses -> « rapprochement incertain »
 python .\boussole_2027.py integrer --input .\programme_v2.json --remplace ANCIEN_DOC=NOUVEAU_DOC
+python .\versions_effacees_2027.py [--racine DOSSIER] [--toutes] [--json]           # gratuit, lecture seule : textes effacés par une autre proposition de la même intégration, avant la correction du 2026-12-28
 ```
 
 - Identifiant corpus déjà connu (y compris un alias d'une ancienne extraction) : simple mise à jour.
@@ -738,6 +739,7 @@ python .\boussole_2027.py integrer --input .\programme_v2.json --remplace ANCIEN
   - Citation qui chevauche une mesure existante, ou similarité ≥ 0,85 : même mesure (source ajoutée).
   - Similarité < 0,35 : nouvelle mesure, publiée avec le badge « non relue ».
   - Entre les deux : arbitrage par un modèle (environ 0,0005 $ par paire), qui conclut à même mesure, précisée (nouvelle version, sans relecture), modifiée (nouvelle version, l'ancienne reste publiée jusqu'à validation) ou différente.
+  - Deux propositions du même export pour la même mesure : la seconde n'efface jamais la première. Si elle dit autre chose, elle devient une mesure à part ; sinon elle n'ajoute que sa source. Quelques doublons visibles sont donc possibles : c'est voulu, un doublon se voit et une perte non.
   - Sans arbitrage, ou verdict à moins de 70 % de confiance : nouvelle mesure « rapprochement incertain », non publiée. Dans le tableau de bord, choisir « Même mesure → fusionner » ou « Mesure distincte → valider ».
 - Une mesure dont tous les documents sont couverts par l'export (ou remplacés) sans être retrouvée passe en « non reprise ».
 - Les textes nouveaux ou modifiés sont marqués `a_annoter`. Leurs positions seront recalculées par l'annotation (phase 3).
