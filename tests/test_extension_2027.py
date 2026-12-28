@@ -451,6 +451,29 @@ class SiteTests(Navigateur):
         self.attendre(lambda: {rel for rel, _ in self.traces(page).values()} == {None}, page)
         self.attendre(lambda: "Bob Bravo" in p.js("document.querySelector('.px-tete').innerText") and p.js("!document.querySelector('.px-face')"), page)
 
+    def test_miroir_un_choix_dans_b_mene_a_au_meme_sujet(self):
+        """Et rien ne revient en arriere : A, mene par B, ne reprend pas la main sur ce qui vient d'y etre choisi."""
+        page, b, p = self.en_face()
+        garde = lambda x: {i for i, (_, c) in self.traces(x).items() if "garde" in c}
+        p.js("document.querySelector('.px-tete [aria-label=\"Inverser A et B\"]').click()")   # B est la page de Bob, qui a d'autres sujets
+        self.attendre(lambda: self.traces(b)["m-d-2"][0] is None and self.traces(page)["m-b-2"][0], page)
+        page.keyboard.press("Escape"); b.keyboard.press("Escape")
+        self.attendre(lambda: not garde(page) and not garde(b), page)
+        page.mouse.click(*self.dans(page, "#p1"))
+        self.attendre(lambda: garde(b) == {"m-d-2"}, page)
+        choisi = garde(page)
+        self.assertEqual(len(choisi), 1)
+        page.wait_for_timeout(800)
+        self.assertEqual((garde(page), garde(b)), (choisi, {"m-d-2"}))
+        # sans le suivi, chacun reste ou il est
+        p.js("[...document.querySelectorAll('.pg-barre button')].find(x => x.textContent === 'Suivre le sujet').click()")
+        b.keyboard.press("Escape"); self.attendre(lambda: not garde(b), page)
+        page.mouse.click(*self.dans(page, "#p2"))
+        self.attendre(lambda: garde(page) not in (choisi, set()), page)
+        page.wait_for_timeout(500)
+        self.assertEqual(garde(b), set())
+        self.assertEqual(self.erreurs, [])
+
     def test_miroir_s_arrete_si_le_second_onglet_est_ferme(self):
         page, b, p = self.en_face()
         b.close()

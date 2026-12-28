@@ -173,6 +173,26 @@ class ProgrammeTests(unittest.TestCase):
         self.page.get_by_role("button", name="Comparer", exact=True).click()
         self.assertEqual(self.page.locator("#detail .pg-cote").count(), 2)
 
+    def test_un_choix_dans_b_mene_a_au_meme_sujet(self):
+        """Dans les deux sens. Si A n'a rien sur ce sujet, il reste où il est, et la comparaison le dit."""
+        choisir = lambda uid: self.page.locator(f'.pg-trace[data-id="{uid}"] .pg-forme').first.click()
+        self.aller("pdf", proposition="m-a-1", miroir="web")
+        choisir("m-b-10")
+        self.attendre("new URLSearchParams(location.search).get('proposition') === 'm-a-8'")
+        self.assertEqual(self.param("propositionB"), "m-b-10")
+        choisir("m-a-7")
+        self.attendre("new URLSearchParams(location.search).get('propositionB') === 'm-b-9'")
+        self.assertEqual(self.param("proposition"), "m-a-7")
+        self.page.get_by_role("button", name="Suivre le sujet").click()
+        choisir("m-b-10")
+        self.attendre("new URLSearchParams(location.search).get('propositionB') === 'm-b-10'")
+        self.assertEqual(self.param("proposition"), "m-a-7")
+        self.aller("pdf", proposition="m-a-1", miroir="delta")
+        choisir("m-d-1")
+        self.attendre("new URLSearchParams(location.search).get('propositionB') === 'm-d-1'")
+        self.assertEqual(self.param("proposition"), "m-a-1")
+        self.assertIn("Aucune proposition sur ce sujet dans ce document A : rien n’est comparé.", self.fiche())
+
     def test_les_commandes_de_la_fiche_menent_au_document(self):
         self.aller("pdf", proposition="m-a-1")
         self.page.locator("#detail .sj-rel.oppose > summary").click()

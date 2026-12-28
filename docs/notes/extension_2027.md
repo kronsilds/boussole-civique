@@ -87,7 +87,7 @@ Demandé par Olivier le 2026-12-28 : « Second candidat, comparaison dans le pan
 - **Les deux sites** se mettent côte à côte dans la même fenêtre (`chrome.tabs.createSplit`, Chrome 155 et suivants, et Edge). Dans un navigateur plus ancien, ce sont deux fenêtres. Chaque site porte sa lettre, A ou B, au bord droit.
 - **Le panneau compare** les deux passages, avec les blocs de la page de lecture : questions et réponses, extraits, axes, et les mots quand il manque quelque chose. « A » et « B » ouvrent la fiche entière de chacun.
 - **Les couleurs de relation** ne sont que dans B, toujours avec un signe, et en mots dans le panneau. En haut, le nombre de propositions par relation : un clic va à la suivante.
-- **B suit A** : une proposition choisie dans A amène B sur le même sujet. « Suivre le sujet » coupe ce lien ; ⇄ inverse les côtés ; le nom de B change de candidat.
+- **Chacun suit l’autre** : une proposition choisie dans A amène B sur le même sujet, et l’inverse. Si A n’a rien sur le sujet choisi dans B, il reste où il est et le panneau le dit. « Suivre le sujet » coupe ce lien ; ⇄ inverse les côtés ; le nom de B change de candidat.
 - **Le quitter** : ×, ou fermer un des deux onglets, ou défaire la vue partagée du navigateur. × ne ferme que l'onglet que l'Atlas a ouvert, et seulement s'il montre encore une page annotée. Aller voir un autre onglet suspend le miroir ; il reprend au retour.
 
 Essais sur les vrais sites : Villepin face à Branco puis Mélenchon (Chrome 159, Edge 159, Chromium 153), Dupont-Aignan face à Mélenchon (Chrome 159). Dans une fenêtre de 1 900 pixels, chaque site a environ 735 pixels.

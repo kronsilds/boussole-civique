@@ -101,6 +101,8 @@ Olivier voulait montrer les vraies pages en public, par un relais sur le serveur
 
 **Version publique préparée (même jour, à la demande d'Olivier)** : archive de 5,6 Mo faite avec les données du site en ligne (celles du PC ont 412 propositions de plus), liens vers le site public, PDF vers l'original, mots autour des citations retirés sauf pour 89 passages sur 6 129, page `/extension/confidentialite`, textes et images du magasin. Essayée sur les sites de Villepin et de Dupont-Aignan. Rien n'est déposé ni en ligne : [extension_publication_2027.md](../notes/extension_publication_2027.md).
 
+**Suite (même jour, à la demande d'Olivier)** : cette version fusionnée en local dans `pipeline-unifie`. Le miroir va maintenant dans les deux sens : un choix dans B mène A au même sujet, dans l'extension et dans la page de lecture (branche `extension-navigateur`).
+
 Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/extension_2027.md).
 
 ## Choix faits, réversibles

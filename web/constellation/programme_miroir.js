@@ -70,9 +70,9 @@ const Miroir = (() => {
         else d.append(creer("p", "muted", "Aucune proposition choisie."));
         box.append(d);
       }
-      if (a && b && s !== sujetDe(b)) {
+      if (b && s !== sujetDe(b)) {
         const t = sujetDe(b), x = t && propositions(A).find(x => x.f.length && sujetDe(x) === t);
-        box.append(creer("p", "muted", t ? `Autre sujet dans B : ${sujets().get(t).label}. Rien n’est comparé.` : "Le passage de B n’a pas de sujet : rien n’est comparé."));
+        box.append(creer("p", "muted", t ? `${a ? "Autre sujet dans B" : "Sujet choisi dans B"} : ${sujets().get(t).label}. ${x ? "Rien n’est comparé." : `Aucune proposition sur ce sujet dans ${lieu} A : rien n’est comparé.`}` : "Le passage de B n’a pas de sujet : rien n’est comparé."));
         if (x) box.append(bouton("Suivre ce sujet dans A", () => dansA(x), "sj-btn"));
       }
       if (rel) jauges(box, ficheDe(a), ficheDe(b));

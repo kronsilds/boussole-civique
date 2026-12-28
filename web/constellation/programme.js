@@ -149,7 +149,7 @@
     const tete = creer("div", "pg-tete"); tete.append(fil, actions);
     icones.retour = creer("a", "pg-btn pg-retour", "← Ma vue"); icones.retour.title = "Revenir à la carte telle que vous l’avez quittée";
     icones.miroir = bouton2("Miroir", () => basculerMiroir(!V.miroir), "Mettre un autre programme en regard");
-    icones.suivre = bouton2("Suivre le sujet", () => { V.suivre = !V.suivre; if (V.suivre) aligner(true); toutRedire(); ecrire(); }, "Le document B va à la proposition du même sujet");
+    icones.suivre = bouton2("Suivre le sujet", () => { V.suivre = !V.suivre; if (V.suivre) aligner(true); toutRedire(); ecrire(); }, "Choisir dans un document mène l’autre au même sujet");
     icones.contours = bouton2("Contours", () => { V.contours = !V.contours; main.classList.toggle("sans-contours", !V.contours); for (const p of [V.A, V.B]) if (p.site) colorer(p); ecrire(); }, "Montrer toutes les propositions");
     icones.inverser = bouton2("Inverser", inverser, "Échanger les documents A et B");
     icones.carte = creer("a", "pg-btn", "Sur la carte");
@@ -813,7 +813,7 @@
     const x = de(p, id);
     if (x?.f.length) p.page = pageDe(p, placeDe(p, x));
     if (viser) await montrer(p, id); else { signer(p, id); if (PETIT.matches) montrer(p, id, GLISSE, { reste: TIROIR + 12 }); }   // seulement si le tiroir le cacherait
-    if (p === V.A && enMiroir() && V.suivre && suivre) await aligner();
+    if (enMiroir() && V.suivre && suivre) await (p === V.A ? aligner() : ramener());
     if (p === V.A && enMiroir()) entete(V.B);
     toutRedire(); ecrire(pas);
     DIRE.textContent = x ? `Proposition gardée : ${x.title}.` + (enMiroir() && REL.get(relationDe(vu(V.A), vu(V.B))) ? ` ${REL.get(relationDe(vu(V.A), vu(V.B))).mots}.` : "") : "";
@@ -873,10 +873,22 @@
   async function aligner(force) {
     const a = de(V.A, V.A.prop), s = sujetDe(a), b = de(V.B, V.B.prop);
     if (!a || !fiche(V.B) || (!force && s && sujetDe(b) === s)) return;
-    const l = fiche(V.B).propositions.filter(x => x.f.length && relationDe(a, x));
-    const x = l.find(x => !["sans", "noq"].includes(relationDe(a, x))) || l[0];
+    const x = pareille(a, V.B);
     V.B.prop = x ? x.id : null; colorer(V.B);
     if (x) await montrer(V.B, x.id);
+  }
+  // Dans l'autre sens : un choix dans B mène A au même sujet. S'il n'y est pas, A reste où il est et la comparaison le dit.
+  async function ramener() {
+    const b = de(V.B, V.B.prop), s = sujetDe(b);
+    if (!s || !fiche(V.A) || sujetDe(de(V.A, V.A.prop)) === s) return;
+    const x = pareille(b, V.A); if (!x) return;
+    V.A.prop = x.id; V.A.survol = null; colorer(V.A); V.A.page = pageDe(V.A, placeDe(V.A, x));
+    await montrer(V.A, x.id);
+  }
+  // La première proposition de ce document qui se compare à `x`, à défaut la première du même sujet.
+  function pareille(x, p) {
+    const l = fiche(p).propositions.filter(y => y.f.length && relationDe(x, y));
+    return l.find(y => !["sans", "noq"].includes(relationDe(x, y))) || l[0];
   }
   function pageCourante(p) {
     const milieu = p.defile.scrollTop + p.defile.clientHeight * .4, b = p.blocs?.filter(b => b.offsetTop <= milieu).at(-1);

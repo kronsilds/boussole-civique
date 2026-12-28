@@ -9,7 +9,7 @@
   const json = async f => (await fetch(f)).json(), FICHES = new Map(), lirePage = cle => FICHES.get(cle) || FICHES.set(cle, json(`donnees/pages/${cle}.json`)).get(cle);
   // Un côté : l'onglet suivi, le canal vers sa porte, l'état qu'elle raconte (V) et les propositions de sa page. SEUL suit l'onglet affiché ;
   // A et B sont ceux du miroir, et restent branchés si l'on va voir un autre onglet.
-  const cote = lettre => ({ cote: lettre, tab: null, canal: null, V: null, page: null, dits: "", attendu: null, fait: "" });
+  const cote = lettre => ({ cote: lettre, tab: null, canal: null, V: null, page: null, dits: "", attendu: null, fait: "", voulus: new Set() });   // voulus : choix demandés par le panneau, à ne pas prendre pour ceux du visiteur
   const SEUL = cote("A"), A = cote("A"), B = cote("B");
   let ACTIF = null, MIROIR = null, PRET = false, ECHEC = false, VUE = "", LU = "", SUIVRE = true;   // VUE : "", "liste" ou "choix" ; LU : "" compare, "A" ou "B"
   const { pages: PAGES, candidats } = await json("donnees/pages.json"), INDEX = await json("donnees/miroir.json");
@@ -45,7 +45,7 @@
   // ---------- les onglets ----------
   function quitter(p) { const c = p.canal; p.canal = p.V = p.page = null; p.dits = ""; c?.disconnect(); }
   function relier(p, tab) {
-    quitter(p); p.tab = tab; p.fait = "";
+    quitter(p); p.tab = tab; p.fait = ""; p.voulus.clear();
     if (tab === null) return;
     const c = p.canal = chrome.tabs.connect(tab, { name: "panneau", frameId: 0 });
     c.onMessage.addListener(m => p.canal === c && entendre(p, m));
@@ -68,11 +68,11 @@
   async function entendre(p, m) {
     if (m.quoi === "survol") { if (p.V) { p.V.survol = m.id; if (enMiroir()) { colorer(); bientot(m.id); } } return; }
     if (m.quoi !== "etat") return;
-    const avant = p.V?.garde; p.V = { ...m, survol: p.V?.survol || null };
+    const connu = !!p.V, avant = p.V?.garde; p.V = { ...m, survol: p.V?.survol || null };
     if (p.page?.cle !== m.cle) { p.page = null; const page = await lirePage(m.cle); if (p.V?.cle !== m.cle) return; p.page = page; }
-    const change = p.V.garde !== avant;
+    const change = p.V.garde !== avant, demande = p.voulus.delete(p.V.garde);
     if (change && p.V.garde && VUE === "liste") VUE = "";
-    if (MIROIR) { colorer(); if (p === A ? change : p === B) aligner(); }
+    if (MIROIR) { colorer(); if (p === B && connu && change && !demande && p.V.garde) ramener(); else if (p === A && demande) B.fait = but(); else if (p === A ? change : p === B) aligner(); }
     dessiner();
     if (change && p.V.garde) { const rel = enMiroir() && PRET && Miroir.REL.get(M.relationDe(vu(A), vu(B))); DIRE.textContent = `Proposition gardée : ${de(p, p.V.garde)?.title}.${rel ? ` ${rel.mots}.` : ""}`; }
   }
@@ -92,15 +92,26 @@
   }
   // B suit le sujet de A : la première proposition comparable, à défaut la première du sujet, sinon aucune (et on le dit). Le site d'en face met
   // du temps à venir : on y retourne tant que rien n'est trouvé, une seule fois sinon, pour laisser le visiteur y choisir autre chose.
+  const but = () => `${A.V?.cle}|${A.V?.garde}|${B.V?.cle}`, mener = (p, id) => { p.voulus.add(id); dire(p, "choisir", { id }); };
+  // La première proposition du même sujet qui se compare à `x`, à défaut la première du sujet.
+  const pareille = (x, l) => { const memes = l.filter(y => M.relationDe(x, y)); return memes.find(y => !["sans", "noq"].includes(M.relationDe(x, y))) || memes[0]; };
+  // Dans l'autre sens : le visiteur choisit dans B, A va au même sujet. S'il n'y est pas, A reste où il est et la comparaison le dit.
+  function ramener() {
+    B.attendu = null; B.fait = but();
+    if (!SUIVRE || !PRET || !A.page || !B.page) return;
+    const b = de(B, B.V.garde), s = M.sujetDe(b);
+    if (!s || M.sujetDe(de(A, A.V.garde)) === s) return;
+    const x = pareille(b, rangees(A)); if (x) mener(A, x.id);
+  }
   function aligner(force) {
     if (!PRET || !B.page || !A.page) return;
-    const la = rangees(B), a = de(A, A.V.garde), s = M.sujetDe(a), but = `${A.V.cle}|${A.V.garde}|${B.V.cle}`;
-    if (B.attendu) { const x = la.find(x => x.id === B.attendu); if (x) { B.attendu = null; B.fait = but; dire(B, "choisir", { id: x.id }); } if (x || !la.length) return; }
-    if (!SUIVRE || !a || !la.length || (!force && B.fait === but)) return;
-    if (!force && s && M.sujetDe(de(B, B.V.garde)) === s) { B.fait = but; return; }
-    const l = la.filter(x => M.relationDe(a, x)), x = l.find(x => !["sans", "noq"].includes(M.relationDe(a, x))) || l[0];
-    if (x) B.fait = but;
-    if (x || B.V.garde) dire(B, "choisir", { id: x ? x.id : null });
+    const la = rangees(B), a = de(A, A.V.garde), s = M.sujetDe(a);
+    if (B.attendu) { const x = la.find(x => x.id === B.attendu); if (x) { B.attendu = null; B.fait = but(); mener(B, x.id); } if (x || !la.length) return; }
+    if (!SUIVRE || !a || !la.length || (!force && B.fait === but())) return;
+    if (!force && s && M.sujetDe(de(B, B.V.garde)) === s) { B.fait = but(); return; }
+    const x = pareille(a, la);
+    if (x) B.fait = but();
+    if (x || B.V.garde) mener(B, x ? x.id : null);
   }
   async function ouvrirMiroir(doc, uid) {
     VUE = LU = ""; B.attendu = uid || null; B.fait = "";
@@ -173,7 +184,7 @@
       const t = appuye(bouton(mot, () => { LU = k; VUE = ""; dessiner(); }, ""), k === LU); t.title = titre; if (k) t.setAttribute("aria-label", titre); s.append(t);
     }
     const suivre = appuye(bouton("Suivre le sujet", () => { SUIVRE = !SUIVRE; if (SUIVRE) aligner(true); dessiner(); }, "pg-btn"), SUIVRE), liste = appuye(bouton("Liste", () => voir("liste"), "pg-btn"), VUE === "liste");
-    suivre.title = "Le site d’en face va à la proposition du même sujet"; liste.title = `Toutes les propositions de la page ${p.cote}`;
+    suivre.title = "Choisir dans un site mène l’autre au même sujet"; liste.title = `Toutes les propositions de la page ${p.cote}`;
     BARRE.append(s, pas, liste, contours, suivre);
   }
   function dessiner() {
