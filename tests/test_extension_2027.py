@@ -15,6 +15,7 @@ from pathlib import Path
 import extension_2027 as EX
 import programmes_2027 as PR
 import programmes_exemple as X
+from test_pages_visibles_2027 import pdf
 
 ICI = Path(EX.__file__).parent
 SITE, ATLAS = "https://exemple.invalid", "https://atlas.invalid"
@@ -37,6 +38,7 @@ AUTRE = """<!doctype html><html lang="fr"><head><title>Autre</title></head><body
 @unittest.skipUnless(OUTILS, "pdfplumber, pypdfium2 et Pillow sont facultatifs")
 class Dossier(unittest.TestCase):
     PUBLIQUE = False
+    ACCORD = True
 
     @classmethod
     def setUpClass(cls):
@@ -50,14 +52,19 @@ class Dossier(unittest.TestCase):
         X.ecrire(cls.dir / PR.LISTE, {**liste, "documents": [*liste["documents"], autre]})
         cls.cles["autre"] = autre["cle"]
         X.generer(cls.dir)
-        with unittest.mock.patch.object(EX, "SITES", ("exemple.invalid",)):
+        with unittest.mock.patch.object(EX, "SITES", ("exemple.invalid",)), unittest.mock.patch.object(EX, "HOTES_PDF", ("exemple.invalid",)):
             cls.fichiers = EX.fichiers(cls.dir, ("exemple.invalid",), ATLAS)
             # celle des magasins, avec les donnees du site public et non celles du dossier
             export = PR.lire(cls.dir / EX.EXPORT)
             cls.en_ligne = json.dumps({**export, "meta": {**export["meta"], "genere_le": "2026-12-24T18:33:07+00:00"}, "proposals": [p for p in export["proposals"] if p["id"] != "m-b-1"]}).encode()
             cls.publique = EX.fichiers(cls.dir, ("exemple.invalid",), ATLAS, cls.en_ligne, True)
         cls.ext = cls.dir / "extension"
-        EX.ecrire(cls.ext, cls.publique if cls.PUBLIQUE else cls.fichiers)
+        contenus = dict(cls.publique if cls.PUBLIQUE else cls.fichiers)
+        if cls.ACCORD:   # le navigateur de test ne sait pas repondre a la demande d'autorisation : la voici donnee d'avance
+            m = json.loads(contenus["manifest.json"])
+            m["host_permissions"] = m.pop("optional_host_permissions")
+            contenus["manifest.json"] = json.dumps(m).encode()
+        EX.ecrire(cls.ext, contenus)
 
 
 class ContenuTests(Dossier):
@@ -66,12 +73,17 @@ class ContenuTests(Dossier):
         self.assertEqual(m["permissions"], ["sidePanel"])
         self.assertEqual([c["matches"] for c in m["content_scripts"]], [["https://exemple.invalid/*", "https://www.exemple.invalid/*"]])
         self.assertEqual(m["side_panel"], {"default_path": "panneau.html"})
-        for cle in ("host_permissions", "optional_permissions", "optional_host_permissions", "web_accessible_resources", "externally_connectable"):
+        for cle in ("host_permissions", "optional_permissions", "web_accessible_resources", "externally_connectable"):
             self.assertNotIn(cle, m)
         csp = m["content_security_policy"]["extension_pages"]
         self.assertIn("default-src 'none'", csp)
-        self.assertIn("connect-src 'self';", csp)
-        self.assertNotRegex(csp, r"https?:|\*|unsafe-eval")
+        # les hotes des PDF, et eux seuls : demandes au visiteur le moment venu, jamais a l'installation, et fermes au panneau et a la liste
+        self.assertEqual(m["optional_host_permissions"], ["https://exemple.invalid/*", "https://www.exemple.invalid/*"])
+        self.assertIn("connect-src 'self' https://exemple.invalid https://www.exemple.invalid;", csp)
+        self.assertNotRegex(csp, r"http:|\*|'unsafe-eval'")
+        for page in ("panneau.html", "pages.html"):
+            self.assertIn("content=\"connect-src 'self'; script-src 'self'\"", self.fichiers[page].decode(), page)
+        self.assertEqual(EX.origines("static1.exemple.org"), ["https://static1.exemple.org/*"])
 
     def test_rien_ne_sait_appeler_un_serveur(self):
         """Le script du site n'a aucun moyen d'envoyer ; ceux de l'extension ne lisent que ses propres fichiers."""
@@ -85,7 +97,7 @@ class ContenuTests(Dossier):
 
     def test_aucun_document_de_candidat_dans_le_dossier(self):
         """Des citations deja publiees et quelques mots autour ; ni la page archivee, ni une image, ni un PDF."""
-        self.assertFalse([n for n in self.fichiers if n.endswith((".html", ".pdf", ".bin", ".webp", ".jpg")) and n not in ("panneau.html", "pages.html")])
+        self.assertFalse([n for n in self.fichiers if n.endswith((".html", ".pdf", ".bin", ".webp", ".jpg")) and n not in ("panneau.html", "pages.html", "lecteur.html")])
         tout = b"".join(v for n, v in self.fichiers.items() if n.startswith("donnees/pages"))
         for ailleurs in ((X.SUITE[3:78] * 2).encode(), b"tiers.invalid", b"href="):
             self.assertNotIn(ailleurs, tout)
@@ -113,13 +125,18 @@ class ContenuTests(Dossier):
         self.assertEqual(EX.adresse_nue("https://exemple.invalid/web?p=2"), "exemple.invalid/web?p=2")
 
     def test_tous_les_candidats_y_sont_par_leur_site_ou_par_l_atlas(self):
-        """Un PDF ne s'annote pas dans le lecteur du navigateur : il est liste avec un lien vers la page de lecture."""
+        """Un PDF s'ouvre dans le lecteur de l'extension, qui va le chercher ou il est publie : aucun lien vers une copie."""
         p = json.loads(self.fichiers["donnees/pages.json"])
         self.assertEqual([c["id"] for c in p["candidats"]], ["a", "b", "d"])
-        self.assertEqual([(x["c"], x["url"], x.get("pdf")) for x in p["pages"] if x["c"] == "a"], [("a", f"{ATLAS}/programme/{self.cles['pdf']}", 1)])
+        self.assertEqual([(x["c"], x["url"], x.get("pdf")) for x in p["pages"] if x["c"] == "a"], [("a", f"lecteur.html?cle={self.cles['pdf']}", 1)])
+        d = json.loads(self.fichiers[f"donnees/pages/{self.cles['pdf']}.json"])
+        self.assertEqual((d["url"], d["origines"]), (f"{SITE}/pdf", ["https://exemple.invalid/*", "https://www.exemple.invalid/*"]))
+        self.assertTrue(all(f["p"] in (1, 2, 3) for x in d["propositions"] for f in x["f"]))
+        self.assertNotIn(b"/programme/", b"".join(v for n, v in self.fichiers.items() if n.startswith(("donnees/pages", "pages.", "panneau.", "lecteur."))))
 
     def test_la_liste_des_sites_couvre_les_documents_prepares(self):
-        self.assertEqual(EX.sites_absents(self.dir), ["exemple.invalid"])
+        self.assertEqual(EX.sites_absents(self.dir), ["exemple.invalid"])   # ni site connu, ni hote de PDF connu
+        self.assertEqual(len(EX.HOTES_PDF), len(set(EX.HOTES_PDF)))
         self.assertEqual(len(EX.SITES), len(set(EX.SITES)))
         self.assertFalse([s for s in EX.SITES if s.startswith("www.") or not re.fullmatch(r"[a-z0-9-]+\.[a-z]+", s)])
         self.assertLessEqual({s.removeprefix("www.") for s in EX.RL.FOURNISSEURS}, set(EX.SITES))
@@ -167,21 +184,15 @@ class ContenuTests(Dossier):
         self.assertEqual(gzip.decompress(self.publique["donnees/atlas.json.gz"]), self.en_ligne)
         self.assertNotIn(b'"m-b-1"', self.publique["donnees/miroir.json"] + b"".join(v for n, v in self.publique.items() if n.startswith("donnees/pages/")))
         self.assertIn(b'"m-b-1"', b"".join(v for n, v in self.fichiers.items() if n.startswith("donnees/pages/")))
-        self.assertEqual(self.publique["adresse.js"].decode(), f'const ATLAS = "{ATLAS}";\nconst LECTURE = false;\nconst DONNEES = "24 décembre 2026";\n')
-        tout = b"".join(v for n, v in self.publique.items() if not n.startswith("atlas/") and not n.endswith((".gz", ".png")))
+        self.assertEqual(self.publique["adresse.js"].decode(), f'const ATLAS = "{ATLAS}";\nconst ETOILE_ATLAS = "{EX.etoile()}";\nconst DONNEES = "24 décembre 2026";\n')
+        tout = b"".join(v for n, v in self.publique.items() if not n.startswith(("atlas/", "pdfjs/", "pdf/")) and not n.endswith((".gz", ".png")))
         for interdit in ("127.0.0.1", "localhost", "(essai)", "Essai local"):
             self.assertNotIn(interdit.encode(), tout, interdit)
-
-    def test_un_pdf_public_mene_a_l_original(self):
-        """L'Atlas en ligne n'a pas de page de lecture : aucun lien de la version publique n'y va."""
-        pdf = [x for x in json.loads(self.publique["donnees/pages.json"])["pages"] if x.get("pdf")]
-        self.assertEqual([x["url"] for x in pdf], [EX.PG.sans_ancre(json.loads((self.dir / f"donnees/programmes/{self.cles['pdf']}/document.json").read_text(encoding="utf-8"))["url"])])
-        self.assertTrue(pdf[0]["url"].startswith("https://"))
 
     def test_une_page_dont_plus_rien_n_est_publie_n_y_est_pas(self):
         vide = json.loads(self.en_ligne)
         vide["proposals"] = [p for p in vide["proposals"] if p["c"] != "d"]
-        with unittest.mock.patch.object(EX, "SITES", ("exemple.invalid",)):
+        with unittest.mock.patch.object(EX, "SITES", ("exemple.invalid",)), unittest.mock.patch.object(EX, "HOTES_PDF", ("exemple.invalid",)):
             f = EX.fichiers(self.dir, ("exemple.invalid",), ATLAS, json.dumps(vide).encode(), True)
         self.assertEqual({p["c"] for p in json.loads(f["donnees/pages.json"])["pages"]}, {"a", "b"})
 
@@ -196,13 +207,13 @@ class ContenuTests(Dossier):
     def test_la_page_de_confidentialite_dit_ce_que_fait_l_extension(self):
         """Elle nomme tous les sites, et n'annonce rien de moins que les permissions demandees."""
         page = EX.PC.page_confidentialite("https://atlas.invalid/")
-        self.assertEqual([s for s in EX.SITES if s not in page], [])
+        self.assertEqual([s for s in (*EX.SITES, *EX.HOTES_PDF) if s not in page], [])
         for mots in ("n’envoie rien, n’enregistre rien", "panneau latéral", "usage limité", "Limited Use", "contact@"):
             self.assertIn(mots, page)
         self.assertIn(f'href="https://atlas.invalid{EX.PC.CONFIDENTIALITE}"', page)
         for f in ("web/extension/pages.js", "web/extension/panneau.js"):
             self.assertIn(EX.PC.CONFIDENTIALITE, (ICI / f).read_text(encoding="utf-8"))
-        code = "".join(self.fichiers[f].decode() for f in ("contenu.js", "fond.js", "panneau.js", "pages.js"))
+        code = "".join(self.fichiers[f].decode() for f in ("contenu.js", "fond.js", "panneau.js", "pages.js", "lecteur.js"))
         self.assertNotRegex(code.replace(EX.RL.SCRIPTS[-1], ""), r"chrome\.(storage|cookies|history|identity|webRequest)|document\.cookie\s*=|indexedDB\.")
 
     def test_un_autre_dossier_n_est_jamais_efface(self):
@@ -270,7 +281,8 @@ class Navigateur(Dossier):
         cls.addClassCleanup(cls.ctx.close)
         cls.demandes = []
         cls.ctx.on("request", lambda r: cls.demandes.append(r.url))
-        cls.ctx.route(re.compile("^https?:"), lambda r: r.fulfill(content_type="text/html; charset=utf-8", body=CORPS if r.request.url.endswith("/web") else AUTRE if r.request.url.endswith("/autre") else X.DELTA))
+        octets = pdf(*X.PAGES)
+        cls.ctx.route(re.compile("^https?:"), lambda r: r.fulfill(content_type="application/pdf", body=octets) if r.request.url.endswith("/pdf") else r.fulfill(content_type="text/html; charset=utf-8", body=CORPS if r.request.url.endswith("/web") else AUTRE if r.request.url.endswith("/autre") else X.DELTA))
 
     def ouvrir(self, chemin="/web"):
         page = self.ctx.new_page()
@@ -284,6 +296,11 @@ class Navigateur(Dossier):
         p = Panneau(page)
         self.addCleanup(self.fermer_panneau, page, p)   # il est a la fenetre : il survivrait au test
         return page, p
+
+    def identifiant(self):
+        if not self.ctx.service_workers:
+            self.ctx.wait_for_event("serviceworker")
+        return self.ctx.service_workers[0].url.split("/")[2]
 
     def fermer_panneau(self, page, p):
         if not page.is_closed() and p.ouvert():
@@ -498,14 +515,80 @@ class SiteTests(Navigateur):
         b.goto(SITE + "/autre")   # le faux site n'est pas servi a un onglet ouvert derriere : la page arrive en retard, le panneau s'y branche
         self.attendre(lambda: self.traces(b).get("m-d-2", (None,))[0] == "oppose", page)
 
-    def test_un_programme_en_pdf_se_compare_dans_l_atlas(self):
+    # --- PDF d'origine
+
+    def ouvrir_pdf(self):
+        page = self.ctx.new_page()
+        self.addCleanup(page.close)
+        self.erreurs = []
+        page.on("pageerror", lambda e: self.erreurs.append(str(e)))
+        self.demandes.clear()
+        page.goto(f"chrome-extension://{self.identifiant()}/lecteur.html?cle={self.cles['pdf']}")
+        p = Panneau(page)
+        self.addCleanup(self.fermer_panneau, page, p)
+        self.attendre(lambda: page.locator(".pg-trace").count() and page.locator("atlas-porte").count(), page)
+        return page, p
+
+    def clic(self, page, uid):
+        forme = page.locator(f'.pg-trace[data-id="{uid}"] .pg-forme').first
+        forme.scroll_into_view_if_needed()
+        b = forme.bounding_box()
+        page.mouse.click(b["x"] + 25, b["y"] + 6)
+
+    def test_pdf_lu_a_son_adresse_avec_les_contours_et_la_fiche(self):
+        page, p = self.ouvrir_pdf()
+        self.assertEqual({u for u in self.demandes if u.startswith("http")}, {SITE + "/pdf"})   # celui qui le publie, personne d'autre
+        self.assertIn("PDF d’origine, chez exemple.invalid", page.locator("header").inner_text())
+        self.assertIn("1 / 3", page.locator("header").inner_text())
+        self.clic(page, "m-a-1")
+        self.assertIn("Impôt sur les grandes entreprises", self.fiche(page, p))
+        self.assertIn("garde", page.locator('.pg-trace[data-id="m-a-1"]').first.get_attribute("class"))
+        page.mouse.move(5, 5)
+        p.js("document.querySelector('.px-fiche .pg-barre button').click()")   # la liste : ce qui n'a pas de contour a sa raison
+        self.attendre(lambda: p.js("!!document.querySelector('#detail details')"), page)
+        self.assertIn("rien ne s’en voit sur la page", p.js("document.querySelector('#detail details').textContent"))
+        p.js("[...document.querySelectorAll('.pg-liste li button')].find(b => b.textContent === 'Deux réacteurs par région').click()")
+        self.attendre(lambda: page.evaluate("""(() => { const r = document.querySelector('.pg-trace.garde[data-id="m-a-2"] .pg-forme')?.getBoundingClientRect(); return !!r && r.top > 52 && r.bottom < innerHeight })()"""), page)
+        self.assertEqual(self.erreurs, [])
+
+    def test_pdf_un_seul_contour_autour_des_mots_cites(self):
+        """Le contour entoure les mots que le lecteur a poses, a l'echelle de depart et agrandi."""
+        page, p = self.ouvrir_pdf()
+        ecart = """() => { const f = document.querySelector('.pg-trace[data-id="m-a-1"] .pg-forme').getBoundingClientRect(), l = [...document.querySelectorAll('.pg-mots span')].filter(e => /Creer un impot|entreprises du pays/.test(e.textContent)).map(e => e.getBoundingClientRect());
+          return [l.length, Math.min(...l.map(r => r.left)) - f.left, Math.min(...l.map(r => r.top)) - f.top, f.bottom - Math.max(...l.map(r => r.bottom))] }"""
+        for _ in range(2):
+            n, *bords = page.evaluate(ecart)
+            self.assertEqual(n, 2)
+            self.assertTrue(all(-6 < x < 14 for x in bords), bords)
+            page.get_by_role("button", name="Agrandir").click()
+            page.wait_for_timeout(700)
+
+    def test_miroir_un_pdf_face_a_un_site(self):
         page, p = self.ouvrir()
         page.mouse.click(*self.dans(page, "#p2"))
         self.fiche(page, p)
-        p.js("document.querySelector('.px-tete button').click()")
-        lien = p.js("[...document.querySelectorAll('.px-tous a')].map(a => a.href)")
-        self.assertEqual(lien, [f"{ATLAS}/programme/{self.cles['web']}?proposition=m-b-2&miroir={self.cles['pdf']}"])
-        self.assertNotIn("Bob Bravo", p.js("document.querySelector('.px-tous').innerText"))   # pas en face de soi-meme
+        self.attendre(lambda: p.js("!!document.querySelector('.pg-ailleurs button')"), page)
+        self.assertIn("PDF", p.js("document.querySelector('.px-tete button').click(), document.querySelector('.px-tous').innerText"))
+        p.js("[...document.querySelectorAll('.px-tous button')].find(b => b.closest('details').textContent.includes('Alpha')).click()")
+        self.attendre(lambda: any("lecteur.html" in x.url for x in self.ctx.pages), page)
+        b = next(x for x in self.ctx.pages if "lecteur.html" in x.url)
+        self.addCleanup(lambda: b.is_closed() or b.close())
+        self.attendre(lambda: b.locator('.pg-trace.garde[data-id="m-a-1"][data-rel="meme"]').count(), page)
+        self.assertIn("Même catégorie de réponse", p.js("document.querySelector('.pg-verdict').innerText"))
+        self.clic(b, "m-a-8")   # un choix dans le PDF mene le site au meme sujet, quand il en parle ; sinon il ne bouge pas
+        self.attendre(lambda: "Écoles" in p.js("document.querySelector('#detail').innerText"), page)
+        self.assertEqual(self.erreurs, [])
+
+    def test_pdf_absent_le_dit_et_garde_les_liens(self):
+        page = self.ctx.new_page()
+        self.addCleanup(page.close)
+        page.route(SITE + "/pdf", lambda r: r.fulfill(status=404, body=""))
+        page.goto(f"chrome-extension://{self.identifiant()}/lecteur.html?cle={self.cles['pdf']}")
+        page.get_by_role("heading", name="Ce PDF n’a pas pu être lu").wait_for()
+        self.assertIn("404", page.locator("main").inner_text())
+        self.assertEqual(page.locator("main a").evaluate_all("l => l.map(a => a.href)"), [SITE + "/pdf", ATLAS + "/candidats/a"])
+        page.goto(f"chrome-extension://{self.identifiant()}/lecteur.html?cle=../../manifest")
+        page.get_by_role("heading", name="Document inconnu").wait_for()
 
     def test_rien_n_est_enregistre_et_le_signalement_se_fait_sur_l_atlas(self):
         page, p = self.ouvrir()
@@ -519,29 +602,40 @@ class SiteTests(Navigateur):
 
 
 class PubliqueTests(Navigateur):
-    PUBLIQUE = True
+    PUBLIQUE, ACCORD = True, False
 
     def test_les_pages_et_le_panneau_menent_au_site_public(self):
         page, p = self.ouvrir()
         page.mouse.click(*self.dans(page, "#p2"))
         self.fiche(page, p)
-        original = next(x["url"] for x in json.loads(self.publique["donnees/pages.json"])["pages"] if x.get("pdf"))
         self.assertIn("données du 24 décembre 2026", p.js("document.querySelector('.px-pied').innerText"))
-        p.js("document.querySelector('.px-tete button').click()")   # un second candidat qui n'a qu'un PDF
-        liens = p.js("[...document.querySelectorAll('.px-tous a')].map(a => [a.textContent, a.href, a.target])")
-        self.assertEqual([x[::2] for x in liens][0], ["Comparer dans l’Atlas", "_blank"])
-        self.assertRegex(liens[0][1], rf"^{ATLAS}/#carte\?affichage=sujet&sujet=impots&comparer=b%2Ca$")
-        self.assertEqual(liens[1][1:], [original, "_blank"])
         fenetre = self.ctx.new_page()   # la liste du bouton
         self.addCleanup(fenetre.close)
         fenetre.goto(p.js("chrome.runtime.getURL('pages.html')"))
         fenetre.locator("#liste section").first.wait_for()
-        self.assertEqual(fenetre.locator("#liste section").first.locator("a").evaluate_all("l => l.map(a => a.href)"), [f"{ATLAS}/candidats/a", original])
+        self.assertEqual(fenetre.locator("#liste section").first.locator("a").evaluate_all("l => l.map(a => a.href)"), [p.js(f"chrome.runtime.getURL('lecteur.html?cle={self.cles['pdf']}')")])
         texte = fenetre.locator("body").inner_text()
-        for mots in ("sans contours", "Données du 24 décembre 2026", "L’Atlas est indépendant"):
+        for mots in ("lecteur de l’extension", "Données du 24 décembre 2026", "L’Atlas est indépendant"):
             self.assertIn(mots, texte)
         self.assertEqual(fenetre.locator("#confidentialite").get_attribute("href"), ATLAS + EX.PC.CONFIDENTIALITE)
         self.assertEqual(self.erreurs, [])
+
+    def test_sans_accord_un_pdf_n_est_pas_demande(self):
+        page = self.ctx.new_page()
+        self.addCleanup(page.close)
+        self.demandes.clear()
+        page.goto(f"chrome-extension://{self.identifiant()}/lecteur.html?cle={self.cles['pdf']}")
+        page.get_by_role("button", name="Autoriser et lire").wait_for()
+        self.assertIn("exemple.invalid", page.locator("main").inner_text())
+        self.assertEqual([u for u in self.demandes if u.startswith("http")], [])
+        self.assertEqual(page.get_by_role("link", name="Ouvrir le PDF sans contours").get_attribute("href"), SITE + "/pdf")
+
+    def test_le_panneau_ne_peut_joindre_personne(self):
+        """Les hotes des PDF ne sont ouverts qu'au lecteur."""
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p2"))
+        self.fiche(page, p)
+        self.assertEqual(p.js(f"fetch('{SITE}/pdf').then(() => 'parti', () => 'refuse')"), "refuse")
 
 
 if __name__ == "__main__":

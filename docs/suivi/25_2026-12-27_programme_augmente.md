@@ -103,6 +103,8 @@ Olivier voulait montrer les vraies pages en public, par un relais sur le serveur
 
 **Suite (même jour, à la demande d'Olivier)** : cette version fusionnée en local dans `pipeline-unifie`. Le miroir va maintenant dans les deux sens : un choix dans B mène A au même sujet, dans l'extension et dans la page de lecture (branche `extension-navigateur`).
 
+**PDF d'origine (même jour, à la demande d'Olivier)** : l'extension a son lecteur. Il demande le PDF à celui qui le publie, après accord de la personne, et le montre avec les contours, le panneau et le miroir ; l'Atlas n'en sert aucune copie. Page de confidentialité et textes du magasin mis à jour. Essayé sur un PDF de chacun des 18 hôtes : 17 lus, un disparu (404). En local, rien de publié.
+
 Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/extension_2027.md).
 
 ## Choix faits, réversibles
@@ -114,7 +116,7 @@ Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/e
 
 ## Reste
 
-- Extension : l'essayer dans le Chrome d'Olivier, puis décider si elle doit sortir de ce PC.
+- Extension : essayer à la main la demande d'accord du premier PDF ; l'essayer dans le Chrome d'Olivier, puis décider si elle doit sortir de ce PC.
 - Décider des droits, document par document, et de l'archivage des styles des quatre autres pages web.
 - Lire les mentions légales de Dupont-Aignan et du Rassemblement national, et les articles L122-4 et L122-5, non lus.
 - Essayer dans Safari, sur un vrai téléphone et avec un lecteur d'écran (Firefox et WebKit : essayés sur la variante seulement).

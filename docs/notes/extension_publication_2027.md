@@ -28,13 +28,14 @@ Images prêtes dans `runs/extension_magasin/` (ignoré par git : on y voit des s
 >
 > Sur une page connue, l'extension entoure les propositions relevées par l'Atlas des programmes. Un clic ouvre leur fiche à côté du site : résumé, citation exacte, sujet, place sur les axes et état de relecture.
 >
-> • 378 pages, sur les sites de 17 candidats. Pour ceux qui n'ont que des PDF, l'extension mène au document et à la page de l'Atlas.
+> • 378 pages, sur les sites de 17 candidats. 
+> • 79 programmes en PDF, demandés directement à ceux qui les publient, après votre accord.
 > • Miroir : deux sites côte à côte, et ce que chacun dit sur le même sujet.
 > • Une citation introuvable ou répétée n'est pas entourée, et le panneau dit pourquoi.
 >
 > Les résumés, les classements et les rapprochements sont faits par des modèles d'intelligence artificielle, en grande partie sans relecture humaine. Le texte du candidat fait foi.
 >
-> L'extension n'envoie rien et n'enregistre rien. Les données sont dans l'extension ; leur date est écrite dans le panneau.
+> L'extension n'envoie rien sur vous et n'enregistre rien. Les données sont dans l'extension ; leur date est écrite dans le panneau.
 >
 > L'Atlas est un projet indépendant, sans lien avec un candidat, un parti, un média ou une institution. Les sites des candidats n'y participent pas.
 
@@ -49,12 +50,13 @@ Images prêtes dans `runs/extension_magasin/` (ignoré par git : on y voit des s
 | Fonction unique | Montrer, sur les sites des candidats à la présidentielle de 2027, les propositions relevées par l'Atlas des programmes et leur fiche. |
 | `sidePanel` | Afficher la fiche à côté du site, sans rien poser sur la page. |
 | Accès aux sites | Le script lit le texte de la page pour y retrouver des citations et dessiner un contour. Il n'agit que sur les 19 sites listés. Le site entier est nécessaire parce que plusieurs changent de page sans la recharger ; sur une page inconnue, il ne fait rien. |
-| Code distant | Non. Tout le code est dans l'archive. |
-| Données collectées | Rien n'est transmis ni enregistré. Le texte des pages est lu sur l'appareil : si le formulaire demande aussi les données traitées sur place, cocher « contenu de sites web » ; ne pas cocher « aucune donnée » dans ce cas. Lire la définition affichée le jour du dépôt. |
+| Accès facultatif aux hôtes de PDF | Lire un programme publié en PDF, que la personne vient d'ouvrir, pour le montrer avec ses contours. Demandé à ce moment, hôte par hôte ; 18 hôtes, liste fermée. |
+| Code distant | Non. Tout le code est dans l'archive, PDF.js compris (licence Apache 2.0). `wasm-unsafe-eval` sert à ses décodeurs d'images, présents dans l'archive. |
+| Données collectées | Rien n'est transmis à l'Atlas ni enregistré. Un PDF ouvert est demandé à celui qui le publie. Le texte des pages est lu sur l'appareil : si le formulaire demande aussi les données traitées sur place, cocher « contenu de sites web » ; ne pas cocher « aucune donnée » dans ce cas. Lire la définition affichée le jour du dépôt. |
 | Engagements (vente, autre usage, solvabilité) | Les trois peuvent être cochés : aucun de ces usages n'existe. |
 | Politique de confidentialité | https://atlasdesprogrammes.fr/extension/confidentialite |
 
-**Pour la personne qui examine** : Open https://lafrancehumaniste.fr/programme/economie.html. Outlined passages appear. Click one: the side panel shows its details. The toolbar button lists all supported pages. No account is needed and no data leaves the browser.
+**Pour la personne qui examine** : Open https://lafrancehumaniste.fr/programme/economie.html. Outlined passages appear. Click one: the side panel shows its details. The toolbar button lists all supported pages. PDF programmes open in the extension's own viewer, which requests the file from its publisher after asking for permission. No account is needed and no user data is collected.
 
 ## Déposer
 

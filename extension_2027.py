@@ -13,7 +13,9 @@ dans le panneau lateral du navigateur. Ce qu'elle garantit, et que tests/test_ex
 - aucun document de candidat n'est dans le dossier : des citations courtes et quelques mots autour, pour les situer.
 
 La version publique est faite avec les donnees du site en ligne (telechargees de son adresse, ou --export), pas avec celles de ce PC : une fiche
-et ses liens doivent dire la meme chose que l'Atlas. Le site public n'a pas la page de lecture (/programme/) : un PDF y mene a l'original.
+et ses liens doivent dire la meme chose que l'Atlas.
+
+Un PDF est demande par le navigateur du visiteur a celui qui le publie, jamais a l'Atlas, et dessine dans une page de l'extension (lecteur.js).
 
 Le code des contours est celui de la page de lecture (ancrage.js, programme_formes.js, contours.js, agent.js), celui de la fiche est celui
 de la carte. Bibliotheque standard seule ; les donnees viennent de donnees/programmes/ (programmes_2027.py) et de l'export.
@@ -25,7 +27,6 @@ import gzip
 import json
 import math
 import re
-import shutil
 import sys
 import unicodedata
 import urllib.request
@@ -44,6 +45,7 @@ SOURCES = ICI / "web/extension"
 # Liste fermee, sans « www. » (les deux formes sont acceptees) : l'extension n'agit nulle part ailleurs. `plan` dit les sites qui y manquent.
 # Ecrite dans pages_candidats_2027.py, parce que la page de confidentialite, sur le site, la montre.
 SITES = PC.SITES_EXTENSION
+HOTES_PDF = PC.HOTES_PDF   # qui publie les PDF : lus par lecteur.js, avec une autorisation demandee au premier document de chacun
 TITRES = {"attalpresident.fr/programme/france-puissante": "Une France puissante", "edouardphilippe.fr/programme": "Le programme"}   # plusieurs documents, un titre
 MEDIAS = {"lcp.fr"}   # un media, pas le site d'un candidat : seulement ses pages connues
 SORTIE, ATLAS = "runs/extension_atlas", "http://127.0.0.1:8032"
@@ -54,9 +56,14 @@ DESCRIPTION = "Sur les sites des candidats à la présidentielle, entoure les pr
 EXPORT = "donnees/donnees_interface_2027.json"
 MOTS = 44   # lettres gardees de chaque cote d'une citation ambigue : ancrage.js en compare 40
 COMMUNS = RL.SCRIPTS   # ancrage, formes, finition, agent
+PDFJS = Path("web/programme_direct") / PG.PDFJS
+SCRIPTS_LECTEUR = ("adresse.js", "pdf/ancrage.js", "atlas/programme_formes.js", "pdf/contours.js", "pdf/pdf.js", "porte.js", "lecteur.js")
+FEUILLES_LECTEUR = ("couleurs.css", "atlas/polices.css", "atlas/programme.css", "pdf/contours.css", "pdf/direct.css", "lecteur.css")
 SCRIPTS_FICHE = tuple(s for s in PG.SCRIPTS if not s.startswith("programme_") and s != "programme.js") + ("programme_liens.js", "programme_miroir.js")
 FEUILLES_FICHE = (*PG.FEUILLES, "programme.css")
-CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self'; "
+# Le lecteur de PDF a besoin de ses hotes et de WebAssembly (images JPEG 2000). Le panneau et la liste se les interdisent (RESERVE).
+RESERVE = "<meta http-equiv=\"Content-Security-Policy\" content=\"connect-src 'self'; script-src 'self'\">"
+CSP = ("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src {}; "
        "base-uri 'none'; form-action 'none'")
 
 
@@ -76,7 +83,13 @@ def site(url: str) -> str:
     return (urlsplit(url).hostname or "").removeprefix("www.")
 
 
-def manifeste(sites: tuple[str, ...], adresses: Iterable[str] = (), nom: str = NOM, atlas: str = "") -> dict[str, Any]:
+def origines(hote: str) -> list[str]:
+    """Les adresses a autoriser pour un hote : avec et sans www, car un site renvoie souvent de l'une a l'autre."""
+    nu = hote.removeprefix("www.")
+    return [f"https://{h}/*" for h in ([nu, f"www.{nu}"] if nu.count(".") == 1 else [hote])]
+
+
+def manifeste(sites: tuple[str, ...], adresses: Iterable[str] = (), nom: str = NOM, atlas: str = "", pdf: Iterable[str] = ()) -> dict[str, Any]:
     ou = [f"https://{w}{s}/*" for s in sites if s not in MEDIAS for w in ("", "www.")]
     ou += [f"https://{w}{a}*" for a in sorted(adresses) if a.partition("/")[0] in MEDIAS for w in ("", "www.")]
     return {"manifest_version": 3, "name": nom, "version": VERSION, "minimum_chrome_version": "116",
@@ -87,8 +100,10 @@ def manifeste(sites: tuple[str, ...], adresses: Iterable[str] = (), nom: str = N
             "content_scripts": [{"matches": ou, "js": ["contenu.js"], "run_at": "document_idle"}],
             # Panneau lateral du navigateur, a cote du site : aucun fichier de l'extension n'est ouvert aux pages.
             "permissions": ["sidePanel"],
+            # Demandees une par une, quand le visiteur ouvre un premier PDF chez cet hote ; jamais a l'installation.
+            **({"optional_host_permissions": sorted(pdf)} if pdf else {}),
             "side_panel": {"default_path": "panneau.html"},
-            "content_security_policy": {"extension_pages": CSP}}
+            "content_security_policy": {"extension_pages": CSP.format(" ".join(["'self'", *sorted(o.removesuffix("/*") for o in pdf)]))}}
 
 
 def contenu() -> str:
@@ -100,14 +115,14 @@ def contenu() -> str:
     return ("(() => {\n\"use strict\";\nconst CHEZ_LUI = true, ETOILE_ATLAS = " + json.dumps(etoile()) + ", STYLES = `" + css + "`;\n"
             + "\n".join(map(lire, bibliotheque))
             + "\nfunction agent(PORTE, { ecouter: addEventListener, plusTard: setTimeout, souvent: setInterval, Observateur: MutationObserver }) {\n"
-            + lire(agent) + "\n}\n" + (SOURCES / "porte.js").read_text(encoding="utf-8") + "\n})();\n")
+            + lire(agent) + "\n}\n" + "\n".join((SOURCES / f).read_text(encoding="utf-8") for f in ("porte.js", "ronde.js")) + "\n})();\n")
 
 
 def panneau(pictos: dict[str, str]) -> str:
     symboles = "".join(f'<symbol id="pi-{PC.e(t)}" viewBox="0 0 24 24">{d}</symbol>' for t, d in pictos.items())
     feuilles = "".join(f'<link rel="stylesheet" href="{f}">\n' for f in ("couleurs.css", *(f"atlas/{f}" for f in FEUILLES_FICHE), "panneau.css"))
     scripts = "".join(f'<script src="{s}" defer></script>\n' for s in ("adresse.js", *(f"atlas/{s}" for s in SCRIPTS_FICHE), "panneau.js"))
-    return (f'<!doctype html>\n<html lang="fr" data-habillage="encre-papier">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width">\n'
+    return (f'<!doctype html>\n<html lang="fr" data-habillage="encre-papier">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width">\n{RESERVE}\n'
             f'<title>Fiche de l’Atlas des programmes</title>\n{feuilles}{scripts}</head>\n<body>\n'
             f'<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{symboles}</svg>\n</body>\n</html>\n')
 
@@ -128,6 +143,12 @@ def autour(f: dict[str, Any], texte: str) -> dict[str, str]:
     return {"av": droite.match(av[::-1])[0][::-1], "ap": droite.match(ap)[0]}
 
 
+def lecteur() -> str:
+    """La page qui montre un PDF a son adresse d'origine (lecteur.js)."""
+    return ('<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width">\n<title>PDF annoté</title>\n'
+            + "".join(f'<link rel="stylesheet" href="{f}">\n' for f in FEUILLES_LECTEUR) + "".join(f'<script src="{s}" defer></script>\n' for s in SCRIPTS_LECTEUR) + "</head>\n<body>\n</body>\n</html>\n")
+
+
 def page_extension(pg: PG.Programmes, cle: str) -> dict[str, Any]:
     """Une page : ses propositions dans l'ordre, chacune avec sa citation. Rien d'autre du document, sauf les mots qui departagent deux passages."""
     d = pg.citations(cle)
@@ -135,8 +156,9 @@ def page_extension(pg: PG.Programmes, cle: str) -> dict[str, Any]:
     c = pg.corpus.candidats[d["c"]]
     return {"cle": cle, "titre": d["titre"], "url": d["url"], "collecte": (d["collecte"] or "")[:10],
             "candidat": {"id": d["c"], **{k: c.get(k) for k in ("name", "last_name", "color", "color_sombre", "status")}},
+            **({"origines": origines(urlsplit(d["url"]).hostname)} if d["format"] == "pdf" else {}),
             "propositions": [{"id": p["id"], "title": p["title"], **({"ro": p["ro"]} if p.get("ro") else {}), **({"ref": p["ref"]["title"]} if p.get("ref") else {}),
-                              **({"sans": 1} if p.get("ro") and not p.get("ref") else {}), "f": [{"q": f["q"], **autour(f, texte)} for f in p["f"]]}
+                              **({"sans": 1} if p.get("ro") and not p.get("ref") else {}), "f": [{"q": f["q"], **({"p": f["p"]} if d["format"] == "pdf" else {}), **autour(f, texte)} for f in p["f"]]}
                              for p in d["propositions"] if p["f"]]}   # sans passage : citation changee depuis, la page n'a rien a montrer
 
 
@@ -160,7 +182,6 @@ def lisibles(pg: PG.Programmes, format_: str) -> dict[str, int]:
 
 
 def fichiers(racine: Path, sites: tuple[str, ...], atlas: str, export: bytes | None = None, publique: bool = False) -> dict[str, bytes]:
-    """`publique` : l'Atlas en ligne n'a pas de page de lecture, un PDF mene donc au document d'origine."""
     export = export or (racine / EXPORT).read_bytes()
     data = json.loads(export)
     pictos = PC.pictos((ICI / "web/constellation_2027.html").read_text(encoding="utf-8"))
@@ -175,10 +196,12 @@ def fichiers(racine: Path, sites: tuple[str, ...], atlas: str, export: bytes | N
         raise SystemExit("Aucune page préparée pour ces sites : lancer d'abord « programmes_2027.py generer » dans ce dossier.")
     adresses = {a: reunir(g) | ({"titre": TITRES[a]} if a in TITRES else {}) for a, g in groupes.items()}
     pages = {p["cle"]: p for p in adresses.values()}
-    # Un PDF s'ouvre dans le lecteur du navigateur, ou rien ne se dessine : il se lit dans l'Atlas, ou tel quel si l'Atlas ne le montre pas.
-    pdf = [{"cle": cle, "c": d["c"], "titre": d["titre"], "url": PG.sans_ancre(d["url"]) if publique else f"{atlas}{PG.RACINE}{cle}", "n": n, "pdf": 1, "s": pg.sujets_de(cle)}
+    # Dans le lecteur du navigateur, rien ne se dessine sur un PDF : celui de l'extension va le chercher ou il est publie. Un hote inconnu est
+    # laisse de cote (`plan` le dit) : il faut d'abord l'ajouter a la liste, que montre la page de confidentialite.
+    pdf = [{"cle": cle, "c": d["c"], "titre": d["titre"], "url": f"lecteur.html?cle={cle}", "n": n, "pdf": 1, "s": pg.sujets_de(cle)}
            for (cle, n), d in ((x, pg.documents[x[0]]) for x in lisibles(pg, "pdf").items())
-           if set(sites) == set(SITES) or d["c"] in {p["candidat"]["id"] for p in pages.values()}]
+           if (set(sites) == set(SITES) or d["c"] in {p["candidat"]["id"] for p in pages.values()}) and site(d["url"]) in HOTES_PDF]
+    documents = {x["cle"]: page_extension(pg, x["cle"]) for x in pdf}
     js = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     # Un livre en ligne a un seul titre pour toutes ses pages : la fin de l'adresse dit alors laquelle.
     titres = Counter((p["candidat"]["id"], p["titre"]) for p in pages.values())
@@ -187,24 +210,28 @@ def fichiers(racine: Path, sites: tuple[str, ...], atlas: str, export: bytes | N
                        key=lambda x: PC.cle_nom(pg.corpus.candidats[x[0]]))
     # Pour choisir le second document du miroir : les sujets de chaque page, ceux de chaque candidat dans tous ses textes, et ou lire une proposition.
     sujets, places = pg.index()["sujets"], {}
-    for cle, p in pages.items():
+    for cle, p in (pages | documents).items():
         vus: dict[str, set[str]] = {}
         for x in p["propositions"]:
             places.setdefault(x["id"], []).append(cle)
             if (r := pg.corpus.porteuse(x["id"])) and r.get("st"):
                 vus.setdefault(r["st"], set()).add(r["id"])
-        p["sujets"] = {s: len(l) for s, l in sorted(vus.items())}
-    marque = manifeste(sites, adresses, *((NOM_PUBLIC, atlas) if publique else ()))
-    reglages = {"ATLAS": atlas, "LECTURE": not publique, "DONNEES": PC.date_fr((data.get("meta", {}).get("genere_le") or "")[:10])}   # LECTURE : l'Atlas a la page /programme/
+        if cle in pages:
+            p["sujets"] = {s: len(l) for s, l in sorted(vus.items())}
+    marque = manifeste(sites, adresses, *((NOM_PUBLIC, atlas) if publique else (NOM, "")), {o for p in documents.values() for o in p["origines"]})
+    reglages = {"ATLAS": atlas, "ETOILE_ATLAS": etoile(), "DONNEES": PC.date_fr((data.get("meta", {}).get("genere_le") or "")[:10])}
     out = {"manifest.json": json.dumps(marque, ensure_ascii=False, indent=1).encode("utf-8"), "contenu.js": contenu().encode("utf-8"),
-           "panneau.html": panneau(pictos).encode("utf-8"), "couleurs.css": PC.COULEURS.strip().encode("utf-8"), 
+           "panneau.html": panneau(pictos).encode("utf-8"), "lecteur.html": lecteur().encode("utf-8"), "couleurs.css": PC.COULEURS.strip().encode("utf-8"), 
            "adresse.js": "".join(f"const {k} = {json.dumps(v, ensure_ascii=False)};\n" for k, v in reglages.items()).encode("utf-8"),
            "donnees/pages.json": js({"adresses": {a: p["cle"] for a, p in adresses.items()}, "candidats": [{"id": i, **{k: pg.corpus.candidats[i].get(k) for k in ("name", "last_name", "color", "color_sombre", "status")}} for i, _ in candidats],
                                      "pages": [{"cle": c, "c": p["candidat"]["id"], "titre": p["titre"], "url": p["url"], "n": len(p["propositions"]), "s": p.pop("sujets"), **ou(p)} for c, p in pages.items()] + pdf}),
            "donnees/miroir.json": js({"sujets": sujets, "propositions": places}),
            "donnees/atlas.json.gz": gzip.compress(export, 9, mtime=0)}
-    out |= {f"donnees/pages/{c}.json": js(p) for c, p in pages.items()}
-    out |= {f.name: f.read_bytes() for f in sorted(SOURCES.iterdir()) if f.is_file() and f.name != "porte.js"}
+    out |= {f"donnees/pages/{c}.json": js(p) for c, p in (pages | documents).items()}
+    out |= {f.name: f.read_bytes() for f in sorted(SOURCES.iterdir()) if f.is_file() and f.name != "ronde.js"}
+    out |= {f"pdf/{f}": (PG.DOSSIER_DIRECT / f).read_bytes() for f in ("ancrage.js", "contours.js", "pdf.js", "contours.css", "direct.css")}
+    out |= {f"pdfjs/{f.relative_to(ICI / PDFJS).as_posix()}": f.read_bytes() for f in sorted((ICI / PDFJS).rglob("*")) if f.is_file()}
+    out["atlas/programme_formes.js"] = (ICI / "web/constellation/programme_formes.js").read_bytes()
     out |= {f"atlas/{f}": (ICI / "web/constellation" / f).read_bytes() for f in (*FEUILLES_FICHE, *SCRIPTS_FICHE)}
     return out
 
@@ -212,7 +239,8 @@ def fichiers(racine: Path, sites: tuple[str, ...], atlas: str, export: bytes | N
 def sites_absents(racine: Path) -> list[str]:
     """Sites des documents prepares que la liste ne connait pas : un nouveau candidat, un site qui a change d'adresse."""
     docs = json.loads((racine / PG.DOSSIER / PG.INDEX).read_text(encoding="utf-8"))["documents"]
-    return sorted({site(d["url"]) for d in docs if d["format"] == "html" and not d.get("suivante")} - set(SITES))
+    ici = lambda format_: {site(d["url"]) for d in docs if d["format"] == format_ and not d.get("suivante")}
+    return sorted(ici("html") - set(SITES) | ici("pdf") - set(HOTES_PDF))
 
 
 def ecrire(dossier: Path, contenus: dict[str, bytes]) -> None:
@@ -224,10 +252,15 @@ def ecrire(dossier: Path, contenus: dict[str, bytes]) -> None:
             sien = False
         if not sien:
             raise SystemExit(f"{dossier} contient autre chose que l'extension : choisir un autre dossier.")
-        shutil.rmtree(dossier)
+        for f in [f for f in dossier.rglob("*") if f.is_file()]:   # ce qui n'a pas change n'est pas reecrit : un disque lent y passait la minute
+            if f.relative_to(dossier).as_posix() not in contenus:
+                f.unlink()
     for nom, brut in contenus.items():
-        (dossier / nom).parent.mkdir(parents=True, exist_ok=True)
-        (dossier / nom).write_bytes(brut)
+        f = dossier / nom
+        if f.is_file() and f.stat().st_size == len(brut) and f.read_bytes() == brut:
+            continue
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(brut)
 
 
 def archiver(cible: Path, contenus: dict[str, bytes]) -> None:
@@ -267,7 +300,7 @@ def main(argv: list[str] | None = None) -> int:
     for s in sites:
         ici = [p for p in pages if not p.get("pdf") and site(p["url"]) == s]
         print(f"  {s} : {len(ici)} page{'s' * (len(ici) > 1)}, {sum(p['n'] for p in ici)} propositions")
-    print(f"{len({p['c'] for p in pages if not p.get('pdf')})} candidats sur leur site ; {sum(p.get('pdf', 0) for p in pages)} PDF, {'sans contours' if publique else "lus dans l'Atlas"} ; {len({p['c'] for p in pages})} candidats en tout")
+    print(f"{len({p['c'] for p in pages if not p.get('pdf')})} candidats sur leur site ; {sum(p.get('pdf', 0) for p in pages)} PDF, lus a leur adresse d'origine ; {len({p['c'] for p in pages})} candidats en tout")
     if oubli := sites_absents(args.racine):
         print("Sites absents de la liste, donc sans contours : " + ", ".join(oubli))
     print(f"{len(contenus)} fichiers, {sum(map(len, contenus.values())) / 1e6:.1f} Mo ; liens de la fiche vers {atlas}")

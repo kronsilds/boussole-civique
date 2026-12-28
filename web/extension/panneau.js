@@ -5,7 +5,8 @@
 // qu'aux portes (porte.js) des onglets qu'il montre, et ses liens ouvrent l'Atlas dans un autre onglet.
 (async () => {
   const RAISONS = { ambigu: "les mêmes mots figurent plusieurs fois, sans rien autour qui les distingue", modifie: "le passage a changé : ce qui l’entoure est là, pas ses mots",
-    decoupe: "les mêmes lettres y sont, mais pas les mêmes mots", absent: "citation introuvable dans la page d’aujourd’hui" };
+    decoupe: "les mêmes lettres y sont, mais pas les mêmes mots", absent: "citation introuvable dans la page d’aujourd’hui",
+    attente: "recherche en cours", sans_texte: "page de PDF sans texte lisible, sans doute une image", incline: "texte incliné", sans_trace: "le PDF contient ces mots, mais rien ne s’en voit sur la page" };
   const json = async f => (await fetch(f)).json(), FICHES = new Map(), lirePage = cle => FICHES.get(cle) || FICHES.set(cle, json(`donnees/pages/${cle}.json`)).get(cle);
   // Un côté : l'onglet suivi, le canal vers sa porte, l'état qu'elle raconte (V) et les propositions de sa page. SEUL suit l'onglet affiché ;
   // A et B sont ceux du miroir, et restent branchés si l'on va voir un autre onglet.
@@ -13,6 +14,7 @@
   const SEUL = cote("A"), A = cote("A"), B = cote("B");
   let ACTIF = null, MIROIR = null, PRET = false, ECHEC = false, VUE = "", LU = "", SUIVRE = true;   // VUE : "", "liste" ou "choix" ; LU : "" compare, "A" ou "B"
   const { pages: PAGES, candidats } = await json("donnees/pages.json"), INDEX = await json("donnees/miroir.json");
+  for (const d of PAGES) if (d.pdf) d.url = chrome.runtime.getURL(d.url);   // le lecteur de l'extension, qui va chercher l'original
   const FENETRE = (await chrome.windows.getCurrent()).id;
   CANDS = new Map(candidats.map(c => [c.id, c])); THEMES = new Map(); D = { proposals: [], sous_themes: [], themes: [], meta: {} };   // l'essentiel, avant l'export
   const { TETE, BARRE, DIRE } = construire(); theme();
@@ -39,7 +41,7 @@
   const rangees = p => (p.page && p.V ? p.page.propositions.filter(x => trouvee(p, x)).sort((a, b) => p.V.ordre[a.id] - p.V.ordre[b.id]) : []);   // l'ordre de la page
   const lignePubliee = x => (x ? PAR_UID.get(x.id) || null : null), ficheDe = x => porteuse(lignePubliee(x));
   const enMiroir = () => !!MIROIR && (ACTIF === A.tab || ACTIF === B.tab), ici = () => (enMiroir() ? (LU === "B" ? B : A) : SEUL);
-  const M = Miroir.entre({ A, B, lue: ficheDe, c: p => p.page.candidat.id, propositions: rangees, ligne: lignePubliee, ficheDe, total: (c, s) => INDEX.sujets[c]?.[s] || 0, lieu: "cette page",
+  const M = Miroir.entre({ A, B, lue: ficheDe, c: p => p.page.candidat.id, propositions: rangees, ligne: lignePubliee, ficheDe, total: (c, s) => INDEX.sujets[c]?.[s] || 0, lieu: "ce document",
     carte: a => `/#carte?${new URLSearchParams({ proposition: ficheDe(a).id, sujet: M.sujetDe(a), affichage: "sujet" })}`, entiere: p => { LU = p.cote; dessiner(); }, dansA: x => dire(A, "choisir", { id: x.id }) });
 
   // ---------- les onglets ----------
@@ -211,7 +213,7 @@
   }
   function attente(box) {
     const p = A.page ? B : A;
-    box.append(creer("p", "muted", `Le site ${p.cote} se charge…`), creer("p", "pg-avis", `Si rien ne vient, la page ouverte en ${p.cote} n’est pas une page annotée par l’Atlas : choisissez-en une autre, ou revenez en arrière sur le site.`));
+    box.append(creer("p", "muted", `Le document ${p.cote} se charge…`), creer("p", "pg-avis", `Si rien ne vient, la page ouverte en ${p.cote} n’est pas une page annotée par l’Atlas : choisissez-en une autre, ou revenez en arrière sur le site. Pour un PDF, c’est là que l’extension demande à pouvoir le lire.`));
     if (p === B) box.append(bouton("Choisir une autre page", () => voir("choix"), "sj-btn"));
   }
   function lireProposition(box, p, x) {
@@ -237,10 +239,10 @@
   }
 
   // ---------- choisir une page ----------
-  // La page de chaque autre candidat qui en dit le plus sur un sujet ; les plus fournies d'abord. Un PDF ne s'annote pas dans le navigateur.
+  // La page de chaque autre candidat qui en dit le plus sur un sujet ; les plus fournies d'abord. Un PDF s'ouvre dans le lecteur de l'extension.
   function surLeSujet(s, c) {
     const par = new Map();
-    for (const d of PAGES) if (!d.pdf && d.c !== c && d.s[s] && !(par.get(d.c)?.s[s] >= d.s[s])) par.set(d.c, d);
+    for (const d of PAGES) if (d.c !== c && d.s[s] && !(par.get(d.c)?.s[s] >= d.s[s])) par.set(d.c, d);
     return [...par.values()].sort((a, b) => b.s[s] - a.s[s] || b.n - a.n);
   }
   function puce(d, n) {
@@ -263,17 +265,10 @@
     q.type = "search"; q.placeholder = "Chercher un candidat ou une page"; q.setAttribute("aria-label", q.placeholder); q.autocomplete = "off";
     for (const c of candidats) if (c.id !== moi) {
       const d = creer("details"), t = creer("summary"), ul = creer("ul"), pages = PAGES.filter(y => y.c === c.id).sort((a, b) => (a.pdf || 0) - (b.pdf || 0) || (s ? (b.s[s] || 0) - (a.s[s] || 0) : 0) || b.n - a.n), web = pages.filter(y => !y.pdf).length;
-      t.append(etoileEl(c.id), creer("b", "", c.name), creer("span", "muted", web ? `${web} page${web > 1 ? "s" : ""}` : LECTURE ? "en PDF, dans l’Atlas" : "en PDF"));
-      if (!web && !LECTURE) {   // rien à montrer sur son site : l'Atlas a ses propositions, et la même question posée aux deux
-        const li = creer("li"), a = creer("a", "", face ? "Comparer dans l’Atlas" : "Ses propositions, dans l’Atlas");
-        a.href = face ? `/#carte?${new URLSearchParams({ ...(s ? { affichage: "sujet", sujet: s } : {}), comparer: `${moi},${c.id}` })}` : `/candidats/${c.id}`;
-        li.append(a); li.dataset.mots = foldText(c.name); ul.append(li);
-      }
+      t.append(etoileEl(c.id), creer("b", "", c.name), creer("span", "muted", [web && `${web} page${web > 1 ? "s" : ""}`, pages.length > web && `${pages.length - web} PDF`].filter(Boolean).join(", ")));
       for (const y of pages) {
         const li = creer("li"), mots = y.titre + (y.ou ? ` (${y.ou})` : "");
-        if (y.pdf && !LECTURE) { const a = creer("a", "", mots); a.href = y.url; a.target = "_blank"; a.rel = "noopener"; li.append(a, creer("small", "", "PDF d’origine")); }
-        else if (y.pdf) { const a = creer("a", "", mots); a.href = face && p.page ? `/programme/${p.page.cle}?${new URLSearchParams({ ...(p.V?.garde ? { proposition: p.V.garde } : {}), miroir: y.cle })}` : `/programme/${y.cle}`; li.append(a, creer("small", "", "PDF, dans l’Atlas")); }
-        else li.append(bouton(mots, () => aller(y), ""), creer("small", "", s && y.s[s] ? `${y.s[s]} sur ce sujet` : String(y.n)));
+        li.append(bouton(mots, () => aller(y), ""), creer("small", "", (y.pdf ? "PDF · " : "") + (s && y.s[s] ? `${y.s[s]} sur ce sujet` : y.n)));
         li.dataset.mots = foldText(`${c.name} ${mots}`); ul.append(li);
       }
       d.append(t, ul); tous.append(d);

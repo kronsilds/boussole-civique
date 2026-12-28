@@ -3,17 +3,19 @@
 // PDF.js (Mozilla, version figée, servi d'ici) lit les octets archivés par tranches et ne reçoit que les pages qu'on approche.
 // Ni liens, ni formulaires, ni scripts du document : seulement l'image de la page et ses mots, à sélectionner et à lire à voix haute.
 const LecteurPDF = (() => {
-  const LIEU = "/programme/direct/pdfjs-6.5.438/", GARDES = 3;   // documents tenus ouverts à la fois
+  // D'où viennent la bibliothèque et les documents : ce serveur, ou, dans l'extension (web/extension/lecteur.js), son dossier et l'adresse d'origine.
+  const S = () => (typeof SOURCES_PDF !== "undefined" ? SOURCES_PDF : { lieu: "/programme/direct/pdfjs-6.5.438/", source: cle => ({ url: `/programme/direct/original/${cle}` }) });
+  const GARDES = 3;   // documents tenus ouverts à la fois
   let LIB = null, FIL = null;
-  const fil = () => (FIL ||= new Worker(LIEU + "pdf.worker.min.mjs", { type: "module" }));   // un seul fil de travail pour tous les documents
-  const lib = () => (LIB ||= import(LIEU + "pdf.min.mjs").then(m => ({ ...m, ouvrier: new m.PDFWorker({ port: fil() }) })).catch(e => { LIB = null; throw e; }));
+  const fil = () => (FIL ||= new Worker(S().lieu + "pdf.worker.min.mjs", { type: "module" }));   // un seul fil de travail pour tous les documents
+  const lib = () => (LIB ||= import(S().lieu + "pdf.min.mjs").then(m => ({ ...m, ouvrier: new m.PDFWorker({ port: fil() }) })).catch(e => { LIB = null; throw e; }));
   const OUVERTS = new Map();
   function ouvrir(cle) {
     if (OUVERTS.has(cle)) { const o = OUVERTS.get(cle); OUVERTS.delete(cle); OUVERTS.set(cle, o); return o; }
     fil();   // en même temps que la bibliothèque, pas après
     const o = lib().then(async m => {
-      const tache = m.getDocument({ worker: m.ouvrier, url: `/programme/direct/original/${cle}`, rangeChunkSize: 1 << 17, disableStream: true, disableAutoFetch: true,
-        wasmUrl: LIEU + "wasm/", enableXfa: false, stopAtErrors: false, fontExtraProperties: true, verbosity: 0 });
+      const tache = m.getDocument({ worker: m.ouvrier, ...S().source(cle), rangeChunkSize: 1 << 17, disableStream: true, disableAutoFetch: true,
+        wasmUrl: S().lieu + "wasm/", enableXfa: false, stopAtErrors: false, fontExtraProperties: true, verbosity: 0 });
       return { cle, m, pdf: await tache.promise, tache, pages: new Map() };
     });
     OUVERTS.set(cle, o); o.catch(() => OUVERTS.delete(cle));

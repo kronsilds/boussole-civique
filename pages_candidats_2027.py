@@ -28,6 +28,10 @@ CONFIDENTIALITE = "/extension/confidentialite"
 SITES_EXTENSION = ("attalpresident.fr", "budget2027.fr", "debout-la-france.fr", "edouardphilippe.fr", "horizonsleparti.fr", "lafrancehumaniste.fr", "lcp.fr",
                    "les-ecologistes-mei.org", "lutte-ouvriere.org", "melenchon2027.fr", "nouspresident.fr", "parti-animaliste.fr", "parti-renaissance.fr",
                    "rassemblementnational.fr", "republicains.fr", "revolutionpermanente.fr", "ruches.org", "unenouvelleenergie.fr", "upr.fr")
+# Sites qui publient les programmes en PDF que l'extension sait lire, sans « www. ».
+HOTES_PDF = ("assets.ericzemmour.fr", "assets.nationbuilder.com", "back.deputes-rn.fr", "doc.parti.re", "dupontaignan.fr", "glucks2027.fr", "lesecologistes.fr",
+             "les-patriotes.fr", "lutte-ouvriere.org", "melenchon2027.fr", "nouspresident.fr", "nouvelle-energie-media-prod.s3.fr-par.scw.cloud", "place-publique.eu",
+             "rassemblementnational.fr", "republicains.fr", "solutiondemocratique.fr", "static1.squarespace.com", "unenouvelleenergie.fr")
 # Rapprochement des reponses a la question d'un sujet (export : `q` et `rp`), avec les regles de web/constellation/reponses.js.
 RELATIONS = (("meme", "=", "Même catégorie de réponse"), ("oppose", "≠", "Catégorie de réponse opposée"),
              ("categorie", "≈", "Même catégorie descriptive"), ("autre", "·", "Autre catégorie"))  # mêmes mots que reponses.js
@@ -1060,6 +1064,7 @@ def page_confidentialite(adresse: str | None) -> str:
     """Page de confidentialite de l'extension de navigateur (extension_2027.py), que les magasins demandent. Chaque phrase dit ce que le code fait :
     la relire avant toute permission, tout site ou tout envoi ajoute a l'extension. Ni recherche, ni mesure d'audience, ni entree au plan du site."""
     sites = ", ".join(s for s in SITES_EXTENSION if s != "lcp.fr")
+    pdf = ", ".join(HOTES_PDF)
     canonique = f'<link rel="canonical" href="{e(adresse.rstrip("/") + CONFIDENTIALITE)}">\n' if adresse else ""
     return f"""<!doctype html>
 <html lang="fr">
@@ -1084,18 +1089,19 @@ def page_confidentialite(adresse: str | None) -> str:
 <ul>
 <li><b>L’adresse et le texte des pages de ces sites seulement :</b> {sites}, et une page de lcp.fr. L’adresse lui dit si la page est connue. Le texte lui sert à y retrouver les citations. Si la page n’est pas connue, son texte n’est pas lu.</li>
 <li><b>Vos gestes sur les passages entourés</b> (pointer, cliquer, choisir au clavier), pour savoir quelle fiche montrer.</li>
+<li><b>Les programmes en PDF que vous ouvrez dans l’extension,</b> chez ceux qui les publient : {pdf}. Votre navigateur demande le document directement à ce site, comme si vous l’ouvriez vous-même : ce site voit cette demande, l’Atlas non.</li>
 </ul>
 <p>Tout cela reste dans la mémoire du navigateur, le temps d’afficher la page et le panneau. Rien n’est transmis à l’Atlas, au candidat ni à personne d’autre.</p>
 <h2>Ce qu’elle ne fait pas</h2>
 <ul>
-<li>Elle n’envoie aucune donnée. La politique de sécurité de ses pages leur interdit de joindre un serveur.</li>
+<li>Elle n’envoie aucune donnée sur vous ou sur ce que vous lisez. Sa politique de sécurité lui interdit de joindre un autre serveur que ceux des PDF nommés plus haut.</li>
 <li>Elle n’enregistre rien : ni historique, ni préférence, ni cookie, ni identifiant.</li>
 <li>Elle ne mesure pas son usage et n’affiche aucune publicité.</li>
 <li>Elle ne lit pas ce que vous écrivez dans les formulaires et ne répond pas aux demandes de cookies à votre place.</li>
 <li>Elle n’agit sur aucun autre site, et ne connaît ni votre historique ni l’adresse de vos autres onglets.</li>
 </ul>
 <h2>Ce que votre navigateur annonce</h2>
-<p>À l’installation, il prévient que l’extension peut lire et modifier les données de ces sites. C’est exact : il faut lire le texte pour y retrouver une citation, et ajouter un contour pour l’entourer. Les mots et les balises du site ne sont pas changés. Sa seule autre autorisation sert à ouvrir le panneau latéral.</p>
+<p>À l’installation, il prévient que l’extension peut lire et modifier les données de ces sites. C’est exact : il faut lire le texte pour y retrouver une citation, et ajouter un contour pour l’entourer. Les mots et les balises du site ne sont pas changés. Une autre autorisation sert à ouvrir le panneau latéral. Pour un PDF, il vous demande votre accord la première fois, site par site ; vous pouvez le retirer dans les réglages de l’extension.</p>
 <h2>Les liens que vous ouvrez</h2>
 <p>Un lien ne s’ouvre que si vous cliquez. Vous êtes alors sur un site ordinaire, avec ses propres règles : celui du candidat, ou l’Atlas, dont les règles sont dans les <a href="/#mentions">mentions légales</a>. Le miroir ouvre de la même façon la page d’un second candidat que vous avez choisi.</p>
 <h2>Installation et mises à jour</h2>
@@ -1105,7 +1111,7 @@ def page_confidentialite(adresse: str | None) -> str:
 <h2>Qui en répond</h2>
 <p>L’éditeur de l’Atlas des programmes : <a href="mailto:contact@atlasdesprogrammes.fr">contact@atlasdesprogrammes.fr</a>, <a href="/#mentions">mentions légales</a>. L’Atlas est un projet indépendant, sans lien avec un candidat, un parti, un média ou une institution. Les sites des candidats ne participent pas à cette extension. Si elle devait un jour lire ou envoyer autre chose, cette page serait changée et datée avant.</p>
 <h2 lang="en">In English</h2>
-<p lang="en">This extension outlines, on the listed French presidential candidates’ websites, the proposals already recorded by the Atlas, and shows their details in the browser side panel. It reads the address and text of those pages locally, only to find the quotations. It does not collect, store, transmit, share or sell any user data. The use of information it accesses complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+<p lang="en">This extension outlines, on the listed French presidential candidates’ websites, the proposals already recorded by the Atlas, and shows their details in the browser side panel. It reads the address and text of those pages locally, only to find the quotations. When you open a PDF programme, your browser requests it directly from its publisher, after asking for your permission. It does not collect, store, transmit, share or sell any user data. The use of information it accesses complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
 </main>
 </body>
 </html>

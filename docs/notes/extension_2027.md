@@ -12,7 +12,7 @@ Douze des dix-neuf sites demandent aux navigateurs de ne pas être montrés dans
 - Un clic dans le texte entouré ouvre la fiche de la carte dans le panneau latéral du navigateur. Le site se met à la largeur restante ; rien n'est posé dessus.
 - Le panneau a la liste des propositions de la page, « ‹ 4 / 31 › » et un bouton pour couper les contours.
 - Une étiquette « ☆ 31 », au bord droit, ouvre le panneau quand il est fermé.
-- Le bouton de l'extension, dans la barre du navigateur, liste les pages annotées des 22 candidats. Un programme en PDF y a un lien vers la page de lecture de l'Atlas.
+- Le bouton de l'extension, dans la barre du navigateur, liste les pages annotées des 22 candidats. Un programme en PDF s'ouvre dans le lecteur de l'extension, plus bas.
 - Sur un fond sombre (Zemmour, Branco), les contours prennent les couleurs du thème sombre.
 
 ## L'essayer
@@ -26,7 +26,7 @@ Les liens de la fiche ouvrent l'Atlas de ce PC (`http://127.0.0.1:8032`) ; `--at
 
 ## Essai sur les vrais sites
 
-Étendue à tous les candidats le 2026-12-28, à la demande d'Olivier : 19 sites, 380 pages, 17 candidats. Cazeneuve, Egger, Philippot, Roussel et Tondelier n'ont que des PDF : ils sont dans la liste, avec un lien vers l'Atlas. Une page par site, la plus fournie, ouverte une fois ou deux :
+Étendue à tous les candidats le 2026-12-28, à la demande d'Olivier : 19 sites, 380 pages, 17 candidats. Cazeneuve, Egger, Philippot, Roussel et Tondelier n'ont que des PDF : ils s'ouvrent dans le lecteur de l'extension. Une page par site, la plus fournie, ouverte une fois ou deux :
 
 | Site | Candidat | Entourées |
 | --- | --- | --- |
@@ -59,12 +59,12 @@ En tout, 2 477 propositions sur 2 484. Une erreur de script vue une fois chez Ho
 
 ## La version publique
 
-Préparée le 2026-12-28, pas déposée : `python extension_2027.py publique`. Elle prend les données du site en ligne, pas celles de ce PC ; ses liens vont sur le site public ; un PDF y mène au document d'origine, parce que `/programme/` y est fermé. Textes du magasin et marche à suivre : [extension_publication_2027.md](extension_publication_2027.md). Page de confidentialité : `/extension/confidentialite`, écrite dans `pages_candidats_2027.py`, à relire avant toute permission ou tout site ajouté.
+Préparée le 2026-12-28, pas déposée : `python extension_2027.py publique`. Elle prend les données du site en ligne, pas celles de ce PC ; ses liens vont sur le site public ; un PDF y est lu chez celui qui le publie, comme dans la version d'essai. Textes du magasin et marche à suivre : [extension_publication_2027.md](extension_publication_2027.md). Page de confidentialité : `/extension/confidentialite`, écrite dans `pages_candidats_2027.py`, à relire avant toute permission ou tout site ajouté.
 
 ## Ce qu'elle garantit
 
-- **Elle n'envoie rien.** Tout est dans son dossier. Son script n'a aucun appel à un serveur, et la politique de sécurité du panneau l'interdit au navigateur.
-- **Une seule permission**, le panneau latéral, et elle n'agit que sur les sites de sa liste. Le navigateur annonce quand même qu'elle peut lire et modifier ces sites : c'est vrai, il faut ça pour entourer le texte.
+- **Elle n'envoie rien** sur la personne ou sa lecture. Son seul appel à un serveur est la demande d'un PDF que la personne ouvre, à celui qui le publie. La politique de sécurité interdit tout autre serveur au lecteur, et tous au panneau et à la liste.
+- **Une permission à l'installation**, le panneau latéral. L'accès aux hôtes des PDF est demandé plus tard, un par un. Son script n'agit que sur les sites de sa liste. Le navigateur annonce quand même qu'elle peut lire et modifier ces sites : c'est vrai, il faut ça pour entourer le texte.
 - **Le site garde tout** : liens, formulaires, scripts, demandes de cookies, sélection du texte. Elle ajoute deux éléments à la page, dans des arbres fermés, et ne change ni les mots ni les balises.
 - **Aucun document de candidat dans le dossier** : les citations déjà publiées. Quelques mots autour (44 lettres de chaque côté) ne sont gardés que si la citation ne suffit pas : 89 passages sur 6 129. Mesuré sur une page de chacun des 19 sites : 2 contours perdus sur plus de 2 300.
 - **La fiche et les contours sont ceux de l'Atlas**, copiés tels quels à l'assemblage ; un test le vérifie.
@@ -73,11 +73,25 @@ Préparée le 2026-12-28, pas déposée : `python extension_2027.py publique`. E
 ## Limites
 
 - Chrome et Edge sur ordinateur. Firefox demande un autre panneau, pas essayé. Sur iPhone, il faudrait passer par une application.
-- Les PDF s'ouvrent dans le lecteur du navigateur, où une extension ne dessine pas : la page de lecture de l'Atlas reste la seule façon de les annoter.
+- Une extension ne dessine pas dans le lecteur de PDF du navigateur : un PDF ouvert directement sur le site d'un candidat n'a pas de contours. Il faut l'ouvrir depuis le panneau ou la liste.
 - Les données datent de l'assemblage. Une extension publiée devrait être mise à jour à chaque nouvel export, ou aller les chercher, ce qu'elle ne fait pas aujourd'hui.
 - Un site peut remarquer que deux éléments ont été ajoutés à sa page.
 - Pour aller à un passage rangé dans un volet fermé du site, elle ouvre ce volet, comme le ferait un clic.
 - Peu de monde installera une extension : elle complète le site, elle ne le remplace pas.
+
+## Les programmes en PDF
+
+Demandé par Olivier le 2026-12-28 : « Lecteur, contours et miroir pour les PDF d'origine, en local, sans rien publier. »
+
+- **Le document vient de celui qui le publie.** Le navigateur de la personne le demande à son adresse d'origine, sans cookie. L'Atlas n'en a pas de copie dans l'extension, n'en sert aucune et n'est pas prévenu. Rien n'est gardé après la fermeture.
+- **L'accord est demandé au premier PDF de chaque hôte**, jamais à l'installation. Sans accord, rien n'est demandé, et un lien ouvre le PDF ordinaire. La fenêtre d'accord elle-même est celle du navigateur : les tests automatiques ne savent pas y répondre, elle est à essayer à la main.
+- **Liste fermée** : 79 PDF, 18 hôtes (`HOTES_PDF`, dans `pages_candidats_2027.py`, que montre aussi la page de confidentialité). Le lecteur reçoit une clé, jamais une adresse. `plan` signale un hôte absent.
+- **Le reste ne change pas** : mêmes contours, même panneau, même fiche, miroir avec un site ou un autre PDF.
+- **La recherche est exacte**, sur la page connue puis dans les autres. Sinon pas de contour, et le panneau dit pourquoi : répétée, absente, page sans texte, mots qui ne se voient pas.
+
+`lecteur.js` tient le rôle d'`agent.js` pour des pages dessinées par PDF.js (`web/programme_direct/pdf.js`, commun avec la page de lecture).
+
+Essai du 2026-12-28 dans Chromium 153, un PDF par hôte, accord donné d'avance : 17 lus sur 18, en 2 à 7 secondes, 4 647 passages retrouvés sur 4 835. Dans le contre-budget de Marine Le Pen, 152 passages sur 347 restent sans contour : ce sont des lignes de tableau écrites plusieurs fois. Un PDF de Mélenchon n'existe plus à son adresse (404) : le lecteur le dit. Le miroir avec un PDF est testé sur un dossier fabriqué, pas sur de vrais documents.
 
 ## Le miroir : deux vrais sites côte à côte
 
@@ -95,7 +109,6 @@ Essais sur les vrais sites : Villepin face à Branco puis Mélenchon (Chrome 159
 Limites du miroir :
 
 - Il faut un écran large. Plus étroit, les sites passent à leur version de téléphone.
-- Un programme en PDF ne peut pas être en face sur son site : son lien ouvre la même comparaison dans l'Atlas.
 - Les demandes de cookies des deux sites restent à l'écran tant qu'on n'y répond pas. L'extension n'y répond jamais.
 - Toutes les paires de sites n'ont pas été essayées.
 

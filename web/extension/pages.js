@@ -1,8 +1,7 @@
 "use strict";
 // La fenêtre du bouton : les pages que l'Atlas sait annoter, rangées par candidat. Un lien mène au vrai site.
-// ATLAS, LECTURE (l'Atlas a la page qui montre un PDF annoté) et DONNEES (date) viennent d'adresse.js, écrit à l'assemblage.
+// ATLAS et DONNEES (date) viennent d'adresse.js, écrit à l'assemblage.
 (async () => {
-  document.getElementById("pdf").textContent = LECTURE ? "Un programme en PDF s’ouvre dans l’Atlas." : "Un programme en PDF s’ouvre tel quel, sans contours.";
   document.getElementById("date").textContent = DONNEES ? `Données du ${DONNEES}. ` : "";
   document.getElementById("confidentialite").href = `${ATLAS}/extension/confidentialite`;
   const PEU = 3;   // pages montrées d'abord par candidat
@@ -12,8 +11,7 @@
     const l = pages.filter(p => p.c === c.id).sort((a, b) => (a.pdf || 0) - (b.pdf || 0) || b.n - a.n), s = e("section"), ul = e("ul"), h = e("h2", "", c.name);
     const web = l.filter(p => !p.pdf).length, pdf = l.length - web;
     h.append(e("span", "", " " + [web && `${web} page${web > 1 ? "s" : ""}`, pdf && `${pdf} PDF`].filter(Boolean).join(", ")));
-    if (!web && !LECTURE) { const li = e("li"), a = e("a", "", "Ses propositions, dans l’Atlas"); a.href = `${ATLAS}/candidats/${c.id}`; a.target = "_blank"; a.rel = "noopener"; li.append(a); li.dataset.mots = plat(c.name); ul.append(li); }
-    for (const p of l) { const li = e("li"), a = e("a", "", p.titre); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; li.append(a, e("span", "", ` ${p.n}`)); if (p.ou || p.pdf) li.append(e("small", "", p.pdf ? (LECTURE ? "PDF, à lire dans l’Atlas" : "PDF d’origine") : p.ou)); li.dataset.mots = plat(`${c.name} ${p.titre} ${p.ou || ""}`); ul.append(li); }
+    for (const p of l) { const li = e("li"), a = e("a", "", p.titre); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; li.append(a, e("span", "", ` ${p.n}`)); if (p.ou || p.pdf) li.append(e("small", "", p.pdf ? "PDF d’origine" : p.ou)); li.dataset.mots = plat(`${c.name} ${p.titre} ${p.ou || ""}`); ul.append(li); }
     s.append(h, ul);
     if (ul.children.length > PEU) { const b = e("button", "", `Tout voir (${l.length})`); b.type = "button"; b.onclick = () => { s.dataset.tout = "1"; filtrer(); ul.children[PEU].querySelector("a").focus(); }; s.append(b); }
     box.append(s);

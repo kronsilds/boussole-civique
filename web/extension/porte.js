@@ -3,6 +3,7 @@
 // aucun nom. Ce fichier ouvre la page si l'Atlas la connaît, garde ce qui est choisi, et tient la languette. La fiche, elle, est dans le panneau
 // latéral du navigateur (panneau.js) : à côté du site, qui se met à sa largeur, jamais par-dessus. Rien ne part d'ici : tout ce qui est lu est
 // rangé dans l'extension.
+// Le lecteur de PDF (lecteur.js) se sert de la même porte, avec son propre `agent`.
 const SOMBRE = matchMedia("(prefers-color-scheme: dark)"), CALME = matchMedia("(prefers-reduced-motion: reduce)");
 const STYLE_PORTE = `:host{all:initial}*{box-sizing:border-box}
 .porte{--fond:#fbf9f3;--creux:#ebe6d9;--encre:#1d1b17;--trait:#d6cebd;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;color:var(--encre)}
@@ -94,15 +95,3 @@ function ouvrir(page) {
 }
 
 const TACTILE = matchMedia("(pointer: coarse)").matches;
-// Beaucoup de sites changent de page sans la recharger : l'adresse est relue, et l'Atlas suit.
-async function relire() {
-  const adresse = location.href.split("#")[0];
-  if (adresse === VUE) return;
-  VUE = adresse; PAGE?.fermer(); PAGE = null;
-  const moi = ++QUESTION;
-  let page = null;
-  try { page = await chrome.runtime.sendMessage({ quoi: "page", url: adresse }); } catch { return void clearInterval(RONDE); }   // extension retirée ou rechargée
-  if (page && moi === QUESTION && !PAGE) { ouvrir(page); chrome.runtime.sendMessage({ quoi: "prete" }).catch(() => {}); }   // un panneau ouvert attend peut-être cette page
-}
-chrome.runtime.onConnect.addListener(c => { if (c.name === "panneau" && c.sender?.id === chrome.runtime.id && PAGE) PAGE.brancher(c); else c.disconnect(); });
-const RONDE = setInterval(relire, 400); relire();
