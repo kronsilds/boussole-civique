@@ -133,7 +133,7 @@ Sources publiques, sans clé ni appel payant ; recoupées avec 3 061 factures (e
 - Remises de CheaperInference valables jusqu'au 4 janvier 2027, « estimées » par le fournisseur. `min_discount_percent: 0` dans la requête interdit de dépasser le prix public.
 - La plus grosse requête (31 073 octets) tient dans les 32 000 jetons de Jev, même à un jeton par octet.
 - Devis de la renotation aux prix du jour : **11,94 $**, 21,34 $ au plus haut (sans remise, plus de litiges, plus de relances).
-- Débit : aucun quota publié chez CheaperInference, un refus 429 reste possible. Au rythme de l'essai (96 appels par minute, 4 à la fois), 97 000 appels prennent environ 17 heures.
+- Débit : aucun quota publié chez CheaperInference, un refus 429 reste possible. Au rythme de l'essai (96 appels par minute, 4 à la fois), 104 000 appels prennent de 18 à 22 heures (corrigé le 28 décembre : 97 000 et 17 heures oubliaient la question « destination »).
 - Prouvé le même jour par quatre appels réels (accord d'Olivier, 0,0003 $, `runs/essai_contrats_2027/`) : CheaperInference accepte le plafond au prix public et refuse, sans facture, une remise impossible ; Muse s'arrête à `max_tokens`, raisonnement compris. Un appel à Muse coûte donc 0,08 $ au plus.
 
 ## 6. Ce qui manque avant de lancer
@@ -144,9 +144,10 @@ Sources publiques, sans clé ni appel payant ; recoupées avec 3 061 factures (e
 4. ~~Contrats de prix remplis d'après une source~~ : **fait** pour le trio, section 5 sexies. Appel réel minuscule : **fait**. Restent la date et le nom de la vérification, le jour du lancement.
 5. Tri des 541 et des 376 : prêt, relu par Olivier puis appliqué avant le gel. ~~313 indices faibles~~ : **décidé** le 28 décembre, notés normalement et annoncés dans Méthode et Coulisses.
 6. ~~Plafond~~ : **15 $ au plus**, accordé par Olivier le 28 décembre, sans accord de lancement. Aucune collecte entre le prévol et la fin.
-7. Reprise des 12 commits de `pipeline-unifie` (programmes annotés).
+7. ~~Reprise des commits de `pipeline-unifie`~~ : **faite** le 28 décembre (programmes annotés).
+8. Marche à suivre : **écrite**, [lancement_q3_2027.md](lancement_q3_2027.md), avec le contrôle humain du premier lot.
 
-**Ne pas fusionner avant la renotation** : la nouvelle méthode rend toutes les mesures « à lire » et retire les axes de revenu de la page.
+**Ne pas fusionner avant le jour du lancement** : la nouvelle méthode rend toutes les mesures « à lire » et retire les axes de revenu de la page.
 
 ## 7. Laissé tel quel, à décider plus tard
 
@@ -154,6 +155,7 @@ La précision compte aussi dans l'importance d'une proposition. Selon le candida
 
 ## 8. Contrôles
 
+- 28 décembre au soir, après la reprise de `pipeline-unifie` : 1 165 tests réussis, aucun sauté.
 - 1 007 tests, tests d'interface compris, joués avec Chrome. Un échec (arrondi dans le test du devis), corrigé et rejoué seul.
 - Tests écrits avant q3 et portant sur les revenus : gardés, avec `REVENUS_RETENUS` à `True`.
 - 16 garanties de la renotation sur 16, en simulation.

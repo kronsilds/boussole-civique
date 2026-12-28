@@ -37,7 +37,7 @@ from scoring_context_2027 import dimension_value, update_importance
 VERSION_BASE = 1
 CHAMPS_EXCLUS = ("scoring_context",)  # 32 Mo de contexte d'audit, conserve dans les fichiers d'origine
 STATUTS = ("active", "non_reprise", "remplacee", "rejetee")
-TYPES_DECISION = ("validation", "correction", "rejet", "fusion", "separation", "retraiter", "note")
+TYPES_DECISION = ("validation", "correction", "rejet", "fusion", "separation", "retraiter", "note", "tri")   # tri : texte débloqué par tri_q3_2027, sans relecture humaine
 PRIORITES = {"mesure_modifiee": 1, "decision_a_revoir": 1, "rapprochement_incertain": 1, "deplacement_fort": 2,
              "axe_perdu_ou_gagne": 2, "nouvelle_mesure": 2, "aide_sans_effet": 2, "confiance_basse": 3, "divergence_lectures": 3, "non_reprise": 3}
 BLOQUANTS = frozenset({"mesure_modifiee", "rapprochement_incertain"})  # la version publiee precedente reste affichee
@@ -264,7 +264,7 @@ def importance_structurelle(p: dict[str, Any], precision: str | None) -> int:
 def vue(m: dict[str, Any], decisions: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
     """Proposition affichable (format historique) avec decisions appliquees, et etat de relecture."""
     version = len(m["versions"])
-    etat = {"validee_le": None, "a_revoir": False, "rejetee": None, "fusion": None, "retraiter": False, "corrections": {}}
+    etat = {"validee_le": None, "a_revoir": False, "rejetee": None, "fusion": None, "retraiter": False, "corrections": {}, "triee": False}
     for d in decisions:
         if d["version"] != version:
             if d["type"] in ("validation", "correction"):
@@ -281,6 +281,8 @@ def vue(m: dict[str, Any], decisions: list[dict[str, Any]]) -> tuple[dict[str, A
             etat["fusion"] = d["cible"]
         elif d["type"] == "retraiter":
             etat["retraiter"] = True
+        elif d["type"] == "tri":
+            etat["triee"] = True
     p = {k: dict(v) if isinstance(v, dict) else v for k, v in m["proposition"].items()}   # les champs derives s'ecrivent dans la copie, pas dans la base
     p["id"] = m["uid"]
     a = m.get("annotation")
@@ -471,6 +473,8 @@ def construire_file(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], 
             motifs.add("mesure_modifiee")  # une version « precisee » ne change pas l'engagement : pas de relecture
         if (m.get("rapprochement") or {}).get("etat") == "incertain":
             motifs.add("rapprochement_incertain")
+        if etat["triee"]:   # publiable sous son texte courant, mais personne ne l'a validée : pas de date de validation, badge « non relue »
+            motifs -= BLOQUANTS
         a = m.get("annotation")
         q2 = (a or {}).get("version") == Q2.VERSION
         # q2 : une question fermee par sa condition (null) n'est pas un doute de sens
@@ -778,7 +782,7 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
             lec = resume_lecture(m.get("annotation"), motifs, etat)
             if lec:
                 row["lec"] = lec
-            if motifs & NON_RELUE:
+            if motifs & NON_RELUE or etat["triee"] and not etat["validee_le"]:
                 row["badge"] = "non_relue"
             if m["statut"] == "non_reprise":
                 row["badge"] = "non_reprise"
