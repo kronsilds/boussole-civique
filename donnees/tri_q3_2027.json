@@ -1,14 +1,14 @@
 {
  "meta": {
-  "date": "2026-12-28T09:19:28+00:00",
+  "date": "2026-12-28T12:18:19+00:00",
   "reponses": 34,
   "comptes": {
-   "nouveau": 353,
-   "ancien": 177,
+   "nouveau": 404,
+   "ancien": 178,
+   "attente": 173,
    "relire": 11,
-   "attente": 172,
-   "rattacher": 163,
-   "publier": 41
+   "rattacher": 183,
+   "publier": 44
   }
  },
  "decisions": {
@@ -385,10 +385,10 @@
    ]
   },
   "m-lisnard-0223": {
-   "decision": "ancien",
-   "raison": "le nouveau texte perdrait une partie de l'engagement",
+   "decision": "nouveau",
+   "raison": "le reste est dit à part par 0601",
    "vu": [
-    "7c381aeeac4e1900",
+    "87cecf2017ffbf39",
     "b483655c3e201b29"
    ]
   },
@@ -402,11 +402,11 @@
    ]
   },
   "m-lisnard-0232": {
-   "decision": "ancien",
-   "raison": "le nouveau texte perdrait une partie de l'engagement",
+   "decision": "attente",
+   "raison": "réglée par la collecte du 28 décembre : le texte complet est déjà celui du site",
    "vu": [
-    "65f3ad3a7d4533aa",
-    "d1b55093ab9c74ba"
+    "8785b14ac24a455c",
+    "2e4f21c23d994d09"
    ]
   },
   "m-lisnard-0242": {
@@ -429,7 +429,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "788bf91ed9a3a2f7",
+    "c8049ad6b7d54d46",
     "140f3974c1c07cc6"
    ]
   },
@@ -607,7 +607,7 @@
    "decision": "nouveau",
    "raison": "l'ancienne citation n'est plus dans le programme",
    "vu": [
-    "0034fe26dafe0bc1",
+    "732f09f96837d5c9",
     "2d5fbb99099312de"
    ]
   },
@@ -984,8 +984,8 @@
    ]
   },
   "m-attal-0385": {
-   "decision": "ancien",
-   "raison": "le nouveau texte perdrait une partie de l'engagement",
+   "decision": "nouveau",
+   "raison": "le reste est dit à part par 0969",
    "vu": [
     "7a7aacb376f50ad4",
     "ba961f2a18acedb5"
@@ -1072,11 +1072,11 @@
    ]
   },
   "m-attal-0490": {
-   "decision": "nouveau",
-   "raison": "rien de perdu",
+   "decision": "attente",
+   "raison": "réglée par la collecte du 28 décembre : le texte complet est déjà celui du site",
    "vu": [
-    "5d6f54eb8435d11e",
-    "a5f73c4b36e16d48"
+    "f4837cc33195711d",
+    "dc69cc9e5b33db98"
    ]
   },
   "m-attal-0491": {
@@ -2464,7 +2464,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "1b37f41fde1794bf",
+    "0772a2ecf972cbc7",
     "86b9b0c8c56a506f"
    ]
   },
@@ -2504,7 +2504,7 @@
    "decision": "nouveau",
    "raison": "le reste est déjà dans une autre proposition publiée",
    "vu": [
-    "6d9fe26864aaa609",
+    "e3a174e978682d1d",
     "d731debd88b5e126"
    ]
   },
@@ -2552,7 +2552,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "b2e0e791c0472055",
+    "b7c66ae6473aa0aa",
     "76fe0dc990057472"
    ]
   },
@@ -2713,7 +2713,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "d71dba6613b8aadb",
+    "e6a2b4e030ff81b9",
     "0d74a93f73daed91"
    ]
   },
@@ -2762,7 +2762,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "f1dd7453b57b5f8a",
+    "bb435a66dfc64d34",
     "17048f502eaf502e"
    ]
   },
@@ -2799,11 +2799,11 @@
    ]
   },
   "m-branco-0074": {
-   "decision": "ancien",
-   "raison": "le nouveau texte perdrait une partie de l'engagement",
+   "decision": "attente",
+   "raison": "réglée par la collecte du 28 décembre : le texte complet est déjà celui du site",
    "vu": [
-    "aa014c79c9f4f18e",
-    "e652a57d01838bea"
+    "77f6fa235a3c26e3",
+    "26ae5fed959dcd48"
    ]
   },
   "m-branco-0083": {
@@ -2842,7 +2842,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "c83cbdd4c7403669",
+    "08fd4384f904eb12",
     "7212c7b01de210d7"
    ]
   },
@@ -2858,7 +2858,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "8b4ad6bab8d56507",
+    "669729918e52bb04",
     "8c0ccbaed1a217b7"
    ]
   },
@@ -2954,7 +2954,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "7fc2f456c475e381",
+    "321fcef85ba9bf3d",
     "1b33d92e384d4015"
    ]
   },
@@ -2994,7 +2994,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "c02f8bd609f514af",
+    "b28b87bf63f641f0",
     "7c42ad5a0edc26f1"
    ]
   },
@@ -3027,7 +3027,7 @@
    "raison": "rien de perdu",
    "relue": true,
    "vu": [
-    "898cbaa2f6316157",
+    "35c4a70c8b705c1d",
     "c1186779b3283da7"
    ]
   },
@@ -3091,7 +3091,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "8bb0c1d3e8168af1",
+    "ba73a2fa38a531c7",
     "9a058969407c2f2f"
    ]
   },
@@ -3099,7 +3099,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "9ea01fd1c13f38c2",
+    "24824399817ce6f4",
     "cd39fdee53062ffd"
    ]
   },
@@ -3147,7 +3147,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "a3741ff1801d4778",
+    "aef9394997807792",
     "837cdf934efb8762"
    ]
   },
@@ -3203,7 +3203,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "be3450b8dd3bcbf7",
+    "4fac3f1ffdbaa662",
     "f07655ab165f1bd1"
    ]
   },
@@ -3299,7 +3299,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "58397f46936b7d7e",
+    "264c4de2b10b497d",
     "0c8886207ed9cfcf"
    ]
   },
@@ -3315,7 +3315,7 @@
    "decision": "ancien",
    "raison": "le nouveau texte perdrait une partie de l'engagement",
    "vu": [
-    "a895407dea47e197",
+    "16087e339740f0a0",
     "a1dc8aa165e70e23"
    ]
   },
@@ -3331,7 +3331,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "da1eb485e79a849f",
+    "b8abc65ba1aeb979",
     "36cb1d75e880a6a7"
    ]
   },
@@ -3339,7 +3339,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "fbd66ec514993c1d",
+    "7a8b755a6309c534",
     "ca70c373ed066462"
    ]
   },
@@ -3580,7 +3580,7 @@
    "decision": "nouveau",
    "raison": "rien de perdu",
    "vu": [
-    "f97ad276885e6dc5",
+    "884f3ca787687a70",
     "07444591b8614839"
    ]
   },
@@ -4362,6 +4362,446 @@
    "vu": [
     "f227f9c0a3b719df",
     "c7ee5a0526ecb21b"
+   ]
+  },
+  "m-branco-0010": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "02b38c1af216eb9b",
+    "a97746c661333b86"
+   ]
+  },
+  "m-branco-0047": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "407b34940a0793fa",
+    "6a7fd15612ccecf7"
+   ]
+  },
+  "m-branco-0075": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "80723db2062a1ffa",
+    "2657f6c3646b2e25"
+   ]
+  },
+  "m-branco-0105": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "692cfed4cb8eab47",
+    "6696bdbce9d27d72"
+   ]
+  },
+  "m-branco-0113": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "9418ed86a87a5ee1",
+    "4c7a7f0c84d7861e"
+   ]
+  },
+  "m-branco-0137": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "a85d605a7a1adbbc",
+    "96d12c4bf54c7d7f"
+   ]
+  },
+  "m-branco-0140": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "d552d920d919bfcb",
+    "f50630808c954a91"
+   ]
+  },
+  "m-branco-0162": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "2aa4549c57dbe4cd",
+    "c24ed8e6d2d263fa"
+   ]
+  },
+  "m-branco-0191": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "354da7388e11d9e8",
+    "1f598b42fca9e4f7"
+   ]
+  },
+  "m-branco-0234": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "ad9bdd18c288cb55",
+    "6b75e66da242d548"
+   ]
+  },
+  "m-branco-0438": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "4d7b60279ebc43b0",
+    "c252647dba22d83e"
+   ]
+  },
+  "m-branco-0452": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "5902db531f7eaa5a",
+    "160a3240d19b21e0"
+   ]
+  },
+  "m-branco-0492": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "99049bf4269e4eab",
+    "551ebb9b37979e2d"
+   ]
+  },
+  "m-branco-0551": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "bb74c9bec71a736d",
+    "b3f5099ef4be0e87"
+   ]
+  },
+  "m-branco-0559": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "901d80b1d075ac3d",
+    "253129e6b3c3edfc"
+   ]
+  },
+  "m-branco-0669": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "8d73e124afdd8e79",
+    "79895b8a0b9e5bfa"
+   ]
+  },
+  "m-branco-0670": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "587b80f92d3fcdda",
+    "4c2f36bec1389642"
+   ]
+  },
+  "m-branco-0681": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "0e8de312a9c595c8",
+    "898232a6ae631f10"
+   ]
+  },
+  "m-branco-0682": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "f0a52a1d2bd76260",
+    "b69b332381f1d0fb"
+   ]
+  },
+  "m-branco-0685": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "96adff25299f7d98",
+    "81d4a2d1c4dffd95"
+   ]
+  },
+  "m-branco-0686": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "93031ff584abe8d4",
+    "c13302fca6367774"
+   ]
+  },
+  "m-branco-0690": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "6b71c66c570b2e1b",
+    "e1cb0b8cfa43a323"
+   ]
+  },
+  "m-branco-0709": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "80f8955dcd096160",
+    "d008b2df70cf1c3d"
+   ]
+  },
+  "m-branco-0713": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "bfe8276387571b67",
+    "fd49453269e4da92"
+   ]
+  },
+  "m-branco-0716": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "40bf8840a8855843",
+    "2ae41a5744222818"
+   ]
+  },
+  "m-branco-0717": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "ac24461a26f68cd8",
+    "4dc3553cc666d51d"
+   ]
+  },
+  "m-branco-0722": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "3b98571e6859c634",
+    "d65ad558c504f9f8"
+   ]
+  },
+  "m-branco-0729": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "0a0e2fbba8f23754",
+    "441775272b7b1d1a"
+   ]
+  },
+  "m-branco-0730": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "275df814efe3b4dd",
+    "01146c185c2a11c0"
+   ]
+  },
+  "m-branco-0752": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "09bb4c89df162e29",
+    "075fda0ac64935b3"
+   ]
+  },
+  "m-branco-0796": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "6d4b28a459a78984",
+    "22d5738290e6fe62"
+   ]
+  },
+  "m-branco-0802": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "345a04828f300375",
+    "6da885c675cf3402"
+   ]
+  },
+  "m-branco-0884": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "93f94bcd11349a22",
+    "427c9f54ec88d627"
+   ]
+  },
+  "m-philippe-0216": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "b63847722183b5ed",
+    "51438ea5553bc315"
+   ]
+  },
+  "m-philippe-0233": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "3618d1a2ff106701",
+    "46daf065c0348e51"
+   ]
+  },
+  "m-philippe-0249": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "63d42be9a175a8a9",
+    "f33ef9115ffa3ff5"
+   ]
+  },
+  "m-philippe-0270": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "e6c814b5d16269a3",
+    "a679260d1d300c6a"
+   ]
+  },
+  "m-philippe-0492": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "fee374a556471aeb",
+    "86b08a5a70de263d"
+   ]
+  },
+  "m-philippe-0582": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "c04e0ea4270c86a9",
+    "4c96a0a53d59758a"
+   ]
+  },
+  "m-philippe-0583": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "a8bf1af59fe5d275",
+    "8fdd5acbca746bdc"
+   ]
+  },
+  "m-lisnard-0088": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "cfd70e7dcd4fef0e",
+    "acc5e777c04ef7fd"
+   ]
+  },
+  "m-attal-0888": {
+   "decision": "nouveau",
+   "raison": "même engagement, reformulé",
+   "vu": [
+    "d5f32ec3fef78467",
+    "b3badaa9082eecbc"
+   ]
+  },
+  "m-branco-0111": {
+   "decision": "nouveau",
+   "raison": "le reste est dit à part par les fiches de chaque ministère (0831, 0832, 0862, 0863, 0923)",
+   "vu": [
+    "4f1e96875a73132b",
+    "e87827bdba84b170"
+   ]
+  },
+  "m-branco-0261": {
+   "decision": "nouveau",
+   "raison": "le reste est dit à part par 0925",
+   "vu": [
+    "bb2b455cb06eaf0d",
+    "b5d834edeb3fd532"
+   ]
+  },
+  "m-branco-0312": {
+   "decision": "nouveau",
+   "raison": "le reste est dit à part par 0926",
+   "vu": [
+    "f570a1c6696708b0",
+    "b1bbee16d91fcdfa"
+   ]
+  },
+  "m-branco-0313": {
+   "decision": "nouveau",
+   "raison": "le reste est dit à part par 0927",
+   "vu": [
+    "e00a2a53f2627af0",
+    "465ad58b298a78fa"
+   ]
+  },
+  "m-branco-0318": {
+   "decision": "nouveau",
+   "raison": "le reste est dit à part par 0928",
+   "vu": [
+    "46443715bd22fee7",
+    "30f89df839fceff8"
+   ]
+  },
+  "m-branco-0335": {
+   "decision": "nouveau",
+   "raison": "le reste est dit à part par 0929",
+   "vu": [
+    "a84b176ad6b6381e",
+    "190d5fc2ec9b348b"
+   ]
+  },
+  "m-branco-0353": {
+   "decision": "nouveau",
+   "raison": "le reste est dit à part par 0930",
+   "vu": [
+    "64cc3b5c1e737489",
+    "84d456850fab159a"
+   ]
+  },
+  "m-lisnard-0231": {
+   "decision": "nouveau",
+   "raison": "le reste est dit à part par 0602",
+   "vu": [
+    "3f3a2163e43645a0",
+    "a8b8d07b40b410c3"
+   ]
+  },
+  "m-branco-0069": {
+   "decision": "ancien",
+   "raison": "le nouveau texte répéterait la transparence électorale, dite par 0070",
+   "vu": [
+    "92e17a28697c07f8",
+    "b0f46586ffc4b5a8"
+   ]
+  },
+  "m-branco-0232": {
+   "decision": "ancien",
+   "raison": "le nouveau texte répéterait 0886 et perdrait les intérêts économiques",
+   "vu": [
+    "f355cbb65d20a903",
+    "3cda34c8210bcb15"
+   ]
+  },
+  "m-branco-0325": {
+   "decision": "ancien",
+   "raison": "le nouveau texte perdrait la commande publique au service du besoin de l'administration",
+   "vu": [
+    "3c536107b3eeaa36",
+    "52a5c748a0ebeb42"
+   ]
+  },
+  "m-branco-0900": {
+   "decision": "ancien",
+   "raison": "le nouveau texte répéterait 0470",
+   "vu": [
+    "bcde9f19af9dd846",
+    "e8af73a1541258c3"
+   ]
+  },
+  "m-philippe-0127": {
+   "decision": "ancien",
+   "raison": "« restriction » est toujours dans le programme ; le moratoire est dit par 0019",
+   "vu": [
+    "4496cd3b09a0eba1",
+    "a67dc8de207f2007"
    ]
   },
   "m-attal-0573": {
@@ -5481,8 +5921,12 @@
    ]
   },
   "m-philippe-0335": {
-   "decision": "attente",
-   "raison": "même engagement plus précis ou modifié : à fusionner ou à trancher",
+   "decision": "rattacher",
+   "raison": "comprise dans une fiche publiée",
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0184"
+   ],
    "vu": [
     "085281678d9c2272",
     null
@@ -5686,7 +6130,7 @@
     "m-branco-0284"
    ],
    "vu": [
-    "8671263c63766b35",
+    "444d1762b64d75d2",
     null
    ]
   },
@@ -5943,7 +6387,7 @@
     "m-philippe-0280"
    ],
    "vu": [
-    "c830abf9c7df37e2",
+    "09403bedb500db69",
     null
    ]
   },
@@ -6322,13 +6766,17 @@
     "m-philippe-0009"
    ],
    "vu": [
-    "e641031fe8eeaca9",
+    "2b2ed372736d58a7",
     null
    ]
   },
   "m-philippe-0503": {
-   "decision": "attente",
-   "raison": "proche d'une proposition publiée, à trancher",
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0585"
+   ],
    "vu": [
     "878f1346f06a0bf3",
     null
@@ -7834,7 +8282,7 @@
     "m-attal-0761"
    ],
    "vu": [
-    "92baeb73d08bcb2e",
+    "a1f664253efe3d7d",
     null
    ]
   },
@@ -8055,6 +8503,246 @@
     "3c0882496a937892",
     null
    ]
+  },
+  "m-attal-0962": {
+   "decision": "rattacher",
+   "raison": "proposition des jeunes de la Convention : la fiche de référence le dit",
+   "role": "reprise",
+   "vers": [
+    "m-attal-0865"
+   ],
+   "vu": [
+    "e27762a0ee9976af",
+    null
+   ]
+  },
+  "m-attal-0963": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-attal-0433"
+   ],
+   "vu": [
+    "95ec4aa393d0f59e",
+    null
+   ]
+  },
+  "m-attal-0966": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-attal-0011"
+   ],
+   "vu": [
+    "3f81d9c2e2a42fb2",
+    null
+   ]
+  },
+  "m-philippe-0586": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0019"
+   ],
+   "vu": [
+    "715413443e7fb90c",
+    null
+   ]
+  },
+  "m-philippe-0595": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0019"
+   ],
+   "vu": [
+    "3fa278bc204cd646",
+    null
+   ]
+  },
+  "m-philippe-0591": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0071"
+   ],
+   "vu": [
+    "3bf5736c8f509d08",
+    null
+   ]
+  },
+  "m-philippe-0592": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0266"
+   ],
+   "vu": [
+    "7696ba278658ee80",
+    null
+   ]
+  },
+  "m-philippe-0601": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0266"
+   ],
+   "vu": [
+    "640a8752247c6d29",
+    null
+   ]
+  },
+  "m-philippe-0593": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0382"
+   ],
+   "vu": [
+    "21ba2897a38c73d5",
+    null
+   ]
+  },
+  "m-philippe-0594": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0585"
+   ],
+   "vu": [
+    "a07ffa696dc59ddf",
+    null
+   ]
+  },
+  "m-philippe-0597": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0583"
+   ],
+   "vu": [
+    "9c0cdb0ccdd10748",
+    null
+   ]
+  },
+  "m-philippe-0598": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0349"
+   ],
+   "vu": [
+    "cef1b4b5ae4f7b67",
+    null
+   ]
+  },
+  "m-philippe-0599": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0504"
+   ],
+   "vu": [
+    "f12bdccefda9e45f",
+    null
+   ]
+  },
+  "m-philippe-0600": {
+   "decision": "rattacher",
+   "raison": "comprise dans une fiche publiée",
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0184"
+   ],
+   "vu": [
+    "1caaddd8010ba407",
+    null
+   ]
+  },
+  "m-philippe-0602": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0195"
+   ],
+   "vu": [
+    "1827705916f01b89",
+    null
+   ]
+  },
+  "m-philippe-0603": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0253"
+   ],
+   "vu": [
+    "49a59612597e4dba",
+    null
+   ]
+  },
+  "m-philippe-0605": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0247"
+   ],
+   "vu": [
+    "bcb5409b1fc508ec",
+    null
+   ]
+  },
+  "m-philippe-0608": {
+   "decision": "rattacher",
+   "raison": "même mesure qu'une fiche publiée",
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0068"
+   ],
+   "vu": [
+    "51e0705868363332",
+    null
+   ]
+  },
+  "m-attal-0975": {
+   "decision": "publier",
+   "raison": "poids lourds : dit nulle part ailleurs",
+   "vu": [
+    "45906440af58ae8b",
+    null
+   ]
+  },
+  "m-branco-0920": {
+   "decision": "publier",
+   "raison": "inscription automatique : dite nulle part ailleurs",
+   "vu": [
+    "8c4baf2516e98c1a",
+    null
+   ]
+  },
+  "m-branco-0924": {
+   "decision": "publier",
+   "raison": "patrimoines et agendas des hauts fonctionnaires : dits nulle part ailleurs",
+   "vu": [
+    "c6584c579211ee85",
+    null
+   ]
   }
  },
  "separees": [
@@ -8065,34 +8753,6 @@
    "vu": [
     "0acb9d78556d201e",
     "3e08ab3dad6a1643"
-   ]
-  },
-  {
-   "de": "m-attal-0043",
-   "version": 3,
-   "raison": "fiscalité inchangée pendant cinq ans",
-   "vu": [
-    "5b1a311eb9347bc7",
-    "51cd6694fc14894e"
-   ]
-  },
-  {
-   "de": "m-attal-0044",
-   "version": 3,
-   "raison": "un maire qui décide",
-   "vu": [
-    "0395afa99cf5a6dd",
-    "227d25de9a6d064f"
-   ]
-  },
-  {
-   "de": "m-attal-0386",
-   "version": 3,
-   "role": "sans_mesure",
-   "raison": "une école qui hisse le niveau : objectif, sans mesure",
-   "vu": [
-    "3446ba9f30136776",
-    "5ff0bf44baaeaea6"
    ]
   },
   {
@@ -8117,16 +8777,360 @@
     "m-tondelier-1342"
    ],
    "raison": "niches fiscales fossiles, et non clauses d'exemption"
+  },
+  "m-attal-0960": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0872"
+   ],
+   "raison": "proposition des jeunes de la Convention : la fiche de référence le dit"
+  },
+  "m-attal-0961": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0844"
+   ],
+   "raison": "proposition des jeunes de la Convention : la fiche de référence le dit"
+  },
+  "m-attal-0964": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0719"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-attal-0965": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0467"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-attal-0967": {
+   "role": "incluse",
+   "vers": [
+    "m-attal-0042"
+   ],
+   "raison": "comprise dans une fiche publiée"
+  },
+  "m-attal-0763": {
+   "role": "incluse",
+   "vers": [
+    "m-attal-0974"
+   ],
+   "raison": "comprise dans une fiche publiée"
+  },
+  "m-attal-0888": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0941"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-branco-0929": {
+   "role": "incluse",
+   "vers": [
+    "m-branco-0852"
+   ],
+   "raison": "comprise dans une fiche publiée"
+  },
+  "m-branco-0335": {
+   "role": "incluse",
+   "vers": [
+    "m-branco-0852"
+   ],
+   "raison": "comprise dans une fiche publiée"
+  },
+  "m-branco-0044": {
+   "role": "reprise",
+   "vers": [
+    "m-branco-0922"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-branco-0453": {
+   "role": "incluse",
+   "vers": [
+    "m-branco-0847"
+   ],
+   "raison": "comprise dans une fiche publiée"
+  },
+  "m-kazib-0012": {
+   "role": "reprise",
+   "vers": [
+    "m-kazib-0013"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-lisnard-0605": {
+   "role": "reprise",
+   "vers": [
+    "m-lisnard-0302"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-lisnard-0606": {
+   "role": "reprise",
+   "vers": [
+    "m-lisnard-0155"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-lisnard-0088": {
+   "role": "reprise",
+   "vers": [
+    "m-lisnard-0511"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-roussel-1083": {
+   "role": "incluse",
+   "vers": [
+    "m-roussel-0109"
+   ],
+   "raison": "comprise dans une fiche publiée"
+  },
+  "m-philippe-0587": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0018"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0596": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0018"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0588": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0583"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0589": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0504"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0590": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0184"
+   ],
+   "raison": "comprise dans une fiche publiée"
+  },
+  "m-philippe-0604": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0256"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0606": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0216"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0607": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0533"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0609": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0444"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0127": {
+   "role": "incluse",
+   "vers": [
+    "m-philippe-0019"
+   ],
+   "raison": "comprise dans une fiche publiée"
+  },
+  "m-philippe-0003": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0140"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0233": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0068"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0249": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0382"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0492": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0282"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-philippe-0582": {
+   "role": "reprise",
+   "vers": [
+    "m-philippe-0349"
+   ],
+   "raison": "même mesure qu'une fiche publiée"
+  },
+  "m-attal-0971": {
+   "role": "sans_mesure",
+   "vers": [],
+   "raison": "une école qui hisse le niveau : objectif, sans mesure"
+  },
+  "m-attal-0352": {
+   "role": "incluse",
+   "vers": [
+    "m-attal-0386"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-attal-0471": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0018"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-attal-0487": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0338"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-attal-0813": {
+   "role": "reprise",
+   "vers": [
+    "m-attal-0343"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-branco-0004": {
+   "role": "sans_mesure",
+   "vers": [],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-branco-0005": {
+   "role": "reprise",
+   "vers": [
+    "m-branco-0877"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-branco-0481": {
+   "role": "reprise",
+   "vers": [
+    "m-branco-0438"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-branco-0830": {
+   "role": "incluse",
+   "vers": [
+    "m-branco-0077"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-dupont-aignan-0900": {
+   "role": "reprise",
+   "vers": [
+    "m-dupont-aignan-0016"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-dupont-aignan-0934": {
+   "role": "sans_mesure",
+   "vers": [],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-kazib-0006": {
+   "role": "reprise",
+   "vers": [
+    "m-kazib-0001"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-lisnard-0465": {
+   "role": "reprise",
+   "vers": [
+    "m-lisnard-0368"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-ruffin-0754": {
+   "role": "reprise",
+   "vers": [
+    "m-ruffin-0206"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-villepin-0599": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0842"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-villepin-0719": {
+   "role": "reprise",
+   "vers": [
+    "m-villepin-0352"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-villepin-0760": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0759"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-villepin-0976": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0324"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
+  },
+  "m-villepin-1152": {
+   "role": "incluse",
+   "vers": [
+    "m-villepin-0789"
+   ],
+   "raison": "rattachement déjà décidé, toujours vrai après reformulation"
   }
  },
  "acceptes": {
-  "m-attal-0043": "lue le 28 décembre : reste dit par 0960 (cinq ans) et son nouveau texte",
-  "m-attal-0044": "lue le 28 décembre : reste dit par 0961, 0908 et son nouveau texte",
+  "m-attal-0043": "lue le 28 décembre : reste dit par 0968 (cinq ans) et son nouveau texte",
+  "m-attal-0044": "lue le 28 décembre : reste dit par 0970, 0908 et son nouveau texte",
   "m-attal-0045": "lue le 28 décembre : reste dit par 0014",
   "m-attal-0047": "lue le 28 décembre : reste dit par 0910",
   "m-attal-0048": "lue le 28 décembre : reste dit par 0049",
   "m-attal-0103": "lue le 28 décembre : reste dit par 0115 et la fiche prévention",
-  "m-attal-0386": "lue le 28 décembre : reste dit par 0962",
+  "m-attal-0386": "lue le 28 décembre : reste dit par 0971",
   "m-dupont-aignan-0013": "lue le 28 décembre : reste dit par 0957",
   "m-dupont-aignan-0329": "lue le 28 décembre : même engagement, autre phrase du programme",
   "m-le-pen-0063": "lue le 28 décembre : même engagement, autre phrase du programme",
@@ -8170,23 +9174,69 @@
   "m-cazeneuve-0126": "lue le 28 décembre : reste dit par 0018 et 0171",
   "m-kazib-0011": "lue le 28 décembre : reste dit par 0014 et 0016",
   "m-ruffin-0753": "lue le 28 décembre : reste dit par 0891 et 0807",
-  "m-lisnard-0558": "lue le 28 décembre : reste dit par 0016 et 0215"
+  "m-lisnard-0558": "lue le 28 décembre : reste dit par 0016 et 0215",
+  "m-lisnard-0231": "lue le 28 décembre : même phrase, partagée entre son nouveau texte et 0602",
+  "m-branco-0111": "lue le 28 décembre : titre de la liste ; chaque ministère a sa fiche (0111, 0831, 0832, 0862, 0863, 0923)",
+  "m-branco-0312": "lue le 28 décembre : reste dit par 0926",
+  "m-branco-0318": "lue le 28 décembre : but de la mesure, gardé dans son résumé",
+  "m-branco-0335": "lue le 28 décembre : reste dit par 0929",
+  "m-branco-0353": "lue le 28 décembre : titre général ; le détail est dit par son nouveau texte et 0930"
  },
  "lies": {
+  "m-attal-0011": "e7cca0c28b1b1797",
+  "m-attal-0018": "ee5489794bd31f21",
+  "m-attal-0042": "8befa003e10249ed",
   "m-attal-0049": "a6ebbff88dc95980",
   "m-attal-0096": "98beadde25b3ee4a",
   "m-attal-0115": "dee8c5a85a95732f",
   "m-attal-0329": "c8bb72d2eac878fd",
   "m-attal-0336": "4877b66099215197",
+  "m-attal-0338": "d23ed35db2fb8f2f",
+  "m-attal-0343": "dec6f39c9b3eaec4",
+  "m-attal-0352": "d7ae5bfa8a3c5374",
   "m-attal-0375": "7a71c0f4f6bfa373",
+  "m-attal-0386": "f7a624cfb14530c7",
   "m-attal-0432": "bec67fd93a58f29f",
+  "m-attal-0433": "f6e137ef52a6fcb0",
+  "m-attal-0467": "eb8b28a9df621cd7",
+  "m-attal-0471": "90ce1343a3833b48",
+  "m-attal-0487": "88d527c5ba37e564",
+  "m-attal-0719": "43d39fba7e9490ea",
   "m-attal-0743": "bc2b3e72fde7b912",
   "m-attal-0749": "2d0f0cb390024ae4",
   "m-attal-0761": "44dfb31fa8316f3a",
+  "m-attal-0763": "fd6aeb9d3929c495",
+  "m-attal-0813": "661401ee38de4529",
+  "m-attal-0844": "d4b132fe5737cc98",
+  "m-attal-0865": "e8ebf1cf933fbc32",
+  "m-attal-0872": "d39ed34b7ef24d13",
+  "m-attal-0888": "83d2ae19b8f16065",
   "m-attal-0941": "343dfe7952df9f32",
+  "m-attal-0960": "c94699845629df1e",
+  "m-attal-0961": "5bbbe88efa29fac2",
+  "m-attal-0964": "4001447ebc469d11",
+  "m-attal-0965": "9e59e7a82ef9a034",
+  "m-attal-0967": "664f8640170fbe6a",
+  "m-attal-0971": "435b8bfb86909b02",
+  "m-attal-0974": "6ab4ea25e70f3a81",
+  "m-branco-0004": "848fa6c6542fe39c",
+  "m-branco-0005": "d3c130a0717791aa",
+  "m-branco-0044": "c307d6cb4bd7296f",
+  "m-branco-0077": "1bc3dbb8e295d7ca",
   "m-branco-0284": "40e6eabd5bf38c9c",
+  "m-branco-0335": "06ee4ae3d2076e67",
+  "m-branco-0438": "cc773ac0ad775a6d",
+  "m-branco-0453": "829b561837b4f91c",
+  "m-branco-0481": "8268f9bdc172f6f3",
+  "m-branco-0830": "5cded34034fad836",
+  "m-branco-0847": "403b742c54344747",
+  "m-branco-0852": "8a7abfc9af82b52a",
+  "m-branco-0877": "35fa1ed55ab8d4ec",
+  "m-branco-0922": "1ba41f3ba3d9b9bb",
+  "m-branco-0929": "a9a85a8116b169dc",
   "m-cazeneuve-0021": "7e41fee01c925d7e",
   "m-dupont-aignan-0012": "1d56678b134c7649",
+  "m-dupont-aignan-0016": "8950b610f0e85355",
   "m-dupont-aignan-0017": "327e6950da2e6f79",
   "m-dupont-aignan-0021": "331563d8f4d116f8",
   "m-dupont-aignan-0312": "fd987dca75fbfa89",
@@ -8194,16 +9244,29 @@
   "m-dupont-aignan-0588": "d4efe08bd9949d75",
   "m-dupont-aignan-0842": "86552aea50337de4",
   "m-dupont-aignan-0893": "422cfeb81f29ffec",
+  "m-dupont-aignan-0900": "f754bb17d0b1145d",
+  "m-dupont-aignan-0934": "22ae295b5de5fa69",
   "m-dupont-aignan-1024": "187c4a63c881e61b",
   "m-dupont-aignan-1087": "cd4d931af4e771f3",
+  "m-kazib-0001": "fc7ce57cb47275c5",
+  "m-kazib-0006": "f4fc1a2ddca31c5f",
+  "m-kazib-0012": "6d6d9e9ad244e199",
+  "m-kazib-0013": "579cd81234751d4f",
   "m-le-pen-0007": "97e6f1a5c38e408b",
   "m-le-pen-0094": "94298578cc8ca9ca",
   "m-le-pen-0124": "bf9ac98ffb31326e",
   "m-le-pen-0297": "c834c62f1211abd8",
   "m-lisnard-0087": "0c1eb539a5db3f0b",
+  "m-lisnard-0088": "56d2a458baa0c249",
   "m-lisnard-0104": "5cd5d3c5426bcf89",
   "m-lisnard-0155": "56fef85933baecef",
+  "m-lisnard-0302": "a2f0bca08554fe48",
+  "m-lisnard-0368": "544874b04ddf4604",
   "m-lisnard-0463": "c9c3f7ea874686cf",
+  "m-lisnard-0465": "7daac479e3ace4b8",
+  "m-lisnard-0511": "629c07932a206a82",
+  "m-lisnard-0605": "1369848ba81de307",
+  "m-lisnard-0606": "d3876b922169df4c",
   "m-melenchon-0047": "1b452496b63dffb0",
   "m-melenchon-0116": "0fab3992f9e8f6a0",
   "m-melenchon-0135": "37c7a3788c5a1576",
@@ -8212,8 +9275,11 @@
   "m-melenchon-0302": "fa0e179d17467673",
   "m-melenchon-0517": "4515e28a2119eb53",
   "m-melenchon-1451": "2019643c35530755",
+  "m-philippe-0003": "f1a98ea9bd5737ee",
   "m-philippe-0009": "5239f95e540abf58",
   "m-philippe-0011": "ce53b88791cc6f91",
+  "m-philippe-0018": "47a619d4fd00d77e",
+  "m-philippe-0019": "3e381d8c2e8fa22a",
   "m-philippe-0029": "de5dcb43a6cdc064",
   "m-philippe-0030": "23a7eb3134ec619f",
   "m-philippe-0035": "9ffa5a01913d783b",
@@ -8226,28 +9292,50 @@
   "m-philippe-0083": "9364d38f31e857f7",
   "m-philippe-0086": "4260bf83d36461d5",
   "m-philippe-0087": "06485dc38ab780b2",
+  "m-philippe-0127": "5a0d49b9c3cc5e07",
+  "m-philippe-0140": "a8df837b80ee91e5",
   "m-philippe-0145": "6376d9a762b73695",
   "m-philippe-0170": "1899499bedae5287",
   "m-philippe-0184": "9b1f069e816db670",
   "m-philippe-0189": "266e0a67c710ab9e",
   "m-philippe-0195": "3bc2794432714079",
   "m-philippe-0210": "929a399def49ca7e",
+  "m-philippe-0216": "9f92c3bc2caba397",
   "m-philippe-0232": "478208ea82b981f8",
-  "m-philippe-0247": "1603e444d263317e",
+  "m-philippe-0233": "7db7639cc5953977",
+  "m-philippe-0247": "d6a108378bf4359b",
+  "m-philippe-0249": "d6d5bd4011f20ab8",
   "m-philippe-0252": "fa284c59add87924",
   "m-philippe-0253": "1b350e10bb70e35f",
   "m-philippe-0256": "488f5d8fb22d1606",
-  "m-philippe-0258": "ed9e0d3d63ae593a",
+  "m-philippe-0258": "60d1a7af2f2fc59c",
   "m-philippe-0259": "a8ae256de8f66a3a",
   "m-philippe-0266": "b68a8fa37e7a6b1d",
   "m-philippe-0280": "8402dfd540764378",
+  "m-philippe-0282": "bea9de011af5b3d6",
   "m-philippe-0342": "b690f65c5345fda3",
+  "m-philippe-0349": "4833535d142b8b06",
   "m-philippe-0382": "f327d110e602c602",
   "m-philippe-0391": "0533ae72f77c9359",
   "m-philippe-0396": "3980ef1dc30f99e2",
+  "m-philippe-0444": "95eed812b38b9a14",
   "m-philippe-0447": "c3aa78d4074ea129",
+  "m-philippe-0492": "9cf3f9b34e32411c",
   "m-philippe-0494": "3bcbc042d698e6b9",
   "m-philippe-0504": "87d248a6f0cedeb7",
+  "m-philippe-0533": "f6025071a8eceecb",
+  "m-philippe-0582": "4833535d142b8b06",
+  "m-philippe-0583": "cd3eb8ea6211bfed",
+  "m-philippe-0585": "8a1b99161f73927f",
+  "m-philippe-0587": "142b26988c8b4ed9",
+  "m-philippe-0588": "56ab895e35554c37",
+  "m-philippe-0589": "737af912666cb3e5",
+  "m-philippe-0590": "2a34d4fe3bd81fd7",
+  "m-philippe-0596": "e3e754b5569ab368",
+  "m-philippe-0604": "368b8565233dd762",
+  "m-philippe-0606": "2bdfe2416cfa936d",
+  "m-philippe-0607": "3fc6c5aca739be44",
+  "m-philippe-0609": "fb64b5d158ac33ab",
   "m-philippot-0007": "b28dc956821a430d",
   "m-retailleau-0024": "c87763a78cb97f93",
   "m-retailleau-0160": "3378fbc3c03a76f4",
@@ -8264,6 +9352,7 @@
   "m-retailleau-0746": "975ea1f4acc40739",
   "m-retailleau-0747": "43118ef605a7b8bd",
   "m-retailleau-0974": "9d901d300838de97",
+  "m-roussel-0109": "48ae16d8a3a80a93",
   "m-roussel-0202": "8084b6c9481d6015",
   "m-roussel-0361": "f5b8e1f10462a2de",
   "m-roussel-0367": "b2b1fdb03bc15083",
@@ -8274,7 +9363,9 @@
   "m-roussel-1009": "b180b32c275bacb5",
   "m-roussel-1010": "70bd494e534c6de9",
   "m-roussel-1051": "096d49a060ced9c9",
+  "m-roussel-1083": "051dbd28f3833bf7",
   "m-ruffin-0176": "81c6f98b25f21338",
+  "m-ruffin-0206": "15025ac675a76f2a",
   "m-ruffin-0277": "b7c4bd44390d9c21",
   "m-ruffin-0323": "e1d9117e19d1b26a",
   "m-ruffin-0363": "549f9189cffd1499",
@@ -8284,6 +9375,7 @@
   "m-ruffin-0518": "0ea1ed2a98802bc3",
   "m-ruffin-0606": "35a69ab5a69cf66d",
   "m-ruffin-0645": "e668db6c443be86c",
+  "m-ruffin-0754": "b384b2c077173400",
   "m-tondelier-0194": "27aab93180fc6202",
   "m-tondelier-0638": "e91cae53fd571d94",
   "m-tondelier-0651": "1d7e24f0c7d752fa",
@@ -8309,8 +9401,11 @@
   "m-villepin-0269": "f4cc68c80fef46be",
   "m-villepin-0299": "a969216b64e79b0c",
   "m-villepin-0322": "07dba3b3ad421f6e",
+  "m-villepin-0324": "1c1b55c60c1d9003",
+  "m-villepin-0352": "f998061a885e4073",
   "m-villepin-0571": "a593f29cec3b4ebf",
   "m-villepin-0598": "d3071fed1fdb4dec",
+  "m-villepin-0599": "986377ddb76daa0c",
   "m-villepin-0600": "1b1a1adb76aa9fee",
   "m-villepin-0616": "4122cee4dab8d3ba",
   "m-villepin-0622": "9d904f6f7ec8e594",
@@ -8320,17 +9415,24 @@
   "m-villepin-0629": "c77066312a0227ab",
   "m-villepin-0638": "af81d01226ce7785",
   "m-villepin-0641": "43fc7b6831b9061a",
+  "m-villepin-0719": "72f60785c9f91659",
   "m-villepin-0758": "faafca2828b55515",
+  "m-villepin-0759": "3c71fba058aa4f4c",
+  "m-villepin-0760": "8ecd529bc79dfd38",
   "m-villepin-0764": "a8edc00189ae334e",
   "m-villepin-0771": "acd507e0ba86fd85",
   "m-villepin-0784": "23ed7676843154fd",
+  "m-villepin-0789": "d5b5ad061a35e158",
   "m-villepin-0826": "81fb16af61bbe48c",
+  "m-villepin-0842": "8abe414b18bd7073",
   "m-villepin-0857": "df12e8f369569afd",
   "m-villepin-0929": "e4cf43611fad720b",
   "m-villepin-0962": "08914aa7830045ed",
+  "m-villepin-0976": "8ab7e872046c4c85",
   "m-villepin-0986": "bf1e3f6b41bdba49",
   "m-villepin-1073": "7926b7b17db08677",
   "m-villepin-1085": "4b2625cec53f5ee3",
+  "m-villepin-1152": "8290ad1df13cf53a",
   "m-zemmour-0042": "de4126c35ff0c099",
   "m-zemmour-0043": "5c283e986f388d90",
   "m-zemmour-0071": "2d9e0208f907dac2",

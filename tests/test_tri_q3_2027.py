@@ -214,6 +214,18 @@ class TriTests(unittest.TestCase):
         TQ.annuler(self.c)
         self.assertEqual(roles.read_bytes(), avant)
 
+    def test_un_rattachement_tombe_se_voit_et_peut_etre_garde(self):
+        f, base = self.c["donnees"] / "roles_propositions_2027.json", B.lire_json(self.c["base"])
+        x = B.lire_json(f)   # la 6 renvoie à la 1, lue avant que son texte change
+        x["roles"][U[5]].update(vers=[U[0]], textes={U[0]: "ancien", U[5]: x["roles"][U[5]]["textes"][U[5]]})
+        B.ecrire_json(f, x)
+        self.executer_reference()
+        r = TQ.appliquer(self.c, tri(), ecrire=False)
+        self.assertEqual((r["rattachements_tombes"], r["comptent"]), ({U[5]: f"texte changé : {U[0]}"}, 5))
+        t = TQ.marquer(tri(roles={U[5]: {"role": "reprise", "vers": [U[0]], "raison": "toujours vrai"}}), base, B.lire_json(self.c["export"]))
+        r = TQ.appliquer(self.c, t)
+        self.assertEqual((r["rattachements_tombes"], r["comptent"], self.lignes()[U[5]]["rv"]), ({}, 4, U[0]))
+
     def test_rattachement_sans_fiche_qui_porte_l_engagement(self):
         roles = self.c["donnees"] / "roles_propositions_2027.json"
         avant = (roles.read_bytes(), self.octets())

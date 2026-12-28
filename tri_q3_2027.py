@@ -9,8 +9,9 @@ Pour chaque proposition de `donnees/tri_q3_2027.json` :
 - rattacher : elle paraît, avec sa source et sa citation, mais renvoie à la fiche qui compte (`role`, `vers` : roles_2027) et ne pèse pas ;
 - toute autre valeur : rien ne change.
 « nouveau », « publier » et « rattacher » sont des décisions « tri », jamais « validation » : la fiche ne dit pas qu'une personne a relu.
-`separees` : un engagement écrasé par un autre dans la même fiche redevient une fiche. `roles` : rattachements à changer. `acceptes` : phrases qui
-peuvent ne plus être citées, avec la raison ; toute autre phrase perdue (conservation_2027) arrête l'application.
+`separees` : un engagement écrasé par un autre dans la même fiche redevient une fiche. `roles` : rattachements à changer, ou à garder malgré un
+texte reformulé ; `rattachements_tombes`, dans le résultat, dit ceux qui ne tiennent plus. `acceptes` : phrases qui peuvent ne plus être citées,
+avec la raison ; toute autre phrase perdue (conservation_2027) arrête l'application.
 
 Chaque décision garde l'empreinte de ce qui a été lu (`vu`). Si la base a changé depuis, `plan` dit quelles décisions sont à reprendre et lesquelles
 manquent, et rien ne s'applique. Une décision `a_confirmer` par Olivier arrête aussi l'application.
@@ -303,6 +304,8 @@ def appliquer(c: dict[str, Path], tri: dict[str, Any], ecrire: bool = True) -> d
 
     def controle(neuve: dict[str, Any], apres: dict[str, Any]) -> None:
         nombres.update(verifier(sans, json.loads(json.dumps(apres, ensure_ascii=False)), tri, neuve, nouvelles, textes))
+        if tmp.get("roles"):   # un texte reformulé fait tomber un rattachement : la fiche pèserait de nouveau, sans que personne l'ait décidé
+            nombres["rattachements_tombes"] = RO.valables(RO.charger(tmp["roles"]), neuve, {r["id"] for r in apres["proposals"]})[1]
         if not ecrire:
             raise Plan
     try:
