@@ -63,8 +63,8 @@ Préparée le 2026-12-28, pas déposée : `python extension_2027.py publique`. E
 
 ## Ce qu'elle garantit
 
-- **Elle n'envoie rien** sur la personne ou sa lecture. Son seul appel à un serveur est la demande d'un PDF que la personne ouvre, à celui qui le publie. La politique de sécurité interdit tout autre serveur au lecteur, et tous au panneau et à la liste.
-- **Une permission à l'installation**, le panneau latéral. L'accès aux hôtes des PDF est demandé plus tard, un par un. Son script n'agit que sur les sites de sa liste. Le navigateur annonce quand même qu'elle peut lire et modifier ces sites : c'est vrai, il faut ça pour entourer le texte.
+- **Elle n'envoie rien** sur la personne ou sa lecture. Deux appels à un serveur seulement : les données de l'Atlas, les mêmes pour tous, à heure fixe ([détail](extension_donnees_2027.md)), et un PDF que la personne ouvre, à celui qui le publie. La politique de sécurité interdit tout autre serveur.
+- **Deux permissions à l'installation**, le panneau latéral et une minuterie. L'accès aux hôtes des PDF est demandé plus tard, un par un. Son script n'agit que sur les sites de sa liste. Le navigateur annonce quand même qu'elle peut lire et modifier ces sites : c'est vrai, il faut ça pour entourer le texte.
 - **Le site garde tout** : liens, formulaires, scripts, demandes de cookies, sélection du texte. Elle ajoute deux éléments à la page, dans des arbres fermés, et ne change ni les mots ni les balises.
 - **Aucun document de candidat dans le dossier** : les citations déjà publiées. Quelques mots autour (44 lettres de chaque côté) ne sont gardés que si la citation ne suffit pas : 545 passages sur 15 605. Mesuré sur une page de chacun des 19 sites : 2 contours perdus sur plus de 2 300.
 - **La fiche et les contours sont ceux de l'Atlas**, copiés tels quels à l'assemblage ; un test le vérifie.
@@ -74,7 +74,7 @@ Préparée le 2026-12-28, pas déposée : `python extension_2027.py publique`. E
 
 - Chrome et Edge sur ordinateur. Firefox demande un autre panneau, pas essayé. Sur iPhone, il faudrait passer par une application.
 - Une extension ne dessine pas dans le lecteur de PDF du navigateur : un PDF ouvert directement sur le site d'un candidat n'a pas de contours. Il faut l'ouvrir depuis le panneau ou la liste.
-- Les données datent de l'assemblage. Une extension publiée devrait être mise à jour à chaque nouvel export, ou aller les chercher, ce qu'elle ne fait pas aujourd'hui.
+- Un nouveau site de candidat demande une nouvelle version de l'extension ; les données, non.
 - Un site peut remarquer que deux éléments ont été ajoutés à sa page.
 - Pour aller à un passage rangé dans un volet fermé du site, elle ouvre ce volet, comme le ferait un clic.
 - Peu de monde installera une extension : elle complète le site, elle ne le remplace pas.
@@ -88,6 +88,8 @@ Demandé par Olivier le 2026-12-28 : « Lecteur, contours et miroir pour les PDF
 - **Liste fermée** : 79 PDF, 18 hôtes (`HOTES_PDF`, dans `pages_candidats_2027.py`, que montre aussi la page de confidentialité). Le lecteur reçoit une clé, jamais une adresse. `plan` signale un hôte absent.
 - **Le reste ne change pas** : mêmes contours, même panneau, même fiche, miroir avec un site ou un autre PDF.
 - **La recherche est exacte**, sur la page connue puis dans les autres. Sinon pas de contour, et le panneau dit pourquoi : répétée, absente, page sans texte, mots qui ne se voient pas.
+
+- **Zoom** : de 50 à 500 %, avec « − », « + », « Largeur », Ctrl + molette ou Ctrl et + ou −. Le texte est redessiné net jusqu'à environ 340 % ; au-delà, il s'adoucit un peu.
 
 `lecteur.js` tient le rôle d'`agent.js` pour des pages dessinées par PDF.js (`web/programme_direct/pdf.js`, commun avec la page de lecture).
 

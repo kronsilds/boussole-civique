@@ -7,3 +7,4 @@ ul{margin:0;padding:0;list-style:none}li{padding:4px 0;border-bottom:1px solid v
 li small{display:block;color:var(--gris);font-size:12px;overflow-wrap:anywhere}
 button{padding:5px 0;border:0;background:none;color:var(--texte);font:inherit;font-size:13px;text-decoration:underline;text-decoration-color:var(--trait);text-underline-offset:3px;cursor:pointer}
 .note{margin:14px 0 0;font-size:12px;color:var(--gris)}[hidden]{display:none!important}
+.etat{margin:12px 0 0;font-size:12.5px;line-height:1.5}.etat button{font:inherit;min-height:26px;padding:2px 10px;border:1px solid currentColor;border-radius:8px;background:none;color:inherit;cursor:pointer}.etat button:disabled{opacity:.6;cursor:default}

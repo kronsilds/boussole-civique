@@ -1072,7 +1072,7 @@ def page_confidentialite(adresse: str | None) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Confidentialité de l’extension de navigateur | Atlas des programmes 2027</title>
-<meta name="description" content="Ce que l’extension de navigateur de l’Atlas des programmes lit, et ce qu’elle ne fait pas : elle n’envoie rien et n’enregistre rien.">
+<meta name="description" content="Ce que l’extension de navigateur de l’Atlas des programmes lit, et ce qu’elle ne fait pas : elle n’envoie rien de ce que vous faites.">
 <meta name="robots" content="noindex">
 {canonique}{THEME_TETE}
 <link rel="stylesheet" href="/web/constellation/polices.css">
@@ -1082,7 +1082,7 @@ def page_confidentialite(adresse: str | None) -> str:
 {bandeau(CONFIDENTIALITE)}
 <main>
 <div class="tete"><h1>Confidentialité de l’extension de navigateur</h1><p>« Atlas des programmes 2027 ». Version du 28 décembre 2026.</p></div>
-<p><b>En bref : l’extension n’envoie rien, n’enregistre rien et ne vous suit pas.</b> Tout ce dont elle a besoin est dans son dossier, sur votre appareil.</p>
+<p><b>En bref : l’extension n’envoie rien de ce que vous lisez ou faites, n’en garde rien et ne vous suit pas.</b> Elle travaille avec des données de l’Atlas rangées sur votre appareil, les mêmes pour tout le monde.</p>
 <h2>À quoi elle sert</h2>
 <p>À une seule chose : lire les programmes sur les sites des candidats à l’élection présidentielle de 2027, avec les repères de l’Atlas. Sur une page qu’elle connaît, elle entoure les propositions déjà relevées par l’Atlas ; un clic ouvre leur fiche dans le panneau latéral du navigateur.</p>
 <h2>Ce qu’elle lit</h2>
@@ -1092,26 +1092,34 @@ def page_confidentialite(adresse: str | None) -> str:
 <li><b>Les programmes en PDF que vous ouvrez dans l’extension,</b> chez ceux qui les publient : {pdf}. Votre navigateur demande le document directement à ce site, comme si vous l’ouvriez vous-même : ce site voit cette demande, l’Atlas non.</li>
 </ul>
 <p>Tout cela reste dans la mémoire du navigateur, le temps d’afficher la page et le panneau. Rien n’est transmis à l’Atlas, au candidat ni à personne d’autre.</p>
+<h2>Ce qu’elle télécharge</h2>
+<p>Les données publiques de l’Atlas (propositions, citations, sujets, axes) changent plus souvent que l’extension. Elle demande donc à atlasdesprogrammes.fr s’il y en a de nouvelles : au démarrage du navigateur, toutes les six heures quand il est ouvert, et quand vous cliquez sur « Actualiser ».</p>
+<ul>
+<li><b>C’est toujours la même demande,</b> à deux adresses fixes : un petit fichier qui donne la date des données, puis, si elles ont changé, toutes les données d’un coup, pour tous les candidats.</li>
+<li><b>Elle ne dépend jamais d’une page que vous ouvrez,</b> et ne dit ni quel site, ni quel candidat, ni quel programme vous consultez. Elle part sans cookie, sans identifiant et sans adresse de page.</li>
+<li><b>Comme pour toute visite d’un site,</b> notre serveur reçoit l’adresse IP et les informations techniques que le navigateur joint à une demande, dont l’identifiant public de l’extension, le même pour tous. Des journaux techniques ordinaires peuvent en garder la trace. Elles ne servent pas à vous suivre.</li>
+<li><b>Ces données restent sur votre appareil,</b> avec la date de la dernière vérification. Elles sont contrôlées avant d’être utilisées et ne contiennent aucun programme à exécuter. Elles disparaissent avec l’extension.</li>
+</ul>
 <h2>Ce qu’elle ne fait pas</h2>
 <ul>
-<li>Elle n’envoie aucune donnée sur vous ou sur ce que vous lisez. Sa politique de sécurité lui interdit de joindre un autre serveur que ceux des PDF nommés plus haut.</li>
-<li>Elle n’enregistre rien : ni historique, ni préférence, ni cookie, ni identifiant.</li>
+<li>Elle n’envoie aucune donnée sur vous ou sur ce que vous lisez. Sa politique de sécurité ne lui permet de joindre que l’adresse des données de l’Atlas et les sites des PDF nommés plus haut.</li>
+<li>Elle n’enregistre rien sur vous : ni historique, ni préférence, ni cookie, ni identifiant.</li>
 <li>Elle ne mesure pas son usage et n’affiche aucune publicité.</li>
 <li>Elle ne lit pas ce que vous écrivez dans les formulaires et ne répond pas aux demandes de cookies à votre place.</li>
 <li>Elle n’agit sur aucun autre site, et ne connaît ni votre historique ni l’adresse de vos autres onglets.</li>
 </ul>
 <h2>Ce que votre navigateur annonce</h2>
-<p>À l’installation, il prévient que l’extension peut lire et modifier les données de ces sites. C’est exact : il faut lire le texte pour y retrouver une citation, et ajouter un contour pour l’entourer. Les mots et les balises du site ne sont pas changés. Une autre autorisation sert à ouvrir le panneau latéral. Pour un PDF, il vous demande votre accord la première fois, site par site ; vous pouvez le retirer dans les réglages de l’extension.</p>
+<p>À l’installation, il prévient que l’extension peut lire et modifier les données de ces sites. C’est exact : il faut lire le texte pour y retrouver une citation, et ajouter un contour pour l’entourer. Les mots et les balises du site ne sont pas changés. Deux autres autorisations servent à ouvrir le panneau latéral et à vérifier les données à heure fixe. Pour un PDF, il vous demande votre accord la première fois, site par site ; vous pouvez le retirer dans les réglages de l’extension.</p>
 <h2>Les liens que vous ouvrez</h2>
 <p>Un lien ne s’ouvre que si vous cliquez. Vous êtes alors sur un site ordinaire, avec ses propres règles : celui du candidat, ou l’Atlas, dont les règles sont dans les <a href="/#mentions">mentions légales</a>. Le miroir ouvre de la même façon la page d’un second candidat que vous avez choisi.</p>
 <h2>Installation et mises à jour</h2>
-<p>Elles passent par le magasin d’extensions de votre navigateur, selon ses règles. Il nous donne des nombres globaux, comme le nombre d’installations, sans dire qui l’utilise.</p>
+<p>Elles passent par le magasin d’extensions de votre navigateur, selon ses règles. Il nous donne des nombres globaux, comme le nombre d’installations, sans dire qui l’utilise. Les données de l’Atlas, elles, se mettent à jour entre deux versions ; ajouter un site à la liste demande une nouvelle version.</p>
 <h2>Usage limité des données</h2>
 <p>L’usage des informations auxquelles l’extension accède respecte le règlement du Chrome Web Store sur les données des utilisateurs, y compris ses exigences d’usage limité. Elles ne sont ni vendues, ni transmises, ni utilisées pour autre chose que l’affichage décrit ci-dessus.</p>
 <h2>Qui en répond</h2>
 <p>L’éditeur de l’Atlas des programmes : <a href="mailto:contact@atlasdesprogrammes.fr">contact@atlasdesprogrammes.fr</a>, <a href="/#mentions">mentions légales</a>. L’Atlas est un projet indépendant, sans lien avec un candidat, un parti, un média ou une institution. Les sites des candidats ne participent pas à cette extension. Si elle devait un jour lire ou envoyer autre chose, cette page serait changée et datée avant.</p>
 <h2 lang="en">In English</h2>
-<p lang="en">This extension outlines, on the listed French presidential candidates’ websites, the proposals already recorded by the Atlas, and shows their details in the browser side panel. It reads the address and text of those pages locally, only to find the quotations. When you open a PDF programme, your browser requests it directly from its publisher, after asking for your permission. It does not collect, store, transmit, share or sell any user data. The use of information it accesses complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+<p lang="en">This extension outlines, on the listed French presidential candidates’ websites, the proposals already recorded by the Atlas, and shows their details in the browser side panel. It reads the address and text of those pages locally, only to find the quotations. When you open a PDF programme, your browser requests it directly from its publisher, after asking for your permission. At browser start-up and every six hours, never because of a page you visit, it checks atlasdesprogrammes.fr for a newer copy of the Atlas public data: one identical file for all users, requested without cookies or identifiers. Ordinary server logs may record that request, with your IP address. It does not collect, store, transmit, share or sell any user data. The use of information it accesses complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
 </main>
 </body>
 </html>

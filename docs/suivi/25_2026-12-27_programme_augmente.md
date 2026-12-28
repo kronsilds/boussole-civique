@@ -105,6 +105,8 @@ Olivier voulait montrer les vraies pages en public, par un relais sur le serveur
 
 **PDF d'origine (même jour, à la demande d'Olivier)** : l'extension a son lecteur. Il demande le PDF à celui qui le publie, après accord de la personne, et le montre avec les contours, le panneau et le miroir ; l'Atlas n'en sert aucune copie. Page de confidentialité et textes du magasin mis à jour. Essayé sur un PDF de chacun des 18 hôtes : 17 lus, un disparu (404). En local, rien de publié.
 
+**Données séparées du code (même jour, validé par Olivier)** : l'extension (1.1.0, bêta) prend ses données dans un lot unique et daté que l'Atlas pourra publier, contrôlé puis rangé en une fois ; coupure, erreur ou refus gardent les données d'avant. Mini guide : [extension_donnees_2027.md](../notes/extension_donnees_2027.md). Zoom du lecteur de PDF rendu visible (pourcentage, largeur, Ctrl + molette). Rien n'est en ligne : le paquet du site ne prend ces données qu'avec `--extension`.
+
 Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/extension_2027.md).
 
 ## Choix faits, réversibles

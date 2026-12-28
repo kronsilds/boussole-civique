@@ -3,11 +3,14 @@
 Aucun reseau : le site est fabrique et repondu par le navigateur de test. Les tests d'interface demandent un Chromium complet (celui de
 Playwright, ou PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH) ; sans lui, ils sont sautes."""
 import gzip
+import hashlib
+import http.server
 import json
 import os
 import re
 import shutil
 import tempfile
+import threading
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -39,6 +42,7 @@ AUTRE = """<!doctype html><html lang="fr"><head><title>Autre</title></head><body
 class Dossier(unittest.TestCase):
     PUBLIQUE = False
     ACCORD = True
+    CHEZ = ATLAS   # adresse de l'Atlas dans l'extension chargee
 
     @classmethod
     def setUpClass(cls):
@@ -52,12 +56,18 @@ class Dossier(unittest.TestCase):
         X.ecrire(cls.dir / PR.LISTE, {**liste, "documents": [*liste["documents"], autre]})
         cls.cles["autre"] = autre["cle"]
         X.generer(cls.dir)
+        d = PR.lire(cls.dir / EX.EXPORT)
+        cls.piege = json.dumps(d).encode()   # un titre y porte une balise
+        d = json.loads(json.dumps(d).replace("<img src=x onerror=PIRATE=1>", "<b class=x>PIRATE</b>"))   # inoffensif : ecrit comme du texte
+        X.ecrire(cls.dir / EX.EXPORT, {**d, "meta": {**d["meta"], "genere_le": "2026-12-20T08:00:00+00:00"}})
         with unittest.mock.patch.object(EX, "SITES", ("exemple.invalid",)), unittest.mock.patch.object(EX, "HOTES_PDF", ("exemple.invalid",)):
-            cls.fichiers = EX.fichiers(cls.dir, ("exemple.invalid",), ATLAS)
+            cls.fichiers = EX.fichiers(cls.dir, ("exemple.invalid",), cls.CHEZ)
+            cls.lot = json.loads(gzip.decompress(cls.fichiers["donnees/lot.json.gz"]))
             # celle des magasins, avec les donnees du site public et non celles du dossier
             export = PR.lire(cls.dir / EX.EXPORT)
-            cls.en_ligne = json.dumps({**export, "meta": {**export["meta"], "genere_le": "2026-12-24T18:33:07+00:00"}, "proposals": [p for p in export["proposals"] if p["id"] != "m-b-1"]}).encode()
+            cls.en_ligne = json.dumps({**export, "meta": {**export["meta"], "genere_le": "2026-12-24T18:33:07+00:00"}, "proposals": [p for p in export["proposals"] if "m-b-1" not in (p["id"], p.get("rv"))]}).encode()
             cls.publique = EX.fichiers(cls.dir, ("exemple.invalid",), ATLAS, cls.en_ligne, True)
+            cls.lot_public = json.loads(gzip.decompress(cls.publique["donnees/lot.json.gz"]))
         cls.ext = cls.dir / "extension"
         contenus = dict(cls.publique if cls.PUBLIQUE else cls.fichiers)
         if cls.ACCORD:   # le navigateur de test ne sait pas repondre a la demande d'autorisation : la voici donnee d'avance
@@ -68,9 +78,9 @@ class Dossier(unittest.TestCase):
 
 
 class ContenuTests(Dossier):
-    def test_une_seule_permission_et_seulement_les_sites_choisis(self):
+    def test_deux_permissions_et_seulement_les_sites_choisis(self):
         m = json.loads(self.fichiers["manifest.json"])
-        self.assertEqual(m["permissions"], ["sidePanel"])
+        self.assertEqual(m["permissions"], ["alarms", "sidePanel"])
         self.assertEqual([c["matches"] for c in m["content_scripts"]], [["https://exemple.invalid/*", "https://www.exemple.invalid/*"]])
         self.assertEqual(m["side_panel"], {"default_path": "panneau.html"})
         for cle in ("host_permissions", "optional_permissions", "web_accessible_resources", "externally_connectable"):
@@ -79,7 +89,7 @@ class ContenuTests(Dossier):
         self.assertIn("default-src 'none'", csp)
         # les hotes des PDF, et eux seuls : demandes au visiteur le moment venu, jamais a l'installation, et fermes au panneau et a la liste
         self.assertEqual(m["optional_host_permissions"], ["https://exemple.invalid/*", "https://www.exemple.invalid/*"])
-        self.assertIn("connect-src 'self' https://exemple.invalid https://www.exemple.invalid;", csp)
+        self.assertIn("connect-src 'self' https://atlas.invalid/extension/donnees/1/ https://exemple.invalid https://www.exemple.invalid;", csp)
         self.assertNotRegex(csp, r"http:|\*|'unsafe-eval'")
         for page in ("panneau.html", "pages.html"):
             self.assertIn("content=\"connect-src 'self'; script-src 'self'\"", self.fichiers[page].decode(), page)
@@ -89,19 +99,25 @@ class ContenuTests(Dossier):
         """Le script du site n'a aucun moyen d'envoyer ; ceux de l'extension ne lisent que ses propres fichiers."""
         reseau = r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image\b|importScripts|\beval\s*\(|new Function"
         self.assertNotRegex(self.fichiers["contenu.js"].decode(), reseau)
-        for nom in ("fond.js", "panneau.js", "pages.js"):
-            code = self.fichiers[nom].decode()
-            for appel in re.findall(r"fetch\(([^)]*)\)?", code):
-                self.assertRegex(appel, r'^(chrome\.runtime\.getURL\(f|f|"donnees/[\w.]+")$', nom)
-            self.assertNotRegex(code.replace("fetch(", ""), reseau, nom)
+        for nom in ("panneau.js", "pages.js", "porte.js"):
+            self.assertNotRegex(self.fichiers[nom].decode(), reseau, nom)
+        self.assertEqual(re.findall(r"fetch\(([^)]*\))", self.fichiers["coffre.js"].decode()), ['moi("donnees/manifeste.json")', 'moi("donnees/lot.json.gz")'])
+        # une seule demande sort, vers une adresse fixe, sans cookie ni page d'origine ni renvoi ailleurs
+        lot = self.fichiers["lot.js"].decode()
+        self.assertEqual(re.findall(r"fetch\(([^,)]*)", lot), ["chrome.runtime.getURL(\"donnees/manifeste.json\"", "ICI + nom"])
+        self.assertIn('credentials: "omit", referrerPolicy: "no-referrer", redirect: "error"', lot)
+        self.assertEqual(re.findall(r"demander\(\"([^\"]+)\"", lot), ["manifeste.json", "lot.json.gz"])
+        self.assertEqual(re.findall(r"importScripts\((.*)\)", self.fichiers["fond.js"].decode()), ['"adresse.js", "coffre.js", "lot.js"'])
+        self.assertNotIn("lot.js", self.fichiers["panneau.html"].decode() + self.fichiers["pages.html"].decode() + self.fichiers["lecteur.html"].decode())
+        self.assertNotRegex(lot + self.fichiers["coffre.js"].decode() + self.fichiers["fond.js"].decode(), r"innerHTML|\beval\s*\(|new Function|XMLHttpRequest|sendBeacon")
 
     def test_aucun_document_de_candidat_dans_le_dossier(self):
         """Des citations deja publiees et quelques mots autour ; ni la page archivee, ni une image, ni un PDF."""
         self.assertFalse([n for n in self.fichiers if n.endswith((".html", ".pdf", ".bin", ".webp", ".jpg")) and n not in ("panneau.html", "pages.html", "lecteur.html")])
-        tout = b"".join(v for n, v in self.fichiers.items() if n.startswith("donnees/pages"))
+        tout = json.dumps({k: v for k, v in self.lot.items() if k != "atlas"}, ensure_ascii=False).encode()
         for ailleurs in ((X.SUITE[3:78] * 2).encode(), b"tiers.invalid", b"href="):
             self.assertNotIn(ailleurs, tout)
-        d = json.loads(self.fichiers[f"donnees/pages/{self.cles['web']}.json"])
+        d = self.lot["documents"][self.cles["web"]]
         self.assertEqual(set(d), {"cle", "titre", "url", "collecte", "candidat", "propositions"})
         self.assertLessEqual({k for p in d["propositions"] for k in p}, {"id", "title", "ro", "ref", "sans", "f"})
         self.assertLessEqual({k for p in d["propositions"] for f in p["f"] for k in f}, {"q", "av", "ap"})
@@ -113,11 +129,15 @@ class ContenuTests(Dossier):
         code = self.fichiers["contenu.js"].decode()
         for f in EX.COMMUNS:
             self.assertIn((ICI / f).read_text(encoding="utf-8").replace('"use strict";', "", 1), code, f)
-        self.assertEqual(gzip.decompress(self.fichiers["donnees/atlas.json.gz"]), (self.dir / "donnees/donnees_interface_2027.json").read_bytes())
+        # les fiches : celles de l'export, dans les seuls champs que la fiche montre
+        export = json.loads((self.dir / "donnees/donnees_interface_2027.json").read_bytes())
+        self.assertEqual(self.lot["atlas"]["proposals"], [{k: v for k, v in x.items() if k in EX.CHAMPS} for x in export["proposals"]])
+        self.assertEqual(set(self.lot["atlas"]), {"meta", "schema", "themes", "sous_themes", "candidates", "proposals"})
+        self.assertFalse({"ctx", "cx", "original", "tb"} & EX.CHAMPS)
         self.assertNotRegex(self.fichiers["panneau.html"].decode(), r"<script(?![^>]*\bsrc=)")
 
     def test_les_pages_se_retrouvent_par_leur_adresse(self):
-        p = json.loads(self.fichiers["donnees/pages.json"])
+        p = self.lot
         self.assertEqual(set(p["adresses"].values()), {self.cles["web"], self.cles["delta"], self.cles["autre"]})   # jamais le PDF
         for url in ("https://www.exemple.invalid/web/", "https://exemple.invalid/web#haut"):
             self.assertEqual(EX.adresse_nue(url), "exemple.invalid/web")
@@ -126,13 +146,13 @@ class ContenuTests(Dossier):
 
     def test_tous_les_candidats_y_sont_par_leur_site_ou_par_l_atlas(self):
         """Un PDF s'ouvre dans le lecteur de l'extension, qui va le chercher ou il est publie : aucun lien vers une copie."""
-        p = json.loads(self.fichiers["donnees/pages.json"])
+        p = self.lot
         self.assertEqual([c["id"] for c in p["candidats"]], ["a", "b", "d"])
-        self.assertEqual([(x["c"], x["url"], x.get("pdf")) for x in p["pages"] if x["c"] == "a"], [("a", f"lecteur.html?cle={self.cles['pdf']}", 1)])
-        d = json.loads(self.fichiers[f"donnees/pages/{self.cles['pdf']}.json"])
-        self.assertEqual((d["url"], d["origines"]), (f"{SITE}/pdf", ["https://exemple.invalid/*", "https://www.exemple.invalid/*"]))
+        self.assertEqual([(x["c"], x["url"], x.get("pdf")) for x in p["pages"] if x["c"] == "a"], [("a", SITE + "/pdf", 1)])
+        d = self.lot["documents"][self.cles["pdf"]]
+        self.assertEqual(d["url"], f"{SITE}/pdf")
         self.assertTrue(all(f["p"] in (1, 2, 3) for x in d["propositions"] for f in x["f"]))
-        self.assertNotIn(b"/programme/", b"".join(v for n, v in self.fichiers.items() if n.startswith(("donnees/pages", "pages.", "panneau.", "lecteur."))))
+        self.assertNotIn(b"/programme/", b"".join(v for n, v in self.fichiers.items() if n.startswith(("pages.", "panneau.", "lecteur."))) + json.dumps(self.lot).encode())
 
     def test_la_liste_des_sites_couvre_les_documents_prepares(self):
         self.assertEqual(EX.sites_absents(self.dir), ["exemple.invalid"])   # ni site connu, ni hote de PDF connu
@@ -154,13 +174,10 @@ class ContenuTests(Dossier):
 
     def test_de_quoi_choisir_le_second_document(self):
         """Les sujets de chaque page, ceux d'un candidat dans tous ses textes, et ou lire une proposition : des comptes et des identifiants."""
-        pages = {p["cle"]: p for p in json.loads(self.fichiers["donnees/pages.json"])["pages"]}
+        pages = {p["cle"]: p for p in self.lot["pages"]}
         self.assertEqual(pages[self.cles["autre"]]["s"], {"impots": 1})
         self.assertEqual(pages[self.cles["web"]]["s"]["impots"], 4)   # la reprise compte avec sa reference
-        m = json.loads(self.fichiers["donnees/miroir.json"])
-        self.assertEqual(set(m), {"sujets", "propositions"})
-        self.assertEqual((m["sujets"]["d"]["impots"], m["propositions"]["m-d-2"]), (1, [self.cles["autre"]]))
-        self.assertNotIn("sujets", json.loads(self.fichiers[f"donnees/pages/{self.cles['web']}.json"]))
+        self.assertEqual((self.lot["sujets"]["d"]["impots"], self.lot["places"]["m-d-2"]), (1, [self.cles["autre"]]))
 
     def test_les_mots_autour_seulement_s_ils_departagent(self):
         """Une citation qui n'est qu'a un endroit part seule. Sinon, de quoi la situer, et jamais plus que ce qu'ancrage.js compare."""
@@ -173,18 +190,18 @@ class ContenuTests(Dossier):
             self.assertTrue(g["av"].endswith(r["av"]) and g["ap"].startswith(r["ap"]) and r["ap"])
             self.assertLessEqual(max(len(re.sub(r"\s", "", x)) for x in r.values()), EX.MOTS)
         self.assertGreaterEqual(EX.MOTS, int(re.search(r"CONTEXTE = (\d+)", (ICI / "web/programme_direct/ancrage.js").read_text(encoding="utf-8"))[1]))
-        passages = [f for n, v in self.fichiers.items() if n.startswith("donnees/pages/") for p in json.loads(v)["propositions"] for f in p["f"]]
+        passages = [f for d in self.lot["documents"].values() for p in d["propositions"] for f in p["f"]]
         self.assertTrue(any("av" not in f for f in passages))
 
     def test_la_version_publique_ne_dit_que_ce_que_le_site_en_ligne_dit(self):
         m = json.loads(self.publique["manifest.json"])
-        self.assertEqual((m["name"], m["homepage_url"], m["permissions"]), (EX.NOM_PUBLIC, ATLAS + "/", ["sidePanel"]))
+        self.assertEqual((m["name"], m["homepage_url"], m["permissions"]), (EX.NOM_PUBLIC, ATLAS + "/", ["alarms", "sidePanel"]))
         self.assertLessEqual(len(m["description"]), 132)   # limite des magasins
         self.assertNotIn("Chrome", m["name"] + m["description"])   # Edge refuse le nom d'un autre navigateur
-        self.assertEqual(gzip.decompress(self.publique["donnees/atlas.json.gz"]), self.en_ligne)
-        self.assertNotIn(b'"m-b-1"', self.publique["donnees/miroir.json"] + b"".join(v for n, v in self.publique.items() if n.startswith("donnees/pages/")))
-        self.assertIn(b'"m-b-1"', b"".join(v for n, v in self.fichiers.items() if n.startswith("donnees/pages/")))
-        self.assertEqual(self.publique["adresse.js"].decode(), f'const ATLAS = "{ATLAS}";\nconst ETOILE_ATLAS = "{EX.etoile()}";\nconst DONNEES = "24 décembre 2026";\n')
+        self.assertEqual(self.lot_public["instantane"], hashlib.sha256(self.en_ligne).hexdigest())
+        self.assertNotIn('"m-b-1"', json.dumps(self.lot_public))
+        self.assertIn('"m-b-1"', json.dumps(self.lot))
+        self.assertEqual(self.publique["adresse.js"].decode(), f'const ATLAS = "{ATLAS}";\nconst ETOILE_ATLAS = "{EX.etoile()}";\n')
         tout = b"".join(v for n, v in self.publique.items() if not n.startswith(("atlas/", "pdfjs/", "pdf/")) and not n.endswith((".gz", ".png")))
         for interdit in ("127.0.0.1", "localhost", "(essai)", "Essai local"):
             self.assertNotIn(interdit.encode(), tout, interdit)
@@ -194,7 +211,7 @@ class ContenuTests(Dossier):
         vide["proposals"] = [p for p in vide["proposals"] if p["c"] != "d"]
         with unittest.mock.patch.object(EX, "SITES", ("exemple.invalid",)), unittest.mock.patch.object(EX, "HOTES_PDF", ("exemple.invalid",)):
             f = EX.fichiers(self.dir, ("exemple.invalid",), ATLAS, json.dumps(vide).encode(), True)
-        self.assertEqual({p["c"] for p in json.loads(f["donnees/pages.json"])["pages"]}, {"a", "b"})
+        self.assertEqual({p["c"] for p in json.loads(gzip.decompress(f["donnees/lot.json.gz"]))["pages"]}, {"a", "b"})
 
     def test_l_archive_est_celle_du_dossier_et_ne_change_pas_toute_seule(self):
         import zipfile
@@ -208,13 +225,32 @@ class ContenuTests(Dossier):
         """Elle nomme tous les sites, et n'annonce rien de moins que les permissions demandees."""
         page = EX.PC.page_confidentialite("https://atlas.invalid/")
         self.assertEqual([s for s in (*EX.SITES, *EX.HOTES_PDF) if s not in page], [])
-        for mots in ("n’envoie rien, n’enregistre rien", "panneau latéral", "usage limité", "Limited Use", "contact@"):
+        for mots in ("n’envoie rien de ce que vous lisez", "toutes les six heures", "adresse IP", "Elle ne dépend jamais d’une page que vous ouvrez", "panneau latéral", "usage limité", "Limited Use", "contact@"):
             self.assertIn(mots, page)
         self.assertIn(f'href="https://atlas.invalid{EX.PC.CONFIDENTIALITE}"', page)
         for f in ("web/extension/pages.js", "web/extension/panneau.js"):
             self.assertIn(EX.PC.CONFIDENTIALITE, (ICI / f).read_text(encoding="utf-8"))
-        code = "".join(self.fichiers[f].decode() for f in ("contenu.js", "fond.js", "panneau.js", "pages.js", "lecteur.js"))
-        self.assertNotRegex(code.replace(EX.RL.SCRIPTS[-1], ""), r"chrome\.(storage|cookies|history|identity|webRequest)|document\.cookie\s*=|indexedDB\.")
+        code = "".join(self.fichiers[f].decode() for f in ("contenu.js", "fond.js", "panneau.js", "pages.js", "lecteur.js", "coffre.js", "lot.js"))
+        self.assertNotRegex(code.replace(EX.RL.SCRIPTS[-1], ""), r"chrome\.(storage|cookies|history|identity|webRequest)|document\.cookie\s*=")
+        self.assertNotRegex("".join(self.fichiers[f].decode() for f in ("contenu.js", "fond.js", "panneau.js", "pages.js", "lecteur.js")), r"indexedDB\.")   # le coffre seul range
+
+    def test_un_texte_refuse_par_l_extension_arrete_la_publication(self):
+        d = json.loads(self.piege)
+        d["meta"]["genere_le"] = "2026-12-20T08:00:00+00:00"
+        with unittest.mock.patch.object(EX, "SITES", ("exemple.invalid",)), self.assertRaisesRegex(SystemExit, "m-b-4/title"):
+            EX.lot(self.dir, json.dumps(d).encode())
+        regle = (ICI / "web/extension/lot.js").read_text(encoding="utf-8")
+        for morceau in ("javascript|vbscript|data|file|blob|filesystem", "script|iframe|object|embed|svg|img|style|link|meta|base|form"):   # la meme regle des deux cotes
+            self.assertIn(morceau, regle)
+            self.assertIn(morceau, EX.EXECUTABLE.pattern)
+
+    def test_memes_donnees_meme_version(self):
+        """Dans deux processus dont les ensembles n'ont pas le meme ordre : une version qui change toute seule ferait tout retelecharger."""
+        import subprocess, sys
+        code = ("import sys, extension_2027 as E; from pathlib import Path; E.SITES = E.HOTES_PDF = ('exemple.invalid',); r = Path(sys.argv[1]); "
+                "print(E.lot(r, (r / E.EXPORT).read_bytes())['version'])")
+        vues = {subprocess.run([sys.executable, "-c", code, str(self.dir)], cwd=ICI, env={**os.environ, "PYTHONHASHSEED": str(n)}, capture_output=True, text=True, check=True).stdout.strip() for n in (1, 2, 3)}
+        self.assertEqual(vues, {self.lot["version"]})
 
     def test_un_autre_dossier_n_est_jamais_efface(self):
         autre = self.dir / "autre"
@@ -276,13 +312,18 @@ class Navigateur(Dossier):
         executable = os.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH") or pw.chromium.executable_path
         if not Path(executable).is_file():
             raise unittest.SkipTest("Chromium absent, installer le navigateur Playwright ou définir PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
-        cls.ctx = pw.chromium.launch_persistent_context(str(cls.dir / "profil"), executable_path=executable, headless=False, no_viewport=True, locale="fr-FR", args=[
+        cls.lancement = lambda profil: pw.chromium.launch_persistent_context(str(profil), executable_path=executable, headless=False, no_viewport=True, locale="fr-FR", args=[
             "--headless=new", "--screen-info={1900x1000}", "--window-size=1300,900", f"--disable-extensions-except={cls.ext}", f"--load-extension={cls.ext}"])
-        cls.addClassCleanup(cls.ctx.close)
+        cls.brancher()
+        cls.addClassCleanup(lambda: cls.ctx.close())
+
+    @classmethod
+    def brancher(cls):
+        cls.ctx = cls.lancement(cls.dir / "profil")
         cls.demandes = []
         cls.ctx.on("request", lambda r: cls.demandes.append(r.url))
         octets = pdf(*X.PAGES)
-        cls.ctx.route(re.compile("^https?:"), lambda r: r.fulfill(content_type="application/pdf", body=octets) if r.request.url.endswith("/pdf") else r.fulfill(content_type="text/html; charset=utf-8", body=CORPS if r.request.url.endswith("/web") else AUTRE if r.request.url.endswith("/autre") else X.DELTA))
+        cls.ctx.route(re.compile("^https:"), lambda r: r.fulfill(content_type="application/pdf", body=octets) if r.request.url.endswith("/pdf") else r.fulfill(content_type="text/html; charset=utf-8", body=CORPS if r.request.url.endswith("/web") else AUTRE if r.request.url.endswith("/autre") else X.DELTA))
 
     def ouvrir(self, chemin="/web"):
         page = self.ctx.new_page()
@@ -563,6 +604,34 @@ class SiteTests(Navigateur):
             page.get_by_role("button", name="Agrandir").click()
             page.wait_for_timeout(700)
 
+    def test_pdf_le_zoom_se_voit_et_garde_sa_place(self):
+        page, p = self.ouvrir_pdf()
+        large, mots = (lambda: page.locator(".pg-page").first.bounding_box()["width"]), page.get_by_role("group", name="Taille du document")
+        self.assertIn("100 %", mots.inner_text())
+        self.clic(page, "m-a-1")
+        self.fiche(page, p)   # le panneau ouvert retrecit la fenetre
+        page.wait_for_timeout(500)
+        depart = large()
+        avant = page.locator('.pg-trace[data-id="m-a-1"] .pg-forme').first.bounding_box()
+        page.mouse.move(avant["x"] + 25, avant["y"] + 6)
+        page.keyboard.down("Control"); page.mouse.wheel(0, -240); page.keyboard.up("Control")   # sous le pointeur, le passage reste sous le pointeur
+        self.attendre(lambda: large() > 1.15 * depart, page)
+        page.wait_for_timeout(500)
+        apres = page.locator('.pg-trace[data-id="m-a-1"] .pg-forme').first.bounding_box()
+        self.assertLess(abs(apres["y"] - avant["y"]), 25)
+        for _ in range(4):
+            page.get_by_role("button", name="Agrandir").click()
+        self.attendre(lambda: page.evaluate("Math.abs(document.querySelector('.pg-toile').width - document.querySelector('.pg-page').clientWidth) < 3"), page)   # redessine, net
+        self.assertGreater(page.evaluate("document.documentElement.scrollWidth - innerWidth"), 200)   # on se deplace dans la page, la barre reste
+        page.evaluate("scrollTo({ left: 9999, behavior: 'instant' })")
+        b = page.locator("header").bounding_box()
+        self.assertLess(abs(b["x"]), 1)
+        self.assertAlmostEqual(b["width"], page.evaluate("document.documentElement.clientWidth"), delta=1)
+        page.get_by_role("button", name="Ajuster à la largeur").click()
+        self.assertAlmostEqual(large(), page.evaluate("document.documentElement.clientWidth"), delta=16)
+        page.keyboard.press("Control+0")
+        self.assertAlmostEqual(large(), depart, delta=1)
+
     def test_miroir_un_pdf_face_a_un_site(self):
         page, p = self.ouvrir()
         page.mouse.click(*self.dans(page, "#p2"))
@@ -597,8 +666,254 @@ class SiteTests(Navigateur):
         self.assertEqual(p.js("[...document.querySelectorAll('#detail .px-signaler a')].map(a => [a.href, a.target])"), [[f"{ATLAS}/#carte?proposition=m-b-2", "_blank"]])
         self.assertEqual(p.js("document.querySelectorAll('#detail form').length"), 0)
         self.assertEqual(p.js("document.querySelector('.px-pied a').href"), ATLAS + EX.PC.CONFIDENTIALITE)
-        self.assertEqual(p.js("(async () => [localStorage.length, sessionStorage.length, document.cookie, (await indexedDB.databases()).length, (await caches.keys()).length, typeof chrome.storage])()"),
-                         [0, 0, "", 0, 0, "undefined"])
+        self.assertEqual(p.js("(async () => [localStorage.length, sessionStorage.length, document.cookie, (await indexedDB.databases()).map(b => b.name).join(), (await caches.keys()).length, typeof chrome.storage])()"),
+                         [0, 0, "", "atlas", 0, "undefined"])
+        # dans le coffre, des donnees publiques et deux heures : rien de la page visitee ni de ce qui a ete choisi
+        etat = p.js("Coffre.etat()")
+        self.assertLessEqual(set(etat), {"schema", "actif", "precedent", "date", "source", "embarque", "refusee", "essai", "verifie", "erreur"})
+        self.assertNotIn("m-b-2", json.dumps(etat))
+
+
+class DonneesTests(Navigateur):
+    """Les donnees publiees par l'Atlas : un vrai petit serveur sur ce PC, que chaque test regle."""
+    @classmethod
+    def setUpClass(cls):
+        cls.vues, cls.mode, cls.paquet = [], {}, {}
+
+        class H(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"   # comme le site derriere Caddy : Chrome ne compare pas l'ETag d'une reponse HTTP/1.0
+
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                nom = self.path.rsplit("/", 1)[1]
+                cls.vues.append((self.path, dict(self.headers)))
+                brut = cls.paquet.get(nom, b"")
+                if cls.mode.get("coupe") == nom:   # la connexion tombe au milieu
+                    self.send_response(200); self.send_header("Content-Length", str(len(brut))); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers()
+                    self.wfile.write(brut[:len(brut) // 2]); self.wfile.flush(); self.close_connection = True; return
+                etag = '"' + hashlib.sha256(brut).hexdigest()[:24] + '"'
+                code = cls.mode.get("code") or (304 if self.headers.get("If-None-Match") == etag else 200)
+                self.send_response(code)
+                self.send_header("Access-Control-Allow-Origin", "*"); self.send_header("Cache-Control", "no-cache"); self.send_header("ETag", etag)
+                if code == 302:
+                    self.send_header("Location", "/ailleurs/" + nom)
+                if code == 200:
+                    self.send_header("Content-Length", str(len(brut)))
+                elif code != 304:
+                    self.send_header("Content-Length", "0")
+                self.end_headers()
+                if code == 200:
+                    self.wfile.write(brut)
+        serveur = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=serveur.serve_forever, daemon=True).start()
+        cls.addClassCleanup(serveur.server_close); cls.addClassCleanup(serveur.shutdown)
+        cls.CHEZ = f"http://127.0.0.1:{serveur.server_address[1]}"
+        super().setUpClass()
+
+    def setUp(self):
+        self.mode.clear(); self.paquet.clear(); self.paquet.update(EX.publier_lot(self.lot)); self.vues.clear()
+        self.assertTrue(self.service("Lot.pret().then(() => true)"))
+
+    def service(self, code):
+        self.identifiant()
+        return self.ctx.service_workers[0].evaluate(code)
+
+    def actif(self):
+        return self.service("Coffre.etat()")
+
+    def nouveau(self, changer, **manifeste):
+        """Un autre lot, publie dans les formes : seul son contenu peut etre faux."""
+        l = json.loads(json.dumps(self.lot))
+        changer(l)
+        l["version"] = "2027-01-05-" + hashlib.sha256(json.dumps(l).encode()).hexdigest()[:12]
+        publie = EX.publier_lot(l)
+        if manifeste:
+            publie["manifeste.json"] = json.dumps(json.loads(publie["manifeste.json"]) | manifeste).encode()
+        self.paquet.update(publie)
+        return l["version"]
+
+    @staticmethod
+    def titre(mots):
+        def changer(l):
+            for x in l["atlas"]["proposals"]:
+                if x["id"] == "m-b-1":
+                    x["title"] = mots
+        return changer
+
+    def actualiser(self):
+        self.service("Lot.actualiser(true).then(() => true)")
+        return self.actif()
+
+    def test_une_mise_a_jour_entiere_puis_rien_tant_que_rien_ne_change(self):
+        v = self.nouveau(self.titre("Un titre plus recent"))
+        page = self.ctx.new_page(); self.addCleanup(page.close)
+        page.goto(f"chrome-extension://{self.identifiant()}/pages.html")
+        page.get_by_role("button", name="Actualiser").click()
+        page.get_by_role("button", name="Afficher les nouvelles données").click()
+        page.get_by_text("Vérifiées le").wait_for()
+        e = self.actif()
+        self.assertEqual((e["actif"], e["source"], e["erreur"]), (v, "atlas", None))
+        self.assertEqual([c for c, _ in self.vues], ["/extension/donnees/1/manifeste.json", "/extension/donnees/1/lot.json.gz"])   # tout, d'un coup, sans dire quoi que ce soit
+        for _, h in self.vues:
+            self.assertFalse({"Cookie", "Referer", "Authorization"} & set(h))
+        self.vues.clear(); self.actualiser()
+        self.assertEqual([c for c, _ in self.vues], ["/extension/donnees/1/manifeste.json"])
+        self.vues.clear(); self.service("Lot.actualiser().then(() => true)")
+        self.assertEqual(self.vues, [])   # demarrage et minuterie coup sur coup : une seule demande par heure
+
+    def test_rien_n_est_renvoye_si_rien_n_a_change(self):
+        """Dans un navigateur sans reponses fabriquees (elles coupent son cache) : il compare l'ETag lui-meme et recoit un 304."""
+        ctx = type(self).lancement(self.dir / "autre-profil")
+        self.addCleanup(ctx.close)
+        service = ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event("serviceworker")
+        for _ in range(2):
+            service.evaluate("Lot.actualiser(true).then(() => true)")
+        self.assertEqual([c.rsplit("/", 1)[1] for c, _ in self.vues], ["manifeste.json"] * 2)   # meme version que le lot livre : lui n'est pas demande
+        self.assertEqual(self.vues[1][1].get("If-None-Match"), '"' + hashlib.sha256(self.paquet["manifeste.json"]).hexdigest()[:24] + '"')
+        self.assertIsNone(service.evaluate("Coffre.etat()")["erreur"])
+
+    def test_visiter_une_page_ne_demande_rien(self):
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p2"))
+        self.fiche(page, p)
+        self.assertEqual(self.vues, [])
+
+    def test_ce_qui_est_faux_est_refuse_et_l_ancien_reste(self):
+        avant = self.actif()["actif"]
+        pages = lambda l: l["documents"][self.cles["web"]]["propositions"]
+        def vider(l): l["atlas"]["proposals"] = []
+        def uid(l): l["atlas"]["proposals"][0]["id"] = "../m-1"
+        def double(l): l["atlas"]["proposals"].append(dict(l["atlas"]["proposals"][0])); l["nombres"]["fiches"] += 1
+        def orpheline(l): pages(l)[0]["id"] = "m-b-999"
+        def script(l): l["atlas"]["proposals"][0]["title"] = "Bonjour <script>alert(1)</script>"
+        def lien(l): l["atlas"]["proposals"][0]["url"] = "javascript:alert(1)"
+        def vote(l): l["atlas"]["proposals"][0]["votes"] = [{"u": "ftp://exemple.invalid/"}]
+        def couleur(l): l["documents"][self.cles["web"]]["candidat"]["color"] = "red;background:url(https://tiers.invalid)"
+        def nombres(l): l["nombres"]["passages"] += 1
+        def ailleurs(l): l["adresses"]["exemple.invalid/web"] = "inconnue-000000"
+        for changer in (vider, uid, double, orpheline, script, lien, vote, couleur, nombres, ailleurs):
+            with self.subTest(changer.__name__):
+                self.nouveau(changer)
+                e = self.actualiser()
+                self.assertEqual((e["actif"], e["erreur"]["code"]), (avant, "invalide"))
+        for quoi, code in (({"schema": 2}, "incompatible"), ({"extension_min": "9.0"}, "incompatible"), ({"taille": 10 ** 9}, "invalide"), ({"plus": 1}, "invalide"),
+                           ({"sha256": "0" * 64}, "incomplet"), ({"taille_brute": 1000}, "invalide"), ({"instantane": "0" * 64}, "invalide"), ({"version": "2027-01-05-000000000000"}, "invalide")):
+            with self.subTest(str(quoi)):
+                self.nouveau(self.titre("Autre"), **quoi)
+                e = self.actualiser()
+                self.assertEqual((e["actif"], e["erreur"]["code"]), (avant, code))
+        self.paquet["manifeste.json"] = b"<html>portail wifi</html>"
+        self.assertEqual(self.actualiser()["erreur"]["code"], "invalide")
+        self.paquet["manifeste.json"] = b" " * 5000
+        self.assertEqual(self.actualiser()["erreur"]["code"], "invalide")
+        self.assertEqual({k.split("/")[0] for k in self.service("Coffre.ouvrir().then(b => Coffre.attendre(b.transaction('lots').objectStore('lots').getAllKeys()))")} - {"etat", avant, self.actif()["precedent"]}, set())
+
+    def test_coupures_et_reponses_inattendues(self):
+        avant = self.actif()["actif"]
+        v = self.nouveau(self.titre("Apres la coupure"))
+        for mode, code in (({"code": 503}, "indisponible"), ({"code": 404}, "indisponible"), ({"code": 302}, "hors_ligne"), ({"coupe": "manifeste.json"}, "hors_ligne"), ({"coupe": "lot.json.gz"}, "hors_ligne")):
+            with self.subTest(str(mode)):
+                self.mode.clear(); self.mode.update(mode)
+                e = self.actualiser()
+                self.assertEqual((e["actif"], e["erreur"]["code"]), (avant, code))
+        page = self.ctx.new_page(); self.addCleanup(page.close)
+        page.goto(f"chrome-extension://{self.identifiant()}/pages.html")
+        page.get_by_text("Ces données restent utilisables").wait_for()
+        self.mode.clear()
+        e = self.actualiser()   # la connexion revient
+        self.assertEqual((e["actif"], e["erreur"]), (v, None))
+        self.assertFalse(any("ailleurs" in c for c, _ in self.vues))   # un renvoi n'est pas suivi
+
+    def test_deux_demandes_en_meme_temps_n_en_font_qu_une(self):
+        v = self.nouveau(self.titre("Ensemble"))
+        self.service("Promise.all([Lot.actualiser(true), Lot.actualiser(true), Lot.actualiser()]).then(() => true)")
+        self.assertEqual((self.actif()["actif"], len(self.vues)), (v, 2))
+
+    def test_une_ecriture_interrompue_ne_laisse_rien(self):
+        avant = self.actif()
+        code = self.service("""(async () => { const { manifeste, octets } = await Coffre.embarque(), l = await Lot.ouvrirLot(octets, manifeste);
+          l.version = '2027-02-02-aaaaaaaaaaaa'; l.documents['zz-casse'] = { f: () => 1 };
+          try { await Lot.ranger(l, {}); return 'range'; } catch (e) { return e.code; } })()""")
+        self.assertEqual((code, self.actif()), ("stockage", avant))
+        cles = self.service("Coffre.ouvrir().then(b => Coffre.attendre(b.transaction('lots').objectStore('lots').getAllKeys()))")
+        self.assertFalse([c for c in cles if c.startswith("2027-02-02")])
+        self.assertIn(avant["actif"] + "/index", cles)
+
+    def test_un_refus_n_est_pas_retelecharge_a_chaque_heure(self):
+        def faux(l): l["nombres"]["fiches"] += 1
+        self.nouveau(faux); self.actualiser(); self.vues.clear()
+        self.service("Lot.actualiser().then(() => true)")
+        self.service("(async () => { const b = await Coffre.ouvrir(), t = b.transaction('lots', 'readwrite').objectStore('lots'), e = await Coffre.attendre(t.get('etat')); await Coffre.attendre(t.put({ ...e, essai: Date.now() - 7 * 36e5 }, 'etat')); return true })()")
+        self.service("Lot.actualiser().then(() => true)")
+        self.assertEqual([c.rsplit("/", 1)[1] for c, _ in self.vues], ["manifeste.json"])
+
+    def test_un_site_inconnu_de_l_extension_est_laisse_de_cote(self):
+        """Une donnee ne peut pas ouvrir un site que l'extension installee n'a pas le droit de lire."""
+        def ailleurs(l):
+            cle = self.cles["autre"]
+            for x in (l["documents"][cle], next(d for d in l["pages"] if d["cle"] == cle)):
+                x["url"] = "https://nouveau.invalid/programme"
+            pdf_ = self.cles["pdf"]
+            for x in (l["documents"][pdf_], next(d for d in l["pages"] if d["cle"] == pdf_)):
+                x["url"] = "https://nouveau.invalid/programme.pdf"
+        v = self.nouveau(ailleurs)
+        self.assertEqual(self.actualiser()["actif"], v)
+        page = self.ctx.new_page(); self.addCleanup(page.close)
+        page.goto(f"chrome-extension://{self.identifiant()}/pages.html")
+        page.get_by_text("2 pages d’un site que cette version").wait_for()
+        self.assertFalse([u for u in page.locator("#liste a").evaluate_all("l => l.map(a => a.href)") if "nouveau" in u or "lecteur" in u])
+        page.goto(f"chrome-extension://{self.identifiant()}/lecteur.html?cle={pdf_}" if (pdf_ := self.cles["pdf"]) else "")
+        page.get_by_role("heading", name="Document inconnu").wait_for()
+
+    def test_un_panneau_ouvert_ne_melange_pas_deux_versions(self):
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p1"))
+        ancien = p.js("(document.querySelector('.px-pied button').hidden)") if self.fiche(page, p) else None
+        self.assertTrue(ancien)
+        def changer(l):
+            self.titre("Titre de la version deux")(l)
+            for x in l["documents"][self.cles["web"]]["propositions"]:
+                if x["id"] == "m-b-1":
+                    x["title"] = "Titre de la version deux"
+        v = self.nouveau(changer)
+        self.assertEqual(self.actualiser()["actif"], v)
+        self.attendre(lambda: not p.js("document.querySelector('.px-pied button').hidden"), page)
+        self.assertNotIn("version deux", p.js("document.body.innerText"))   # la lecture en cours n'est pas derangee
+        page.reload()   # la page relue recoit d'abord le nouveau lot, puis suit celui du panneau
+        self.attendre(lambda: page.locator("atlas-porte").count() and p.js("document.querySelector('#detail').innerText.length > 40"), page)
+        page.wait_for_timeout(600)
+        page.mouse.click(*self.dans(page, "#p1"))
+        self.attendre(lambda: "Suppression des impôts de production" in p.js("document.querySelector('#detail').innerText"), page)
+        self.assertNotIn("version deux", p.js("document.body.innerText"))
+        p.js("document.querySelector('.px-pied button').click()")
+        page.wait_for_timeout(1200)
+        page.mouse.click(*self.dans(page, "#p1"))
+        self.attendre(lambda: "Titre de la version deux" in p.js("document.querySelector('#detail')?.innerText || ''"), page)
+        self.assertEqual(self.erreurs, [])
+
+    def test_redemarrage_sans_reseau_mise_a_jour_de_l_extension_et_coffre_abime(self):
+        v = self.nouveau(self.titre("Garde apres redemarrage"))
+        self.assertEqual(self.actualiser()["actif"], v)
+        poser = "(async () => { const b = await Coffre.ouvrir(), t = b.transaction('lots', 'readwrite').objectStore('lots'), e = await Coffre.attendre(t.get('etat')); %s; return true })()"
+        self.mode["code"] = 503
+        def relancer():
+            self.ctx.close(); type(self).brancher(); self.assertTrue(self.service("Lot.pret().then(() => true)"))
+        relancer()
+        self.assertEqual(self.actif()["actif"], v)
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p1"))
+        self.assertIn("Garde apres redemarrage", self.fiche(page, p))
+        page.close()
+        # une nouvelle version de l'extension livre des donnees plus recentes que celles du coffre : elles prennent la place
+        self.service(poser % "await Coffre.attendre(t.put({ ...e, embarque: 'autre', date: '2020-01-01T00:00:00+00:00' }, 'etat'))")
+        relancer()
+        self.assertEqual((self.actif()["actif"], self.actif()["source"]), (self.lot["version"], "extension"))
+        self.service(poser % "await Coffre.attendre(t.delete(e.actif + '/index'))")
+        relancer()   # coffre abime : le lot livre avec l'extension le repare
+        self.assertTrue(self.service("Coffre.acces().then(a => a.part('index')).then(i => i.pages.length > 0)"))
+        self.assertIsNotNone(self.service("Coffre.acces().then(a => a.etat)"))
 
 
 class PubliqueTests(Navigateur):

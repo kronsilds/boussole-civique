@@ -2,7 +2,7 @@
 // Assemblé par extension_2027.py avec ancrage.js, programme_formes.js, contours.js et agent.js, dans une seule fonction : le site n'y gagne
 // aucun nom. Ce fichier ouvre la page si l'Atlas la connaît, garde ce qui est choisi, et tient la languette. La fiche, elle, est dans le panneau
 // latéral du navigateur (panneau.js) : à côté du site, qui se met à sa largeur, jamais par-dessus. Rien ne part d'ici : tout ce qui est lu est
-// rangé dans l'extension.
+// rangé sur l'appareil.
 // Le lecteur de PDF (lecteur.js) se sert de la même porte, avec son propre `agent`.
 const SOMBRE = matchMedia("(prefers-color-scheme: dark)"), CALME = matchMedia("(prefers-reduced-motion: reduce)");
 const STYLE_PORTE = `:host{all:initial}*{box-sizing:border-box}
@@ -36,7 +36,7 @@ function ouvrir(page) {
   const etats = () => Object.fromEntries([...par.values()].map(x => [x.id, { sans: !!x.sans, mots: x.title, ...V.relations?.[x.id], garde: x.id === V.garde, vu: x.id === V.survol, rang: x.rang }]));
   const colorer = () => dire("etats", { etats: etats(), contours: V.contours });
   let canal = null;
-  const raconter = () => { try { canal?.postMessage({ quoi: "etat", cle: page.cle, garde: V.garde, contours: V.contours, places: V.places, ordre: V.ordre }); } catch { canal = null; } };
+  const raconter = () => { try { canal?.postMessage({ quoi: "etat", version: page.version, cle: page.cle, garde: V.garde, contours: V.contours, places: V.places, ordre: V.ordre }); } catch { canal = null; } };
 
   // La languette, dans un arbre fermé que les styles du site n'atteignent pas. Elle s'efface quand le panneau est ouvert.
   const hote = document.createElement("atlas-porte"), arbre = hote.attachShadow({ mode: "closed" }), style = document.createElement("style"), cadre = document.createElement("div");
@@ -83,6 +83,8 @@ function ouvrir(page) {
         else if (m.quoi === "pas") pas(V.garde, m.sens < 0 ? -1 : 1);
         else if (m.quoi === "contours") { V.contours = !!m.oui; colorer(); raconter(); }
         else if (m.quoi === "miroir") miroir(m.r, m.cote);
+        // Le panneau et la page doivent lire le même lot de données : celui du panneau, s'il est encore rangé.
+        else if (m.quoi === "version" && m.v !== page.version) renouveler(m.v).then(oui => { if (!oui) try { c.postMessage({ quoi: "autre" }); } catch {} });
       });
       raconter();
     },

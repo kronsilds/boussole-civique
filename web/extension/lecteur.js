@@ -4,7 +4,7 @@
 // PDF.js (pdf.js), les citations y sont cherchées mot pour mot (ancrage.js), et les contours sont ceux des sites (programme_formes.js,
 // contours.js). La porte (porte.js) est la même que sur un site : le panneau et le miroir ne font pas de différence. `agent` tient ici le
 // rôle de programme_direct/agent.js, pour des pages dessinées au lieu d'une page web.
-const CLE = new URLSearchParams(location.search).get("cle") || "", PDFJS = chrome.runtime.getURL("pdfjs/");
+const CLE = new URLSearchParams(location.search).get("cle") || "", VOULUE = new URLSearchParams(location.search).get("v") || undefined, PDFJS = chrome.runtime.getURL("pdfjs/");
 const SOURCES_PDF = { lieu: PDFJS, source: () => ({ url: DOC.page.url }) };
 const DOC = { page: null, blocs: [], n: 0 };
 const NOMS_ERREUR = { InvalidPDFException: "Le fichier reçu n’est pas un PDF lisible.", PasswordException: "Ce PDF demande un mot de passe." };
@@ -13,6 +13,12 @@ const vers = (texte, url) => { const a = creer("a", "", texte); a.href = url; a.
 const bouton = (texte, action, titre) => { const b = creer("button", "lc-btn", texte); b.type = "button"; b.onclick = action; if (titre) { b.title = titre; b.setAttribute("aria-label", titre); } return b; };
 const TETE = creer("header", "lc-tete"), CORPS = creer("main", "lc-pages"), PAGES_N = creer("span", "lc-n");
 let ZOOM = 1;
+// Le zoom : la taille de départ montre la page entière en largeur, 960 pixels au plus. « Largeur » prend toute la fenêtre.
+const LOUPE = creer("div", "lc-loupe"), POUR_CENT = bouton("100 %", () => zoomer(1), "Revenir à 100 %"), LARGEUR = bouton("Largeur", () => zoomer(enLargeur()), "Ajuster à la largeur de la fenêtre");
+// La barre prend la fenêtre, pas la page agrandie : elle reste sous les yeux quand on se déplace sur le côté.
+new ResizeObserver(() => document.documentElement.style.setProperty("--vue", document.documentElement.clientWidth + "px")).observe(document.documentElement);
+LOUPE.setAttribute("role", "group"); LOUPE.setAttribute("aria-label", "Taille du document"); LOUPE.title = "Ctrl + molette, ou Ctrl et + ou −";
+LOUPE.append(bouton("−", () => zoomer(ZOOM / 1.25), "Réduire"), POUR_CENT, bouton("+", () => zoomer(ZOOM * 1.25), "Agrandir"), LARGEUR);
 
 function message(titre, textes, ...actions) {
   const m = creer("section", "lc-message"), l = creer("p", "lc-actions");
@@ -22,13 +28,13 @@ const original = () => vers("Ouvrir le PDF sans contours", DOC.page.url);
 
 (async () => {
   document.body.append(TETE, CORPS);
-  try { if (!/^[a-z0-9-]{3,60}$/.test(CLE)) throw 0; DOC.page = await (await fetch(`donnees/pages/${CLE}.json`)).json(); if (!DOC.page.origines) throw 0; }
+  try { if (!/^[a-z0-9-]{3,60}$/.test(CLE)) throw 0; const a = await Coffre.pret(VOULUE); DOC.page = { ...(await a.part(`page:${CLE}`)), version: a.version }; DOC.origines = Coffre.origines(DOC.page.url); if (!DOC.origines.length) throw 0; }
   catch { return message("Document inconnu", ["L’Atlas n’a pas de PDF à cette adresse."]); }
   const { page } = DOC, hote = new URL(page.url).hostname, titres = creer("div", "lc-titre"), d = creer("span", "", `PDF d’origine, chez ${hote}`);
   document.title = `${page.titre} | ${page.candidat.name}`;
   titres.append(creer("b", "", `${page.candidat.name} · ${page.titre}`), d);
-  TETE.append(titres, PAGES_N, bouton("−", () => zoomer(ZOOM / 1.25), "Réduire"), bouton("+", () => zoomer(ZOOM * 1.25), "Agrandir"), vers("Original", page.url));
-  const permis = { origins: page.origines };
+  TETE.append(titres, PAGES_N, LOUPE, vers("Original", page.url));
+  const permis = { origins: DOC.origines };
   if (await chrome.permissions.contains(permis)) return lire();
   message("Lire ce programme avec les contours", [`Ce PDF est publié sur ${hote}. Pour l’afficher ici, l’extension doit pouvoir le lire à cette adresse ; votre navigateur va vous demander si vous êtes d’accord.`,
     "Il est demandé directement à ce site, sans passer par l’Atlas, comme si vous l’ouvriez vous-même. Rien d’autre n’est envoyé."],
@@ -58,15 +64,27 @@ async function lire() {
   ouvrir(DOC.page); chrome.runtime.sendMessage({ quoi: "prete" }).catch(() => {});
 }
 const page = () => DOC.page;
+// Le panneau lit un autre lot de données (porte.js) : relire le document avec celui-là.
+async function renouveler(version) {
+  if ((await Coffre.acces(version)).version !== version) return false;
+  location.replace(`lecteur.html?cle=${CLE}&v=${encodeURIComponent(version)}`); return true;
+}
 const courante = () => { const m = innerHeight * .4; let i = DOC.blocs.findIndex(b => b.getBoundingClientRect().bottom > m); return i < 0 ? DOC.n - 1 : i; };
 function numero() { PAGES_N.textContent = `${courante() + 1} / ${DOC.n}`; }
-// La même ligne reste sous les yeux.
-function zoomer(z) {
-  z = Math.min(3, Math.max(.5, z)); if (!DOC.n || Math.abs(z - ZOOM) < .01) return;
-  const b = DOC.blocs[courante()], r = b.getBoundingClientRect(), part = (innerHeight / 2 - r.top) / r.height;
-  ZOOM = z; CORPS.style.setProperty("--z", z);
-  const q = b.getBoundingClientRect(); scrollBy({ top: q.top + part * q.height - innerHeight / 2, behavior: "instant" });
+// Ce qui est sous le pointeur, ou au milieu de l'écran, y reste.
+const depart = () => Math.min(960, document.documentElement.clientWidth - 48), enLargeur = () => (document.documentElement.clientWidth - 12) / depart();
+function zoomer(z, x = innerWidth / 2, y = innerHeight / 2) {
+  z = Math.min(5, Math.max(.5, z)); if (!DOC.n || Math.abs(z - ZOOM) < .005) return;
+  let b = DOC.blocs.find(b => b.getBoundingClientRect().bottom > y) || DOC.blocs.at(-1);
+  const r = b.getBoundingClientRect(), px = (x - r.left) / r.width, py = (y - r.top) / r.height;
+  ZOOM = z; CORPS.style.setProperty("--z", z); POUR_CENT.textContent = `${Math.round(z * 100)} %`;
+  const q = b.getBoundingClientRect(); scrollBy({ left: q.left + px * q.width - x, top: q.top + py * q.height - y, behavior: "instant" }); numero();
 }
+addEventListener("wheel", e => { if (!e.ctrlKey || !DOC.n) return; e.preventDefault(); zoomer(ZOOM * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 300), e.clientX, e.clientY); }, { passive: false });
+addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || !DOC.n) return;
+  const z = { "+": ZOOM * 1.25, "=": ZOOM * 1.25, "-": ZOOM / 1.25, "0": 1 }[e.key]; if (z) { e.preventDefault(); zoomer(z); }
+});
 
 function agent(PORTE, { ecouter, plusTard, souvent }) {
   const dire = (quoi, plus) => PORTE.postMessage({ quoi, ...plus }), CITATIONS = [], ALLUMEES = [], PRES = 900, GARDEES = 8;
@@ -160,7 +178,8 @@ function agent(PORTE, { ecouter, plusTard, souvent }) {
     if (doux) await new Promise(f => setTimeout(f, 500));
     if (moi !== visee || finie) return;
     if (avant === geste && Math.abs(ecart()) > 40 && !(ecart() > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2)) scrollBy({ top: ecart(), behavior: "instant" });
-    const g = traces(m.id);
+    const g = traces(m.id), f = g[0]?.querySelector(".pg-forme").getBoundingClientRect();
+    if (f && (f.left < 0 || f.right > innerWidth)) scrollBy({ left: f.width > innerWidth - 40 ? f.left - 20 : f.left + f.width / 2 - innerWidth / 2, behavior: "instant" });   // page agrandie : le passage peut être sur le côté
     if (m.focus) g[0]?.querySelector(".pg-forme").focus({ preventScroll: true }); else if (regle.doux) Formes.signer(g);
   }
 

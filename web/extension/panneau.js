@@ -7,14 +7,14 @@
   const RAISONS = { ambigu: "les mêmes mots figurent plusieurs fois, sans rien autour qui les distingue", modifie: "le passage a changé : ce qui l’entoure est là, pas ses mots",
     decoupe: "les mêmes lettres y sont, mais pas les mêmes mots", absent: "citation introuvable dans la page d’aujourd’hui",
     attente: "recherche en cours", sans_texte: "page de PDF sans texte lisible, sans doute une image", incline: "texte incliné", sans_trace: "le PDF contient ces mots, mais rien ne s’en voit sur la page" };
-  const json = async f => (await fetch(f)).json(), FICHES = new Map(), lirePage = cle => FICHES.get(cle) || FICHES.set(cle, json(`donnees/pages/${cle}.json`)).get(cle);
+  const COFFRE = await Coffre.pret(), FICHES = new Map(), lirePage = cle => FICHES.get(cle) || FICHES.set(cle, COFFRE.part(`page:${cle}`)).get(cle);   // une seule version, du début à la fin
   // Un côté : l'onglet suivi, le canal vers sa porte, l'état qu'elle raconte (V) et les propositions de sa page. SEUL suit l'onglet affiché ;
   // A et B sont ceux du miroir, et restent branchés si l'on va voir un autre onglet.
   const cote = lettre => ({ cote: lettre, tab: null, canal: null, V: null, page: null, dits: "", attendu: null, fait: "", voulus: new Set() });   // voulus : choix demandés par le panneau, à ne pas prendre pour ceux du visiteur
   const SEUL = cote("A"), A = cote("A"), B = cote("B");
   let ACTIF = null, MIROIR = null, PRET = false, ECHEC = false, VUE = "", LU = "", SUIVRE = true;   // VUE : "", "liste" ou "choix" ; LU : "" compare, "A" ou "B"
-  const { pages: PAGES, candidats } = await json("donnees/pages.json"), INDEX = await json("donnees/miroir.json");
-  for (const d of PAGES) if (d.pdf) d.url = chrome.runtime.getURL(d.url);   // le lecteur de l'extension, qui va chercher l'original
+  const { pages: TOUTES, candidats, date: DATE } = await COFFRE.part("index"), INDEX = await COFFRE.part("miroir"), PAGES = TOUTES.filter(Coffre.connue), DONNEES = Coffre.jour(DATE);
+  for (const d of PAGES) d.url = Coffre.adresseDe(d);   // le lecteur de l'extension, qui va chercher l'original
   const FENETRE = (await chrome.windows.getCurrent()).id;
   CANDS = new Map(candidats.map(c => [c.id, c])); THEMES = new Map(); D = { proposals: [], sous_themes: [], themes: [], meta: {} };   // l'essentiel, avant l'export
   const { TETE, BARRE, DIRE } = construire(); theme();
@@ -26,6 +26,9 @@
     bulle.id = "tooltip"; bulle.setAttribute("role", "status"); vides.type = "checkbox"; vides.id = "axesVides"; vides.hidden = true; DIRE.setAttribute("aria-live", "polite");
     const conf = creer("a", "", "Confidentialité"); conf.href = `${ATLAS}/extension/confidentialite`; conf.target = "_blank"; conf.rel = "noopener";
     pied.append(`Ajouté par l’Atlas des programmes dans votre navigateur${DONNEES ? `, avec ses données du ${DONNEES}` : ""}. Les sites n’y participent pas, et l’Atlas ne sait pas ce que vous lisez. `, conf);
+    const neuves = creer("button", "pg-btn", "Nouvelles données : recharger la fiche"); neuves.type = "button"; neuves.hidden = true; neuves.onclick = () => location.reload();
+    chrome.runtime.onMessage.addListener((m, qui) => { if (m?.quoi === "donnees" && qui.id === chrome.runtime.id) Coffre.acces().then(a => { neuves.hidden = a.version === COFFRE.version; }); });
+    pied.prepend(neuves);
     detail.append(corps); cadre.append(BARRE, detail); app.append(cadre); document.body.append(TETE, app, pied, DIRE, vides, bulle);
     return { TETE, BARRE, DIRE };
   }
@@ -51,6 +54,7 @@
     if (tab === null) return;
     const c = p.canal = chrome.tabs.connect(tab, { name: "panneau", frameId: 0 });
     c.onMessage.addListener(m => p.canal === c && entendre(p, m));
+    dire(p, "version", { v: COFFRE.version });
     c.onDisconnect.addListener(() => { void chrome.runtime.lastError; if (p.canal === c) { p.canal = p.V = p.page = null; p.dits = ""; dessiner(); } });   // page inconnue de l'Atlas, ou qui se recharge
   }
   // Une page vient d'être reconnue dans un onglet suivi : on s'y branche. Rien d'autre ne passe par là.
@@ -69,7 +73,11 @@
 
   async function entendre(p, m) {
     if (m.quoi === "survol") { if (p.V) { p.V.survol = m.id; if (enMiroir()) { colorer(); bientot(m.id); } } return; }
-    if (m.quoi !== "etat") return;
+    if (m.quoi === "autre") {   // notre lot n'est plus rangé (deux mises à jour depuis l'ouverture du panneau) : repartir du plus récent, une fois
+      if (sessionStorage.recharge !== COFFRE.version) { sessionStorage.recharge = COFFRE.version; location.reload(); }
+      return;
+    }
+    if (m.quoi !== "etat" || m.version !== COFFRE.version) return;   // jamais une page et des fiches de deux dates
     const connu = !!p.V, avant = p.V?.garde; p.V = { ...m, survol: p.V?.survol || null };
     if (p.page?.cle !== m.cle) { p.page = null; const page = await lirePage(m.cle); if (p.V?.cle !== m.cle) return; p.page = page; }
     const change = p.V.garde !== avant, demande = p.voulus.delete(p.V.garde);
@@ -307,8 +315,7 @@
   const [t] = await chrome.tabs.query({ active: true, windowId: FENETRE });
   if (t) suivreOnglet(t.id);
   try {
-    const flux = (await fetch("donnees/atlas.json.gz")).body.pipeThrough(new DecompressionStream("gzip"));
-    poserDonnees(await new Response(flux).json()); DEPART = copieVue(state); state.affichage = "sujet"; initSurvol(); PRET = true;
+    poserDonnees(await COFFRE.part("atlas")); DEPART = copieVue(state); state.affichage = "sujet"; initSurvol(); PRET = true;
   } catch (e) { console.error(e); ECHEC = true; }
   if (MIROIR) { colorer(); aligner(); }
   $("detailCorps").dataset.cle = ""; dessiner();

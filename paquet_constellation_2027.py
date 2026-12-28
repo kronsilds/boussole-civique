@@ -1,6 +1,7 @@
 """Prepare le paquet de la constellation a mettre en ligne : une liste stricte de fichiers, controles avant envoi.
 
   python .\\paquet_constellation_2027.py           # refuse le paquet si un controle echoue (code 2)
+  python .\\paquet_constellation_2027.py --extension runs/extension_donnees   # ajoute les donnees de l'extension de navigateur (jamais par defaut)
   python .\\paquet_constellation_2027.py --essai   # meme paquet, sans exiger les mentions legales (ne pas publier)
 
 Seuls les fichiers publics listés ou générés partent, sans .env, base, caches ou journaux. Des sources ajoutees, seuls les
@@ -10,6 +11,7 @@ l'adresse canonique de la page et la date de l'export. Aucun appel reseau.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import re
@@ -18,7 +20,7 @@ from pathlib import Path
 
 from pages_candidats_2027 import adresse_canonique, chemins as pages_candidats
 import presse_2027 as presse
-from serveur_constellation_2027 import ANNEXES, ANNEXES_PAGES
+from serveur_constellation_2027 import ANNEXES, ANNEXES_PAGES, DOSSIER_EXTENSION
 
 FICHIERS = ("serveur_constellation_2027.py", "contributions_2027.py", "web/constellation_2027.html",
             "donnees/donnees_interface_2027.json", "web/partage_2027.png", "relecture_site_2027.py",
@@ -30,6 +32,7 @@ INDEX_RECHERCHE = ("donnees/recherche_sens_2027.npy", "donnees/recherche_sens_20
 # le PC ; le fichier des fiches n'en contient que les empreintes.
 RELECTURE = ("web/relecture_2027.html", "donnees/relecture_2027.json")
 SOURCES = "donnees/sources_2027.json"
+DONNEES_EXTENSION = tuple(f"{DOSSIER_EXTENSION}/1/{n}" for n in ("lot.json.gz", "manifeste.json"))   # schema 1 (extension_2027.py donnees)
 SORTIE = "deploiement/paquet"
 ROBOTS, PLAN_SITE = "web/robots.txt", "web/sitemap.xml"
 INTERDITS = {"chemin local (file://)": rb"file://", "cle OpenRouter": rb"sk-or-[\w-]{8,}",
@@ -63,7 +66,22 @@ def controler(racine: Path, essai: bool = False) -> list[str]:
     return erreurs
 
 
-def construire(racine: Path, sortie: Path, index_distant: str | None = None) -> list[str]:
+def controler_extension(racine: Path, dossier: Path) -> list[str]:
+    """Les donnees de l'extension partent seulement si elles viennent de l'export qui part avec elles."""
+    try:
+        lot, brut = ((dossier / "1" / f.rsplit("/", 1)[1]).read_bytes() for f in DONNEES_EXTENSION)
+        dit = json.loads(brut)
+        if dit["sha256"] != hashlib.sha256(lot).hexdigest() or dit["taille"] != len(lot):
+            return ["Donnees de l'extension : le manifeste ne decrit pas ce lot."]
+        if dit["instantane"] != hashlib.sha256((racine / FICHIERS[3]).read_bytes()).hexdigest():
+            return ["Donnees de l'extension : elles viennent d'un autre export, relancer « extension_2027.py donnees »."]
+        contenu = gzip.decompress(lot)
+        return [f"{nom} trouve dans les donnees de l'extension" for nom, motif in INTERDITS.items() if re.search(motif, contenu)]
+    except (OSError, ValueError, KeyError, TypeError, EOFError) as exc:
+        return [f"Donnees de l'extension illisibles : {exc}"]
+
+
+def construire(racine: Path, sortie: Path, index_distant: str | None = None, extension: Path | None = None) -> list[str]:
     """Copie la liste stricte dans `sortie` (videe d'abord) et ecrit les empreintes SHA256SUMS."""
     if sortie.exists():
         shutil.rmtree(sortie)
@@ -78,6 +96,10 @@ def construire(racine: Path, sortie: Path, index_distant: str | None = None) -> 
     liens = [{"url": a["url"]} for a in lu.get("ajouts") or [] if str(a.get("url") or "").startswith(("http://", "https://"))]
     (sortie / SOURCES).write_text(json.dumps({"ajouts": liens}, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     publies = [*fichiers, SOURCES]
+    for f in DONNEES_EXTENSION if extension else ():
+        (sortie / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(extension / "1" / f.rsplit("/", 1)[1], sortie / f)
+        publies.append(f)
     adresse = adresse_canonique((sortie / FICHIERS[2]).read_text(encoding="utf-8"))
     if adresse:
         export = json.loads((sortie / FICHIERS[3]).read_bytes())
@@ -102,15 +124,16 @@ def main() -> int:
     parser.add_argument("--racine", type=Path, default=Path("."))
     parser.add_argument("--essai", action="store_true", help="N'exige pas les mentions legales (paquet a ne pas publier)")
     parser.add_argument("--index-distant", help="SHA-256 du recherche_sens_2027.json du serveur : index omis s'il est identique")
+    parser.add_argument("--extension", type=Path, help="Dossier ecrit par « extension_2027.py donnees » : publie aussi les donnees de l'extension")
     args = parser.parse_args()
-    erreurs = controler(args.racine, args.essai)
+    erreurs = controler(args.racine, args.essai) + (controler_extension(args.racine, args.extension) if args.extension else [])
     if erreurs:
         print("Paquet refuse :")
         for e in erreurs:
             print(f"  - {e}")
         return 2
     sortie = args.racine / SORTIE
-    publies = construire(args.racine, sortie, args.index_distant)
+    publies = construire(args.racine, sortie, args.index_distant, args.extension)
     taille = sum((sortie / f).stat().st_size for f in publies) / 1e6
     print(f"Paquet pret dans {SORTIE} : {len(publies)} fichiers, {taille:.1f} Mo." + (" ESSAI : ne pas publier." if args.essai else ""))
     return 0

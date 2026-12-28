@@ -56,6 +56,27 @@ class PaquetTests(unittest.TestCase):
             empreinte, f = ligne.split("  ")
             self.assertEqual(hashlib.sha256((sortie / f).read_bytes()).hexdigest(), empreinte)
 
+    def test_donnees_de_l_extension_sur_demande_et_du_meme_export(self):
+        import gzip
+        sortie, dossier = self.dir / P.SORTIE, self.dir / "ext"
+        (dossier / "1").mkdir(parents=True)
+        lot = gzip.compress(b'{"schema": 1}')
+        dit = {"sha256": hashlib.sha256(lot).hexdigest(), "taille": len(lot), "instantane": hashlib.sha256((self.dir / P.FICHIERS[3]).read_bytes()).hexdigest()}
+        ecrire = lambda d, l=lot: ((dossier / "1/lot.json.gz").write_bytes(l), (dossier / "1/manifeste.json").write_text(json.dumps(d)))
+        ecrire(dit)
+        self.assertEqual(P.controler_extension(self.dir, dossier), [])
+        self.assertFalse([f for f in P.construire(self.dir, sortie) if "extension" in f])   # jamais sans l'avoir demande
+        self.assertEqual([f for f in P.construire(self.dir, sortie, extension=dossier) if "extension" in f], list(P.DONNEES_EXTENSION))
+        self.assertEqual((sortie / P.DONNEES_EXTENSION[0]).read_bytes(), lot)
+        ecrire({**dit, "instantane": "0" * 64})
+        self.assertIn("autre export", P.controler_extension(self.dir, dossier)[0])
+        ecrire(dit, lot + b"x")
+        self.assertIn("ne decrit pas", P.controler_extension(self.dir, dossier)[0])
+        fuite = gzip.compress(b"file:///D:/x")
+        ecrire({**dit, "sha256": hashlib.sha256(fuite).hexdigest(), "taille": len(fuite)}, fuite)
+        self.assertIn("chemin local", P.controler_extension(self.dir, dossier)[0])
+        self.assertIn("illisibles", P.controler_extension(self.dir, self.dir / "absent")[0])
+
     def test_le_serveur_demarre_avec_les_seuls_modules_du_paquet(self):
         """Un module du serveur qui en importe un autre, absent du paquet, empecherait le site de demarrer."""
         racine = Path(P.__file__).resolve().parent

@@ -1,15 +1,18 @@
 /* Le lecteur de PDF de l'extension : les pages du document, et une barre. Contours : programme.css et contours.css, comme partout. */
 html{scroll-padding-top:70px}
-body{margin:0;background:var(--creux);color:var(--encre);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
-.lc-tete{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 14px;box-sizing:border-box;background:var(--carte);border-bottom:1px solid var(--trait)}
+body{box-sizing:border-box;width:max-content;min-width:100%;margin:0;background:var(--creux);color:var(--encre);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+.lc-tete{position:sticky;top:0;left:0;width:var(--vue,100vw);z-index:10;display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 14px;box-sizing:border-box;background:var(--carte);border-bottom:1px solid var(--trait)}
 .lc-titre{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}.lc-titre>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lc-titre span,.lc-n{color:var(--gris);font-size:12.5px}.lc-n{flex:none;font-variant-numeric:tabular-nums}
 .lc-tete a{flex:none;color:inherit;text-underline-offset:3px}
 .lc-btn{flex:none;min-width:34px;min-height:34px;padding:4px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);color:var(--encre);font:inherit;cursor:pointer}.lc-btn:hover{background:var(--creux)}
 :is(.lc-btn,.lc-tete a,.lc-message a):focus-visible{outline:2px solid var(--encre);outline-offset:2px}
-.lc-pages{max-width:960px;margin:0 auto;padding:16px 26px 40vh}
+.lc-loupe{flex:none;display:flex;gap:4px}.lc-loupe .lc-btn:nth-child(2){min-width:62px;font-variant-numeric:tabular-nums}
+.lc-pages{box-sizing:border-box;width:max-content;min-width:100%;padding:16px 0 40vh}
+.lc-pages>.pg-page{width:calc(min(960px,var(--vue,100vw) - 48px)*var(--z,1))}
+@media(max-width:620px){.lc-titre span{display:none}.lc-tete{flex-wrap:wrap}.lc-titre{flex-basis:100%}}
 .lc-attente{padding:60px 0;text-align:center;color:var(--texte)}
-.lc-message{max-width:560px;margin:8vh auto 0;padding:26px 30px;border:1px solid var(--trait);border-radius:16px;background:var(--carte)}
+.lc-message{max-width:min(560px,var(--vue,100vw) - 120px);margin:8vh auto 0;padding:26px 30px;border:1px solid var(--trait);border-radius:16px;background:var(--carte)}
 .lc-message h1{margin:0 0 10px;font:600 24px/1.25 var(--titre,Georgia,serif)}.lc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:18px 0 0}
 .lc-message a{color:inherit}.lc-message .lc-btn{background:var(--encre);color:var(--carte)}
 .pg-page.lc-ratee::before{content:"Cette page n’a pas pu être lue."!important}
