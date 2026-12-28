@@ -5,8 +5,9 @@
 // blanc, c'est-à-dire aux bouts de lignes que la citation occupe en entier. Le début et la fin restent au mot près.
 // `?finition=brute` rend le tracé d'origine ; `?finition=voile` est la seconde variante, sans filet au repos (contours.css).
 (() => {
-  const FINITION = new URLSearchParams(location.search).get("finition") || "";
-  document.documentElement.dataset.finition = ["voile", "brute"].includes(FINITION) ? FINITION : "filet";
+  const LUI = typeof CHEZ_LUI !== "undefined";   // dans l'extension, la page est celle d'un candidat : ni son adresse ni ses balises ne sont à nous
+  const FINITION = (!LUI && new URLSearchParams(location.search).get("finition")) || "";
+  if (!LUI) document.documentElement.dataset.finition = ["voile", "brute"].includes(FINITION) ? FINITION : "filet";
   if (FINITION === "brute") return;
   const { lignes, polygones } = Formes, BLANC_D = 2, BLANC_G = .6, BAIE = 8;   // en hauteurs de ligne
 

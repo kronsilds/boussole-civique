@@ -1,0 +1,261 @@
+"""Extension de navigateur (extension_2027.py) : ce qu'elle contient, et ce qu'elle fait sur un site qui n'est pas a nous.
+
+Aucun reseau : le site est fabrique et repondu par le navigateur de test. Les tests d'interface demandent un Chromium complet (celui de
+Playwright, ou PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH) ; sans lui, ils sont sautes."""
+import gzip
+import json
+import os
+import re
+import shutil
+import tempfile
+import unittest
+import unittest.mock
+from pathlib import Path
+
+import extension_2027 as EX
+import programmes_2027 as PR
+import programmes_exemple as X
+
+ICI = Path(EX.__file__).parent
+SITE, ATLAS = "https://exemple.invalid", "https://atlas.invalid"
+OUTILS = all(PR.importlib.util.find_spec(m) for m in ("pdfplumber", "pypdfium2", "PIL")) if hasattr(PR, "importlib") else True
+CORPS = """<!doctype html><html lang="fr"><head><title>Site</title><style>body{margin:0 0 0 40px;font:18px/1.5 sans-serif;width:640px}</style></head><body>
+<nav><a id="menu" href="/delta">Une autre page</a> <button id="passer">Passer sans recharger</button> <button id="hors">Hors du programme</button></nav>
+<div id="cookies">Acceptez-vous les cookies ? <button id="refuser">Refuser</button></div><h1>Le programme de Bob Bravo</h1>
+<p id="p1">Supprimer tous les <strong>impots de production</strong> des entreprises.</p><div style="height:900px"></div>
+<p id="p2">Creer un impot sur les tres grandes fortunes.</p><p id="p3"><a id="lien" href="#ancre">Garder les impots au niveau actuel.</a></p>
+<p id="p4">Parler des impots avec les entreprises.</p><form id="f"><input id="champ"><button id="envoi">Envoyer</button></form><div style="height:900px"></div>
+<script>window.suivi=[];addEventListener('click',e=>suivi.push(e.target.id));f.addEventListener('submit',e=>{e.preventDefault();suivi.push('envoye')});
+const aller=(u,h)=>{history.pushState({},'',u);document.querySelector('h1').textContent=h;document.querySelectorAll('p').forEach(p=>p.remove())};
+hors.onclick=()=>aller('/contact','Contact');passer.onclick=()=>{aller('/delta','Dan Delta');const p=document.createElement('p');p.textContent='Isoler tous les logements du pays en dix ans.';document.querySelector('h1').after(p)}</script></body></html>"""
+
+
+@unittest.skipUnless(OUTILS, "pdfplumber, pypdfium2 et Pillow sont facultatifs")
+class Dossier(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = Path(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.dir, ignore_errors=True)
+        cls.cles = X.atelier(cls.dir)
+        X.generer(cls.dir)
+        cls.fichiers = EX.fichiers(cls.dir, ("exemple.invalid",), ATLAS)
+        cls.ext = cls.dir / "extension"
+        EX.ecrire(cls.ext, cls.fichiers)
+
+
+class ContenuTests(Dossier):
+    def test_une_seule_permission_et_seulement_les_sites_choisis(self):
+        m = json.loads(self.fichiers["manifest.json"])
+        self.assertEqual(m["permissions"], ["sidePanel"])
+        self.assertEqual([c["matches"] for c in m["content_scripts"]], [["https://exemple.invalid/*"]])
+        for cle in ("host_permissions", "optional_permissions", "optional_host_permissions", "web_accessible_resources", "externally_connectable"):
+            self.assertNotIn(cle, m)
+        csp = m["content_security_policy"]["extension_pages"]
+        self.assertIn("default-src 'none'", csp)
+        self.assertIn("connect-src 'self';", csp)
+        self.assertNotRegex(csp, r"https?:|\*|unsafe-eval")
+
+    def test_rien_ne_sait_appeler_un_serveur(self):
+        """Le script du site n'a aucun moyen d'envoyer ; ceux de l'extension ne lisent que ses propres fichiers."""
+        reseau = r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image\b|importScripts|\beval\s*\(|new Function"
+        self.assertNotRegex(self.fichiers["contenu.js"].decode(), reseau)
+        for nom in ("fond.js", "panneau.js", "pages.js"):
+            code = self.fichiers[nom].decode()
+            for appel in re.findall(r"fetch\(([^)]*)\)?", code):
+                self.assertRegex(appel, r'^(chrome\.runtime\.getURL\(f|f|"donnees/[\w.]+")$', nom)
+            self.assertNotRegex(code.replace("fetch(", ""), reseau, nom)
+
+    def test_aucun_document_de_candidat_dans_le_dossier(self):
+        """Des citations deja publiees et quelques mots autour ; ni la page archivee, ni une image, ni un PDF."""
+        self.assertFalse([n for n in self.fichiers if n.endswith((".html", ".pdf", ".bin", ".webp", ".jpg")) and n not in ("panneau.html", "pages.html")])
+        tout = b"".join(v for n, v in self.fichiers.items() if n.startswith("donnees/pages"))
+        for ailleurs in ((X.SUITE[3:78] * 2).encode(), b"tiers.invalid", b"href="):
+            self.assertNotIn(ailleurs, tout)
+        d = json.loads(self.fichiers[f"donnees/pages/{self.cles['web']}.json"])
+        self.assertEqual(set(d), {"cle", "titre", "url", "collecte", "candidat", "propositions"})
+        self.assertLessEqual({k for p in d["propositions"] for k in p}, {"id", "title", "ro", "ref", "sans", "f"})
+        self.assertLessEqual({k for p in d["propositions"] for f in p["f"] for k in f}, {"q", "av", "ap"})
+        self.assertTrue(all(len(f.get("av", "")) <= 90 and len(f.get("ap", "")) <= 90 for p in d["propositions"] for f in p["f"]))
+
+    def test_la_fiche_et_les_contours_sont_ceux_de_l_atlas(self):
+        for nom in (*EX.FEUILLES_FICHE, *EX.SCRIPTS_FICHE):
+            self.assertEqual(self.fichiers[f"atlas/{nom}"], (ICI / "web/constellation" / nom).read_bytes(), nom)
+        code = self.fichiers["contenu.js"].decode()
+        for f in EX.COMMUNS:
+            self.assertIn((ICI / f).read_text(encoding="utf-8").replace('"use strict";', "", 1), code, f)
+        self.assertEqual(gzip.decompress(self.fichiers["donnees/atlas.json.gz"]), (self.dir / "donnees/donnees_interface_2027.json").read_bytes())
+        self.assertNotRegex(self.fichiers["panneau.html"].decode(), r"<script(?![^>]*\bsrc=)")
+
+    def test_les_pages_se_retrouvent_par_leur_adresse(self):
+        p = json.loads(self.fichiers["donnees/pages.json"])
+        self.assertEqual(set(p["adresses"].values()), {self.cles["web"], self.cles["delta"]})   # jamais le PDF
+        for url in ("https://www.exemple.invalid/web/", "https://exemple.invalid/web#haut"):
+            self.assertEqual(EX.adresse_nue(url), "exemple.invalid/web")
+        self.assertTrue(all("ou" not in x for x in p["pages"]))   # dit seulement quand deux pages ont le meme titre
+        self.assertEqual(EX.adresse_nue("https://exemple.invalid/web?p=2"), "exemple.invalid/web?p=2")
+
+    def test_un_autre_dossier_n_est_jamais_efface(self):
+        autre = self.dir / "autre"
+        autre.mkdir()
+        (autre / "notes.txt").write_text("a garder", encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            EX.ecrire(autre, self.fichiers)
+        self.assertEqual((autre / "notes.txt").read_text(encoding="utf-8"), "a garder")
+
+    def test_sites_et_adresse_de_l_atlas_controles(self):
+        for args in (["plan", "--sites", "exemple.org"], ["plan", "--atlas", "http://ailleurs.fr"], ["plan", "--atlas", "https://a.fr/x?y"]):
+            with self.assertRaises(SystemExit), open(os.devnull, "w") as muet, unittest.mock.patch("sys.stderr", muet):
+                EX.main(args)
+
+
+class Panneau:
+    """Le vrai panneau lateral du navigateur : Playwright ne le range pas parmi les pages, on lui parle par le protocole de Chrome."""
+    def __init__(self, page):
+        self.page, self.n, self.recus = page, 0, {}
+        self.cdp = page.context.new_cdp_session(page)
+        self.cdp.on("Target.receivedMessageFromTarget", self._recevoir)
+        self.sid = None
+
+    def _recevoir(self, m):
+        d = json.loads(m["message"])
+        self.recus[d.get("id")] = d
+
+    def ouvert(self):
+        return [t["targetId"] for t in self.cdp.send("Target.getTargets")["targetInfos"] if "panneau.html" in t["url"]]
+
+    def js(self, code):
+        if not self.sid:
+            self.sid = self.cdp.send("Target.attachToTarget", {"targetId": self.ouvert()[0], "flatten": False})["sessionId"]
+        self.n += 1
+        n = self.n
+        self.cdp.send("Target.sendMessageToTarget", {"sessionId": self.sid, "message": json.dumps(
+            {"id": n, "method": "Runtime.evaluate", "params": {"expression": code, "returnByValue": True, "awaitPromise": True, "userGesture": True}})})
+        for _ in range(120):
+            if n in self.recus:
+                r = self.recus.pop(n)["result"]
+                if "exceptionDetails" in r:
+                    raise AssertionError(r["exceptionDetails"])
+                return r["result"].get("value")
+            self.page.wait_for_timeout(50)
+        raise TimeoutError(code)
+
+
+class SiteTests(Dossier):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            raise unittest.SkipTest("Test navigateur facultatif, installer Playwright et Chromium")
+        super().setUpClass()
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        executable = os.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH") or pw.chromium.executable_path
+        if not Path(executable).is_file():
+            raise unittest.SkipTest("Chromium absent, installer le navigateur Playwright ou définir PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
+        cls.ctx = pw.chromium.launch_persistent_context(str(cls.dir / "profil"), executable_path=executable, headless=False, no_viewport=True, locale="fr-FR", args=[
+            "--headless=new", "--window-size=1300,900", f"--disable-extensions-except={cls.ext}", f"--load-extension={cls.ext}"])
+        cls.addClassCleanup(cls.ctx.close)
+        cls.demandes = []
+        cls.ctx.on("request", lambda r: cls.demandes.append(r.url))
+        cls.ctx.route("**/*", lambda r: r.fulfill(content_type="text/html; charset=utf-8", body=CORPS if r.request.url.endswith("/web") else X.DELTA))
+
+    def ouvrir(self, chemin="/web"):
+        page = self.ctx.new_page()
+        self.addCleanup(page.close)
+        self.erreurs = []
+        page.on("pageerror", lambda e: self.erreurs.append(str(e)))
+        self.demandes.clear()
+        page.goto(SITE + chemin)
+        self.attendre(lambda: page.locator("atlas-porte").count() and page.locator("atlas-contours").count(), page)
+        page.wait_for_timeout(700)   # les contours se posent au tour suivant
+        return page, Panneau(page)
+
+    def attendre(self, condition, page, duree=8000):
+        for _ in range(duree // 100):
+            if condition():
+                return
+            page.wait_for_timeout(100)
+        self.fail("rien au bout de %d s" % (duree / 1000))
+
+    def dans(self, page, cible, x=60):
+        page.locator(cible).scroll_into_view_if_needed()
+        page.wait_for_timeout(400)
+        b = page.locator(cible).bounding_box()
+        return b["x"] + x, b["y"] + b["height"] / 2
+
+    def fiche(self, page, p):
+        self.attendre(p.ouvert, page)
+        self.attendre(lambda: p.js("!!document.querySelector('#detail .detail-head h2, #detail .detail-head h3')"), page)
+        return p.js("document.querySelector('#detail').innerText")
+
+    def test_un_clic_dans_le_texte_entoure_ouvre_la_fiche_de_la_carte(self):
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p1"))
+        texte = self.fiche(page, p)
+        self.assertIn("Suppression des impôts de production", texte)
+        self.assertIn("Que prévoit la mesure pour les impôts des entreprises", texte)
+        self.assertEqual(p.js("document.querySelector('#detail h1,#detail h2,#detail h3').closest('.detail-head') !== null"), True)
+        self.assertEqual(self.erreurs, [])
+
+    def test_le_site_garde_ses_gestes(self):
+        """Lien, formulaire, demande de cookies, selection du texte : rien n'est retenu, rien n'est repondu a la place du visiteur."""
+        page, p = self.ouvrir()
+        page.locator("#lien").click()
+        self.assertTrue(page.url.endswith("#ancre"))
+        page.locator("#champ").fill("bonjour")
+        page.locator("#envoi").click()
+        x, y = self.dans(page, "#p2")
+        page.mouse.move(x, y); page.mouse.down(); page.mouse.move(x + 150, y, steps=5); page.mouse.up()
+        self.assertIn("impot", page.evaluate("String(getSelection())"))
+        page.wait_for_timeout(500)
+        self.assertEqual(p.ouvert(), [])
+        self.assertTrue(page.locator("#cookies").is_visible())
+        self.assertIn("envoye", page.evaluate("suivi"))
+        self.assertNotIn("refuser", page.evaluate("suivi"))
+        page.locator("#menu").click()
+        page.wait_for_url(SITE + "/delta")
+
+    def test_la_page_n_est_pas_changee_et_rien_ne_part(self):
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p1"))
+        self.fiche(page, p)
+        self.assertEqual([u for u in self.demandes if not u.endswith("/favicon.ico")], [SITE + "/web"])
+        sans = page.evaluate("""() => { const d = document.documentElement.cloneNode(true); d.querySelectorAll('atlas-contours,atlas-porte').forEach(e => e.remove()); return d.outerHTML }""")
+        self.assertEqual(sans, page.evaluate("t => new DOMParser().parseFromString(t, 'text/html').documentElement.outerHTML", CORPS))
+        self.assertEqual(page.evaluate("[typeof Formes, typeof Ancrage, typeof CHEZ_LUI, typeof PORTE, localStorage.length, document.cookie]"), ["undefined"] * 4 + [0, ""])
+        self.assertEqual(p.js(f"fetch('{SITE}/fuite').then(() => 'parti', () => 'refuse')"), "refuse")
+
+    def test_le_panneau_mene_dans_la_page(self):
+        page, p = self.ouvrir()
+        page.mouse.click(page.evaluate("innerWidth") - 16, page.evaluate("innerHeight") * .38 + 22)   # la languette, dans un arbre ferme
+        self.attendre(p.ouvert, page)
+        self.attendre(lambda: p.js("document.querySelectorAll('.pg-liste li button').length") == 4, page)
+        self.assertIn("citation introuvable dans la page d’aujourd’hui", p.js("document.querySelector('#detail details').textContent"))
+        self.assertEqual(p.js("typeof PIRATE"), "undefined")   # un titre reste du texte
+        haut = page.evaluate("scrollY")
+        p.js("[...document.querySelectorAll('.pg-liste li button')].find(b => b.textContent === 'Impôt sur la fortune').click()")
+        self.assertIn("Impôt sur la fortune", self.fiche(page, p))
+        self.attendre(lambda: page.evaluate("scrollY") > haut + 200, page)
+        r = page.evaluate("(() => { const b = p2.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight })()")
+        self.assertTrue(r)
+        p.js("document.querySelector('.pg-pas button:last-child').click()")
+        self.attendre(lambda: "Impôts gardés" in p.js("document.querySelector('#detail').innerText"), page)
+        liens = p.js("[...document.querySelectorAll('#detail a[href]')].map(a => [a.href, a.target])")
+        self.assertTrue(liens and all(h.startswith((ATLAS, SITE)) and t == "_blank" for h, t in liens), liens)
+
+    def test_le_site_change_de_page_sans_la_recharger(self):
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p1"))
+        self.fiche(page, p)
+        page.evaluate("scrollTo(0, 0)")
+        page.locator("#passer").click()
+        self.attendre(lambda: "Isolation" in p.js("document.body.innerText"), page)
+        self.assertEqual(page.evaluate("['atlas-contours','atlas-porte'].map(n => document.querySelectorAll(n).length)"), [1, 1])
+        page.locator("#hors").click()
+        self.attendre(lambda: not p.ouvert() and not page.locator("atlas-porte, atlas-contours").count(), page)
+        self.assertEqual(self.erreurs, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

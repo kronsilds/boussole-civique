@@ -46,7 +46,7 @@ La comparaison en miroir garde les deux candidats dans le même panneau, écrite
 
 **Page réelle et liste des propositions, le soir même.** Olivier garde les contours en direct et leur tracé arrondi, et demande deux choses.
 
-- La page du candidat avec ses scripts : un relais local la montre dans un cadre fermé, contours dedans. Quatre sites, 236 passages sur 236 retrouvés. Mesure d'audience, formulaires, vidéos et liens coupés. Refusé en ligne : trois sites interdisent d'être montrés dans une autre page.
+- La page du candidat avec ses scripts : un relais local la montre dans un cadre fermé, contours dedans. Quatre sites, 236 passages sur 236 retrouvés. Mesure d'audience, formulaires, vidéos et liens coupés. Refusé en ligne : douze sites sur dix-neuf interdisent d'être montrés dans une autre page (« trois » dans la première version de cette fiche).
 - La liste des titres d'un document, dans un menu toujours présent.
 - PDF d'origine : revérifié sur ordinateur avec Le Pen, Attal et Dupont-Aignan (environ 1 s). Il n'existe pas au téléphone, d'où l'essai impossible d'Olivier sur son iPhone.
 - Vu en passant : le site des Républicains annonce le programme de Bruno Retailleau sur avecretailleau.fr, adresse absente du registre. À examiner.
@@ -82,6 +82,17 @@ Olivier trouvait l'entrée trop cachée : le lien se perdait après un titre de 
 - **Rubrique fermée ou noms masqués** : rien ne change, donc rien ne change sur le site public.
 - Les pages fixes (candidats, thèmes, sujets) gardent leur bouton « Dans le document ».
 
+## Extension de navigateur, à l'essai (2026-12-28, branche `extension-navigateur`)
+
+Olivier voulait montrer les vraies pages en public, par un relais sur le serveur. Douze des dix-neuf sites demandent à ne pas être montrés ailleurs (et non trois, comme noté d'abord). Il a choisi une extension, en essai local : rien n'est publié.
+
+- **La personne reste sur le site du candidat.** Les propositions y sont entourées ; la fiche de la carte s'ouvre dans le panneau latéral du navigateur, à côté du site.
+- **Essayée sur trois vrais sites** : de Villepin (31 propositions), Mélenchon (101) et Attal (28 sur 29), sans erreur. Deux des trois refusent d'être montrés ailleurs.
+- **Elle n'envoie rien** et ne touche ni aux liens, ni aux formulaires, ni aux cookies du site.
+- Chrome et Edge sur ordinateur seulement ; ni les PDF, ni l'iPhone.
+
+Mode d'emploi, limites et décisions à prendre : [extension_2027.md](../notes/extension_2027.md).
+
 ## Choix faits, réversibles
 
 - Page web sans ses styles : le texte restitué d'abord, la page partielle à côté.
@@ -91,6 +102,7 @@ Olivier trouvait l'entrée trop cachée : le lien se perdait après un titre de 
 
 ## Reste
 
+- Extension : l'essayer dans le Chrome d'Olivier, puis décider si elle doit sortir de ce PC.
 - Décider des droits, document par document, et de l'archivage des styles des quatre autres pages web.
 - Lire les mentions légales de Dupont-Aignan et du Rassemblement national, et les articles L122-4 et L122-5, non lus.
 - Essayer dans Safari, sur un vrai téléphone et avec un lecteur d'écran (Firefox et WebKit : essayés sur la variante seulement).

@@ -27,9 +27,9 @@ Pages lues le 2026-12-27.
 
 Non vérifié : le texte des articles L122-4 et L122-5 du code de la propriété intellectuelle, Légifrance ayant refusé la lecture automatique. À relire avec une personne compétente : la courte citation, les discours publics, et le cas d'un programme électoral diffusé gratuitement.
 
-**Consigne technique de trois sites.** Relevée le 2026-12-27 dans leurs réponses : republicains.fr et melenchon2027.fr (`X-Frame-Options: SAMEORIGIN`), attalpresident.fr (`DENY`) demandent à ne pas être montrés dans une autre page. L'essai « page réelle » de la branche `programme-direct` ne la transmet pas, pour un aperçu privé sur ce PC. Le faire en public serait passer outre : à exclure sans accord.
+**Consigne technique de douze sites sur dix-neuf.** Relevée le 2026-12-28 dans leurs réponses (`X-Frame-Options` ou `frame-ancestors`), ils demandent à ne pas être montrés dans une autre page : upr.fr, attalpresident.fr, parti-renaissance.fr, ruches.org, debout-la-france.fr, lcp.fr, revolutionpermanente.fr, unenouvelleenergie.fr, melenchon2027.fr, edouardphilippe.fr, horizonsleparti.fr et republicains.fr. Les autres ne disent rien : lutte-ouvriere.org, parti-animaliste.fr, les-ecologistes-mei.org, nouspresident.fr, lafrancehumaniste.fr, budget2027.fr. L'essai « page réelle » de la branche `programme-direct` ne la transmet pas, pour un aperçu privé sur ce PC. Le faire en public serait passer outre : à exclure sans accord. L'[extension de navigateur](extension_2027.md), à l'essai, évite cette question : la personne est sur le site lui-même.
 
-**Depuis le 27 décembre au soir, la branche `programme-direct` prépare 508 documents de 22 candidats** et ouvre la page réelle de 19 sites, sur ce PC. Seules les mentions du tableau ont été lues ; pour tous les autres documents, traiter comme réservé. La consigne d'affichage n'a pas été relevée pour les quinze nouveaux sites.
+**Depuis le 27 décembre au soir, la branche `programme-direct` prépare 508 documents de 22 candidats** et ouvre la page réelle de 19 sites, sur ce PC. Seules les mentions du tableau ont été lues ; pour tous les autres documents, traiter comme réservé.
 
 ## Trois façons de publier
 

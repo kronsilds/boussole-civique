@@ -1,0 +1,16 @@
+/* Le panneau de l'extension : la fiche de la carte et rien autour, dans une colonne étroite. */
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--fond);color:var(--encre);font:14px/1.5 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+.px-tete{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.px-qui{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:15px}.px-qui b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-tete .fiche-etoile{width:20px;height:20px;flex:none}
+/* La fiche a sa largeur de colonne sur la carte, mais le panneau est étroit : les règles du téléphone ne doivent pas la prendre. */
+#app.px-plan{display:flex;flex:1;min-height:0;margin:0;padding:0 8px;max-width:none}
+#app .side.px-fiche{position:static;flex:1;min-width:0;min-height:0;width:auto;height:auto;max-height:none;display:flex;flex-direction:column;gap:0;overflow:visible}
+.px-fiche>.pg-barre{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 4px 8px;padding:0}.px-fiche .pg-pas{display:flex;align-items:center;gap:6px;margin-left:auto}
+#app .side.px-fiche #detail{flex:1;min-height:0;max-height:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:clip}
+#app .px-fiche #detail>.detail-head{flex:none;position:relative;top:auto;margin:0;padding:10px 40px 10px 14px;border:0;border-bottom:var(--separateur);border-radius:0}
+.px-fiche .pg-btn{min-height:32px;font-size:13px}
+#app .px-fiche #detailCorps{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;padding:12px 14px 18px}
+.px-pied{flex:none;margin:0;padding:7px 14px 9px;font-size:11.5px;line-height:1.4;color:var(--gris)}
+[hidden]{display:none!important}
