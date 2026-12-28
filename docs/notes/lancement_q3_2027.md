@@ -7,22 +7,22 @@ Le plafond du programme est compté **par campagne**. Le premier lot et le passa
 | Dépense | Plafond | Attendu |
 |---|---|---|
 | Premier lot, 200 propositions | 1,00 $ | 0,15 $ |
-| Passage complet, 15 433 autres | 13,70 $ | 11,80 $ |
-| Sujets et réponses des propositions qui paraissent | 0,30 $ | 0,24 $ |
-| **Total** | **15,00 $** | **12,20 $** |
+| Passage complet, 15 517 autres | 13,70 $ | 11,90 $ |
+| Sujets et réponses des propositions qui paraissent | 0,30 $ | 0,27 $ |
+| **Total** | **15,00 $** | **12,30 $** |
 
-Partage revu le 28 décembre, total inchangé : les doublons rattachés paraissent, il faut donc les classer aussi (209 fiches). Nombres à refaire après la collecte.
+Partage revu le 28 décembre, total inchangé : les doublons rattachés paraissent, il faut donc les classer aussi. Nombres refaits après la collecte du même jour : 15 717 propositions à lire, 230 à classer, 28 réponses.
 
 Cas haut du devis : 21 $. Dans ce cas le programme s'arrête à son plafond, garde tout ce qui est payé, et Olivier décide.
 
 ## Avant le jour du lancement
 
 - [x] Olivier a relu les 34 fiches du tri (28 décembre) : 23 accords, 11 « égal », aucun désaccord. Ce n'est plus une mesure à l'aveugle : ma réponse s'affichait après le premier clic, et trois fiches avaient été citées avant.
-- [x] Olivier a dit oui aux [trois questions](tri_q3_a_trancher_2027.md) (28 décembre, 10 h 17), pour le contenu seulement. **Plus rien ne bloque `appliquer` tant que la base ne change pas : ne pas le lancer avant la fin de l'intégration.**
-- [ ] **Collecte du 28 décembre finie et intégrée** (session « Mise à jour des programmes Q3 »), avec la correction de `rapprochement_2027.integrer` (commits `f40c52d` et `2977769` pour la documentation, branche `claude/suspicious-kilby-d10d5e`, à reprendre dans `pipeline-unifie` avec l'accord d'Olivier) : sans elle, deux nouveaux textes de la même fiche s'effacent. Ne pas lancer la lecture q2 des nouveautés à cette occasion (`--sans-annotation`) : Q3 relit tout.
-- [ ] Garder une copie de la base et de l'export d'avant l'intégration, puis comparer : `python conservation_2027.py AVANT.json APRES.json --corpus corpus_programmes`. Lire chaque phrase qui n'est plus citée. Lancer aussi `versions_effacees_2027.py`.
-- [ ] `tri_q3_2027.py plan` sur cet état final : reprendre les décisions dont le texte a changé, décider des textes jamais triés, relire les phrases perdues.
-- [ ] Reprendre `pipeline-unifie` dans `grille-q3` (l'extension de navigateur y est entrée depuis), puis rejouer tous les tests. Essayé à blanc le 28 décembre avec `054ed46` : aucun conflit, 1 188 tests réussis sur le résultat, aucune branche modifiée. À refaire si l'une des deux avance. Les tests de l'extension demandent le Chromium de Playwright : le Chrome ordinaire refuse de la charger.
+- [x] Olivier a dit oui aux [trois questions](tri_q3_a_trancher_2027.md) (28 décembre, 10 h 17), pour le contenu seulement. Une question s'est ajoutée au tri final : la C3S de Le Pen. `appliquer` refuse tant qu'elle attend.
+- [x] **Collecte du 28 décembre finie et intégrée** (12 h 56), avec la correction de `rapprochement_2027.integrer` (`f40c52d`, fusionnée en local dans `pipeline-unifie` par `216973c`). Nouveautés pas lues en q2 : Q3 relit tout. Copie d'avant : `runs/avant_integration_2026-12-28/`. Restent dehors, non approuvés : 138 sous-pages de Branco et 119 fiches d'Attal à rattacher.
+- [x] Garder une copie de la base et de l'export d'avant l'intégration, puis comparer : `python conservation_2027.py AVANT.json APRES.json --corpus corpus_programmes`. Lire chaque phrase qui n'est plus citée. Lancer aussi `versions_effacees_2027.py`.
+- [x] `tri_q3_2027.py plan` sur cet état final : 29 décisions reprises, 76 fiches triées, 6 phrases relues (28 décembre, voir le [suivi 32](../suivi/32_2026-12-28_grille_q3.md)). **Si la base change encore avant le lancement, le relancer.**
+- [x] `pipeline-unifie` repris dans `grille-q3` (`610c417`, commit local `b1d3f9f`) : aucun conflit, 1 251 tests réussis. À refaire si l'une des deux avance. Les tests de l'extension demandent le Chromium de Playwright : le Chrome ordinaire refuse de la charger.
 - [ ] Olivier vérifie ses soldes : 10 $ chez CheaperInference, 3 $ chez OpenRouter ; 18 $ et 4 $ dans le cas haut.
 - [ ] Remises affichées jusqu'au 4 janvier 2027, vers 1 h 50 à Paris. Le passage complet dure de 18 à 22 heures : partir **le 2 janvier au plus tard**. Après, environ 6 $ de plus, donc plafond à revoir.
 
@@ -39,7 +39,7 @@ BOUSSOLE_MODELE_ARBITRE=meta/muse-ember-1.1
 BOUSSOLE_EFFORT_ARBITRE=low
 ```
 
-`donnees/tri_q3_2027.json` est déjà préparé, avec les réponses d'Olivier et les corrections (fichiers et scripts dans `D:\Temp\tri-q3-2026-12-28\apres-relecture\`).
+`donnees/tri_q3_2027.json` est déjà préparé, avec les réponses d'Olivier et les corrections (fichiers et scripts dans `D:\Temp\tri-q3-2026-12-28\`, `apres-relecture\` puis `etat-final\`).
 
 La renotation part du dossier principal, pas de la copie de travail : c'est là que sont les clés. Fusion locale d'abord, sans envoi ni publication. Les deux branches ont avancé chacune de leur côté : `--ff-only` ne marche qu'après la reprise de `pipeline-unifie` dans `grille-q3`.
 
@@ -96,7 +96,7 @@ python .\boussole_2027.py annoter --q2 --max-cost 13.7 --plafond-total 13.7 --no
 ## 5. Vérifier, puis publier
 
 1. `python .\prevol_renotation_2027.py comparer AVANT.json APRES.json` : positions qui bougent, candidat par candidat.
-2. `python .\boussole_2027.py sujets --max-cost 0.3` : 209 fiches à classer, 23 réponses à lire. Sans cela, 103 propositions ne comptent pas sur la carte.
+2. `python .\boussole_2027.py sujets --max-cost 0.3` : 230 fiches à classer, 28 réponses à lire. Avant ce passage, 116 propositions publiées n'ont pas de sujet et ne comptent pas sur la carte.
 3. Relire les pages Méthode et Coulisses. Ne jamais écrire que le banc a « validé » ce trio.
 4. Vérifier la recherche « Sens », la carte et quelques fiches.
 5. Publier seulement sur accord séparé d'Olivier.

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "date": "2026-12-28T12:18:19+00:00",
+  "date": "2026-12-28T12:25:09+00:00",
   "reponses": 34,
   "comptes": {
    "nouveau": 404,
@@ -8767,6 +8767,16 @@
    "vu": [
     "d1f3e950c3d65f78",
     "986e30972a39fe5f"
+   ]
+  },
+  {
+   "de": "m-le-pen-0528",
+   "version": 1,
+   "raison": "suppression de la C3S, effacée par l'intégration du 9 décembre",
+   "a_confirmer": "rétablir la suppression de la C3S (contre-budget 2027 du groupe RN)",
+   "vu": [
+    "cca7d92b26fb589e",
+    "47b8e2135809b805"
    ]
   }
  ],
