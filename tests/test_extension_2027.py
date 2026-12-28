@@ -510,6 +510,23 @@ class SiteTests(Navigateur):
         self.attendre(lambda: {rel for rel, _ in self.traces(page).values()} == {None}, page)
         self.attendre(lambda: "Bob Bravo" in p.js("document.querySelector('.px-tete').innerText") and p.js("document.querySelectorAll('.px-face').length === 1"), page)
 
+    def test_la_citation_se_replie_quand_le_passage_est_entoure(self):
+        """La page la montre deja : une ligne y ramene, le repli la garde. La source reste, et le miroir suit la meme regle."""
+        page, b, p = self.en_face()
+        lignes = p.js("[...document.querySelectorAll('.pg-cote .px-passage')].map(x => [x.querySelector('button').textContent, x.querySelector('details').open, x.querySelector('.cit').textContent])")
+        self.assertEqual(lignes, [["Passage entouré dans A", False, "Creer un impot sur les tres grandes fortunes."], ["Passage entouré dans B", False, "Baisser tous les impots."]])
+        self.assertEqual(p.js("document.querySelectorAll('.pg-cote .fiche-source').length"), 2)
+        self.assertEqual(p.js("document.querySelectorAll('.pg-cote > blockquote').length"), 0)
+        p.js("document.querySelector('.px-tete [aria-label=\"Quitter le miroir\"]').click()")
+        self.attendre(lambda: p.js("document.querySelector('.px-passage button')?.textContent") == "Passage entouré dans la page", page)
+        page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
+        vu = "(() => { const r = document.querySelector('#p2').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()"
+        page.evaluate("document.body.style.paddingBottom = '3000px'; scrollTo(0, 2900)")
+        self.assertFalse(page.evaluate(vu))
+        p.js("document.querySelector('.px-passage button').click()")
+        self.attendre(lambda: page.evaluate(vu), page)
+        self.assertEqual(self.erreurs, [])
+
     def test_miroir_inverser_echange_aussi_les_places(self):
         """A reste a gauche. Ici, deux fenetres ; dans une vue partagee, l'onglet de droite passe avant l'autre."""
         page, b, p = self.en_face()
@@ -900,6 +917,17 @@ class DonneesTests(Navigateur):
         page.mouse.click(*self.dans(page, "#p2"))   # et retour : le sujet d'avant est sur l'autre page
         self.attendre(lambda: b.url.endswith("/autre") and garde(b, "m-d-2"), page)
         self.assertEqual(self.erreurs, [])
+
+    def test_une_autre_citation_que_le_passage_entoure_reste_ecrite(self):
+        """La fiche cite parfois un autre passage que celui de la page : ce que la page ne montre pas ne se replie pas."""
+        def changer(l): next(x for x in l["atlas"]["proposals"] if x["id"] == "m-b-2").update(quote="Une phrase lue dans un autre document.")
+        self.nouveau(changer); self.actualiser()
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p2"))
+        texte = self.fiche(page, p)
+        self.assertIn("Une phrase lue dans un autre document.", texte)
+        self.assertIn("n’est pas le passage entouré", texte)
+        self.assertEqual(p.js("document.querySelectorAll('.px-passage').length"), 0)
 
     def test_un_refus_n_est_pas_retelecharge_a_chaque_heure(self):
         def faux(l): l["nombres"]["fiches"] += 1

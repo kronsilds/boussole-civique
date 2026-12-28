@@ -348,6 +348,25 @@
     for (const a of box.querySelectorAll("a[href]")) { const h = a.getAttribute("href"); if (/^[#/]/.test(h)) { a.href = ATLAS + (h[0] === "#" ? "/" : "") + h; a.target = "_blank"; a.rel = "noopener"; } }
   }
   const carte = ecarts => window.open(`${ATLAS}/#carte?${new URLSearchParams(ecarts)}`, "_blank", "noopener");
+  // Le passage est sous les yeux, entouré : la fiche ne le recopie pas, elle y ramène, et garde la citation dans un repli. Elle reste écrite quand
+  // la page ne la montre pas en entier, ou quand la fiche cite un autre passage que celui de la page (4 % des cas) : elle dit alors pourquoi.
+  const extraitCarte = extraitDetail, serre = t => foldText(t || "").replace(/[^\p{L}\p{N}]+/gu, "");
+  extraitDetail = (box, q) => {
+    const p = (enMiroir() ? [A, B] : [SEUL]).find(p => p.page?.candidat.id === q.c), x = de(p, q.id), tout = creer("div");
+    extraitCarte(tout, q);
+    if (!p?.V || !x || !q.quote) return void box.append(...tout.childNodes);
+    const raisons = p.V.places[x.id] || [], manque = raisons.find(Boolean), entier = raisons.length > 0 && raisons.every(r => r === null);
+    const meme = serre(x.f.map(f => f.q).join(" ")).includes(serre(q.quote)), lieu = enMiroir() ? `dans ${p.cote}` : "dans la page";
+    if (!entier || !meme) {
+      box.append(...tout.childNodes);
+      if (entier) box.append(creer("p", "pg-avis", `Cette citation n’est pas le passage entouré ${lieu} : la proposition s’appuie sur plusieurs passages.`));
+      else if (manque && enMiroir() && !LU) box.append(creer("p", "pg-avis", `${trouvee(p, x) ? "Contour partiel" : "Sans contour"} ${lieu} : ${RAISONS[manque] || RAISONS.absent}.`));
+      return;
+    }
+    const source = tout.lastChild, ligne = creer("div", "px-passage"), corps = creer("div"); source.remove(); corps.append(...tout.childNodes);
+    const y = bouton(`Passage ${p.V.contours === false ? "repéré" : "entouré"} ${lieu}`, () => dire(p, "choisir", { id: x.id }), "linkbtn"); y.title = "Y revenir";
+    ligne.append(y, replie(`citation|${p.cote || ""}`, "Voir la citation", corps)); box.append(ligne, source);
+  };
   render = renderDetail = dessiner;
   planUrl = revealDetail = ecrireUrl = () => {};
   fermerFiche = () => { if (enMiroir()) for (const p of [A, B]) dire(p, "choisir", { id: null }); else { VUE = "liste"; dessiner(); } };
