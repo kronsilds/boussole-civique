@@ -57,9 +57,10 @@ const UI = {
   defense: { title: "Défense", poles: ["Moins de moyens", "Plus de moyens"], colors: ["grey", "indigo"],
     aide: "Budget, effectifs et équipements militaires : en baisse ou en hausse ?",
     bands: ["Forte baisse", "Baisse", "Inchangé", "Hausse", "Forte hausse"], light: ["Légère baisse", "Légère hausse"] },
-  rupture: { title: "Ampleur du changement", poles: ["Continuité", "Rupture"], colors: ["grey", "indigo"],
-    aide: "Simple ajustement, réforme notable, ou rupture qui change tout un système ? Quel qu’en soit le sens.",
-    crans: [0, 50, 100], cuts: [17, 50, 83], bands: ["Statu quo", "Ajustement", "Réforme", "Refonte"] },
+  rupture: { title: "Ampleur du changement", poles: ["Ajustement", "Rupture"], colors: ["grey", "indigo"],
+    // Une réforme annoncée sans détail est lue comme un ajustement : ne pas l'écrire « statu quo » (décision du 2026-12-26).
+    aide: "Ajustement, réforme notable, ou rupture qui change tout un système ? Quel qu’en soit le sens. Une réforme annoncée sans dire ce qui change compte comme un ajustement : ce n’est pas un jugement sur son importance.",
+    crans: [0, 50, 100], cuts: [17, 50, 83], bands: ["Ajustement ou peu détaillé", "Plutôt ajustement", "Réforme", "Refonte"] },
   rights_income: { title: "Public touché", poles: ["Quelques-uns", "Tout le monde"], colors: ["grey", "indigo"],
     aide: "Combien de personnes la mesure touche-t-elle directement : un petit groupe, une catégorie, ou toute la population ?",
     crans: [0, 50, 100], cuts: [17, 50, 83], bands: ["Quelques acteurs", "Catégorie ciblée", "Grande catégorie", "Toute la population"] },

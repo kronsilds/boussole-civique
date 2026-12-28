@@ -5,7 +5,9 @@ import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest import mock
 
+import questionnaire_q2_2027 as Q2
 import relecture_aleatoire_q2_2027 as RA
 import relecture_ciblee_q2_2027 as RC
 from test_relecture_aleatoire_2027 import ECO, base_factice, reponses_q2
@@ -45,6 +47,7 @@ def base_ciblee():
     return base
 
 
+@mock.patch.object(Q2, "REVENUS_RETENUS", True)   # tirage du 2026-12-13, fait avant que q3 separe les revenus
 class TirageCibleTests(unittest.TestCase):
     def setUp(self):
         self.base = base_ciblee()

@@ -819,7 +819,8 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
                                     "degre_ampleur": Q2.DEGRE_AMPLEUR, "degre_force": Q2.DEGRE_FORCE,
                                     "declaration": Q2.DECLARATION, "portee": Q2.PORTEE, "axes_portee": list(Q2.AXES_PORTEE),
                                     "ampleur_min": Q2.D.AMPLEUR_MIN, "base_faisabilite": Q2.BASE_FAISABILITE,
-                                    "motifs_arbitrage": Q2.MOTIFS_ARBITRAGE}
+                                    "revenus": Q2.REVENUS_RETENUS,   # False : axes de revenu non proposes par la page
+                                    "motifs_arbitrage": {k: v for k, v in Q2.MOTIFS_ARBITRAGE.items() if Q2.REVENUS_RETENUS or not k.startswith("revenus")}}
     methodes = Counter((m.get("annotation") or {}).get("methode") for m in base["mesures"] if m["uid"] in publiees)
     shell["meta"]["methodes"] = {k: v for k, v in methodes.items() if k}
     shell["journal"] = journal(base, publiees)

@@ -201,24 +201,24 @@ Joué sur 400 mesures : deux arrêts brutaux, deux délais, un plafond trop bas.
 | | Condition | État |
 |---|---|---|
 | **Grille** | | |
-| 1 | Pilote des revenus fait, après les deux lois pour 2027 | Non : lois attendues |
-| 2 | Dépouillement humain des trois dimensions, décision | Non : en cours |
-| 3 | Amendement q3 unique écrit, étalons validés, essayé avec l'arbitre de production | Non |
-| 4 | Pages Méthode, Coulisses et relecture prêtes | Non |
+| 1 | Pilote des revenus fait, après les deux lois pour 2027 | Sans objet depuis le 28 décembre : revenus séparés de q3 (décision d'Olivier), voir [la grille q3](grille_q3_2027.md) |
+| 2 | Dépouillement humain des trois dimensions, décision | Fait ; hors de q3, un module à part |
+| 3 | Amendement q3 unique écrit, étalons validés, essayé avec l'arbitre de production | **Oui** (28 décembre) : écrit, étalons validés par Olivier, essayé avec Muse sur 184 étalons |
+| 4 | Pages Méthode, Coulisses et relecture prêtes | Méthode et Coulisses écrites, à relire par Olivier ; pages de relecture pas revues |
 | **Modèles** | | |
-| 5 | Confirmation du banc autorisée et faite, ou choix assumé des modèles en service | Non : décision d'Olivier |
+| 5 | Confirmation du banc autorisée et faite, ou choix assumé des modèles en service | **Oui** (28 décembre) : le nouveau trio ne passe pas la règle ; Olivier le choisit en connaissance de cause |
 | 6 | Prix, versions et fournisseurs revérifiés le jour même | Non |
 | **Code** | | |
 | 7 | 16 constats tenus sur 16 | Oui, en simulation ; jamais avec un vrai fournisseur |
-| 8 | Masquage corrigé, aucun nom dans les textes envoyés | Oui pour les noms connus ; 313 indices faibles, décision d'Olivier |
+| 8 | Masquage corrigé, aucun nom dans les textes envoyés | **Oui** pour les noms connus ; les 313 indices faibles sont notés normalement et annoncés dans Méthode et Coulisses (Olivier, 28 décembre) |
 | 9 | Appels simultanés, durée mesurée | Faits ; durée réelle inconnue |
 | **Données** | | |
 | 10 | Aucune collecte entre le manifeste et la fin ; `prevol` refait le jour même | À faire |
 | 11 | Archive et copies nommées, relues | À faire |
-| 12 | Sort des 541 propositions en révision et des 376 en attente décidé | Non |
+| 12 | Sort des 541 propositions en révision et des 376 en attente décidé | Tri prêt, relecture d'Olivier en cours |
 | **Contrôle** | | |
 | 13 | Contrôle indépendant de Dot | Demandé, voir [la demande](prevol_renotation_2027/demande_controle_dot.md) |
-| 14 | Plafonds par lot et global accordés par écrit | Non |
+| 14 | Plafonds par lot et global accordés par écrit | **15 $ au plus, au total** (Olivier, 28 décembre) ; le lancement lui-même n'est pas accordé |
 
 **GO seulement si les 14 lignes sont vertes.** Après le lot 9, publication seulement si : invariants vides, aucune proposition perdue, écarts de position et changements d'ordre expliqués, retour arrière rejoué.
 

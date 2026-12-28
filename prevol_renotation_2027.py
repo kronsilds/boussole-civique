@@ -54,6 +54,12 @@ OCTETS_RESERVE = 2.5          # estimation haute du devis (la plus forte facture
 LITIGES = {"drex+pplx": (.39, .48, .56), "pplx+jev": (.69, .77, .84)}
 # Questions posées à l'arbitre sur ces mêmes litiges, par famille (portée : 2 questions, revenus : 5).
 QUESTIONS_ARBITRE = {"drex+pplx": {"sens": 48, "portée": 30, "degré": 15, "revenus": 70}, "pplx+jev": {"sens": 112, "portée": 84, "degré": 21, "revenus": 95}}
+def posees_a_l_arbitre(paire: str) -> dict[str, int]:
+    """Questions que l'arbitre reçoit encore : q3 sépare les revenus, il n'en juge donc plus (Q2.REVENUS_RETENUS)."""
+    import questionnaire_q2_2027 as Q2
+    return {f: n for f, n in QUESTIONS_ARBITRE[paire].items() if f != "revenus" or Q2.REVENUS_RETENUS}
+
+
 # Secondes par appel, médianes : seul (journaux des 26 novembre et 14 décembre), puis 12 appels à la fois (banc A15).
 DELAIS = {"seul": 1.5, "banc, 12 à la fois": 5.0}
 PART_DESTINATION = (.28, .31, .38)   # budget public qui bouge : 4 625 / 15 194 dans la base, 37 à 50 / 132 au banc
@@ -178,8 +184,9 @@ def devis_arbitre(arbitre: str, sorte: str, paire: str, n: int, cas: str) -> dic
     i = CAS.index(cas)
     prix = TARIFS[arbitre]["vu" if cas != "haut" else "plein"]
     entree, sortie = (x * (.9, 1.0, 1.3)[i] for x in ARBITRE_PAR_FICHE[sorte])
-    fiches = n * LITIGES[paire][i]
-    return {"fiches": round(fiches), "cout": fiches * (entree * prix[0] + sortie * prix[1]) / 1e6 * (1 + RELANCES[cas][1])}
+    fiches = n * LITIGES[paire][i]   # borne haute sans les revenus : une fiche en litige sur eux seuls ne part plus
+    reste = sum(posees_a_l_arbitre(paire).values()) / sum(QUESTIONS_ARBITRE[paire].values())   # approximation, au prorata des questions
+    return {"fiches": round(fiches), "cout": reste * fiches * (entree * prix[0] + sortie * prix[1]) / 1e6 * (1 + RELANCES[cas][1])}
 
 
 def devis(etats: list[dict[str, Any]], fixe: dict[str, list[int]]) -> dict[str, Any]:
@@ -213,7 +220,7 @@ def poids_familles() -> dict[str, float]:
 def cout_par_famille(etats: list[dict[str, Any]], fixe: dict[str, list[int]], nom: str) -> dict[str, dict[str, float]]:
     """Cas central. Lecteurs : au prorata du texte des questions. Arbitre : au prorata des questions qu'il reçoit. Approximation des deux côtés."""
     l1, l2, arb, sorte, paire = SYSTEMES[nom]
-    poids, posees = poids_familles(), QUESTIONS_ARBITRE[paire]
+    poids, posees = poids_familles(), posees_a_l_arbitre(paire)
     lecteurs = [devis_lecteur(m, etats, fixe, "central")["lecture"] for m in (l1, l2)]
     arbitre = devis_arbitre(arb, sorte, paire, len(etats), "central")["cout"]
     return {f: {"lecteur1": round(lecteurs[0] * p, 2), "lecteur2": round(lecteurs[1] * p, 2),

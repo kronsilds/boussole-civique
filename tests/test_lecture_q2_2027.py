@@ -64,6 +64,7 @@ class CombinaisonTests(unittest.TestCase):
         self.assertEqual((r["reponses"]["eco_depense"], r["confiances"]["eco_depense"], r["divergences"]),
                          ("augmente", .3, ["eco_depense"]))
 
+    @mock.patch.object(Q2, "REVENUS_RETENUS", True)   # comportement d'avant q3, garde pour la suite
     def test_revenus_d_un_bloc_et_coherence(self):
         stages = dict(levier="controle_prix_ou_revenus", eco_transfert="vers_modestes_ou_salaries")
         gagne = {k: "gagne" for k in Q1.CLASSES_REVENU}
@@ -97,6 +98,7 @@ class CombinaisonTests(unittest.TestCase):
         B.construire_file(base, vues, {})
         self.assertNotIn("divergence_lectures", {f["motif"] for f in m["file"]})
 
+    @mock.patch.object(Q2, "REVENUS_RETENUS", True)   # comportement d'avant q3, garde pour la suite
     def test_aide_sans_effet_va_en_validation_humaine(self):
         def motifs(decisions):
             B.construire_file(base, B.calculer(base, decisions), {})

@@ -19,7 +19,7 @@ Combinaison (`combiner`) : sans motif, la lecture 1 ; avec motif, la reponse de 
 questions de la lecture 1. Un arbitrage peu sur, une reponse qu'aucun lecteur n'avait donnee ou la correction d'une
 reponse commune sont signales (`divergences`, file « lectures divergentes »).
 
-v8 (docs/spec_q2_v8_2027.md, methode essai-q2-v8) : la redaction change pour les trois appels, donc une mesure est lue
+v8 (docs/spec_q2_v8_2027.md, methode q3-v1, grille q3) : la redaction change pour les trois appels, donc une mesure est lue
 en entier ou pas du tout (renotation complete). Les lectures payees avant restent lisibles par `ancienne` (cles aux
 textes figes donnees/gel_q2_v7_2027.json et gel_q2_v5_2027.json), pour les pages et bilans de relecture.
 Masquage enrichi (commun_2027.masquer_alias) pour toutes les lectures.
@@ -52,7 +52,9 @@ COUT_PAR_MODELE = {"nace-ai/drex-max": .0015, "perplexity/pplx-decider-v1.2": .0
                    # cheaperinference facture les jetons lus : mesure du 2026-12-20 sur 107 mesures, questionnaire entier,
                    # 0,00056 $ (drex-max-v2) et 0,00028 $ (pplx-decider-v1.2) par mesure.
                    "ci/drex-max-v1.1": .0015, "ci/drex-max-v1.2": .0015, "ci/drex-max-v2": .0006, "ci/pplx-decider-v1.2": .0003,
-                   "ci/pplx-decider-v1.3": .0006}
+                   "ci/pplx-decider-v1.3": .0006,
+                   # Trio choisi pour q3 (Olivier, 2026-12-28), factures du banc : 0,0004 $ (jev) par mesure, 0,0003 $ (muse) par litige.
+                   "ci/jev-1.16.0": .0006, "meta/muse-ember-1.1": .0005}
 COUTS = {LECTEUR1: COUT_PAR_MODELE.get(LECTEUR1, .0015), LECTEUR2: COUT_PAR_MODELE.get(LECTEUR2, .0015),
          ARBITRE: COUT_PAR_MODELE.get(ARBITRE, .005)}
 PART_ARBITRAGE = .42      # part des mesures envoyees a l'arbitre (573 mesures lues en essai-q2-v3 : 41,5 %)

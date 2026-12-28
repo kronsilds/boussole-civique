@@ -16,6 +16,7 @@ import base_2027 as B
 import decisions_2027 as DX
 import essai_q2_2027 as E
 import prevol_renotation_2027 as P
+import questionnaire_q2_2027 as Q2
 from test_base_2027 import data, prop
 
 SCELLE = "système scellé pplx+jev@muse"
@@ -58,8 +59,12 @@ class DevisTests(unittest.TestCase):
             self.assertEqual(vrais, [f + tailles[fmt] for f in fixe[fmt][:-1]])
 
     def test_scenarios_ordonnes_et_preuve_partout(self):
-        etats = [{"openrouter": 1500, "ci": 1600}] * 100
-        for nom, cas in P.devis(etats, P.fixes()).items():
+        etats, fixes = [{"openrouter": 1500, "ci": 1600}] * 2000, P.fixes()   # assez de mesures pour que l'arrondi au centime ne confonde pas deux cas
+        with mock.patch.object(Q2, "REVENUS_RETENUS", True):
+            avec = P.devis(etats, fixes)
+        for nom, cas in P.devis(etats, fixes).items():
+            self.assertLess(cas["central"]["arbitre"], avec[nom]["central"]["arbitre"], nom)   # q3 : l'arbitre ne juge plus les revenus
+            self.assertEqual(cas["central"]["lecteur1"], avec[nom]["central"]["lecteur1"], nom)   # les lecteurs repondent aux memes questions
             self.assertLess(cas["bas"]["total"], cas["central"]["total"], nom)
             self.assertLess(cas["central"]["total"], cas["haut"]["total"], nom)
         for t in P.TARIFS.values():
