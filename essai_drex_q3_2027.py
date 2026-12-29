@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PPLX + Drex contre PPLX + Jev, meme arbitre (Muse), grille q3 inchangee, sur des fiches qui ont deja une reponse humaine. Rien n'est
+"""Trois duos de lecteurs (PPLX + Jev, en service ; PPLX + Drex ; Drex + Jev), meme arbitre (Muse), grille q3 inchangee, sur des fiches qui ont deja une reponse humaine. Rien n'est
 applique a la base, a l'export ni au registre : tout reste dans `runs/essai_drex_q3_2027/`. Note : docs/notes/definitions_apres_q3_2027.md.
 
     python essai_drex_q3_2027.py plan    --racine .                  # gratuit
@@ -12,8 +12,9 @@ applique a la base, a l'export ni au registre : tout reste dans `runs/essai_drex
 
 Tirage neuf : quand les deux trios donnent la meme position, une reponse humaine ne peut pas les departager. Ne juger que leurs
 contradictions suffit donc a mesurer leur ecart sur tout le tirage. Position lue : le signe de chaque axe, regle « deux lecteurs »
-de l'axe Societe comprise. Decision du tirage neuf, fixee avant de lire Drex : un trio l'emporte si, parmi les contradictions tranchees
-en sa faveur ou contre lui, le test des signes donne p < 0,05. Sinon, egalite.
+de l'axe Societe comprise. Drex + Jev a ete ajoute a la demande d'Olivier, avant tout jugement d'un cas neuf : la page porte sur tout cas
+ou les trois ne sont pas d'accord. Decision, fixee avant les reponses : un challenger remplace le trio en service si le test des signes,
+sur les cas ou un seul des deux a raison, donne p < 0,025 (deux comparaisons). Sinon, le trio en service reste.
 
 Deja paye et relu tel quel : les lectures de PPLX (registre) et les reponses finales de PPLX + Jev (base). Paye ici : Drex, trois appels par
 fiche, puis Muse sur les desaccords. La destination de l'argent n'est pas posee : elle ne touche ni l'ouverture ni le sens lus ici.
@@ -119,7 +120,7 @@ def attendus(racine: Path, mesures: dict[str, dict[str, Any]]) -> tuple[dict[str
     return out, ecartees
 
 
-TIRAGE, GRAINE, CAS_MAX = 220, 20261230, 40
+TIRAGE, GRAINE, CAS_MAX = 220, 20261230, 60
 
 
 def tirer(racine: Path, export: dict[str, Any], deja: set[str]) -> list[str]:
@@ -153,22 +154,28 @@ def preparer(racine: Path, tirage: bool = False) -> dict[str, Any]:
     uids = sorted({u for d in att.values() for u in d if (mesures[u].get("annotation") or {}).get("methode") == L.METHODE}, key=EM.neutre)
     items = RQ.items_envoyes(c, base, B.lire_json(c["decisions"], []), [mesures[u] for u in uids])
     passe = RQ.Passe(RQ.grille(), [], AP.Registre(c["appels"]), AP.lire_contrats(c["contrats"]))
-    assert L.LECTEUR1 == "ci/pplx-decider-v1.2"
-    recues, fiches, pplx = passe.R.recues(), [], {}
+    assert (L.LECTEUR1, L.LECTEUR2) == ("ci/pplx-decider-v1.2", "ci/jev-1.16.0")
+    recues, fiches, pplx, jevl = passe.R.recues(), [], {}, {}
     for u, it in zip(uids, items, strict=True):
-        lu = passe._lecture(L.LECTEUR1, it, recues)
-        if lu is None:
-            ecartees["PPLX non retrouvé"] += 1
+        lu, lj = passe._lecture(L.LECTEUR1, it, recues), passe._lecture(L.LECTEUR2, it, recues)
+        if lu is None or lj is None:
+            ecartees["lecture non retrouvée"] += 1
             continue
         f = {"id": EM.neutre(u), "uid": u, "item": it}
         fiches.append(f)
-        pplx[f["id"]] = lu
-    return {"attendus": att, "ecartees": ecartees, "fiches": fiches, "pplx": pplx, "jev": {f["id"]: mesures[f["uid"]]["annotation"]["reponses"] for f in fiches},
+        pplx[f["id"]], jevl[f["id"]] = lu, lj
+    return {"attendus": att, "ecartees": ecartees, "fiches": fiches, "pplx": pplx, "jev_lu": jevl, "jev": {f["id"]: mesures[f["uid"]]["annotation"]["reponses"] for f in fiches},
             "jev_seul": {f["id"]: mesures[f["uid"]]["annotation"].get("axes_un_lecteur") or [] for f in fiches}, "mesures": {f["uid"]: mesures[f["uid"]] for f in fiches}, "noms": base.get("candidates") or []}
 
 
 def derouler(b: Any, p: dict[str, Any]) -> dict[str, Any] | None:
-    """id -> reponses de Drex + PPLX arbitrees par Muse. None : il manque des appels."""
+    """Reponses des deux duos avec Drex, arbitrees par Muse. None : il manque des appels."""
+    x = duo(b, p, "pplx")
+    y = duo(b, p, "jev_lu") if x else None
+    return x and y and {"drex+pplx": x, "drex+jev": y}
+
+
+def duo(b: Any, p: dict[str, Any], autre: str) -> dict[str, Any] | None:
     import arbitrage_q2_2027 as ARB
     import decisions_2027 as DX
     import essai_modeles_q2_v8_2027 as EM
@@ -192,7 +199,7 @@ def derouler(b: Any, p: dict[str, Any]) -> dict[str, Any] | None:
         lus = dict(zip([f["id"] for f in p["fiches"]], [premier, *pool.map(lire, p["fiches"][1:])]))
     if any(x is None for x in lus.values()):
         return None
-    lits = {f["id"]: ARB.litiges(lus[f["id"]], p["pplx"][f["id"]], f["uid"]) for f in p["fiches"] if lus[f["id"]]}
+    lits = {f["id"]: ARB.litiges(lus[f["id"]], p[autre][f["id"]], f["uid"]) for f in p["fiches"] if lus[f["id"]]}
     items = [ARB.item(RB.anonyme(f), lits[f["id"]]) for f in p["fiches"] if lits.get(f["id"])]
     rendus, _ = RB._par_lots(b, "muse", "arbitrage", items, PX.TAILLE_LOT, ARB.requete, ARB.lire)
     if rendus.get("incomplet"):
@@ -200,7 +207,7 @@ def derouler(b: Any, p: dict[str, Any]) -> dict[str, Any] | None:
     out = {}
     for f in p["fiches"]:
         i = f["id"]
-        r = L.combiner(lus[i], p["pplx"][i], lits[i] or None, rendus.get(EM.neutre(f["uid"]))) if lus[i] else None
+        r = L.combiner(lus[i], p[autre][i], lits[i] or None, rendus.get(EM.neutre(f["uid"]))) if lus[i] else None
         out[i] = r and {**r["reponses"], "_un_lecteur": r.get("axes_un_lecteur") or []}
     return {"reponses": out, "litiges": len(items), "illisibles": sum(r is None for r in out.values())}
 
@@ -214,12 +221,16 @@ def positions(r: dict[str, Any] | None, seul: list[str]) -> dict[str, int]:
     return {a: 0 if not v.get(a) else 1 if v[a] > 0 else -1 for a in Q2.AXES}
 
 
-def contradictions(p: dict[str, Any], reponses: dict[str, Any]) -> list[dict[str, Any]]:
+TRIOS = ("pplx+jev", "drex+pplx", "drex+jev")   # le premier est en service
+
+
+def contradictions(p: dict[str, Any], x: dict[str, Any]) -> list[dict[str, Any]]:
     out = []
     for f in p["fiches"]:
-        d = reponses[f["id"]]
-        a, b = positions(d, (d or {}).get("_un_lecteur") or []), positions(p["jev"][f["id"]], p["jev_seul"][f["id"]])
-        out += [{"uid": f["uid"], "axe": k, "drex": a[k], "jev": b[k]} for k in a if a[k] != b[k]]
+        i = f["id"]
+        pos = {TRIOS[0]: positions(p["jev"][i], p["jev_seul"][i])}
+        pos.update({t: positions(x[t]["reponses"][i], (x[t]["reponses"][i] or {}).get("_un_lecteur") or []) for t in TRIOS[1:]})
+        out += [{"uid": f["uid"], "axe": k, **{t: pos[t][k] for t in TRIOS}} for k in pos[TRIOS[0]] if len({pos[t][k] for t in TRIOS}) > 1]
     return out
 
 
@@ -260,14 +271,21 @@ def bilan(cle: dict[str, Any], texte: str, fiches: int) -> dict[str, Any]:
     rep = {int(n): r for n, r in re.findall(r"\b(\d+):([-+0?])", texte)}
     if manque := [i for i in range(1, len(cle["cas"]) + 1) if i not in rep]:
         return {"manque": manque}
-    c: Counter = Counter()
+    ok = {t: [] for t in TRIOS}
     for i, x in enumerate(cle["cas"], 1):
         v = {"-": -1, "0": 0, "+": 1}.get(rep[i])
-        c["incertain" if v is None else "drex" if x["drex"] == v else "jev" if x["jev"] == v else "aucun"] += 1
-    p = signes(c["drex"], c["jev"])
-    juges = max(1, len(cle["cas"]))
-    return {"compte": dict(c), "p": round(p, 3), "ecart_pour_100_propositions": round(100 * (c["drex"] - c["jev"]) / juges * cle["contradictions"] / fiches, 1),
-            "decision": "egalite" if p >= .05 else "drex" if c["drex"] > c["jev"] else "jev"}
+        for t in TRIOS:
+            ok[t].append(v is not None and x[t] == v)
+    out: dict[str, Any] = {"cas": len(cle["cas"]), "incertains": sum(r == "?" for r in rep.values()), "justes": {t: sum(v) for t, v in ok.items()}, "contre_le_trio_en_service": {}}
+    gagnants = []
+    for t in TRIOS[1:]:
+        pour, contre = sum(a and not b for a, b in zip(ok[t], ok[TRIOS[0]])), sum(b and not a for a, b in zip(ok[t], ok[TRIOS[0]]))
+        out["contre_le_trio_en_service"][t] = {"mieux": pour, "moins_bien": contre, "p": round(signes(pour, contre), 3),
+                                              "ecart_pour_100_propositions": round(100 * (pour - contre) / len(cle["cas"]) * cle["contradictions"] / fiches, 1)}
+        if pour > contre and signes(pour, contre) < .025:
+            gagnants.append((pour - contre, t))
+    out["decision"] = max(gagnants)[1] if gagnants else f"{TRIOS[0]} reste"
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -303,7 +321,7 @@ def main(argv: list[str] | None = None) -> int:
             derouler(RB.Banc(d, S.contexte(d, PHASE, PLAFOND, reseau)), p)
             x = derouler(RB.Banc(d, S.contexte(d, PHASE, PLAFOND, reseau)), p)
             print(f"Simulation : complète {x is not None}, relue à l'identique {derouler(RB.Banc(d), p) == x}, {reseau.n} envois, doubles {sum(v > 1 for v in reseau.envois.values())}, "
-                  f"{EM.Depenses(d / 'depenses.jsonl').total(PHASE):.4f} $ inventés, {x and x['litiges']} litiges.")
+                  f"{EM.Depenses(d / 'depenses.jsonl').total(PHASE):.4f} $ inventés, {x and {k: v['litiges'] for k, v in x.items()}} litiges.")
         return 0
     d = racine / SORTIE
     if a.action == "lancer":
@@ -320,28 +338,29 @@ def main(argv: list[str] | None = None) -> int:
                "journal": LLMJournal(d / "journaux" / f"{datetime.now():%Y%m%d_%H%M%S}.jsonl", secrets=tuple(cles.values())), "reseau": lambda m: E.appel_patient(E.PAUSE.get(m, 0.0))}
         b = RB.Banc(d, ctx)
         x = derouler(b, p)
-        print("Incomplet : relancer reprend sans repayer." if x is None else f"Complet, {x['litiges']} fiches arbitrées.")
+        print("Incomplet : relancer reprend sans repayer." if x is None else f"Complet, fiches arbitrées : { {k: v['litiges'] for k, v in x.items()} }.")
         return RB.rendre_compte(b, PHASE, a.max_cost)
     x = derouler(RB.Banc(d), p)
     if x is None:
         raise SystemExit("Il manque des réponses : reprendre `lancer`. Aucune mesure partielle.")
     if a.action == "page":
-        page(racine, p, x["reponses"])
+        page(racine, p, x)
         return 0
-    par = {f["uid"]: (x["reponses"][f["id"]], p["jev"][f["id"]]) for f in p["fiches"]}
-    out: dict[str, Any] = {"litiges": x["litiges"], "illisibles": x["illisibles"], "ecartees": p["ecartees"], "sources": {}}
-    jug = {s: {u: tuple(juger(r, att) for r in par[u]) for u, att in v.items() if u in par} for s, v in p["attendus"].items()}
-    tous = {(s, u): c for s, v in jug.items() for u, c in v.items()}
-    for s, ps in {**{k: list(v.values()) for k, v in jug.items()}, "ensemble": list(tous.values())}.items():
-        t = [sum((q[i] for q in ps), Counter()) for i in (0, 1)]
-        out["sources"][s] = {"fiches": len(ps), "drex": {**note(t[0]), **t[0]}, "jev": {**note(t[1]), **t[1]}, "drex_moins_jev": ecart(ps)}
-    out["par_axe"] = {axe: [dict(sum((juger(par[u][i], {axe: v[axe]}) for d_ in p["attendus"].values() for u, v in d_.items() if u in par and axe in v), Counter())) for i in (0, 1)] for axe in AXES}
-    h, e = out["sources"]["hasard"], out["sources"]["ensemble"]
-    g, ge = h["drex_moins_jev"]["ecart"], e["drex_moins_jev"]["ecart"]
-    plus = h["drex"].get("opposes", 0) - h["jev"].get("opposes", 0)
-    out["decision"] = "drex" if g >= 3 and plus <= 0 and ge >= 0 else "jev" if g <= -3 and plus >= 0 and ge <= 0 else "egalite : le trio actuel reste"
+    out: dict[str, Any] = {"ecartees": p["ecartees"], "contre_le_trio_en_service": {}}
+    for t in TRIOS[1:]:
+        par = {f["uid"]: (x[t]["reponses"][f["id"]], p["jev"][f["id"]]) for f in p["fiches"]}
+        jug = {s: {u: tuple(juger(r, att) for r in par[u]) for u, att in v.items() if u in par} for s, v in p["attendus"].items()}
+        tous = [c for v in jug.values() for c in v.values()]
+        y: dict[str, Any] = {"litiges": x[t]["litiges"], "illisibles": x[t]["illisibles"], "sources": {}}
+        for s, ps in {**{k: list(v.values()) for k, v in jug.items()}, "ensemble": tous}.items():
+            a_, b_ = (sum((q[i] for q in ps), Counter()) for i in (0, 1))
+            y["sources"][s] = {"fiches": len(ps), t: {**note(a_), **a_}, TRIOS[0]: {**note(b_), **b_}, "difference": ecart(ps)}
+        h, g, ge = y["sources"]["hasard"], *(y["sources"][k]["difference"]["ecart"] for k in ("hasard", "ensemble"))
+        plus = h[t].get("opposes", 0) - h[TRIOS[0]].get("opposes", 0)
+        y["decision"] = t if g >= 3 and plus <= 0 and ge >= 0 else f"{TRIOS[0]} reste"
+        out["contre_le_trio_en_service"][t] = y
     (d / "bilan.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps(out, ensure_ascii=False, indent=1))
+    print(json.dumps(out, ensure_ascii=False))
     return 0
 
 

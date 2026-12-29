@@ -29,11 +29,13 @@ class Tirage(unittest.TestCase):
         self.assertEqual(D.signes(0, 0), 1.0)
 
     def test_bilan(self):
-        cle = {"contradictions": 6, "cas": [{"axe": "eco", "drex": 1, "jev": 0}] * 6}
-        self.assertEqual(D.bilan(cle, "Contrôle trios : 1:+ 2:+ 3:+ 4:+ 5:+ 6:+\nCommentaires\nCas 1 : 1:-", 220)["decision"], "drex")
-        b = D.bilan(cle, "1:+ 2:0 3:- 4:? 5:+ 6:0", 220)
-        self.assertEqual((b["compte"], b["decision"]), ({"drex": 2, "jev": 2, "aucun": 1, "incertain": 1}, "egalite"))
-        self.assertEqual(D.bilan(cle, "1:+", 220)["manque"], [2, 3, 4, 5, 6])
+        cas = {"axe": "eco", "pplx+jev": 0, "drex+pplx": 1, "drex+jev": 0}
+        cle = {"contradictions": 8, "cas": [cas] * 8}
+        b = D.bilan(cle, "Contrôle trios : " + " ".join(f"{i}:+" for i in range(1, 9)) + "\nCommentaires\nCas 1 : 1:-", 220)
+        self.assertEqual((b["decision"], b["justes"]), ("drex+pplx", {"pplx+jev": 0, "drex+pplx": 8, "drex+jev": 0}))
+        b = D.bilan(cle, "1:+ 2:0 3:- 4:? 5:+ 6:0 7:0 8:?", 220)
+        self.assertEqual((b["justes"], b["incertains"], b["decision"]), ({"pplx+jev": 3, "drex+pplx": 2, "drex+jev": 3}, 2, "pplx+jev reste"))
+        self.assertEqual(D.bilan(cle, "1:+", 220)["manque"], [2, 3, 4, 5, 6, 7, 8])
 
     def test_position_societe_ouverte_par_un_seul_lecteur(self):
         r = {"soc_autorite": "renforce", "soc_libertes": "restreint", "degre": "notable"}
