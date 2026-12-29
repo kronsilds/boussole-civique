@@ -1,0 +1,666 @@
+{
+ "note": "Cas inventés, réponses attendues par la grille candidate. Les modèles essayés ne reçoivent que `situation` et `mesure`. Ce n'est ni un échantillon, ni une validation.",
+ "cas": [
+  {
+   "id": "soc-01",
+   "axe": "soc",
+   "situation": "Les organismes sociaux n'ont pas accès aux comptes bancaires des allocataires.",
+   "mesure": "Croiser chaque mois les comptes bancaires des allocataires avec leurs déclarations.",
+   "reponses": {
+    "soc_autorite": "renforce",
+    "soc_libertes": "restreint",
+    "soc_egalite": "non"
+   },
+   "axes": {
+    "soc": "+"
+   },
+   "paire": "soc-02"
+  },
+  {
+   "id": "soc-02",
+   "axe": "soc",
+   "situation": "Les organismes sociaux emploient 2 000 contrôleurs, dont les pouvoirs sont fixés par la loi.",
+   "mesure": "Recruter 500 contrôleurs des allocations, sans changer leurs pouvoirs.",
+   "reponses": {
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "services_personnes"
+   },
+   "axes": {
+    "eco": "-"
+   },
+   "paire": "soc-01",
+   "note": "Agents publics : Économie seule."
+  },
+  {
+   "id": "soc-03",
+   "axe": "soc",
+   "situation": "Les salariés du commerce peuvent porter un signe religieux.",
+   "mesure": "Interdire tout signe religieux aux caissiers.",
+   "reponses": {
+    "soc_autorite": "renforce",
+    "soc_libertes": "restreint",
+    "soc_egalite": "non",
+    "eco_depense": "inchange",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre"
+   },
+   "axes": {
+    "soc": "+"
+   },
+   "paire": "soc-04"
+  },
+  {
+   "id": "soc-04",
+   "axe": "soc",
+   "situation": "Aucune formation n'est imposée aux caissiers.",
+   "mesure": "Obliger les employeurs à former leurs caissiers deux jours par an.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre"
+   },
+   "axes": {
+    "eco": "-"
+   },
+   "paire": "soc-03"
+  },
+  {
+   "id": "soc-05",
+   "axe": "soc",
+   "situation": "Un habitant a deux mois pour contester un permis de construire devant le juge.",
+   "mesure": "Ramener à un mois le délai pour saisir le juge contre un permis de construire.",
+   "reponses": {
+    "soc_autorite": "inchange",
+    "soc_libertes": "restreint",
+    "soc_egalite": "non"
+   },
+   "axes": {
+    "soc": "+"
+   },
+   "paire": "soc-06"
+  },
+  {
+   "id": "soc-06",
+   "axe": "soc",
+   "situation": "Un habitant a deux mois pour contester un permis ; le juge répond en deux ans.",
+   "mesure": "Obliger le juge à répondre en un an, sans changer le délai pour le saisir.",
+   "reponses": {},
+   "axes": {},
+   "paire": "soc-05"
+  },
+  {
+   "id": "soc-07",
+   "axe": "soc",
+   "situation": "Une personne discriminée à l'embauche doit apporter la preuve complète de la discrimination.",
+   "mesure": "Demander à l'employeur de prouver qu'il n'a pas discriminé.",
+   "reponses": {
+    "soc_autorite": "inchange",
+    "soc_libertes": "etend",
+    "soc_egalite": "oui"
+   },
+   "axes": {
+    "soc": "-"
+   },
+   "paire": "soc-08",
+   "note": "L'ouverture d'Économie par le droit du travail est admise."
+  },
+  {
+   "id": "soc-08",
+   "axe": "soc",
+   "situation": "La discrimination à l'embauche est déjà un délit puni d'une amende.",
+   "mesure": "Doubler l'amende d'un employeur qui discrimine à l'embauche.",
+   "reponses": {
+    "soc_autorite": "inchange",
+    "soc_libertes": "inchange",
+    "soc_egalite": "oui"
+   },
+   "axes": {},
+   "paire": "soc-07",
+   "note": "Indicateur « discriminations » seulement."
+  },
+  {
+   "id": "soc-09",
+   "axe": "soc",
+   "situation": "L'allocation est versée sans obligation d'activité.",
+   "mesure": "Exiger quinze heures d'activité par semaine pour continuer à toucher l'allocation, au même montant.",
+   "reponses": {
+    "soc_autorite": "renforce",
+    "soc_libertes": "inchange",
+    "soc_egalite": "non",
+    "eco_depense": "inchange",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre"
+   },
+   "axes": {
+    "soc": "+"
+   },
+   "paire": "soc-10",
+   "note": "Le montant ne change pas ; une ouverture d'Économie sans sens est admise."
+  },
+  {
+   "id": "soc-10",
+   "axe": "soc",
+   "situation": "L'allocation est versée sans obligation d'activité.",
+   "mesure": "Augmenter l'allocation de 50 euros par mois, sans nouvelle condition.",
+   "reponses": {
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "vers_modestes_ou_salaries",
+    "eco_destination": "services_personnes"
+   },
+   "axes": {
+    "eco": "-"
+   },
+   "paire": "soc-09"
+  },
+  {
+   "id": "soc-11",
+   "axe": "soc",
+   "situation": "Une unité motocycliste disperse les manifestations par la force.",
+   "mesure": "Dissoudre cette unité pour mettre fin à ses méthodes d'intervention.",
+   "reponses": {
+    "soc_autorite": "allege",
+    "soc_libertes": "inchange",
+    "soc_egalite": "non"
+   },
+   "axes": {
+    "soc": "-"
+   },
+   "paire": "soc-12"
+  },
+  {
+   "id": "soc-12",
+   "axe": "soc",
+   "situation": "Deux services de police suivent les mêmes dossiers.",
+   "mesure": "Créer une direction unique pour les deux services, à effectifs et pouvoirs constants.",
+   "reponses": {},
+   "axes": {},
+   "paire": "soc-11"
+  },
+  {
+   "id": "soc-13",
+   "axe": "soc",
+   "situation": "Un festival peut être annulé par le préfet pour le contenu d'une œuvre.",
+   "mesure": "Interdire l'annulation d'une œuvre en raison de son contenu.",
+   "reponses": {
+    "soc_autorite": "allege",
+    "soc_libertes": "etend",
+    "soc_egalite": "non"
+   },
+   "axes": {
+    "soc": "-"
+   },
+   "paire": "soc-14"
+  },
+  {
+   "id": "soc-14",
+   "axe": "soc",
+   "situation": "Le musée coûte 12 euros à tous les visiteurs.",
+   "mesure": "Rendre le musée gratuit pour tous.",
+   "reponses": {
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "services_personnes"
+   },
+   "axes": {
+    "eco": "-"
+   },
+   "paire": "soc-13"
+  },
+  {
+   "id": "soc-15",
+   "axe": "soc",
+   "situation": "Le cannabis est interdit ; les contrôles d'identité exigent un motif.",
+   "mesure": "Autoriser l'usage du cannabis et permettre les contrôles d'identité sans motif.",
+   "reponses": {
+    "soc_autorite": "renforce",
+    "soc_libertes": "etend",
+    "soc_egalite": "non"
+   },
+   "axes": {
+    "soc": "0"
+   },
+   "note": "Deux effets énoncés opposés : 0 est une vraie position."
+  },
+  {
+   "id": "imm-01",
+   "axe": "ouverture",
+   "situation": "Des livreurs salariés vivent en France sans titre de séjour.",
+   "mesure": "Donner un titre de séjour aux livreurs salariés depuis un an.",
+   "reponses": {
+    "ouv_sens": "accueil"
+   },
+   "axes": {
+    "ouverture": "-"
+   },
+   "paire": "imm-02"
+  },
+  {
+   "id": "imm-02",
+   "axe": "ouverture",
+   "situation": "Des livreurs, dont certains sans titre de séjour, travaillent comme indépendants.",
+   "mesure": "Reconnaître à tous les livreurs un contrat de salarié, sans changer les règles de séjour.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "vers_modestes_ou_salaries"
+   },
+   "axes": {
+    "eco": "-"
+   },
+   "paire": "imm-01"
+  },
+  {
+   "id": "imm-03",
+   "axe": "ouverture",
+   "situation": "L'allocation est ouverte à toute personne qui réside légalement en France.",
+   "mesure": "Réserver l'allocation aux personnes de nationalité française.",
+   "reponses": {
+    "droits_statut": "reserve_nationaux"
+   },
+   "axes": {
+    "ouverture": "+"
+   },
+   "paire": "imm-04",
+   "note": "Une baisse de dépense n'est pas énoncée."
+  },
+  {
+   "id": "imm-04",
+   "axe": "ouverture",
+   "situation": "L'allocation est ouverte à toute personne qui réside légalement en France.",
+   "mesure": "Mieux informer les Français de leur droit à l'allocation.",
+   "reponses": {},
+   "axes": {},
+   "paire": "imm-03"
+  },
+  {
+   "id": "imm-05",
+   "axe": "ouverture",
+   "situation": "Un étranger placé en rétention peut y rester 90 jours.",
+   "mesure": "Porter la durée maximale de rétention à 180 jours.",
+   "reponses": {
+    "ouv_sens": "fermeture"
+   },
+   "axes": {
+    "ouverture": "+"
+   },
+   "note": "Jamais lu en Société."
+  },
+  {
+   "id": "sov-01",
+   "axe": "sov",
+   "situation": "Une directive européenne sur l'eau s'applique en France.",
+   "mesure": "Ne plus appliquer cette directive en France.",
+   "reponses": {
+    "sov_niveau": "vers_national"
+   },
+   "axes": {
+    "sov": "+"
+   },
+   "paire": "sov-02"
+  },
+  {
+   "id": "sov-02",
+   "axe": "sov",
+   "situation": "Une directive européenne sur l'eau s'applique en France.",
+   "mesure": "Demander à l'Union européenne de réviser le contenu de cette directive.",
+   "reponses": {},
+   "axes": {},
+   "paire": "sov-01"
+  },
+  {
+   "id": "sov-03",
+   "axe": "sov",
+   "situation": "Les droits de douane sont fixés par l'Union.",
+   "mesure": "Fixer nous-mêmes un droit de douane de 10 % sur l'acier importé.",
+   "reponses": {
+    "sov_niveau": "vers_national",
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "prelevement"
+   },
+   "axes": {
+    "sov": "+",
+    "eco": "-"
+   },
+   "paire": "sov-04"
+  },
+  {
+   "id": "sov-04",
+   "axe": "sov",
+   "situation": "Les cantines publiques achètent selon le prix et la qualité, dans le cadre des règles européennes.",
+   "mesure": "Fixer un objectif de 60 % de produits français dans les cantines, dans le cadre des règles existantes.",
+   "reponses": {},
+   "axes": {},
+   "paire": "sov-03"
+  },
+  {
+   "id": "sov-05",
+   "axe": "sov",
+   "situation": "Un accord commercial signé par l'Union attend la ratification de la France.",
+   "mesure": "Refuser de ratifier cet accord commercial.",
+   "reponses": {
+    "sov_niveau": "vers_national"
+   },
+   "axes": {
+    "sov": "+"
+   },
+   "paire": "sov-06"
+  },
+  {
+   "id": "sov-06",
+   "axe": "sov",
+   "situation": "La France développe un avion avec deux pays voisins.",
+   "mesure": "Quitter ce programme industriel et développer l'avion seul.",
+   "reponses": {},
+   "axes": {},
+   "paire": "sov-05"
+  },
+  {
+   "id": "env-01",
+   "axe": "ecolo",
+   "situation": "De nouveaux parcs éoliens peuvent être autorisés.",
+   "mesure": "Interdire tout nouveau parc éolien.",
+   "reponses": {
+    "env_sens": "allege",
+    "ecolo_voie": "renouvelables"
+   },
+   "axes": {
+    "ecolo": "-"
+   },
+   "paire": "env-02"
+  },
+  {
+   "id": "env-02",
+   "axe": "ecolo",
+   "situation": "De nouveaux parcs éoliens peuvent être autorisés.",
+   "mesure": "Doubler le nombre d'éoliennes en dix ans.",
+   "reponses": {
+    "env_sens": "protege",
+    "ecolo_voie": "renouvelables"
+   },
+   "axes": {
+    "ecolo": "+"
+   },
+   "paire": "env-01"
+  },
+  {
+   "id": "env-03",
+   "axe": "ecolo",
+   "situation": "De nouveaux parcs éoliens peuvent être autorisés dans un couloir de migration d'oiseaux.",
+   "mesure": "Interdire les éoliennes dans ce couloir pour protéger les oiseaux migrateurs.",
+   "reponses": {
+    "env_sens": "neutre",
+    "ecolo_voie": "renouvelables"
+   },
+   "axes": {
+    "ecolo": "0"
+   },
+   "note": "Deux effets énoncés opposés."
+  },
+  {
+   "id": "env-04",
+   "axe": "ecolo",
+   "situation": "Aucun nouveau réacteur n'est prévu.",
+   "mesure": "Construire six réacteurs nucléaires.",
+   "reponses": {
+    "env_sens": "neutre",
+    "ecolo_voie": "nucleaire_developper"
+   },
+   "axes": {},
+   "paire": "env-05",
+   "note": "La voie nucléaire reste affichée. Un investissement chiffré ouvrirait Économie."
+  },
+  {
+   "id": "env-05",
+   "axe": "ecolo",
+   "situation": "Dix-huit centrales nucléaires sont en service.",
+   "mesure": "Fermer six réacteurs nucléaires.",
+   "reponses": {
+    "env_sens": "neutre",
+    "ecolo_voie": "nucleaire_reduire"
+   },
+   "axes": {},
+   "paire": "env-04"
+  },
+  {
+   "id": "env-06",
+   "axe": "ecolo",
+   "situation": "Deux centrales au charbon fonctionnent encore.",
+   "mesure": "Remplacer les deux centrales au charbon par deux réacteurs nucléaires.",
+   "reponses": {
+    "env_sens": "protege",
+    "ecolo_voie": "nucleaire_developper"
+   },
+   "axes": {
+    "ecolo": "+"
+   },
+   "paire": "env-07"
+  },
+  {
+   "id": "env-07",
+   "axe": "ecolo",
+   "situation": "Un réacteur nucléaire produit l'électricité de la région.",
+   "mesure": "Fermer ce réacteur et le remplacer par une centrale au gaz.",
+   "reponses": {
+    "env_sens": "allege",
+    "ecolo_voie": "nucleaire_reduire"
+   },
+   "axes": {
+    "ecolo": "-"
+   },
+   "paire": "env-06"
+  },
+  {
+   "id": "env-08",
+   "axe": "ecolo",
+   "situation": "Les permis de construire sont instruits en trois mois.",
+   "mesure": "Réduire d'un mois tous les délais d'instruction des permis de construire.",
+   "reponses": {},
+   "axes": {},
+   "paire": "env-01"
+  },
+  {
+   "id": "env-09",
+   "axe": "ecolo",
+   "situation": "Les poules pondeuses peuvent être élevées en cage.",
+   "mesure": "Interdire l'élevage des poules en cage.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre"
+   },
+   "axes": {
+    "eco": "-"
+   },
+   "paire": "env-10"
+  },
+  {
+   "id": "env-10",
+   "axe": "ecolo",
+   "situation": "Des élevages rejettent leurs effluents près des rivières.",
+   "mesure": "Interdire les rejets d'élevage dans les rivières.",
+   "reponses": {
+    "env_sens": "protege",
+    "ecolo_voie": "nature_agriculture"
+   },
+   "axes": {
+    "ecolo": "+"
+   },
+   "paire": "env-09"
+  },
+  {
+   "id": "eco-01",
+   "axe": "eco",
+   "situation": "Les aides au logement et les aides générales aux entreprises ont chacune leur budget.",
+   "mesure": "Prendre 1 milliard d'euros aux aides au logement pour le verser aux aides générales aux entreprises.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "inchange",
+    "eco_transfert": "vers_aises_ou_entreprises"
+   },
+   "axes": {
+    "eco": "+"
+   },
+   "paire": "eco-02"
+  },
+  {
+   "id": "eco-02",
+   "axe": "eco",
+   "situation": "Les aides au logement et les aides générales aux entreprises ont chacune leur budget.",
+   "mesure": "Prendre 1 milliard d'euros aux aides générales aux entreprises pour le verser aux aides au logement.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "inchange",
+    "eco_transfert": "vers_modestes_ou_salaries"
+   },
+   "axes": {
+    "eco": "-"
+   },
+   "paire": "eco-01"
+  },
+  {
+   "id": "eco-03",
+   "axe": "eco",
+   "situation": "L'État aide la filière automobile et la filière textile.",
+   "mesure": "Déplacer 1 milliard d'euros de la filière automobile vers la filière textile.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre"
+   },
+   "axes": {},
+   "paire": "eco-01"
+  },
+  {
+   "id": "eco-04",
+   "axe": "eco",
+   "situation": "Le travail dissimulé est puni d'une amende.",
+   "mesure": "Doubler les amendes des entreprises pour travail dissimulé.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre"
+   },
+   "axes": {
+    "eco": "-"
+   },
+   "paire": "eco-05"
+  },
+  {
+   "id": "eco-05",
+   "axe": "eco",
+   "situation": "L'abandon de déchets est puni d'une amende.",
+   "mesure": "Doubler les amendes pour abandon de déchets.",
+   "reponses": {
+    "env_sens": "protege",
+    "ecolo_voie": "regles_sobriete"
+   },
+   "axes": {
+    "ecolo": "+"
+   },
+   "paire": "eco-04"
+  },
+  {
+   "id": "eco-06",
+   "axe": "eco",
+   "situation": "Les rejets des usines ne sont soumis à aucune taxe.",
+   "mesure": "Créer une taxe sur chaque tonne rejetée par les usines.",
+   "reponses": {
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "vers_modestes_ou_salaries",
+    "eco_destination": "prelevement",
+    "env_sens": "protege",
+    "ecolo_voie": "regles_sobriete"
+   },
+   "axes": {
+    "eco": "-",
+    "ecolo": "+"
+   },
+   "paire": "eco-07"
+  },
+  {
+   "id": "eco-07",
+   "axe": "eco",
+   "situation": "Les rejets des usines ne sont punis d'aucune amende.",
+   "mesure": "Instaurer une amende pour les usines qui dépassent un seuil de rejet.",
+   "reponses": {
+    "env_sens": "protege",
+    "ecolo_voie": "regles_sobriete"
+   },
+   "axes": {
+    "ecolo": "+"
+   },
+   "paire": "eco-06"
+  },
+  {
+   "id": "eco-08",
+   "axe": "eco",
+   "situation": "Toutes les entreprises paient une taxe sur leur chiffre d'affaires.",
+   "mesure": "Supprimer cette taxe pour toutes les entreprises.",
+   "reponses": {
+    "eco_depense": "reduit",
+    "eco_marche": "inchange",
+    "eco_transfert": "vers_aises_ou_entreprises",
+    "eco_destination": "prelevement"
+   },
+   "axes": {
+    "eco": "+"
+   },
+   "paire": "eco-09"
+  },
+  {
+   "id": "eco-09",
+   "axe": "eco",
+   "situation": "Les entreprises ne paient pas de taxe sur leur chiffre d'affaires.",
+   "mesure": "Créer une taxe sur le chiffre d'affaires de toutes les entreprises.",
+   "reponses": {
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "vers_modestes_ou_salaries",
+    "eco_destination": "prelevement"
+   },
+   "axes": {
+    "eco": "-"
+   },
+   "paire": "eco-08",
+   "note": "Charge directe sur les entreprises, sans dire qui gagne au bout du compte."
+  },
+  {
+   "id": "eco-10",
+   "axe": "eco",
+   "situation": "La filière batteries ne reçoit aucune aide.",
+   "mesure": "Verser 500 millions d'euros à la filière batteries.",
+   "reponses": {
+    "eco_depense": "augmente",
+    "eco_marche": "inchange",
+    "eco_transfert": "neutre",
+    "eco_destination": "entreprises_filieres"
+   },
+   "axes": {},
+   "paire": "eco-11",
+   "note": "Règle de destination : une dépense vers une filière ne dit pas gauche ou droite."
+  },
+  {
+   "id": "eco-11",
+   "axe": "eco",
+   "situation": "Les entreprises paient des cotisations sur tous les salaires.",
+   "mesure": "Baisser de 5 points les cotisations de toutes les entreprises.",
+   "reponses": {
+    "eco_depense": "reduit",
+    "eco_marche": "inchange",
+    "eco_transfert": "vers_aises_ou_entreprises",
+    "eco_destination": "prelevement"
+   },
+   "axes": {
+    "eco": "+"
+   },
+   "paire": "eco-10"
+  }
+ ]
+}
