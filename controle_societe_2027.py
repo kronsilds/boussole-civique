@@ -2,8 +2,9 @@
 
     python controle_societe_2027.py tirer --racine . --exclus FICHIER   # lit le registre et l'export, écrit runs/controle_societe_2027/
     python controle_societe_2027.py bilan --racine . --reponses TEXTE
+    python controle_societe_2027.py appliquer --racine . [--ecrire]   # retire de l'axe les notes ouvertes par un seul lecteur
 
-La base n'est jamais modifiée. La règle (REGLE) est écrite et enregistrée dans git avant la première réponse."""
+`tirer` et `bilan` ne modifient jamais la base ; `appliquer --ecrire` garde d'abord un instantané (retour : annoter --q2 --retour-arriere). La règle (REGLE) est écrite et enregistrée dans git avant la première réponse."""
 from __future__ import annotations
 
 import argparse
@@ -80,13 +81,60 @@ def ouvertures(registre: Path) -> dict[str, dict[str, float]]:
     return out
 
 
+def appliquer(racine: Path, ecrire: bool) -> int:
+    """Marque les lectures déjà appliquées (`axes_un_lecteur`), puis refait calculs et export. Un écart ailleurs : rien n'est écrit."""
+    import modeles_2027
+    modeles_2027.charger_env(racine)   # avant lecture_q2_2027, qui lit les modèles à l'import
+    import application_q2_2027 as AQ
+    import base_2027 as B
+    import boussole_2027 as BO
+    import commun_2027 as CO
+    import questionnaire_q2_2027 as Q2
+    c = BO.chemins(argparse.Namespace(racine=racine))
+    base, p, uids = B.lire_json(c["base"]), ouvertures(c["appels"]), set()
+    for m in base["mesures"]:
+        an = m.get("annotation") or {}
+        o = p.get(CO.short_id(m["historique"].get("corpus_id") or "")) or {}
+        if an.get("methode") == "q3-v1" and len(o) == 2 and (o["pplx"] >= .5) != (o["jev"] >= .5) and any(an["reponses"].get(k) for k in Q2.DEUX_LECTEURS["soc"]):
+            an["axes_un_lecteur"] = ["soc"]
+            uids.add(m["uid"])
+    avant, export_avant = B.lire_json(c["base"]), B.lire_json(c["export"])
+    vu: dict[str, Any] = {}
+
+    def verifier(neuve: dict[str, Any], export: dict[str, Any]) -> None:
+        neuve, export = json.loads(json.dumps(neuve, ensure_ascii=False)), json.loads(json.dumps(export, ensure_ascii=False))
+        ecarts = AQ.invariants(avant, neuve, uids) + AQ.invariants_export(export_avant, export, uids)
+        for x, y in zip(avant["mesures"], neuve["mesures"], strict=True):
+            if {k: v for k, v in (y.get("annotation") or {}).items() if k != "axes_un_lecteur"} != (x.get("annotation") or {}):
+                ecarts.append(f"{x['uid']} : la lecture elle-même a changé")
+        n = [sum(not r.get("ro") and r["v"].get("soc") is not None for r in e["proposals"]) for e in (export_avant, export)]
+        autres = sum(r["v"].get(k) != s["v"].get(k) for r, s in zip(export_avant["proposals"], export["proposals"], strict=True)
+                     for k in ("eco", "sov", "ouverture", "ecolo", "inst", "inter", "defense", "rupture"))
+        if autres:
+            ecarts.append(f"export : {autres} notes d'un autre axe ont changé")
+        vu.update(mesures_marquees=len(uids), notes_societe=n, avant=AQ.compte(avant, export_avant), apres=AQ.compte(neuve, export))
+        if ecarts:
+            raise AQ.Ecarts(ecarts)
+        if not ecrire:
+            raise SystemExit(json.dumps({"plan": True, **vu}, ensure_ascii=True))
+
+    if ecrire:
+        vu["instantane"] = AQ.instantane(c, "societe-deux-lecteurs").name
+    r = BO.executer(c, ["calculs", "file", "export", "controle", "bilan"], {}, changement_methode=uids, base=base, verifier=verifier)
+    print(json.dumps({**vu, "file": r["file"], "controle": r.get("controle")}, ensure_ascii=True, default=str))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("commande", choices=("tirer", "bilan"))
+    ap.add_argument("commande", choices=("tirer", "bilan", "appliquer"))
     ap.add_argument("--racine", type=Path, required=True)
     ap.add_argument("--exclus", type=Path)
     ap.add_argument("--reponses", type=Path)
+    ap.add_argument("--ecrire", action="store_true")
     a = ap.parse_args(argv)
+    if a.commande == "appliquer":
+        return appliquer(a.racine.resolve(), a.ecrire)
     d = a.racine / "runs" / "controle_societe_2027"
     if a.commande == "bilan":
         cle = json.loads((d / "cle.json").read_text(encoding="utf-8"))

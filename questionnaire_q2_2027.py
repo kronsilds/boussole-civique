@@ -960,6 +960,25 @@ def aide_sans_effet(r: dict[str, Any], texte: str) -> bool:
             and bool(AIDES.search(texte)))
 
 
+# Axes notes seulement si les deux lecteurs les ouvrent (controle a l'aveugle du 2026-12-29, regle fixee avant les reponses,
+# docs/suivi/32) : sur 18 cas ouverts par un seul, une personne n'en a retenu que 6. Les reponses restent dans l'annotation.
+DEUX_LECTEURS = {"soc": tuple(k for k in QUESTIONS if k.startswith("soc_"))}
+
+
+def un_seul_lecteur(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
+    """Axes de `DEUX_LECTEURS` ouverts par une seule des deux lectures."""
+    return [axe for axe, qs in DEUX_LECTEURS.items() if any(a.get(k) for k in qs) != any(b.get(k) for k in qs)]
+
+
+def reponses_retenues(annotation: dict[str, Any], corrections: dict[str, Any]) -> dict[str, Any]:
+    """Reponses qui comptent : sans celles d'un axe ouvert par un seul lecteur, sauf si une personne a corrige cet axe."""
+    r = dict(annotation.get("reponses") or {})
+    for axe in annotation.get("axes_un_lecteur") or []:
+        if not set(DEUX_LECTEURS[axe]) & set(corrections):
+            r.update({k: None for k in DEUX_LECTEURS[axe] if k in r})
+    return {**r, **corrections}
+
+
 def motifs_arbitrage(a: dict[str, Any], b: dict[str, Any]) -> list[str]:
     """Motifs pour lesquels une mesure lue par deux modeles (reponses q2 `a` et `b`) passe au troisieme lecteur ;
     liste vide = les deux lectures suffisent."""

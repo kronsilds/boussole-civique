@@ -300,7 +300,7 @@ def vue(m: dict[str, Any], decisions: list[dict[str, Any]]) -> tuple[dict[str, A
         p = appliquer_q2(p, a, etat["corrections"])
         p["importance_sources"] = {**(p.get("importance_sources") or {}), "programme": importance_structurelle(p, p.get("precision"))}
         ps.derive_fields(p)
-        reponses = {**a["reponses"], **etat["corrections"]}
+        reponses = Q2.reponses_retenues(a, etat["corrections"])
         p["threshold_tags"] = Q.etiquettes({**reponses, "levier": Q2.levier(reponses), "portee": Q2.portee(reponses),
                                             "precision": p.get("precision")})
         p["ideology"] = Q2.ideologie(p.get("axes") or {})
@@ -381,7 +381,7 @@ def appliquer_q2(p: dict[str, Any], a: dict[str, Any], corrections: dict[str, An
     alliances, defense), faisabilite calculee, financement, indicateurs de frequence (democratie directe, probite,
     protection contre les discriminations), regle societe q2. « Personnes concernees » (rights_income) = portee,
     null quand la mesure n'a pas de public (portee non posee)."""
-    reponses = {**a["reponses"], **corrections}
+    reponses = Q2.reponses_retenues(a, corrections)
     conf = {**(a.get("confiances") or {}), **{k: 1.0 for k in corrections}}
     valeurs, explications = Q2.calculer(reponses)
     explications["feasibility"] = explication_faisabilite(reponses)
@@ -434,8 +434,10 @@ def calculer(base: dict[str, Any], decisions: list[dict[str, Any]]) -> dict[str,
 def divergences_ouvertes(a: dict[str, Any], corrections: dict[str, Any]) -> list[str]:
     """q2 : reponses sur lesquelles les trois lecteurs different (« revenus » : le bloc des classes de revenu, ou les
     revenus tranches par l'arbitre seul), pas encore corrigees a la main."""
-    out = []
+    out, retenues = [], Q2.reponses_retenues(a, corrections)
     for k in a.get("divergences") or []:
+        if (a.get("reponses") or {}).get(k) and retenues.get(k) is None:   # axe ouvert par un seul lecteur : rien a trancher
+            continue
         corrige = bool(set(Q.CLASSES_REVENU) & set(corrections)) if k == "revenus" else k in corrections
         if not corrige:
             out.append(k)
@@ -481,7 +483,7 @@ def construire_file(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], 
         sans_doute = (Q.INDETERMINE, None) if q2 else (Q.INDETERMINE,)
         if a and any((c or 0) < SEUIL_CONFIANCE for q, c in (a.get("confiances") or {}).items()
                      if q in (Q2.QUESTIONS_SENS if q2 else Q.QUESTIONS_SENS) and q not in etat["corrections"]  # le sens seulement
-                     and a["reponses"].get(q) not in sans_doute):  # « indetermine » : reponse explicite, pas un doute
+                     and (Q2.reponses_retenues(a, etat["corrections"]) if q2 else a["reponses"]).get(q) not in sans_doute):  # « indetermine » : reponse explicite, pas un doute
             motifs.add("confiance_basse")
         if a and q2 and divergences_ouvertes(a, etat["corrections"]):
             motifs.add("divergence_lectures")

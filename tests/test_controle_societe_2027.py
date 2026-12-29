@@ -1,6 +1,7 @@
 import unittest
 
 import controle_societe_2027 as S
+import questionnaire_q2_2027 as Q2
 
 
 class Controle(unittest.TestCase):
@@ -40,6 +41,23 @@ class Controle(unittest.TestCase):
 
     def test_un_commentaire_ne_change_pas_une_reponse(self):
         self.assertEqual(S.lire_reponses("Contrôle Société : 1:oL 2:n\nCommentaires\nCas 2 : plutôt 2:oL"), {1: ("o", "L"), 2: ("n", "")})
+
+
+class DeuxLecteurs(unittest.TestCase):
+    def test_un_seul_lecteur_ne_note_pas_la_societe(self):
+        a, b = {"soc_autorite": "renforce", "soc_libertes": "restreint", "soc_egalite": "non"}, {"soc_autorite": None, "soc_libertes": None}
+        self.assertEqual(Q2.un_seul_lecteur(a, b), ["soc"])
+        self.assertEqual(Q2.un_seul_lecteur(b, a), ["soc"])
+        self.assertEqual(Q2.un_seul_lecteur(a, a), [])
+        self.assertEqual(Q2.un_seul_lecteur(b, b), [])
+
+    def test_les_reponses_restent_et_une_correction_humaine_l_emporte(self):
+        r = {"soc_autorite": "renforce", "soc_libertes": "restreint", "soc_egalite": "non", "soc_domaine": "penal_police", "ouv_sens": "fermeture"}
+        an = {"reponses": dict(r), "axes_un_lecteur": ["soc"]}
+        self.assertEqual(Q2.reponses_retenues(an, {}), {**r, **{k: None for k in r if k.startswith("soc_")}})
+        self.assertEqual(an["reponses"], r)
+        self.assertEqual(Q2.reponses_retenues(an, {"soc_autorite": "allege"}), {**r, "soc_autorite": "allege"})
+        self.assertEqual(Q2.reponses_retenues({"reponses": r}, {}), r)
 
 
 if __name__ == "__main__":

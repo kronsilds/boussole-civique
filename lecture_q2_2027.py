@@ -172,9 +172,10 @@ def combiner(l1: dict[str, Any], l2: dict[str, Any], lits: list[dict[str, Any]] 
     r1, r2 = E.reponses(l1), E.reponses(l2)
     reponses = dict(r1)
     confiances = {k: conf_accord(l1, l2, k) if r1[k] == r2.get(k) else _conf(l1, k) for k in r1}
-    motifs = Q2.motifs_arbitrage(r1, r2)
+    motifs, seul = Q2.motifs_arbitrage(r1, r2), Q2.un_seul_lecteur(r1, r2)
+    marque = {"axes_un_lecteur": seul} if seul else {}
     if not motifs:
-        return {"reponses": reponses, "confiances": confiances, "arbitrage": [], "divergences": [], "arbitrages": {}}
+        return {"reponses": reponses, "confiances": confiances, "arbitrage": [], "divergences": [], "arbitrages": {}, **marque}
     if arb is None or lits is None:
         return None
     reps, confs, signalees, detail = ARB.appliquer_arbitrage(l1, l2, lits, arb)
@@ -183,7 +184,7 @@ def combiner(l1: dict[str, Any], l2: dict[str, Any], lits: list[dict[str, Any]] 
     note = " ".join(f"{(Q2.QUESTIONS.get(k) or {}).get('libelle', 'Revenus')} : {d['raison']}" for k, d in detail.items()
                     if d["raison"])
     return {"reponses": reponses, "confiances": confiances, "arbitrage": motifs, "divergences": signalees,
-            "arbitrages": detail, "note": note[:1200] or None}
+            "arbitrages": detail, "note": note[:1200] or None, **marque}
 
 
 def appliquer(m: dict[str, Any], resultat: dict[str, Any], date: str, campagne: str | None = None) -> None:
@@ -199,7 +200,7 @@ def appliquer(m: dict[str, Any], resultat: dict[str, Any], date: str, campagne: 
                        "reponses": dict(resultat["reponses"]), "confiances": dict(resultat["confiances"]),
                        "arbitrage": resultat["arbitrage"], "divergences": resultat["divergences"],
                        "arbitrages": resultat.get("arbitrages") or {}, "note": resultat.get("note"),
-                       **({"campagne": campagne} if campagne else {})}
+                       **{k: resultat[k] for k in ("axes_un_lecteur",) if resultat.get(k)}, **({"campagne": campagne} if campagne else {})}
     k = "eco_destination"   # passe ciblee A12 (destination_q2_2027.py) : gardee tant que le texte de la mesure est le meme
     if (a.get("reponses") or {}).get(k) and destination.get("methode") == Q2.METHODE_DESTINATION:
         m["annotation"]["reponses"][k] = a["reponses"][k]
