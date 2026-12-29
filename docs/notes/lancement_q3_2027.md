@@ -94,6 +94,7 @@ python .\boussole_2027.py annoter --q2 --max-cost 13.7 --plafond-total 13.7 --no
 - Environ 104 000 appels : de 17 à 20 heures. 8 appels simultanés ne divisent pas la durée par deux : le programme envoie un appel PPLX par seconde. Le PC doit rester allumé, sans mise en veille, avec D: branché directement dessus (décrochages et accès relancés le 28 décembre sur le hub).
 - Après une coupure : la même commande, sans `--nouvelle-campagne`.
 - Quand tout est lu, la base est copiée, vérifiée, puis changée en une fois.
+- **Fait le 29 décembre à 9 h 38**, pour environ 11,99 $ : [suivi 32](../suivi/32_2026-12-28_grille_q3.md).
 
 ## 5. Vérifier, puis publier
 
