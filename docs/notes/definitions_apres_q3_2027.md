@@ -41,3 +41,20 @@ Expulsion et asile : proposition de garder Immigration seule, sinon la même mes
 ## 5. Ordre
 
 1. ~~Test sur l’échantillon~~ : fait, voir docs/suivi/32. 2. Définitions tranchées par Olivier, essayées sur les étalons et les 40 cas. 3. Renotation complète avec le trio retenu, sur accord et plafond séparés. 4. Contrôle à l'aveugle avec des cas neufs.
+
+## 6. Ce que les 42 cas ajoutent (29 décembre)
+
+Lecteurs : aucun duo ne bat PPLX + Jev, il reste. Les règles ci-dessous partent des réponses et des commentaires d'Olivier. Aucune n'est encore validée.
+
+| Axe | Constat | Règle proposée |
+|---|---|---|
+| Société | Professionnels, employeurs, clubs, plateformes et administrations sont mis hors de l'axe, de façon constante | L'axe ne lit que ce que la mesure change pour des particuliers. Une obligation faite à une organisation ne compte que si elle change directement leurs libertés ou leur vie privée |
+| Société | Sanctionner un employeur qui discrimine : ni liberté ni ordre | Pas de position sur l'axe ; compté dans l'indicateur « discriminations » |
+| Immigration | Capitaux, clubs et marchés publics étrangers : hors de l'axe | L'axe ne lit que la situation des personnes étrangères, pas celle des entreprises ou des investisseurs |
+| Immigration | Citer des travailleurs sans papiers ne suffit pas | Il faut que la mesure change le séjour, la nationalité ou un droit qui en dépend |
+| Souveraineté | La PAC est lue comme « vers l'Europe » parce qu'elle se décide à Bruxelles ; Q3 demande un déplacement de la décision | Garder Q3 : appliquer ou réformer une politique européenne sans changer qui décide ne donne pas de position |
+| Écologie | Éoliennes soumises à référendum : effet retenu ; délais de recours : « je ne sais pas » ; climatisation : tantôt neutre, tantôt défavorable | Compter une mesure qui facilite ou bloque une énergie ou une protection. Ne pas compter une procédure générale. Climatisation : pas de position sans indication d'énergie ou d'ampleur |
+| Économie | Rediriger des aides existantes : pas de position ; frais mis à la charge d'un condamné : hors de l'axe | Le dire en toutes lettres dans la condition d'entrée |
+| Économie | Soutien à une filière ou à des startups : réponses partagées | Pas de position, sauf cadeau fiscal ou aide sans contrepartie explicite |
+
+Les cas servent maintenant à écrire les règles : ils ne pourront plus prouver que la nouvelle grille est meilleure. Il faudra des cas neufs pour le contrôle final.
