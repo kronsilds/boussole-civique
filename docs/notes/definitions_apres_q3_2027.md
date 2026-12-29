@@ -40,4 +40,4 @@ Expulsion et asile : proposition de garder Immigration seule, sinon la même mes
 
 ## 5. Ordre
 
-1. Test sur l'échantillon, textes actuels. 2. Définitions tranchées par Olivier, essayées sur les étalons et les 40 cas. 3. Renotation complète avec le trio retenu, sur accord et plafond séparés. 4. Contrôle à l'aveugle avec des cas neufs.
+1. ~~Test sur l’échantillon~~ : fait, voir docs/suivi/32. 2. Définitions tranchées par Olivier, essayées sur les étalons et les 40 cas. 3. Renotation complète avec le trio retenu, sur accord et plafond séparés. 4. Contrôle à l'aveugle avec des cas neufs.
