@@ -6,6 +6,14 @@ applique a la base, a l'export ni au registre : tout reste dans `runs/essai_drex
     python essai_drex_q3_2027.py simuler --racine .                  # gratuit : vrais textes, reponses inventees, aucun reseau
     python essai_drex_q3_2027.py lancer  --racine . --max-cost X     # PAYANT, plafond commun a tous les lancements
     python essai_drex_q3_2027.py mesurer --racine .                  # gratuit
+    python essai_drex_q3_2027.py page    --racine .                  # gratuit : cas contradictoires du tirage neuf, a juger a l'aveugle
+    python essai_drex_q3_2027.py bilan   --racine . --reponses TEXTE # gratuit
+    (plan, simuler, lancer) --tirage                                 # les memes, sur 220 propositions neuves tirees au hasard
+
+Tirage neuf : quand les deux trios donnent la meme position, une reponse humaine ne peut pas les departager. Ne juger que leurs
+contradictions suffit donc a mesurer leur ecart sur tout le tirage. Position lue : le signe de chaque axe, regle « deux lecteurs »
+de l'axe Societe comprise. Decision du tirage neuf, fixee avant de lire Drex : un trio l'emporte si, parmi les contradictions tranchees
+en sa faveur ou contre lui, le test des signes donne p < 0,05. Sinon, egalite.
 
 Deja paye et relu tel quel : les lectures de PPLX (registre) et les reponses finales de PPLX + Jev (base). Paye ici : Drex, trois appels par
 fiche, puis Muse sur les desaccords. La destination de l'argent n'est pas posee : elle ne touche ni l'ouverture ni le sens lus ici.
@@ -111,7 +119,22 @@ def attendus(racine: Path, mesures: dict[str, dict[str, Any]]) -> tuple[dict[str
     return out, ecartees
 
 
-def preparer(racine: Path) -> dict[str, Any]:
+TIRAGE, GRAINE, CAS_MAX = 220, 20261230, 40
+
+
+def tirer(racine: Path, export: dict[str, Any], deja: set[str]) -> list[str]:
+    """Propositions publiees, au hasard, hors de tout ce qui a deja servi. Le tirage ne se refait pas."""
+    import re
+    f = racine / SORTIE / "tirage.json"
+    if f.exists():
+        return json.loads(f.read_text(encoding="utf-8"))["uids"]
+    exclus = deja | set(re.findall(r"m-[\w-]+-\d{4}", (racine / SORTIE / "exclus.txt").read_text(encoding="utf-8")))
+    uids = random.Random(GRAINE).sample(sorted(r["id"] for r in export["proposals"] if not r.get("ro") and r.get("badge") != "en_revision" and r["id"] not in exclus), TIRAGE)
+    f.write_text(json.dumps({"graine": GRAINE, "exclus": len(exclus), "uids": uids}, indent=1), encoding="utf-8")
+    return uids
+
+
+def preparer(racine: Path, tirage: bool = False) -> dict[str, Any]:
     import modeles_2027
     modeles_2027.charger_env(racine)   # avant lecture_q2_2027
     import appels_2027 as AP
@@ -124,6 +147,9 @@ def preparer(racine: Path) -> dict[str, Any]:
     base = B.lire_json(c["base"])
     mesures = {m["uid"]: m for m in base["mesures"]}
     att, ecartees = attendus(racine, mesures)
+    if tirage:
+        neufs = tirer(racine, B.lire_json(c["export"]), {u for d in att.values() for u in d})
+        att, ecartees = {"tirage": {u: {} for u in neufs}}, Counter()
     uids = sorted({u for d in att.values() for u in d if (mesures[u].get("annotation") or {}).get("methode") == L.METHODE}, key=EM.neutre)
     items = RQ.items_envoyes(c, base, B.lire_json(c["decisions"], []), [mesures[u] for u in uids])
     passe = RQ.Passe(RQ.grille(), [], AP.Registre(c["appels"]), AP.lire_contrats(c["contrats"]))
@@ -137,7 +163,8 @@ def preparer(racine: Path) -> dict[str, Any]:
         f = {"id": EM.neutre(u), "uid": u, "item": it}
         fiches.append(f)
         pplx[f["id"]] = lu
-    return {"attendus": att, "ecartees": ecartees, "fiches": fiches, "pplx": pplx, "jev": {f["id"]: mesures[f["uid"]]["annotation"]["reponses"] for f in fiches}}
+    return {"attendus": att, "ecartees": ecartees, "fiches": fiches, "pplx": pplx, "jev": {f["id"]: mesures[f["uid"]]["annotation"]["reponses"] for f in fiches},
+            "jev_seul": {f["id"]: mesures[f["uid"]]["annotation"].get("axes_un_lecteur") or [] for f in fiches}, "mesures": {f["uid"]: mesures[f["uid"]] for f in fiches}, "noms": base.get("candidates") or []}
 
 
 def derouler(b: Any, p: dict[str, Any]) -> dict[str, Any] | None:
@@ -178,17 +205,88 @@ def derouler(b: Any, p: dict[str, Any]) -> dict[str, Any] | None:
     return {"reponses": out, "litiges": len(items), "illisibles": sum(r is None for r in out.values())}
 
 
+def positions(r: dict[str, Any] | None, seul: list[str]) -> dict[str, int]:
+    """Axe -> -1, 0 (pas de position) ou 1, calcule comme en production."""
+    import questionnaire_q2_2027 as Q2
+    if not r:
+        return dict.fromkeys(Q2.AXES, 0)
+    v, _ = Q2.calculer(Q2.reponses_retenues({"reponses": {k: x for k, x in r.items() if not k.startswith("_")}, "axes_un_lecteur": seul}, {}))
+    return {a: 0 if not v.get(a) else 1 if v[a] > 0 else -1 for a in Q2.AXES}
+
+
+def contradictions(p: dict[str, Any], reponses: dict[str, Any]) -> list[dict[str, Any]]:
+    out = []
+    for f in p["fiches"]:
+        d = reponses[f["id"]]
+        a, b = positions(d, (d or {}).get("_un_lecteur") or []), positions(p["jev"][f["id"]], p["jev_seul"][f["id"]])
+        out += [{"uid": f["uid"], "axe": k, "drex": a[k], "jev": b[k]} for k in a if a[k] != b[k]]
+    return out
+
+
+def signes(pour: int, contre: int) -> float:
+    """Test des signes, bilateral."""
+    from math import comb
+    n = pour + contre
+    return min(1.0, 2 * sum(comb(n, i) for i in range(min(pour, contre) + 1)) / 2 ** n) if n else 1.0
+
+
+def page(racine: Path, p: dict[str, Any], reponses: dict[str, Any]) -> None:
+    import masquage_2027 as MQ
+    from commun_2027 import blind_names
+    d, noms = racine / SORTIE, blind_names(p["noms"])
+    if (d / "cle.json").exists():
+        raise SystemExit("Page déjà faite : le tirage des cas ne se refait pas.")
+    cas = contradictions(p, reponses)
+    rnd = random.Random(GRAINE)
+    pris = rnd.sample(cas, min(CAS_MAX, len(cas)))
+    fiches = []
+    for i, x in enumerate(pris, 1):
+        m = p["mesures"][x["uid"]]
+        v, item = m["versions"][-1], next(f["item"] for f in p["fiches"] if f["uid"] == x["uid"])
+        cit = next((s.get("quote") for s in v.get("sources") or m["proposition"].get("sources") or [] if s.get("quote")), "")
+        f = {"n": i, "a": x["axe"], **{k: MQ.masquer_texte(t or "", frozenset(noms)) for k, t in (("t", v["title"]), ("d", v["description"]), ("q", cit), ("p", item.get("passage") or ""))}}
+        if MQ.fuites({k: f[k] for k in "tdqp"}, noms):
+            raise SystemExit(f"Un nom reste visible dans le cas {i}.")
+        fiches.append(f)
+    (d / "cle.json").write_text(json.dumps({"contradictions": len(cas), "cas": pris}, indent=1), encoding="utf-8")
+    html = (Path(__file__).parent / "web" / "controle_trios_2027.html").read_text(encoding="utf-8")
+    (d / "controle_trios.html").write_text(html.replace("__DATA__", json.dumps(fiches, ensure_ascii=False).replace("<", "\\u003c")), encoding="utf-8")
+    print(json.dumps({"propositions": len(p["fiches"]), "contradictions": len(cas), "sur_propositions": len({x["uid"] for x in cas}), "cas": len(pris), "par_axe": Counter(x["axe"] for x in cas)}, ensure_ascii=False))
+
+
+def bilan(cle: dict[str, Any], texte: str, fiches: int) -> dict[str, Any]:
+    import re
+    texte = re.split(r"^Commentaires\s*$", texte, maxsplit=1, flags=re.M)[0]
+    rep = {int(n): r for n, r in re.findall(r"\b(\d+):([-+0?])", texte)}
+    if manque := [i for i in range(1, len(cle["cas"]) + 1) if i not in rep]:
+        return {"manque": manque}
+    c: Counter = Counter()
+    for i, x in enumerate(cle["cas"], 1):
+        v = {"-": -1, "0": 0, "+": 1}.get(rep[i])
+        c["incertain" if v is None else "drex" if x["drex"] == v else "jev" if x["jev"] == v else "aucun"] += 1
+    p = signes(c["drex"], c["jev"])
+    juges = max(1, len(cle["cas"]))
+    return {"compte": dict(c), "p": round(p, 3), "ecart_pour_100_propositions": round(100 * (c["drex"] - c["jev"]) / juges * cle["contradictions"] / fiches, 1),
+            "decision": "egalite" if p >= .05 else "drex" if c["drex"] > c["jev"] else "jev"}
+
+
 def main(argv: list[str] | None = None) -> int:
     for flux in (sys.stdout, sys.stderr):
         if hasattr(flux, "reconfigure"):
             flux.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=("plan", "simuler", "lancer", "mesurer"))
+    ap.add_argument("action", choices=("plan", "simuler", "lancer", "mesurer", "page", "bilan"))
+    ap.add_argument("--tirage", action="store_true")
+    ap.add_argument("--reponses", type=Path)
     ap.add_argument("--racine", required=True, type=Path)
     ap.add_argument("--max-cost", type=float, default=0.0)
     a = ap.parse_args(argv)
     racine = a.racine.resolve()
-    p = preparer(racine)
+    if a.action == "bilan":
+        d = racine / SORTIE
+        print(json.dumps(bilan(json.loads((d / "cle.json").read_text(encoding="utf-8")), a.reponses.read_text(encoding="utf-8"), TIRAGE), ensure_ascii=False, indent=1))
+        return 0
+    p = preparer(racine, a.tirage or a.action == "page")
     import essai_modeles_q2_v8_2027 as EM
     import essai_q2_2027 as E
     import referentiel_banc_2027 as RB
@@ -227,6 +325,9 @@ def main(argv: list[str] | None = None) -> int:
     x = derouler(RB.Banc(d), p)
     if x is None:
         raise SystemExit("Il manque des réponses : reprendre `lancer`. Aucune mesure partielle.")
+    if a.action == "page":
+        page(racine, p, x["reponses"])
+        return 0
     par = {f["uid"]: (x["reponses"][f["id"]], p["jev"][f["id"]]) for f in p["fiches"]}
     out: dict[str, Any] = {"litiges": x["litiges"], "illisibles": x["illisibles"], "ecartees": p["ecartees"], "sources": {}}
     jug = {s: {u: tuple(juger(r, att) for r in par[u]) for u, att in v.items() if u in par} for s, v in p["attendus"].items()}

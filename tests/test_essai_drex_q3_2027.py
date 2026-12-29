@@ -22,5 +22,23 @@ class Juger(unittest.TestCase):
         self.assertEqual(D.ecart([(x, x)] * 5, 50), {"ecart": 0.0, "intervalle": [0.0, 0.0]})
 
 
+class Tirage(unittest.TestCase):
+    def test_test_des_signes(self):
+        self.assertEqual(D.signes(5, 5), 1.0)
+        self.assertAlmostEqual(D.signes(0, 6), 2 / 64)
+        self.assertEqual(D.signes(0, 0), 1.0)
+
+    def test_bilan(self):
+        cle = {"contradictions": 6, "cas": [{"axe": "eco", "drex": 1, "jev": 0}] * 6}
+        self.assertEqual(D.bilan(cle, "Contrôle trios : 1:+ 2:+ 3:+ 4:+ 5:+ 6:+\nCommentaires\nCas 1 : 1:-", 220)["decision"], "drex")
+        b = D.bilan(cle, "1:+ 2:0 3:- 4:? 5:+ 6:0", 220)
+        self.assertEqual((b["compte"], b["decision"]), ({"drex": 2, "jev": 2, "aucun": 1, "incertain": 1}, "egalite"))
+        self.assertEqual(D.bilan(cle, "1:+", 220)["manque"], [2, 3, 4, 5, 6])
+
+    def test_position_societe_ouverte_par_un_seul_lecteur(self):
+        r = {"soc_autorite": "renforce", "soc_libertes": "restreint", "degre": "notable"}
+        self.assertEqual((D.positions(r, [])["soc"], D.positions(r, ["soc"])["soc"], D.positions(None, [])["soc"]), (1, 0, 0))
+
+
 if __name__ == "__main__":
     unittest.main()
