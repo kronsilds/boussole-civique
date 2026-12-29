@@ -17,7 +17,7 @@ textarea{width:100%;min-height:110px;font:15px/1.5 ui-monospace,Consolas,monospa
 <nav class="dots" id="dots" aria-label="Cas"></nav><div class="actions"><button id="copier">Copier mes réponses</button></div><p id="etat" class="petit" role="status" aria-live="polite"></p><textarea id="sortie" readonly hidden aria-label="Mes réponses, à copier"></textarea>
 <p class="petit">Ni candidat ni réponse des modèles : jugez la mesure seule. Rien n'est envoyé ; à la fin, copiez vos réponses et collez-les dans la conversation.</p></main><script id="data" type="application/json">__DATA__</script><script>
 'use strict';const C=JSON.parse(document.getElementById('data').textContent),K='atlas-controle-societe-1',$=i=>document.getElementById(i),esc=s=>String(s||'').replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[x]);
-const Q1=[['o','Oui'],['n','Non'],['?','Je ne sais pas']],Q2=[['L','Plus de libertés, moins de contrôle'],['O','Plus d’ordre, de contrôle ou de sanction'],['0','Ni l’un ni l’autre, ou les deux']];
+const Q1=[['o','Oui'],['n','Non'],['?','Je ne sais pas']],Q2=[['L','Plus de libertés ou de droits, ou moins de contrôle par l’État'],['O','Moins de libertés, ou plus de contrôle ou de sanctions par l’État'],['0','Ni l’un ni l’autre, ou les deux']];
 let S={i:0,r:{}};try{const o=JSON.parse(localStorage.getItem(K));if(o&&o.r)S={i:Math.min(C.length-1,Math.max(0,o.i|0)),r:o.r}}catch(e){}
 const rep=n=>S.r[n]||'',fait=n=>rep(n)==='n'||rep(n)==='?'||rep(n).length===2;
 function garder(){try{localStorage.setItem(K,JSON.stringify(S));$('save').textContent='Réponses gardées dans ce navigateur'}catch(e){$('save').textContent='Ce navigateur ne garde rien : copiez avant de fermer'}}
