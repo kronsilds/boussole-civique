@@ -255,7 +255,7 @@ def page(racine: Path, p: dict[str, Any], reponses: dict[str, Any]) -> None:
         m = p["mesures"][x["uid"]]
         v, item = m["versions"][-1], next(f["item"] for f in p["fiches"] if f["uid"] == x["uid"])
         cit = next((s.get("quote") for s in v.get("sources") or m["proposition"].get("sources") or [] if s.get("quote")), "")
-        f = {"n": i, "a": x["axe"], **{k: MQ.masquer_texte(t or "", frozenset(noms)) for k, t in (("t", v["title"]), ("d", v["description"]), ("q", cit), ("p", item.get("passage") or ""))}}
+        f = {"n": i, "a": x["axe"], **{k: MQ.masquer_texte(t or "", frozenset(noms)).replace("\ufffd", "·") for k, t in (("t", v["title"]), ("d", v["description"]), ("q", cit), ("p", item.get("passage") or ""))}}
         if MQ.fuites({k: f[k] for k in "tdqp"}, noms):
             raise SystemExit(f"Un nom reste visible dans le cas {i}.")
         fiches.append(f)
