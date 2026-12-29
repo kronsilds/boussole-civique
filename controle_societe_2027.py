@@ -47,7 +47,8 @@ def tirer(groupes: dict[str, list[str]], graine: int = GRAINE) -> list[tuple[str
 
 
 def lire_reponses(texte: str) -> dict[int, tuple[str, str]]:
-    """« 1:oL 2:n 3:? 4:oO 5:o0 » -> {1: ("o", "L"), ...}."""
+    """« 1:oL 2:n 3:? 4:oO 5:o0 » -> {1: ("o", "L"), ...}. Les commentaires, écrits à la suite, ne sont pas des réponses."""
+    texte = re.split(r"^Commentaires\s*$", texte, maxsplit=1, flags=re.M)[0]
     return {int(n): (r, s) for n, r, s in re.findall(r"\b(\d+):([on?])([LO0]?)", texte)}
 
 

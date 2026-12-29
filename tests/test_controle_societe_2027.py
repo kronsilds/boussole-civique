@@ -38,6 +38,9 @@ class Controle(unittest.TestCase):
         self.assertEqual(S.lire_reponses("Contrôle Société : 1:oL 2:n 3:? 12:oO 40:o0"),
                          {1: ("o", "L"), 2: ("n", ""), 3: ("?", ""), 12: ("o", "O"), 40: ("o", "0")})
 
+    def test_un_commentaire_ne_change_pas_une_reponse(self):
+        self.assertEqual(S.lire_reponses("Contrôle Société : 1:oL 2:n\nCommentaires\nCas 2 : plutôt 2:oL"), {1: ("o", "L"), 2: ("n", "")})
+
 
 if __name__ == "__main__":
     unittest.main()
