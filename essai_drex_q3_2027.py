@@ -17,7 +17,9 @@ ou les trois ne sont pas d'accord. Decision, fixee avant les reponses : un chall
 sur les cas ou un seul des deux a raison, donne p < 0,025 (deux comparaisons). Sinon, le trio en service reste.
 
 Deja paye et relu tel quel : les lectures de PPLX (registre) et les reponses finales de PPLX + Jev (base). Paye ici : Drex, trois appels par
-fiche, puis Muse sur les desaccords. La destination de l'argent n'est pas posee : elle ne touche ni l'ouverture ni le sens lus ici.
+fiche, puis Muse sur les desaccords. Destination de l'argent : elle ne touche pas la comparaison sur les fiches deja jugees (reponses brutes),
+mais elle change la position en economie. Sur le tirage neuf, la meme reponse vaut donc pour les trois duos : celle de la base, sinon celle
+de Drex (`destinations`). Oubliee dans la premiere page de 51 cas, retiree avant toute reponse.
 
 Regle, fixee avant le premier appel. Note d'un trio : moyenne de l'ouverture des axes, VP / (VP + FP + FN), et des sens justes.
 1. Sur le tirage au hasard, un trio l'emporte avec au moins 3 points de plus, sans erreur de sens oppose en plus, si l'ensemble des fiches
@@ -172,8 +174,32 @@ def derouler(b: Any, p: dict[str, Any]) -> dict[str, Any] | None:
     """Reponses des deux duos avec Drex, arbitrees par Muse. None : il manque des appels."""
     x = duo(b, p, "pplx")
     y = duo(b, p, "jev_lu") if x else None
-    return x and y and {"drex+pplx": x, "drex+jev": y}
+    out = x and y and {"drex+pplx": x, "drex+jev": y}
+    return out if not out or "tirage" not in p["attendus"] or destinations(b, p, out) else None
 
+
+def destinations(b: Any, p: dict[str, Any], x: dict[str, Any]) -> bool:
+    """Pose `eco_destination` dans les reponses des duos avec Drex. False : il manque un appel."""
+    import decisions_2027 as DX
+    import destination_q2_2027 as DE
+    import essai_destination_2027 as ED
+    import referentiel_banc_2027 as RB
+    complet = True
+    for f in p["fiches"]:
+        rs = [r for t in TRIOS[1:] if (r := x[t]["reponses"][f["id"]]) and r.get("eco_depense") in DE.CONCERNEES]
+        if not rs:
+            continue
+        v = p["jev"][f["id"]].get(DE.K)
+        if not v:
+            url, envoi = RB.requetes("drex", f)[-1]
+            rep = b.demander("drex", "destination", url, envoi, [f["id"]])
+            if rep is None:
+                complet = False
+                continue
+            v = ED.methode_lecteur(DE.question()).lire(DX.reponse_ci(rep["reponse"]))["value"]
+        for r in rs:
+            r[DE.K] = v
+    return complet
 
 def duo(b: Any, p: dict[str, Any], autre: str) -> dict[str, Any] | None:
     import arbitrage_q2_2027 as ARB
@@ -241,6 +267,22 @@ def signes(pour: int, contre: int) -> float:
     return min(1.0, 2 * sum(comb(n, i) for i in range(min(pour, contre) + 1)) / 2 ** n) if n else 1.0
 
 
+def regles() -> dict[str, list[list[str]]]:
+    """Texte exact de la grille, par axe : [titre, texte]."""
+    import questionnaire_q2_2027 as Q2
+    cond = {"eco": ("a_eco",), "soc": ("a_soc",), "sov": ("a_sov",), "ouverture": ("a_immigration", "a_droits"), "ecolo": ("a_ecolo",), "inst": ("a_institutions",), "inter": ("a_alliances",), "defense": ("a_defense",)}
+    qs = {"eco": ("eco_depense", "eco_marche", "eco_transfert"), "soc": ("soc_autorite", "soc_libertes"), "sov": ("sov_niveau",), "ouverture": ("ouv_sens", "droits_statut"), "ecolo": ("env_sens",),
+          "inst": ("inst_controle",), "inter": ("int_alliances",), "defense": ("def_effort",)}
+    out = {}
+    for a in Q2.AXES:
+        out[a] = [[Q2.CONDITIONS[c]["question"], f"Oui : {Q2.CONDITIONS[c]['oui']}\nNon : {Q2.CONDITIONS[c]['non']}"] for c in cond[a]]
+        out[a] += [[Q2.QUESTIONS[q]["question"], "\n".join(t for t in Q2.QUESTIONS[q]["options"].values())] for q in qs[a]]
+    out["eco"].append(["Où va l'argent ?", "Une hausse ou une baisse de dépense ne compte pas si l'argent va d'abord aux entreprises et aux filières, ou à la police, à la justice et à la défense. Les règles et le gain "
+                       "de chaque groupe comptent toujours. La position est la somme des trois questions : le budget et les règles comptent chacun pour 0,5, le gain ou la perte pour 0,75."])
+    out["soc"].append(["Discriminations", "Si la mesure protège d'abord contre une discrimination, la sanction ne compte pas comme plus d'autorité : seul l'effet sur les libertés compte."])
+    return out
+
+
 def page(racine: Path, p: dict[str, Any], reponses: dict[str, Any]) -> None:
     import masquage_2027 as MQ
     from commun_2027 import blind_names
@@ -261,7 +303,7 @@ def page(racine: Path, p: dict[str, Any], reponses: dict[str, Any]) -> None:
         fiches.append(f)
     (d / "cle.json").write_text(json.dumps({"contradictions": len(cas), "cas": pris}, indent=1), encoding="utf-8")
     html = (Path(__file__).parent / "web" / "controle_trios_2027.html").read_text(encoding="utf-8")
-    (d / "controle_trios.html").write_text(html.replace("__DATA__", json.dumps(fiches, ensure_ascii=False).replace("<", "\\u003c")), encoding="utf-8")
+    (d / "controle_trios.html").write_text(html.replace("__REGLES__", json.dumps(regles(), ensure_ascii=False).replace("<", "\\u003c")).replace("__DATA__", json.dumps(fiches, ensure_ascii=False).replace("<", "\\u003c")), encoding="utf-8")
     print(json.dumps({"propositions": len(p["fiches"]), "contradictions": len(cas), "sur_propositions": len({x["uid"] for x in cas}), "cas": len(pris), "par_axe": Counter(x["axe"] for x in cas)}, ensure_ascii=False))
 
 
