@@ -52,6 +52,26 @@ Mesures données séparément, avec intervalle à 95 % : axe ajouté par la sect
 - 14 à 17 % des propositions sans bloc ont vu un bloc fermé après un désaccord entre lecteurs, contre 5 à 7 % de celles à plusieurs axes. Ces cas désignent la règle ou l'arbitrage autant que le contexte.
 - Des mots comme « financement » ou « sauf » se trouvent hors du contexte dans 68 à 86 % des cas, même pour les propositions à plusieurs axes : cet indice ne trie rien et n'est pas retenu.
 
+## Résultat de la première tranche (1er janvier 2027)
+
+28 cas, dont 24 mesures et 4 passages, lus à l'aveugle par Olivier et par Dot, comparés à Q3 après la fin des deux lectures. Les réponses de Q3 des 112 autres cas n'ont pas été affichées.
+
+| | Olivier | Dot | Q3 |
+|---|---|---|---|
+| Mesures avec au moins une position | 23 / 24 | 10 / 24 | 6 / 24 |
+| Mesures avec une position en Économie | 20 | 7 | 4 |
+| Même réponse que Q3 | 3 | 20 | |
+| La section change la réponse | 3 | 4 | |
+
+- **Contexte.** Un seul cas est signalé par les deux lecteurs : il touche les libertés, et le chapeau de la section en donne le sens. Sur 24 mesures, c'est un signal faible, pas une preuve que le contexte suffit.
+- **Aucun sens opposé** entre Olivier et Q3 sur un même axe. L'écart porte sur la question « cette mesure touche-t-elle l'axe ? ». Les deux lecteurs humains donnent la même réponse finale sur 5 mesures seulement : ces réponses ne mesurent donc pas un taux d'erreur de Q3.
+- **Les deux lecteurs contre Q3** : 4 mesures. Deux viennent de la section (libertés, emploi des jeunes) ; les deux autres portent sur des règles imposées ou retirées à des professionnels.
+- **Règle de la grille.** `a_eco` écarte une norme qui protège les personnes ou l'environnement et ne cite pas l'allègement des normes. Dans tout le corpus, 516 des 1 183 règles créées pour des professionnels et 345 des 698 règles retirées ou allégées n'ont pas de note en Économie ; 318 de ces 861 mesures n'ont aucun axe. C'est un choix de définition, pas une erreur de lecture.
+- **Passages sans fiche** : aucun des 4 ne contient de mesure, pour les deux lecteurs.
+- **Tableaux** (remarque d'Olivier) : le modèle reçoit un tableau aplati en une seule ligne. 103 propositions sur 14 068 ont un tableau sûr dans leur contexte. À joindre à l'essai du contexte, après celui de la grille.
+
+Effectifs trop petits pour un taux par population. Réponses et comptes dans `runs/audit_contexte_2027/` (`*_tranche1_*`).
+
 ## Limites
 
 - Masquage de production : des indices faibles peuvent rester (titre d'un programme, style).
