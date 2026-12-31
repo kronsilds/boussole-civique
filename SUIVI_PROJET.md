@@ -27,6 +27,7 @@
 ### P2 · Prochaine grille
 
 - Achever la relecture à l’aveugle des 140 cas de [l’audit du contexte](docs/notes/audit_contexte_2027.md) et évaluer les choix A à F sur copie. La grille candidate reste à l’essai. [Journal 32](docs/suivi/32_2026-12-28_grille_q3.md)
+- Après Q3, deux chantiers cadrés, rien de lancé : [observations atomiques (Q4)](docs/notes/chantier_q4_observations_atomiques_2026-12-31.md) et [questions par sujet](docs/notes/audit_couverture_questions_sujets_2026-12-31.md).
 
 ## Données
 

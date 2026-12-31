@@ -1,0 +1,39 @@
+# Q4 — observations atomiques et calcul des axes (chantier exploratoire)
+
+31 décembre 2026. Décision d'Olivier : ouvrir le chantier Q4, mais terminer Q3 en priorité. Ce document est une passation et une proposition de protocole, pas une modification de la grille en production.
+
+## Hypothèse à vérifier
+
+Le découpage des propositions est très fin, tandis que certaines questions agrègent plusieurs mécanismes et obligent le lecteur à choisir un sens global. Séparer observation et calcul: **le modèle observe, le calcul combine, le lecteur explore**. Ne pas imposer plus de notes pour remplir la carte : une absence de position peut être exacte.
+
+- Questions courtes portant sur un seul fait, formulées autant que possible en oui/non. Les directions opposées sont indépendantes : ajouter des règles et en retirer, créer une aide et supprimer une aide, étendre un droit et le restreindre. Les deux oui sont possibles et ne s'annulent pas dans les données brutes.
+- Scinder les « ou » qui réunissent des faits distincts, pas les synonymes ou exemples d'un même mécanisme. Ne pas multiplier artificiellement les bits redondants.
+- Quatre états : oui étayé, non étayé (négation ou incompatibilité explicite dans le périmètre), hors champ (N/A), indéterminé (texte silencieux, ambigu ou condition non résolue). Erreur technique et désaccord entre lecteurs sont à stocker séparément. Le non n'est pas automatiquement la polarité opposée.
+- Publics, acteurs, bénéficiaires, instruments, territoire : observations indépendantes multi-étiquettes ; identifier qui reçoit, qui perd, qui finance, quand c'est explicite. Une redirection exige de pouvoir relier les deux effets au même dispositif, pas simplement deux oui sans lien. Conserver maintien explicite, effets mixtes et exceptions.
+- Preuve : citation exacte, ancrage et version du document, contexte effectivement transmis, provenance, lecteur et version de la règle. Les effets indirects ou déduits sont distingués des effets explicites, sans les transformer en certitudes.
+- Le calcul déterministe dérive axes/indicateurs et croisements des observations ; règles, pondérations et périmètre publics et versionnés. Conserver séparément direction, intensité, portée et confiance. Éviter double comptage/corrélation. Une dimension rare mais pertinente peut rester utilisable localement.
+
+## Point de départ Q3 (mesure du 31/12, export local)
+
+Sur 14 068 propositions comptées : 3 900 (27,7 %) sans axe, 7 545 (53,6 %) sur un axe, 2 623 (18,6 %) sur deux ou plus. Parmi les 3 900 : 1 914 sans bloc ouvert et 1 986 avec bloc ouvert sans position. 667/1 264 en éducation sans axe. Ne pas interpréter ces nombres comme un taux d'erreur. L'export local Q3 n'est pas encore publié.
+
+## Tour de table et désaccords
+
+- Claude Opus 5.6 Extra : favorable aux observations distinctes ; très prudent sur correction numérique par proximité ; privilégie relecture ciblée. Le levier et la destination Q3 permettent déjà certaines dérivations gratuites. Risque de faux oui cumulés et de redondance ; tester d'abord une famille (régulation/marché), avec cas mixtes et inversion des formulations.
+- Astra : signatures atomiques, axes rares, comparaison factorielle atomisation/contexte et placebo ; signal de relecture en production, attraction bornée seulement en recherche.
+- DeepSeek : favorable à l'approche atomique et au graphe ; retire en second tour ses propositions de nombre fixe d'axes, alpha de Cronbach et convergence vers positionnement partisan. Réserves sur le lissage confirmées.
+- Gemini Carbon : première lecture substantielle ; distinction de l'applicabilité et preuve, contrôle de taille des paragraphes et redécoupage ; second tour non obtenu.
+- Gemini Neon : second tour obtenu ; atomisation, règles publiques, test de l'ordre des questions et sensibilité aux poids/seuils ; lissage seulement s'il bat relecture et placebo sans effacer de contradictions.
+
+Tous convergent sur une expérience indépendante plutôt qu'une renotation. La prudence sur le lissage ne doit pas être confondue avec un refus de l'atomisation.
+
+## Déroulement, à valider avant appels payants
+
+1. **Q3 prioritaire.** Reprendre les contrôles d'export et de source, la première tranche de 28 de l'audit contexte selon le protocole déjà scellé (sans dévoiler les réponses avant les deux sceaux), et la lecture revenus à partir du 1er janvier suivant le référentiel juridique validé. La grille A–F est une candidate à tester, pas encore adoptée. Validation de publication séparée. Ne pas mélanger Q4 avec ces résultats.
+2. **Diagnostic gratuit** sur copie Q3. Dérivations existantes, analyse des 667 fiches éducation sans axe (échantillon 60 sans axe + 20 notées : vrai hors champ, information absente, bloc trop étroit, dimension manquante). L'audit contexte renseigne aussi le besoin de contexte structuré ; ne pas réutiliser les cas de calibration comme validation indépendante.
+3. **Pilote atomisation** : définir une seule famille en premier (économie/régulation), exemples limites et mixtes, guide figé, deux lectures aveugles indépendantes et arbitrage documenté. Puis extension exploratoire à environ 30 blocs (15 économie, 15 éducation, 90–150 propositions selon taille). Tester Q3, atomique à contexte égal, contexte structuré seul, atomique + contexte structuré. Même lecteurs et arbitre, mêmes mesures ; distinguer ajout de vraie information, erreurs de sens, non-applicabilité et désaccord. Le contexte structuré identifie le chapeau, le paragraphe, les conditions, le financement et les mesures voisines, sans leur attribuer indistinctement un effet à chaque atome.
+4. **Découpage des requêtes** : lots cohérents de tailles différentes, contexte strictement identique, ordre des questions randomisé, si possible répétitions. La « fatigue » du modèle n'est pas un état cumulatif : mesurer perte de respect des consignes, omissions, confusion et effet de position dans une longue requête. Mesurer qualité *contre référence*, coût, latence, complétude, sensibilité à l'ordre, et stabilité ; pas seulement variation des réponses. Le meilleur découpage peut différer selon le modèle.
+5. **Attraction entre propositions (recherche seulement)** : commencer par comparer les liens de même dispositif et de même paragraphe aux témoins de même candidat/thème hors paragraphe et de similarité lexicale. Utiliser des lecteurs différents et des passages non chevauchants pour limiter le contexte partagé. Séparer co-applicabilité, accord de sens et distance ; taille de paragraphe et doublons contrôlés. Lien typé : même mécanisme, précision, condition, financement, compensation, contradiction ou simple proximité. Les contradictions, exceptions, compensations et simples proximités ne justifient pas un déplacement. Si signal excédentaire, relecture aveugle sur nouveaux blocs ; expérience d'attraction bornée sur notes existantes, sans nouvelle note ni inversion par proximité, conserver valeur brute, et comparer au placebo permuté et à la relecture ciblée à coût égal. Tester la robustesse au redécoupage. Aucun lissage en production sans gain indépendant reproductible.
+6. **Confirmation** sur blocs nouveaux (ordre de grandeur 60 au minimum, taille à fixer selon précision attendue et nombre de cas par indicateur). Séparer désaccord normatif du défaut de lecture, évaluer accord par question, respect de la preuve, faux oui, omissions, effets mixtes, interprétations concurrentes, différences par domaine, couverture légitime et incertitude. Sensibilité aux pondérations/seuils et aux répétitions. Fixer les règles d'arrêt avant lecture, avec intervalles tenant compte de la dépendance dans un bloc. Ne pas optimiser la densité de carte ni l'accord avec des étiquettes partisanes.
+
+Aucun appel payant, changement de code, cache, notes ou déploiement au moment de ce cadrage. Le chantier Q4 pourra être mené dans un worktree séparé après les contrôles Q3.
