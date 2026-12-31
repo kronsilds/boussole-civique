@@ -59,6 +59,19 @@ def programmes(corpus: Path, candidats: set[str]) -> dict[str, str]:
     return {c: " | ".join(x) for c, x in out.items()}
 
 
+def signaler_citations(export: dict[str, Any], corpus: Path) -> None:
+    """Vérifier la citation entière de la fiche affichée, indépendamment du statut de l’extraction."""
+    lignes = [r for r in export["proposals"] if r.get("badge") == "non_reprise"]
+    if not lignes:
+        return
+    textes = {c: f" {t} " for c, t in programmes(corpus, {r["c"] for r in lignes}).items() if t}
+    for r in lignes:
+        r.pop("citation_presente", None)
+        citation = lisse(B.original(r, "quote"))
+        if citation and r["c"] in textes:
+            r["citation_presente"] = f" {citation} " in textes[r["c"]]
+
+
 def pertes(avant: dict[str, Any], apres: dict[str, Any], textes: dict[str, str] | None = None) -> list[dict[str, Any]]:
     """Fiches publiées avant dont une partie de la citation n'est plus citée après. `present` : ce qui en reste dans les documents (None sans `textes`)."""
     par: dict[str, list[str]] = defaultdict(list)

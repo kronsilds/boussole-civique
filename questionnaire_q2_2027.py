@@ -914,7 +914,10 @@ def ideologie(v: dict[str, Any]) -> int | None:
     """Gauche-droite d'une mesure q2 : la formule de q1 (memes poids), sans l'acces aux droits comme composante a part.
     En q2, l'acces aux droits selon le statut fait partie de l'axe immigration (`ouverture`, repli quand la mesure ne
     touche pas a l'entree ni au sejour) : le compter aussi dans le composite societe le compterait deux fois (decision
-    du 2026-11-11, solution A). `rights_status` reste exporte pour l'affichage."""
+    du 2026-11-11, solution A). `rights_status` reste exporte pour l'affichage.
+    L'Europe et l'environnement seuls ne donnent pas de position (decision du 2026-12-31), comme dans la constellation."""
+    if all(v.get(k) is None for k in ("eco", "soc", "ouverture")):
+        return None
     return Q1.ideologie(v)   # la formule de q1 ne compte plus l'acces aux droits a part non plus
 
 

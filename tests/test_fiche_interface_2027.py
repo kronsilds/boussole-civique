@@ -166,6 +166,16 @@ class FicheTests(unittest.TestCase):
         self.assertEqual(self.textes(f, "blockquote.extrait"), ["Avant l’extrait. Le document le dit ainsi. Après l’extrait."])
         self.assertEqual(self.textes(self.fiche("relue"), ".fiche-source"), ["Source : Le programme · sans lien public"])
 
+    def test_revision_et_presence_de_la_citation(self):
+        lignes = [proposition("retrouvee", "a", "Passage présent", badge="non_reprise", citation_presente=True, revision=True),
+                  proposition("a-verifier", "a", "Passage à vérifier", badge="non_reprise", citation_presente=False)]
+        EXPORT["proposals"] += lignes
+        self.addCleanup(lambda: EXPORT["proposals"].__delitem__(slice(-len(lignes), None)))
+        statuts = self.textes(self.fiche("retrouvee"), ".fiche-statut")
+        self.assertEqual([x.split(".")[0] for x in statuts], ["En révision", "Citation retrouvée"])
+        self.assertNotIn("ancienne version", " ".join(statuts))
+        self.assertIn("Citation à vérifier.", self.textes(self.fiche("a-verifier"), ".fiche-statut")[0])
+
     def test_on_sait_qui_a_ecrit_le_resume(self):
         """Un modèle ou la campagne, et si une personne a revu le texte. Noms masqués ou export sans auteur : « Résumé » seul."""
         ajoutees = [proposition("auto", "a", "Écrite par un modèle", ds="modele"), proposition("campagne", "a", "Écrite par la campagne", ds="campagne"),

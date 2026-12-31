@@ -1,7 +1,8 @@
 # 30. Prévol de la renotation (2026-12-27)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent sur cette branche :
-> [24](24_2026-12-25_mise_a_jour_programmes.md) ; les numéros 25 à 29 sont pris par les branches du référentiel, du dialogue et de la calibration.
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 26](26_2026-12-28_mise_a_jour_avant_q3.md) · [Suivant · 31](31_2026-12-27_fiabilisation_renotation.md)
+
+> Les garanties demand’es ici sont reprises dans le suivi 31. La renotation est appliquée dans le suivi 32.
 
 Branche `prevol-renotation`, depuis `pipeline-unifie` `1cb0c4d`. Simulation à blanc, 0 $, aucun appel, aucune écriture en production.
 

@@ -1,0 +1,11 @@
+[Unit]
+Description=Sample Atlas VPS memory once a minute
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=60s
+AccuracySec=5s
+Unit=atlas-memory-monitor.service
+
+[Install]
+WantedBy=timers.target

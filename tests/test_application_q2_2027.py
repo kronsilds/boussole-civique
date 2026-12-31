@@ -123,6 +123,44 @@ class ExportTests(unittest.TestCase):
                   lambda r, e: r.append(dict(r[0])), lambda r, e: r.reverse(), lambda r, e: e.update(sources=[]), lambda r, e: e["meta"].update(themes=4)):
             self.assertTrue(self.ecarts(f))
 
+    def passage(self, f=None, relues=("m1", "m2"), statut="active", avec_base=True):
+        """m2, en révision avec son ancien texte, passe au texte courant de la base."""
+        m = {"uid": "m2", "statut": statut, "file": [{"motif": "mesure_modifiee"}],
+             "versions": [{"title": "T2", "description": "D", "sources": [{"quote": "Q"}]}, {"title": "Nouveau", "description": "D2", "sources": [{"quote": "Q2"}]}]}
+        e = copy.deepcopy(self.apres)
+        r = e["proposals"][1]
+        r.pop("badge")
+        r["lec"].pop("val")
+        r.update(title="Nouveau", desc="D2", quote="Q2", url="u2", revision=True, v={"eco": 9})
+        if statut == "non_reprise":
+            r["badge"] = "non_reprise"
+        if f:
+            f(e["proposals"], m)
+        return APP.invariants_export(self.avant, e, set(relues), {"mesures": [m]} if avec_base else None), APP.compte({"mesures": [m]}, e)
+
+    def test_en_revision_passe_au_texte_courant(self):
+        for statut in ("active", "non_reprise"):
+            ecarts, compte = self.passage(statut=statut)
+            self.assertEqual(ecarts, [])
+            self.assertEqual(compte, APP.compte({"mesures": [{}]}, self.avant))   # toujours comptée en révision
+
+    def test_en_revision_tout_autre_changement_est_refuse(self):
+        for nom, f in {"autre titre": lambda r, m: r[1].update(title="Inventé"), "ancien titre": lambda r, m: r[1].update(title="T2"), "autre résumé": lambda r, m: r[1].update(desc="x"),
+                       "citation d'une autre version": lambda r, m: r[1].update(quote="Q"), "mention perdue": lambda r, m: r[1].pop("revision"),
+                       "validée sans personne": lambda r, m: r[1]["lec"].update(val="2027-01-01"), "sujet": lambda r, m: r[1].update(st="x"), "votes": lambda r, m: r[1].update(votes=[]),
+                       "rôle": lambda r, m: r[1].update(ro="reprise"), "badge faux": lambda r, m: r[1].update(badge="non_reprise"), "champ inconnu": lambda r, m: r[1].update(neuf=1),
+                       "demande de validation effacée": lambda r, m: m.update(file=[]), "rapprochement incertain": lambda r, m: m["file"].append({"motif": "rapprochement_incertain"}),
+                       "texte d'une autre ligne": lambda r, m: r[0].update(title="Nouveau", revision=True)}.items():
+            self.assertTrue(self.passage(f)[0], nom)
+        self.assertTrue(self.passage(relues=("m1",))[0])        # pas relue dans cette campagne
+        self.assertTrue(self.passage(avec_base=False)[0])       # rien à quoi comparer le texte
+
+    def test_voisins_quand_une_fiche_devient_non_reprise(self):
+        self.avant["proposals"][2]["px"] = ["a", "m2", "b"]
+        for px, admis in ((["a", "b"], True), (["a", "c", "b"], True), (["b", "a"], False), (["a"], False), (["a", "m2", "c"], False)):
+            self.assertEqual(self.passage(lambda r, m, px=px: r[2].update(px=px), statut="non_reprise")[0] == [], admis, px)
+        self.assertTrue(self.passage(lambda r, m: r[2].update(px=["a", "b"]))[0])   # m2 toujours proposable : rien ne devait bouger
+
     def test_export_precedent_garde_les_vrais_lecteurs(self):
         with tempfile.TemporaryDirectory() as t:
             f = Path(t) / "e.json"

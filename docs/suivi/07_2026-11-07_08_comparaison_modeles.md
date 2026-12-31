@@ -1,6 +1,8 @@
 # Suivi : comparaison de modèles et relecture complète (2026-11-07 et 08)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [06](06_2026-11-07_contexte_lexique_importance.md) · Suivant : [08](08_2026-11-07_09_votes_publication_revenus.md)
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 06](06_2026-11-07_contexte_lexique_importance.md) · [Suivant · 08](08_2026-11-07_09_votes_publication_revenus.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 ## Comparaison de modèles : GPT-6.1 Terra (low) / GPT-6 Luna (high) (2026-11-07, 0,20 $)
 

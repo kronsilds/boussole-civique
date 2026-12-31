@@ -1,6 +1,8 @@
 # Suivi : constellation, révision et arbitrage (2026-11-05)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [01](01_2026-11-04_05_corpus_et_scoring_jev.md) · Suivant : [03](03_2026-11-06_constellation_descripteurs_pipeline.md)
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 01](01_2026-11-04_05_corpus_et_scoring_jev.md) · [Suivant · 03](03_2026-11-06_constellation_descripteurs_pipeline.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 ## Nouvelle interface : constellation (2026-11-05, première version)
 

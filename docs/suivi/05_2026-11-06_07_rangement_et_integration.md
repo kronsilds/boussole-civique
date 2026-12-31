@@ -1,6 +1,8 @@
 # Suivi : rangement, file de validation et intégration (2026-11-06 et 07)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [04](04_2026-11-06_q1_effort_et_chaine.md) · Suivant : [06](06_2026-11-07_contexte_lexique_importance.md)
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 04](04_2026-11-06_q1_effort_et_chaine.md) · [Suivant · 06](06_2026-11-07_contexte_lexique_importance.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 ## Rangement, archives, file de validation et positions fragiles (2026-11-06, 0 appel payant)
 

@@ -143,9 +143,13 @@ function wmean(parts) {
 // L'accès aux droits selon le statut est compris dans l'axe immigration (repli quand la mesure ne touche pas à l'entrée
 // ni au séjour, calculé à l'export) : il ne compte plus à part dans l'axe société (décision du 2026-11-11).
 function culturel(p) { return wmean([[p.v.soc, state.w.cult_soc], [p.v.ouverture, state.w.cult_ouv]]); }
+// L'Europe et l'environnement complètent une position gauche – droite, ils n'en donnent pas une à eux seuls : sans note en
+// économie ni en société (libertés, immigration), refuser un accord commercial plaçait une proposition tout à droite
+// (décision du 2026-12-31, signalement e-0001). La position d'un candidat se calcule autrement (centreOf) et n'en dépend pas.
 function ideologie(p) {
-  return wmean([[p.v.eco, state.w.ideo_eco], [culturel(p), state.w.ideo_cult],
-    [p.v.sov, state.w.ideo_sov], [p.v.ecolo == null ? null : -p.v.ecolo, state.w.ideo_ecolo]]);
+  const fond = [[p.v.eco, state.w.ideo_eco], [culturel(p), state.w.ideo_cult]];
+  if (wmean(fond) == null) return null;
+  return wmean([...fond, [p.v.sov, state.w.ideo_sov], [p.v.ecolo == null ? null : -p.v.ecolo, state.w.ideo_ecolo]]);
 }
 // Axes combinés : composantes [axe, clé de poids, signe]. Le centre d'un candidat sur un axe combiné est la combinaison
 // de ses centres sur chaque composante (sinon les thèmes notés sur une seule composante, souvent l'économie, l'emportent),

@@ -1,6 +1,8 @@
 # Suivi : corpus, sélection et scoring Jev (2026-11-04 et 05)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Suivant : [02](02_2026-11-05_constellation_revision_arbitrage.md)
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Suivant · 02](02_2026-11-05_constellation_revision_arbitrage.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 ## État du corpus (fait)
 

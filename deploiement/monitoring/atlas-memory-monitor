@@ -1,0 +1,45 @@
+#!/usr/bin/bash
+set -euo pipefail
+umask 077
+state="${STATE_DIRECTORY:-/var/lib/atlas-memory-monitor}"
+cg=/sys/fs/cgroup/system.slice/boussole-constellation.service
+readnum() { local v; v=$(cat "$1" 2>/dev/null) || v=NA; [[ "$v" =~ ^[0-9]+$ ]] || v=NA; printf '%s' "$v"; }
+readkey() { local v; v=$(awk -v k="$2" '$1==k {print $2; exit}' "$1" 2>/dev/null) || v=NA; [[ "$v" =~ ^[0-9]+$ ]] || v=NA; printf '%s' "$v"; }
+total=$(readkey /proc/meminfo MemTotal:)
+avail=$(readkey /proc/meminfo MemAvailable:)
+swap_total=$(readkey /proc/meminfo SwapTotal:)
+swap_free=$(readkey /proc/meminfo SwapFree:)
+current=$(readnum "$cg/memory.current")
+peak=$(readnum "$cg/memory.peak")
+max=$(readnum "$cg/memory.max")
+swap=$(readnum "$cg/memory.swap.current")
+events_max=$(readkey "$cg/memory.events" max)
+oom=$(readkey "$cg/memory.events" oom)
+kill=$(readkey "$cg/memory.events" oom_kill)
+si=$(readkey /proc/vmstat pswpin)
+so=$(readkey /proc/vmstat pswpout)
+status=$(systemctl is-active boussole-constellation.service 2>/dev/null || true)
+[[ "$status" =~ ^[a-z-]+$ ]] || status=unknown
+severity=ok
+if [[ "$total" != NA && "$avail" != NA && "$total" -gt 0 ]]; then
+  (( avail*100 >= total*15 )) || severity=warning
+  (( avail*100 >= total*10 )) || severity=critical
+fi
+if [[ "$current" != NA && "$max" != NA && "$max" -gt 0 ]]; then
+  if (( current*100 >= max*97 )); then severity=critical
+  elif (( current*100 >= max*90 )) && [[ "$severity" == ok ]]; then severity=warning; fi
+fi
+if [[ "$status" != active ]]; then severity=critical; fi
+timestamp=$(date -u +%FT%TZ)
+day=${timestamp:0:10}
+file="$state/$day.csv"
+if [[ ! -s "$file" ]]; then
+  printf '%s\n' 'timestamp_utc,ram_total_kib,ram_available_kib,swap_total_kib,swap_free_kib,atlas_current_bytes,atlas_peak_bytes,atlas_limit_bytes,atlas_swap_bytes,cgroup_max_events,cgroup_oom,cgroup_oom_kill,swap_in_pages,swap_out_pages,atlas_state,severity' > "$file"
+fi
+printf '%s\n' "$timestamp,$total,$avail,$swap_total,$swap_free,$current,$peak,$max,$swap,$events_max,$oom,$kill,$si,$so,$status,$severity" >> "$file"
+prev=$(cat "$state/last-status" 2>/dev/null || true)
+if [[ "$severity" != "$prev" ]]; then
+  printf 'atlas-memory: status=%s available_kib=%s service_bytes=%s limit_bytes=%s state=%s\n' "$severity" "$avail" "$current" "$max" "$status"
+  printf '%s\n' "$severity" > "$state/last-status"
+fi
+find "$state" -maxdepth 1 -type f -name '20??-??-??.csv' -mtime +30 -delete

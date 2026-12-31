@@ -31,6 +31,18 @@ class ConservationTests(unittest.TestCase):
     def test_un_mot_plus_long_n_est_pas_la_phrase(self):
         self.assertIn("m-a-2", self.uids(export((1, "a", self.AVANT["proposals"][0]["quote"]), (2, "a", "Oui au vélodrome"))))
 
+    def test_citation_entiere_dans_les_documents_du_bon_candidat(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            d = Path(dossier)
+            (d / "a.json").write_text(json.dumps({"text": "Oui au vélo. Créer un service public."}), encoding="utf-8")
+            (d / "manifest.json").write_text(json.dumps({"documents": [{"bindings": [{"candidate_id": "a"}], "text_path": "a.json"}]}), encoding="utf-8")
+            e = export((1, "a", "OUI, au vélo !"), (2, "a", "Créer un service public du logement"),
+                       (3, "b", "Oui au vélo"), (4, "a", ""), (5, "a", "Oui au vélo"))
+            for r in e["proposals"][:4]:
+                r["badge"] = "non_reprise"
+            CO.signaler_citations(e, d)
+            self.assertEqual([r.get("citation_presente") for r in e["proposals"]], [True, False, None, None, None])
+
     def test_retiree_du_programme(self):
         d = Path(tempfile.mkdtemp())
         (d / "texts").mkdir()

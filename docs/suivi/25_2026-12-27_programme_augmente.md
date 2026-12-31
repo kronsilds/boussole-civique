@@ -1,7 +1,8 @@
 # Suivi : lire un programme avec ses propositions en contour (2026-12-27)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
-> [24](24_2026-12-25_mise_a_jour_programmes.md).
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 25A](25_2026-12-25_referentiel_q2_v8.md) · [Suivant · 26](26_2026-12-28_mise_a_jour_avant_q3.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 **Fusionné dans `pipeline-unifie` et poussé sur GitHub le 2026-12-28 ; rien n'est publié (ni site, ni magasin). Aucun appel payant.** Commandes, résultats, limites et étapes suivantes : [note de passation](../notes/programme_augmente_2027.md). Droits : [note](../notes/programme_augmente_droits_2027.md).
 

@@ -1,7 +1,8 @@
 # Suivi : référentiel q2 v8 à deux juges (2026-12-25)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
-> [24](24_2026-12-25_mise_a_jour_programmes.md).
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 24](24_2026-12-25_mise_a_jour_programmes.md) · [Suivant · 25B](25_2026-12-27_programme_augmente.md)
+
+> Les lots sont clos et la phase 1 est terminée. La phase 2 attend un accord écrit.
 
 **Branche locale `referentiel-q2-v8`, ni fusionnée ni poussée. Seule dépense : la phase 1 du banc, 0,22 $. Base inchangée.**
 

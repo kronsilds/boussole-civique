@@ -1,10 +1,12 @@
 # Suivi : review, décision et questionnaire q2 (2026-11-10 et 11)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [08](08_2026-11-07_09_votes_publication_revenus.md) · Suivant : [10](10_2026-11-20_veille_independante.md)
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 08](08_2026-11-07_09_votes_publication_revenus.md) · [Suivant · 10](10_2026-11-20_veille_independante.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 ## 2026-11-10 : review de la notation et essai du modèle de décision drex-max (0,152 $)
 
-Rapport complet : [docs/review_notation_2027.md](docs/review_notation_2027.md). Rien n'est changé dans le questionnaire, les formules, la base ni l'export.
+Rapport complet : [docs/review_notation_2027.md](../review_notation_2027.md). Rien n'est changé dans le questionnaire, les formules, la base ni l'export.
 
 - **Review (gratuite, 10 850 mesures actives)** :
   - doublons : le flou est demandé cinq fois (déclaration, orientation générale, instrument non identifiable, faisabilité non évaluable, coût indéterminable ; 90 % des mesures ont 0 ou 4 signaux sur 4) ; `faisabilite` se retrouve à 76 % depuis `instrument` et `cout` ; `revenus_sens` double les classes de revenu (corrélation 0,88) ; `droits_statut` se déduit de `ouv_sens` à 95 % quand les deux s'appliquent ; `public_vise` n'entre dans aucune formule et n'est pas exporté ;
@@ -22,7 +24,7 @@ Rapport complet : [docs/review_notation_2027.md](docs/review_notation_2027.md). 
 
 ## 2026-11-10 (suite) : centre des candidats, doublons, questionnaire q2 à l'essai (0,94 $)
 
-Note complète : [docs/questionnaire_q2_2027.md](docs/questionnaire_q2_2027.md). La production reste en q1 ; seule la page de la constellation change.
+Note complète : [docs/questionnaire_q2_2027.md](../questionnaire_q2_2027.md). La production reste en q1 ; seule la page de la constellation change.
 
 - **Centre d'un candidat (appliqué, `web/constellation_2027.html`, `themeWeight`)** : poids d'un thème sur un axe = importance moyenne de ses propositions × racine du nombre de celles qui sont notées sur l'axe (demande : l'importance dans le programme d'abord, le nombre ensuite). Simulation sur l'export : poids des étoiles à 1 ou 2 mesures 34 % → 17 %, déplacement moyen du centre si on retire une mesure 4,2 → 2,1 points, part du premier thème 14 % → 25 % (39 % si l'on comptait par mesure). Philippe, société +26 → +58 ; 7 centres sur 56 bougent de plus de 10 points. Écarté : compter toutes les mesures du thème (ne corrige rien). Non tranché : les 20 points de précision dans l'importance.
 - **Doublons : superflus** (9 917 mesures lues deux fois par Terra). Chaque signal de flou est retrouvé à 92-93 %, le composite des quatre aussi (92,8 %) ; une contradiction entre eux n'annonce pas une erreur (43,5 % de sens changé contre 41,5 %), la confiance si (58 % sous 0,7, 20 % au-dessus de 0,85). `revenus_sens` et les classes ne s'opposent que 30 fois sur 2 296, par différence de question (bénéficiaires ou payeurs).
@@ -38,7 +40,7 @@ Note complète : [docs/questionnaire_q2_2027.md](docs/questionnaire_q2_2027.md).
 
 ## 2026-11-10 (fin) : seconde rédaction de q2, audit externe, vérification (1,29 $ sur un plafond de 1,50 $)
 
-Note : [docs/questionnaire_q2_2027.md](docs/questionnaire_q2_2027.md) § 6 et 7. La production reste en q1 ; rien n'est branché ni commité.
+Note : [docs/questionnaire_q2_2027.md](../questionnaire_q2_2027.md) § 6 et 7. La production reste en q1 ; rien n'est branché ni commité.
 
 - **Demande** : « corrige les faiblesses » de l'essai q2, puis prise en compte d'un audit externe des questions.
 - **Corrections** (`questionnaire_q2_2027.py`, `essai_q2_2027.py`, `METHODE = "essai-q2-v2"`, 25 questions, 11 conditions) : économie en trois aspects (`eco_depense`, `eco_marche`, `eco_transfert`, poids 0,5 / 0,5 / 0,75, le milieu y est une réponse normale) ; un seul jugement `a_dispositif` (levier « déclaration » et précision calculés, `chiffree` oui/non) ; classes de revenu jugées sur les ménages touchés directement, avec repères de montant ; règles de départage pour l'instrument, repères pour le coût, la portée et le degré ; condition des alliances élargie ; société : plus de bascule automatique vers les libertés (modifie une décision antérieure, à l'essai seulement).

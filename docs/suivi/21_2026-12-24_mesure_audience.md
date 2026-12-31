@@ -1,7 +1,8 @@
 # Suivi : mesure d'audience sans identifiant, prête et fermée (2026-12-24)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
-> [20](20_2026-12-23_pages_des_citations.md).
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 20](20_2026-12-23_pages_des_citations.md) · [Suivant · 22](22_2026-12-24_espace_presse_video.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 **Fait sur la branche `worktree-atlas-analytics`, partie de `pipeline-unifie` (`e7aa21d`), puis fusionné dans `pipeline-unifie`, poussé et publié sur Atlas
 (2026-12-24, 10 h 56, `3603ee5`) **sans ouvrir la mesure** : service sans `--mesure`, `/api/mesure` en 404, notice d'origine ; aucun service souscrit ni installé, aucun appel payant.** Rapport complet (options comparées, cadre CNIL, dictionnaire

@@ -110,6 +110,9 @@ class QuestionnaireTests(unittest.TestCase):
         v = {"ouverture": 60, "rights_status": 0}
         self.assertEqual(Q2.ideologie(v), 60)
         self.assertEqual(Q1.ideologie(v), 60)   # q1 aussi depuis le 2026-11-11
+        # l'Europe et l'environnement seuls ne placent pas une mesure a gauche ou a droite (2026-12-31)
+        self.assertIsNone(Q2.ideologie({"sov": 100, "ecolo": -50}))
+        self.assertEqual(Q2.ideologie({"eco": -28, "sov": 57}), 0)
         f = lambda **r: Q2.calculer(reponses(**r))[0]["feasibility"]  # noqa: E731
         self.assertIsNone(f())   # pas de dispositif
         self.assertEqual(f(instrument="decret_ou_arrete"), 100)

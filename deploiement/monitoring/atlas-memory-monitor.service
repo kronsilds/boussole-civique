@@ -1,0 +1,21 @@
+[Unit]
+Description=Sample Atlas VPS memory counters (read-only)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/atlas-memory-monitor
+DynamicUser=yes
+StateDirectory=atlas-memory-monitor
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=32M
+TimeoutStartSec=15s

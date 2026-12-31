@@ -1,7 +1,8 @@
 # Suivi : mise à jour des programmes avant Q3 (2026-12-28)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent :
-> [25](25_2026-12-27_programme_augmente.md).
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 25B](25_2026-12-27_programme_augmente.md) · [Suivant · 30](30_2026-12-27_prevol_renotation.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 **Données locales mises à jour, rien n'est publié ni poussé. Dépense : 0,44 $, plafond donné 0,60 $.**
 

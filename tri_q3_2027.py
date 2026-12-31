@@ -131,7 +131,7 @@ def etat(base: dict[str, Any], export: dict[str, Any], tri: dict[str, Any]) -> d
         m, r = mesures.get(u), lignes.get(u)
         if x["decision"] not in (*TEXTE, *CACHEE):
             continue
-        if m is None or u not in bloquees or (x["decision"] in TEXTE) != (r is not None) or r and r.get("badge") != "en_revision":
+        if m is None or u not in bloquees or (x["decision"] in TEXTE) != (r is not None) or (r and r.get("badge") != "en_revision" and not r.get("revision")):
             out[u] = "n'est plus en attente"
         elif x.get("vu") and x["vu"] != _vu(m, r):
             out[u] = "le texte a changé"

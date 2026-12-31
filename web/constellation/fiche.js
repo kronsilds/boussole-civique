@@ -96,8 +96,8 @@ function parasQuestion(p, qs) {
 // Il porte sur le résumé et les positions sur les axes, jamais sur le classement par sujet, fait à part.
 const STATUTS = {
   non_relue: ["Non relue", "Publiée sans attendre de relecture : aucune validation humaine du résumé ni des positions n’est enregistrée pour cette version."],
-  en_revision: ["En révision", "Le document du candidat a changé. Cette fiche montre encore l’ancienne version de la proposition, jusqu’à ce qu’un relecteur valide la nouvelle."],
-  non_reprise: ["Non reprise", "Absente de la dernière version du document du candidat : retirée ou reformulée. Elle reste affichée, signalée, en attendant une vérification."],
+  en_revision: ["En révision", "Cette fiche montre encore l’ancienne version de la proposition, jusqu’à ce qu’un relecteur valide la nouvelle."],
+  non_reprise: ["Non reprise", "La dernière extraction n’a pas identifié cette proposition. Son statut reste à vérifier."],
 };
 const SANS_BADGE = ["Pas de relecture enregistrée", "Aucune validation humaine du résumé ni des positions n’est enregistrée pour cette version."];
 // p.dv : le texte du résumé a été revu et validé par une personne, sans que ses positions l'aient été.
@@ -1174,10 +1174,15 @@ const ditNonRelue = p => p.badge === "non_relue" && !lectureDe(p).val && !resume
 // Ce qu'une personne a vérifié, en toutes lettres : la version affichée, puis la relecture.
 function statutDetail(box, p) {
   const val = lectureDe(p).val, badge = STATUTS[p.badge], lignes = [];
-  if (badge && (p.badge !== "non_relue" || ditNonRelue(p))) lignes.push([p.badge, ...badge]);
+  if (p.revision) lignes.push(["en_revision", "En révision", "Cette fiche affiche la version actuelle et ses notes. La modification attend une validation humaine."]);
+  if (p.badge === "non_reprise" && p.citation_presente === true) {
+    lignes.push(["non_reprise", "Citation retrouvée", "Le passage figure encore dans les documents du candidat. La dernière extraction n’a pas identifié la proposition séparément."]);
+  } else if (p.badge === "non_reprise" && p.citation_presente === false) {
+    lignes.push(["non_reprise", "Citation à vérifier", "Le passage exact n’a pas été retrouvé dans les documents disponibles. Ce résultat ne permet pas de conclure à un retrait."]);
+  } else if (badge && (p.badge !== "non_relue" || ditNonRelue(p))) lignes.push([p.badge, ...badge]);
   if (val) lignes.push(["validee", ...validationEnregistree(val, p.badge === "non_relue")]);
   else if (resumeRelu(p)) lignes.push(["", ...resumeValide(p.dv)]);
-  else if (!badge) lignes.push(["", ...SANS_BADGE]);
+  else if (!badge && !p.revision) lignes.push(["", ...SANS_BADGE]);
   for (const [cls, mot, texte] of lignes) {
     const d = creer("p", ("fiche-statut avec-picto " + cls).trim()); d.append(pictoMot(cls === "validee" ? "relu" : "nonRelu"), creer("b", "", mot + "."), " " + texte); box.append(d);
   }

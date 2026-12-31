@@ -48,7 +48,7 @@ def fabriquer(dossier, n=6):
     base = lire(dossier, "base_2027.json")
     m = base["mesures"][1]   # texte changé depuis la publication : la ligne publiée reste l'ancienne
     m["versions"].append({**m["versions"][-1], "title": "Mesure 2 réécrite", "empreinte": B.empreinte("Mesure 2 réécrite", m["versions"][-1]["description"]), "nature": "modifiee", "date": "2026-12-20T00:00:00+00:00"})
-    m["a_annoter"] = True
+    m["proposition"]["title"], m["a_annoter"] = "Mesure 2 réécrite", True   # comme après une vraie intégration : la mesure porte le texte de sa dernière version
     base["mesures"][2]["rapprochement"] = {"etat": "incertain"}
     (dossier / "donnees" / "base_2027.json").write_text(json.dumps(base), encoding="utf-8")
     export = lire(dossier, "donnees_interface_2027.json")   # doublon possible, jamais publié
@@ -124,7 +124,11 @@ class PassageTests(Base):
         self.assertTrue(any(m["annotation"].get("destination") for m in apres["mesures"]))
         self.assertTrue(any(m["annotation"]["arbitrage"] for m in apres["mesures"]))            # la simulation passe bien par l'arbitre
         lignes = {r["id"]: r for r in lire(self.reference, "donnees_interface_2027.json")["proposals"]}
-        self.assertEqual((lignes["m-roussel-0002"]["badge"], lignes["m-roussel-0002"]["title"]), ("en_revision", "Mesure 2 sur l'hôpital"))
+        avant = {r["id"]: r for r in lire(self.dir / "depart", "donnees_interface_2027.json")["proposals"]}["m-roussel-0002"]
+        self.assertEqual((avant["badge"], avant["title"]), ("en_revision", "Mesure 2 sur l'hôpital"))
+        r = lignes["m-roussel-0002"]                                                             # relue : son texte courant, toujours à valider
+        self.assertEqual((r["title"], r["revision"], "val" in r["lec"]), ("Mesure 2 réécrite", True, False))
+        self.assertIn("mesure_modifiee", {f["motif"] for f in apres["mesures"][1]["file"]})
         self.assertNotIn("m-roussel-0003", lignes)                                             # en attente de rapprochement
 
     def test_plan_ne_cree_rien(self):

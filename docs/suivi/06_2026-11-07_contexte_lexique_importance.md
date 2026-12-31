@@ -1,6 +1,8 @@
 # Suivi : contexte, lexique et importance (2026-11-07)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [05](05_2026-11-06_07_rangement_et_integration.md) · Suivant : [07](07_2026-11-07_08_comparaison_modeles.md)
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 05](05_2026-11-06_07_rangement_et_integration.md) · [Suivant · 07](07_2026-11-07_08_comparaison_modeles.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 ## Axes combinés pondérés par la fiabilité des composantes (2026-11-07, 0 appel)
 

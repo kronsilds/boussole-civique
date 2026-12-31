@@ -1,6 +1,8 @@
 # Suivi : questionnaire q1, comparaison d'efforts et chaîne (2026-11-06)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [03](03_2026-11-06_constellation_descripteurs_pipeline.md) · Suivant : [05](05_2026-11-06_07_rangement_et_integration.md)
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 03](03_2026-11-06_constellation_descripteurs_pipeline.md) · [Suivant · 05](05_2026-11-06_07_rangement_et_integration.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 ## Phase 3 : questionnaire unifié q1 (2026-11-06)
 
@@ -125,4 +127,3 @@
   - « Document extrait » se jugeait sur le marqueur `complete` du manifeste, faux dès qu'une page est sans texte (photos, pages blanches) : 19 documents extraits (plans de Mélenchon, livrets de Ruffin, bouclier social de Tondelier, contre-budget RN 2027…) n'étaient pas reconnus. Nouveau critère `chaine_2027.extrait` : extraction du texte actuel et tous les morceaux traités. Rattrapage : un document extrait dont la base contient déjà des mesures est inscrit au registre (153 documents désormais). Sans cela, leurs propositions écartées à la sélection seraient revenues comme nouvelles.
   - **Modèle d'extraction figé sur celui du corpus** (`chaine_2027.modele_du_corpus`, aujourd'hui `anthropic/claude-haiku-5.5` pour les 153 documents). Le plan affichait 603 morceaux à extraire (environ 2,41 $) parce que `OPENROUTER_WEB_MODEL` désigne désormais `openai/gpt-6.1-terra` : le cache d'extraction dépend du modèle, et l'extraction aurait refait tout le corpus en propositions reformulées. Changer de modèle demande `--modele-extraction`. Vérifié : 0 morceau à extraire avec le modèle du corpus (604 avec GPT-6.1 Terra).
   - Tests : 2 ajoutés ; 238 tests du projet OK.
-

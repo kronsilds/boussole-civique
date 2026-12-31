@@ -1,6 +1,8 @@
 # 31. Fiabilisation de la renotation (2026-12-27)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent sur cette branche : [30](30_2026-12-27_prevol_renotation.md).
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 30](30_2026-12-27_prevol_renotation.md) · [Suivant · 32](32_2026-12-28_grille_q3.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 Branche `prevol-renotation`, commits locaux seulement. 0 $, aucun appel, aucune écriture en production. Poursuite validée par Olivier après le contrôle indépendant du prévol par Dot. Rapport : [fiabilisation_renotation_2027.md](../notes/fiabilisation_renotation_2027.md).
 

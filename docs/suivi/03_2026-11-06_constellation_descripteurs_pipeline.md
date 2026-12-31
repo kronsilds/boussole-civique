@@ -1,6 +1,8 @@
 # Suivi : constellation, descripteurs et pipeline unifié (2026-11-06)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [02](02_2026-11-05_constellation_revision_arbitrage.md) · Suivant : [04](04_2026-11-06_q1_effort_et_chaine.md)
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 02](02_2026-11-05_constellation_revision_arbitrage.md) · [Suivant · 04](04_2026-11-06_q1_effort_et_chaine.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 ## Refonte visuelle de la constellation (2026-11-06, 0 appel payant)
 
@@ -85,5 +87,3 @@
   - Bugs corrigés en route : plafond d'arbitrage non cumulatif quand le coût réel n'est pas encore dans le journal ; mesures créées repérées par leur date (fragile) au lieu d'un suivi explicite.
   - Tests : `test_rapprochement_2027.py` (7) ; 214 tests du projet OK.
   - Note : un run interrompu brutalement laisse le verrou `.boussole.lock` ; `--force-verrou` après vérification.
-
-

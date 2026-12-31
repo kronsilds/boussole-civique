@@ -169,6 +169,32 @@ class FileAndExportTests(unittest.TestCase):
         B.origine_resume(ligne, modele)
         self.assertNotIn("ds", ligne)
 
+    def test_modification_annotee_sans_validation_humaine(self):
+        base, _ = B.migrer(data(prop(1)))
+        m = base["mesures"][0]
+        uid = m["uid"]
+        avant = {uid: {"id": uid, "title": "Mesure 1", "v": {"eco": 99}}}
+        B.migrer(data(prop(1, title="Texte actuel")), base=base)
+        m = base["mesures"][0]
+        annoter(base, 1)
+        m["statut"] = "non_reprise"
+
+        def ligne():
+            vues = B.calculer(base, [])
+            B.construire_file(base, vues, avant)
+            return B.exporter(base, vues, avant)["proposals"][0]
+
+        r = ligne()
+        self.assertEqual((r["title"], r["badge"], r["revision"]), ("Texte actuel", "non_reprise", True))
+        self.assertNotEqual(r["v"], avant[uid]["v"])
+        self.assertNotIn("val", r["lec"])
+        self.assertIn("mesure_modifiee", {x["motif"] for x in m["file"]})
+        m["annotation"]["version_mesure"] = 1
+        self.assertEqual(ligne()["badge"], "en_revision")
+        m["annotation"]["version_mesure"] = 2
+        m["a_annoter"] = True
+        self.assertEqual(ligne()["badge"], "en_revision")
+
     def test_strong_move_and_publication_rules(self):
         base, _ = B.migrer(data(prop(1, eco=-50), prop(2)))
         uid1, uid2 = (m["uid"] for m in base["mesures"])

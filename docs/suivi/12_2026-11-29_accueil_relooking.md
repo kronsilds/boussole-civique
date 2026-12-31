@@ -1,6 +1,8 @@
 # Suivi : accueil des nouveaux visiteurs et relooking de la constellation (à partir du 2026-11-29)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [11](11_2026-11-22_audits_externes.md)
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 11](11_2026-11-22_audits_externes.md) · [Suivant · 13](13_2026-12-02_questionnaire_v8.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 ## 2026-11-29 : accueil, ergonomie et habillage « encre et papier » (0 appel payant)
 

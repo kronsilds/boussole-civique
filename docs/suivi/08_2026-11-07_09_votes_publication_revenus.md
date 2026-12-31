@@ -1,6 +1,8 @@
 # Suivi : votes, constellation, publication et revenus (2026-11-07 à 09)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [07](07_2026-11-07_08_comparaison_modeles.md) · Suivant : [09](09_2026-11-10_11_questionnaire_q2.md)
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 07](07_2026-11-07_08_comparaison_modeles.md) · [Suivant · 09](09_2026-11-10_11_questionnaire_q2.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 ## 2026-11-07 : constellation et tableau de bord
 

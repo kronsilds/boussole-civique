@@ -23,6 +23,7 @@ from typing import Any
 
 import base_2027 as B
 import destination_q2_2027 as DE
+import export_interface_2027 as ei
 import lecture_q2_2027 as L
 import questionnaire_q2_2027 as Q2
 
@@ -31,6 +32,10 @@ FICHIERS = ("base", "export", "nouveautes", "decisions")
 CHAMPS_BASE = frozenset({"annotation", "calculs", "file", "a_annoter", "historique"})
 MOTIFS_STABLES = frozenset({"non_reprise", "decision_a_revoir", "nouvelle_mesure", "mesure_modifiee", "rapprochement_incertain"})   # ne viennent pas de la lecture
 CHAMPS_EXPORT = frozenset({"v", "cat", "conf", "meth", "tags", "expl", "d", "imp", "imp_src", "prec", "prec_llm", "ind", "lec", "badge"})
+# Une fiche en révision qui passe à son texte courant (`passe_au_texte_courant`) change aussi de texte et de source, et de rien d'autre :
+# ni sujet, ni thème, ni rôle, ni votes.
+CHAMPS_TEXTE = frozenset({"title", "desc", "quote", "cx", "ctx", "original", "url", "src", "page", "date", "ds", "dv", "qs", "qd", "tb", "tbv", "tbs", "rp", "px",
+                          "citation_presente", "revision"})
 META_BASE = frozenset({"questionnaire", "calcule_le"})
 META_EXPORT = frozenset({"genere_le", "modeles", "questionnaires", "lecture", "methodes", "questionnaire_q2", "formules_q2"})
 
@@ -102,15 +107,42 @@ def _lignes(export: dict[str, Any]) -> list[dict[str, Any]]:
     return [r if not r.get("lec") else {**r, "lec": {k: commun.get(k, v) if v == 1 and k in ("m", "arb") else v for k, v in r["lec"].items()}} for r in export.get("proposals") or []]
 
 
-def invariants_export(avant: dict[str, Any], apres: dict[str, Any], relues: set[str]) -> list[str]:
+def passe_au_texte_courant(x: dict[str, Any], y: dict[str, Any], m: dict[str, Any] | None) -> bool:
+    """La ligne montrait l'ancien texte (« en_revision ») et montre maintenant celui de la dernière version de la base, toujours à valider
+    (règle d'export du 31 décembre 2026 : dès que la lecture porte sur ce texte). Titre, résumé et citation sont comparés à la base."""
+    if m is None or x.get("badge") != "en_revision" or y.get("badge") == "en_revision" or y.get("revision") is not True or (y.get("lec") or {}).get("val"):
+        return False
+    motifs, v = {f["motif"] for f in m.get("file") or []}, m["versions"][-1]
+    return ("mesure_modifiee" in motifs and "rapprochement_incertain" not in motifs and (y.get("badge") == "non_reprise") == (m["statut"] == "non_reprise")
+            and B.original(y, "title") == ei.short(v.get("title"), 160) and B.original(y, "desc") == ei.short(v.get("description"), 800)
+            and B.original(y, "quote") in [ei.short(s.get("quote"), 500) for s in v.get("sources") or []])
+
+
+def _voisins_retires(x: dict[str, Any], y: dict[str, Any], parties: set[str]) -> bool:
+    """`px` d'une autre ligne : seuls des voisins devenus « non repris » ont été retirés, les autres sont gardés dans leur ordre."""
+    px, py = x.get("px") or [], y.get("px") or []
+    reste, suite = [u for u in px if u not in parties], iter(py)
+    return len(reste) < len(px) and not parties & set(py) and all(u in suite for u in reste)
+
+
+def invariants_export(avant: dict[str, Any], apres: dict[str, Any], relues: set[str], base: dict[str, Any] | None = None) -> list[str]:
+    """`base` : celle d'après, pour reconnaître une fiche en révision passée à son texte courant ; sans elle, ce passage est refusé."""
     la, lb = _lignes(avant), _lignes(apres)
     out = _unicite("export", [r["id"] for r in la], [r["id"] for r in lb])
     if out:
         return out
     out += _cles("export", {k: v for k, v in avant.items() if k not in ("proposals", "meta")}, {k: v for k, v in apres.items() if k not in ("proposals", "meta")})
     out += _cles("export, meta", avant["meta"], apres["meta"], META_EXPORT)
+    mesures = {m["uid"]: m for m in (base or {}).get("mesures") or []}
+    passees = {x["id"] for x, y in zip(la, lb, strict=True) if x["id"] in relues and passe_au_texte_courant(x, y, mesures.get(x["id"]))}
+    parties = {y["id"] for y in lb if y["id"] in passees and y.get("badge") == "non_reprise"}
     for x, y in zip(la, lb, strict=True):
         u = x["id"]
+        if u in passees:
+            out += _cles(f"{u} (export, texte courant)", x, y, CHAMPS_EXPORT | CHAMPS_TEXTE)
+            continue
+        if x.get("px") != y.get("px") and _voisins_retires(x, y, parties):
+            x, y = ({k: v for k, v in r.items() if k != "px"} for r in (x, y))
         gardee = "en_revision" in (x.get("badge"), y.get("badge"))   # la version publiée reste jusqu'à validation, lecture comprise
         out += _cles(f"{u} (export)", x, y, frozenset() if gardee or u not in relues else CHAMPS_EXPORT)
         if {x.get("badge"), y.get("badge")} & {"non_reprise"} and x.get("badge") != y.get("badge"):
@@ -121,11 +153,12 @@ def invariants_export(avant: dict[str, Any], apres: dict[str, Any], relues: set[
 
 
 def compte(base: dict[str, Any], export: dict[str, Any]) -> dict[str, int]:
-    """Nombres à retrouver égaux avant et après."""
+    """Nombres à retrouver égaux avant et après. En révision : ancien texte gardé, ou texte courant pas encore validé."""
     lignes = export.get("proposals") or []
-    return {"mesures": len(base["mesures"]), "lignes": len(lignes), "en_revision": sum(r.get("badge") == "en_revision" for r in lignes),
+    revision = lambda r: r.get("badge") == "en_revision" or r.get("revision") is True   # noqa: E731
+    return {"mesures": len(base["mesures"]), "lignes": len(lignes), "en_revision": sum(map(revision, lignes)),
             "en_attente": sum(any(f["motif"] == "rapprochement_incertain" for f in m.get("file") or []) for m in base["mesures"]),
-            "votes": sum(len(r.get("votes") or []) for r in lignes), "validees": sum(bool((r.get("lec") or {}).get("val")) for r in lignes)}
+            "votes": sum(len(r.get("votes") or []) for r in lignes), "validees": sum(bool((r.get("lec") or {}).get("val")) and not revision(r) for r in lignes)}
 
 
 # --- Instantané ------------------------------------------------------------------------------------------------------------------------------------
@@ -230,7 +263,7 @@ def appliquer(c: dict[str, Path], executer: Any, resultats: dict[str, tuple[dict
         neuve, export = json.loads(json.dumps(neuve, ensure_ascii=False)), json.loads(json.dumps(export, ensure_ascii=False))
         ecarts = invariants(avant, neuve, relues)
         if export_avant is not None:
-            ecarts += invariants_export(export_avant, export, relues)
+            ecarts += invariants_export(export_avant, export, relues, neuve)
             nombres.update(avant=compte(avant, export_avant), apres=compte(neuve, export))
             if nombres["avant"] != nombres["apres"]:
                 ecarts.append(f"nombres : {nombres['avant']} -> {nombres['apres']}")

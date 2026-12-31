@@ -40,7 +40,7 @@ STATUTS = ("active", "non_reprise", "remplacee", "rejetee")
 TYPES_DECISION = ("validation", "correction", "rejet", "fusion", "separation", "retraiter", "note", "tri")   # tri : texte débloqué par tri_q3_2027, sans relecture humaine
 PRIORITES = {"mesure_modifiee": 1, "decision_a_revoir": 1, "rapprochement_incertain": 1, "deplacement_fort": 2,
              "axe_perdu_ou_gagne": 2, "nouvelle_mesure": 2, "aide_sans_effet": 2, "confiance_basse": 3, "divergence_lectures": 3, "non_reprise": 3}
-BLOQUANTS = frozenset({"mesure_modifiee", "rapprochement_incertain"})  # la version publiee precedente reste affichee
+BLOQUANTS = frozenset({"mesure_modifiee", "rapprochement_incertain"})  # validation humaine necessaire
 NON_RELUE = frozenset({"nouvelle_mesure", "confiance_basse"})          # publiee tout de suite, badge « non relue »
 SEUIL_CONFIANCE = .5
 SEUIL_DEPLACEMENT = 25
@@ -539,7 +539,7 @@ def aligner_source(row: dict[str, Any], m: dict[str, Any]) -> None:
 def origine_resume(row: dict[str, Any], m: dict[str, Any]) -> None:
     """Qui a ecrit le resume publie : `ds` « modele » (extraction) ou « campagne » (la fiche detaillee de la mesure, lue sans
     modele par fiches_2027) ; `dv` : jour ou une personne a valide un texte revu a la main (version `complete`). Lu sur la version
-    dont le texte est affiche, pas sur la derniere : une fiche en revision montre encore l'ancienne. Sans version sure, rien :
+    dont le texte est affiche, pas sur la derniere : la lecture peut encore porter sur la version precedente. Sans version sure, rien :
     la constellation ecrit alors « Résumé », sans auteur."""
     def lu(texte: Any) -> str:
         return (ei.short(texte, 800) or "").casefold()
@@ -734,6 +734,13 @@ def _meme_mesure(m: dict[str, Any], ligne: dict[str, Any] | None) -> bool:
     return any(empreinte(v.get("title"), None) == titre for v in m["versions"])
 
 
+def _lecture_courante(m: dict[str, Any]) -> bool:
+    """Une lecture achevée porte sur le texte courant, même si sa validation humaine reste en file."""
+    a = m.get("annotation") or {}
+    return (not m.get("a_annoter") and a.get("version") in (Q.VERSION, Q2.VERSION)
+            and a.get("version_mesure") == len(m["versions"]) and bool(a.get("reponses")))
+
+
 def _cle_texte(candidat: Any, titre: Any, citation: Any) -> tuple[Any, str]:
     return candidat, empreinte(titre, " ".join(re.findall(r"\w+", str(citation or "")))[:200])
 
@@ -750,10 +757,19 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
     `manifeste` (corpus_programmes/manifest.json) et `ajouts` (sources_2027.json) : recapitulatif des sources publie."""
     rows = []
     publiables = [m for m in base["mesures"] if m["statut"] not in ("rejetee", "remplacee")]
-    # mesures en attente de validation : la ligne publiee precedente est gardee, sauf si une autre mesure porte maintenant ce
+    # Sans lecture à jour ou si le rapprochement est incertain, garder la ligne précédente, sauf si une autre mesure porte ce
     # texte (il paraitrait deux fois) ; une mesure qui passe ainsi a son texte courant peut en liberer une autre, d'ou la boucle
-    gardees = {m["uid"]: precedent[m["uid"]] for m in publiables
-               if {f["motif"] for f in m.get("file") or []} & BLOQUANTS and _meme_mesure(m, precedent.get(m["uid"]))}
+    gardees = {}
+    revisions = set()
+    for m in publiables:
+        motifs = {f["motif"] for f in m.get("file") or []}
+        if not motifs & BLOQUANTS:
+            continue
+        uid = m["uid"]
+        if "rapprochement_incertain" not in motifs and _lecture_courante(m):
+            revisions.add(uid)
+        elif _meme_mesure(m, precedent.get(uid)):
+            gardees[uid] = precedent[uid]
     courants = {m["uid"]: _cle_texte(m["candidate_id"], p.get("title"), ((p.get("source_evidence") or [{}])[0]).get("quote"))
                 for m in publiables for p in [vues[m["uid"]][0]]}
     anciens = {u: _cle_texte(r.get("c"), original(r, "title"), original(r, "quote")) for u, r in gardees.items()}
@@ -769,6 +785,7 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
         motifs = {f["motif"] for f in m.get("file") or []}
         if m["uid"] in gardees:
             row = dict(gardees[m["uid"]])  # version publiee precedente, jusqu'a validation
+            row.pop("revision", None)
             row["badge"] = "en_revision"
         elif "rapprochement_incertain" in motifs:
             continue  # doublon possible d'une mesure existante : publiee seulement apres validation
@@ -788,6 +805,8 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
                 row["badge"] = "non_relue"
             if m["statut"] == "non_reprise":
                 row["badge"] = "non_reprise"
+            if m["uid"] in revisions:
+                row["revision"] = True
             if m["calculs"].get("explications"):
                 row["expl"] = m["calculs"]["explications"]
         row["maj"] = m["versions"][-1]["date"][:10]

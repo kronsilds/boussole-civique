@@ -33,6 +33,7 @@ from typing import Any
 import base_2027 as B
 import pages_visibles_2027 as PV
 import suites_citations_2027 as SC
+import conservation_2027 as CO
 
 ETAPES_GRATUITES = ("calculs", "file", "export", "controle", "bilan")
 A_VENIR = {"sources et extraction": "mise-a-jour --complet (sources ajoutees au tableau de bord comprises)",
@@ -151,6 +152,7 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         import tableaux_corpus_2027 as TC
         tables = TA.completer_export(export, base, c["corpus"], TC.charger(c["tableaux"]))
         SC.completer_export(export, base, c["donnees"])   # apres les tableaux : une citation de tableau n'est pas une phrase
+        CO.signaler_citations(export, c["corpus"])
         nouv = B.nouveautes(precedent, export)
         if verifier:
             verifier(base, export)

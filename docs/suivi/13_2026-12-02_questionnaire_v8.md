@@ -1,6 +1,8 @@
 # Suivi : questionnaire q2, v8 (à partir du 2026-12-02)
 
-> Sous-fichier de [SUIVI_PROJET.md](../../SUIVI_PROJET.md) (sommaire et état courant). Précédent : [12](12_2026-11-29_accueil_relooking.md). Les critiques, revues et essais qui ont conduit à la v8 (22 au 26 novembre) sont dans le [suivi 11](11_2026-11-22_audits_externes.md). La spec à jour : [docs/spec_q2_v8_2027.md](../spec_q2_v8_2027.md).
+[Chantiers ouverts](../../SUIVI_PROJET.md) · [Précédent · 12](12_2026-11-29_accueil_relooking.md) · [Suivant · 14](14_2026-11-28_relecture_aleatoire_et_llm.md)
+
+> Journal daté. Les statuts et les actions ci-dessous correspondent au moment de chaque entrée.
 
 ## Historique de la spec v8 jusqu'au 2026-12-02
 
@@ -295,7 +297,7 @@ Sens environ 50 %, degré 50 à 57 % pour les quatre. Erreurs communes : 16 à 1
 
 ## 2026-12-20 : destination de la dépense (A12), coûts publiés vérifiés, financement d'un plan (A13)
 
-Trois sujets, tous dans la [spécification v8](spec_q2_v8_2027.md) (sections A12 et A13, tableau des décisions). Rien n'est appliqué à la base ni à l'export ; les sorties sont dans `runs/` et `donnees/cache_essai_*` (ignorés).
+Trois sujets, tous dans la [spécification v8](../spec_q2_v8_2027.md) (sections A12 et A13, tableau des décisions). Rien n'est appliqué à la base ni à l'export ; les sorties sont dans `runs/` et `donnees/cache_essai_*` (ignorés).
 
 - **A12, destination de la dépense** (règle A retenue le 21 décembre, pas encore codée ; lecture multi-axe consignée dans la spec). 36 étalons dans `donnees/etalons_q2_a12_2027.json`, relus à l'aveugle : 36 confirmés sur 36. Essai [essai_destination_2027.py](../../essai_destination_2027.py) sur les étalons : 0,003 $, 34/36 pour chaque lecteur. Question de symétrie de l'utilisateur : moins de dépense pour les entreprises compte pour 0 sous la règle A (spec), en sens inverse sous la variante B. **Essai sur les 4 569 mesures concernées fait le 20 au soir, 0,37 $ sur un plafond de 1,99 $** : lecteurs d'accord à 96 %, 184 arbitrées, étalons 34/36. Règle A : positions déplacées de 2,2 points au plus, aucun changement d'ordre ; règle B : jusqu'à 5,7 points et deux permutations. Avis : A (détail dans la spécification, section A12 ; rapport `runs/essai_destination_2027.md`).
 - **Coûts et financements publiés vérifiés.** 48 fiches tirées au hasard par tranche (plus d'un milliard, moins, sans effet notable, gain), lues à l'aveugle par GPT-6.2 Sol et Gemini 4 Argon (effort bas), 0,36 $ au total ([essai_couts_llm_2027.py](../../essai_couts_llm_2027.py) : plan gratuit sans `--max-cost`, `--bilan` compare au site ; la page de relecture est dans `runs/relecture_q2_2027/couts/`). Même tranche que le site : 43/48 et 42/48, repondéré par la taille des tranches 88 % et 82 %. Les 11 fiches contestées relues à l'aveugle par l'utilisateur : réponse du site aux 22 questions. Les écarts de coût des modèles viennent d'une portée supposée, pas d'une erreur du site. Les humains estiment mal un montant : « je ne sais pas » est une réponse. Gemini Helium et Neon (prix relevés sur OpenRouter, environ 0,09 $ et 0,18 $ pour les 48 fiches) non essayés, à la demande de l'utilisateur. Bilan : `runs/relecture_q2_2027/couts11/bilan.md`.
