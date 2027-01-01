@@ -60,7 +60,7 @@ function parasLecture(p) {
         out.push(`Les questions de moyen (coût, instrument juridique, financement, chiffrage, moyen d’action) ne sont pas arbitrées : la réponse retenue est celle du premier modèle (${l.m[0]}).`);
       }
     } else {
-      out.push("Ils ont donné les mêmes réponses aux questions qui décident des positions : sens de la mesure, public touché, ampleur du changement" + (sansRevenus() ? "." : ", effet sur les revenus."));
+      out.push("Ils ont donné les mêmes réponses aux questions qui décident des positions : sens de la mesure, public touché, ampleur du changement" + (sansRevenus() || revenusDeux() ? "." : ", effet sur les revenus."));
       out.push(`Pour les questions de moyen (coût, instrument juridique, financement, chiffrage, moyen d’action), la réponse retenue est celle du premier modèle (${l.m[0]}), sans arbitrage.`);
     }
   } else out.push(`Lue à l’aveugle, sans le nom du candidat, par un modèle (${l.m[0]}) qui répond au questionnaire.`);
@@ -142,7 +142,10 @@ function sliderVide(k, p) {
   wrap.title = "Pas de note : ce n’est pas une position neutre.";
   return wrap;
 }
+// Règle pour des professionnels que la grille laisse hors de l'axe économie (`he`, q3_intermediaire_2027.py) : le dire, sans inventer de note.
+const HORS_ECO = "Économie : cette règle touche des professionnels, mais elle n’a pas de note sur cet axe : les modèles n’y ont vu ni impôt, ni prix, ni aide, ni droit du travail, ni règle de marché. C’est une limite connue, expliquée dans la page Méthode.";
 function axesSansNote(box, axes, p) {
+  if (p?.he && AXES.eco) box.append(creer("p", "muted", HORS_ECO));
   if (!axes.length) return;
   const noms = axes.map(k => {
     const nom = uiOf(k).title, avant = p?.rev?.jev?.[k];

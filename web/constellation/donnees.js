@@ -35,6 +35,10 @@ function init(data) {
   poserDonnees(data);
   $("methodeQ2").hidden = !((data.meta || {}).questionnaires || {}).q2;  // page Méthode : nouveautés de q2 s'il y a des mesures q2
   for (const x of document.querySelectorAll("[data-sujets]")) x.hidden = !(data.meta || {}).roles;  // un seul classement, par sujet
+  for (const x of document.querySelectorAll("[data-revenus]")) x.hidden = (x.dataset.revenus === "deux") !== revenusDeux();
+  const horsEco = ((data.meta || {}).q3_intermediaire || {}).hors_eco;  // règles pour des professionnels, hors de l'axe économie
+  $("methodeHorsEco").hidden = !horsEco;
+  if (horsEco) for (const [k, v] of [["n", nbFr(horsEco.n)], ["max", decFr(horsEco.max)], ["moyen", decFr(horsEco.moyen)]]) $("methodeHorsEco").querySelector(`[data-he="${k}"]`).textContent = v;
   buildMask();
   DEPART = copieVue(state);  // réglage de départ : référence des écarts écrits dans l'adresse
   const qs = requeteVue();
@@ -85,6 +89,7 @@ function buildAxes(schema) {
     const s = schema[k]; if (!s) continue;
     if (AXES_Q2.includes(k) && !D.proposals.some(p => p.v[k] != null)) continue;  // q2 : axe sans aucune note, pas proposé
     if (sansRevenus() && AXES_REVENU.includes(k)) continue;  // q3 : revenus séparés, lus plus tard avec une autre question
+    if (revenusDeux() && AXES_REVENU.includes(k) && !D.proposals.some(p => p.v[k] != null)) continue;  // axe écarté par le contrôle
     AXES[k] = { label: s.label, range: s.range, low: s.low_label, high: s.high_label, signed: s.range[0] < 0,
       get: k === "precision_llm" ? p => p.prec_llm : p => p.v[k] };
   }
@@ -104,6 +109,8 @@ function buildAxes(schema) {
 // proposition en révision garde une ancienne valeur dans l'export.
 const AXES_REVENU = ["income_direction", "revenu_position", "revenu_redistrib", "revenu_effet"];
 const sansRevenus = () => ((D.meta || {}).formules_q2 || {}).revenus === false;
+// Version intermédiaire de Q3 (q3_intermediaire_2027.py) : une note de revenu n'existe que si les deux lecteurs s'accordent, sans arbitre.
+const revenusDeux = () => ((D.meta || {}).formules_q2 || {}).revenus === "deux_lecteurs";
 const AXES_Q2 = ["inst", "inter", "defense"];  // contre-pouvoirs, alliances, défense (questionnaire q2)
 // Axes de position d'une proposition : une proposition qui n'en a aucun n'est pas sur la carte (taux par candidat dans sa fiche).
 const AXES_POSITION = ["eco", "soc", "sov", "ouverture", "ecolo", ...AXES_Q2];

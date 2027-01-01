@@ -18,6 +18,8 @@
 
 ### P0 · Vérifié sur l’export local
 
+- [ ] **Revenus.** Retour des trois axes préparé à partir des lectures déjà payées (accord des deux lecteurs). 40 cas à juger à l’aveugle avant activation. [Rapport](docs/notes/q3_intermediaire_2027.md)
+- [x] **Limite de l’axe Économie.** 732 règles pour des professionnels sans note, 6,3 points d’effet au plus. Dit dans la fiche et dans Méthode, une fois la version intermédiaire activée. [Rapport](docs/notes/q3_intermediaire_2027.md)
 - [x] **Recherche « Sens » via l’API.** Requête inédite sur l’accès à un médecin loin des villes. Neuf des dix premiers résultats proposent des soins de proximité. Le dixième traite seulement des distances entre villes. [Requête et résultats](docs/suivi/32_2026-12-28_grille_q3.md#recherche-sens-avec-une-requête-inédite)
 - [x] **11 fiches en révision.** Les textes, citations et notes correspondent à la base Q3. Les 11 validations humaines restent ouvertes. Dix fiches changent de notes. [Contrôle détaillé](docs/suivi/32_2026-12-28_grille_q3.md#corrections-de-lexport-local-avant-publication)
 - [x] **Mentions de citation.** Sur 408 fiches sans correspondance à la dernière extraction, 236 citations complètes sont retrouvées et 172 restent à vérifier. L’interface explique les deux cas. [Fiche](web/constellation/fiche.js)

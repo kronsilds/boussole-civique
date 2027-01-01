@@ -145,6 +145,8 @@ def executer(c: dict[str, Path], etapes: list[str], rapport_migration: dict[str,
         import sous_themes_2027 as ST   # sous-theme de chaque proposition : lu du classement applique, sans appel
         ST.completer_export(export, base, c["donnees"])
         roles = RO.poser_categories(export, base) if migre else None   # `t` devient la categorie du sujet
+        import q3_intermediaire_2027 as QI   # axes de revenu de Q3, regles hors de l'economie ; sans effet sans son extrait dans donnees/
+        QI.completer_export(export, base, c["donnees"])
         import reponses_sujets_2027 as RP   # question de chaque sujet et reponse de chaque proposition : sans appel, apres ST
         lues = lire_reponses(export) if lire_reponses else None
         RP.completer_export(export, c["donnees"])
