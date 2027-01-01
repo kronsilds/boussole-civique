@@ -225,17 +225,21 @@ class PaquetTests(unittest.TestCase):
         self.assertEqual(cites, set(P.presse.RESSOURCES_PRESSE))
         self.assertNotRegex(page, r"\$\w")
         for texte in ("enregistrée le 24 décembre 2026", "données du 23 décembre 2026", "Démonstration, 1\u00a0min 28\u00a0s, sans son",
-                      "<span>1:05</span> Vérifier &lt;la source&gt;", "258 cas sur 466 (55\u00a0%)"):
+                      "<span>1:05</span> Vérifier &lt;la source&gt;"):
             self.assertIn(texte, page, texte)
-        self.assertIn("Contrôle historique Q2", page)
-        self.assertIn("pas la fiabilité des notations Q3", page)
+        self.assertIn("contrôles historiques", page)
+        self.assertNotIn("258 cas sur 466", page)
+        self.assertNotIn("55\u00a0%", page)
         d["meta"]["formules_q2"] = {"revenus": "deux_lecteurs"}
         texte_q3 = P.presse.relecture_au_hasard(d)
         self.assertIn("25 cas sur 28", texte_q3)
         self.assertIn("Aucun taux de fiabilité général n’est établi pour Q3", texte_q3)
+        self.assertNotIn("258 cas sur 466", texte_q3)
+        self.assertNotIn("55\u00a0%", texte_q3)
         self.assertIn('preload="none"', page)   # la vidéo n'est chargée qu'à la demande
         d["meta"]["relecture_aleatoire"]["publiable"] = False
-        self.assertEqual(P.presse.relecture_au_hasard(d), "")
+        self.assertIn("25 cas sur 28", P.presse.relecture_au_hasard(d))
+        self.assertNotIn("contrôles historiques", P.presse.relecture_au_hasard(d))
 
     def test_medias_versionnes_et_dates(self):
         racine = Path(__file__).resolve().parents[1]

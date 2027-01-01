@@ -214,23 +214,18 @@ def deroule(captures: dict) -> str:
 
 
 def relecture_au_hasard(export: dict) -> str:
-    """Résultat de la relecture d'un échantillon tiré au hasard, avec les chiffres et la réserve de la page Coulisses."""
+    """Contrôles de la grille active ; les résultats Q2 restent dans les archives Coulisses."""
     r = export["meta"].get("relecture_aleatoire") or {}
-    if not r.get("publiable"):
-        return ""
-    g, f = r["global"], r["fidelite"]
-    date = f" du {PC.date_fr(r['genere_le'])}" if r.get("genere_le") else ""
-    historique = (f"<p><b>Contrôle historique Q2{date}.</b> Un échantillon de {PC.nb(r['relues'])} propositions tirées au hasard a été relu à l’aveugle. "
-                  f"Le résumé était fidèle à la citation pour {f['fideles']} d’entre elles. Les réponses de Q2 vérifiées sur le sens, la portée et les effets des mesures "
-                  f"étaient justes dans {g['justes']} cas sur {g['lues']} ({round(100 * g['justes'] / g['lues'])}\u00a0%). "
-                  "Ce résultat concerne l’ancienne grille Q2, pas la fiabilité des notations Q3. "
-                  '<a href="/#coulisses">Voir le détail de la relecture</a>.</p>')
-    if (export["meta"].get("formules_q2") or {}).get("revenus") == REVENU_PAR_DEUX_LECTEURS:
-        historique += ("<p><b>Contrôles Q3.</b> La nouvelle grille a fait l’objet de vérifications distinctes. Lors du contrôle ciblé des revenus du 1er janvier 2027, "
-                       "l’effet sur les ménages a été confirmé par une personne dans 25 cas sur 28 où les deux lecteurs en voyaient un. "
-                       "Ce contrôle ne mesure pas la justesse globale de Q3. Aucun taux de fiabilité général n’est établi pour Q3. "
-                       '<a href="/#methode">Voir la méthode et les limites de Q3</a>.</p>')
-    return historique
+    q3 = (export["meta"].get("formules_q2") or {}).get("revenus") == REVENU_PAR_DEUX_LECTEURS
+    texte = ""
+    if q3:
+        texte = ("<p><b>Contrôles Q3.</b> La nouvelle grille a fait l’objet de vérifications distinctes. Lors du contrôle ciblé des revenus du 1er janvier 2027, "
+                 "l’effet sur les ménages a été confirmé par une personne dans 25 cas sur 28 où les deux lecteurs en voyaient un. "
+                 "Ce contrôle ne mesure pas la justesse globale de Q3. Aucun taux de fiabilité général n’est établi pour Q3. "
+                 '<a href="/#methode">Voir la méthode et les limites de Q3</a>.</p>')
+    if r.get("publiable"):
+        texte += '<p><a href="/#coulisses">Consulter les contrôles historiques dans les Coulisses</a>.</p>'
+    return texte
 
 
 def generer(racine: Path, sortie: Path, export: dict, adresse: str) -> dict:
