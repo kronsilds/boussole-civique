@@ -360,9 +360,14 @@ class Navigateur(Dossier):
         self.attendre(lambda: p.js("!!document.querySelector('.pg-ailleurs button')"), page)
         p.js("[...document.querySelectorAll('.px-tete button')].find(b => b.textContent === 'Miroir').click()")
         self.assertIn("Qui mettre en face de Bob Bravo", p.js("document.querySelector('#detail').innerText"))
+        avant = set(self.ctx.pages)
         p.js("[...document.querySelectorAll('#detail .pg-ailleurs button')].find(b => b.textContent.includes('Delta')).click()")
-        self.attendre(lambda: any(x.url.endswith("/autre") for x in self.ctx.pages), page)
-        b = next(x for x in self.ctx.pages if x.url.endswith("/autre"))
+        self.attendre(lambda: len(set(self.ctx.pages)-avant) == 1, page)
+        b = next(iter(set(self.ctx.pages)-avant))
+        # Déclenche le chargement du site fictif dans le second onglet réel, même si le navigateur retarde les requêtes des onglets inactifs.
+        b.bring_to_front()
+        b.wait_for_url(SITE + "/autre")
+        page.bring_to_front()
         self.addCleanup(lambda: b.is_closed() or b.close())
         self.attendre(lambda: p.js("!!document.querySelector('.pg-verdict')"), page)
         return page, b, p
@@ -413,6 +418,14 @@ class Navigateur(Dossier):
 
 
 class SiteTests(Navigateur):
+    def setUp(self):
+        # Le panneau natif est désormais persistant par fenêtre, même si le dernier onglet du test est fermé.
+        # Chaque test commence avec le même état navigateur (panneau fermé), sans fermer un onglet en cours de test.
+        page = self.ctx.pages[0]
+        self.fermer_panneau(page, Panneau(page))
+        for autre in self.ctx.pages[1:]:
+            autre.close()
+
     def test_un_clic_dans_le_texte_entoure_ouvre_la_fiche_de_la_carte(self):
         page, p = self.ouvrir()
         page.mouse.click(*self.dans(page, "#p1"))
@@ -531,15 +544,14 @@ class SiteTests(Navigateur):
         page, p = self.ouvrir()
         page.mouse.click(*self.dans(page, "#p1"))
         self.assertIn("Suppression des impôts de production", self.fiche(page, p))
-        id1 = p.js("new URLSearchParams(location.search).get('tab')")
+        id1 = p.js("chrome.windows.getCurrent().then(w=>chrome.tabs.query({active:true,windowId:w.id})).then(l=>l[0].id)")
         self.assertTrue(id1)
         autre, q = self.ouvrir("/autre")
         autre.bring_to_front()
         autre.mouse.click(*self.dans(autre, "#d2"))
-        self.attendre(lambda: any(t["url"].endswith("panneau.html?tab=" + id1) is False and "panneau.html?tab=" in t["url"] for t in q.cdp.send("Target.getTargets")["targetInfos"]), autre)
-        q.cible = next(t["targetId"] for t in q.cdp.send("Target.getTargets")["targetInfos"] if "panneau.html?tab=" in t["url"] and not t["url"].endswith("tab=" + id1))
-        self.assertIn("Dan Delta", self.fiche(autre, q))
-        self.assertNotEqual(id1, q.js("new URLSearchParams(location.search).get('tab')"))
+        self.attendre(lambda: "Dan Delta" in self.fiche(autre, q), autre)
+        self.assertEqual(p.cible, q.cible)  # même panneau natif, mais contexte de lecture différent
+        self.assertNotEqual(id1, q.js("chrome.windows.getCurrent().then(w=>chrome.tabs.query({active:true,windowId:w.id})).then(l=>l[0].id)"))
         q.js("document.querySelector('.px-face').click()")
         self.attendre(lambda: q.js("!!document.querySelector('.px-chercher')"), autre)
         q.js("document.querySelector('.px-chercher').value='Ada Alpha'; document.querySelector('.px-chercher').dispatchEvent(new Event('input'))")
@@ -549,6 +561,7 @@ class SiteTests(Navigateur):
         self.assertEqual(page.url, SITE + "/web")
         page.bring_to_front()
         self.assertIn("garde", self.traces(page)["m-b-1"][1])
+        self.attendre(lambda: "Suppression des impôts de production" in self.fiche(page,p), page)
 
     # --- miroir
 
@@ -590,8 +603,9 @@ class SiteTests(Navigateur):
         self.attendre(lambda: p.js("document.querySelector('.px-passage button')?.textContent") == "Passage entouré dans la page", page)
         page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
         vu = "(() => { const r = document.querySelector('#p2').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()"
-        page.evaluate("document.body.style.paddingBottom = '3000px'; scrollTo(0, 2900)")
-        self.assertFalse(page.evaluate(vu))
+        page.evaluate("document.body.style.paddingBottom = '3000px'")
+        page.mouse.move(300,300); page.mouse.wheel(0,2900)  # un vrai geste met fin à la correction de largeur
+        self.attendre(lambda: not page.evaluate(vu), page)
         p.js("document.querySelector('.px-passage button').click()")
         self.attendre(lambda: page.evaluate(vu), page)
         self.assertEqual(self.erreurs, [])
@@ -603,7 +617,7 @@ class SiteTests(Navigateur):
         avant = {i: (x, l) for i, x, l in p.js(places)}
         bouton = "document.querySelector('.px-tete [aria-label=\\\"Inverser A et B\\\"]').click()"
         if len(avant) == 1:   # Chrome récent/Edge : vraie vue partagée, les deux onglets restent dans cette fenêtre.
-            proprio = int(p.js("new URLSearchParams(location.search).get('tab')"))
+            proprio = p.js("chrome.windows.getCurrent().then(w=>chrome.tabs.query({active:true,windowId:w.id})).then(l=>l[0].id)")
             onglets = "chrome.tabs.query({windowId:" + str(next(iter(avant))) + "}).then(l=>l.map(t=>[t.id,t.index,t.splitViewId ?? -1]))"
             ong = p.js(onglets)
             a = next(t for t in ong if t[0] == proprio)
@@ -720,6 +734,38 @@ class SiteTests(Navigateur):
         b.goto(SITE + "/autre")   # le faux site n'est pas servi a un onglet ouvert derriere : la page arrive en retard, le panneau s'y branche
         self.attendre(lambda: self.traces(b).get("m-d-2", (None,))[0] == "oppose", page)
 
+    def test_miroir_focus_b_puis_onglet_exterieur_retrouve_le_miroir(self):
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p2")); self.fiche(page, p)
+        # Same-window split where supported; simulate only split creation elsewhere, not the side-panel or focus APIs.
+        native=p.js("typeof chrome.tabs.createSplit === 'function'")
+        p.js("if(typeof chrome.tabs.createSplit !== 'function') chrome.tabs.createSplit=async()=>7; 1")
+        self.attendre(lambda: p.js("!!document.querySelector('.pg-ailleurs button')"), page)
+        avant=set(self.ctx.pages)
+        p.js("[...document.querySelectorAll('.pg-ailleurs button')].find(b=>b.textContent.includes('Delta')).click()")
+        self.attendre(lambda: len(set(self.ctx.pages)-avant) == 1, page)
+        b = next(iter(set(self.ctx.pages)-avant))
+        self.addCleanup(lambda: b.is_closed() or b.close())
+        b.goto(SITE+'/autre')
+        self.attendre(lambda: p.js("!!document.querySelector('[aria-label=\"Quitter le miroir\"]')"), page)
+        cible=p.cible
+        largeur=b.evaluate("innerWidth")
+        b.bring_to_front(); b.mouse.click(10,100) # geste ordinaire, aucune demande d’ouverture de panneau
+        if native:
+            b.wait_for_timeout(300)
+            self.assertAlmostEqual(b.evaluate("innerWidth"),largeur,delta=8)
+        b.mouse.click(*self.dans(b,"#d2"))
+        self.attendre(lambda: p.js("!!document.querySelector('[aria-label=\"Quitter le miroir\"]')"), b)
+        self.assertEqual(p.cible,cible)
+        c,q=self.ouvrir("/web"); c.bring_to_front(); c.mouse.click(*self.dans(c,"#p1"))
+        self.attendre(lambda: q.js("!document.querySelector('[aria-label=\"Quitter le miroir\"]')"), c)
+        self.assertEqual(q.cible,cible)
+        b.bring_to_front()
+        self.attendre(lambda: p.js("!!document.querySelector('[aria-label=\"Quitter le miroir\"]')"), b)
+        self.assertEqual(p.cible,cible)
+        page.bring_to_front()
+        self.attendre(lambda: p.js("!!document.querySelector('[aria-label=\"Quitter le miroir\"]')"), page)
+
     # --- PDF d'origine
 
     def ouvrir_pdf(self):
@@ -828,6 +874,9 @@ class SiteTests(Navigateur):
         self.addCleanup(lambda: b.is_closed() or b.close())
         self.attendre(lambda: b.locator('.pg-trace.garde[data-id="m-a-1"][data-rel="meme"]').count(), page)
         self.assertIn("Même catégorie de réponse", p.js("document.querySelector('.pg-verdict').innerText"))
+        cible=p.cible
+        b.bring_to_front(); b.mouse.click(10,100)
+        self.assertIn(cible,p.ouvert())
         self.clic(b, "m-a-8")   # un choix dans le PDF mene le site au meme sujet, quand il en parle ; sinon il ne bouge pas
         self.attendre(lambda: "Écoles" in p.js("document.querySelector('#detail').innerText"), page)
         self.assertEqual(self.erreurs, [])

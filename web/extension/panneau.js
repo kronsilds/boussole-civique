@@ -1,7 +1,7 @@
 "use strict";
 // ---------- Le panneau latéral : la fiche de la carte, à côté du vrai site, ou de deux ----------
 // propDetail (fiche.js) écrit la fiche avec les données de l'Atlas, comme sur la carte et sur la page de lecture, et programme_miroir.js la
-// comparaison de deux passages : ces scripts sont repris tels quels, rien n'est recopié. Le panneau appartient à un onglet. Il ne parle
+// comparaison de deux passages : ces scripts sont repris tels quels, rien n'est recopié. Le panneau appartient à une fenêtre ; ses contextes appartiennent chacun à un onglet ou à une paire miroir. Il ne parle
 // qu'aux portes (porte.js) des onglets qu'il montre, et ses liens ouvrent l'Atlas dans un autre onglet.
 (async () => {
   const RAISONS = { ambigu: "les mêmes mots figurent plusieurs fois, sans rien autour qui les distingue", modifie: "le passage a changé : ce qui l’entoure est là, pas ses mots",
@@ -14,8 +14,9 @@
   const SEUL = cote("A"), A = cote("A"), B = cote("B");
   let ACTIF = null, MIROIR = null, PRET = false, ECHEC = false, VUE = "", LU = "", SUIVRE = true;   // VUE : "", "liste", "choix" (le programme d'en face) ou "choixA" (celui d'ici) ; LU : "" compare, "A" ou "B"
   const { pages: TOUTES, candidats, date: DATE, sans_contour: ABSENTES = [] } = await COFFRE.part("index"), INDEX = await COFFRE.part("miroir"), PDFS = TOUTES.filter(d => d.pdf && Coffre.connue(d)), PAGES = TOUTES.filter(Coffre.connue).map(d => ({ ...d, url: Coffre.adresseDe(d) })), DONNEES = Coffre.jour(DATE);
-  const tabParam = new URLSearchParams(location.search).get("tab"), PROPRIETAIRE = /^\d+$/.test(tabParam || "") ? Number(tabParam) : null;
-  const FENETRE = PROPRIETAIRE !== null ? (await chrome.tabs.get(PROPRIETAIRE)).windowId : (await chrome.windows.getCurrent()).id;
+  const FENETRE = (await chrome.windows.getCurrent()).id;
+  // Un onglet extérieur ne peut jamais piloter un miroir en pause. Les ports ne sont ouverts que pour le contexte affiché.
+  const CONTEXTES = new Map(); let TRANSITION = false;
   CANDS = new Map(candidats.map(c => [c.id, c])); THEMES = new Map(); D = { proposals: [], sous_themes: [], themes: [], meta: {} };   // l'essentiel, avant l'export
   const { TETE, BARRE, DIRE } = construire(); theme();
 
@@ -62,14 +63,39 @@
     if (m?.quoi !== "prete" || qui.id !== chrome.runtime.id || !qui.tab) return;
     for (const p of MIROIR ? [A, B, SEUL] : [SEUL]) if (p.tab === qui.tab.id && !p.canal) relier(p, p.tab);
   });
+  function oublier(ctx) { for (const [tab, c] of CONTEXTES) if (c === ctx) CONTEXTES.delete(tab); }
+  function memoriser() {
+    if (ACTIF === null) return;
+    const ctx = { miroir: MIROIR, a: A.tab, b: B.tab, vue: VUE, lu: LU, suivre: SUIVRE, attenduA: A.attendu, attenduB: B.attendu };
+    for (const tab of MIROIR ? [A.tab, B.tab] : [ACTIF]) if (tab !== null) CONTEXTES.set(tab, ctx);
+    // Les sélections elles-mêmes restent dans chaque porte. Débrancher évite toute navigation en arrière-plan.
+    for (const p of [SEUL, A, B]) { relier(p, null); p.attendu = null; }
+  }
   function suivreOnglet(tab) {
-    ACTIF = tab; VUE = VUE.startsWith("choix") ? "" : VUE;
-    if (enMiroir()) relier(SEUL, null); else if (SEUL.tab !== tab || !SEUL.canal) relier(SEUL, tab);
+    if (tab === ACTIF) return;
+    if (MIROIR && (tab === A.tab || tab === B.tab)) { ACTIF = tab; dessiner(); return; }
+    memoriser();
+    const ctx = CONTEXTES.get(tab); if (ctx) oublier(ctx);
+    ACTIF = tab; MIROIR = ctx?.miroir || null;
+    VUE = ctx?.vue || ""; LU = ctx?.lu || ""; SUIVRE = ctx?.suivre ?? true;
+    if (MIROIR) { A.attendu = ctx.attenduA; B.attendu = ctx.attenduB; relier(A, ctx.a); relier(B, ctx.b); }
+    else relier(SEUL, tab);
     dessiner();
   }
-  chrome.tabs.onActivated.addListener(({ tabId, windowId }) => { if (PROPRIETAIRE === null && windowId === FENETRE && tabId !== ACTIF) suivreOnglet(tabId); });
-  chrome.tabs.onRemoved.addListener(tab => { if (MIROIR && !MIROIR.fini && (tab === A.tab || tab === B.tab)) finMiroir(); });
-  chrome.tabs.onUpdated.addListener((tab, quoi) => { if (MIROIR && MIROIR.vue !== null && !MIROIR.fini && quoi.splitViewId === -1 && (tab === A.tab || tab === B.tab)) finMiroir(); });   // vue partagée défaite dans le navigateur
+  const suivreActif = async () => { const t = (await chrome.tabs.query({ active: true, windowId: FENETRE }))[0]; if (t) suivreOnglet(t.id); };
+  chrome.tabs.onActivated.addListener(({ tabId, windowId }) => { if (!TRANSITION && windowId === FENETRE) suivreOnglet(tabId); });
+  function retireContexte(tab) {
+    const ctx = CONTEXTES.get(tab); if (ctx) oublier(ctx);
+  }
+  chrome.tabs.onRemoved.addListener(tab => {
+    retireContexte(tab);
+    if (MIROIR && !MIROIR.fini && (tab === A.tab || tab === B.tab)) finMiroir();
+  });
+  chrome.tabs.onUpdated.addListener((tab, quoi) => {
+    if (quoi.splitViewId !== -1) return;
+    retireContexte(tab);
+    if (MIROIR && MIROIR.vue !== null && !MIROIR.fini && (tab === A.tab || tab === B.tab)) finMiroir();
+  });
 
   async function entendre(p, m, canal) {
     if (m.quoi === "survol") { if (p.V) { p.V.survol = m.id; if (enMiroir()) { colorer(); bientot(m.id); } } return; }
@@ -124,7 +150,7 @@
   // Un autre programme dans l'onglet lu : seul, ou en A face à B, où l'on va au passage du sujet choisi dans B s'il y en a un.
   async function changerIci(d, x) {
     VUE = "";
-    if (!enMiroir()) { const tab = SEUL.tab; if (tab !== null && (PROPRIETAIRE === null || tab === PROPRIETAIRE)) await chrome.tabs.update(tab, { url: d.url }); return; }
+    if (!enMiroir()) { const tab = SEUL.tab; if (tab !== null && tab === ACTIF) await chrome.tabs.update(tab, { url: d.url }); return; }
     if (A.page?.cle === d.cle) return dessiner();
     const tab = A.tab, miroir = MIROIR, page = x && (await lirePage(d.cle)), y = page && pareille(x, page.propositions);
     if (MIROIR !== miroir || A.tab !== tab) return;
@@ -162,8 +188,9 @@
       if (B.V?.cle === doc.cle) { aligner(true); return dessiner(); }
       quitter(B); dessiner(); return void await chrome.tabs.update(B.tab, { url: doc.url });
     }
-    if (MIROIR) await fermerMiroir();   // un miroir laissé dans d'autres onglets
-    const moi = await chrome.tabs.get(ACTIF), cree = { url: doc.url, index: moi.index + 1, active: false, pinned: moi.pinned, openerTabId: moi.id };
+    if (TRANSITION) return; TRANSITION = true;
+    try {
+    const moi = await chrome.tabs.get(ACTIF), cree = { windowId: moi.windowId, url: doc.url, index: moi.index + 1, active: false, pinned: moi.pinned, openerTabId: moi.id };
     let en_face = null, vue = null, avant = null;
     if (typeof chrome.tabs.createSplit === "function") {   // Chrome 155 et suivants : deux onglets côte à côte dans la même fenêtre
       en_face = await chrome.tabs.create(cree);
@@ -182,23 +209,26 @@
     }
     MIROIR = { vue, avant, premier: moi.id, ouvert: en_face.id }; relier(SEUL, null); relier(A, moi.id); B.tab = en_face.id; relier(B, B.tab);
     dessiner();
+    } finally { TRANSITION = false; await suivreActif(); }
   }
   // Le miroir s'arrête, ici ou parce qu'un des deux onglets a disparu : les sites reprennent leurs couleurs, la fenêtre sa taille.
   async function finMiroir() {
     const { avant } = MIROIR; MIROIR = null; LU = ""; if (VUE.startsWith("choix")) VUE = "";
     for (const p of [A, B]) relier(p, null);
     if (avant) { const { state, ...bornes } = avant; await chrome.windows.update(FENETRE, bornes).catch(() => {}); if (state !== "normal") await chrome.windows.update(FENETRE, { state }).catch(() => {}); }
-    const t = PROPRIETAIRE !== null ? await chrome.tabs.get(PROPRIETAIRE).catch(() => null) : (await chrome.tabs.query({ active: true, windowId: FENETRE }))[0]; if (t) suivreOnglet(t.id);
+    ACTIF = null; await suivreActif();
   }
   // « Quitter » ne ferme que l'onglet que l'Atlas a ouvert, même après une inversion, et seulement s'il montre encore une page annotée : le
   // visiteur a pu y aller ailleurs.
   async function fermerMiroir() {
     const { vue, premier, ouvert } = MIROIR, connue = [A, B].some(p => p.tab === ouvert && p.canal);
-    MIROIR.fini = true;
+    MIROIR.fini = true; TRANSITION = true;
+    try {
     if (vue !== null) await chrome.tabs.unsplit(vue).catch(() => {});
     await chrome.tabs.update(premier, { active: true }).catch(() => {});
     if (connue) await chrome.tabs.remove(ouvert).catch(() => {});
     await finMiroir();
+    } finally { TRANSITION = false; await suivreActif(); }
   }
   function inverser() { A.attendu = B.attendu = null; const a = A.tab, b = B.tab; LU = LU && (LU === "A" ? "B" : "A"); relier(A, b); relier(B, a); dessiner(); placer().catch(console.warn); }
   // A est à gauche : à l'écran, les documents suivent leur lettre. Dans une vue partagée, changer l'ordre des onglets les échange sans la défaire ;
@@ -243,7 +273,7 @@
     if (ACTIF === null) return;
     tete(); barre();
     const p = ici(), a = enMiroir() ? vu(A) : null, b = enMiroir() ? vu(B) : null, x = VUE ? null : enMiroir() ? (LU ? vu(p) : a || b) : de(p, p.V?.garde);
-    const cle = [VUE, LU, enMiroir(), p.page?.cle, ...(enMiroir() && !LU ? [a?.id, b?.id] : [x?.id])].join("|");
+    const cle = [enMiroir() ? MIROIR.premier : ACTIF, VUE, LU, enMiroir(), p.page?.cle, ...(enMiroir() && !LU ? [a?.id, b?.id] : [x?.id])].join("|");
     const box = $("detail"), corps = $("detailCorps"), foyer = document.activeElement?.closest?.("#detail") ? document.activeElement : null, nom = e => e.getAttribute("aria-label") || e.textContent, quoi = foyer && nom(foyer);
     if (VUE.startsWith("choix") && corps.dataset.cle === cle) return;   // une page qui bouge ne doit pas effacer ce qu'on tape
     const haut = corps.dataset.cle === cle ? corps.scrollTop : 0;
@@ -331,7 +361,7 @@
   function choisirPage(box, ou) {
     const autre = ou === "B" ? (enMiroir() ? A : SEUL) : ou === "A" && enMiroir() ? B : null, moi = autre?.page?.candidat.id || null;
     const x = autre && PRET ? de(autre, autre.V?.garde) : null, s = x && M.sujetDe(x), l = s ? surLeSujet(s, moi) : [];
-    const tab = ACTIF, miroir = MIROIR, aller = d => { if (ACTIF !== tab || MIROIR !== miroir) return; return ou === "B" ? ouvrirMiroir(d) : changerIci(d, x); }, nom = CANDS.get(moi)?.name;
+    const tab = ACTIF, miroir = MIROIR, aller = d => { if (MIROIR !== miroir || (!miroir && ACTIF !== tab)) return; return ou === "B" ? ouvrirMiroir(d) : changerIci(d, x); }, nom = CANDS.get(moi)?.name;
     box.classList.add("guide");
     box.append(creer("h2", "guide-titre", nom ? `Qui mettre en face de ${nom} ?` : ou === "A" ? "Lire un autre programme" : "Lire un programme sur le site du candidat"));
     if (!ou) box.append(creer("p", "", "Aucune proposition de l’Atlas dans cet onglet. Voici les pages où il les entoure."));
@@ -414,8 +444,7 @@
     if (d && p.page && d.c !== p.page.candidat.id) ouvrirMiroir(d, m.id); else carte({ proposition: r.id });
   };
 
-  const t = PROPRIETAIRE !== null ? await chrome.tabs.get(PROPRIETAIRE).catch(() => null) : (await chrome.tabs.query({ active: true, windowId: FENETRE }))[0];
-  if (t) suivreOnglet(t.id);
+  await suivreActif();
   try {
     poserDonnees(await COFFRE.part("atlas")); DEPART = copieVue(state); state.affichage = "sujet"; initSurvol(); PRET = true;
   } catch (e) { console.error(e); ECHEC = true; }
