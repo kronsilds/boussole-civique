@@ -62,7 +62,7 @@
 
 ### P1 · Programmes annotés et extension
 
-- **Programmes annotés** : bêta Chrome/Edge 1.2.1 disponible, lot JSON Q3 distant ; 1.2.4 (consentement local, comparateur enrichi, source dans A/B et dernière interface Astra) assemblée ; 71 tests Chromium réussis, pilote Firefox assemblé à retester. Aucun nouveau dépôt ; actualiser les captures avant validation stores. [Journal 33](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md) · [Guide extension](docs/notes/extension_2027.md).
+- **Programmes annotés** : [bêta Chrome/Edge 1.2.4 disponible](https://atlasdesprogrammes.fr/extension/beta/atlas-extension-1.2.4.zip), lot JSON Q3 distant ; consentement local, comparateur enrichi, source dans A/B et dernière interface Astra ; 71 tests Chromium réussis, pilote Firefox assemblé à retester. Aucun nouveau dépôt ; actualiser les captures avant validation stores. [Journal 33](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md) · [Guide extension](docs/notes/extension_2027.md).
 
 ## Exploitation
 
