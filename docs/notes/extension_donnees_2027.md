@@ -67,3 +67,11 @@ Avec les vraies données (15 252 fiches, 459 pages) : 2,5 s pour ranger le lot l
 - L'empreinte protège d'un fichier abîmé ou mélangé, pas d'un site de l'Atlas piraté : le manifeste vient du même endroit. Une signature des données avec une clé gardée hors du serveur le ferait ; elle n'est pas faite.
 - Le serveur reçoit l'adresse IP et l'identifiant public de l'extension, comme pour toute visite. La page de confidentialité le dit.
 - Chaque mise à jour retélécharge tout (4,8 Mo) : c'est le prix pour ne rien dire de ce qu'on lit.
+
+## Mise en ligne du 1er janvier 2027, extension 1.2.1 bêta
+
+Accord d’Olivier à 19 h 15 ; 6 fichiers ciblés publiés (export Q3, index sémantique JSON/NPY, source de la page confidentialité, manifeste et lot de l’extension). Le Chrome Web Store n’a pas été modifié. Contrôles HTTPS : export 15 547 fiches, tous les vecteurs présents, 7 520 propositions rapprochées ; publication open data inchangée (14 068 propositions comptées, version 2027-01-01-5eda98495d32). 134 vecteurs nouveaux et un repris depuis le cache, coût 0,00006194 $. Seuls 280 champs px ont changé ; aucune note ni citation modifiée.
+
+Lot 2027-01-01-b1cb0fe360ee, version minimale extension 1.2.0, 5 758 353 octets ; 14 835 fiches ancrées, 712 sans contour accessibles. Les deux endpoints HTTPS répondent 200 avec les empreintes exactes ; un If-None-Match reçoit 304. Page confidentialité, accueil, deux pages candidats, presse et sitemap : 200. Caddy / service actifs, aucun redémarrage inattendu ni avertissement journalisé ; 602 Mio sur 700 après contrôle. Collecte mémoire maintenue.
+
+SHA de l’archive : d7f93e155b64b2f59da9da6ffb2658bd668b6d3c7fc0202a52ad04c67b440a48 ; export : 822ebfdbffef0829ac01135b389bac2ecfd9b4a6ecc3170d4b3ddc50d0a918b8 ; lot : eb23539d5e5d31ce123ce4a752766d07d502994a5da12f526185c11eb6805c24. Sauvegarde VPS /srv/boussole/.rollback-extension-2e7dab9-nw6ny00r, manifeste SHA 07894ae69a226c8f81f41c7cbace52ad508e37c8efe856357d80ff4b856ffbf3. Quatre fichiers opérationnels présents protégés et inchangés durant l’installation. Pas de push GitHub.
