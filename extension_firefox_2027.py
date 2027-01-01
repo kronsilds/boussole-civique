@@ -36,7 +36,7 @@ def remplacer(s, avant, apres):
 def adapter(fichiers: dict[str, bytes]) -> dict[str, bytes]:
     p = dict(fichiers)
     m = json.loads(p["manifest.json"])
-    assert m["manifest_version"] == 3 and m["version"] == "1.2.2"
+    assert m["manifest_version"] == 3 and m["version"] in ("1.2.2", "1.2.3")
     m.pop("minimum_chrome_version")
     m["permissions"] = [x for x in m["permissions"] if x != "sidePanel"]
     m.pop("side_panel")
@@ -85,7 +85,7 @@ def main():
         assert z.testzip() is None
         original={n:z.read(n) for n in z.namelist()}
     p=adapter(original); out=args.sortie; out.mkdir(parents=True,exist_ok=True)
-    ecrire(out/"extension",p); xpi=out/"Atlas-des-programmes-1.2.2-Firefox-pilote.xpi";archiver(xpi,p)
+    ecrire(out/"extension",p); xpi=out/f"Atlas-des-programmes-{json.loads(p['manifest.json'])['version']}-Firefox-pilote.xpi";archiver(xpi,p)
     assert p["donnees/lot.json.gz"]==original["donnees/lot.json.gz"]
     print(xpi,hashlib.sha256(xpi.read_bytes()).hexdigest())
 

@@ -9,3 +9,6 @@ button{padding:5px 0;border:0;background:none;color:var(--texte);font:inherit;fo
 .sans-contour{margin:6px 0;color:var(--gris);font-size:12.5px}.sans-contour summary{cursor:pointer;line-height:1.4;padding:4px 0}.sans-contour ul{padding-left:12px}.sans-contour li{font-size:13px}
 .note{margin:14px 0 0;font-size:12px;color:var(--gris)}[hidden]{display:none!important}
 .etat{margin:12px 0 0;font-size:12.5px;line-height:1.5}.etat button{font:inherit;min-height:26px;padding:2px 10px;border:1px solid currentColor;border-radius:8px;background:none;color:inherit;cursor:pointer}.etat button:disabled{opacity:.6;cursor:default}
+
+/* Icône embarquée, pas de requête distante ; l'intitulé reste le nom accessible du lien. */
+.px-lien-atlas::after{content:"" !important;display:inline-block;width:15px;height:15px;margin-inline-start:5px;flex:none;vertical-align:-2px;background:url("icone-32.png") center/contain no-repeat;white-space:nowrap}

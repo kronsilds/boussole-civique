@@ -5,6 +5,7 @@
   if (!(await Activation.verifier())) return;
   document.body.append(Activation.desactiver());
   document.getElementById("confidentialite").href = `${ATLAS}/extension/confidentialite`;
+  document.getElementById("confidentialite").classList.add("px-lien-atlas");
   const PEU = 3;   // pages montrées d'abord par candidat
   const coffre = await Coffre.pret(), { pages: toutes, candidats, date, sans_contour: absentes = [] } = await coffre.part("index"), pages = toutes.filter(Coffre.connue), hors = toutes.length - pages.length;
   // ---------- l'état des données ----------
@@ -40,7 +41,7 @@
       d.append(e("summary", "", manquantes.length + " sans contour préparé — fiches sur l’Atlas"), m);
       for (const x of manquantes) {
         const li = e("li"), a = e("a", "", x.titre);
-        a.href = ATLAS + "/#carte?" + new URLSearchParams({ proposition: x.id }); a.target = "_blank"; a.rel = "noopener";
+        a.href = ATLAS + "/#carte?" + new URLSearchParams({ proposition: x.id }); a.classList.add("px-lien-atlas"); a.target = "_blank"; a.rel = "noopener";
         li.dataset.mots = plat(c.name + " " + x.titre + " " + Coffre.raisonContour(x.raison));
         li.append(a, e("small", "", Coffre.raisonContour(x.raison))); m.append(li);
       }

@@ -26,7 +26,7 @@
     const TETE = creer("header", "px-tete"), BARRE = creer("div", "pg-barre"), DIRE = creer("p", "sr"), pied = creer("p", "px-pied");
     app.id = "app"; detail.id = "detail"; detail.tabIndex = -1; corps.id = "detailCorps"; corps.tabIndex = 0; corps.setAttribute("role", "region"); corps.setAttribute("aria-label", "Contenu de la fiche");
     bulle.id = "tooltip"; bulle.setAttribute("role", "status"); vides.type = "checkbox"; vides.id = "axesVides"; vides.hidden = true; DIRE.setAttribute("aria-live", "polite");
-    const conf = creer("a", "", "Confidentialité"); conf.href = `${ATLAS}/extension/confidentialite`; conf.target = "_blank"; conf.rel = "noopener";
+    const conf = creer("a", "px-lien-atlas", "Confidentialité"); conf.href = `${ATLAS}/extension/confidentialite`; conf.target = "_blank"; conf.rel = "noopener";
     pied.append(`Ajouté par l’Atlas des programmes dans votre navigateur${DONNEES ? `, avec ses données du ${DONNEES}` : ""}. Les sites n’y participent pas, et l’Atlas ne sait pas ce que vous lisez. `, conf);
     const neuves = creer("button", "pg-btn", "Nouvelles données : recharger la fiche"); neuves.type = "button"; neuves.hidden = true; neuves.onclick = () => location.reload();
     chrome.runtime.onMessage.addListener((m, qui) => { if (m?.quoi === "donnees" && qui.id === chrome.runtime.id) Coffre.acces().then(a => { neuves.hidden = a.version === COFFRE.version; }); });
@@ -47,7 +47,7 @@
   const lignePubliee = x => (x ? PAR_UID.get(x.id) || null : null), ficheDe = x => porteuse(lignePubliee(x));
   const enMiroir = () => !!MIROIR && (ACTIF === A.tab || ACTIF === B.tab), ici = () => (enMiroir() ? (LU === "B" ? B : A) : SEUL);
   const M = Miroir.entre({ A, B, lue: ficheDe, c: p => p.page.candidat.id, propositions: rangees, ligne: lignePubliee, ficheDe, total: (c, s) => INDEX.sujets[c]?.[s] || 0, lieu: "ce document",
-    carte: a => `/#carte?${new URLSearchParams({ proposition: ficheDe(a).id, sujet: M.sujetDe(a), affichage: "sujet" })}`, entiere: p => { LU = p.cote; dessiner(); }, dansA: x => dire(A, "choisir", { id: x.id }) });
+    carte: a => `/#carte?${new URLSearchParams({ proposition: ficheDe(a).id, sujet: M.sujetDe(a), affichage: "sujet" })}`, entiere: p => { LU = p.cote; dessiner(); }, dansA: x => dire(A, "choisir", { id: x.id }), apercu: apercuMiroir });
 
   // ---------- les onglets ----------
   function quitter(p) { const c = p.canal; p.canal = p.V = p.page = null; p.dits = ""; c?.disconnect(); }
@@ -286,8 +286,12 @@
     else if (!x) sommaire(box, p);
     else if (ECHEC) box.append(creer("p", "pg-avis", "Fiche indisponible : les données de l’Atlas n’ont pas pu être lues."));
     else if (!PRET) box.append(creer("p", "muted", "Chargement de la fiche…"));
-    else if (enMiroir() && !LU) { const k = creer("div", "px-cles"); M.cles(k, a, B.V.garde, id => dire(B, "choisir", { id })); box.append(k); proposerPage(box, a, b); M.comparer(box, a, b); }
-    else { lireProposition(box, p, x); if (!enMiroir()) ailleurs(box, x); }
+    else if (enMiroir() && !LU) {
+      const k = creer("div", "px-cles"); M.cles(k, a, B.V.garde, id => dire(B, "choisir", { id })); box.append(k); proposerPage(box, a, b); M.comparer(box, a, b);
+      if (a) ailleurs(box, a, A);
+      if (b && M.sujetDe(b) !== M.sujetDe(a)) ailleurs(box, b, B);
+    }
+    else { lireProposition(box, p, x); ailleurs(box, x, p); }
     corps.replaceChildren(...[...box.childNodes].filter(e => e !== box.head)); box.append(corps); corps.scrollTop = haut; corps.dataset.cle = cle;
     if (foyer && !foyer.isConnected) ([...corps.querySelectorAll("a, button, summary")].find(e => nom(e) === quoi) || corps).focus({ preventScroll: true });
     versAtlas(box);
@@ -352,9 +356,27 @@
     const b = bouton("", () => aller(d), "sj-btn"); b.append(etoileEl(d.c), candShort(d.c), creer("span", "muted", String(n)));
     b.title = `${CANDS.get(d.c).name}, ${d.titre} : ${n} proposition${n > 1 ? "s" : ""}`; return b;
   }
-  function ailleurs(box, x) {
-    const s = M.sujetDe(x), l = s ? surLeSujet(s, SEUL.page.candidat.id) : [];
-    if (l.length) { const e = creer("p", "pg-ailleurs", "Même sujet, en miroir : "); e.append(...l.map(d => puce(d, d.s[s]))); box.append(e); }
+  function ailleurs(box, x, ancre) {
+    const s = M.sujetDe(x), miroir = enMiroir() ? MIROIR : null, tab = ACTIF;
+    if (!s || !ancre.page) return;
+    const c = ancre.page.candidat.id, exclus = new Set(miroir ? [A.page?.candidat.id, B.page?.candidat.id] : [c]);
+    const l = surLeSujet(s, c).filter(d => !exclus.has(d.c));
+    if (!l.length) return;
+    const e = creer("p", "pg-ailleurs"), cote = miroir && ancre === B ? "A" : "B";
+    const valide = () => miroir ? enMiroir() && MIROIR === miroir && ancre.page?.candidat.id === c : !enMiroir() && ACTIF === tab && SEUL.page?.candidat.id === c;
+    const aller = async d => {
+      if (!valide()) return;
+      if (miroir && ancre === B) return changerIci(d, x);
+      const page = await lirePage(d.cle), y = page && pareille(x, page.propositions);
+      if (valide()) await ouvrirMiroir(d, y?.id || null);
+    };
+    if (miroir) {
+      const section = creer("section", "px-autres-candidats"); section.dataset.cote = cote;
+      section.append(creer("h4", "fiche-groupe", `Autres candidats sur ce sujet : ${sujets().get(s).label}`),
+        creer("p", "muted", `Choisir un candidat remplace le document ${cote}, sans quitter le miroir.`));
+      e.append(...l.map(d => { const b = puce(d, d.s[s], aller); b.setAttribute("aria-label", `Comparer avec ${CANDS.get(d.c).name} en ${cote}`); return b; }));
+      section.append(e); box.append(section);
+    } else { e.append("Même sujet, en miroir : ", ...l.map(d => puce(d, d.s[s], aller))); box.append(e); }
   }
   // `face` : pour mettre en regard ; sinon, pour ouvrir dans l'onglet affiché.
   // `ou` : le côté dont on choisit le programme, "B" en face, "A" ici ; vide quand l'onglet n'a pas de page connue. En miroir, le candidat de
@@ -396,7 +418,15 @@
         const source = a.closest(".fiche-source"), q = source && ficheDe(vu(ici()));
         a.href = NavigationPDF.lecteur(pdf, a.href, q?.url && NavigationPDF.cle(q.url) === NavigationPDF.cle(pdf.url) ? q.page : null, COFFRE.version);
         a.title = "Lire le PDF d’origine avec les contours de l’Atlas"; a.target = "_blank"; a.rel = "noopener";
-      } else if (/^[#/]/.test(h)) { a.href = ATLAS + (h[0] === "#" ? "/" : "") + h; a.target = "_blank"; a.rel = "noopener"; }
+      } else {
+        if (/^[#/]/.test(h)) { a.href = ATLAS + (h[0] === "#" ? "/" : "") + h; a.target = "_blank"; a.rel = "noopener"; }
+        // Le même emblème signale le domaine de l’Atlas et non les liens vers un programme, même en PDF.
+        try { if (new URL(a.href).origin === new URL(ATLAS).origin) a.classList.add("px-lien-atlas"); } catch {}
+      }
+    }
+    // Les boutons du fil d’Ariane et celui de la carte appellent les routes Atlas ci-dessous.
+    for (const b of box.querySelectorAll("button.fil-lien, button.sj-btn")) {
+      if (b.matches(".fil-lien") || /^(Voir sur la carte|Voir l’axe |Comparer les candidats$)/.test(b.textContent)) b.classList.add("px-lien-atlas");
     }
   }
   const lienOriginal = lienOrigine;
@@ -412,6 +442,25 @@
   // Le passage est sous les yeux, entouré : la fiche ne le recopie pas, elle y ramène, et garde la citation dans un repli. Elle reste écrite quand
   // la page ne la montre pas en entier, ou quand la fiche cite un autre passage que celui de la page (4 % des cas) : elle dit alors pourquoi.
   const extraitCarte = extraitDetail, serre = t => foldText(t || "").replace(/[^\p{L}\p{N}]+/gu, "");
+  // En comparaison, le résumé et les notes sont utiles ; une citation identique au passage
+  // effectivement entouré et son lien source ne le sont pas. À défaut de contour exact, montrer la preuve.
+  function apercuMiroir(box, q, p, x, rel) {
+    resumeDetail(box, q);
+    const places = x && p.V?.places[x.id] || [], visible = p.V?.contours !== false && places.length > 0 && places.every(r => r === null);
+    const meme = q.quote && x && serre(x.f.map(f => f.q).join(" ")).includes(serre(q.quote));
+    if (!visible || !meme) extraitDetail(box, q);
+    lectureDetail(box, q);
+    // Sans comparaison classée, conserver les positions individuelles, sans simuler un accord.
+    if (!rel) {
+      const l = tousLesAxes([]).map(k => [k, AXES[k].get(q)]).filter(([, v]) => v != null);
+      if (l.length) {
+        const d = creer("div", "px-positions"); d.append(creer("h5", "fiche-voix", "Positions de la proposition"));
+        for (const [k,v] of l) d.append(creer("span", "px-position", `${uiOf(k).title} : ${motAxe(k,v)}${k.startsWith("revenu_") ? " (expérimental)" : ""}`));
+        box.append(d);
+      }
+    }
+    caracteristiquesDetail(box, q);
+  }
   extraitDetail = (box, q, replier = false) => {
     const p = (enMiroir() ? [A, B] : [SEUL]).find(p => p.page?.candidat.id === q.c), x = de(p, q.id), tout = creer("div");
     extraitCarte(tout, q);

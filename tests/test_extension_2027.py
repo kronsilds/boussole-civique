@@ -624,6 +624,36 @@ class SiteTests(Navigateur):
         self.assertEqual({u for u in self.demandes if not u.endswith("/favicon.ico")}, {SITE + "/web", SITE + "/autre"})
         self.assertEqual(self.erreurs, [])
 
+    def test_miroir_autres_candidats_remplace_b_dans_la_meme_vue(self):
+        page, b, p = self.en_face()
+        liste = lambda: p.js("[...document.querySelectorAll('.px-autres-candidats button')].map(e=>e.getAttribute('aria-label'))")
+        self.assertEqual(liste(), ["Comparer avec Ada Alpha en B"])
+        # Le suivi optionnel peut être désactivé : le choix du candidat quand même mène au sujet voulu.
+        p.js("[...document.querySelectorAll('.pg-barre button')].find(x => x.textContent === 'Suivre le sujet').click()")
+        avant = set(self.ctx.pages)
+        p.js("document.querySelector('.px-autres-candidats button').click()")
+        self.attendre(lambda: 'lecteur.html' in b.url, page)
+        b.bring_to_front(); page.bring_to_front()
+        self.attendre(lambda: p.js("document.querySelectorAll('.px-face')[1]?.getAttribute('aria-label')") == "En face : Ada Alpha. Changer", page)
+        self.attendre(lambda: b.locator('.pg-trace.garde[data-id="m-a-1"]').count(), page)
+        self.assertEqual(set(self.ctx.pages), avant)
+        self.assertIn("garde", self.traces(page)["m-b-2"][1])
+        self.assertEqual(liste(), ["Comparer avec Dan Delta en B"])
+        self.assertEqual(self.erreurs, [])
+
+    def test_miroir_fiche_b_autres_candidats_remplace_a(self):
+        page, b, p = self.en_face()
+        p.js("document.querySelector('.pg-barre [aria-label=\"Fiche entière : Dan Delta\"]').click()")
+        self.attendre(lambda: p.js("document.querySelector('.px-autres-candidats button')?.getAttribute('aria-label')") == "Comparer avec Ada Alpha en A", page)
+        avant = set(self.ctx.pages)
+        p.js("document.querySelector('.px-autres-candidats button').click()")
+        self.attendre(lambda: 'lecteur.html' in page.url, page)
+        self.attendre(lambda: page.locator('.pg-trace.garde[data-id="m-a-1"]').count(), page)
+        self.assertEqual(set(self.ctx.pages), avant)
+        self.assertEqual(b.url, SITE + "/autre")
+        self.assertIn("garde", self.traces(b)["m-d-2"][1])
+        self.assertEqual(self.erreurs, [])
+
     def test_miroir_inverse_puis_quitte_en_gardant_l_onglet_d_origine(self):
         page, b, p = self.en_face()
         p.js("document.querySelector('.px-tete [aria-label=\"Inverser A et B\"]').click()")
@@ -635,12 +665,22 @@ class SiteTests(Navigateur):
         self.attendre(lambda: "Bob Bravo" in p.js("document.querySelector('.px-tete').innerText") and p.js("document.querySelectorAll('.px-face').length === 1"), page)
 
     def test_la_citation_se_replie_quand_le_passage_est_entoure(self):
-        """La page la montre deja : une ligne y ramene, le repli la garde. La source reste, et le miroir suit la meme regle."""
+        """Comparaison : les résumés et l'analyse sont lisibles ; la citation exacte et la source sont déjà à l'écran. En fiche entière, elles restent accessibles."""
         page, b, p = self.en_face()
-        lignes = p.js("[...document.querySelectorAll('.pg-cote .px-passage')].map(x => [x.querySelector('button').textContent, x.querySelector('details').open, x.querySelector('.cit').textContent])")
-        self.assertEqual(lignes, [["Passage entouré dans A", False, "Creer un impot sur les tres grandes fortunes."], ["Passage entouré dans B", False, "Baisser tous les impots."]])
-        self.assertEqual(p.js("document.querySelectorAll('.pg-cote .fiche-source').length"), 2)
-        self.assertEqual(p.js("document.querySelectorAll('.pg-cote > blockquote').length"), 0)
+        texte = p.js("document.querySelector('#detail').innerText")
+        self.assertIn("En bref : Impôt sur la fortune.", texte)
+        self.assertIn("En bref : Baisse d’impôts.", texte)
+        self.assertEqual(p.js("document.querySelectorAll('.pg-cote .fiche-lecture').length"), 2)
+        self.assertEqual(p.js("document.querySelectorAll('.pg-cote .fiche-source,.pg-cote .px-passage,.pg-cote blockquote').length"), 0)
+        # Les liens qui mènent à l'Atlas (origine exacte) portent l'icône ; pas la flèche générique.
+        self.assertTrue(p.js("[...document.querySelectorAll('#detail .sj-actions a')].every(a => a.classList.contains('px-lien-atlas') && getComputedStyle(a,'::after').backgroundImage.includes('icone-32.png'))"))
+        self.assertTrue(p.js("document.querySelector('.detail-head button.fil-lien.px-lien-atlas') !== null"))
+        # Le passage n'est plus entouré : la preuve redevient accessible.
+        p.js("[...document.querySelectorAll('.pg-barre button')].find(x => x.textContent === 'Contours').click()")
+        self.attendre(lambda: p.js("document.querySelectorAll('.pg-cote .fiche-source').length") == 2, page)
+        self.assertTrue(p.js("[...document.querySelectorAll('.pg-cote .fiche-source a')].every(a => !a.classList.contains('px-lien-atlas'))"))
+        p.js("[...document.querySelectorAll('.pg-barre button')].find(x => x.textContent === 'Contours').click()")
+        self.attendre(lambda: p.js("document.querySelectorAll('.pg-cote .fiche-source').length") == 0, page)
         p.js("document.querySelector('.px-tete [aria-label=\"Quitter le miroir\"]').click()")
         self.attendre(lambda: p.js("document.querySelector('.px-passage button')?.textContent") == "Passage entouré dans la page", page)
         page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")

@@ -31,3 +31,12 @@ body{display:flex;flex-direction:column;background:var(--fond);color:var(--encre
 .px-signaler{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--creux);font-size:12.5px}.px-signaler a,.px-pied a{color:inherit}
 .px-autre{margin:0 0 14px;padding:10px 12px;border:1px solid var(--trait);border-radius:12px;background:var(--creux)}.px-autre p{margin:0 0 8px}
 .px-passage{margin:12px 0 8px}.px-passage>.linkbtn{padding:4px 0;font-size:13.5px;text-align:left}.px-passage>details{margin:0}.px-passage>details>summary{font-size:12.5px}.px-passage .fiche-voix{margin-top:6px}
+
+/* Comparaison : repères lisibles sans ouvrir la fiche et choix du candidat opposé. */
+.px-autres-candidats{margin-top:14px;padding-top:10px;border-top:1px solid var(--trait)}
+.px-autres-candidats .fiche-groupe{margin-bottom:4px}.px-autres-candidats p.muted{margin:0 0 8px;font-size:12px}
+.px-positions{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}.px-positions h5{flex-basis:100%;margin:0}.px-position{display:inline-block;padding:3px 7px;border:1px solid var(--trait);border-radius:8px;font-size:12px;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+.pg-cote .fiche-lecture,.pg-cote .fiche-repli{margin:6px 0}.pg-cote>.fiche-texte{overflow-wrap:anywhere}
+
+/* Icône embarquée, pas de requête distante ; l'intitulé reste le nom accessible du lien. */
+.px-lien-atlas::after{content:"" !important;display:inline-block;width:15px;height:15px;margin-inline-start:5px;flex:none;vertical-align:-2px;background:url("icone-32.png") center/contain no-repeat;white-space:nowrap}

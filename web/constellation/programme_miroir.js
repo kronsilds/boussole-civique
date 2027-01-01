@@ -23,7 +23,7 @@ const Miroir = (() => {
   // `entre` : ce que celui qui montre les deux documents sait d'eux. `A` et `B` ont une `cote` ; `c(p)`, leur candidat ; `propositions(p)`, ce qui y
   // est situé ; `lue(x)`, la proposition qui compte pour un passage (null s'il n'est comparé à rien) ; `ligne(x)` et `ficheDe(x)`, celles de l'export ;
   // `total(c, s)`, combien ce candidat en a sur ce sujet dans tous ses textes ; `carte(a)`, `entiere(p)`, `dansA(x)` : où mènent les liens.
-  function entre({ A, B, lue, c, propositions, ligne, ficheDe, total, carte, entiere, dansA, lieu }) {
+  function entre({ A, B, lue, c, propositions, ligne, ficheDe, total, carte, entiere, dansA, lieu, apercu = (box, q) => extraitDetail(box, q) }) {
     const sujetDe = p => { const s = p && lue(p)?.st; return s && sujets().has(s) ? s : null; };
     function relationDe(a, b) {
       const s = sujetDe(a);
@@ -66,7 +66,7 @@ const Miroir = (() => {
         if (abs) { box.append(abs); continue; }
         const d = creer("div", "pg-cote"), h = creer("h4", "fiche-groupe"), q = ligne(x);
         h.append(lettre(p), etoileEl(c(p)), candName(c(p))); d.append(h); couleurFiche(d, c(p));
-        if (q) { const t = creer("p", "fiche-texte"); t.append(creer("b", "", q.title)); d.append(t); extraitDetail(d, q); d.append(bouton("Lire la fiche entière", () => entiere(p), "linkbtn contexte")); }
+        if (q) { const t = creer("p", "fiche-texte"); t.append(creer("b", "", q.title)); d.append(t); apercu(d, q, p, x, rel); d.append(bouton("Lire la fiche entière", () => entiere(p), "linkbtn contexte")); }
         else d.append(creer("p", "muted", "Aucune proposition choisie."));
         box.append(d);
       }
