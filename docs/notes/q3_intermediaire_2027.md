@@ -2,7 +2,7 @@
 
 Décision d'Olivier : publier Q3 à partir de la notation déjà payée, **avec les revenus**, pour ne pas perdre d'axes ; Q4 continue à part. L'essai A à G et la renotation complète sont gelés.
 
-**État : prêt à contrôler, rien d'activé ni publié.** Aucun appel payant. La base et l'export en service n'ont pas changé. L'export intermédiaire est à part, dans `runs/q3_intermediaire/` (ignoré par git).
+**État : contrôle des revenus réussi, rien d'activé ni publié.** Aucun appel payant. La base et l'export en service n'ont pas changé. L'export intermédiaire est à part, dans `runs/q3_intermediaire/` (ignoré par git).
 
 ## 1. Revenus
 
@@ -24,6 +24,21 @@ Les deux lecteurs de Q3 ont répondu, pour les 15 717 mesures, aux cinq classes 
 - « gain ou perte » et « redistribution » : au plus 2 sens opposés chacun ;
 - sinon, l'axe concerné reste masqué.
 
+**Résultat (1er janvier, 40 réponses d'Olivier, `reponses_olivier_2027-01-01.txt`, SHA-256 `63ebb9c6…`) : les trois axes sont retenus.**
+
+| Critère | Seuil | Obtenu |
+|---|---:|---:|
+| Effet confirmé, vu par les deux lecteurs (28) | 20 au moins | 25 |
+| Effet trouvé quand aucun lecteur n'en voit (6) | 2 au plus | 0 |
+| « Gain ou perte », sens opposés | 2 au plus | 1 |
+| « Redistribution », sens opposés | 2 au plus | 1 |
+
+Vus par un seul lecteur : 3 oui sur 6, restés sans note. Trois réserves :
+
+- « Redistribution » nomme parfois un camp là où Olivier voit tous les niveaux de revenu (6 cas). Seuls 8 cas permettaient de juger son sens : 7 accords.
+- « Ménages visés » est retenu avec les autres, sans critère de sens propre : c'est l'axe le moins contrôlé.
+- L'aveugle n'est pas parfait pour le cas 3 : Olivier a demandé où répondre « non concerné », et Claude a indiqué « Non ». Ce cas ne change pas la décision.
+
 **Limites** : trois à quatre candidats ont moins de 10 notes par axe. « Gain ou perte » va dans le même sens pour 19 candidats sur 20, il les départage donc mal.
 
 Le pilote « revenus » (nouvelle question) reste séparé : rien n'en a été lu ici, et son intégration attend son verdict. Les 40 cas ont été tirés sans connaître ses fiches, puisque leur liste est privée. Un recoupement est possible : au responsable du pilote de le vérifier avec `cle.json`.
@@ -43,7 +58,7 @@ Non appliqués, car gelés avec A à G : D (Société sans aucun sens, 131 notes
 
 | Quoi | Qui | Durée |
 |---|---|---|
-| 40 cas « argent des ménages » | Olivier | environ 20 min |
+| ~~40 cas « argent des ménages »~~ | Olivier | fait le 1er janvier |
 | 11 fiches en révision à valider, une par une | Olivier | environ 15 min |
 | Relire Méthode et Coulisses (revenus, limite de l'Économie, règle des deux lecteurs) | Olivier | environ 15 min |
 | Activer, refaire l'export, contrôler la carte et le paquet | Claude, gratuit | après les trois premiers |
