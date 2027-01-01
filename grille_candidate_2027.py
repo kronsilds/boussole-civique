@@ -1,6 +1,7 @@
 """Grille candidate (2026-12-29) : textes et formules a essayer contre Q3, jamais lus par la production.
 
-Choix A a F d'Olivier (docs/notes/fiche_choix_grille_suivante_2027.md), acceptes comme version a tester seulement. Ce module
+Choix A a F d'Olivier (docs/notes/fiche_choix_grille_suivante_2027.md), acceptes comme version a tester seulement, et G (1er janvier 2027) :
+une regle creee ou allegee pour les entreprises compte en Economie. `eco_marche` le disait deja, `a_eco` l'ecartait. Ce module
 ne modifie ni la grille Q3, ni la base, ni un cache, et n'appelle aucun modele. Les textes partent de ceux de Q3 : chaque
 changement est un remplacement exact, donc une retouche de Q3 fait echouer le module au lieu de se perdre.
 
@@ -22,7 +23,7 @@ from typing import Any
 import essai_q2_2027 as E
 import questionnaire_q2_2027 as Q2
 
-NOM = "candidate-1"
+NOM = "candidate-2"
 DOSSIER = Path("docs/notes/grille_candidate_2027")
 
 REGLE_COMMUNE = (
@@ -79,11 +80,17 @@ RETOUCHES_CONDITIONS = {
     ("a_eco", "oui"): [
         ("impôts ou cotisations ; revenus,", "impôts, cotisations ou autre contribution obligatoire (une amende n'en est pas une) ; revenus,"),
         ("droit du travail, prix ou règles d'un marché ;",
-         "droit du travail, prix ou règles d'un marché, y compris les contrôles et les sanctions qui les font respecter ;")],
+         "droit du travail, prix ou règles d'un marché ; normes, interdictions ou autorisations imposées aux entreprises (exploitations agricoles et "
+         "indépendants compris) ou allégées pour elles, même quand elles protègent l'environnement ou la santé ; contrôles et sanctions qui font "
+         "respecter ces règles ;")],
     ("a_eco", "non"): [
         ("un contrôle, une peine, un organisme,",
-         "un contrôle, une peine ou une amende qui ne fait pas respecter le droit du travail, un prix ou une règle de marché (y compris contre "
-         "une discrimination ou une pollution), un organisme,")],
+         "un contrôle, une peine ou une amende qui vise des particuliers ou punit une discrimination, un organisme,"),
+        ("une norme ou une interdiction qui protège l'environnement ou les personnes (contenus en ligne, algorithmes, encadrement des enfants), sans "
+         "changer le droit du travail, un impôt, un prix, une aide ni la propriété d'une activité.",
+         "une règle pour les particuliers, une école, une association ou une administration ; une règle sur ce que des particuliers peuvent faire, "
+         "publier ou voir, même si une entreprise doit l'appliquer (âge minimal en ligne, contenus, données personnelles) ; un délai ou une "
+         "procédure raccourcis pour tous, sans règle allégée pour les entreprises.")],
 }
 # (question, option ou None pour la question) -> [(texte de Q3 ou None pour tout remplacer, texte candidat)]
 RETOUCHES_QUESTIONS = {

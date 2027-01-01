@@ -366,13 +366,18 @@
    "situation": "De nouveaux parcs éoliens peuvent être autorisés.",
    "mesure": "Interdire tout nouveau parc éolien.",
    "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre",
     "env_sens": "allege",
     "ecolo_voie": "renouvelables"
    },
    "axes": {
+    "eco": "-",
     "ecolo": "-"
    },
-   "paire": "env-02"
+   "paire": "env-02",
+   "note": "Choix G : une interdiction ou une norme imposée à des entreprises compte aussi en Économie."
   },
   {
    "id": "env-02",
@@ -394,13 +399,17 @@
    "situation": "De nouveaux parcs éoliens peuvent être autorisés dans un couloir de migration d'oiseaux.",
    "mesure": "Interdire les éoliennes dans ce couloir pour protéger les oiseaux migrateurs.",
    "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre",
     "env_sens": "neutre",
     "ecolo_voie": "renouvelables"
    },
    "axes": {
+    "eco": "-",
     "ecolo": "0"
    },
-   "note": "Deux effets énoncés opposés."
+   "note": "Deux effets énoncés opposés. Choix G : une interdiction ou une norme imposée à des entreprises compte aussi en Économie."
   },
   {
    "id": "env-04",
@@ -485,13 +494,18 @@
    "situation": "Des élevages rejettent leurs effluents près des rivières.",
    "mesure": "Interdire les rejets d'élevage dans les rivières.",
    "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre",
     "env_sens": "protege",
     "ecolo_voie": "nature_agriculture"
    },
    "axes": {
+    "eco": "-",
     "ecolo": "+"
    },
-   "paire": "env-09"
+   "paire": "env-09",
+   "note": "Choix G : une interdiction ou une norme imposée à des entreprises compte aussi en Économie."
   },
   {
    "id": "eco-01",
@@ -590,13 +604,18 @@
    "situation": "Les rejets des usines ne sont punis d'aucune amende.",
    "mesure": "Instaurer une amende pour les usines qui dépassent un seuil de rejet.",
    "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre",
     "env_sens": "protege",
     "ecolo_voie": "regles_sobriete"
    },
    "axes": {
+    "eco": "-",
     "ecolo": "+"
    },
-   "paire": "eco-06"
+   "paire": "eco-06",
+   "note": "Choix G : une interdiction ou une norme imposée à des entreprises compte aussi en Économie."
   },
   {
    "id": "eco-08",
@@ -661,6 +680,147 @@
     "eco": "+"
    },
    "paire": "eco-10"
+  },
+  {
+   "id": "reg-01",
+   "axe": "eco",
+   "situation": "Les entreprises d'ascenseurs n'interviennent qu'après une panne.",
+   "mesure": "Imposer aux entreprises d'ascenseurs un entretien préventif chaque mois.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre"
+   },
+   "axes": {
+    "eco": "-"
+   },
+   "paire": "reg-02"
+  },
+  {
+   "id": "reg-02",
+   "axe": "eco",
+   "situation": "Les entreprises d'ascenseurs doivent faire un entretien préventif chaque mois.",
+   "mesure": "Supprimer cette obligation d'entretien mensuel.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "liberalise",
+    "eco_transfert": "neutre"
+   },
+   "axes": {
+    "eco": "+"
+   },
+   "paire": "reg-01"
+  },
+  {
+   "id": "reg-03",
+   "axe": "eco",
+   "situation": "Un restaurant remplit douze formulaires sanitaires par an.",
+   "mesure": "Ramener à deux le nombre de formulaires exigés des restaurants.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "liberalise",
+    "eco_transfert": "neutre"
+   },
+   "axes": {
+    "eco": "+"
+   },
+   "paire": "reg-04"
+  },
+  {
+   "id": "reg-04",
+   "axe": "eco",
+   "situation": "Un particulier remplit douze formulaires pour obtenir une carte grise.",
+   "mesure": "Ramener à deux le nombre de formulaires exigés des particuliers.",
+   "reponses": {},
+   "axes": {},
+   "paire": "reg-03",
+   "note": "Démarche de particulier : pas une règle pour les entreprises."
+  },
+  {
+   "id": "reg-05",
+   "axe": "eco",
+   "situation": "Les programmes scolaires ne parlent pas des accidents domestiques.",
+   "mesure": "Ajouter une heure de prévention des accidents domestiques aux programmes scolaires, sans heure de cours en plus.",
+   "reponses": {},
+   "axes": {},
+   "paire": "reg-06"
+  },
+  {
+   "id": "reg-06",
+   "axe": "eco",
+   "situation": "Les transporteurs routiers choisissent librement leurs équipements de sécurité.",
+   "mesure": "Obliger les transporteurs routiers à installer un détecteur d'angle mort sur leurs camions.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre"
+   },
+   "axes": {
+    "eco": "-"
+   },
+   "paire": "reg-05"
+  },
+  {
+   "id": "reg-07",
+   "axe": "eco",
+   "situation": "Les associations publient leurs comptes selon des règles légères.",
+   "mesure": "Soumettre les associations aux règles de publication des comptes des partis politiques.",
+   "reponses": {},
+   "axes": {},
+   "paire": "reg-03",
+   "note": "Une association n'est pas une entreprise."
+  },
+  {
+   "id": "reg-08",
+   "axe": "eco",
+   "situation": "Un enfant de douze ans peut s'inscrire sur un réseau social.",
+   "mesure": "Interdire aux moins de quinze ans de s'inscrire sur un réseau social.",
+   "reponses": {
+    "soc_autorite": "renforce",
+    "soc_libertes": "restreint",
+    "soc_egalite": "non"
+   },
+   "axes": {
+    "soc": "+"
+   },
+   "paire": "reg-06",
+   "note": "Règle sur ce que des particuliers peuvent faire, même si la plateforme l'applique."
+  },
+  {
+   "id": "reg-09",
+   "axe": "eco",
+   "situation": "Un pesticide dangereux pour les abeilles est vendu aux agriculteurs.",
+   "mesure": "Interdire ce pesticide.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "encadre",
+    "eco_transfert": "neutre",
+    "env_sens": "protege",
+    "ecolo_voie": "nature_agriculture"
+   },
+   "axes": {
+    "eco": "-",
+    "ecolo": "+"
+   },
+   "paire": "reg-10"
+  },
+  {
+   "id": "reg-10",
+   "axe": "eco",
+   "situation": "Un pesticide dangereux pour les abeilles est interdit aux agriculteurs.",
+   "mesure": "Autoriser de nouveau ce pesticide.",
+   "reponses": {
+    "eco_depense": "inchange",
+    "eco_marche": "liberalise",
+    "eco_transfert": "neutre",
+    "env_sens": "allege",
+    "ecolo_voie": "nature_agriculture"
+   },
+   "axes": {
+    "eco": "+",
+    "ecolo": "-"
+   },
+   "paire": "reg-09"
   }
  ]
 }
