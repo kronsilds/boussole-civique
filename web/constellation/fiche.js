@@ -377,7 +377,7 @@ function slider(k, { value, range, jev, meta, tip, p, programme }) {
   const name = document.createElement("span"), v = creer("b", "sl-val", motAxe(k, value)), axe = axeDepuisFiche(k);
   name.append(axe ? axe.nom : u.title, "\u00a0: ", v);
   v.title = `Note ${fmtAxis(k, value)}, sur une échelle de ${fmtAxis(k, lo)} à ${fmtAxis(k, hi)}`;
-  if (u.exp) { const x = document.createElement("span"); x.className = "badge exp"; x.textContent = "expérimental"; x.title = u.exp; name.append(x); }
+  if (u.exp) { const x = document.createElement("span"); x.className = "badge exp"; x.textContent = "expérimental"; x.title = expAxe(u); name.append(x); }
   const m = document.createElement("span"); m.className = "sl-meta"; for (const x of meta || []) if (x) m.append(x);
   head.append(name, m);
   const track = document.createElement("div"); track.className = "sl-track"; track.style.background = gradientCss(k);

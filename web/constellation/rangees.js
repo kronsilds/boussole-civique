@@ -201,7 +201,7 @@ function dessinerRangees() {
   select.setAttribute("aria-label", `Axe des rangées : ${u.title}, ${nbFr(notees)} propositions notées sur ${nbFr(vus.length)}. Changer d’axe`);
   select.title = aideAxe(k) || "Changer d’axe";
   select.append(creer("span", "axe-bouton-lib", "Axe"), creer("span", "axe-bouton-nom", u.title),
-    creer("span", "axe-bouton-n", `${nbFr(notees)} notées`));
+    creer("span", "axe-bouton-n", `${nbFr(notees)} notées${u.exp ? " · expérimental" : ""}`));
   select.addEventListener("click", () => ouvrirChoixAxe("x", select));
   tete.append(select);
   if (ouvert) {

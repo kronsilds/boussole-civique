@@ -23,6 +23,8 @@ let D, AXES, CANDS, THEMES, MASK = {}, LAST_STARS = [];
 // menu : libellé du menu quand le titre seul ne suffit pas (axe combiné).
 // exp : dimension expérimentale ; la phrase dit pourquoi (menus, pastille à côté du curseur).
 const EXP_REVENU = "Expérimental : les classes de revenu sont la famille de questions la moins fiable (de 55 à 70 % de réponses justes sur les cas disputés relus à la main), et les cinq classes pèsent pareil alors qu’elles regroupent environ 30, 30, 30, 9 et 1 % des ménages.";
+// Version intermédiaire de Q3 : autre règle, autre contrôle (posé par donnees.js).
+const EXP_REVENU_DEUX = "Expérimental : une note n’est donnée que si deux modèles voient un effet dans le même sens. Sur 28 de ces cas relus par une personne, elle a confirmé l’effet 25 fois. Les cinq classes pèsent pareil alors qu’elles regroupent environ 30, 30, 30, 9 et 1 % des ménages.";
 const UI = {
   eco: { title: "Économie", poles: ["Plus d’État", "Plus de marché"], colors: ["red", "blue"],
     aide: "Impôts, dépenses publiques, droit du travail, services publics : la mesure donne-t-elle plus de place à l’État et à la redistribution, ou au marché ?",
@@ -128,4 +130,5 @@ function gradientCss(k) {
 }
 function confWord(c) { return c == null ? "" : c < .4 ? "faible" : c < .65 ? "moyenne" : c < .85 ? "élevée" : "très élevée"; }
 const axisOption = k => { const u = uiOf(k), exp = u.exp ? " (expérimental)" : ""; return u.poles[0] ? `${u.menu || u.title}${exp} : ${u.poles[0]} ↔ ${u.poles[1]}` : (u.menu || u.title) + exp; };
-const aideAxe = k => { const u = uiOf(k); return [u.exp, u.aide].filter(Boolean).join(" "); };
+const expAxe = u => u.exp === EXP_REVENU && revenusDeux() ? EXP_REVENU_DEUX : u.exp;
+const aideAxe = k => { const u = uiOf(k); return [expAxe(u), u.aide].filter(Boolean).join(" "); };

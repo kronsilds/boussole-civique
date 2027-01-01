@@ -2,7 +2,7 @@
 
 Décision d'Olivier : publier Q3 à partir de la notation déjà payée, **avec les revenus**, pour ne pas perdre d'axes ; Q4 continue à part. L'essai A à G et la renotation complète sont gelés.
 
-**État : contrôle des revenus réussi, rien d'activé ni publié.** Aucun appel payant. La base et l'export en service n'ont pas changé. L'export intermédiaire est à part, dans `runs/q3_intermediaire/` (ignoré par git).
+**État : activé dans l'export local le 1er janvier à 12 h 05, sur accord d'Olivier ; rien de publié.** Aucun appel payant. La base n'a pas changé. L'export d'avant est gardé dans `sauvegardes/q3_intermediaire/` (ignoré par git).
 
 ## 1. Revenus
 
@@ -37,7 +37,9 @@ Vus par un seul lecteur : 3 oui sur 6, restés sans note. Trois réserves :
 
 - « Redistribution » nomme parfois un camp là où Olivier voit tous les niveaux de revenu (6 cas). Seuls 8 cas permettaient de juger son sens : 7 accords.
 - « Ménages visés » est retenu avec les autres, sans critère de sens propre : c'est l'axe le moins contrôlé.
-- L'aveugle n'est pas parfait pour le cas 3 : Olivier a demandé où répondre « non concerné », et Claude a indiqué « Non ». Ce cas ne change pas la décision.
+- Cas 3 : Claude a indiqué le bouton « Non » pour « non concerné ». Olivier précise que c'était déjà son avis : la réponse est bien la sienne.
+
+Olivier explique les écarts de camp : il a parfois choisi « tous les niveaux » parce que le texte disait « toutes les familles », ou ne précisait rien. Le type de mesure peut pourtant favoriser un camp, souvent les plus modestes. Il accepte donc ces deux réserves.
 
 **Limites** : trois à quatre candidats ont moins de 10 notes par axe. « Gain ou perte » va dans le même sens pour 19 candidats sur 20, il les départage donc mal.
 
@@ -59,13 +61,13 @@ Non appliqués, car gelés avec A à G : D (Société sans aucun sens, 131 notes
 | Quoi | Qui | Durée |
 |---|---|---|
 | ~~40 cas « argent des ménages »~~ | Olivier | fait le 1er janvier |
-| 11 fiches en révision à valider, une par une | Olivier | environ 15 min |
+| ~~11 fiches en révision~~ : corrigées par GPT Sol le 31 décembre, approuvées par Olivier le 1er janvier | Olivier | fait (décisions `d-001020` à `d-001030`) |
 | Relire Méthode et Coulisses (revenus, limite de l'Économie, règle des deux lecteurs) | Olivier | environ 15 min |
-| Activer, refaire l'export, contrôler la carte et le paquet | Claude, gratuit | après les trois premiers |
+| ~~Activer, refaire l'export, contrôler la carte et le paquet d'essai~~ | Claude | fait le 1er janvier |
 | Accord de publication | Olivier | séparé |
 | Clore le signalement e-0001 (`m-glucksmann-0155`) | après mise en ligne | |
 
-Fiches en révision : `m-philippe-0015`, `m-philippe-0062`, `m-attal-0392`, `m-attal-0399`, `m-attal-0412`, `m-attal-0758`, `m-dupont-aignan-0420`, `m-dupont-aignan-0778`, `m-dupont-aignan-0819`, `m-dupont-aignan-0831`, `m-dupont-aignan-0835`.
+Fiches validées : `m-philippe-0015`, `m-philippe-0062`, `m-attal-0392`, `m-attal-0399`, `m-attal-0412`, `m-attal-0758`, `m-dupont-aignan-0420`, `m-dupont-aignan-0778`, `m-dupont-aignan-0819`, `m-dupont-aignan-0831`, `m-dupont-aignan-0835`.
 
 Le signalement est fondé. Avant Q3, la proposition était placée à 100 vers la droite ; avec Q3, sa position gauche – droite est 0.
 
@@ -81,4 +83,8 @@ python .\q3_intermediaire_2027.py activer --racine . --reponses FICHIER   # acco
 
 Tout tient à un fichier, `donnees/q3_intermediaire_2027.json`. Absent, l'export est celui d'avant. Le retirer et refaire l'export suffit pour revenir en arrière. Une note tombe d'elle-même si le texte ou la lecture de la mesure change.
 
-Contrôles passés : réponses de PPLX identiques au registre et dans la base (0 écart), aucun autre champ modifié dans l'export, essai dans Edge sans erreur, page des 40 cas essayée à 390 px.
+**Piège : refaire l'export avec un Python qui a numpy.** Sans lui, l'export sort sans erreur mais perd « Le même sujet chez d'autres candidats » (7 412 fiches). Le Python ordinaire de ce PC ne l'a pas ; l'essai à blanc l'a montré avant toute écriture.
+
+Contrôle de l'activation : mêmes propositions, et seuls changent les axes de revenu, la mention Économie et trois champs de `meta`. « Expérimental » s'affiche sur la carte, dans les rangées, les menus et la fiche.
+
+Contrôles passés avant l'activation : réponses de PPLX identiques au registre et dans la base (0 écart), aucun autre champ modifié dans l'export, essai dans Edge sans erreur, page des 40 cas essayée à 390 px.

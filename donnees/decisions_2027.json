@@ -10069,5 +10069,104 @@
   "type": "tri",
   "valeur": "publier",
   "motif": "patrimoines et agendas des hauts fonctionnaires : dits nulle part ailleurs"
+ },
+ {
+  "id": "d-001020",
+  "date": "2027-01-01T11:11:17+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0015",
+  "version": 2,
+  "type": "validation",
+  "motif": "Texte et notes mis en coherence par GPT Sol le 31 decembre 2026 ; approuve par Olivier le 1er janvier 2027."
+ },
+ {
+  "id": "d-001021",
+  "date": "2027-01-01T11:11:17+00:00",
+  "auteur": "local",
+  "uid": "m-philippe-0062",
+  "version": 2,
+  "type": "validation",
+  "motif": "Texte et notes mis en coherence par GPT Sol le 31 decembre 2026 ; approuve par Olivier le 1er janvier 2027."
+ },
+ {
+  "id": "d-001022",
+  "date": "2027-01-01T11:11:17+00:00",
+  "auteur": "local",
+  "uid": "m-attal-0392",
+  "version": 2,
+  "type": "validation",
+  "motif": "Texte et notes mis en coherence par GPT Sol le 31 decembre 2026 ; approuve par Olivier le 1er janvier 2027."
+ },
+ {
+  "id": "d-001023",
+  "date": "2027-01-01T11:11:17+00:00",
+  "auteur": "local",
+  "uid": "m-attal-0399",
+  "version": 2,
+  "type": "validation",
+  "motif": "Texte et notes mis en coherence par GPT Sol le 31 decembre 2026 ; approuve par Olivier le 1er janvier 2027."
+ },
+ {
+  "id": "d-001024",
+  "date": "2027-01-01T11:11:17+00:00",
+  "auteur": "local",
+  "uid": "m-attal-0412",
+  "version": 2,
+  "type": "validation",
+  "motif": "Texte et notes mis en coherence par GPT Sol le 31 decembre 2026 ; approuve par Olivier le 1er janvier 2027."
+ },
+ {
+  "id": "d-001025",
+  "date": "2027-01-01T11:11:17+00:00",
+  "auteur": "local",
+  "uid": "m-attal-0758",
+  "version": 2,
+  "type": "validation",
+  "motif": "Texte et notes mis en coherence par GPT Sol le 31 decembre 2026 ; approuve par Olivier le 1er janvier 2027."
+ },
+ {
+  "id": "d-001026",
+  "date": "2027-01-01T11:11:17+00:00",
+  "auteur": "local",
+  "uid": "m-dupont-aignan-0420",
+  "version": 2,
+  "type": "validation",
+  "motif": "Texte et notes mis en coherence par GPT Sol le 31 decembre 2026 ; approuve par Olivier le 1er janvier 2027."
+ },
+ {
+  "id": "d-001027",
+  "date": "2027-01-01T11:11:17+00:00",
+  "auteur": "local",
+  "uid": "m-dupont-aignan-0778",
+  "version": 3,
+  "type": "validation",
+  "motif": "Texte et notes mis en coherence par GPT Sol le 31 decembre 2026 ; approuve par Olivier le 1er janvier 2027."
+ },
+ {
+  "id": "d-001028",
+  "date": "2027-01-01T11:11:17+00:00",
+  "auteur": "local",
+  "uid": "m-dupont-aignan-0819",
+  "version": 2,
+  "type": "validation",
+  "motif": "Texte et notes mis en coherence par GPT Sol le 31 decembre 2026 ; approuve par Olivier le 1er janvier 2027."
+ },
+ {
+  "id": "d-001029",
+  "date": "2027-01-01T11:11:17+00:00",
+  "auteur": "local",
+  "uid": "m-dupont-aignan-0831",
+  "version": 2,
+  "type": "validation",
+  "motif": "Texte et notes mis en coherence par GPT Sol le 31 decembre 2026 ; approuve par Olivier le 1er janvier 2027."
+ },
+ {
+  "id": "d-001030",
+  "date": "2027-01-01T11:11:17+00:00",
+  "auteur": "local",
+  "uid": "m-dupont-aignan-0835",
+  "version": 2,
+  "type": "validation",
+  "motif": "Texte et notes mis en coherence par GPT Sol le 31 decembre 2026 ; approuve par Olivier le 1er janvier 2027."
  }
 ]

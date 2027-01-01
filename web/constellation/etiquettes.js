@@ -646,9 +646,9 @@ function pastilleAxe(cote, parent) {
     "aria-label": `${cote === "x" ? "Axe horizontal" : "Axe vertical"} : ${u.title}. Choisir un autre axe` }, parent);
   el("title", {}, g).textContent = `${aideAxe(k)} Cliquer pour choisir un autre axe ; flèches haut et bas : le précédent, le suivant.`;
   const r = el("rect", { y: -11, height: 22, rx: 11 }, g);
-  const t = el("text", { y: 4.3 }, g); t.textContent = u.title;
+  const nom = u.title + (u.exp ? " (expérimental)" : ""), t = el("text", { y: 4.3 }, g); t.textContent = nom;
   let tw = 0; try { tw = t.getComputedTextLength(); } catch {}
-  const w = (tw || u.title.length * 7.2) + 34;
+  const w = (tw || nom.length * 7.2) + 34;
   setA(r, { x: -w / 2, width: w }); t.setAttribute("x", -w / 2 + 11);
   el("path", { class: "chevron", d: `M${(w / 2 - 17).toFixed(1)} -2l4 4l4 -4` }, g);
   g._w = w;
