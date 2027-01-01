@@ -1189,6 +1189,63 @@ class DonneesTests(Navigateur):
         self.assertIn("n’est pas le passage entouré", texte)
         self.assertEqual(p.js("document.querySelectorAll('.px-passage').length"), 0)
 
+    def _source_du_miroir(self, pdf_source=False):
+        """Deux occurrences d'un même UID : une accroche dans le document lu, le texte exact ailleurs."""
+        import copy
+        uid, candidat, cle = ("m-d-2", "d", "d-abcdef") if pdf_source else ("m-b-2", "b", "b-abcdef")
+        chemin = "/bob/pdf" if pdf_source else "/source-bob"
+        quote = "Creer un impot sur les grandes entreprises du pays" if pdf_source else "Isoler tous les logements du pays en dix ans."
+        url = SITE + chemin
+        def changer(l):
+            base = self.cles["pdf" if pdf_source else "delta"]
+            page = copy.deepcopy(next(x for x in l["pages"] if x["cle"] == base))
+            doc = copy.deepcopy(l["documents"][base])
+            page.update(cle=cle, c=candidat, url=url, titre="Source précise", n=1, s={"impots":1})
+            doc.update(cle=cle, url=url, titre="Source précise", candidat=copy.deepcopy(next(c for c in l["candidats"] if c["id"] == candidat)))
+            ancre = {"q":quote, **({"p":1} if pdf_source else {})}
+            original = next(y for x in l["documents"].values() for y in x["propositions"] if y["id"] == uid)
+            doc["propositions"] = [{**original, "f":[ancre]}]
+            l["pages"].append(page); l["documents"][cle]=doc; l["places"][uid].append(cle)
+            if not pdf_source: l["adresses"]["exemple.invalid"+chemin]=cle
+            l["nombres"]["pages"]+=1; l["nombres"]["propositions"]+=1; l["nombres"]["passages"]+=1
+            next(x for x in l["atlas"]["proposals"] if x["id"]==uid).update(url=url+("#page=1" if pdf_source else ""), page=1 if pdf_source else None, quote=quote, src="Source précise")
+        premier = self.ctx.pages[0]; self.fermer_panneau(premier, Panneau(premier))
+        version = self.nouveau(changer); self.assertEqual(self.actualiser()["actif"],version)
+        page, b, p = self.en_face()
+        # Le choix initial de Dan dans le catalogue peut préférer l'occurrence source ; pour le test, revenir au document à accroche.
+        if pdf_source and b.url != SITE+"/autre":
+            b.goto(SITE+"/autre")
+            self.attendre(lambda: "garde" in (self.traces(b).get("m-d-2") or (None,""))[1], page)
+        cible, reste, autre_cote = (b, page, "B") if pdf_source else (page,b,"A")
+        self.attendre(lambda: p.js(f"!!document.querySelector('.fiche-source a[data-cadre={autre_cote}]')"),page)
+        self.assertIn("n’est pas le passage entouré",p.js("document.querySelector('#detail').innerText"))
+        self.assertEqual(p.js("getComputedStyle(document.querySelector('.detail-head button.fil-lien.px-lien-atlas'),'::after').alignSelf"),"center")
+        onglets=set(self.ctx.pages); reste_url=reste.url
+        p.js(f"document.querySelector('.fiche-source a[data-cadre={autre_cote}]').click()")
+        self.attendre(lambda: ('lecteur.html' in cible.url and 'page=1' in cible.url) if pdf_source else cible.url==url,page)
+        cible.bring_to_front(); reste.bring_to_front()
+        if pdf_source:self.attendre(lambda: cible.locator(f'.pg-trace.garde[data-id="{uid}"]').count(),reste)
+        else:self.attendre(lambda: "garde" in (self.traces(cible).get(uid) or (None,""))[1],reste)
+        self.assertEqual(set(self.ctx.pages),onglets); self.assertEqual(reste.url,reste_url)
+        self.assertTrue(p.js("!!document.querySelector('[aria-label=\"Quitter le miroir\"]')"))
+        self.assertNotIn("n’est pas le passage entouré",p.js("document.querySelector('#detail').innerText"))
+        self.assertEqual(self.erreurs,[])
+
+    def test_source_alternative_html_ouvre_dans_a(self):
+        self._source_du_miroir()
+
+    def test_source_alternative_pdf_ouvre_dans_b(self):
+        self._source_du_miroir(pdf_source=True)
+
+    def test_source_alternative_non_cataloguee_garde_lien_externe(self):
+        def changer(l):next(x for x in l["atlas"]["proposals"] if x["id"]=="m-b-2").update(url="https://inconnu.invalid/autre",quote="Phrase non cataloguée.")
+        premier=self.ctx.pages[0]; self.fermer_panneau(premier,Panneau(premier))
+        version=self.nouveau(changer); self.assertEqual(self.actualiser()["actif"],version); page,b,p=self.en_face()
+        self.attendre(lambda: p.js("document.querySelector('.pg-cote .fiche-source a[href]')?.href") == "https://inconnu.invalid/autre",page)
+        self.assertEqual(p.js("document.querySelector('.pg-cote .fiche-source a[href]').href"),"https://inconnu.invalid/autre")
+        self.assertEqual(p.js("document.querySelector('.pg-cote .fiche-source a[href]').target"),"_blank")
+        self.assertFalse(p.js("!!document.querySelector('.pg-cote .fiche-source a[data-cadre]')"))
+
     def test_un_refus_n_est_pas_retelecharge_a_chaque_heure(self):
         def faux(l): l["nombres"]["fiches"] += 1
         self.nouveau(faux); self.actualiser(); self.vues.clear()

@@ -448,7 +448,7 @@
     resumeDetail(box, q);
     const places = x && p.V?.places[x.id] || [], visible = p.V?.contours !== false && places.length > 0 && places.every(r => r === null);
     const meme = q.quote && x && serre(x.f.map(f => f.q).join(" ")).includes(serre(q.quote));
-    if (!visible || !meme) extraitDetail(box, q);
+    if (!visible || !meme) extraitDetail(box, q, false, p);
     lectureDetail(box, q);
     // Sans comparaison classée, conserver les positions individuelles, sans simuler un accord.
     if (!rel) {
@@ -461,13 +461,40 @@
     }
     caracteristiquesDetail(box, q);
   }
-  extraitDetail = (box, q, replier = false) => {
-    const p = (enMiroir() ? [A, B] : [SEUL]).find(p => p.page?.candidat.id === q.c), x = de(p, q.id), tout = creer("div");
+  // Une source qui porte réellement la citation peut remplacer le document du même candidat,
+  // mais uniquement si ce document et cette mesure sont présents dans le lot autorisé.
+  function sourceDansCadre(box, p, q) {
+    if (!enMiroir() || !p?.page || p.page.candidat.id !== q.c || !q.url) return;
+    const cle = NavigationPDF.cle(q.url), cles = INDEX.propositions[q.id] || [];
+    if (!cle) return;
+    const matches = TOUTES.filter(d => d.c === q.c && cles.includes(d.cle) && Coffre.connue(d) && NavigationPDF.cle(d.url) === cle);
+    if (matches.length !== 1) return; // source absente ou ambiguë : garder le vrai lien externe
+    const d = matches[0];
+    if (p.page.cle === d.cle) return; // le document source est déjà ouvert dans ce côté
+    const a = box.querySelector(".fiche-source a[href]"); if (!a) return;
+    const miroir = MIROIR, tab = p.tab, avant = p.page.cle, cote = p.cote;
+    const adresse = d.pdf ? NavigationPDF.lecteur(d, q.url, q.page, COFFRE.version) : q.url;
+    const valide = () => enMiroir() && MIROIR === miroir && p.tab === tab && p.page?.cle === avant;
+    a.href = adresse; a.dataset.cadre = cote; a.title = `Ouvrir la citation d’origine dans ${cote} (Ctrl+clic : autre onglet)`;
+    a.append(creer("span", "px-source-cadre", `en ${cote}`));
+    a.addEventListener("click", async e => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !valide()) return;
+      e.preventDefault();
+      const page = await lirePage(d.cle), x = page?.propositions.find(x => x.id === q.id);
+      if (!valide() || !x) return; // ne pas piloter un autre contexte après un chargement asynchrone
+      // Même onglet, même miroir. Garde explicite dans le document source, pas de rapprochement deviné.
+      quitter(p); p.attendu = x.id; p.saut = x.id; p.fait = ""; dessiner();
+      await chrome.tabs.update(tab, { url: adresse }).catch(console.warn);
+    });
+  }
+  extraitDetail = (box, q, replier = false, cadre = null) => {
+    const p = cadre || (ici().page?.candidat.id === q.c ? ici() : (enMiroir() ? [A, B] : [SEUL]).find(p => p.page?.candidat.id === q.c)), x = de(p, q.id), tout = creer("div");
     extraitCarte(tout, q);
     if (!p?.V || !x || !q.quote) return void extraitCarte(box, q, replier);
     const raisons = p.V.places[x.id] || [], manque = raisons.find(Boolean), entier = raisons.length > 0 && raisons.every(r => r === null);
     const meme = serre(x.f.map(f => f.q).join(" ")).includes(serre(q.quote)), lieu = enMiroir() ? `dans ${p.cote}` : "dans la page";
     if (!entier || !meme) {
+      sourceDansCadre(tout, p, q);
       box.append(...tout.childNodes);
       if (entier) box.append(creer("p", "pg-avis", `Cette citation n’est pas le passage entouré ${lieu} : la proposition s’appuie sur plusieurs passages.`));
       else if (manque && enMiroir() && !LU) box.append(creer("p", "pg-avis", `${trouvee(p, x) ? "Contour partiel" : "Sans contour"} ${lieu} : ${RAISONS[manque] || RAISONS.absent}.`));

@@ -36,7 +36,7 @@ def remplacer(s, avant, apres):
 def adapter(fichiers: dict[str, bytes]) -> dict[str, bytes]:
     p = dict(fichiers)
     m = json.loads(p["manifest.json"])
-    assert m["manifest_version"] == 3 and m["version"] in ("1.2.2", "1.2.3")
+    assert m["manifest_version"] == 3 and m["version"] in ("1.2.2", "1.2.3", "1.2.4")
     m.pop("minimum_chrome_version")
     m["permissions"] = [x for x in m["permissions"] if x != "sidePanel"]
     m.pop("side_panel")

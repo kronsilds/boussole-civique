@@ -6,7 +6,7 @@
 |---|---|---|
 | **P0 · Production** | Aucune condition de publication Q3 en attente ; surveiller les régressions et la mémoire. | Corriger les anomalies confirmées sans renotation générale. |
 | **P1 · Q4** | Confirmer sur des textes réels les clarifications, puis découvrir et tester les modules par sujet. | Ne pas généraliser les pilotes, préserver la réserve indépendante. |
-| **P1 · Extension** | Tester la 1.2.3, actualiser les captures Store ; préparer les dépôts. | Soumission et inscription aux stores sur accord distinct. |
+| **P1 · Extension** | Tester la 1.2.4, actualiser les captures Store ; préparer les dépôts. | Soumission et inscription aux stores sur accord distinct. |
 | **P2 · En parallèle** | Poursuivre les relectures, la veille et les essais des parcours en ligne. | Refaire les contrôles concernés si une correction change l’export. |
 
 [Publication Q3](#publication-q3) · [Données](#données) · [Veille](#veille) · [Interface](#interface) · [Exploitation](#exploitation) · [Méthode](#méthode) · [Décisions durables](#décisions-durables) · [Index](#index)
@@ -62,7 +62,7 @@
 
 ### P1 · Programmes annotés et extension
 
-- **Programmes annotés** : bêta Chrome/Edge 1.2.1 disponible, lot JSON Q3 distant ; 1.2.3 (consentement local, comparateur enrichi, dernière interface Astra) assemblée ; tests Chromium réussis, pilote Firefox assemblé à retester. Aucun nouveau dépôt ; actualiser les captures avant validation stores. [Journal 33](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md) · [Guide extension](docs/notes/extension_2027.md).
+- **Programmes annotés** : bêta Chrome/Edge 1.2.1 disponible, lot JSON Q3 distant ; 1.2.4 (consentement local, comparateur enrichi, source dans A/B et dernière interface Astra) assemblée ; 71 tests Chromium réussis, pilote Firefox assemblé à retester. Aucun nouveau dépôt ; actualiser les captures avant validation stores. [Journal 33](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md) · [Guide extension](docs/notes/extension_2027.md).
 
 ## Exploitation
 
