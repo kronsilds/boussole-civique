@@ -311,6 +311,7 @@ class Panneau:
 
 
 class Navigateur(Dossier):
+    ACTIVER = True
     """Un navigateur ou l'extension est chargee, sur un site fabrique."""
     @classmethod
     def setUpClass(cls):
@@ -336,6 +337,15 @@ class Navigateur(Dossier):
         cls.ctx.on("request", lambda r: cls.demandes.append(r.url))
         octets = pdf(*X.PAGES)
         cls.ctx.route(re.compile("^https:"), lambda r: r.fulfill(content_type="application/pdf", body=octets) if r.request.url.endswith("/pdf") else r.fulfill(content_type="text/html; charset=utf-8", body=CORPS if r.request.url.endswith("/web") else AUTRE if r.request.url.endswith("/autre") else X.DELTA))
+        if cls.ACTIVER:
+            if not cls.ctx.service_workers: cls.ctx.wait_for_event("serviceworker")
+            worker = cls.ctx.service_workers[0]
+            if not worker.evaluate("Coffre.active()"):
+                # Première utilisation réelle : l'accord se donne depuis le popup, pas en modifiant le stockage du navigateur.
+                pop = cls.ctx.new_page(); pop.goto(worker.url.rsplit("/",1)[0]+"/pages.html")
+                pop.get_by_role("button", name="J’accepte et j’active l’analyse locale").click()
+                pop.locator("#liste section").first.wait_for(); pop.close()
+
 
     def ouvrir(self, chemin="/web"):
         page = self.ctx.new_page()
@@ -415,6 +425,38 @@ class Navigateur(Dossier):
         self.attendre(p.ouvert, page)
         self.attendre(lambda: p.js("!!document.querySelector('#detail .detail-head h2, #detail .detail-head h3')"), page)
         return p.js("document.querySelector('#detail').innerText")
+
+
+class ActivationTests(Navigateur):
+    ACTIVER = False
+
+    def test_activation_explicite_et_retrait_sans_trace_de_lecture(self):
+        page=self.ctx.new_page(); self.addCleanup(page.close); page.goto(SITE+"/web")
+        pop=self.ctx.new_page(); self.addCleanup(pop.close); pop.goto(f"chrome-extension://{self.identifiant()}/pages.html")
+        pop.get_by_role("button",name="J’accepte et j’active l’analyse locale").wait_for()
+        worker=self.ctx.service_workers[0]
+        # Même un appel manuel de vérification ne doit rien déclencher avant l'accord.
+        self.assertFalse(worker.evaluate("Coffre.active()"))
+        self.assertTrue(pop.evaluate("chrome.runtime.sendMessage({quoi:'actualiser'})"))
+        self.assertFalse(worker.evaluate("Coffre.etat().then(e=>!!e?.essai)"))
+        self.assertEqual(page.locator("atlas-porte,atlas-contours").count(),0)
+        pop.get_by_role("button",name="J’accepte et j’active l’analyse locale").click(); pop.locator("#liste section").first.wait_for()
+        self.attendre(lambda:page.locator("atlas-porte").count() and page.locator("atlas-contours").count(),page)
+        self.assertTrue(worker.evaluate("Coffre.active()"))
+        pop.reload(); pop.locator("#liste section").first.wait_for()
+        pop.get_by_role("button",name="Désactiver l’analyse locale").click()
+        pop.get_by_role("button",name="J’accepte et j’active l’analyse locale").wait_for()
+        self.attendre(lambda:not page.locator("atlas-porte,atlas-contours").count(),page)
+        self.assertFalse(worker.evaluate("Coffre.active()"))
+        self.assertEqual(worker.evaluate("Coffre.etat().then(e=>e.activation)"),0)
+        page.reload(); page.wait_for_timeout(600); self.assertEqual(page.locator("atlas-porte,atlas-contours").count(),0)
+
+    def test_lecteur_et_panneau_inactifs(self):
+        for nom in ["lecteur.html?cle="+self.cles['pdf'],"panneau.html"]:
+            p=self.ctx.new_page();self.addCleanup(p.close);p.goto(f"chrome-extension://{self.identifiant()}/"+nom)
+            p.get_by_role("button",name="J’accepte et j’active l’analyse locale").wait_for()
+            self.assertEqual(p.locator(".pg-page, #detail").count(),0)
+            self.assertFalse(any(u.endswith('/pdf') for u in self.demandes))
 
 
 class SiteTests(Navigateur):
@@ -901,9 +943,10 @@ class SiteTests(Navigateur):
         self.assertEqual(p.js("document.querySelector('.px-pied a').href"), ATLAS + EX.PC.CONFIDENTIALITE)
         self.assertEqual(p.js("(async () => [localStorage.length, sessionStorage.length, document.cookie, (await indexedDB.databases()).map(b => b.name).join(), (await caches.keys()).length, typeof chrome.storage])()"),
                          [0, 0, "", "atlas", 0, "undefined"])
-        # dans le coffre, des donnees publiques et deux heures : rien de la page visitee ni de ce qui a ete choisi
+        # dans le coffre, des donnees publiques, deux heures et l’accord explicite : rien de la page visitee ni de ce qui a ete choisi
         etat = p.js("Coffre.etat()")
-        self.assertLessEqual(set(etat), {"schema", "actif", "precedent", "date", "source", "embarque", "refusee", "essai", "verifie", "erreur"})
+        self.assertLessEqual(set(etat), {"schema", "actif", "precedent", "date", "source", "embarque", "refusee", "essai", "verifie", "erreur", "activation"})
+        self.assertEqual(etat["activation"], 1)
         self.assertNotIn("m-b-2", json.dumps(etat))
 
 

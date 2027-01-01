@@ -54,14 +54,14 @@ TITRES = {"attalpresident.fr/programme/france-puissante": "Une France puissante"
 MEDIAS = {"lcp.fr"}   # un media, pas le site d'un candidat : seulement ses pages connues
 SORTIE, ATLAS = "runs/extension_atlas", "http://127.0.0.1:8032"
 PUBLIQUE = "runs/extension_atlas_publique"
-NOM_PUBLIC, VERSION = "Atlas des programmes 2027", "1.2.1"
+NOM_PUBLIC, VERSION = "Atlas des programmes 2027", "1.2.2"
 NOM = f"{NOM_PUBLIC} (essai)"
 DESCRIPTION = "Entoure, sur les sites des candidats à la présidentielle, les propositions relevées par l'Atlas. N'envoie rien de vos lectures."   # 132 signes au plus
 EXPORT = "donnees/donnees_interface_2027.json"
 MOTS = 44   # lettres gardees de chaque cote d'une citation ambigue : ancrage.js en compare 40
 COMMUNS = RL.SCRIPTS   # ancrage, formes, finition, agent
 PDFJS = Path("web/programme_direct") / PG.PDFJS
-SCRIPTS_LECTEUR = ("adresse.js", "coffre.js", "pdf/ancrage.js", "atlas/programme_formes.js", "pdf/contours.js", "pdf/pdf.js", "porte.js", "lecteur.js")
+SCRIPTS_LECTEUR = ("adresse.js", "coffre.js", "activation.js", "pdf/ancrage.js", "atlas/programme_formes.js", "pdf/contours.js", "pdf/pdf.js", "porte.js", "lecteur.js")
 FEUILLES_LECTEUR = ("couleurs.css", "atlas/polices.css", "atlas/programme.css", "pdf/contours.css", "pdf/direct.css", "lecteur.css")
 SCRIPTS_FICHE = tuple(s for s in PG.SCRIPTS if not s.startswith("programme_") and s != "programme.js") + ("programme_liens.js", "programme_miroir.js")
 FEUILLES_FICHE = (*PG.FEUILLES, "programme.css")
@@ -135,7 +135,7 @@ def contenu() -> str:
 def panneau(pictos: dict[str, str]) -> str:
     symboles = "".join(f'<symbol id="pi-{PC.e(t)}" viewBox="0 0 24 24">{d}</symbol>' for t, d in pictos.items())
     feuilles = "".join(f'<link rel="stylesheet" href="{f}">\n' for f in ("couleurs.css", *(f"atlas/{f}" for f in FEUILLES_FICHE), "panneau.css"))
-    scripts = "".join(f'<script src="{s}" defer></script>\n' for s in ("adresse.js", "coffre.js", "navigation.js", *(f"atlas/{s}" for s in SCRIPTS_FICHE), "panneau.js"))
+    scripts = "".join(f'<script src="{s}" defer></script>\n' for s in ("adresse.js", "coffre.js", "activation.js", "navigation.js", *(f"atlas/{s}" for s in SCRIPTS_FICHE), "panneau.js"))
     return (f'<!doctype html>\n<html lang="fr" data-habillage="encre-papier">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width">\n{RESERVE}\n'
             f'<title>Fiche de l’Atlas des programmes</title>\n{feuilles}{scripts}</head>\n<body>\n'
             f'<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{symboles}</svg>\n</body>\n</html>\n')

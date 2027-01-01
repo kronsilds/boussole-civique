@@ -27,6 +27,7 @@ function message(titre, textes, ...actions) {
 const original = () => vers("Ouvrir le PDF sans contours", DOC.page.url);
 
 (async () => {
+  if (!(await Activation.verifier())) return;
   document.body.append(TETE, CORPS);
   try { if (!/^[a-z0-9-]{3,60}$/.test(CLE)) throw 0; const a = await Coffre.pret(VOULUE); DOC.page = { ...(await a.part(`page:${CLE}`)), version: a.version }; DOC.origines = Coffre.origines(DOC.page.url); if (!DOC.origines.length) throw 0; }
   catch { return message("Document inconnu", ["L’Atlas n’a pas de PDF à cette adresse."]); }

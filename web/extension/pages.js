@@ -2,6 +2,8 @@
 // La fenêtre du bouton : les pages que l'Atlas sait annoter, rangées par candidat. Un lien mène au vrai site.
 // ATLAS vient d'adresse.js, écrit à l'assemblage ; les données, du coffre (coffre.js).
 (async () => {
+  if (!(await Activation.verifier())) return;
+  document.body.append(Activation.desactiver());
   document.getElementById("confidentialite").href = `${ATLAS}/extension/confidentialite`;
   const PEU = 3;   // pages montrées d'abord par candidat
   const coffre = await Coffre.pret(), { pages: toutes, candidats, date, sans_contour: absentes = [] } = await coffre.part("index"), pages = toutes.filter(Coffre.connue), hors = toutes.length - pages.length;

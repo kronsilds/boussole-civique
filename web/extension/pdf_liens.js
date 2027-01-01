@@ -2,10 +2,10 @@
 // La demande part du clic du visiteur, uniquement pour une URL PDF du catalogue public.
 // Pas de requête HEAD, pas de permission réseau en plus, pas de changement dans les liens inconnus.
 (() => {
-  let index = null;
-  const actualiser = () => chrome.runtime.sendMessage({ quoi: "pdfs" }).then(i => { if (i) index = i; }).catch(() => {});
+  let index = null, revision = 0;
+  const actualiser = () => { const r = ++revision; return chrome.runtime.sendMessage({ quoi: "pdfs" }).then(i => { if (r === revision) index = i || null; }).catch(() => {}); };
   actualiser();
-  chrome.runtime.onMessage.addListener((m, qui) => { if (qui.id === chrome.runtime.id && m?.quoi === "donnees") actualiser(); });
+  chrome.runtime.onMessage.addListener((m, qui) => { if (qui.id !== chrome.runtime.id) return; if (m?.quoi === "donnees") actualiser(); if (m?.quoi === "activation_modifiee") { if (m.oui) actualiser(); else { revision++; index = null; } } });
   function clic(e) {
     if (!index || !e.isTrusted || e.defaultPrevented || e.altKey || e.shiftKey || ![0, 1].includes(e.button)) return;
     if (e.type === "click" && e.button !== 0 || e.type === "auxclick" && e.button !== 1) return;

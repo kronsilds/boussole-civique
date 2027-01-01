@@ -4,6 +4,7 @@
 // comparaison de deux passages : ces scripts sont repris tels quels, rien n'est recopié. Le panneau appartient à une fenêtre ; ses contextes appartiennent chacun à un onglet ou à une paire miroir. Il ne parle
 // qu'aux portes (porte.js) des onglets qu'il montre, et ses liens ouvrent l'Atlas dans un autre onglet.
 (async () => {
+  if (!(await Activation.verifier())) return;
   const RAISONS = { ambigu: "les mêmes mots figurent plusieurs fois, sans rien autour qui les distingue", modifie: "le passage a changé : ce qui l’entoure est là, pas ses mots",
     decoupe: "les mêmes lettres y sont, mais pas les mêmes mots", absent: "citation introuvable dans la page d’aujourd’hui",
     attente: "recherche en cours", sans_texte: "page de PDF sans texte lisible, sans doute une image", incline: "texte incliné", sans_trace: "le PDF contient ces mots, mais rien ne s’en voit sur la page" };

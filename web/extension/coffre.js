@@ -18,6 +18,14 @@ const Coffre = (() => {
   }
   const lire = async cle => attendre((await ouvrir()).transaction("lots").objectStore("lots").get(cle));
   const etat = async () => (await lire("etat")) || null;
+  // L'accord reste sur l'appareil : il ne contient ni adresse ni identifiant et survit aux mises à jour du lot.
+  const active = async () => { try { return (await etat())?.activation === 1; } catch { return false; } };
+  async function activer(oui) {
+    const t = (await ouvrir()).transaction("lots", "readwrite"), s = t.objectStore("lots");
+    const fini = new Promise((ok, non) => { t.oncomplete = () => ok(!!oui); t.onabort = t.onerror = () => non(t.error); });
+    const e = (await attendre(s.get("etat"))) || {};
+    s.put({ ...e, activation: oui ? 1 : 0 }, "etat"); return fini;
+  }
   // Un lot en parties : reconnaître une page ne demande pas de relire toutes les fiches.
   const parties = lot => new Map([["index", { adresses: lot.adresses, candidats: lot.candidats, pages: lot.pages, date: lot.date, sans_contour: lot.sans_contour || [] }], ["miroir", { sujets: lot.sujets, propositions: lot.places }], ["atlas", lot.atlas],
     ...Object.entries(lot.documents).map(([cle, d]) => [`page:${cle}`, d])]);
@@ -55,5 +63,5 @@ const Coffre = (() => {
   const adresseDe = d => (d.pdf ? moi(`lecteur.html?cle=${d.cle}`) : d.url);
   const raisonContour = r => ({ source_non_preparee: "Source non préparée pour l’extension", ancrage_non_verifie: "Passage non situé dans le document préparé", citation_modifiee: "Citation modifiée depuis la préparation", hors_catalogue: "Document hors du catalogue courant de l’extension" })[r] || "Aucun contour préparé";
   const jour = iso => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).replace(/^1 /, "1er ") : "");
-  return { SCHEMA, attendre, ouvrir, lire, etat, parties, recevoir, degonfler, embarque, acces, pret, origines, connue, adresseDe, jour, raisonContour };
+  return { SCHEMA, attendre, ouvrir, lire, etat, active, activer, parties, recevoir, degonfler, embarque, acces, pret, origines, connue, adresseDe, jour, raisonContour };
 })();
