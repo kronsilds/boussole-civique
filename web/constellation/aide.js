@@ -45,19 +45,19 @@ const AIDE_INTERFACE = [
   [".sj-conseil", "Un axe mieux adapté", "Peu de propositions de cette sélection sont notées sur l’axe affiché. Celui-ci en place davantage."],
   [".fs-groupe", "Un sujet de la fiche", "Le nombre compte les propositions du candidat sur ce sujet. Un clic les déplie ; « Comparer » montre les autres candidats sur le même sujet."],
   [".sj-point.sel", "La proposition ouverte", "Un anneau noir la cerne tant que sa fiche est ouverte."],
-  [".sj-point", "Une proposition", "Un point par proposition. Un clic ouvre sa fiche."],
+  [".sj-point", "Une proposition", () => TOUCH ? "Chaque point représente une proposition. Touchez à nouveau pour ouvrir sa fiche." : "Un point par proposition. Un clic ouvre sa fiche."],
   [".sj-reperes", "Un seul axe", "Le nombre près de l’axe compte les propositions notées sur cet axe parmi la sélection. Celles sans note se rangent à droite, hors axe."],
   ["#rangeesView", "Rangées", "Une rangée par candidat. L’étoile marque sa position sur l’axe ; un thème ouvert, puis un sujet, prennent sa place au centre de leurs propositions. Le nombre près du nom compte ses propositions dans la sélection."],
   ["#sujetsBtn", "Sujets", "Ouvre la liste des sujets précis (nucléaire, loyers…) : en choisir un ne garde que les propositions qui en parlent."],
   [".rattachees", "Autres passages de ses documents", "La même mesure répétée ailleurs par ce candidat, ou une partie de cette mesure. Chaque passage garde sa citation et sa source ; l’ensemble ne compte qu’une fois."],
   [".voisins-props", "Le même sujet ailleurs", "Les propositions les plus proches par le sens chez d’autres candidats : le même sujet, pas forcément le même avis."],
   [".vue-etoiles", "Candidats ou + thèmes", "« Candidats » ne montre qu’une étoile par candidat ; « + thèmes » ajoute les pastilles de thème de tous."],
-  [".zoomctl", "Zoom", "Rapprocher, éloigner, ou revenir au cadrage de départ. On déplace aussi la carte en la faisant glisser. Touche V maintenue : toute la carte, le temps de situer la proposition survolée ; un appui bref garde cette vue."],
+  [".zoomctl", "Zoom", () => TOUCH && UNE_COLONNE.matches ? "En plein écran, glissez pour déplacer la carte et pincez pour zoomer. « Recadrer » revient à la vue de départ." : "Glissez pour déplacer la carte. « Recadrer » revient à la vue de départ. Maintenez V pour voir toute la carte ou appuyez brièvement pour garder cette vue."],
   [".cmp-bandeau", "Candidats choisis", "Les candidats choisis ; à deux ou trois, chacun prend une couleur distincte. On en retire, on en ajoute ou on affiche tout ici."],
   [".fil-ariane", "Où l’on est", "Toujours dans cet ordre : le thème (disque et dessin), le sujet (rond et nombre de propositions), le candidat (étoile), la proposition (point). Un clic sur un niveau l’ouvre : un thème ou un sujet chez tous les candidats, un candidat avec tous ses thèmes. La première entrée referme tout."],
   ["#crumbs", "La carte", "Cette ligne dit ce que montre la carte, et porte les boutons pour changer les marques ou le cadrage."],
   ["#vues", "Vues et partage", "Des exemples pour les trois affichages, vos vues enregistrées dans ce navigateur et le lien à partager."],
-  [".recherche", "Recherche", "« Mots » garde les propositions qui contiennent les mots tapés. « Sens », après Entrée, garde celles qui parlent du même sujet, même autrement dites. La carte et la liste suivent."],
+  [".recherche", "Recherche", "Saisissez un mot ou une question et validez avec Entrée ou la loupe. L’Atlas cherche vos mots, puis peut ajouter des propositions formulées autrement."],
   ["#candsBtn", "Candidats", "Ouvre la liste des candidats, à côté de la carte : un clic en choisit un, deux ou trois choisis se comparent."],
   ["#themesBtn", "Thèmes", "Ouvre la liste des thèmes : seuls les thèmes choisis comptent dans la carte et dans la position des candidats."],
   ["#choixPanneau", "Choisir", "Un clic choisit, un second retire ; rien de choisi veut dire tous. Au survol, ce que désigne la ligne ressort sur la carte."],
@@ -65,7 +65,7 @@ const AIDE_INTERFACE = [
   ["#masked", "Noms masqués", "Cache les noms et les couleurs pour comparer les positions sans savoir qui est qui."],
   ["#viewToggle", "Carte ou liste", "La liste donne les mêmes données dans un tableau à trier."],
   ["#themeToggle", "Clair ou sombre", "Change l’habillage de la page, pas les données."],
-  ["#chercherBtn", "Chercher", "Ouvre le champ de recherche. « Mots » garde les propositions qui contiennent les mots tapés ; « Sens », après Entrée, celles qui parlent du même sujet."],
+  ["#chercherBtn", "Chercher", "Ouvre le champ de recherche. Validez avec Entrée ou la loupe."],
   ["#reglagesBtn", "Filtres", "Ouvre la recherche, le partage et les réglages de la vue."],
   [".field:has(#axisX), .field:has(#axisY)", "Choisir les axes", "Ce que la carte montre de gauche à droite et de bas en haut. On les change aussi en cliquant leur titre sur la carte, avec les flèches haut et bas quand ce titre a le focus, ou depuis une fiche, en cliquant le nom d’un axe."],
   [".field:has(#axisHalo)", "Halo", "Le halo autour d’une pastille : plus il est grand, plus la valeur choisie ici est forte."],
@@ -77,8 +77,8 @@ const AIDE_INTERFACE = [
   ["#notice", "Avertissement", "Les positions viennent de notes produites par des modèles à partir des textes, sans le nom des candidats."],
   [".pagenav", "Les pages du site", "Avertissement, Méthode, Coulisses, Journal, Sources : d’où viennent les données, et ce qu’elles ne disent pas."],
   ["#detail .fiche-texte", "Le résumé", "La proposition en une ou deux phrases. La ligne au-dessus dit qui l’a écrit quand on le sait : un modèle, ou la campagne. Les mots exacts du document sont dans l’extrait, dessous."],
-  ["#detail .fiche-statut", "Relecture", "Dit si une validation humaine est enregistrée pour cette version de la proposition. Le classement par sujet n’est pas concerné."],
-  ["#detail .fiche-repli", "Détail de l’analyse", "Ce que demande la mesure, ses autres axes et la façon dont les modèles l’ont lue. Un clic déplie les explications."],
+  ["#detail .fiche-lecture", "Qui a vérifié la proposition ?", "Ouvrez les repères pour distinguer l’accord des modèles, l’arbitrage et la relecture humaine. Les réponses aux questions du sujet sont classées séparément."],
+  ["#detail .fiche-repli", "Détail de l’analyse", "Ce que demande la mesure et ses autres axes. Un clic déplie les explications."],
   ["#detail blockquote", "L’extrait", "Les mots exacts du document. Le document peut parler du candidat à la troisième personne : ce n’est pas toujours lui qui s’exprime."],
   ["#detail .fiche-source .vers-document", "Lire le passage dans son document", "Ouvre le document à cet endroit, avec la citation entourée par l’Atlas. « Document d’origine » mène au site où il a été publié ; « Sur la carte » ramène ici."],
   ["#detail a[href^='http']", "La source", "Le document d’où vient la citation, sur le site où il a été publié."],
@@ -158,7 +158,7 @@ function montrerAide(vue) {
   const corps = document.createElement("div"); corps.setAttribute("aria-live", "polite");
   const h = document.createElement("h2"); h.className = "visite-titre"; h.textContent = vue ? vue.titre : "Montrez ce qui vous intrigue";
   const t = document.createElement("p"); t.className = "visite-texte";
-  t.textContent = vue ? vue.texte : (TOUCH ? "Un premier toucher explique, un second agit. Glisser et pincer déplacent la carte comme d’habitude."
+  t.textContent = vue ? vue.texte : (TOUCH ? "Touchez une fois pour comprendre, une seconde fois pour agir."
     : "Survolez un élément : il s’encadre et s’explique. Cliquez pour agir, comme d’habitude. Échap pour fermer.");
   corps.append(h, t);
   b.append(tete, corps);

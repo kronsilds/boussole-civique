@@ -414,7 +414,9 @@ button.fs-nom[aria-expanded="true"]::after { transform: rotate(45deg); }
 #panneaux .settings-contenu select { font-size: 13px; font-weight: 400; }
 #panneaux .icone-btn { border-radius: 10px; }
 .axe-pop .axe-pop-liste { overflow-y: auto; }
-.axe-pop .axe-aide { max-height: 25vh; overflow-y: auto; }
+/* La hauteur réservée ne varie pas au survol : le menu ouvert au-dessus du bouton ne saute plus. */
+.axe-pop .axe-aide { height: min(7.5rem, 22vh); min-height: 0; max-height: none; box-sizing: border-box;
+  flex: 0 0 auto; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; }
 .vues-groupes summary { cursor: pointer; margin: 8px 0 4px; }
 .vues-groupes summary svg { margin-inline: 5px 8px; vertical-align: middle; }
 .vues-groupes summary span { float: right; }
@@ -587,4 +589,111 @@ circle.repere-ouvert { stroke: var(--text-primary) !important; stroke-width: 2.4
   #detail .fiche-repli[open] > summary { padding-block: 6px; }  /* fermé, son aperçu lui donne déjà deux lignes */
   #detail .fiche-fermer { width: 44px; height: 44px; top: 0; right: 0; }
   #detail .detail-head h3.fil-titre { margin-right: 40px; }
+}
+
+/* Fiche : les repères se lisent d'un coup d'œil, leur portée se déplie au clavier ou au doigt. */
+.detail .fiche-lecture, .detail .fiche-citation { margin: 4px 0; }
+.detail .fiche-lecture > summary { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; list-style: none; }
+.detail .fiche-lecture > summary::-webkit-details-marker { display: none; }
+.detail .fiche-lecture > summary::after { content: ""; width: 6px; height: 6px; margin: 0 5px 3px auto;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.detail .fiche-lecture[open] > summary::after { transform: rotate(225deg); margin-block: 4px 0; }
+.detail .fiche-lecture > summary, .detail .fiche-citation > summary { margin: 0; color: var(--text-secondary); }
+.lecture-label { display: inline-flex; gap: 4px; align-items: center; color: var(--text-secondary); }
+.lecture-label:is(.validee, .accord), .sj-repartition li.ici { color: var(--text-primary); font-weight: 600; }
+.lecture-label:is(.en_revision, .non_reprise, .attention), .detail .sj-ambigu > summary {
+  background: var(--warn-bg); color: var(--warn-text); padding-inline: 6px; border-radius: 6px; }
+.lecture-label .picto-mot, .sj-ambigu .picto-mot { color: inherit; }
+.sj-ambigu .picto-mot { margin-right: 5px; vertical-align: middle; }
+.detail .sl-meta button:is(.sl-conf, .sl-info) {
+  min-height: 36px; min-width: 36px; font-size: 12px; color: var(--text-secondary);
+  padding: 3px 6px; justify-content: center; align-items: center;
+}
+.detail .slider .sl-explication { margin: 6px 0; font-size: 13px; line-height: 1.45; }
+.detail .fiche-lecture .fiche-statut { margin: 0 0 8px; }
+.detail .fiche-lecture .fiche-repli-corps { padding-block: 3px; }
+.detail .sj-bloc > .fiche-groupe { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.detail .sj-bloc .fiche-groupe .sj-codage { margin: -4px 0 -4px auto; padding-block: 5px; font: 400 12.5px/1.35 var(--font-ui);
+  letter-spacing: normal; text-transform: none; color: var(--text-secondary); }
+.detail .sj-bloc > .sj-reponse { color: var(--text-primary); font-size: 14px; font-weight: 520; margin-top: 12px; }
+.detail .sj-repartition li.ici { background: var(--surface-2); border-radius: 6px; padding-left: 6px; }
+.detail .sj-repartition li.ici b { font-weight: 600; }
+.detail .sj-repartition .rp-cases { --largeur: min(var(--pas), calc(45cqi / var(--colonnes))); }
+.detail .rp-case { width: var(--largeur); }
+.detail .rp-etoile { width: calc(var(--largeur) - 1px); height: calc(var(--largeur) - 1px); }
+.detail .sj-repartition { container-type: inline-size; }
+.detail .sj-repartition li:has(button.rp-titre) { position: relative; min-height: 44px; }
+.detail .sj-repartition button.rp-titre {
+  display: block; position: static; text-align: left; padding: 6px 0; border: 0; background: none;
+  color: inherit; font: inherit; text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.detail .sj-repartition button.rp-titre::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.detail .rp-noms { display: block; color: var(--text-secondary); font-size: 13px; margin-top: 5px; }
+.detail .sj-repartition .sj-regle { margin: 4px 0; }
+.detail .fiche-lecture + .fiche-groupe, .detail .fiche-document .fiche-voix { margin-top: 6px; }
+@media (max-width: 1000px) {
+  /* Seuls le retour et la croix restent collés. Un titre long laisse toute la hauteur aux comparaisons. */
+  #app .detail-head { position: relative; top: auto; }
+  #app .detail .fiche-texte, #app .detail blockquote.extrait { font-size: 15px; }
+  #app .detail .sj-reponse, #app .detail .sj-repartition li { font-size: 14px; }
+  #app .detail .sj-repartition li:not(:has(button)) { min-height: 34px; }
+  #app .detail .fiche-lecture > summary { min-height: 44px; }
+  #app .detail .fiche-repli > summary { min-height: 36px; }
+}
+
+/* La carte utilise la même barre et les mêmes commandes que sur ordinateur. */
+#gestesCarte { display: none; }
+#carteLecture:not([hidden]) { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--grid);
+  margin-top: 6px; padding-top: 7px; font-size: 13px; }
+#carteLecture :is(select, .carte-cible) { min-width: 0; flex: 1; }
+#carteLecture select { min-height: 44px; font-size: 16px; text-overflow: ellipsis; }
+#carteLecture button { flex: none; min-height: 44px; }
+#carteLecture .carte-cible { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (max-width: 1000px) {
+  #app .fiche-retour { position: sticky; top: var(--filtres-h, 0px); z-index: 3; margin: -12px -14px 0;
+    display: flex; align-items: center; justify-content: space-between; background: var(--surface-1);
+    padding-inline: 14px 6px; border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--grid); }
+  #app .fiche-retour .backchart { margin: 0; }
+  #app .fiche-retour .fiche-fermer { position: static; }
+  #app .fiche-retour + .detail-head { margin: 0 -14px; padding-top: 6px; border: 0; border-radius: 0; }
+  #app .fiche-retour + .detail-head .fil-titre { padding-right: 0; }
+  #app .fiche-retour + .detail-head .fil-qui { line-height: 1.4; }
+  html:has(#app:not(.hidden) #chartView.agrandie) { overflow: hidden; }
+  #app #chartView.agrandie {
+    position: fixed; inset: 0; z-index: 12; height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column; border: 0; border-radius: 0; overflow: auto;
+    padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right))
+      max(5px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+  }
+  #chartView.agrandie #chart { flex: 1 1 0; height: 0; min-height: 155px; }
+  #chartView.agrandie #gestesCarte { display: block; text-align: center; padding: 4px 0; font-size: 13px; }
+  #chartView.agrandie #carteLecture { margin: 0; padding-top: 4px; }
+  #chartView .zoomctl { gap: 4px; }
+  #chartView .zoomctl button { min-height: 44px; }
+  #chartView .carte-grand { flex: 1; }
+  #chartView .carte-grand small { display: block; font-size: 11px; color: var(--text-secondary); }
+  #chartView .zoomctl button:is([aria-label="Zoomer"],[aria-label="Dézoomer"]) { font-size: 18px; }
+}
+@media (max-width: 560px) {
+  :root[data-habillage] .presentation .promesse { display: none; }
+  #app { padding-block-start: 7px; }
+  #app:has(#chartView:not(.sj-cache, .hidden)) { padding-inline: 6px; }
+  #chartView { padding: 6px; }
+  #chartView .zoomctl { flex: 1 0 100%; }
+  #chartView .crumbs > .seg, #chartView .vue-etoiles, #chartView .vue-etoiles .seg { display: flex; flex: 1; }
+  #chartView .crumbs .seg button { flex: 1; padding-inline: 5px; }
+  #chartView .zoomctl button { padding-inline: 5px; }
+}
+/* En paysage, garder le sélecteur et l'accès à la fiche à côté du zoom. */
+@media (min-width: 640px) and (max-width: 1000px) and (max-height: 500px) {
+  #app #chartView.agrandie:has(.vue-etoiles):has(#carteLecture:not([hidden])) {
+    display: grid; grid-template-columns: minmax(0, auto) minmax(160px, 1fr); column-gap: 8px;
+    grid-template-rows: auto auto minmax(155px, 1fr);
+  }
+  #chartView.agrandie:has(.vue-etoiles) #gestesCarte { grid-area: 2 / 1 / 3 / -1; }
+  #chartView.agrandie:has(.vue-etoiles) #chart { grid-area: 3 / 1 / 4 / -1; height: 100%; }
+  #chartView.agrandie:has(.vue-etoiles) #carteLecture { margin: 0; border: 0; padding: 0; }
+  .etat-vue:has(li + li) .fil-ariane { flex-basis: 0; }
+  #chartView.agrandie .crumbs { gap: 5px; }
+  #chartView.agrandie .crumbs button { padding-inline: 6px; }
 }

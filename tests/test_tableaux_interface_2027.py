@@ -27,7 +27,12 @@ EXPORT["proposals"] += [
 
 
 class TableauxFicheTests(unittest.TestCase):
-    fiche, textes, tearDown = FI.FicheTests.fiche, FI.FicheTests.textes, FI.FicheTests.tearDown
+    textes, tearDown = FI.FicheTests.textes, FI.FicheTests.tearDown
+
+    def fiche(self, uid):
+        f = FI.FicheTests.fiche(self, uid)
+        f.locator(".fiche-citation summary").click()
+        return f
 
     @classmethod
     def setUpClass(cls):

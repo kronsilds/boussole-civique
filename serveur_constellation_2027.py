@@ -136,7 +136,7 @@ def resultats_html(corpus: PC.Corpus, trouve: dict, candidat: str) -> dict:
     if candidat:
         montrees = props[:PAR_PAGE_CANDIDAT]
         corps = "".join(map(fiche, montrees))
-        if trouve["faible"]:
+        if trouve["faible"] or trouve.get("exacts"):
             message = f"{PC.pluriel(len(props))} trouvée{'s' if len(props) > 1 else ''}"
             if len(props) > len(montrees):
                 message += f" · {len(montrees)} affichées"
@@ -156,7 +156,7 @@ def resultats_html(corpus: PC.Corpus, trouve: dict, candidat: str) -> dict:
         message = f"Résultats pour {PC.pluriel(len(groupes), 'candidat')} · {PAR_CANDIDAT_LISTE} propositions au plus par candidat"
     if not corps:
         message = "Aucune proposition assez proche de ce sujet."
-    elif trouve["faible"]:
+    elif trouve["faible"] and len(props) > trouve.get("exacts", 0):
         message += " · Le lien avec votre recherche peut être indirect."
     return {"html": corps, "message": message}
 
@@ -568,8 +568,43 @@ def fabriquer_handler(racine: Path, contributions: bool = True, proxy: bool = Fa
             corpus, candidat = publication.corpus, str(corps.get("candidat") or "")
             if corpus is None or (candidat and candidat not in corpus.candidats):
                 raise ValueError("Candidat inconnu.")
-            garder = {u for u, p in corpus.tous.items() if p.get("c") == candidat and corpus.porteuse(u)} if candidat else None
-            return resultats_html(corpus, moteur.chercher(corps.get("q"), garder), candidat)
+            theme, sujet = str(corps.get("theme") or ""), str(corps.get("sujet") or "")
+            if (theme and theme not in corpus.themes) or (sujet and sujet not in corpus.sous):
+                raise ValueError("Thème ou sujet inconnu.")
+            q = " ".join(str(corps.get("q") or "").split())[:200]
+            if not q:
+                raise ValueError("Recherche vide.")
+            mots = PC.sans_accents(q).split()
+            # Le thème et le sujet sont ceux de la fiche porteuse, y compris pour ses passages rattachés.
+            garder, exacts = set(), []
+            for uid, p in corpus.par_id.items():
+                if (theme and p["t"] != theme) or (sujet and p.get("st") != sujet):
+                    continue
+                if candidat and p["c"] != candidat:
+                    continue
+                if not candidat and corpus.candidats.get(p["c"], {}).get("status") == "retire":
+                    continue
+                garder.add(uid)
+                garder.update(r["id"] for r in corpus.rattachees.get(uid, []))
+                texte = corpus.textes_recherche[uid]
+                if all(mot in texte for mot in mots):
+                    exacts.append([uid, 1])
+            trouve = {"resultats": [], "faible": False}
+            indisponible = False
+            elargie = bool(garder) and len(q) >= 3 and (len(mots) > 1 or len(exacts) < 5)
+            if elargie:
+                try:
+                    trouve = moteur.chercher(q, garder)
+                except RC.Indisponible:
+                    indisponible = True
+            # resultats_html dedoublonne par fiche porteuse et conserve la premiere place.
+            if exacts:
+                trouve = {**trouve, "exacts": len(exacts), "resultats": exacts + trouve["resultats"]}
+            resultat = resultats_html(corpus, trouve, candidat)
+            resultat["elargie"] = elargie
+            if indisponible:
+                resultat["message"] += " Recherche élargie indisponible. Résultats par mots uniquement."
+            return resultat
 
         def _relecture(self, corps: dict | None) -> None:
             """Lien personnel dans l'en-tete X-Relecture (jamais dans l'adresse) : lecture des fiches, ou enregistrement."""
@@ -728,7 +763,7 @@ def main() -> int:
     print("Contributions : " + ("fermees." if args.sans_contributions
                                  else f"ouvertes, enregistrees dans {CONTRIBUTIONS} et {SIGNALEMENTS}."), flush=True)
     manque = "--sans-recherche" if recherche is None else recherche.manque()
-    print("Recherche par le sens : " + (f"FERMEE, le choix « Sens » n'apparait pas ({manque})." if manque else "ouverte."), flush=True)
+    print("Recherche par le sens : " + (f"FERMEE, recherche par mots uniquement ({manque})." if manque else "ouverte."), flush=True)
     print("Mesure d'audience : " + (f"OUVERTE, totaux par jour dans {MS.FICHIER}." if mesure else "fermee (--mesure pour l'ouvrir)."), flush=True)
     if args.programmes:
         print(f"Programmes annotes : OUVERTS ici seulement, {len(handler.publication.programmes.documents)} documents dans /programme/.", flush=True)

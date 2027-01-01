@@ -8,12 +8,14 @@ function miniBar(k, v, range) {
   return bar;
 }
 const leaveTip = e => { if (e.pointerType !== "touch") hideTip(); };  // au doigt, l'infobulle reste jusqu'au toucher suivant
+let POINT_APERCU = null;
 let GESTE_FERME = false;  // ce toucher a refermé un aperçu ou une marge ouverte (le clic sur le fond qui suit ne remonte pas)
 document.addEventListener("pointerdown", e => {
   LAST_TYPE = e.pointerType || "mouse";
-  GESTE_FERME = LAST_TYPE === "touch" && (!!(SCENE && SCENE.railOpen));
+  GESTE_FERME = LAST_TYPE === "touch" && !!(SCENE?.railOpen || POINT_APERCU);
   if (LAST_TYPE !== "touch") return;
   DOIGT = true;
+  if (POINT_APERCU && (POINT_APERCU.contains(e.target) || $("tooltip").contains(e.target))) return;
   hideTip();
 }, true);
 // Doigt posé : aucune infobulle tant qu'il n'est pas relevé (un glisser, pour défiler ou déplacer la carte, n'en ouvre pas) ;
@@ -25,6 +27,7 @@ let TIP_FIXED = null, TIP_RAIL = null, TIP_ANCRE = null;
 function showTip(x, y, tip) {
   if (DOIGT || surseoir()) return;
   const t = $("tooltip");
+  if (POINT_APERCU) hideTip();
 
   if (tip.fixedRail && TIP_FIXED === tip && t.style.display === "block") return;  // l'aide de la marge ne suit pas le pointeur
   // Sur une marque (tip.ancre), la bulle se pose d'après la marque, pas d'après le pointeur, et n'en bouge plus tant qu'on
@@ -56,6 +59,14 @@ function showTip(x, y, tip) {
   }
   for (const txt of tip.paras || []) { const d = document.createElement("p"); d.className = "tt-para"; d.textContent = txt; t.append(d); }
   if (tip.foot) { const f = document.createElement("div"); f.className = "tt-foot"; f.textContent = LAST_TYPE === "touch" ? tip.foot.replace("Cliquer", "Touchez") : tip.foot; t.append(f); }
+  if (tip.ouvrir) {
+    POINT_APERCU = tip.ancre;
+    POINT_APERCU.classList.add("en-apercu");
+    t.classList.add("apercu-point");
+    const lire = bouton("Voir la fiche →", tip.ouvrir, "sj-btn");
+    h.prepend(etoileEl(tip.c));
+    h.append(lire);
+  }
   t.style.display = "block";
   const w = t.offsetWidth, hh = t.offsetHeight;
   const place = cands => placeTip(t, cands, w, hh, tip, x, y);
@@ -117,4 +128,30 @@ function placeTip(t, cands, w, hh, tip, x, y) {
   }
   t.style.left = best[0] + "px"; t.style.top = best[1] + "px";
 }
-function hideTip() { TIP_FIXED = null; TIP_RAIL = null; TIP_ANCRE = null; const t = $("tooltip"); t.style.display = "none"; }
+function hideTip() {
+  TIP_FIXED = null; TIP_RAIL = null; TIP_ANCRE = null;
+  const t = $("tooltip");
+  if (POINT_APERCU) {
+    POINT_APERCU.classList.remove("en-apercu");
+    POINT_APERCU = null;
+    t.classList.remove("apercu-point");
+    t.replaceChildren();
+  }
+  t.style.display = "none";
+}
+// Au doigt, la première tape laisse la sélection et la caméra intactes.
+function toucherProposition(e, g, s, p) {
+  e?.stopPropagation();
+  if (e?.type === "click" && DRAGGED && g.closest("#chart") && (LAST_TYPE === "touch" || !g.classList.contains("sj-point"))) return;
+  const tactile = LAST_TYPE === "touch" && !VISITE;
+  const ouvrir = () => { hideTip(); goToProp(s, p, tactile); };
+  // En mode Explication, la première tape a déjà ouvert l’aide du point.
+  if (!tactile || AIDE || POINT_APERCU === g) return ouvrir();
+  const r = g.getBoundingClientRect();
+  const resume = maskText(resumeAffiche(p) ? p.desc : p.title);
+  showTip(r.left + r.width / 2, r.top + r.height / 2, {
+    title: candName(p.c), c: p.c, ancre: g, paras: [resume], ouvrir
+  });
+}
+window.addEventListener("scroll", () => { if (POINT_APERCU) hideTip(); }, { passive: true });
+window.addEventListener("resize", () => { if (POINT_APERCU) hideTip(); });

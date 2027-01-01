@@ -1,5 +1,14 @@
 "use strict";
 // ---------- Caméra ----------
+// Laisser une bordure pour les étoiles, y compris à l'extrémité de l'échelle.
+function cadrageCandidats(ctrs) {
+  function bornes(valeurs) {
+    const min = Math.min(...valeurs), max = Math.max(...valeurs), marge = Math.max((max - min) * .14, 8);
+    return [min - marge, max + marge];
+  }
+  const [x0, x1] = bornes(ctrs.map(c => c.x)), [y0, y1] = bornes(ctrs.map(c => c.y));
+  return { x0, x1, y0, y1 };
+}
 function overviewCam(placed, singles = [], extra = null) {
   const ax = AXES[state.x], ay = AXES[state.y];
   if (!state.fit || !placed.length) return { x0: ax.range[0], x1: ax.range[1], y0: ay.range[0], y1: ay.range[1] };
@@ -27,7 +36,17 @@ function candCam(id, placed = SCENE ? SCENE.placed : [], singles = SCENE ? SCENE
   const c = overviewCam(p, q);
   const large = (a, b, o0, o1) => { const w = Math.max(b - a, (o1 - o0) / 3), m = (a + b) / 2; return [m - w / 2, m + w / 2]; };
   const [x0, x1] = large(c.x0, c.x1, O.x0, O.x1), [y0, y1] = large(c.y0, c.y1, O.y0, O.y1);
-  return clampCam({ x0, x1, y0, y1 });
+  const cadre = clampCam({ x0, x1, y0, y1 });
+  // En paysage, les quelques pixels réservés aux pôles peuvent couper l'étoile choisie.
+  const centre = TOUCH && UNE_COLONNE.matches && SCENE?.centres.find(e => e.ctr.c === id)?.ctr;
+  if (centre) {
+    for (const [k, taille] of [["x", SCENE.G.PW], ["y", SCENE.G.PH]]) {
+      const bord = (cadre[k + "1"] - cadre[k + "0"]) * 21 / Math.max(50, taille - 21);
+      cadre[k + "0"] = Math.min(cadre[k + "0"], centre[k] - bord);
+      cadre[k + "1"] = Math.max(cadre[k + "1"], centre[k] + bord);
+    }
+  }
+  return cadre;
 }
 // Candidat dont la fiche est ouverte (hors thème ouvert et vue en liste) : la constellation est cadrée sur lui.
 const candFocus = () => (!state.list && !state.zoom && state.selected && state.selected.cand) || null;
@@ -149,7 +168,7 @@ function versEnsemble() {
   const commun = themeCommun();
   if (state.zoom && SCENE && !state.list) return zoomOut();
   state.zoom = null; state.selected = null; USER_CAM = false;
-  if (commun || state.list || forme() !== "carte") return render();
+  if (commun || state.list || forme() !== "carte" || TOUCH && UNE_COLONNE.matches) return render();
   renderDetail(); markSelectedCand();
   if (!state.list && SCENE) animate(CAM, OVERVIEW, 1, 1, null, 450);
 }
@@ -166,10 +185,13 @@ function zoomBy(f, px, py, cam = CAM, axe = null) {
 }
 // Déplacement et zoom : souris (glisser, Ctrl + molette, double-clic) et doigts (glisser, pincer, double tap).
 // Les pointeurs actifs sont suivis : un doigt déplace, deux doigts pincent (zoom centré entre les doigts) et déplacent.
-let PAN = null, PINCH = null, DRAGGED = false;
+let PAN = null, PINCH = null, DRAGGED = false, SUR_CARTE = false;
 const PTS = new Map();
 function setupPanZoom() {
   const svg = $("chart");
+  document.addEventListener("pointerdown", e => {
+    SUR_CARTE = e.pointerType === "touch" && $("chartView").contains(e.target);
+  }, true);
   const toLocal = e => { const r = svg.getBoundingClientRect(), k = SCENE.G.W / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
   const deuxDoigts = () => { const [a, b] = [...PTS.values()]; return { d: Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]), 1), mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; };
   const dansMarge = t => SCENE && ((SCENE.railX && SCENE.railX.contains(t)) || (SCENE.railY && SCENE.railY.contains(t)));
@@ -346,6 +368,19 @@ function starTip(s) {
     foot: `${nbProps(s.n)} sur ce thème.${few} Cliquer pour les voir une à une.` };
 }
 
+function indiquerModeCarte(b) {
+  const active = !$("chart").classList.contains("scrollmode");
+  b.setAttribute("aria-pressed", String(active));
+  b.textContent = UNE_COLONNE.matches ? (active ? "Réduire" : "Plein écran") : (active ? "Défiler" : "Déplacer la carte");
+  if (UNE_COLONNE.matches && !active) b.append(creer("small", "", "Glisser · Pincer"));
+}
+function modeCarteTactile(active) {
+  $("chart").classList.toggle("scrollmode", !active);
+  $("chartView").classList.toggle("agrandie", active && UNE_COLONNE.matches);
+  const b = $("crumbs").querySelector(".scrollmode-btn");
+  if (b) indiquerModeCarte(b);
+  if (UNE_COLONNE.matches) lectureCarte();
+}
 function renderCrumbs(zoomStar) {
   const c = $("crumbs"); c.replaceChildren();
   c.classList.toggle("crumbs-visite", !!VISITE);
@@ -397,12 +432,19 @@ function renderCrumbs(zoomStar) {
     c.append(seg, msg);
   }
   const ctl = document.createElement("span"); ctl.className = "zoomctl";
-  if (TOUCH) {  // Le doigt défile dans la page par défaut, y compris sur tablette.
-    const sb = document.createElement("button"); sb.type = "button"; sb.className = "scrollmode-btn";
-    const sync = () => { const on = $("chart").classList.contains("scrollmode"); sb.setAttribute("aria-pressed", String(!on)); sb.textContent = on ? "Déplacer la carte" : "Défiler"; };
-    sb.title = "Alterner entre le défilement de la page et le déplacement de la carte";
-    sb.addEventListener("click", () => { $("chart").classList.toggle("scrollmode"); sync(); });
-    sync(); ctl.append(sb);
+  if (TOUCH) {
+    const mobile = UNE_COLONNE.matches;
+    const sb = creer("button", mobile ? "scrollmode-btn carte-grand" : "scrollmode-btn");
+    sb.type = "button";
+    sb.setAttribute("aria-controls", "chartView");
+    sb.setAttribute("aria-description", "Glissez pour déplacer la carte. Pincez pour zoomer.");
+    sb.addEventListener("click", () => {
+      const active = $("chart").classList.contains("scrollmode");
+      retourPleinEcran = false;
+      modeCarteTactile(active);
+      if (mobile && !active) centrerCarte();
+    });
+    indiquerModeCarte(sb); ctl.append(sb);
   }
   for (const [label, title, fn] of [["−", "Dézoomer", () => animate(CAM, zoomBy(1 / 1.6), 1, 1, null, 300)],
     ["+", "Zoomer", () => animate(CAM, zoomBy(1.6), 1, 1, null, 300)], ["Recadrer", "Revenir au cadrage initial" + (TOUCH ? "" : ". Touche V maintenue : toute la carte, le temps de situer ce qu’on survole"), recentre]]) {

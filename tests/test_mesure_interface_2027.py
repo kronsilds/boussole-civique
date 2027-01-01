@@ -156,11 +156,13 @@ class MesureNavigateurTests(unittest.TestCase):
         page.locator("#viewToggle").click()                            # liste
         page.locator("#tabProps").click()                              # onglet des propositions : un tri
         page.locator("#search").click()
-        page.keyboard.type("excuse", delay=30)                         # une recherche, quelle que soit la frappe
+        page.keyboard.type("ex", delay=30)  # deux lettres, recherche locale uniquement
+        page.locator("#search").press("Enter")
         page.wait_for_timeout(1700)
         page.locator("#table tbody tr", has_text="Fin de l’excuse").first.click()
         fiche = page.locator("#detail")
         fiche.locator(".fiche-titre").wait_for()
+        fiche.locator(".fiche-citation summary").click()
         fiche.locator("button.contexte").first.click()                 # passage complet
         self.garder_les_liens_sortants(page)
         fiche.locator(".fiche-source a").first.click()                 # document source
@@ -181,7 +183,6 @@ class MesureNavigateurTests(unittest.TestCase):
         page.locator("#page-methode a.page-retour").click()
         page.keyboard.press("?")                                       # aide
         page.keyboard.press("Escape")
-        page.locator("#modeSens").click()
         page.locator("#search").fill("retraite à 60 ans")
         page.locator("#search").press("Enter")                         # par le sens : le texte part à /api/recherche, pas à la mesure
         page.wait_for_function("() => !SENS_ATTENTE")
@@ -318,14 +319,15 @@ class MesureNavigateurTests(unittest.TestCase):
         page.locator("article .source a").first.click()
         page.locator("details:has(form.chercher) > summary").first.click()
         page.locator("form.chercher #chercher").fill("retraite")
-        with page.expect_navigation():
-            page.locator("form.chercher #chercher").press("Enter")     # vers la constellation filtrée : une recherche, une vue précise
-        page.wait_for_function("() => typeof D !== 'undefined' && D && D.proposals")
+        page.locator("form.chercher #chercher").press("Enter")
+        page.locator(".resultats article").first.wait_for()
+        page.locator("form.chercher #chercher").fill("document")
+        page.locator("form.chercher #chercher").press("Enter")
+        page.locator(".resultats article").nth(1).wait_for()
         self.envoyer(page)
         self.verifier_reseau()
         self.assertEqual(self.totaux(), {"vue.candidat.ordinateur": 1, "provenance.moteur.ordinateur": 1, "source.document.ordinateur": 1,
-                                         "recherche.mots.ordinateur": 1, "vue.vue_precise.ordinateur": 1,
-                                         "provenance.direct.ordinateur": 1})
+                                         "recherche.sens.ordinateur": 1, "recherche.mots.ordinateur": 1})
 
 
 if __name__ == "__main__":

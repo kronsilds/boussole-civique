@@ -27,10 +27,10 @@ class Faux:
 
 
 class RecherchePagesTests(unittest.TestCase):
-    def servir(self, recherche):
+    def servir(self, recherche, export=EXPORT):
         racine = Path(tempfile.mkdtemp())
         (racine / "donnees").mkdir()
-        (racine / "donnees" / "donnees_interface_2027.json").write_text(json.dumps(EXPORT), encoding="utf-8")
+        (racine / "donnees" / "donnees_interface_2027.json").write_text(json.dumps(export), encoding="utf-8")
         srv = SC.Serveur(("127.0.0.1", 0), SC.fabriquer_handler(racine, False, recherche=recherche))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close)
@@ -89,6 +89,59 @@ class RecherchePagesTests(unittest.TestCase):
         self.assertLess(tous["html"].index("m-b-1"), tous["html"].index("m-a-2"))
         self.assertIn("2 candidats", tous["message"])
         self.assertEqual(self.chercher(candidat="zz")[0], 400)
+
+    def test_mots_dedoublonnes_en_tete_et_repli_sur_panne(self):
+        moteur = Faux()
+        self.servir(moteur)
+        code, resultat = self.chercher(q="titre a1", candidat="a")
+        self.assertEqual(code, 200)
+        self.assertTrue(resultat["elargie"])
+        self.assertLess(resultat["html"].index("m-a-1"), resultat["html"].index("m-a-2"))
+        self.assertEqual(resultat["html"].count('data-uid="m-a-1"'), 1)
+        self.assertNotIn("m-b-1", resultat["html"])
+
+        def panne(q, garder):
+            raise SC.RC.Indisponible("interne")
+
+        moteur.chercher = panne
+        code, resultat = self.chercher(q="titre a1", candidat="a")
+        self.assertEqual(code, 200)
+        self.assertIn("m-a-1", resultat["html"])
+        self.assertNotIn("m-a-2", resultat["html"])
+        self.assertIn("indisponible", resultat["message"])
+        self.assertNotIn("interne", resultat["message"])
+
+    def test_perimetre_du_theme_et_du_sujet(self):
+        export = {**EXPORT, "themes": EXPORT["themes"] + [{"id": "autre"}],
+                  "sous_themes": [{"id": "hopital", "t": "sante", "label": "Hôpital", "page": True}],
+                  "proposals": [{**p, "t": "autre", "st": "hopital"} if p["id"] == "m-a-1" else p for p in EXPORT["proposals"]]}
+        self.servir(Faux(), export)
+        code, resultat = self.chercher(q="titre a1", candidat="a", theme="sante")
+        self.assertEqual(code, 200)
+        self.assertIn("m-a-2", resultat["html"])
+        self.assertNotIn("m-a-1", resultat["html"])
+        code, resultat = self.chercher(q="loyer", sujet="hopital")
+        self.assertEqual(code, 200)
+        self.assertIn("m-a-1", resultat["html"])
+        self.assertNotIn("m-a-2", resultat["html"])
+        self.assertEqual(self.chercher(theme="inconnu")[0], 400)
+
+    def test_un_mot_frequent_reste_local(self):
+        moteur = Faux()
+        moteur.chercher = lambda *args: self.fail("appel au moteur")
+        export = {**EXPORT, "proposals": [{"id": f"m-a-{i}", "c": "a", "t": "sante", "title": "Hôpital"} for i in range(5)]}
+        self.servir(moteur, export)
+        code, resultat = self.chercher(q="hopital")
+        self.assertEqual(code, 200)
+        self.assertIn("m-a-0", resultat["html"])
+        self.assertFalse(resultat["elargie"])
+
+    def test_resume_et_citation_sur_une_page(self):
+        p = {**EXPORT["proposals"][0], "desc": "En bref <a>.", "quote": "Extrait exact."}
+        html = SC.PC.fiche(SC.PC.Corpus(EXPORT), p)
+        self.assertLess(html.index("En bref &lt;a&gt;."), html.index("Lire la citation"))
+        self.assertIn("Extrait exact.</blockquote></details>", html)
+        self.assertEqual(SC.PC.fiche(SC.PC.Corpus(EXPORT), {**p, "desc": p["quote"]}).count("Extrait exact."), 1)
 
     def test_fiches_sans_poids_propre(self):
         """Une reprise se lit et se trouve sous la fiche qui la porte ; un texte sans mesure reste sur la page du candidat."""

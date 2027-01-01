@@ -1,13 +1,10 @@
 "use strict";
-// Les mots ouvrent la constellation filtrée. La recherche par le sens est proposée
-// uniquement si le serveur dispose de l’index. Sur les pages candidats, elle peut
-// aussi rendre directement les citations classées par proximité.
 (() => {
   const form = document.querySelector("form.chercher");
   if (!form) return;
   const champ = form.querySelector("#chercher"), panneau = form.closest("details");
   const candidat = form.elements.candidats?.value || "";
-  const dansPage = location.pathname.startsWith("/candidats/") && !form.elements.themes;
+  const theme = form.elements.themes?.value || "", sujet = form.elements.sujet?.value || "";
   const main = document.querySelector("main");
   const creer = (balise, attributs = {}, texte = "") => {
     const e = document.createElement(balise);
@@ -18,44 +15,41 @@
   const effacer = creer("button", { type: "button", class: "effacer" }, "Effacer");
   const note = creer("p"), etat = creer("p", { class: "etat", "aria-live": "polite" });
   const resultats = creer("div", { class: "resultats" });
-  const modes = creer("div", { class: "modes", role: "group", "aria-label": "Recherche" });
-  const mots = creer("button", { type: "button" }, "Mots"), sens = creer("button", { type: "button" }, "Sens");
-  const param = creer("input", { type: "hidden", name: "sens", value: "1" });
   effacer.hidden = true;
-  modes.append(mots, sens);
-  form.prepend(modes, param); form.append(effacer, note, etat);
+  note.textContent = "Après validation, un service externe peut recevoir votre recherche pour trouver des formulations proches. Évitez les données personnelles.";
+  champ.placeholder = "Un mot, une question…";
+  form.dataset.complement = "oui";
+  form.append(effacer, note, etat);
   panneau.after(resultats);
-  function mode(actif) {
-    demande++; etat.textContent = ""; montrer(false);
-    mots.setAttribute("aria-pressed", String(!actif)); sens.setAttribute("aria-pressed", String(actif));
-    param.disabled = !actif;
-    champ.placeholder = actif ? "Une idée, une question…" : "Titre ou citation";
-    champ.setAttribute("aria-label", actif ? "Chercher par le sens" : "Mots à rechercher");
-    note.textContent = actif ? "OpenRouter recevra votre phrase. Évitez les informations personnelles." : "Les résultats s’ouvrent dans la constellation.";
+  let demande;
+  function annuler() {
+    demande?.abort();
+    demande = null;
+    etat.textContent = "";
+    montrer(false);
   }
-  mots.addEventListener("click", () => { mode(false); champ.focus(); });
-  sens.addEventListener("click", () => { mode(true); champ.focus(); });
-  let demande = 0;
   const montrer = actif => { main.classList.toggle("en-recherche", actif); effacer.hidden = !actif; if (!actif) resultats.replaceChildren(); };
-  const vider = () => { demande++; champ.value = ""; etat.textContent = ""; montrer(false); };
-  mode(false);
+  const vider = () => { annuler(); champ.value = ""; };
   effacer.addEventListener("click", () => { vider(); champ.focus(); });
-  champ.addEventListener("input", () => { demande++; etat.textContent = ""; montrer(false); });
+  champ.addEventListener("input", annuler);
   form.addEventListener("submit", async e => {
-    if (!dansPage || param.disabled) return;
     e.preventDefault();
-    const q = champ.value.trim(), n = ++demande;
+    annuler();
+    const q = champ.value.trim();
     if (!q) return vider();
+    const requete = demande = new AbortController();
     etat.textContent = "Recherche…";
     let r = null, erreur = "Recherche injoignable.";
     try {
-      const reponse = await fetch("/api/recherche", { method: "POST", headers: { "Content-Type": "application/json", "X-Boussole": "1" },
-        body: JSON.stringify({ q, pages: true, candidat }) });
+      const reponse = await fetch("/api/recherche", { method: "POST", signal: requete.signal, headers: { "Content-Type": "application/json", "X-Boussole": "1" },
+        body: JSON.stringify({ q, pages: true, candidat, theme, sujet }) });
       const corps = await reponse.json();
-      if (reponse.ok) r = corps; else erreur = corps.erreur || erreur;
+      if (reponse.ok && typeof corps?.html === "string") r = corps;
     } catch {}
-    if (n !== demande) return;
+    if (demande !== requete) return;
+    demande = null;
     if (!r) { etat.textContent = erreur; return; }
+    if (e.isTrusted && typeof mesurer === "function") mesurer("recherche", r.elargie ? "sens" : "mots");
     etat.textContent = r.message;
     resultats.innerHTML = r.html;  // HTML fabriqué et échappé par le serveur, comme le reste de la page
     montrer(true);

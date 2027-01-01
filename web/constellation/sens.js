@@ -1,61 +1,93 @@
+
 "use strict";
-// ---------- Recherche par le sens ----------
-// « Mots » filtre pendant la frappe ; « Sens » envoie la phrase au serveur sur Entrée seulement, qui rend les propositions
-// les plus proches (identifiant et score). La carte et la liste se filtrent ensuite comme avec les mots. Le choix n'est
-// proposé que si le serveur sait répondre (clé, index) ; sinon la page reste celle de la recherche par mots.
-let SENS = null;          // { q, scores: Map(id → score), rang: Map(id → 1, 2…), retraits, faible }
-let SENS_ATTENTE = null;  // phrase envoyée, réponse pas encore reçue
-let SENS_MESSAGE = "";
-let SENS_OUVERTE = false;
+// Une validation fixe la requête. Seule cette action peut autoriser un complément externe.
+let SENS = null, SENS_ATTENTE = null, SENS_MESSAGE = "";
+let SENS_OUVERTE = null;
 const sensActif = () => state.sens && !!SENS && SENS.q === state.search;
 
-// Appelé à chaque rendu : commandes à jour, et recherche lancée si la vue demande une phrase pas encore cherchée (lien partagé).
-function syncSens() {
-  $("modeRecherche").classList.toggle("hidden", !SENS_OUVERTE && !state.sens);
-  $("modeMots").setAttribute("aria-pressed", String(!state.sens));
-  $("modeSens").setAttribute("aria-pressed", String(state.sens));
-  $("sensBtn").classList.toggle("hidden", !state.sens);
-  $("chercherBtn").classList.toggle("choisi", !!state.search);
-  $("sensNote").classList.toggle("hidden", !state.sens || sensActif());  // avant l'envoi ; ensuite le bandeau reste bas
-  $("search").placeholder = state.sens ? "Une idée, une question…" : "Titre ou citation";
-  $("search").setAttribute("aria-label", state.sens ? "Recherche par le sens, validez avec Entrée" : "Chercher des mots dans les titres ou les citations");
-  if (!state.sens || !state.search || sensActif()) SENS_ATTENTE = null;
-  if (state.sens && state.search && !sensActif() && SENS_ATTENTE !== state.search) chercherSens(state.search);
-}
-async function chercherSens(q) {
-  SENS_ATTENTE = q; SENS_MESSAGE = "";
-  mesurerGeste("recherche", "sens");  // pas la recherche relancée par un lien au chargement
-  let reponse = null, erreur = "";
-  try {
-    const r = await fetch("/api/recherche", { method: "POST", headers: { "Content-Type": "application/json", "X-Boussole": "1" }, body: JSON.stringify({ q }) });
-    reponse = await r.json().catch(() => null);
-    if (!r.ok) { erreur = (reponse && reponse.erreur) || "Recherche par le sens indisponible."; reponse = null; }
-  } catch { erreur = "Recherche par le sens injoignable."; }
-  if (SENS_ATTENTE !== q) return;  // une autre phrase a été envoyée depuis
+function annulerComplement() {
+  SENS_ATTENTE?.abort();
   SENS_ATTENTE = null;
-  if (!state.sens || state.search !== q) return;
-  if (!Array.isArray(reponse?.resultats)) {  // repli : la même phrase, cherchée par les mots
-    state.sens = false; SENS = null; SENS_MESSAGE = (erreur || "Réponse indisponible.") + " Recherche par les mots.";
-  } else {
-    // petit avantage aux propositions qui contiennent aussi les mots tapés (comme au tableau de bord)
-    const mots = foldText(q).split(/\s+/).filter(Boolean), par = new Map(D.proposals.map(p => [p.id, p]));
-    const trouvees = new Map();  // une reprise compte pour sa fiche de référence, avec le meilleur score
-    for (const [id, s] of reponse.resultats) { const p = propositionDe(id); if (p && !(trouvees.get(p.id) >= s)) trouvees.set(p.id, s); }
-    const liste = [...trouvees]
-      .map(([id, s]) => [id, s + (matchesWords(par.get(id), mots) ? 0.05 : 0)]).sort((a, b) => b[1] - a[1]);
-    const retraits = new Set(liste.map(([id]) => par.get(id).c).filter(estRetire));
-    SENS = { q, scores: new Map(liste), rang: new Map(liste.map(([id], i) => [id, i + 1])), retraits, faible: reponse.faible };
-    state.rows = 200;
-    // Le choix de l’onglet et du tri se fait à l’envoi. Une réponse tardive respecte les changements intervenus depuis.
+  state.sens = false;
+  SENS = null;
+  SENS_MESSAGE = "";
+}
+
+function syncSens() {
+  $("chercherBtn").classList.toggle("choisi", !!state.search);
+  $("sensNote").classList.toggle("hidden", SENS_OUVERTE === false || !!state.search || !document.activeElement?.closest(".recherche-ligne"));
+  if (!state.sens || !sensActif()) annulerComplement();
+  else if (SENS.masque !== state.masked) classerRecherche();
+}
+
+// Les résultats contenant tous les mots passent devant les rapprochements, même hors index.
+// Le masquage change le texte visible : recalculer la partie locale sans renvoyer la phrase.
+function classerRecherche() {
+  const mots = searchWords(), scores = new Map(), retraits = new Set();
+  let ajouts = 0;
+  for (const p of D.proposals) {
+    if (matchesWords(p, mots)) scores.set(p.id, 1 + (SENS.proches.get(p.id) || 0));
+    else if (SENS.proches.has(p.id)) { scores.set(p.id, SENS.proches.get(p.id)); ajouts++; }
+    if (scores.has(p.id) && estRetire(p.c)) retraits.add(p.c);
   }
+  const liste = [...scores].sort((a, b) => b[1] - a[1]);
+  Object.assign(SENS, { scores, retraits, ajouts, masque: state.masked, rang: new Map(liste.map(([id], i) => [id, i + 1])) });
+}
+
+function validerRecherche(texte) {
+  annulerComplement();
+  const q = texte.trim().slice(0, 200);
+  state.search = $("search").value = q;
+  state.rows = 200;
+  if (!q) return;
+  const mots = searchWords();
+  // Un mot bien représenté suffit. Compter dans le périmètre actuellement consulté.
+  const completer = SENS_OUVERTE !== false && q.length >= 3 && (mots.length > 1 || visibleProps().length < 5);
+  mesurerGeste("recherche", completer ? "sens" : "mots");
+  if (!completer) return;
+  state.sens = true;
+  SENS = { q, proches: new Map(), faible: false };
+  classerRecherche();
+  chercherSens(q);
+}
+
+async function chercherSens(q) {
+  const demande = new AbortController();
+  SENS_ATTENTE = demande;
+  try {
+    await DISPONIBILITE;
+    if (demande.signal.aborted) return;
+    if (SENS_OUVERTE) {
+      const r = await fetch("/api/recherche", { method: "POST", signal: demande.signal,
+        headers: { "Content-Type": "application/json", "X-Boussole": "1" }, body: JSON.stringify({ q }) });
+      const reponse = await r.json();
+      if (!r.ok || !Array.isArray(reponse?.resultats)) throw new Error();
+      if (demande.signal.aborted) return;
+      const proches = new Map();
+      for (const [id, score] of reponse.resultats) {
+        const p = propositionDe(id);
+        if (p && Number.isFinite(score) && !(proches.get(p.id) >= score)) proches.set(p.id, score);
+      }
+      SENS.proches = proches;
+      SENS.faible = !!reponse.faible && proches.size > 0;
+      classerRecherche();
+    }
+  } catch {
+    if (demande.signal.aborted) return;
+    SENS_MESSAGE = "Recherche élargie indisponible. Résultats par mots uniquement.";
+  }
+  if (demande !== SENS_ATTENTE) return;
+  SENS_ATTENTE = null;
   render();
 }
+
 // La réponse porte sur tout le corpus. Les filtres de la vue peuvent en masquer une partie, voire la totalité.
 function compteurSens(compteur, visibles) {
+  const note = SENS_MESSAGE ? SENS_MESSAGE + " " : "";
   const total = SENS.scores.size, pluriel = total > 1 ? "s" : "";
-  if (!total) { compteur.textContent = "Aucune proposition assez proche de ce sujet."; return; }
+  if (!total) { compteur.textContent = note + "Aucune proposition trouvée."; return; }
   if (!visibles) {
-    compteur.textContent = `${nbProps(total)} masquée${pluriel} par les filtres · `;
+    compteur.textContent = note + `${nbProps(total)} masquée${pluriel} par les filtres · `;
     compteur.append(bouton(SENS.retraits.size ? "Tout afficher, retraits compris" : "Tout afficher", () => {
       poserCands([]);
       for (const id of SENS.retraits) state.hiddenCands.delete(id);
@@ -66,34 +98,44 @@ function compteurSens(compteur, visibles) {
     return;
   }
   // Le meilleur score mesure la proximité avec la formulation, pas la présence du sujet dans les programmes.
-  const libelle = SENS.faible ? `trouvée${pluriel}` : `proche${pluriel} du sujet`;
-  compteur.textContent = `${nbProps(total)} ${libelle}`
+  const libelle = SENS.faible || SENS.ajouts < total ? `trouvée${pluriel}` : `proche${pluriel} du sujet`;
+  compteur.textContent = note + `${nbProps(total)} ${libelle}`
     + (visibles < total ? ` · ${visibles} affichée${visibles > 1 ? "s" : ""}` : "")
-    + (SENS.faible ? " · Le lien avec votre recherche peut être indirect." : "");
+    + (SENS.faible && SENS.ajouts ? " · Le lien avec votre recherche peut être indirect." : "");
 }
 function lancerRecherche() {
-  state.search = $("search").value.trim().slice(0, 200); state.rows = 200;
-  SENS_MESSAGE = "";
-  if (state.list) { state.tab = "props"; state.sort = { key: "prox", dir: 1 }; }
+  validerRecherche($("search").value);
+  if (state.list) { state.tab = "props"; state.sort = sensActif() ? { key: "prox", dir: 1 } : { key: "imp", dir: -1 }; }
   if (UNE_COLONNE.matches && state.search) feuilleReglages(false);
   render();
 }
-function choisirModeRecherche(sens) {
-  if (state.sens === sens) return;
-  state.sens = sens; SENS_MESSAGE = ""; SENS_ATTENTE = null;
-  // vers « Sens » : rien ne part avant Entrée ; vers « Mots » : la phrase du champ filtre aussitôt
-  state.search = sens ? "" : $("search").value.trim().slice(0, 200);
-  render();
-  $("search").focus();
-}
+let DISPONIBILITE;
 function initSens() {
   icone($("sensBtn"), "chercher");
   $("sensBtn").setAttribute("aria-label", "Chercher");
-  $("sensBtn").title = "Chercher par le sens (Entrée)";
-  $("modeMots").addEventListener("click", () => choisirModeRecherche(false));
-  $("modeSens").addEventListener("click", () => choisirModeRecherche(true));
+  $("sensBtn").title = "Chercher (Entrée)";
   $("sensBtn").addEventListener("click", lancerRecherche);
-  $("search").addEventListener("keydown", e => { if (e.key === "Enter" && state.sens) { e.preventDefault(); lancerRecherche(); } });
-  fetch("/api/contributions", { cache: "no-store" }).then(r => r.ok ? r.json() : null)
-    .then(j => { SENS_OUVERTE = !!(j && j.recherche); if (D) syncSens(); if (j?.programmes) ouvrirProgrammes(); }).catch(() => {});
+  $("search").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.isComposing && !e.repeat) { e.preventDefault(); lancerRecherche(); }
+  });
+  const ligne = $("search").closest(".recherche-ligne");
+  ligne.addEventListener("focusin", () => {
+    if (SENS_OUVERTE !== false) $("sensNote").classList.remove("hidden");
+  });
+  ligne.addEventListener("focusout", e => {
+    if (!ligne.contains(e.relatedTarget)) $("sensNote").classList.add("hidden");
+  });
+  $("search").addEventListener("input", e => {
+    if (state.search && e.target.value.trim() !== state.search) {
+      annulerComplement();
+      state.search = "";
+      render();
+    }
+  });
+  DISPONIBILITE = fetch("/api/contributions", { cache: "no-store" }).then(r => r.ok ? r.json() : null)
+    .catch(() => null).then(j => {
+      SENS_OUVERTE = !!j?.recherche;
+      if (D) syncSens();
+      if (j?.programmes) ouvrirProgrammes();
+    });
 }

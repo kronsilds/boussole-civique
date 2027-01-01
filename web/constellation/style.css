@@ -124,14 +124,12 @@ button[aria-pressed="true"] { background: var(--accent); color: #fff; border-col
 #search { min-width: 0; flex: 1; }
 #searchCount { font-size: 12.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 #searchCount:empty { display: none; }
-/* Recherche : par les mots ou par le sens */
-.recherche-mode { display: inline-flex; border: var(--separateur); border-radius: 10px; overflow: hidden; }
-.recherche-mode button { border: 0; border-radius: 0; padding: 0 8px; background: transparent; color: var(--text-secondary); }
-.recherche-mode button:focus-visible { outline-offset: -3px; }
-:root .field.recherche .recherche-mode button[aria-pressed="true"] { background: var(--surface-2); color: var(--text-primary); border-color: transparent;
-  font-weight: 560; box-shadow: inset 0 0 0 1px var(--line); }
-.field.recherche .recherche-mode button:not([aria-pressed="true"]):hover { color: var(--text-primary); }
-#sensNote { font-size: 12px; margin: 0; flex-basis: 100%; color: var(--text-secondary); }
+#sensNote { font-size: 12px; margin: 0; color: var(--text-secondary); }
+@media (min-width: 1001px) {
+  /* Le champ ne déplace pas les résultats au moment où l'on clique dessus. */
+  #sensNote { position: absolute; top: 100%; left: var(--gouttiere); max-width: 440px; padding: 8px 12px;
+    background: var(--surface-1); border: var(--separateur); border-radius: 10px; box-shadow: var(--ombre); }
+}
 @media (min-width: 1001px) and (max-width: 1250px) {
   .filters { column-gap: 5px; }
   .filters .menu-btn { padding-inline: 7px 18px; }
@@ -139,8 +137,6 @@ button[aria-pressed="true"] { background: var(--accent); color: #fff; border-col
   .menu-btn.choisi:not(.plusieurs) .menu-lib, .menu-btn:not(.choisi) .menu-val { display: none; }
   .menu-btn:not(.choisi) .menu-lib { margin: 0; color: var(--text-primary); }
   .field.recherche { position: relative; }
-  .recherche-mode button { padding-inline: 5px; }
-  :root[data-habillage] .field.recherche .recherche-mode button { min-height: 20px; font-size: 12px; }
 }
 details.settings summary { cursor: pointer; list-style: none; border: var(--separateur); border-radius: 10px; background: var(--surface-1); }
 details.settings summary::-webkit-details-marker { display: none; }
@@ -503,7 +499,14 @@ main.tiroir-ferme .side { display: none; }
 .mb.mb-na { background: repeating-linear-gradient(90deg, var(--surface-2) 0 5px, transparent 5px 8px) !important; border: 1px solid var(--line); box-sizing: border-box; }
 #tooltip .tt-k { color: var(--text-secondary); }
 #tooltip .tt-foot { color: var(--text-muted); margin-top: 7px; font-size: 11.5px; }
-/* Tactile : la bulle d'un élément touché s'ouvre d'un toucher (deuxTemps). */
+/* Les points des propositions ont un aperçu tactile avec validation explicite. */
+#tooltip.apercu-point { pointer-events: auto; width: min(350px, calc(100vw - 16px)); padding: 4px 10px 10px; }
+#tooltip.apercu-point .tt-title { display: flex; align-items: center; gap: 5px; margin: 0; }
+#tooltip.apercu-point .sj-btn { flex: none; margin-left: auto; min-height: 44px; }
+#tooltip.apercu-point .tt-para { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+@media (max-height: 420px) { #tooltip.apercu-point .tt-para { -webkit-line-clamp: 2; } }
+#app .star.en-apercu .core, #app .sj-point.en-apercu circle { stroke: var(--text-primary); stroke-width: 3; }
 .mb { position: relative; height: 8px; border-radius: 4px; }
 .mb .mb-r { position: absolute; top: 0; height: 8px; border-radius: 4px; background: var(--text-primary); opacity: .2; }
 .mb .mb-d { position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%);

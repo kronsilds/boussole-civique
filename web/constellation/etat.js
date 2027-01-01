@@ -22,9 +22,11 @@ let D, AXES, CANDS, THEMES, MASK = {}, LAST_STARS = [];
 // aide : une phrase en mots courants, affichée au survol des menus d'axes et dans l'infobulle des marges.
 // menu : libellé du menu quand le titre seul ne suffit pas (axe combiné).
 // exp : dimension expérimentale ; la phrase dit pourquoi (menus, pastille à côté du curseur).
+const regleRevenu = k => k === "revenu_position"
+  ? "Les deux modèles identifient un effet sur les ménages. Leurs estimations du public visé diffèrent de 25 points au plus. La note est leur moyenne."
+  : "Les deux modèles identifient un effet sur les ménages et s’accordent sur le sens de cet axe. La note est leur moyenne.";
+const EXP_REVENU_DEUX = "Expérimental. La note repose sur l’accord de deux modèles d’IA. Lors du contrôle humain, l’effet sur le revenu a été confirmé dans 25 cas sur 28. Les cinq classes ont le même poids et représentent environ 30, 30, 30, 9 et 1 % des ménages.";
 const EXP_REVENU = "Expérimental : les classes de revenu sont la famille de questions la moins fiable (de 55 à 70 % de réponses justes sur les cas disputés relus à la main), et les cinq classes pèsent pareil alors qu’elles regroupent environ 30, 30, 30, 9 et 1 % des ménages.";
-// Version intermédiaire de Q3 : autre règle, autre contrôle (posé par donnees.js).
-const EXP_REVENU_DEUX = "Expérimental : une note n’est donnée que si deux modèles voient un effet dans le même sens. Sur 28 de ces cas relus par une personne, elle a confirmé l’effet 25 fois. Les cinq classes pèsent pareil alors qu’elles regroupent environ 30, 30, 30, 9 et 1 % des ménages.";
 const UI = {
   eco: { title: "Économie", poles: ["Plus d’État", "Plus de marché"], colors: ["red", "blue"],
     aide: "Impôts, dépenses publiques, droit du travail, services publics : la mesure donne-t-elle plus de place à l’État et à la redistribution, ou au marché ?",

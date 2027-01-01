@@ -33,7 +33,9 @@ function poserDonnees(data) {
 }
 function init(data) {
   poserDonnees(data);
-  $("methodeQ2").hidden = !((data.meta || {}).questionnaires || {}).q2;  // page Méthode : nouveautés de q2 s'il y a des mesures q2
+  const q3 = Object.keys(data.meta?.methodes || {}).some(k => k.startsWith("q3-"));
+  $("methodeQ2").hidden = !q3 && !data.meta?.questionnaires?.q2;
+  for (const x of document.querySelectorAll("[data-grille-q3]")) x.hidden = !q3;
   for (const x of document.querySelectorAll("[data-sujets]")) x.hidden = !(data.meta || {}).roles;  // un seul classement, par sujet
   for (const x of document.querySelectorAll("[data-revenus]")) x.hidden = (x.dataset.revenus === "deux") !== revenusDeux();
   const horsEco = ((data.meta || {}).q3_intermediaire || {}).hors_eco;  // règles pour des professionnels, hors de l'axe économie
@@ -226,9 +228,13 @@ const ICONES = {
   constellation: '<path d="M5 18 10 9l5 5 4-9"/><circle cx="5" cy="18" r="1.6" fill="currentColor"/><circle cx="10" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="14" r="1.6" fill="currentColor"/><circle cx="19" cy="5" r="1.6" fill="currentColor"/>',
   contraste: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
   // Dans une fiche, toujours avec leurs mots. Aucun ne reprend le pictogramme d'un thème (la balance est celui de la sécurité), et
-  // « non relu » n'a pas de coche : il ne doit pas passer pour une validation.
+  // seule une validation humaine reçoit une coche.
   source: '<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19M9 12h7M9 16h7"/>',
   relu: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c0-3.7 2.6-6.2 6.2-6.2 1.2 0 2.3.3 3.2.8"/><path d="m14 18.2 2.5 2.5 5-5.4"/>',
+  accord: '<circle cx="9" cy="12" r="6.5"/><circle cx="15" cy="12" r="6.5"/>',
+  arbitrage: '<path d="M3 5h4l7 7h7M3 19h4l7-7m4-3 3 3-3 3"/>',
+  doute: '<path d="M12 3 2 21h20L12 3zM12 10v4m0 3v.2"/>',
+  analyseIA: '<rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/>',
   nonRelu: '<circle cx="9" cy="8" r="3.4" stroke-dasharray="2.6 2.2"/><path stroke-dasharray="2.6 2.2" d="M2.8 20c0-3.7 2.6-6.2 6.2-6.2s6.2 2.5 6.2 6.2"/>',
   financement: '<rect x="2.5" y="6.5" width="19" height="11" rx="1.5"/><circle cx="12" cy="12" r="2.7"/><path d="M5.8 10v4M18.2 10v4"/>',
   public: '<circle cx="12" cy="7.4" r="2.6"/><circle cx="4.9" cy="9.4" r="1.9"/><circle cx="19.1" cy="9.4" r="1.9"/><path d="M7 19c0-3.4 2-5.6 5-5.6s5 2.2 5 5.6M1.8 17.4c0-2.4 1.2-4 3.2-4M22.2 17.4c0-2.4-1.2-4-3.2-4"/>',

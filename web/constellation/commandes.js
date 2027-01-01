@@ -155,13 +155,6 @@ function buildControls() {
   });
   $("tabStars").addEventListener("click", () => { state.tab = "stars"; state.sort = { key: "n", dir: -1 }; state.rows = 200; render(); });
   $("tabProps").addEventListener("click", () => { state.tab = "props"; state.sort = sensActif() ? { key: "prox", dir: 1 } : { key: "imp", dir: -1 }; state.rows = 200; render(); });
-  $("search").addEventListener("input", e => {
-    SENS_MESSAGE = "";
-    if (state.sens) {
-      if (state.search && e.target.value.trim() !== state.search) { state.search = ""; render(); }
-      return;
-    }
-    state.search = e.target.value.trim(); state.rows = 200; render(); });
   initSens();
   initAffichage();
   $("more").addEventListener("click", () => { state.rows += 300; render(); });
@@ -175,16 +168,22 @@ function buildControls() {
   let hz = 0; const hauteur = () => { cancelAnimationFrame(hz); hz = requestAnimationFrame(() => { espaceDefilement(); ajusterHauteur(); }); };
   if (window.ResizeObserver) new ResizeObserver(() => {
     const w = $("chart").clientWidth;
-    if (!SCENE || state.list || w < 320 || Math.abs(w - SCENE.G0.W) <= 2) return;
+    if (!SCENE || state.list || w < 240 || Math.abs(w - SCENE.G0.W) <= 2) return;
     cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (CAM && !PENDING) PENDING = { from: CAM, p0: 1, p1: 1 }; render(); });
   }).observe($("chartView"));
   // La légende de la carte peut gagner une ligne sans changement de largeur.
-  if (window.ResizeObserver) new ResizeObserver(hauteur).observe($("crumbs"));
+  if (window.ResizeObserver) {
+    const observateur = new ResizeObserver(hauteur);
+    observateur.observe($("crumbs"));
+    observateur.observe(document.querySelector(".filters"));
+  }
   window.addEventListener("scroll", hauteur, { passive: true });
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open], #axePop, #vues[open]")) return;
     if (VISITE && !document.querySelector("dialog[open], #axePop")) { finVisite(true); return; }
     if (pageCourante()) return;
+    if (POINT_APERCU) { hideTip(); return; }
+    if ($("chartView").classList.contains("agrandie")) { $("chartView").querySelector(".carte-grand")?.click(); return; }
     if (state.zoom || state.selected) fermerFiche(versEnsemble);
     else if (forme() === "rangees" && !state.list && state.sujets.length) fermerFiche(remonter);
   });

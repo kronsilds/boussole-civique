@@ -1,4 +1,4 @@
-"""Recherche « Sens » dans la constellation, avec un export miniature et sans aucun appel réseau."""
+"""Recherche unifiée dans la constellation, avec un export miniature et sans aucun appel réseau."""
 import json
 import os
 import unittest
@@ -15,8 +15,8 @@ class RechercheInterfaceTests(unittest.TestCase):
         for t in json.loads((racine / "donnees/themes_2027.json").read_text(encoding="utf-8"))["themes"]:
             self.assertIn(f'id="pi-{t["id"]}"', page)
 
-    def test_sens_visible_et_utilisable_a_chaque_niveau(self):
-        """Perdue deux fois au fil des refontes : dans chaque vue, sur grand écran et sur téléphone, le choix « Sens » est là et cherche."""
+    def test_recherche_sur_validation_a_chaque_niveau(self):
+        """Dans chaque vue, la saisie attend une validation, sur téléphone comme sur ordinateur."""
         try:
             from playwright.sync_api import expect, sync_playwright
         except ImportError:
@@ -66,23 +66,34 @@ class RechercheInterfaceTests(unittest.TestCase):
                         if largeur < 1000:  # sur une colonne, un bouton de la barre ouvre la recherche, sans passer par « Filtres »
                             page.locator("#chercherBtn").click()
                             expect(page.locator("#search")).to_be_focused()
-                        page.locator("#modeSens").click()
+                        page.wait_for_function("() => SENS_OUVERTE === true")
                         page.locator("#search").fill("logement")
-                        page.locator("#search").press("Enter")
+                        self.assertFalse(demandes)
+                        if largeur == 390:
+                            page.locator("#sensBtn").click()
+                        else:
+                            page.locator("#search").press("Enter")
                         expect(page.locator("#searchCount")).to_contain_text("proche du sujet", timeout=5000)
                         self.assertEqual(demandes, ["logement"])
                 page.close()
-            # l'accueil de la première visite la propose aussi ; un serveur qui ne sait pas répondre ne la montre pas
+            # La recherche reste utilisable quand seul le moteur local répond.
             page = navigateur.new_page(reduced_motion="reduce")
             page.route("**/*", repondre)
             page.goto("http://atlas.test/#carte?affichage=sujet")
-            expect(page.locator("#modeSens")).to_be_visible(timeout=5000)
+            page.wait_for_function("() => SENS_OUVERTE === true")
             page.evaluate("ouvrirAccueil('chercher')")
-            expect(page.locator(".accueil-recherche").get_by_role("button", name="Sens")).to_be_visible(timeout=5000)
+            page.locator(".accueil-recherche input").fill("logement")
+            page.locator(".accueil-recherche button[type=submit]").click()
+            expect(page.locator("#searchCount")).to_contain_text("proche du sujet")
             ouverte[0] = False
             page.goto("about:blank")
             page.goto("http://atlas.test/#carte?affichage=sujet")
-            expect(page.locator("#modeSens")).to_be_hidden(timeout=5000)
+            page.wait_for_function("() => SENS_OUVERTE === false")
+            demandes.clear()
+            page.locator("#search").fill("les loyers")
+            page.locator("#sensBtn").click()
+            expect(page.locator("#searchCount")).to_contain_text("3 propositions")
+            self.assertFalse(demandes)
             navigateur.close()
 
     def test_le_serveur_dit_pourquoi_la_recherche_est_fermee(self):
@@ -117,7 +128,7 @@ class RechercheInterfaceTests(unittest.TestCase):
             if chemin == "/api/recherche":
                 q = route.request.post_data_json["q"]
                 demandes.append(q)
-                resultats = {"logement": [["a", 0.6], ["r", 0.5]],
+                resultats = {"logement": [["a", 0.6], ["r", 0.5]], "les loyers": [["proche", 0.9], ["a", 0.8]],
                              "climat": [["a", 0.35], ["r", 0.22]]}.get(q, [])
                 # L'API arrondit les scores après avoir calculé le signal de proximité.
                 return route.fulfill(json={"resultats": resultats, "faible": q != "logement"})
@@ -134,10 +145,13 @@ class RechercheInterfaceTests(unittest.TestCase):
             lien = "http://atlas.test/#carte?affichage=sujet&recherche=logement&sens=1"
             page.goto(lien)
             compteur = page.locator("#searchCount")
+            page.wait_for_function("() => SENS_OUVERTE === true")
+            self.assertFalse(demandes)
+            page.locator("#search").press("Enter")
             expect(compteur).to_have_text("2 propositions proches du sujet · 1 affichée")
             expect(page.locator("#reponsesView button[data-id]")).to_have_count(1)
 
-            page.goto(lien + "&themes=retraites")
+            page.evaluate("() => { poserThemes(['retraites']); render(); }")
             expect(compteur).to_contain_text("2 propositions masquées")
             expect(page.locator("#reponsesView h2")).to_contain_text("Résultats masqués")
             compteur.get_by_role("button", name="Tout afficher, retraits compris").click()
@@ -145,11 +159,20 @@ class RechercheInterfaceTests(unittest.TestCase):
             expect(page.locator("#reponsesView button[data-id]")).to_have_count(2)
             self.assertEqual(demandes, ["logement"])
 
+            # Le local reste visible en cas de panne, sans relance lors des rendus.
+            page.route("**/api/recherche", lambda r: r.fulfill(status=503, json={"erreur": "interne"}))
+            page.locator("#search").fill("les loyers")
+            page.locator("#sensBtn").click()
+            expect(compteur).to_contain_text("indisponible")
+            expect(page.locator("#reponsesView button[data-id]")).to_have_count(2)
+            page.unroute("**/api/recherche")
+
             climat = lien.replace("logement", "climat")
             page.goto(climat)
+            page.locator("#search").press("Enter")
             note = "Le lien avec votre recherche peut être indirect."
             expect(compteur).to_have_text("2 propositions trouvées · 1 affichée · " + note)
-            page.goto(climat + "&themes=retraites")
+            page.evaluate("() => { poserThemes(['retraites']); render(); }")
             expect(compteur).to_contain_text("2 propositions masquées")
             expect(compteur).not_to_contain_text(note)
             compteur.get_by_role("button", name="Tout afficher, retraits compris").click()
@@ -158,7 +181,30 @@ class RechercheInterfaceTests(unittest.TestCase):
 
             page.locator("#search").fill("sans correspondance")
             page.locator("#search").press("Enter")
-            expect(compteur).to_have_text("Aucune proposition assez proche de ce sujet.")
+            expect(compteur).to_have_text("Aucune proposition trouvée.")
             expect(compteur.get_by_role("button")).to_have_count(0)
             expect(page.locator("#reponsesView h2")).to_contain_text("Aucun résultat")
+
+            # Cinq résultats locaux suffisent pour un mot. Une expression est complétée, sans doublons.
+            export["proposals"] += [{"id": f"p{i}", "c": "a", "t": "logement", "title": "Encadrer les loyers",
+                                     "v": {"eco": -20}} for i in range(4)]
+            export["proposals"].append({"id": "proche", "c": "a", "t": "logement", "title": "Limiter le prix des baux", "v": {"eco": -20}})
+            page.goto("about:blank")
+            page.goto("http://atlas.test/#carte?affichage=sujet")
+            page.wait_for_function("() => SENS_OUVERTE === true")
+            demandes.clear()
+            page.locator("#search").fill("loyers")
+            page.locator("#search").press("Enter")
+            expect(compteur).to_have_text("5 propositions trouvées")
+            self.assertFalse(demandes)
+            page.locator("#search").fill("les loyers")
+            self.assertFalse(demandes)
+            page.locator("#search").press("Enter")
+            page.wait_for_function("() => !SENS_ATTENTE")
+            self.assertEqual(demandes, ["les loyers"])
+            page.locator("#reponsesView .sj-suite").click()
+            lignes = page.locator("#reponsesView button[data-id]")
+            expect(lignes).to_have_count(6)
+            expect(lignes.first).to_have_attribute("data-id", "a")
+            expect(lignes.last).to_have_attribute("data-id", "proche")
             navigateur.close()

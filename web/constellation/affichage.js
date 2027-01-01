@@ -26,6 +26,13 @@ function preparerVues() {
   document.body.classList.toggle("affichage-sujet", state.affichage === "sujet");
   document.body.classList.toggle("affichage-rangees", f === "rangees");
   $("chartView").classList.toggle("sj-cache", f !== "carte");
+  if (ici !== "carte" || VISITE || !UNE_COLONNE.matches) {
+    retourPleinEcran = false;
+    if ($("chartView").classList.contains("agrandie")) {
+      $("chartView").classList.remove("agrandie");
+      $("chart").classList.add("scrollmode");
+    }
+  }
   $("nvAxe")?.remove();
   if (f === "carte" && !state.list && state.sujets.length && formeAxes() === "rangees") {
     const note = creer("p", "sj-alerte"); note.id = "nvAxe";
@@ -67,6 +74,7 @@ function suivreSelection(vueRedessinee, source) {
     highlightSelectedProp();
     dessinerVoisinage();
     legendeCarte();
+    lectureCarte();
   } else if (!vueRedessinee) {
     // Lors d’un rendu complet, afficherVues construit déjà les rangées et les réponses.
     if (forme() === "sujet") marquerReponses();
@@ -93,13 +101,13 @@ function niveauxFil() {
     const id = rangee || ids[0];
     n.push({ texte: nomSujet(id), st: id, item: "s:" + id, aller: () => { effacerRecherche(); if (rangee) ouvrirSujet(id, c); else choisirSujets(ids); } });
   } else if (ids.length) n.push({ texte: nomSujets(ids), aller: () => { effacerRecherche(); choisirSujets(ids); } });
-  if (state.search) n.push({ texte: `${state.sens ? "Sens" : "Mots"} · « ${state.search} »`, aller: versEnsemble });
+  if (state.search) n.push({ texte: `« ${state.search} »`, aller: versEnsemble });
   if (c && CANDS.has(c)) n.push({ texte: candName(c), c, item: "c:" + c, aller: () => selectCand(c) });
   if (p) n.push({ texte: maskText(p.title) || p.id, point: true, item: "p:" + p.id });
   return n;
 }
 function effacerRecherche() {
-  state.search = $("search").value = "";
+  state.sens = false; state.search = $("search").value = "";
   SENS_MESSAGE = "";
 }
 function toutVoir() {

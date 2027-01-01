@@ -187,8 +187,7 @@ function libellerCellules(table) {
     [...ligne.cells].forEach((td, i) => { if (td.colSpan === 1) td.dataset.label = titres[i] || ""; });
 }
 
-// Ce qui est enregistré, rien de plus (voir STATUTS, fiche.js) : une proposition sans la mention « Non relue » n'est pas une
-// proposition relue. « Non relues : 75 % » laissait croire que les autres l'étaient.
+// Le badge et les validations sont comptés séparément. D’autres statuts existent.
 function motValidees(props) {
   const v = props.filter(p => p.lec && p.lec.val).length, n = nbFr(props.length);
   const r = props.filter(p => resumeRelu(p) && !(p.lec && p.lec.val)).length;   // le texte du résumé seulement
@@ -212,8 +211,8 @@ function statsPages() {
   const docs = D.sources ? new Set(D.sources.filter(s => s.ext > 0).map(s => s.id)).size
     : new Set(props.map(p => (p.url || p.src || "").split("#")[0])).size;
   const textes = {
-    relecture: `Aujourd’hui, ${motValidees(props)} ; ${nbFr(nonRelues)} (${pct(nonRelues)}) portent la mention « Non relue ».`,
-    relecture2: `${motValidees(props)} ; ${pct(nonRelues)} portent la mention « Non relue ».`,
+    relecture: `Aujourd’hui, ${motValidees(props)} ; ${nbFr(nonRelues)} (${pct(nonRelues)}) portent la mention « ${STATUTS.non_relue[0]} ».`,
+    relecture2: `${motValidees(props)} ; ${pct(nonRelues)} portent la mention « ${STATUTS.non_relue[0]} ».`,
     campagne: motCampagne(props),
     maj: D.meta.genere_le ? `données mises à jour le ${dateFr(D.meta.genere_le)}.` : "la date de mise à jour n’est pas connue.",
     volumes: volumes.length ? `selon le candidat, de ${nbFr(Math.min(...volumes))} à ${nbFr(Math.max(...volumes))} propositions publiées.` : "",
@@ -224,7 +223,7 @@ function statsPages() {
   };
   document.querySelectorAll("[data-stat]").forEach(el => { if (textes[el.dataset.stat]) el.textContent = textes[el.dataset.stat]; });
   $("methodFigs").innerHTML = [[nbFr(n), "propositions publiées"], [nbFr(parCand.size), "candidats, retraits inclus"],
-    [nbFr(docs), "documents sources"], [pct(nonRelues), "avec le badge « non relue »"]]
+    [nbFr(docs), "documents sources"], [pct(nonRelues), `avec le badge « ${STATUTS.non_relue[0]} »`]]
     .map(([v, l]) => `<div class="fig"><b>${escHtml(v)}</b><span>${escHtml(l)}</span></div>`).join("");
 }
 
@@ -303,12 +302,17 @@ function coulisses() {
   const deux = P.filter(p => { const m = lectureDe(p).m; return p.lec && m && m.length > 1; });
   const arb = deux.filter(p => p.lec.arb), accord = deux.length - arb.length, nVote = arb.filter(p => p.lec.vote).length;
   const sig = deux.filter(p => p.lec.sig && p.lec.sig.length);
+  const destinations = deux.filter(p => p.lec.destination_arbitree != null);
+  const destArbitrees = destinations.filter(p => p.lec.destination_arbitree).length;
+  for (const el of document.querySelectorAll("[data-vote]")) el.hidden = !nVote;
+  for (const el of document.querySelectorAll("[data-vote-mixte]")) el.hidden = !nVote || nVote === arb.length;
   const motifs = {}, sigQ = {};
   for (const p of arb) for (const k of p.lec.lit || []) motifs[k] = (motifs[k] || 0) + 1;
   for (const p of sig) for (const k of p.lec.sig) sigQ[k] = (sigQ[k] || 0) + 1;
   const nonRelues = P.filter(ditNonRelue).length;
   const meth = M.methodes || {}, v5 = meth["essai-q2-v5"] || 0;
   const recent = Object.entries(meth).filter(([k]) => k !== "essai-q2-v5").reduce((a, [, v]) => a + v, 0);
+  for (const el of document.querySelectorAll("[data-grille-mixte]")) el.hidden = !recent || !v5;
   const Qn = M.questionnaire_q2 || {}, nCond = Object.keys(Qn.conditions || {}).length, nQ = Object.keys(Qn.questions || {}).length;
   const parCand = new Map(); for (const p of P) parCand.set(p.c, (parCand.get(p.c) || 0) + 1);
   const volumes = [...parCand.values()], ext = Object.keys((M.modeles || {}).extraction || {});
@@ -338,16 +342,16 @@ function coulisses() {
   const textes = {
     maj: M.genere_le ? `données du ${dateFr(M.genere_le)}` : "date de mise à jour inconnue",
     resume1: `La constellation place ${nbFr(n)} propositions de ${cands} candidats à l’élection présidentielle de 2027${docs ? `, tirées de ${nbFr(docs)} documents publics,` : ""} sur des axes politiques.`,
-    resume2: deux.length ? `Sur le corpus actuel, les deux lecteurs donnent les mêmes réponses décisives pour ${pctFr(accord, deux.length)} des propositions ; l’arbitre tranche les autres.` : "",
+    resume2: deux.length ? `Sur la lecture principale, les deux modèles donnent les mêmes réponses décisives pour ${pctFr(accord, deux.length)} des propositions ; l’arbitre tranche les autres.` : "",
     corpus: docs ? `Le corpus compte ${nbFr(docs)} documents qui ont fourni au moins une proposition, pour ${cands} candidats (liste complète dans la page Sources).` : "",
     campagne: motCampagne(P),
     extraction: ext.length ? `Un modèle de langage (${ext.join(", ")})` : "",
     volumes: volumes.length ? `Selon le candidat, de ${nbFr(Math.min(...volumes))} à ${nbFr(Math.max(...volumes))} propositions sont publiées.` : "",
     questionnaire: nQ ? `Il compte ${nCond} conditions (oui ou non) et ${nQ} questions à choix.` : "",
     lecteurs: L.m ? `Deux « modèles de décision », ${enListe(L.m)}, lisent chaque proposition.` : "",
-    arbitre: L.arb ? `L’arbitre (${L.arb}, un modèle qui rédige, réglé sur un effort de réflexion bas)` : "",
+    arbitre: L.arb ? `L’arbitre (${L.arb})` : "",
     nvote: arb.length ? `${nbFr(nVote)} propositions, ${pctFr(nVote, arb.length)} des arbitrées` : "",
-    nlitige: arb.length ? `depuis le 16 novembre 2026 : ${nbFr(arb.length - nVote)} propositions` : "",
+    nlitige: arb.length ? `${nbFr(arb.length - nVote)} propositions` : "",
     sens: pe.eco_depense != null ? `Économie = ${decFr(pe.eco_depense)} × budget public + ${decFr(pe.eco_marche)} × règles et propriété + ${decFr(pe.eco_transfert)} × qui gagne et qui paie, ramené entre −1 et +1, et laissé vide si les trois réponses sont au milieu : qui gagne pèse plus que la taille de l’État. Libertés et ordre = ${decFr(F.poids_soc)} × autorité + ${decFr(F.poids_soc)} × libertés ; quand la mesure protège contre une discrimination, seul son effet sur les libertés compte.` : "",
     force: dF.notable != null ? `Un changement notable la porte à ${decFr(dF.notable)} au moins, une rupture à ${decFr(dF.rupture)}. Une simple déclaration vaut ${decFr(dec.ajustement)}, ${decFr(dec.notable)} ou ${decFr(dec.rupture)} selon le degré, jamais 1.` : "",
     ampleur: dA.notable != null ? `${decFr(F.ampleur_min)} + ${decFr(Math.round((1 - F.ampleur_min) * 100) / 100)} × degré. Le degré vaut ${decFr(dA.ajustement)} pour un ajustement, ${decFr(dA.notable)} pour un changement notable, ${decFr(dA.rupture)} pour une rupture. En économie et en écologie, il est moyenné avec le public touché (${decFr(po.individuelle)} pour quelques acteurs, ${decFr(po.ciblee)} pour un groupe délimité, ${decFr(po.large)} pour une grande catégorie ou tout le monde). Une mesure, même minime, garde donc au moins ${decFr(F.ampleur_min)} de sa force.` : "",
@@ -358,12 +362,12 @@ function coulisses() {
     zeros: nPos ? `${pctFr(nZero, nPos)} des positions calculées (${nbFr(nZero)} sur ${nbFr(nPos)}) valent exactement 0${zAxes.length ? `, davantage sur ${zAxes.map(([k, [m, z]]) => `l’axe ${uiOf(k).title.toLowerCase()} (${pctFr(z, m)})`).join(" et ")}` : ""}. Sur l’axe économie, une proposition dont les trois aspects sont au milieu n’a pas de position du tout.` : "",
     socmix: socOrdre.length ? `${pctFr(socHors, socOrdre.length)} des positions côté ordre (${nbFr(socHors)} sur ${nbFr(socOrdre.length)}) viennent de propositions hors du thème sécurité.` : "",
     sensunique: sensUnique.length ? `En chiffres : ${sensUnique.map(x => `${uiOf(x.k).title.toLowerCase()}, ${pctFr(x.dom, x.n)} des positions dans le sens « ${x.pole.toLowerCase()} » et ${pctFr(x.opp, x.n)} dans l’autre`).join(" ; ")} (le reste est neutre).` : "",
-    relecture: `${motValidees(P).replace(/^./, c => c.toUpperCase())} ; ${nbFr(nonRelues)} portent la mention « Non relue ».`,
+    relecture: `${motValidees(P).replace(/^./, c => c.toUpperCase())} ; ${nbFr(nonRelues)} portent la mention « ${STATUTS.non_relue[0]} ».`,
     modeles: [ext.length ? `extraction : ${ext.join(", ")}` : "", L.m ? `lecture : ${enListe(L.m)}` : "", L.arb ? `arbitrage : ${L.arb}` : ""].filter(Boolean).join(" ; "),
   };
   document.querySelectorAll("#page-coulisses [data-cl]").forEach(el => { if (textes[el.dataset.cl]) el.textContent = textes[el.dataset.cl]; });
   $("clFigs").innerHTML = [[nbFr(n), "propositions publiées"], [nbFr(cands), "candidats"], ...(docs ? [[nbFr(docs), "documents sources"]] : []),
-    [pctFr(accord, deux.length), "lues de la même façon par les deux modèles"], [pctFr(arb.length, deux.length), "tranchées par l’arbitre"]]
+    [pctFr(accord, deux.length), "d’accord sur la lecture principale"], [pctFr(arb.length, deux.length), "tranchées par l’arbitre"]]
     .map(([v, l]) => `<div class="fig"><b>${escHtml(v)}</b><span>${escHtml(l)}</span></div>`).join("");
   $("clMotifs").innerHTML = Object.keys(F.motifs_arbitrage || {}).map(k =>
     `<li><b>${escHtml(nomQuestion(k))}</b> : ${escHtml(F.motifs_arbitrage[k])}.</li>`).join("");
@@ -377,6 +381,8 @@ function coulisses() {
     + ligne(`<span class="cl-retrait">dont seuls litiges tranchés par l’arbitre</span>`, arb.length - nVote, deux.length)
     + Object.entries(motifs).sort((a, b) => b[1] - a[1]).map(([k, v]) => ligne(`<span class="cl-retrait">dont une différence sur ${escHtml(nomQuestion(k))}</span>`, v, deux.length)).join("")
     + ligne("avec au moins une question signalée après arbitrage", sig.length, deux.length)
+    + (destinations.length ? ligne("lecture complémentaire de la destination de l’argent", destinations.length, deux.length)
+      + ligne("dont arbitrées séparément", destArbitrees, destinations.length) : "")
     + `</tbody></table>`;
   const top = Object.entries(sigQ).sort((a, b) => b[1] - a[1]).slice(0, 5);
   h += `<p class="muted">Une proposition peut être arbitrée pour plusieurs raisons à la fois.${top.length ? ` Questions le plus souvent signalées : ${top.map(([k, v]) => `${escHtml(nomQuestion(k))} (${nbFr(v)})`).join(", ")}.` : ""}</p>`;
@@ -403,7 +409,7 @@ function coulisses() {
   for (const [k, c] of Object.entries(Qn.conditions || {}))
     a += `<div class="cl-item"><p><code>${escHtml(k)}</code> ${escHtml(c.question)}</p><ul><li><b>Oui</b> : ${escHtml(c.oui)}</li><li><b>Non</b> : ${escHtml(c.non)}</li></ul></div>`;
   a += `</details>`;
-  for (const [k, q] of Object.entries(Qn.questions || {})) {
+  for (const [k, q] of Object.entries({ ...Qn.questions, ...Qn.complements })) {
     a += `<details class="cl-q"><summary>${escHtml(q.libelle)} <span class="muted">· <code>${escHtml(k)}</code>${q.condition ? ` · condition : ${escHtml(cond(q.condition))}` : ""}</span></summary>`
       + `<p>${escHtml(q.question)}</p><ul>${Object.entries(q.options || {}).map(([o, t]) => `<li><code>${escHtml(o)}</code> ${escHtml(t)}</li>`).join("")}</ul></details>`;
   }

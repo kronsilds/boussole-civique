@@ -64,7 +64,6 @@ function paramsVue(s = state) {
   const w = Object.keys(d.w).filter(k => Math.abs(s.w[k] - d.w[k]) > 1e-9);
   if (w.length) p.push(["poids", w.map(k => k + ":" + Math.round(s.w[k] * 1000) / 1000).join(",")]);
   if (s.search) p.push(["recherche", s.search]);
-  if (s.sens) p.push(["sens", "1"]);
   if (s.list) p.push(["vue", "liste"]);
   if (!s.themeCompare) p.push(["contexte", "seul"]);
   else if (s.themeCam === "theme") p.push(["contexte", "theme"]);
@@ -111,7 +110,7 @@ function lireVue(qs) {
     if (Object.prototype.hasOwnProperty.call(s.w, k) && v !== "" && isFinite(n) && n >= 0 && n <= 3) s.w[k] = n;
   }
   if (q.get("recherche")) s.search = q.get("recherche").trim().slice(0, 200);
-  s.sens = q.get("sens") === "1";
+  // Un ancien lien sens=1 restaure le texte, sans autoriser un nouvel envoi.
   s.sujets = [...new Set(liste(q.get("sujet"), sujets()))];
   if (s.sujets.length && !q.has("x") && !q.has("y")) [s.x, s.y] = meilleursAxes(s.sujets);
   if (s.x === s.y) s.y = s.x === DEPART.y ? DEPART.x : DEPART.y;

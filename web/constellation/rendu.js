@@ -14,14 +14,13 @@ const filtreActif = () => searchWords().length > 0 || state.sujets.length > 0;
 const foldText = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 let SEARCH_KEY = null, SEARCH_WORDS = [];
 function searchWords() {
-  if (state.sens && !sensActif()) return [];  // « Sens » : rien n'est filtré tant que la réponse n'est pas là
   if (SEARCH_KEY !== state.search) { SEARCH_KEY = state.search; SEARCH_WORDS = foldText(state.search).split(/\s+/).filter(Boolean); }
   return SEARCH_WORDS;
 }
 const SEARCH_MAX_POINTS = 400;  // au-delà, trop de points pour rester lisibles : seules les étoiles sont tracées
 let SEARCH_TEXT = new Map(), SEARCH_MASKED = null;
 function matchesSearch(p, words) {
-  return state.sens ? SENS.scores.has(p.id) : matchesWords(p, words);
+  return sensActif() ? SENS.scores.has(p.id) : matchesWords(p, words);
 }
 function matchesWords(p, words) {
   if (SEARCH_MASKED !== state.masked) { SEARCH_TEXT = new Map(); SEARCH_MASKED = state.masked; }
@@ -396,7 +395,7 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
 function actualiserNombre(props) {
   // Toujours affiché, à droite du fil d'Ariane : combien de propositions la vue montre (ou ce que la recherche a trouvé).
   const compteur = $("searchCount");
-  if (state.sens && SENS_ATTENTE) { compteur.textContent = "Recherche…"; return; }
+  if (SENS_ATTENTE) { compteur.textContent = nbProps(props.length) + " · Recherche en cours…"; return; }
   if (sensActif()) return compteurSens(compteur, props.length);
   const n = (SENS_MESSAGE ? SENS_MESSAGE + " " : "") + `${props.length.toLocaleString("fr-FR")} proposition${props.length > 1 ? "s" : ""}`;
   compteur.textContent = !searchWords().length ? n : n + ` trouvée${props.length > 1 ? "s" : ""}`

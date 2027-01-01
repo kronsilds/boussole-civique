@@ -72,7 +72,7 @@ function creerPointVoisin(calque, q) {
   const bulle = (cx, cy) => showTip(cx, cy, { title: `${candName(q.c)} : ${maskText(q.title)}`, ancre: c,
     rows: [{ k: state.x, v: AXES[state.x].get(q) }, { k: state.y, v: AXES[state.y].get(q) }],
     paras: [contexteSujet(q), g.classList.contains("bord") && "Hors du cadre · ramenée au bord."].filter(Boolean), foot: "Cliquer pour la fiche." + PIED_ENSEMBLE });
-  const ouvrir = e => { e.stopPropagation(); hideTip(); goToProp({ key: q.c + "|" + q.t }, q); };
+  const ouvrir = e => toucherProposition(e, g, { key: q.c + "|" + q.t }, q);
   // Dessiné par-dessus une marge, le point en fait partie : le survoler la garde ouverte, comme ses propres marques.
   let marge = null;
   const dansMarge = () => ["x", "y"].find(a => {
@@ -87,11 +87,12 @@ function creerPointVoisin(calque, q) {
     bulle(e.clientX, e.clientY);
   });
   g.addEventListener("pointerleave", e => {
+    if (e.pointerType === "touch") return;
     leaveTip(e); unhoverCand(e);
     if (marge) { clearTimeout(RAIL_CLOSE); RAIL_CLOSE = setTimeout(() => openRail(null), 250); marge = null; }
   });
   g.addEventListener("click", ouvrir);
-  g.addEventListener("pointerdown", e => e.stopPropagation());  // sinon la carte se déplace
+  g.addEventListener("pointerdown", e => { if (e.pointerType !== "touch") e.stopPropagation(); });
   g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(e); } });
   return g;
 }

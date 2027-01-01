@@ -104,16 +104,15 @@
     <button type="button" data-vue="rangees" aria-controls="rangeesView" title="Rangées : les candidats sur un axe">Rangées</button>
     <button type="button" data-vue="carte" aria-controls="chartView" title="Carte : les candidats sur deux axes">Carte</button>
   </span>
-  <!-- Sur une colonne, le champ est dans « Filtres » : ce bouton y mène, pour que la recherche (mots et sens) reste visible. -->
-  <button type="button" id="chercherBtn" class="reglages-btn chercher-btn" aria-controls="outils" aria-label="Chercher une proposition" title="Chercher une proposition, par les mots ou par le sens"></button>
+  <!-- Sur une colonne, le champ est dans « Filtres » : ce bouton y mène, pour que la recherche reste visible. -->
+  <button type="button" id="chercherBtn" class="reglages-btn chercher-btn" aria-controls="outils" aria-label="Chercher une proposition" title="Chercher une proposition"></button>
   <button type="button" id="reglagesBtn" class="reglages-btn" aria-controls="outils" aria-expanded="false" title="Recherche, filtres et réglages">Filtres</button>
   <div id="outils">
   <div class="field recherche">
     <label for="search" class="sr">Rechercher une proposition</label>
     <div class="recherche-ligne">
-      <span class="recherche-mode hidden" id="modeRecherche" role="group" aria-label="Façon de chercher"><button type="button" id="modeMots" aria-pressed="true" title="Les propositions qui contiennent ces mots, pendant la frappe">Mots</button><button type="button" id="modeSens" aria-pressed="false" title="Les propositions qui parlent de ce sujet, même avec d’autres mots">Sens</button></span>
-      <input type="search" id="search" placeholder="Rechercher : titre ou citation" maxlength="200" autocomplete="off">
-      <button type="button" class="hidden" id="sensBtn">Chercher</button>
+      <input type="search" id="search" aria-describedby="sensNote" placeholder="Un mot, une question…" maxlength="200" autocomplete="off">
+      <button type="button" id="sensBtn">Chercher</button>
     </div>
   </div>
   <button type="button" class="menu-btn" id="candsBtn" aria-controls="choixPanneau" aria-expanded="false" title="Choisir les candidats à afficher"><span class="menu-lib" id="candsLib">Candidats</span><span class="menu-val" id="candsNom">Tous</span></button>
@@ -164,7 +163,7 @@
   </div>
   </details>
   </span>
-  <p class="muted hidden" id="sensNote">Entrée envoie la phrase à OpenRouter. Évitez les informations personnelles. Les résultats peuvent exprimer des avis opposés.</p>
+  <p class="muted hidden" id="sensNote">Après validation, un service externe peut recevoir votre recherche pour trouver des formulations proches. Évitez les données personnelles.</p>
   </div>
   <div class="etat-vue" id="etatVue"><span class="muted" id="searchCount" aria-live="polite"></span></div>
 </div>
@@ -185,7 +184,9 @@
   <section class="card sj-reponses hidden" id="reponsesView" aria-label="Le sujet : qui répond quoi"></section>
   <section class="card chartcard" id="chartView" aria-label="Constellation">
     <div class="crumbs" id="crumbs"></div>
+    <div id="gestesCarte" class="muted">Glissez pour déplacer · Pincez pour zoomer</div>
     <svg id="chart" role="group" aria-label="Constellation des candidats par thème"></svg>
+    <div id="carteLecture" hidden></div>
   </section>
   <section class="card listview hidden" id="listView" aria-label="Vue en liste">
     <div class="tabs">
@@ -304,7 +305,7 @@
   <p class="lead">La carte résume les programmes. Pour vérifier une proposition, ouvrez sa citation et le document d’origine.</p>
   <h3>Un outil indépendant, pas une consigne de vote</h3>
   <p>Cette constellation est un projet indépendant, sans lien avec un candidat, un parti, un média ou une institution. Elle aide à explorer et à comparer les programmes de l’élection présidentielle de 2027. Elle ne dit pas pour qui voter et ne juge pas la valeur des propositions.</p>
-  <h3>Des données produites par des modèles, en grande partie non relues</h3>
+  <h3>Analyse par IA et vérifications humaines</h3>
   <p>Les propositions sont tirées automatiquement des documents publiés par les candidats, puis décrites par un modèle de langage. <span data-stat="campagne"></span> Chaque étape peut se tromper : une proposition mal résumée, rangée dans le mauvais thème, ou dont le sens est mal lu. <span data-stat="relecture"></span> Chaque fiche dit ce qui est enregistré pour sa proposition.</p>
   <h3>Même catégorie, catégorie opposée</h3>
   <p>Sur certains sujets, un modèle classe les propositions selon leur réponse à une question précise. Ce classement n’est pas vérifié par une personne. Une même catégorie n’est pas une même mesure : deux propositions rangées dans la même colonne peuvent être différentes. <a href="#methode-reponses">Comment les réponses sont rapprochées</a>.</p>
@@ -338,7 +339,7 @@
   <ul>
     <li><b>Citation vérifiée</b> : elle doit se retrouver mot pour mot dans le texte collecté. Sinon, la proposition est écartée.</li>
     <li><b>Doublons</b> : ils sont fusionnés ; une proposition répétée dans plusieurs documents garde toutes ses sources.</li>
-    <li><b>Mises à jour</b> : quand un document change, ses propositions sont rapprochées des anciennes (pré-tri automatique, puis arbitrage par un modèle). Une proposition modifiée garde sa version publiée jusqu’à sa relecture ; un rapprochement incertain n’est pas publié avant décision humaine.</li>
+    <li><b>Mises à jour.</b> Quand un document change, l’Atlas rapproche les anciennes propositions des nouvelles. Une fiche en révision précise quelle version est affichée. Un rapprochement incertain attend une décision humaine.</li>
   </ul>
 
   <h3>3. Notation : un questionnaire posé à l’aveugle</h3>
@@ -370,18 +371,25 @@
   <ul>
     <li><b>Public touché</b> : la portée de la mesure, de « quelques acteurs » à « toute la population ».</li>
     <li data-revenus="sans"><b>Revenus des ménages</b> : aucune position n’est publiée pour l’instant. L’ancienne question, posée pour cinq classes de revenu, donnait trop de réponses fausses. Une question plus simple est en préparation. Elle ne change rien aux axes : « qui gagne, qui paie » reste une des trois questions de l’axe économie.</li>
-    <li data-revenus="deux" hidden><b>Revenus des ménages</b> : trois axes <b>expérimentaux</b> (ménages visés, gain ou perte, redistribution). Deux modèles disent, pour cinq classes de revenu, si les ménages touchés gagnent ou perdent de l’argent. La position n’apparaît que si les deux voient un effet dans le même sens ; c’est alors la moyenne de leurs réponses. Aucun arbitre ne tranche leurs désaccords : sans accord, pas de note. Ces réponses restent les moins sûres du questionnaire, et une question plus simple est à l’essai. Ces axes n’entrent ni dans l’économie, ni dans le gauche – droite.</li>
+    <li data-revenus="deux" hidden><b>Revenus des ménages</b> · Trois axes <b>expérimentaux</b> décrivent les ménages visés, le gain ou la perte et la redistribution. Deux modèles évaluent cinq classes de revenu. Si les deux identifient un effet, on affiche la moyenne de leurs notes sur chaque axe où ils s’accordent sur le sens. Pour les ménages visés, l’écart doit être de 25 points au plus. Ces axes restent indépendants de l’économie et du gauche-droite.</li>
   </ul>
   <div id="methodeHorsEco" hidden>
   <h4>Limite connue de l’axe économie</h4>
   <p>L’axe économie compte les impôts, les prix, les aides, le droit du travail, les règles d’un marché et la propriété des activités. Une norme ou une interdiction qui protège l’environnement ou les personnes n’y entre pas, même si elle s’impose à des entreprises. La frontière est difficile à tenir : <b data-he="n"></b> règles créées ou allégées qui touchent des professionnels restent ainsi sans note en économie, et leur fiche le signale. Si toutes comptaient, la position d’un candidat bougerait de <b data-he="moyen"></b> point en moyenne et de <b data-he="max"></b> points au plus, sur une échelle de −100 à 100. C’est une estimation haute : certaines visent des écoles ou des administrations, et n’ont rien à faire sur cet axe.</p>
   </div>
   <div id="methodeQ2" hidden>
-  <p><b>Axe Société.</b> Pour attribuer une note, les deux lecteurs doivent chacun juger que la mesure concerne cet axe. Si un seul le retient, la fiche reste sans note sur cet axe, sauf correction humaine. Une note absente ne vaut pas zéro.</p>
-  <h4>Questionnaire de la campagne Q3</h4>
-  <p>La campagne Q3 utilise la version révisée du questionnaire q2.</p>
+  <h4>Comment lire les repères</h4>
+  <p>« Accord des modèles » concerne les réponses qui déterminent les positions. « Désaccord arbitré » indique qu’un troisième modèle est intervenu. Ouvrez ces repères pour voir les questions concernées et la portée d’une éventuelle décision humaine.</p>
+  <p>« Extrait ambigu » concerne une question du sujet. Le passage l’aborde sans préciser quelle réponse retenir. Cette mention est indépendante de la notation des axes.</p>
+  <div data-grille-q3 hidden>
+    <h4>Grille Q3</h4>
+    <p>Q3 reprend le questionnaire q2 révisé. La portée tient compte des particuliers et des organisations concernés.</p>
+    <p><b>Libertés et ordre.</b> Les deux modèles doivent juger la mesure pertinente pour cet axe. Si un seul le retient, la position reste vide sauf correction humaine. Une note absente ne vaut pas zéro.</p>
+    <p>Quand le budget public change, une question complémentaire identifie la destination de l’argent. Pour les entreprises, les filières ou les missions régaliennes, la variation du budget ne donne pas de direction à l’axe économique. Les effets sur les règles du marché et sur la répartition des ressources restent pris en compte.</p>
+  </div>
+  <h4>Axes et indicateurs</h4>
   <ul>
-    <li><b>Trois axes de plus</b> : <b>contre-pouvoirs</b> (renforcés ou affaiblis : juges, Parlement, presse, autorités indépendantes), <b>alliances</b> (engagement ou non-alignement) et <b>défense</b> (plus ou moins de moyens militaires). Ils n’entrent pas dans le gauche – droite.</li>
+    <li><b>Trois axes complémentaires</b> : <b>contre-pouvoirs</b> (renforcés ou affaiblis : juges, Parlement, presse, autorités indépendantes), <b>alliances</b> (engagement ou non-alignement) et <b>défense</b> (plus ou moins de moyens militaires). Ils n’entrent pas dans le gauche – droite.</li>
     <li><b>Obstacle juridique calculé</b> (appelé « faisabilité » jusqu’au 23 novembre 2026) : il n’est plus demandé au modèle. Il dépend du texte nécessaire, de 100 (un décret : aucun obstacle) à 0 (une révision de la Constitution : obstacle majeur), en passant par 50 pour une loi et 25 pour un traité. Il monte d’un cran pour une rupture qui passe par un traité. Le coût et le financement n’y entrent pas : ils sont affichés à part. Il dit quel texte il faut faire adopter, pas si la mesure a des chances d’aboutir.</li>
     <li><b>Financement</b> : pour une mesure qui coûte, le programme dit-il comment la payer (rien, évoqué sans mécanisme, recette ou économie désignée) ?</li>
     <li><b>Société</b> : une mesure qui protège contre une discrimination est placée selon son effet sur les libertés ; la sanction qu’elle crée n’est pas comptée comme de l’ordre. Sans effet sur les libertés, elle n’a pas de position sur l’axe, mais elle reste comptée dans l’indicateur de protection contre les discriminations.</li>
@@ -411,14 +419,14 @@
     <li>les rapprochements incertains et les déplacements forts ;</li>
     <li>les erreurs signalées par les visiteurs (« Signaler une erreur », en bas de la fiche d’une proposition).</li>
   </ul>
-  <p>Il peut valider, corriger une réponse ou rejeter. Une réponse corrigée passe par les mêmes formules. Les décisions humaines ne sont jamais écrasées par une nouvelle lecture automatique. Sous l’extrait, chaque fiche dit où en est la proposition :</p>
+  <p>Il peut valider, corriger une réponse ou rejeter. Une réponse corrigée passe par les mêmes formules. Les décisions humaines ne sont jamais écrasées par une nouvelle lecture automatique. Les repères en tête de fiche indiquent l’état de la proposition.</p>
   <ul>
-    <li><b>Non relue</b> : publiée sans attendre de relecture ; aucune validation humaine du résumé ni des positions n’est enregistrée ;</li>
+    <li><b>Analyse par IA.</b> Des modèles ont analysé la proposition. Aucune validation humaine du résumé ni des positions n’est enregistrée pour cette version.</li>
     <li><b>En révision</b> : une modification attend une validation humaine. La fiche précise si elle affiche encore la version précédente ou si la nouvelle a déjà été notée ;</li>
     <li><b>Citation retrouvée</b> ou <b>Citation à vérifier</b> : la dernière extraction n’a pas identifié la proposition séparément. La fiche indique si le passage a été retrouvé dans les documents disponibles.</li>
   </ul>
   <p><b>Pas de relecture enregistrée</b> : aucune validation humaine n’est enregistrée pour cette version. <b>Validation humaine enregistrée</b> : une personne a validé cette version du texte à la date indiquée ; l’enregistrement ne dit pas si elle a vérifié le résumé, toutes les positions ou un seul point. Une nouvelle lecture par les modèles peut avoir changé les positions depuis. Ces mentions disent ce qui est enregistré ; elles ne concernent pas le classement par sujet (partie 6).</p>
-  <p>Dans « Détail de l’analyse », « Lecture par les modèles » dit s’ils étaient d’accord ou si un troisième a tranché, sur quelles questions ils différaient et la raison donnée par l’arbitre. Leur accord n’est pas une vérification. « Caractéristiques de la mesure », calculées à partir des réponses au questionnaire, décrivent ce qu’elle demande, sans la juger :</p>
+  <p>Ouvrez les repères pour consulter les désaccords et leur arbitrage. Dans « Détail de l’analyse », les caractéristiques décrivent ce que demande la mesure.</p>
   <ul>
     <li><b>chiffrée</b> : la mesure s’engage sur un chiffre (montant, nombre, taux, seuil, durée ou échéance) ;</li>
     <li><b>financement non précisé</b>, <b>évoqué</b> ou <b>désigné</b> : pour une mesure qui coûte, ce que le texte dit de la façon de la payer ;</li>
@@ -523,15 +531,15 @@
   <p>Avant toute lecture, le nom du candidat, de son parti, de son mouvement et leurs variantes sont remplacés par « [le candidat] ». Le modèle reçoit la proposition et le passage du document qui l’entoure, sans savoir qui l’a écrite. Ce masquage n’efface pas tout : le vocabulaire d’une proposition (« justice sociale », « ordre », « souveraineté ») peut trahir sa famille politique (§ 7). Environ 2 % des propositions gardent un mot qui peut désigner leur auteur, comme « communistes », « écologistes » ou le nom d’une ville : l’effacer changerait le sens de la phrase. L’effet sur les réponses n’est pas mesuré.</p>
   <h4>3.3 Deux lecteurs et un arbitre</h4>
   <p><span data-cl="lecteurs">Deux « modèles de décision », pplx-decider-v1.2 et jev-1.16.0, lisent chaque proposition.</span> Un modèle de décision ne rédige rien : pour chaque question, il donne une probabilité à chaque réponse proposée. Une condition est remplie à partir de 0,5. Chaque lecteur répond seul, une proposition à la fois, sans voir l’autre lecture. Les probabilités brutes sont conservées, ce qui permet de changer un seuil sans tout relire.</p>
-  <p><b>Cas particulier de l’axe Société.</b> Les deux lecteurs doivent chacun répondre à au moins une question de cet axe pour qu’une position puisse être calculée. Si un seul le fait, même un arbitrage favorable ne suffit pas. Une correction humaine de l’axe peut rétablir la note. Cette règle a été appliquée après un contrôle de 40 cas limites. Les groupes étaient masqués, mais des précisions données pendant la relecture ont pu influencer certains jugements.</p>
+  <p data-grille-q3 hidden><b>Cas particulier de l’axe Libertés et ordre.</b> Les deux lecteurs doivent chacun répondre à au moins une question de cet axe pour qu’une position puisse être calculée. Si un seul le fait, même un arbitrage favorable ne suffit pas. Une correction humaine de l’axe peut rétablir la note. Cette règle a été appliquée après un contrôle de 40 cas limites. Les groupes étaient masqués, mais des précisions données pendant la relecture ont pu influencer certains jugements.</p>
   <p>La proposition passe à un troisième modèle quand les deux lectures diffèrent sur ce qui décide des positions :</p>
   <ul id="clMotifs"></ul>
-  <p><span data-cl="arbitre">L’arbitre (muse-ember-1.1, un modèle qui rédige, réglé sur un effort de réflexion bas)</span> tranche les seuls litiges dans Q3. La fiche distingue les deux procédures utilisées au fil du projet :</p>
+  <p><span data-cl="arbitre">L’arbitre (muse-ember-1.1)</span> tranche les seules questions en litige dans Q3. La fiche précise la procédure utilisée.</p>
   <ul>
-    <li><b>Troisième lecture, puis vote</b> (<span data-cl="nvote">la plupart des propositions arbitrées</span>). Il relit toute la proposition, lui aussi à l’aveugle, et rédige une note. Pour chaque question, la réponse retenue est celle d’au moins deux des trois modèles. Quand les trois diffèrent, celle du premier lecteur est gardée et la question est signalée pour la relecture humaine.</li>
+    <li data-vote><b>Troisième lecture, puis vote</b> (<span data-cl="nvote">la plupart des propositions arbitrées</span>). Il relit toute la proposition, lui aussi à l’aveugle, et rédige une note. Pour chaque question, la réponse retenue est celle d’au moins deux des trois modèles. Quand les trois diffèrent, celle du premier lecteur est gardée et la question est signalée pour la relecture humaine.</li>
     <li><b>Arbitrage des seuls litiges</b> (<span data-cl="nlitige">depuis le 16 novembre 2026</span>). Il ne reçoit que les questions en litige, avec les deux lectures présentées comme « A » et « B », sans savoir quel modèle a produit chacune, et avec leurs probabilités. Il choisit une réponse, dit sa confiance et donne une raison en une phrase. Une question est signalée quand il est peu sûr de lui, ou quand il choisit une réponse qu’aucun des deux lecteurs n’avait donnée. Les questions de moyen (moyen d’action, instrument juridique, coût, financement, chiffrage) ne lui sont pas soumises : la réponse retenue est celle du premier lecteur.</li>
   </ul>
-  <p>Dans le second mode, l’arbitre voit ce qui oppose les deux lectures. Lors des essais antérieurs à Q3, l’arbitrage n’a pas fait mieux que le meilleur des deux lecteurs sur les cas relus à la main (§ 6.3). La fiche de chaque proposition dit comment elle a été tranchée, avec la note ou la raison de l’arbitre.</p>
+  <p>Lors des essais antérieurs à Q3, l’arbitrage n’a pas fait mieux que le meilleur des deux lecteurs sur les cas relus à la main (§ 6.3). Ouvrez les repères de la fiche pour lire le motif de l’arbitrage.</p>
   <p><b>Sans arbitrage.</b> Quand les deux lecteurs donnent les mêmes réponses décisives, la proposition est publiée avec la lecture du premier. Ses réponses aux questions de moyen ne sont alors pas départagées : elles entrent dans la force des positions et dans l’obstacle juridique (§ 4), pas dans leur sens.</p>
   <p><b>Confiance.</b> Quand les deux lecteurs donnent la même réponse, la confiance retenue est la plus haute des deux : l’accord de deux modèles indépendants est déjà un contrôle. Sinon, c’est celle de la lecture retenue.</p>
   <h4>3.4 Ce que donne le corpus actuel</h4>
@@ -590,6 +598,7 @@
   </ul>
 
   <h3>6. Mise au point et vérifications</h3>
+  <p data-grille-q3 hidden>Les essais de novembre ci-dessous portent sur la grille précédente. Ils ne mesurent pas la justesse des positions Q3.</p>
   <h4>6.1 Choix des lecteurs (novembre 2026)</h4>
   <p>Plusieurs modèles ont été comparés sur un même échantillon figé de 130 propositions difficiles ou représentatives, lues à l’aveugle avec leur passage. Le critère principal était la constance : un lecteur qui ne répond pas deux fois la même chose ne peut pas être corrigé. Le premier modèle de décision essayé (drex-max) a relu 124 propositions sur 129 avec le même sens, contre 66 sur 100 pour le modèle de texte utilisé jusque-là (GPT-6.1 Terra). Sur 64 désaccords entre les deux, arbitrés à l’aveugle (étiquettes tirées au hasard) par un autre modèle d’IA (Claude), drex-max avait raison 25 fois, Terra 23 fois ; 15 cas étaient à égalité, et dans un cas aucun des deux n’avait raison. Il coûtait environ cinq fois moins.</p>
   <p>Ces comparaisons ont aussi montré qu’un seul lecteur ne suffit pas. Avec l’ancienne version du questionnaire, deux lectures du même modèle différaient de 7 à 8 points en moyenne sur l’axe économique, et deux modèles différents de 12 à 16 points. D’où le choix de faire lire chaque proposition par deux modèles indépendants et d’arbitrer leurs désaccords.</p>
@@ -612,8 +621,8 @@
   <ul>
     <li><b>L’accord n’est pas la justesse.</b> Deux modèles peuvent se tromper ensemble, et ils partagent une partie de leurs données d’entraînement. Seule la relecture humaine mesure la justesse, et elle porte sur peu de cas.</li>
     <li><b>Les questions de moyen ne sont pas arbitrées.</b> Sur toute la notation du corpus, les deux lecteurs y répondaient différemment pour 16 % des coûts (deux fois sur trois à un niveau près), 12 % des moyens d’action et 10 % des instruments juridiques.</li>
-    <li><b>Deux façons d’arbitrer coexistent</b> (§ 3.3) : la plupart des propositions arbitrées l’ont été par une troisième lecture complète et un vote, les plus récentes par l’arbitrage des seuls litiges.</li>
-    <li><b>Deux rédactions coexistent.</b> <span data-cl="methodes">La plupart des propositions ont été lues avant la dernière réécriture de quatre groupes de questions.</span> Relire tout le corpus avec la nouvelle rédaction n’est pas encore décidé.</li>
+    <li data-vote-mixte><b>Deux façons d’arbitrer coexistent</b> (§ 3.3) : la plupart des propositions arbitrées l’ont été par une troisième lecture complète et un vote, les plus récentes par l’arbitrage des seuls litiges.</li>
+    <li data-grille-mixte><b>Deux rédactions coexistent.</b> <span data-cl="methodes">La plupart des propositions ont été lues avant la dernière réécriture de quatre groupes de questions.</span> Relire tout le corpus avec la nouvelle rédaction n’est pas encore décidé.</li>
     <li><b>Relecture humaine partielle.</b> <span data-cl="relecture">Peu de propositions ont été validées par une personne.</span> <span data-cl="relecture_alea"></span> Les désaccords (§ 6.3) ont été tranchés par un seul relecteur, qui a aussi validé les étalons. L’échantillon tiré au hasard est relu par deux personnes, chaque fiche par une seule.</li>
     <li><b>Le masquage n’efface pas tout</b> : le vocabulaire peut trahir une famille politique, et chaque modèle a ses propres biais, hérités de son entraînement. Aucun test ne mesure encore cet effet, par exemple en attribuant une proposition à un autre parti pour voir si les réponses changent. Les modèles changent aussi d’une version à l’autre : une relecture future pourrait donner d’autres réponses.</li>
     <li><b>Des axes déséquilibrés.</b> Presque tous les programmes proposent de renforcer les contre-pouvoirs ou la démocratie directe ; ces axes séparent surtout ceux qui en parlent beaucoup de ceux qui n’en parlent pas. La démocratie directe et la probité sont donc comptées en fréquence, pas en position. <span data-cl="sensunique">L’environnement et la défense ont le même défaut.</span> Sur ces axes, beaucoup de candidats ont presque le même centre. La fiche d’un candidat donne donc aussi la fréquence nette : les propositions qui vont dans le sens dominant, moins celles qui vont dans l’autre, pour 1 000 propositions du programme. Elle mesure la place du sujet, pas une position.</li>
@@ -640,7 +649,7 @@
   </ul>
 
   <h3 id="cl-annexe-a" tabindex="-1">Annexe A. Le questionnaire complet</h3>
-  <p class="muted">Texte exact envoyé aux modèles (questionnaire q2). Les conditions décident si un groupe de questions est posé ; « condition » renvoie à celle dont dépend chaque question.</p>
+  <p class="muted">Formulation des questions envoyées aux modèles. Les conditions décident si un groupe de questions est posé ; « condition » renvoie à celle dont dépend chaque question.</p>
   <div id="clQuestionnaire" class="muted">Chargement des données…</div>
 
   <h3 id="cl-annexe-b" tabindex="-1">Annexe B. Force des moyens d’action, par axe</h3>
@@ -650,7 +659,7 @@
   <h3>Références</h3>
   <ul class="cl-refs">
     <li>Rovny J. et al., « The 2024 Chapel Hill Expert Survey on political party positioning in Europe », <i>Electoral Studies</i>, 2025. Données : <a href="https://www.chesdata.eu/ches-europe" target="_blank" rel="noopener">chesdata.eu</a>.</li>
-    <li>Modèles utilisés, appelés par OpenRouter, sauf les deux lecteurs de Q3, appelés par cheaperinference : <span data-cl="modeles">extraction : anthropic/claude-haiku-5.5 ; lecture : pplx-decider-v1.2 et jev-1.16.0 ; arbitrage : meta/muse-ember-1.1</span>.</li>
+  <li>Modèles utilisés <span data-cl="modeles">extraction : anthropic/claude-haiku-5.5 ; lecture : pplx-decider-v1.2 et jev-1.16.0 ; arbitrage : meta/muse-ember-1.1</span>.</li>
     <li>Données publiées (toutes les propositions, leurs citations, réponses et positions calculées) : <a href="../donnees/donnees_interface_2027.json" download>fichier JSON</a>.</li>
     <li>Documents des candidats : page <a href="#sources">Sources</a>.</li>
   </ul>
@@ -734,7 +743,7 @@
   <h3>Police de caractères</h3>
   <p>Les titres sont composés en Spectral, dessinée par Production Type (Copyright 2017 The Spectral Project Authors), sous licence <a href="https://scripts.sil.org/OFL">SIL Open Font License 1.1</a>. La police est intégrée à la page : son affichage ne fait appel à aucun service tiers.</p>
   <h3>Données personnelles</h3>
-  <p><span data-mesure="sans">Le site ne dépose aucun cookie et ne mesure pas l’audience.</span><span data-mesure="avec" hidden>Le site ne dépose aucun cookie ; sa mesure d’audience, sans identifiant, est décrite ci-dessous.</span> L’adresse IP sert seulement, en mémoire, à limiter le nombre d’envois des formulaires ; elle n’est pas enregistrée. La recherche « Sens » envoie le texte tapé à OpenRouter, qui le transmet au fournisseur du modèle de recherche ; le site ne l’enregistre pas et ne le journalise pas, et n’y joint ni adresse IP ni identifiant. La recherche « Mots » se fait entièrement dans votre navigateur. Les formulaires ne demandent ni nom ni adresse électronique : merci de ne pas écrire de données personnelles dans les champs libres. Les volontaires qui relisent des fiches reçoivent un lien numéroté : le site garde leurs réponses, leurs commentaires et leur date avec ce numéro, sans nom ni adresse, et les efface sur demande. Leur navigateur garde une copie de ces réponses. Pour toute demande sur vos données, écrivez à l’adresse de contact. Vous pouvez aussi saisir la CNIL.</p>
+  <p><span data-mesure="sans">Le site ne dépose aucun cookie et ne mesure pas l’audience.</span><span data-mesure="avec" hidden>Le site ne dépose aucun cookie ; sa mesure d’audience, sans identifiant, est décrite ci-dessous.</span> L’adresse IP sert seulement, en mémoire, à limiter le nombre d’envois des formulaires ; elle n’est pas enregistrée. L’Atlas cherche les mots dans votre navigateur. Sur les pages de programmes, le serveur du site effectue cette recherche après validation. Pour plusieurs mots ou peu de réponses, le site peut aussi transmettre la requête validée à un service externe qui la relaie au fournisseur du modèle de recherche, sans y joindre votre adresse IP ni identifiant. Le site ne conserve ni ne journalise la requête. Elle peut figurer dans l’adresse de la vue et les liens que vous partagez. Les formulaires ne demandent ni nom ni adresse électronique : merci de ne pas écrire de données personnelles dans les champs libres. Les volontaires qui relisent des fiches reçoivent un lien numéroté : le site garde leurs réponses, leurs commentaires et leur date avec ce numéro, sans nom ni adresse, et les efface sur demande. Leur navigateur garde une copie de ces réponses. Pour toute demande sur vos données, écrivez à l’adresse de contact. Vous pouvez aussi saisir la CNIL.</p>
   <div id="mesure-audience" class="mesure-audience" data-mesure="avec" hidden>
     <h4>Mesure d’audience</h4>
     <p>Pour savoir combien de personnes consultent l’Atlas et quelles fonctions leur servent, le site compte, sans cookie ni identifiant : les pages ouvertes, rangées dans une catégorie générale (accueil, page d’un candidat, page d’un sujet…, sans dire laquelle) ; la provenance, réduite à une famille (moteur de recherche, réseau social, presse, accès direct…) ; le type d’appareil (téléphone, tablette ou ordinateur) ; l’usage de quelques fonctions (affichage choisi, fiche ouverte, document source consulté, recherche lancée, filtre utilisé, lien copié, noms masqués), jamais leur contenu.</p>

@@ -94,7 +94,7 @@ function accueilEcran(ecran, arg) {
     guide.addEventListener("click", () => { fermer(); ouvrirGuide(); });
     const av = document.createElement("a"); av.href = "#avertissement"; av.textContent = "Avertissement";
     av.addEventListener("click", fermer);
-    pied.append(guide, creer("span", "", "Résumés et notes automatiques, en grande partie non relus."), av);
+    pied.append(guide, creer("span", "", "Analyse par IA, relecture humaine partielle."), av);
     corps.append(pied);
   } else if (ecran === "lire") {
     retour(); titre("Quel candidat ?");
@@ -136,28 +136,16 @@ function accueilEcran(ecran, arg) {
     const inp = document.createElement("input"); inp.type = "search"; inp.placeholder = "retraites"; inp.setAttribute("aria-label", "Mots à chercher"); inp.autocomplete = "off";
     const ok = document.createElement("button"); ok.type = "submit"; ok.className = "btn-principal"; ok.textContent = "Chercher";
     const err = document.createElement("div"); err.className = "accueil-erreur"; err.setAttribute("aria-live", "polite");
-    let sens = false;
     inp.maxLength = 200;
-    const mode = creer("span", "seg"), note = creer("p", "muted");
-    const mots = bouton("Mots", () => basculerMode(false), ""), sensBtn = bouton("Sens", () => basculerMode(true), "");
-    function basculerMode(actif) {
-      sens = actif;
-      mots.setAttribute("aria-pressed", String(!sens));
-      sensBtn.setAttribute("aria-pressed", String(sens));
-      inp.placeholder = sens ? "Comment réduire le coût du logement ?" : "Titre ou citation";
-      note.textContent = sens ? "OpenRouter recevra votre phrase pour trouver des idées proches. Évitez les informations personnelles." : "Tous les mots doivent figurer dans le titre ou la citation.";
-      inp.setAttribute("aria-label", sens ? "Idée à rechercher" : "Mots à rechercher");
-    }
-    basculerMode(false);
-    mode.append(mots, sensBtn);
-    if (SENS_OUVERTE) f.append(mode);
+    const note = creer("p", "muted", $("sensNote").textContent);
+    note.hidden = SENS_OUVERTE === false;
     f.append(inp, ok);
     inp.addEventListener("input", () => { err.textContent = ""; });
     f.addEventListener("submit", e => {
       e.preventDefault();
       const q = inp.value.trim();
       if (!q) { err.textContent = "Saisissez un mot à rechercher."; inp.focus(); return; }
-      fermer(); porteRecherche(q, sens);
+      fermer(); porteRecherche(q);
     });
     corps.append(f, note, err);
     if (!prets.length) {
@@ -222,8 +210,8 @@ function porteEtoile(c, t) {
   else { state.selected = { star: s.key }; renderDetail(); markSelectedCand(); revealDetail(); }  // aucune proposition sur ces axes : sa fiche seule
 }
 function porteFiche(c) { porteDepart(); state.hiddenCands.delete(c); render(); selectCand(c); }
-function porteRecherche(q, sens = false) {
-  porteDepart(); state.sens = sens; state.search = q.slice(0, 200); $("search").value = state.search;
+function porteRecherche(q) {
+  porteDepart(); validerRecherche(q);
   state.affichage = "sujet"; state.rows = 200; syncView(); render(); porteMontrer("reponsesView");
 }
 // garder : lancée depuis le panneau des candidats ou le bandeau de la comparaison, elle garde le reste de la vue (axes,

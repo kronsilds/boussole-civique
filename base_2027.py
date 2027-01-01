@@ -601,7 +601,9 @@ def resume_lecture(a: dict[str, Any] | None, motifs: set[str], etat: dict[str, A
     lesquels les deux lecteurs ont repondu differemment, `sig` questions signalees (v5 : trois avis differents ; ensuite :
     arbitrage peu sur ou reponse nouvelle), `raison` note de l'arbitre (v5) ou raison de son choix, `v5` 1 si la mesure
     a ete lue avec l'ancienne redaction (methode essai-q2-v5 : part par candidat dans sa fiche),
-    `rel` motifs du badge « non relue », `val` date de validation humaine de la version publiee."""
+    `rel` motifs du badge « non relue », `val` date de validation humaine de la version publiee.
+    `arbitrages` : choix par question ou bloc (lecteurs anonymises dans un ordre variable).
+    La destination est lue separement. Aucun litige ne suffit a etablir une ambiguite du texte."""
     out: dict[str, Any] = {}
     if a and a.get("version") in (Q.VERSION, Q2.VERSION):
         lecteurs = [x.split("/")[-1] for x in a.get("lecteurs") or []] or [a.get("modele")]
@@ -610,6 +612,20 @@ def resume_lecture(a: dict[str, Any] | None, motifs: set[str], etat: dict[str, A
             if str(a.get("methode") or "").startswith("essai-q2-v5"):
                 out["vote"] = 1  # ancien arbitre : troisieme lecture complete, chaque reponse a la majorite des trois
         out["m"] = [x for x in lecteurs if x]
+        if a.get("version") == Q2.VERSION:
+            if a.get("methode"):
+                out["methode"] = a["methode"]
+            if a.get("axes_un_lecteur"):
+                out["axes_un_lecteur"] = list(a["axes_un_lecteur"])
+            if etat.get("corrections"):
+                out["corrections"] = sorted(etat["corrections"])
+            choix = {k: d["choix"] for k, d in (a.get("arbitrages") or {}).items()
+                     if k in (*Q2.QUESTIONS_SENS, "degre", "portee") and d.get("choix")}
+            if choix:
+                out["arbitrages"] = choix
+            destination = (a.get("destination") or {}).get("arbitre")
+            if isinstance(destination, bool):
+                out["destination_arbitree"] = destination
         if a.get("version") == Q2.VERSION and str(a.get("methode") or "").startswith("essai-q2-v5"):
             out["v5"] = 1
         for cle, champ in (("lit", "arbitrage"), ("sig", "divergences")):
@@ -839,11 +855,13 @@ def exporter(base: dict[str, Any], vues: dict[str, tuple[dict[str, Any], dict[st
                     r["lec"][cle] = 1
     # page « Coulisses » de la constellation : questionnaire q2 complet (annexe, et libelles des questions qui ont divise
     # les lecteurs dans la fiche), constantes des formules, et redactions (methodes) des lectures publiees
-    shell["meta"]["questionnaire_q2"] = {"conditions": Q2.CONDITIONS, "questions": Q2.QUESTIONS}
+    shell["meta"]["questionnaire_q2"] = {"conditions": Q2.CONDITIONS, "questions": Q2.QUESTIONS,
+                                         "complements": Q2.COMPLEMENTS}
     shell["meta"]["formules_q2"] = {"forces": Q2.FORCES, "poids_eco": Q2.POIDS_ECO, "poids_soc": Q2.POIDS_SOC,
                                     "degre_ampleur": Q2.DEGRE_AMPLEUR, "degre_force": Q2.DEGRE_FORCE,
                                     "declaration": Q2.DECLARATION, "portee": Q2.PORTEE, "axes_portee": list(Q2.AXES_PORTEE),
                                     "ampleur_min": Q2.D.AMPLEUR_MIN, "base_faisabilite": Q2.BASE_FAISABILITE,
+                                    "questions_sens": list(Q2.QUESTIONS_SENS), "deux_lecteurs": Q2.DEUX_LECTEURS,
                                     "revenus": Q2.REVENUS_RETENUS,   # False : axes de revenu non proposes par la page
                                     "motifs_arbitrage": {k: v for k, v in Q2.MOTIFS_ARBITRAGE.items() if Q2.REVENUS_RETENUS or not k.startswith("revenus")}}
     methodes = Counter((m.get("annotation") or {}).get("methode") for m in base["mesures"] if m["uid"] in publiees)

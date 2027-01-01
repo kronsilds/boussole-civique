@@ -260,6 +260,29 @@ class FileAndExportTests(unittest.TestCase):
         self.assertEqual(rows[uid2]["badge"], "non_relue")
         self.assertEqual(rows[uid2]["lec"], {"rel": ["nouvelle_mesure"]})  # pas encore lue : seul le motif
 
+    def test_lecture_q3_litiges_et_intervention_humaine(self):
+        a = {"version": "q2", "methode": "q3-v1", "lecteurs": ["a", "b", "c"],
+             "arbitrage": ["sens", "portee"], "divergences": ["soc_autorite"],
+             "arbitrages": {"soc_autorite": {"choix": "autre", "raison": "R", "confiance": .3},
+                            "portee": {"choix": "lecteur2"}},
+             "axes_un_lecteur": ["soc"], "destination": {"arbitre": False}}
+        lec = B.resume_lecture(a, set(), {"corrections": {"soc_autorite": "renforce"}})
+        self.assertEqual(lec["methode"], "q3-v1")
+        self.assertEqual(lec["arbitrages"], {"soc_autorite": "autre", "portee": "lecteur2"})
+        self.assertEqual(lec["sig"], ["soc_autorite"])
+        self.assertEqual(lec["axes_un_lecteur"], ["soc"])
+        self.assertEqual(lec["corrections"], ["soc_autorite"])
+        self.assertIs(lec["destination_arbitree"], False)
+        self.assertNotIn("val", lec)
+        self.assertNotIn("ambigu", lec)
+
+    def test_destination_arbitree_separement(self):
+        a = {"version": "q2", "methode": "q3-v1", "lecteurs": ["a", "b"]}
+        self.assertNotIn("destination_arbitree", B.resume_lecture(a, set(), {"triee": True}))
+        a["destination"] = {"arbitre": True}
+        lec = B.resume_lecture(a, set(), {"triee": True})
+        self.assertEqual(lec, {"m": ["a", "b"], "methode": "q3-v1", "destination_arbitree": True})
+
     def test_reading_summary_exported(self):
         a = {"version": "q2", "lecteurs": ["x/lecteur-a", "y/lecteur-b", "z/arbitre"], "arbitrage": ["sens", "portee"],
              "divergences": ["cout"], "note": "r" * 500}

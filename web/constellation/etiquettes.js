@@ -27,10 +27,24 @@ function largeurTexte(txt, taille, graisse) {
 // Places autour d'une étoile : huit directions, quatre distances (la boîte touche le point visé par son bord ou son milieu).
 function essaisAutour(E) {
   const out = [], { x, y, rg, w, h } = E;
-  for (const d of [rg + 2, rg + 12, rg + 24, rg + 40]) for (const [dx, dy] of DIRS_NOM) {
+  const distances = [rg + 2, rg + 12, rg + 24, rg + 40];
+  if (SCENE.compact) distances.push(rg + 58, rg + 78, rg + 98);
+  for (const d of distances) for (const [dx, dy] of DIRS_NOM) {
     const ax = x + dx * d, ay = y + dy * d;
     const x0 = ax + (dx > .3 ? 0 : dx < -.3 ? -w : -w / 2), y0 = ay + (dy > .3 ? 0 : dy < -.3 ? -h : -h / 2);
     out.push({ b: [x0, y0, x0 + w, y0 + h], d, cout: 4 * (d - rg) });
+  }
+  // Sur téléphone, huit directions ne suffisent pas toujours. Essayer aussi des emplacements
+  // alignés sur les bords, reliés au point réel par le même trait de rappel.
+  if (E.mobile) {
+    const [g, t, d, b] = E.zone;
+    for (let haut = t; haut + h <= b; haut += 9) {
+      for (const gauche of [g, d - w, clamp(x - w / 2, g, d - w)]) {
+        const distance = Math.hypot(x - clamp(x, gauche, gauche + w), y - clamp(y, haut, haut + h));
+        if (distance < rg) continue;
+        out.push({ b: [gauche, haut, gauche + w, haut + h], d: distance, cout: distance * 4 + 30 });
+      }
+    }
   }
   return out;
 }
@@ -83,11 +97,18 @@ function placerEtiquettes() {
   for (const C of S.centres) {
     if (C.x == null) continue;
     const taille = S.simple || cl(C.g, "sel") ? 13 : 12;
-    etiq.push({ cle: "c:" + C.ctr.c, amb: "c", prio: 3, actif: !estompe(C.g), force: true, x: C.x, y: C.y, rg: RB,
-      w: largeurTexte(C.txt.textContent, taille, 700) + 12, h: S.simple ? 19 : 18, zone: zoneGraphe, essais: essaisAutour,
+    const mobile = TOUCH && UNE_COLONNE.matches && !VISITE;
+    if (mobile) {
+      const hors = C.x < zoneGraphe[0] || C.x > zoneGraphe[2] || C.y < zoneGraphe[1] || C.y > zoneGraphe[3];
+      C.lg.style.display = hors ? "none" : "";
+      if (hors) continue;
+    }
+    etiq.push({ cle: "c:" + C.ctr.c, amb: "c", prio: mobile && cl(C.g, "sel") ? 4 : 3, actif: !estompe(C.g), force: !mobile || cl(C.g, "sel"), mobile, x: C.x, y: C.y, rg: RB,
+      w: largeurTexte(C.txt.textContent, taille, 700) + 12, h: S.compact ? 24 : S.simple ? 19 : 18, zone: zoneGraphe, essais: essaisAutour,
+      cacher: () => { C.lg.style.display = "none"; },
       poser: (c, E) => {
         const b = c.b;
-        setA(C.txt, { x: (b[0] - C.x + 6).toFixed(1), y: (b[3] - C.y - 5.5).toFixed(1), "text-anchor": "start" });
+        setA(C.txt, { x: (b[0] - C.x + 6).toFixed(1), y: (b[3] - C.y - (S.compact ? 8 : 5.5)).toFixed(1), "text-anchor": "start" });
         setA(C.pill, { x: (b[0] - C.x).toFixed(1), y: (b[1] - C.y).toFixed(1), width: E.w.toFixed(1), height: E.h });
         trait(C.lead, c.d > RB + 3, C.x, C.y, b, RB * .75);
       } });
@@ -136,22 +157,22 @@ function placerEtiquettes() {
   for (const E of etiq) {
     const essais = E.essais(E), z = E.zone, prec = mem.get(E.cle);
     const ordre = prec != null && prec < essais.length ? [prec, ...essais.keys()] : essais.keys();
-    const strict = !E.force && E.actif;  // ne peut ni couvrir un autre nom ni sortir de sa zone : de telles places sont écartées d'emblée
+    const strict = !E.force && (E.actif || E.mobile);  // ne peut ni couvrir un autre nom ni sortir de sa zone : de telles places sont écartées d'emblée
     let best = null;
     for (const k of ordre) {
       const c = essais[k], b = c.b;
       const debord = (Math.max(0, z[0] - b[0]) + Math.max(0, b[2] - z[2])) * E.h + (Math.max(0, z[1] - b[1]) + Math.max(0, b[3] - z[3])) * E.w;
-      if (strict && debord > 0) continue;
+      if ((strict || E.mobile) && debord > 0) continue;
       let chev = 0;
       parcourir(grilleN, b, o => { chev += aire(b, o.b); });
       if (strict && chev > 0) continue;
-      let gene = 3 * debord + (chev ? 600 + 3 * chev : 0);  // couvrir un autre nom coûte toujours plus que tout le reste
+      let gene = 3 * debord + (chev ? (E.mobile ? 3000 : 600) + 3 * chev : 0);  // couvrir un autre nom coûte toujours plus que tout le reste
       parcourir(grilleO, b, o => { if (o.cle !== E.cle) gene += 2 * aire(b, o.b); });
       if (best && gene + c.cout >= best.cout) continue;
       // nom ambigu : une autre étoile de même sorte (candidat, ou thème) est aussi près de lui que la sienne
       const soi = loin(E.x, E.y, b);
       parcourir(grilleO, [b[0] - soi - 3, b[1] - soi - 3, b[2] + soi + 3, b[3] + soi + 3], o => { if (o.amb === E.amb && o.cle !== E.cle && loin(o.x, o.y, b) < soi + 3) gene += 120; });
-      if (gene === 0) { best = { c, k, cout: 0 }; break; }  // première place libre, dans l'ordre de préférence
+      if (gene === 0 && (!E.mobile || k === prec || c.cout < 170)) { best = { c, k, cout: 0 }; break; }  // première place libre, dans l'ordre de préférence
       const cout = gene + c.cout;
       if (!best || cout < best.cout) best = { c, k, cout };
     }
@@ -365,7 +386,9 @@ function railExtent(axis) {
   if (S.railOpen !== axis) return G0.R;
   const n = S.rails.filter(e => e.onX === (axis === "x")).length;
   const dense = axis === "x" ? G0.PW < 560 && n > 20 : n > Math.floor((G0.PH - 6) / 15);
-  return dense ? Math.max(RAIL_OPEN[axis], Math.round((axis === "x" ? G0.PH : G0.PW) / 2)) : RAIL_OPEN[axis];
+  const demi = Math.round((axis === "x" ? G0.PH : G0.PW) / 2);
+  // Même en paysage, conserver au moins la moitié du graphique à l'ouverture de la marge.
+  return Math.min(G0.R + demi, dense ? Math.max(RAIL_OPEN[axis], demi) : RAIL_OPEN[axis]);
 }
 // Le défilement de la page dégage la hauteur du bandeau. Les deux colonnes
 // utilisent le même bord inférieur, même lorsque la fiche est beaucoup plus longue.
@@ -385,7 +408,7 @@ function ajusterHauteur() {
   if (Math.abs(dH) < 1) return;
   S.G0 = { ...S.G0, H, PH: S.G0.PH + dH };
   $("chart").setAttribute("viewBox", `0 0 ${S.G0.W} ${H}`);
-  setGeom(S.G.Ex, S.G.Ey);
+  setGeom(railExtent("x"), railExtent("y"));
   if (CAM) layout(CAM, S.pe == null ? 1 : S.pe);
 }
 function setGeom(Ex, Ey) {
@@ -602,7 +625,7 @@ function drawAxes(g, cam, m, G) {
   g.replaceChildren();
   const { W, H, M, PW, PH } = G, ux = uiOf(state.x), uy = uiOf(state.y);
   const xb = bandMarks(state.x), yb = bandMarks(state.y);
-  const R = G.Ex;  // les repères de l'axe horizontal passent sous la bande de marge (ouverte ou non)
+  const R = SCENE.compact ? 0 : G.Ex;  // les repères de l'axe horizontal passent sous la bande de marge (ouverte ou non)
   for (const b of xb.bounds) { const px = m.sx(b); if (px > M.l + 2 && px < M.l + PW - 2) el("line", { x1: px, x2: px, y1: M.t + PH + R, y2: M.t + PH + R + 6, class: "bandtick" }, g); }
   let xl = xb.labels.filter(([v]) => m.sx(v) >= M.l + 10 && m.sx(v) <= M.l + PW - 10);
   if (!xl.length && xb.labels.length) { const v = (cam.x0 + cam.x1) / 2; xl = [[v, qual(state.x, v)]]; }
@@ -616,7 +639,11 @@ function drawAxes(g, cam, m, G) {
   // Titre de l'axe : bouton au milieu (choix de l'axe) ; pôles aux deux bouts, s'il reste la place.
   const P = SCENE && SCENE.pills, larg = t => (t.length + 2) * 6.8, xc = M.l + PW / 2, wx = P ? P.x._w : 0;
   if (P) P.x.setAttribute("transform", `translate(${xc},${H - 14})`);
-  if (ux.poles[0] && M.l + larg(ux.poles[0]) + 10 < xc - wx / 2 && M.l + PW - larg(ux.poles[1]) - 10 > xc + wx / 2) {
+  if (SCENE.compact && ux.poles[0] && larg(ux.poles[0]) + larg(ux.poles[1]) < PW) {
+    for (const t of g.querySelectorAll(".band")) t.remove();
+    el("text", { x: M.l, y: H - 35, class: "pole" }, g).textContent = "← " + ux.poles[0];
+    el("text", { x: M.l + PW, y: H - 35, "text-anchor": "end", class: "pole" }, g).textContent = ux.poles[1] + " →";
+  } else if (ux.poles[0] && M.l + larg(ux.poles[0]) + 10 < xc - wx / 2 && M.l + PW - larg(ux.poles[1]) - 10 > xc + wx / 2) {
     el("text", { x: M.l, y: H - 10, class: "pole" }, g).textContent = "← " + ux.poles[0];
     el("text", { x: M.l + PW, y: H - 10, "text-anchor": "end", class: "pole" }, g).textContent = ux.poles[1] + " →";
   }
@@ -625,7 +652,7 @@ function drawAxes(g, cam, m, G) {
   if (!yl.length && yb.labels.length) { const v = (cam.y0 + cam.y1) / 2; yl = [[v, qual(state.y, v)]]; }
   let lastY = Infinity;
   if (SCENE) SCENE.reperes = [];  // repères écrits dans le graphique : obstacles pour les noms (placerEtiquettes)
-  for (const [v, label] of yl) {
+  for (const [v, label] of SCENE.compact ? [] : yl) {
     const py = m.sy(v) + 4;
     if (py > lastY - 14) continue;
     lastY = py;
@@ -643,7 +670,7 @@ function drawAxes(g, cam, m, G) {
 function pastilleAxe(cote, parent) {
   const k = state[cote], u = uiOf(k);
   const g = el("g", { class: "axe-choix", tabindex: 0, role: "button", "aria-haspopup": "dialog", "aria-expanded": "false", "data-axe": cote,
-    "aria-label": `${cote === "x" ? "Axe horizontal" : "Axe vertical"} : ${u.title}. Choisir un autre axe` }, parent);
+    "aria-label": `${cote === "x" ? "Axe horizontal" : "Axe vertical"} : ${u.title}${u.exp ? " (expérimental)" : ""}. Choisir un autre axe` }, parent);
   el("title", {}, g).textContent = `${aideAxe(k)} Cliquer pour choisir un autre axe ; flèches haut et bas : le précédent, le suivant.`;
   const r = el("rect", { y: -11, height: 22, rx: 11 }, g);
   const nom = u.title + (u.exp ? " (expérimental)" : ""), t = el("text", { y: 4.3 }, g); t.textContent = nom;
@@ -706,7 +733,7 @@ function ouvrirChoixAxe(cote, pill) {
     : cote === "x" ? "<b>Axe horizontal</b> : ce qui se lit de gauche à droite" : "<b>Axe vertical</b> : ce qui se lit de bas en haut";
   const liste = document.createElement("div"); liste.className = "axe-pop-liste";
   const aide = document.createElement("div"); aide.className = "axe-aide"; aide.setAttribute("aria-live", "polite");
-  const montrerAide = k => { aide.textContent = aideAxe(k) || ""; };
+  const montrerAide = k => { aide.textContent = aideAxe(k) || ""; aide.scrollTop = 0; };
   let courant = null;
   const { n: notees, total } = nombresParAxe();
   for (const [nom, keys] of AXE_GROUPES) {

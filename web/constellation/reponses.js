@@ -117,15 +117,18 @@ function blocQuestion(st, Q, i, vus) {
   const lus = new Set(vus.filter(p => p.rp).map(p => p.c)), parlent = new Set(vus.map(p => p.c));
   const indeterminees = vus.filter(p => p.rp?.[i] === "N"), touchent = new Set(indeterminees.map(p => p.c));
   const absents = attendus().filter(c => !ont.has(c));
-  for (const [titre, liste] of [["Réponse non déterminée d’après leurs extraits", absents.filter(c => touchent.has(c))],
-    ["Sur ce sujet, sans toucher à cette question", absents.filter(c => lus.has(c) && !touchent.has(c))],
+  const absences = creer("div");
+  for (const [titre, liste] of [["Extrait ambigu", absents.filter(c => touchent.has(c))],
+    ["Autre aspect du sujet", absents.filter(c => lus.has(c) && !touchent.has(c))],
     ["Propositions pas encore lues", absents.filter(c => !lus.has(c) && parlent.has(c))],
     ["Aucune proposition dans cette sélection", absents.filter(c => !parlent.has(c))]]) {
-    if (liste.length) bloc.append(ligneAbsents(titre, liste));
+    if (liste.length) absences.append(ligneAbsents(titre, liste));
   }
+  if (absents.length > 3) bloc.append(replie(`absents|${st}|${i}`, `${absents.length} candidats sans réponse classée`, absences));
+  else bloc.append(...absences.childNodes);
   const ailleurs = vus.filter(p => p.rp && !(p.rp[i] in Q.options) && p.rp[i] !== "N"), nonLues = vus.filter(p => !p.rp);
   if (nonLues.some(p => p.id === state.selected?.prop)) DEPLIES.add(`n|${st}`);
-  for (const [cle, titre, liste] of [["d", "sans réponse déterminée d’après l’extrait", indeterminees], ["a", "sur un autre aspect du sujet", ailleurs]]) {
+  for (const [cle, titre, liste] of [["d", "avec un extrait ambigu", indeterminees], ["a", "sur un autre aspect du sujet", ailleurs]]) {
     if (!liste.length) continue;
     if (liste.some(p => p.id === state.selected?.prop)) DEPLIES.add(`${cle}|${st}|${i}`);
     bloc.append(replie(`${cle}|${st}|${i}`, `${nbProps(liste.length)} ${titre}`, colonnesDe(liste, `x${cle}|${st}|${i}`)));
@@ -195,23 +198,23 @@ function listeSansQuestion(box, id) {
 }
 // Une recherche en cours, sans carte : ce qu'elle trouve, candidat par candidat, et les sujets concernés.
 function resultatsRecherche(box) {
-  if (state.sens && !sensActif()) { box.append(creer("p", "muted", SENS_ATTENTE ? "Recherche…" : "Appuyez sur Entrée ou sur « Chercher » pour chercher par le sens.")); return; }
   const vus = visibleProps(), ou = state.sujets.length ? ` dans « ${nomSujets(state.sujets)} »` : "";
   const tete = creer("div", "sj-tete nv-tete"), actions = creer("div", "sj-actions");
-  const masques = state.sens && !vus.length && SENS.scores.size > 0;
-  const titre = masques ? "Résultats masqués" : vus.length ? "Résultats" : "Aucun résultat";
+  const masques = sensActif() && !vus.length && SENS.scores.size > 0;
+  const titre = !vus.length && SENS_ATTENTE ? "Recherche en cours" : masques ? "Résultats masqués" : vus.length ? "Résultats" : "Aucun résultat";
   tete.append(creer("h2", "nv-titre", titre + ` pour « ${state.search} »` + ou));
   actions.append(bouton("Effacer la recherche", () => { effacerRecherche(); render(); }));
   if (state.sujets.length) actions.append(bouton("Chercher dans tous les sujets", () => choisirSujets([])));
+  if (!vus.length && SENS_ATTENTE) { box.append(tete, actions); return; }
   if (masques) {
     box.append(tete, creer("p", "muted sj-emploi", "Les filtres actuels masquent toutes les propositions trouvées."), actions);
     return;
   }
-  box.append(tete, creer("p", "muted sj-emploi", state.sens
-    ? "D’abord les textes les plus proches. Ils peuvent défendre des avis opposés."
+  box.append(tete, creer("p", "muted sj-emploi", sensActif() && SENS.ajouts
+    ? (SENS.ajouts === SENS.scores.size ? "Formulations proches." : "Vos mots d’abord, puis les formulations proches.") + " Les avis peuvent être opposés."
     : "Tous les mots recherchés figurent dans le titre ou la citation."), actions);
   const par = [...parCandidat(vus)];
-  if (state.sens) {
+  if (sensActif()) {
     const rang = p => SENS.rang.get(p.id);
     for (const [, liste] of par) liste.sort((a, b) => rang(a) - rang(b));
     par.sort((a, b) => rang(a[1][0]) - rang(b[1][0]));
@@ -219,7 +222,7 @@ function resultatsRecherche(box) {
   const nombre = new Map(), poids = new Map();
   for (const p of vus) if (p.st && sujets().get(p.st)?.page) {
     nombre.set(p.st, (nombre.get(p.st) || 0) + 1);
-    poids.set(p.st, (poids.get(p.st) || 0) + (state.sens ? SENS.scores.get(p.id) : 1));
+    poids.set(p.st, (poids.get(p.st) || 0) + (sensActif() ? SENS.scores.get(p.id) : 1));
   }
   const proches = [...poids.keys()].sort((a, b) => poids.get(b) - poids.get(a)).filter(id => !state.sujets.includes(id)).slice(0, 8);
   if (proches.length) {
@@ -283,16 +286,15 @@ function marquerReponses() {
 
 // ---------- dans la fiche d'une proposition : son classement, puis les autres ----------
 // Les passages sous la fiche : depuis « Sujet » vers les axes, depuis les axes vers « Sujet » ; puis la page du sujet.
-const versAxes = () => bouton(state.sujets.length && formeAxes() === "rangees" ? `Voir ce sujet sur l’axe « ${uiOf(state.x).title} »`
-  : state.sujets.length ? "Voir ce sujet sur la carte" : "Voir sur la carte", () => allerAffichage(""), "sj-btn");
+const versAxes = () => bouton(state.sujets.length && formeAxes() === "rangees" ? `Voir l’axe ${uiOf(state.x).title}` : "Voir sur la carte", () => allerAffichage(""), "sj-btn");
 function passages(s, p) {
   const actions = creer("div", "sj-actions");
   actions.append(state.affichage === "sujet" ? versAxes()
-    : bouton("Comparer les candidats sur ce sujet", () => {
+    : bouton("Comparer les candidats", () => {
       if (state.list) { state.list = false; syncView(); }
       state.affichage = "sujet"; choisirSujets([p.st], true);
     }, "sj-btn"));
-  const lien = lienPage(s, p.id); if (lien) actions.append(lien);
+  const lien = lienPage(s, p.id, "Citations →"); if (lien) actions.append(lien);
   return actions;
 }
 // Où en est la proposition sur chaque question de son sujet. Trois silences à ne pas confondre : l'extrait touche à la
@@ -333,11 +335,24 @@ function graphiqueRepartition(p, Q, i) {
     ...SANS_CATEGORIE.slice(0, 3).filter(([k]) => r[k].length).map(([k, titre]) => ({ k, titre, vide: true, a: e => r[k].includes(e) }))];
   const box = creer("div", "sj-repartition"); box.dataset.lot = "c p e";
   const ul = creer("ul"), etendue = new Map(colonnes.map(e => [e, lignes.map((l, n) => l.a(e) ? n : -1).filter(n => n >= 0)]));
+  ul.style.setProperty("--colonnes", Math.max(1, colonnes.length));
   ul.style.setProperty("--pas", Math.min(17, 188 / colonnes.length).toFixed(2) + "px");
   lignes.forEach((l, n) => {
-    const eux = colonnes.filter(l.a), li = creer("li", (l.k === p.rp?.[i] ? "ici" : "") + (eux.length ? "" : " personne")), titre = creer("span", "rp-titre"), cases = creer("span", "rp-cases");
+    const eux = colonnes.filter(l.a), li = creer("li", (l.k === p.rp?.[i] ? "ici" : "") + (eux.length ? "" : " personne")), titre = creer(TOUCH && eux.length ? "button" : "span", "rp-titre"), cases = creer("span", "rp-cases");
     if (l.k === p.rp?.[i]) titre.append(creer("span", "sl-rond"), creer("span", "sr", "Cette proposition : "));
-    titre.append(l.titre, creer("span", "sr", eux.length ? `. ${combien(eux.length)} : ${noms(eux)}.` : ". Aucun candidat."));
+    titre.append(l.k === p.rp?.[i] ? creer("b", "", l.titre) : l.titre, creer("span", "sr", eux.length ? `. ${combien(eux.length)} : ${noms(eux)}.` : ". Aucun candidat."));
+    // Une ligne entière est plus facile à toucher qu'une étoile. Les noms restent sous la réponse.
+    if (titre.tagName === "BUTTON") {
+      titre.type = "button";
+      const nomsLigne = titre.lastChild;
+      titre.setAttribute("aria-expanded", "false");
+      titre.addEventListener("click", () => {
+        const ouvert = titre.getAttribute("aria-expanded") !== "true";
+        titre.setAttribute("aria-expanded", String(ouvert));
+        nomsLigne.className = ouvert ? "rp-noms" : "sr";
+        nomsLigne.textContent = ouvert ? noms(eux) : `. ${combien(eux.length)} : ${noms(eux)}.`;
+      });
+    }
     cases.setAttribute("aria-hidden", "true");
     for (const e of colonnes) {
       const c = designe(creer("span", "rp-case"), "c:" + e.c), [a, b] = [etendue.get(e)[0], etendue.get(e).at(-1)];
@@ -360,8 +375,8 @@ function graphiqueRepartition(p, Q, i) {
   return { box, muets: replie(`muets|${p.st}|${i}`, `Sans réponse classée : ${combien(muets)}`, z) };
 }
 const SILENCES = {
-  indeterminees: [() => "Réponse non déterminée d’après l’extrait",
-    "Le titre et l’extrait touchent à la question sans permettre de choisir une réponse. Cela ne veut pas dire que le candidat n’a rien prévu."],
+  indeterminees: [() => "Extrait ambigu",
+    "Le titre et l’extrait abordent la question sans permettre de trancher entre les réponses ci-dessous. Le reste du programme peut apporter des précisions."],
   ailleurs: [n => n > 1 ? "Questions auxquelles elle ne touche pas" : "Question à laquelle elle ne touche pas",
     "La proposition porte sur un autre aspect du sujet. Ce n’est ni un accord, ni un désaccord."],
   nonLues: [() => "Pas encore classée", "La proposition n’a pas encore été lue pour cette question : on ne sait pas si elle y répond."],
@@ -388,21 +403,29 @@ function silence(p, sorte, lignes) {
   }
   const r = replie("silence|" + sorte, `${titre(lignes.length)} : ${lignes.map(l => courtDe(l.Q)).join(", ")}`, corps);
   r.classList.add("sj-silence");
+  if (sorte === "indeterminees") {
+    r.classList.add("sj-ambigu");
+    r.querySelector("summary").prepend(pictoMot("aide"));
+  }
   return r;
 }
 function voisinsSujet(box, p, s) {
   const qs = questionsDe(p.st), lue = qs && p.rp, bilan = bilanQuestions(p);
   const wrap = creer("div", "axlist voisins-props sj-bloc");
   wrap.append(creer("h4", "fiche-groupe", qs ? "Classement par l’Atlas" : "Le même sujet · " + s.label));
-  if (qs) wrap.append(noteCodage(`Cette proposition seule, sur « ${s.label} ».`));
+  if (qs) {
+    const lien = creer("a", "sj-codage", "Classement automatique");
+    lien.href = "#methode-reponses"; lien.title = "Lecture du titre et de l’extrait, sans validation humaine";
+    wrap.firstChild.replaceChildren("Sur ce sujet", lien);
+  }
   const tous = visibleProps({ sujets: false }).filter(q => q.st === p.st && q.c !== p.c && CANDS.has(q.c));
   const regles = creer("div");
   let categorie = false;
   // d'abord ce qui est classé, chaque réponse avec ses rapprochements
   for (const { Q, i, cle, reponse } of bilan.classees) {
     const d = creer("div", "sj-reponse");
-    d.append(creer("span", "", Q.question), creer("b", "", reponse));
-    if (/ ou /.test(reponse)) d.append(creer("span", "muted", "Cette catégorie réunit plusieurs cas : la proposition peut n’en couvrir qu’un."));
+    d.append(creer("span", "", Q.question));
+    if (/ ou /.test(reponse)) regles.append(creer("p", "muted", (Q.court || Q.question) + " — La catégorie réunit plusieurs cas. La proposition peut n’en couvrir qu’un."));
     const { box: graphique, muets } = graphiqueRepartition(p, Q, i);
     wrap.append(d, graphique);
     // le graphique donne la répartition ; ces lignes, les noms, puis les propositions à ouvrir
@@ -422,9 +445,8 @@ function voisinsSujet(box, p, s) {
   }
   // puis les silences, chacun sous son nom
   for (const sorte of Object.keys(SILENCES)) if (bilan[sorte].length) wrap.append(silence(p, sorte, bilan[sorte]));
-  wrap.append(passages(s, p));
   if (bilan.classees.length) {
-    regles.prepend(creer("p", "muted sj-regle", "Une même catégorie ne veut pas dire une même mesure : ouvrez chaque proposition pour lire son extrait."));
+    regles.prepend(noteCodage(), creer("p", "muted sj-regle", "Deux propositions classées ensemble peuvent prévoir des mesures différentes."));
     if (categorie) regles.append(creer("p", "muted sj-regle", "Une catégorie descriptive n’a pas de catégorie opposée : la partager ne suffit pas à établir un accord."));
     if (forme() === "carte" && !state.list && comparable(p)) regles.append(creer("p", "muted sj-regle", "Un trait plein indique une même catégorie de réponse, un trait barré une catégorie opposée. Aucun trait en cas de résultats différents selon la question. Un seul trait de chaque type par candidat."));
     wrap.append(replie("regles", "Comment lire les rapprochements ?", regles));

@@ -33,7 +33,7 @@ function marque(g, bulle, ouvrir) {
   g.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") bulle(e.clientX, e.clientY); });
   g.addEventListener("pointerleave", leaveTip);
   g.addEventListener("focus", () => { if (LAST_TYPE !== "key") return; const b = g.getBoundingClientRect(); bulle(b.right, b.top); });
-  g.addEventListener("blur", hideTip);
+  g.addEventListener("blur", () => { if (LAST_TYPE === "key") hideTip(); });
   g.addEventListener("click", ouvrir);
   g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(); } });
   return g;
@@ -50,7 +50,7 @@ function pointRang(p, x, y, r, k) {
   el("circle", { cx: x, cy: y, r }, g);
   const sujet = p.st && state.sujets.length !== 1 && sujets().has(p.st) ? ["Sujet · " + nomSujet(p.st)] : [];
   return marque(g, (cx, cy) => showTip(cx, cy, { title: maskText(p.title), ancre: g, rows: [{ k, v: AXES[k].get(p) }], paras: sujet, foot: "Cliquer pour la fiche" }),
-    () => { hideTip(); goToProp({ key: p.c + "|" + p.t }, p); });
+    e => toucherProposition(e, g, { key: p.c + "|" + p.t }, p));
 }
 // Écarte un point trop proche des précédents, surtout en hauteur.
 function placerPoint(pt, poses, W) {
@@ -198,7 +198,7 @@ function dessinerRangees() {
   const notees = vus.filter(p => AXES[k].get(p) != null).length;
   select.type = "button"; select.dataset.axe = "x";
   select.setAttribute("aria-haspopup", "dialog"); select.setAttribute("aria-expanded", "false");
-  select.setAttribute("aria-label", `Axe des rangées : ${u.title}, ${nbFr(notees)} propositions notées sur ${nbFr(vus.length)}. Changer d’axe`);
+  select.setAttribute("aria-label", `Axe des rangées : ${u.title}${u.exp ? " (expérimental)" : ""}, ${nbFr(notees)} propositions notées sur ${nbFr(vus.length)}. Changer d’axe`);
   select.title = aideAxe(k) || "Changer d’axe";
   select.append(creer("span", "axe-bouton-lib", "Axe"), creer("span", "axe-bouton-nom", u.title),
     creer("span", "axe-bouton-n", `${nbFr(notees)} notées${u.exp ? " · expérimental" : ""}`));

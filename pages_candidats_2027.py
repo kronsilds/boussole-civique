@@ -12,6 +12,7 @@ seulement (le module part sur le VPS). Aucune position sur les axes n'est recalc
 """
 from __future__ import annotations
 
+from functools import cached_property
 import html
 import json
 import math
@@ -35,7 +36,7 @@ HOTES_PDF = ("assets.ericzemmour.fr", "assets.nationbuilder.com", "back.deputes-
 # Rapprochement des reponses a la question d'un sujet (export : `q` et `rp`), avec les regles de web/constellation/reponses.js.
 RELATIONS = (("meme", "=", "Même catégorie de réponse"), ("oppose", "≠", "Catégorie de réponse opposée"),
              ("categorie", "≈", "Même catégorie descriptive"), ("autre", "·", "Autre catégorie"))  # mêmes mots que reponses.js
-BADGES = {"non_relue": "non relue", "en_revision": "en révision", "non_reprise": "non reprise dans la dernière lecture"}
+BADGES = {"non_relue": "Analyse par IA", "en_revision": "en révision", "non_reprise": "non reprise dans la dernière lecture"}
 MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
 
 # Habillage « encre et papier » de la constellation : l'interface n'a pas de couleur a elle, seules les donnees (les
@@ -182,7 +183,6 @@ font:500 13px/1.35 "Segoe UI",system-ui,sans-serif;background:var(--carte);color
 .recherche-site summary{font-weight:520;font-size:13px;width:fit-content;margin-left:auto}
 .chercher{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chercher input[type=search]{flex:1;min-width:115px;font-size:15px}
 .chercher p{width:100%;margin:0;color:var(--texte);font-size:13px}
-.chercher .modes{display:flex;gap:4px}
 .haut{background:var(--fond);border-top:1px solid var(--trait)}.haut .fil,.haut .fil a,.haut .bouton{font-size:13px}
 section>h2{border-top:1px solid var(--trait);background:var(--carte);border-radius:12px 12px 0 0;padding:10px 12px;font-size:19px}
 section>h2 .muted{margin-left:auto;font:500 13px/1.4 "Segoe UI",system-ui,sans-serif;text-align:right}
@@ -195,7 +195,7 @@ font:600 12px/1.35 "Segoe UI",system-ui,sans-serif;letter-spacing:.045em;text-tr
 @media(max-width:560px){.grille{grid-template-columns:repeat(2,minmax(0,1fr))}.grille.candidats{grid-template-columns:1fr}
 .grille:not(.candidats) a{grid-template-columns:20px minmax(0,1fr)}.grille:not(.candidats) .n{grid-column:2}
 .pied .source{min-width:min(100%,180px)}.haut .cadre{gap:6px}.haut .bouton{padding-inline:8px}
-.chercher .modes{width:100%}.tete{padding-top:10px}.tete>.pi{width:32px;height:32px}.tete h1{margin-top:0}}
+ .chercher input[type=search]{font-size:16px}.chercher button,.chercher input{min-height:44px}.tete{padding-top:10px}.tete>.pi{width:32px;height:32px}.tete h1{margin-top:0}}
 @media(prefers-reduced-motion:no-preference){.bouton,button,.site-nav a,.themes a{transition:background-color .15s,border-color .15s}
 .cadran g,.rangees li{transition:opacity .2s}}
 @media(prefers-reduced-motion:reduce){.grille a,.grille a:hover{transition:none;transform:none}}
@@ -259,11 +259,15 @@ def importance(p: dict) -> float:
         return 0.0
 
 
+def sans_accents(texte: str) -> str:
+    return "".join(x for x in unicodedata.normalize("NFD", texte.casefold()) if not unicodedata.combining(x))
+
+
 def cle_nom(c: dict) -> str:
     nom = str(c.get("last_name") or c.get("name") or c["id"])
     for debut in ("de ", "d'", "d’"):
         nom = nom.removeprefix(debut)
-    return "".join(x for x in unicodedata.normalize("NFD", nom.casefold()) if not unicodedata.combining(x))
+    return sans_accents(nom)
 
 
 # Etoile a cinq branches de la constellation (rayons des pointes et des creux).
@@ -338,6 +342,13 @@ class Corpus:
         # declares dont aucune proposition n'est publiee : listes sur la page Candidats, sans page propre ni place sur la carte
         self.sans = sorted((d for d in export.get("declares") or [] if d.get("id") not in self.candidats and d.get("name")),
                            key=lambda d: cle_nom({**d, "id": d["name"]}))
+
+    @cached_property
+    def textes_recherche(self) -> dict[str, str]:
+        """Même périmètre que dans la carte, une seule préparation par version de l’export."""
+        return {uid: sans_accents(" ".join((fiche.get("title") or "") + " " + phrase(fiche)
+                                           for fiche in [p, *self.rattachees.get(uid, [])]))
+                for uid, p in self.par_id.items()}
 
     def porteuse(self, uid: str | None) -> dict | None:
         """La proposition qui compte, depuis l'identifiant de n'importe quelle fiche publiee."""
@@ -746,6 +757,11 @@ def dans_document(corpus: Corpus, p: dict) -> str:
 def fiche(corpus: Corpus, p: dict, sujet: bool = True, sur: str | None = None) -> str:
     """`sur` : sous-theme de la page qui montre la fiche, pour que « Voir sur la carte » garde ce sujet."""
     badge = BADGES.get(p.get("badge"))
+    if p.get("badge") == "non_relue":
+        if (p.get("lec") or {}).get("val"):
+            badge = "Validation humaine enregistrée"
+        elif p.get("dv"):
+            badge = "Résumé validé"
     source = lien(p.get("url"), e(p.get("src") or "Source"))
     page = pages_de(p)
     jour = date_fr(p.get("date"))
@@ -755,6 +771,19 @@ def fiche(corpus: Corpus, p: dict, sujet: bool = True, sur: str | None = None) -
     if sujet and s in corpus.par_sous:
         details += f' · Sujet : <a href="{e(corpus.adresse_sous(s))}">{e(corpus.sous[s]["label"])}</a>'
     citation = citer(corpus, p)
+    resume = (p.get("desc") or "").strip()
+
+    def normalise(t):
+        return " ".join((t or "").casefold().replace("’", "'").split()).strip(' «»“".;:')
+
+    identique = resume and normalise(resume) == normalise(phrase(p)) != normalise(p.get("title"))
+    if citation and not identique:
+        citation = f'<details class="repli"><summary><span class="repli-t">Lire la citation</span></summary>{citation}</details>'
+    if resume and not identique and normalise(resume) != normalise(p.get("title")):
+        origine = {"modele": "Résumé automatique", "campagne": "Résumé de la campagne"}.get(p.get("ds"), "Résumé")
+        if p.get("dv"):
+            origine += ", revu par une personne"
+        citation = f'<p><span class="muted">{origine}</span><br>{e(resume)}</p>{citation}'
     carte = f'data-prop="{e(p.get("id"))}" href="/#carte?sujet={e(sur)}&amp;proposition={e(p.get("id"))}"' if sur else f'href="/#carte?proposition={e(p.get("id"))}"'
     suite = reponses(corpus, p)
     return (f"<article id=\"{e(p.get('id'))}\"><h3>{e(p.get('title'))}</h3>{citation}<p class=\"pied\">"

@@ -33,7 +33,7 @@ const MESURE_FAMILLES = [
   ["#sujetLegend, #sujetsOn, #sujetCherche, #ongletSujets", "sujets"],
   ["#axisX, #axisY, .axe-choix, .axe-bouton, #axePop, .sl-choix", "axes"], ["#axisHalo", "halo"], ["#scope", "propositions"],
   ["#weights", "poids"], ["#table thead, #tabStars, #tabProps", "tri"], ["#settingsPanel", "options"],
-  ["#search, #modeRecherche, #sensBtn", "recherche"],
+  ["#search, #sensBtn", "recherche"],
 ];
 const MESURE_FILTRES = ["candidats", "themes", "sujets", "axes", "halo", "propositions", "options", "poids", "tri"];
 // Liens vers un document source (fiche, pages fixes, page Sources) ; les autres liens sortants ne sont pas comptés.
@@ -65,7 +65,7 @@ const MESURE_PROVENANCES = [
 ];
 const MESURE = (() => {
   const m = { ouverte: false, actif: false, raison: "fermee", file: new Map(), minuterie: 0, appareil: "ordinateur", geste: null,
-    base: null, episode: false, recherche: 0, derniers: new Map(), copie: 0 };
+    base: null, derniers: new Map(), copie: 0 };
   const balise = document.querySelector('meta[name="atlas-mesure"]');
   if (!balise) return m;
   const reglage = Object.fromEntries(String(balise.content).split(";").map(x => x.split("=")));
@@ -166,7 +166,7 @@ function mesureInstantane() {
     candidats: [...s.hiddenCands].sort().join(), comparaison: s.colorMode === "compare", themes: [...s.hiddenThemes].sort().join(),
     sujets: s.sujets.join(), axes: s.x + "|" + s.y, halo: s.halo, propositions: s.scope + "|" + s.propsSujets,
     options: [s.stat, s.themeCompare, s.themeCam, ...VUE_OPTIONS.map(([, k]) => s[k])].join(), poids: JSON.stringify(s.w),
-    tri: [s.list, s.tab, s.sort.key, s.sort.dir].join(), recherche: s.search, sens: s.sens, masque: s.masked,
+    tri: [s.list, s.tab, s.sort.key, s.sort.dir].join(), masque: s.masked,
     rubrique: pageCourante() || "",
   };
 }
@@ -178,14 +178,6 @@ function mesureEtat() {
     MESURE.base = ici;
     if (!avant || VISITE) return;
     const g = MESURE.geste, recent = g && performance.now() - g.t < MESURE_GESTE, change = k => ici[k] !== avant[k];
-    // Recherche par les mots : une fois par recherche, quand la frappe s'arrête ; elle recommence quand le champ est vidé.
-    if (!ici.recherche || ici.sens) { MESURE.episode = false; clearTimeout(MESURE.recherche); }
-    else if (change("recherche") && !MESURE.episode && recent && g.famille === "recherche") {
-      clearTimeout(MESURE.recherche);
-      MESURE.recherche = setTimeout(() => {
-        if (state.search && !state.sens && !MESURE.episode) { MESURE.episode = true; mesurer("recherche", "mots"); }
-      }, 1200);
-    }
     if (!recent) return;
     const fiche = ici.ficheCle && change("ficheCle"), rubrique = ici.rubrique && change("rubrique");
     const affichage = change("affichage") && g.famille === "affichage";
@@ -229,9 +221,8 @@ function mesureEnvoi(e) {
   if (!e.isTrusted || !(e.target instanceof HTMLFormElement)) return;
   const f = e.target;
   if (f.closest("#vuesPanneau") && f.querySelector("input[type=text]")?.value.trim()) mesurer("outil", "vue_enregistree");
-  if (f.matches("form.chercher") && f.elements.recherche?.value.trim()) {  // pages fixes : chercher dans la constellation, ou par le sens
-    mesurer("recherche", f.elements.sens && !f.elements.sens.disabled ? "sens" : "mots");
-  }
+  // Sur une page fixe avec recherche intégrée, le serveur indique après validation si elle a été élargie.
+  if (f.matches("form.chercher") && !f.dataset.complement && f.elements.recherche?.value.trim()) mesurer("recherche", "mots");
 }
 // Mentions légales : état de la mesure pour ce navigateur, et le bouton pour refuser ou revenir.
 function mesureNotice() {

@@ -41,34 +41,53 @@ const LIT_LIBELLES = { sens: "le sens de la mesure (ce qui la place sur les axes
   revenus_coherence: "l’accord entre l’effet sur les ménages et le reste de la lecture", portee: "le public touché", degre: "l’ampleur du changement" };
 // Questions du questionnaire q2 qui produisent chaque repère (pour dire si les modèles en ont débattu).
 const SIG_QUESTIONS = { "📢": ["levier", "chiffree"], "🦄": ["instrument"], "💸": ["cout"], "🎯": ["portee"] };
-const nomQuestion = k => { const q = ((D.meta.questionnaire_q2 || {}).questions || {})[k]; return LIT_LIBELLES[k] || (q ? `« ${q.libelle} »` : k); };
+const nomQuestion = k => { const Q = D.meta.questionnaire_q2, q = Q?.questions?.[k] || Q?.complements?.[k]; return LIT_LIBELLES[k] || (q ? `« ${q.libelle} »` : k); };
 const enListe = xs => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} et ${xs[xs.length - 1]}`;
 function lectureDe(p) {
   const l = p.lec || {}, L = D.meta.lecture || {};
   return { ...l, m: l.m === 1 ? L.m : l.m, arb: l.arb === 1 ? L.arb : l.arb };
 }
+// Un accord porte uniquement sur les réponses décisives comparées. Le complément sur la destination
+// de l’argent a son propre arbitrage, distinct de la lecture principale.
+function bilanLecture(l) {
+  if (!l.m?.length) return ["inconnu", "Lecture non renseignée"];
+  if (l.m.length === 1) return ["unique", "Un seul modèle"];
+  if (l.arb || l.destination_arbitree) return ["arbitrage", "Désaccord arbitré"];
+  if (l.lit?.length || l.axes_un_lecteur?.length || l.sig?.length) return ["divergence", "Lectures divergentes"];
+  return ["accord", "Accord des modèles"];
+}
 function parasLecture(p) {
   const l = lectureDe(p), out = [];
-  if (!l.m || !l.m.length) return ["Le détail de la lecture n’est pas disponible pour cette version de la proposition."];
+  if (!l.m?.length) return ["Le détail de la lecture n’est pas disponible pour cette version."];
+  const grille = l.methode?.startsWith("q3-") ? "Grille Q3. " : "";
+  out.push(grille + "Lecture sans le nom du candidat par " + enListe(l.m) + ".");
   if (l.m.length > 1) {
-    out.push(`Lue à l’aveugle, sans le nom du candidat, par deux modèles (${enListe(l.m)}) qui répondent chacun, sans se concerter, au même questionnaire.`);
-    if (l.lit && l.lit.length) {
-      out.push(`Leurs réponses différaient sur ${enListe(l.lit.map(nomQuestion))}.`);
-      if (l.arb && l.vote) out.push(`Un troisième modèle (${l.arb}) a donc relu toute la proposition, lui aussi à l’aveugle. Pour chaque question, la réponse retenue est celle d’au moins deux des trois modèles.`);
-      else if (l.arb) {
-        out.push(`Un troisième modèle (${l.arb}) a reçu les deux lectures, sans savoir laquelle venait de qui, et a tranché les seules questions en litige.`);
-        out.push(`Les questions de moyen (coût, instrument juridique, financement, chiffrage, moyen d’action) ne sont pas arbitrées : la réponse retenue est celle du premier modèle (${l.m[0]}).`);
-      }
-    } else {
-      out.push("Ils ont donné les mêmes réponses aux questions qui décident des positions : sens de la mesure, public touché, ampleur du changement" + (sansRevenus() || revenusDeux() ? "." : ", effet sur les revenus."));
-      out.push(`Pour les questions de moyen (coût, instrument juridique, financement, chiffrage, moyen d’action), la réponse retenue est celle du premier modèle (${l.m[0]}), sans arbitrage.`);
+    const litiges = Object.keys(l.arbitrages || {});
+    const points = litiges.length ? litiges : l.lit || [];
+    if (points.length) out.push("Désaccord sur " + enListe(points.map(nomQuestion)) + ".");
+    if (l.arb) {
+      out.push(l.vote
+        ? `${l.arb} a relu la proposition. La réponse majoritaire est retenue lorsqu’elle existe.`
+        : `${l.arb} a tranché les questions en litige sans connaître l’auteur de chaque lecture.`);
+    } else if (!points.length && !l.axes_un_lecteur?.length && !l.sig?.length) {
+      out.push("Les deux modèles s’accordent sur le sens, la portée et le degré de changement" + (sansRevenus() || revenusDeux() ? "." : " ainsi que sur l’effet sur les revenus."));
     }
-  } else out.push(`Lue à l’aveugle, sans le nom du candidat, par un modèle (${l.m[0]}) qui répond au questionnaire.`);
-  if (l.raison) out.push(`${l.vote ? "Note du troisième modèle" : "Raison donnée par l’arbitre"} : « ${maskText(l.raison)} »`);
-  if (l.sig && l.sig.length) out.push(l.vote
-    ? `À vérifier en priorité : ${enListe(l.sig.map(nomQuestion))} (pas de majorité entre les trois modèles, et la réponse du premier est gardée ; ou, pour les revenus, réponse commune des deux premiers corrigée par le troisième).`
-    : `À vérifier en priorité : ${enListe(l.sig.map(nomQuestion))} (choix de l’arbitre peu sûr, ou réponse qu’aucun des deux premiers modèles n’avait donnée).`);
-  out.push("Les modèles ne donnent aucune note : les positions sur les axes sont calculées à partir de leurs réponses, par des formules publiques (page Méthode).");
+    if (bilanLecture(l)[0] === "accord") out.push("Cet accord ne garantit pas que l’interprétation soit juste.");
+    if (l.raison) out.push(`${l.vote ? "Note du troisième modèle" : "Motif de l’arbitrage"} « ${maskText(l.raison)} »`);
+    if (revenusDeux() && AXES_REVENU.some(k => p.v?.[k] != null)) out.push("Les notes de revenu combinent les deux lectures initiales, sans arbitrage.");
+    if (l.destination_arbitree != null) out.push("Destination de l’argent public " + (l.destination_arbitree
+      ? "— un troisième modèle a départagé les deux lectures." : "— les deux modèles sont d’accord."));
+    if (!l.vote) out.push("Le moyen d’action, le coût, le financement, le chiffrage et le texte juridique requis viennent du premier modèle.");
+    for (const k of l.axes_un_lecteur || []) {
+      const corrige = D.meta.formules_q2?.deux_lecteurs?.[k]?.some(q => l.corrections?.includes(q));
+      out.push(`${uiOf(k).title} — un seul modèle a répondu. ${corrige ? "Une correction permet de calculer la position." : "L’axe reste sans note."}`);
+    }
+  }
+  if (l.sig?.length) out.push(`À vérifier en priorité — ${enListe(l.sig.map(nomQuestion))}. ${l.vote
+    ? "Les trois réponses divergent ou le troisième modèle a corrigé une réponse commune."
+    : "L’arbitre hésite ou a choisi une autre réponse que les deux lecteurs."}`);
+  if (l.corrections?.length) out.push("Réponses corrigées par une personne — " + enListe(l.corrections.map(nomQuestion)) + ".");
+  out.push("Les positions sont calculées à partir des réponses. Le classement par sujet est indépendant de cette lecture.");
   return out;
 }
 function parasStatut(p) {
@@ -80,7 +99,7 @@ function parasStatut(p) {
 // Ce que les modèles ont fait de la ou des questions qui produisent une caractéristique.
 function parasQuestion(p, qs) {
   const l = lectureDe(p), out = [];
-  const debat = qs.filter(k => (l.lit || []).includes(k)), douteux = qs.filter(k => (l.sig || []).includes(k));
+  const debat = qs.filter(k => Object.hasOwn(l.arbitrages || {}, k) || (l.lit || []).includes(k)), douteux = qs.filter(k => (l.sig || []).includes(k));
   if (debat.length) out.push(`Les deux modèles ont répondu différemment à ${enListe(debat.map(nomQuestion))} ; ${l.arb ? (l.vote ? "la réponse retenue est celle d’au moins deux des trois modèles" : "un troisième a tranché") : "la réponse retenue est celle du premier"}.`);
   else if (l.m && l.m.length > 1 && qs.every(k => k === "portee" || k === "degre")) out.push("Les deux modèles ont donné la même réponse.");
   else if (l.m && l.m.length > 1 && l.arb && l.vote && !douteux.length) out.push("Réponse donnée par au moins deux des trois modèles qui ont lu la proposition.");
@@ -95,7 +114,7 @@ function parasQuestion(p, qs) {
 // été relue sans que l'export le sache, et une fiche sans badge peut attendre une vérification (motifs sans badge dans la file).
 // Il porte sur le résumé et les positions sur les axes, jamais sur le classement par sujet, fait à part.
 const STATUTS = {
-  non_relue: ["Non relue", "Publiée sans attendre de relecture : aucune validation humaine du résumé ni des positions n’est enregistrée pour cette version."],
+  non_relue: ["Analyse par IA", "Des modèles d’IA ont analysé cette proposition. Aucune validation humaine du résumé ni des positions n’est enregistrée pour cette version."],
   en_revision: ["En révision", "Cette fiche montre encore l’ancienne version de la proposition, jusqu’à ce qu’un relecteur valide la nouvelle."],
   non_reprise: ["Non reprise", "La dernière extraction n’a pas identifié cette proposition. Son statut reste à vérifier."],
 };
@@ -159,6 +178,7 @@ function axesSansNote(box, axes, p) {
   montrer.type = "button";
   montrer.title = "Réglage gardé dans l’adresse de la vue (Réglages › Dans les fiches)";
   montrer.addEventListener("click", () => { state.axesVides = true; $("axesVides").checked = true; render(); });
+  if (revenusDeux() && axes.some(k => AXES_REVENU.includes(k))) note.append("Pour les revenus, un accord suffisant entre les deux lectures est nécessaire. ");
   note.append(montrer);
   d.append(note);
   box.append(d);
@@ -189,6 +209,13 @@ function renderDetail(stars = LAST_STARS, vueRedessinee = false) {
   // la lecture en place lors d’un tri, d’un dépliage ou d’un changement de taille.
   corps.replaceChildren(...[...box.childNodes].filter(n => n !== box.head), hors);
   box.append(corps);
+  if (UNE_COLONNE.matches && box.head?.querySelector(".backchart")) {
+    const barre = creer("div", "fiche-retour");
+    barre.append(box.head.querySelector(".backchart"));
+    const fermer = box.head.querySelector(".fiche-fermer");
+    if (fermer) barre.append(fermer);
+    box.prepend(barre);
+  }
   syncTiroir();
   corps.scrollTop = avant === DETAIL_CLE ? position : 0;
   if (avant !== undefined && avant !== DETAIL_CLE && state.selected) entree(corps);
@@ -396,12 +423,31 @@ function slider(k, { value, range, jev, meta, tip, p, programme }) {
   const a = document.createElement("span"); a.textContent = u.poles[0] || "";
   const b = document.createElement("span"); b.textContent = u.poles[1] || "";
   poles.append(a, b);
-  const interactif = axe || (meta || []).some(x => x && x.tagName === "BUTTON");  // un bouton dans un role="img" serait inaccessible
+  // Sur écran tactile, le détail reste dans le flux pour ne pas recouvrir les autres positions.
+  const explication = tip && TOUCH ? creer("p", "muted sl-explication") : null;
+  if (explication) {
+    const ouvrir = m.querySelector(".sl-conf") || creer("button", "sl-info", "?");
+    ouvrir.type = "button";
+    if (!ouvrir.parentNode) {
+      ouvrir.setAttribute("aria-label", "Détail de la position sur l’axe " + u.title);
+      m.append(ouvrir);
+    }
+    const note = tip.rows?.[0]?.note;
+    explication.textContent = [v.title + ".", note, tip.foot].filter(Boolean).join(" ");
+    explication.hidden = true;
+    ouvrir.setAttribute("aria-expanded", "false");
+    ouvrir.addEventListener("click", () => {
+      explication.hidden = !explication.hidden;
+      ouvrir.setAttribute("aria-expanded", String(!explication.hidden));
+    });
+  }
+  const interactif = axe || explication || (meta || []).some(x => x && x.tagName === "BUTTON");  // un bouton dans un role="img" serait inaccessible
   const desc = `${u.title} : ${v.textContent}, sur une échelle de « ${u.poles[0]} » à « ${u.poles[1]} »`
     + (ensemble == null ? "" : `. ${candName(p.c)}, tous thèmes réunis : ${motAxe(k, ensemble)}`);
   const dits = (meta || []).map(x => x?.getAttribute?.("aria-label") || (x?.textContent ?? x)).filter(Boolean).map(t => ". " + t[0].toUpperCase() + t.slice(1)).join("");  // un role="img" cache ce qu'il contient
   if (interactif) { track.setAttribute("role", "img"); track.setAttribute("aria-label", desc); } else { wrap.setAttribute("role", "img"); wrap.setAttribute("aria-label", desc + dits); }
   wrap.append(head, ...(axe ? [axe.choix] : []), track, poles);
+  if (explication) wrap.append(explication);
   const glissable = !TOUCH && !state.list && forme() === "carte" && [...$("axisX").options].some(o => o.value === k);
   if (glissable) {
     wrap.draggable = true; wrap.classList.add("sl-drag");
@@ -410,9 +456,8 @@ function slider(k, { value, range, jev, meta, tip, p, programme }) {
     wrap.addEventListener("dragend", finGlisse);
   }
   if (tip) {
-    wrap.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, { ...tip, gauche: true }));  // fiche à droite
+    wrap.addEventListener("pointermove", e => { if (e.pointerType === "mouse") showTip(e.clientX, e.clientY, { ...tip, gauche: true }); });
     wrap.addEventListener("pointerleave", leaveTip);
-    wrap.addEventListener("click", e => { if (LAST_TYPE === "touch" && !e.target.closest("button")) showTip(e.clientX, e.clientY, { ...tip, gauche: true }); });  // au doigt : un toucher affiche l'infobulle
   }
   return wrap;
 }
@@ -425,9 +470,10 @@ function barresConfiance(n) {
   return s;
 }
 function confianceEl(v) {
-  const e = creer("span", "sl-conf"), mot = confWord(v);
+  const e = creer(TOUCH ? "button" : "span", "sl-conf"), mot = confWord(v);
   e.append("confiance", barresConfiance(NIVEAUX_CONFIANCE.indexOf(mot) + 1));
-  e.setAttribute("role", "img"); e.setAttribute("aria-label", `confiance du modèle : ${mot}`);
+  if (!TOUCH) e.setAttribute("role", "img");
+  e.setAttribute("aria-label", `confiance du modèle : ${mot}`);
   e.title = `Confiance déclarée par le modèle : ${mot} (${v.toFixed(2).replace(".", ",")} sur 1). Ce n’est pas une probabilité mesurée.`;
   return e;
 }
@@ -436,7 +482,7 @@ function confianceEl(v) {
 function selectCand(id) {
   const quitterTheme = SCENE && themeCommun();
   state.selected = { cand: id }; state.listAxis = null;
-  if (quitterTheme) { USER_CAM = false; render(); revealDetail(); return; }
+  if (quitterTheme || SCENE?.compact) { USER_CAM = false; render(); revealDetail(); return; }
   if (!SCENE || state.list) state.zoom = null;
   renderDetail(); markSelectedCand(); revealDetail();
   if (state.list || !SCENE) return;
@@ -967,7 +1013,7 @@ function axisList(s, k) {
   return wrap;
 }
 // Ouvre une proposition depuis la fiche : zoome d'abord sur son étoile si elle est placée (le graphique la montre), puis la sélectionne.
-function goToProp(s, p) {
+function goToProp(s, p, validee = false) {
   // Une proposition liée peut venir d’un autre thème ou candidat hors sélection.
   if (!LAST_STARS.some(x => x.key === s.key && x.props.includes(p))) {
     state.hiddenCands.delete(p.c);
@@ -976,7 +1022,7 @@ function goToProp(s, p) {
     if (state.scope !== "all" && p.sel !== "n8") state.scope = $("scope").value = "all";
     if (state.search && (!searchWords().length || !matchesSearch(p, searchWords()))) effacerRecherche();
     state.selected = { prop: p.id, star: s.key }; USER_CAM = false;
-    render(); revealDetail(); return;
+    render(); revealDetail(validee); return;
   }
   const carte = !state.list && forme() === "carte";
   const star = carte && LAST_STARS.find(x => x.key === s.key);
@@ -989,7 +1035,7 @@ function goToProp(s, p) {
   if (ensemble && commun) state.selected.theme = commun;
   else if (ensemble) state.selected.ensemble = true;
   if (carte) unhoverCand();
-  renderDetail(); revealDetail();
+  renderDetail(); revealDetail(validee);
   if (carte && SCENE) flashProp(p.id, false, s.key);
 }
 // La marque visée grossit et des ondes en partent (voir .onde), sur la carte comme dans les rangées.
@@ -1054,9 +1100,7 @@ function maskText(text) {
   }
   return out;
 }
-// Fiche d'une proposition : des voix à ne pas confondre, de haut en bas. Ce qu'elle propose (résumé) ; ce que dit le document
-// (extrait, source, contexte) ; ce qu'une personne en a vérifié ; ce que l'Atlas en déduit (axes affichés, classement sur le
-// sujet). Le détail de l'analyse vient après, replié : rien n'est retiré, tout n'est pas au même niveau.
+// La source précède les lectures de la mesure. L’origine de chaque texte reste explicite, même en mode anonyme.
 // Ce que disent le rond et l'étoile des jauges, une fois pour toutes celles du groupe.
 function cleJauges(p, pale) {
   const cle = creer("p", "sl-cle"), rond = creer("span", "sl-rond"), un = creer("span"), deux = creer("span");
@@ -1068,9 +1112,10 @@ function propDetail(box, p) {
   enteteFiche(box, { c: p.c, t: p.t, st: sujets().has(p.st) ? p.st : "", titre: maskText(p.title) || p.id });
   couleurFiche(box, p.c);
   resumeDetail(box, p);
-  extraitDetail(box, p);
-  rattacheesDetail(box, p);
-  statutDetail(box, p);
+  extraitDetail(box, p, true);
+  const sujet = sujets().get(p.st);
+  if (sujet) box.append(passages(sujet, p));
+  lectureDetail(box, p);
   // Sans axe à l'écran (« Sujet »), ceux d'orientation où elle est notée, trois au plus ; elle n'a pas ce groupe si elle n'a pas de note.
   const affiches = axesAffiches(), actifs = affiches.length ? affiches : AXES_RANGEES.filter(k => !COMPOSITES[k] && AXES[k]?.get(p) != null).slice(0, 3);
   const axes = axesProposition(p, actifs);
@@ -1080,15 +1125,20 @@ function propDetail(box, p) {
     if (etoile) box.append(cleJauges(p, pale));
   }
   voisinsDetail(box, p);
+  rattacheesDetail(box, p);
   if (!state.masked && p.votes && p.votes.length) votesDetail(box, p);  // le groupe et le lien officiel révéleraient le candidat
   box.append(creer("h4", "fiche-groupe", "Détail de l’analyse"));
   caracteristiquesDetail(box, p);
   autresAxesDetail(box, p, axes);
-  lectureDetail(box, p);
   signalerDetail(box, p);
 }
 const texteNu = t => (t || "").trim().replace(/,?\s+/g, " ").replace(/[.;:]$/, "");
-const memeTexte = (a, b) => texteNu(a) === texteNu(b);
+const memeTexte = (a, b) => {
+  // Garder les nombres, signes et accents. Une simple différence typographique ne justifie pas un second texte.
+  const normalise = t => texteNu(t).normalize("NFC").toLocaleLowerCase("fr").replaceAll("’", "'")
+    .replace(/^[«“"]\s*|\s*[»”"]$/g, "").replace(/[.;:]$/, "");
+  return normalise(a) === normalise(b);
+};
 // Qui a écrit le résumé (export : p.ds, et p.dv si une personne l'a revu puis validé). Celui de la campagne est la description que
 // sa page donne aux moteurs de recherche : on ne le lit pas sur la page, le libellé ne doit donc pas y renvoyer. Noms masqués : une
 // campagne qui écrit ses résumés se reconnaîtrait à cela, l'auteur n'est pas dit. Export plus ancien : pas dit non plus.
@@ -1098,10 +1148,27 @@ function nomResume(p) {
   return nom + (p.dv ? revu : "");
 }
 // Si le résumé reprend la citation à la ponctuation finale près, garder la citation, jamais l'inverse.
-const resumeAffiche = p => !!p.desc && ![p.title, p.quote].some(t => memeTexte(t, p.desc));
+const resumeAffiche = p => !!p.desc && ![p.title, p.quote, citationDe(p)].some(t => memeTexte(t, p.desc));
 function resumeDetail(box, p) {
   if (!resumeAffiche(p)) return;
-  box.append(voix(nomResume(p), "pas une citation"), creer("p", "fiche-texte", maskText(p.desc)));
+  const texte = maskText(p.desc), paragraphe = creer("p", "fiche-texte", texte);
+  box.append(voix(nomResume(p)), paragraphe);
+  // Les résumés fournis peuvent prendre tout l'écran. Ne modifier ni le texte ni ses nuances.
+  if (texte.length <= 260) return;
+  const cle = "resume|" + p.id, debut = texte.slice(0, 210).replace(/\s+\S*$/, "");
+  const suite = bouton("", () => {
+    if (DEPLIES.has(cle)) DEPLIES.delete(cle); else DEPLIES.add(cle);
+    afficher();
+  }, "linkbtn");
+  const contenu = paragraphe.firstChild;
+  paragraphe.append(" ", suite);
+  const afficher = () => {
+    const ouvert = DEPLIES.has(cle);
+    contenu.data = ouvert ? texte : debut + "…";
+    suite.textContent = ouvert ? "Réduire" : "Lire la suite";
+    suite.setAttribute("aria-expanded", String(ouvert));
+  };
+  afficher();
 }
 // Qui parle dans le bloc qui suit.
 function voix(titre, precision) {
@@ -1125,8 +1192,11 @@ function passageDe(p) {
   const lisible = t => (/[\p{L}\d\ufffc]/u.test(t || "") ? t : "");
   return { extrait, avant: lisible(avant), apres: lisible(apres) };
 }
-function extraitDetail(box, p) {
+function extraitDetail(parent, p, replier = false) {
   if (p.quote) {
+    // Une reprise littérale tient lieu de résumé. Si le titre la donne déjà, elle reste repliée.
+    const identique = p.desc && memeTexte(p.desc, citationDe(p)) && !memeTexte(p.title, p.desc);
+    const box = replier && !identique ? creer("div", "fiche-document") : parent;
     // Pas de guillemets ajoutés : le bloc et son titre disent que c'est un extrait, ceux qu'on y lit sont ceux du document.
     const { extrait, avant, apres } = passageDe(p), q = creer("blockquote", "extrait"), cle = "passage|" + p.id;
     // Un tableau du passage garde ses lignes et ses colonnes (tableaux.js), à sa place, une seule fois.
@@ -1134,7 +1204,8 @@ function extraitDetail(box, p) {
     if (avant) q.append(...passageEls(avant, tableauxDe(p, "avant")));
     q.append(cite ? citationTableau(p, cite) : creer("span", "cit", maskText(extrait)));
     if (apres) q.append(" ", ...passageEls(apres, tableauxDe(p, "apres")));
-    box.append(voix("Extrait du document source"), q);
+    if (box === parent) box.append(voix("Citation"));
+    box.append(q);
     if (p.tbv) box.append(creer("p", "tab-note", "Cet extrait vient d’un tableau dont l’Atlas n’a pas pu relire les colonnes : les nombres se lisent dans le document."));
     const aPart = tableauxDe(p, "page").map(ref => {
       const d = creer("div", "fiche-tab"); d.append(voix("Tableau de la même page", "l’extrait en chevauche le bord"), tableauEl(ref)); return d;
@@ -1156,8 +1227,13 @@ function extraitDetail(box, p) {
       l.append(b);
       box.append(...[contexte, ...aPart, l].filter(Boolean));
     }
+    if (box !== parent) {
+      const d = replie("document|" + p.id, "Lire la citation", box);
+      d.classList.add("fiche-citation");
+      parent.append(d);
+    }
   }
-  box.append(sourceDe(p));
+  parent.append(sourceDe(p));
 }
 // Le document, sa page et sa date quand on les connaît.
 function sourceDe(p) {
@@ -1171,11 +1247,11 @@ function sourceDe(p) {
   src.append(...suiteSource(p));
   return src;
 }
-// La fiche dit-elle « Non relue » ? Pas si une validation est enregistrée, même du seul résumé. Même compte dans les pages.
+// La fiche dit-elle « Analyse par IA » ? Pas si une validation est enregistrée, même du seul résumé. Même compte dans les pages.
 const resumeRelu = p => !!p.dv && resumeAffiche(p);
 const ditNonRelue = p => p.badge === "non_relue" && !lectureDe(p).val && !resumeRelu(p);
 // Ce qu'une personne a vérifié, en toutes lettres : la version affichée, puis la relecture.
-function statutDetail(box, p) {
+function statutDetail(box, p, etiquette) {
   const val = lectureDe(p).val, badge = STATUTS[p.badge], lignes = [];
   if (p.revision) lignes.push(["en_revision", "En révision", "Cette fiche affiche la version actuelle et ses notes. La modification attend une validation humaine."]);
   if (p.badge === "non_reprise" && p.citation_presente === true) {
@@ -1187,7 +1263,12 @@ function statutDetail(box, p) {
   else if (resumeRelu(p)) lignes.push(["", ...resumeValide(p.dv)]);
   else if (!badge && !p.revision) lignes.push(["", ...SANS_BADGE]);
   for (const [cls, mot, texte] of lignes) {
-    const d = creer("p", ("fiche-statut avec-picto " + cls).trim()); d.append(pictoMot(cls === "validee" ? "relu" : "nonRelu"), creer("b", "", mot + "."), " " + texte); box.append(d);
+    const humain = cls === "validee" || resumeRelu(p) && !cls;
+    const court = cls === "validee" ? "Validation humaine enregistrée" : humain ? "Résumé validé" : cls ? mot : "Aucune relecture enregistrée";
+    const icone = humain ? "relu" : cls === "non_relue" ? "analyseIA" : "nonRelu";
+    etiquette(cls || (humain ? "validee" : "inconnue"), icone, court, texte);
+    const d = creer("p", ("fiche-statut avec-picto " + cls).trim());
+    d.append(pictoMot(icone), creer("b", "", mot + "."), " " + texte); box.append(d);
   }
 }
 // Un repli du détail : son titre, un aperçu en mots, puis le contenu. Ouvert, il le reste d'une fiche à l'autre.
@@ -1262,11 +1343,13 @@ function axesProposition(p, actifs) {
     const badge = document.createElement("span");
     badge.className = "badge" + (dis.has(k) ? " dis" : meth === "revision" || meth === "relecture" ? " rev" : "");
     badge.textContent = dis.has(k) ? "lectures divergentes" : meth in METH ? METH[meth] : meth || "";
-    const conf = p.conf[k] == null ? "" : confianceEl(p.conf[k]);
+    // Le score de revenu combine deux lectures. La confiance d’un seul lecteur ne le décrit pas.
+    const accordRevenu = revenusDeux() && AXES_REVENU.includes(k);
+    const conf = accordRevenu || p.conf[k] == null ? "" : confianceEl(p.conf[k]);
     const jev = p.rev && p.rev.jev && k in p.rev.jev ? p.rev.jev[k] : null;
     const expl = (p.expl || {})[k];
     const tip = { title: AXES[k].label, rows: [{ k, v: val }],
-      foot: (expl ? `Lecture : ${expl}. ` : "") + (p.conf[k] != null ? `Confiance déclarée par le modèle : ${confWord(p.conf[k])} (${p.conf[k].toFixed(2).replace(".", ",")}).` : aideAxe(k)) };
+      foot: accordRevenu ? regleRevenu(k) : (expl ? `Lecture : ${expl}. ` : "") + (p.conf[k] != null ? `Confiance déclarée par le modèle : ${confWord(p.conf[k])} (${p.conf[k].toFixed(2).replace(".", ",")}).` : aideAxe(k)) };
     // Méthode courante (questionnaire) : pas de pastille du tout (une pastille vide laissait un petit trait à côté de la confiance).
     const zone = actifs.includes(k) ? ici : autres;
     zone.append(slider(k, { value: val, jev, meta: badge.textContent ? [badge, conf] : [conf], tip, p, programme }));
@@ -1283,13 +1366,33 @@ function autresAxesDetail(box, p, { autres, vides, mots }) {
 }
 // Comment elle a été lue. L'accord des modèles n'est ni une relecture humaine, ni un avis sur le classement par sujet.
 function lectureDetail(box, p) {
-  const l = lectureDe(p), m = l.m || [], contenu = [...parasLecture(p), ...parasStatut(p)].map(t => creer("p", "", t));
-  if (m.length) contenu.push(creer("p", "", (m.length > 1 && !l.arb ? "Leur accord n’est pas une vérification : deux modèles peuvent se tromper de la même façon. " : "Ce n’est pas une vérification par une personne. ")
-    + "Le classement par sujet est fait à part et n’est pas concerné."));
-  for (const [nom, note] of [["seconde lecture", p.rev && p.rev.note], ["relecture ciblée", p.rel && p.rel.note]])
-    if (note) contenu.push(creer("p", "note", `Note d’audit (${nom}) : ${maskText(note)}${note.length >= 219 ? "…" : ""}`));
-  box.append(repliAnalyse("lecture", "Lecture par les modèles",
-    !m.length ? "détail non disponible" : l.arb ? "désaccord arbitré par un 3e modèle" : m.length > 1 ? "2 modèles d’accord" : "lue par un modèle", ...contenu));
+  const l = lectureDe(p), [etat, texte] = bilanLecture(l), corps = creer("div", "fiche-repli-corps");
+  const d = replie("lecture|" + p.id, "", corps), resume = d.querySelector("summary");
+  d.classList.add("fiche-lecture");
+  const etiquette = (classe, icone, libelle, aide) => {
+    const repere = creer("span", "lecture-label " + classe);
+    repere.append(pictoMot(icone), libelle);
+    // Le même contenu est lisible en ouvrant le repli, au clavier comme au doigt.
+    if (aide) {
+      repere.addEventListener("pointerenter", e => {
+        if (e.pointerType === "mouse" && !d.open) showTip(e.clientX, e.clientY, { title: libelle, paras: [aide], ancre: repere, gauche: true });
+      });
+      repere.addEventListener("pointerleave", leaveTip);
+    }
+    resume.append(repere);
+  };
+  const aide = etat === "accord" ? "Les deux modèles ont donné les mêmes réponses aux questions décisives. Ils peuvent se tromper tous les deux."
+    : etat === "arbitrage" ? "Les modèles ont divergé. Un troisième modèle les a départagés." : "";
+  etiquette(etat, etat === "accord" ? "accord" : etat === "arbitrage" ? "arbitrage" : "aide", texte, aide);
+  statutDetail(corps, p, etiquette);
+  if (l.sig?.length || l.rel?.includes("confiance_basse")) etiquette("attention", "doute", "À vérifier", "Au moins une réponse reste incertaine.");
+  if (l.corrections?.length) etiquette("validee", "relu", "Correction humaine", "Une personne a corrigé certaines réponses.");
+  if (l.m?.length) corps.append(creer("b", "", "Lecture par les modèles"));
+  for (const t of [...parasLecture(p), ...parasStatut(p)]) corps.append(creer("p", "", t));
+  for (const [nom, note] of [["seconde lecture", p.rev?.note], ["relecture ciblée", p.rel?.note]])
+    if (note) corps.append(creer("p", "note", `Note d’audit (${nom}) « ${maskText(note)}${note.length >= 219 ? "…" : ""} »`));
+  resume.addEventListener("click", hideTip);
+  box.append(d);
 }
 // Autres passages du même candidat comptés avec cette proposition : la même mesure ailleurs, ou une partie de celle-ci.
 function rattacheesDetail(box, p) {

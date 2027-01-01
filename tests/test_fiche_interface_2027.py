@@ -107,12 +107,14 @@ class FicheTests(unittest.TestCase):
         EXPORT["proposals"] += ajoutees   # le temps de ce test : les autres comptent les propositions
         self.addCleanup(lambda: EXPORT["proposals"].__delitem__(slice(-len(ajoutees), None)))
         f = self.fiche("coupee")
+        f.locator(".fiche-citation summary").click()
         self.assertEqual(self.textes(f, ".extrait .cit"), ["Une police placée sous contrôle exclusif d’Ada Alpha."])
         self.assertNotIn("Reste de la page", f.locator(".extrait").text_content())
         self.assertIn("Avant l’extrait.", f.locator(".extrait").text_content())
         self.assertIn("p. 30-31", f.locator(".fiche-source").first.inner_text())
         self.assertTrue(self.page.evaluate("matchesWords(propositionDe('coupee'), [foldText('contrôle exclusif')])"))
         f = self.fiche("coupee-avant")
+        f.locator(".fiche-citation summary").click()
         self.assertEqual(self.textes(f, ".extrait .cit"), ["Garantir une police, et une justice proche"])
         self.assertNotIn("Reste de la page", f.locator(".extrait").text_content())
         self.assertIn("p. 30-31", f.locator(".fiche-source").first.inner_text())
@@ -122,10 +124,11 @@ class FicheTests(unittest.TestCase):
         f = self.fiche("mixte")
         ordre = f.locator(".sj-bloc > *").evaluate_all("es => es.map(e => e.className)")
         self.assertLess(next(i for i, c in enumerate(ordre) if "sj-reponse" in c), next(i for i, c in enumerate(ordre) if "sj-silence" in c))
-        self.assertEqual(self.textes(f, ".sj-bloc > .sj-reponse b"), ["La supprimer ou abaisser la majorité pénale"])
-        self.assertIn("peut n’en couvrir qu’un", f.locator(".sj-bloc > .sj-reponse").inner_text())
+        self.assertEqual(self.textes(f, ".sj-bloc > .sj-repartition li.ici b"), ["La supprimer ou abaisser la majorité pénale"])
+        self.assertEqual(f.inner_text().count("La supprimer ou abaisser la majorité pénale"), 1)
+        self.assertIn("peut n’en couvrir qu’un", f.locator(".sj-bloc").text_content())
         self.assertEqual(self.textes(f, ".sj-rel > summary"), ["= Même catégorie de réponse : Bravo", "≠ Catégorie de réponse opposée : Delta"])
-        self.assertEqual(self.textes(f, ".sj-silence > summary"), ["Réponse non déterminée d’après l’extrait : réponse pénale"])
+        self.assertEqual(self.textes(f, ".sj-silence > summary"), ["Extrait ambigu : réponse pénale"])
         # une autre proposition du candidat répond à cette question dans la vue centrale : la fiche l'explique
         f.locator(".sj-silence > summary").click()
         self.assertIn("Comparution immédiate", f.locator(".sj-silence").inner_text())
@@ -135,7 +138,7 @@ class FicheTests(unittest.TestCase):
         f = self.fiche("indeterminee")
         self.assertEqual(f.locator(".sj-bloc > .sj-reponse").count(), 0)
         self.assertEqual(self.textes(f, ".sj-silence > summary"),
-                         ["Réponse non déterminée d’après l’extrait : excuse de minorité, réponse pénale"])
+                         ["Extrait ambigu : excuse de minorité, réponse pénale"])
         self.assertEqual(f.locator(".sj-silence .sj-reponse").count(), 2)
 
     def test_les_silences_ne_se_confondent_pas(self):
@@ -144,14 +147,18 @@ class FicheTests(unittest.TestCase):
         self.assertEqual(self.textes(self.fiche("non-lue"), ".sj-silence > summary"),
                          ["Pas encore classée : excuse de minorité, réponse pénale"])
         vue = self.page.locator('.sj-question[data-q="a"]')
-        self.assertEqual(self.textes(vue, ".sj-absents"), ["Sur ce sujet, sans toucher à cette question (1) : Echo."])
-        self.assertEqual(self.textes(vue, ".sj-reste > summary"), ["1 proposition sans réponse déterminée d’après l’extrait",
+        self.assertEqual(self.textes(vue, ".sj-absents"), ["Autre aspect du sujet (1) : Echo."])
+        self.assertEqual(self.textes(vue, ".sj-reste > summary"), ["1 proposition avec un extrait ambigu",
                          "3 propositions sur un autre aspect du sujet", "1 proposition en attente de lecture"])
-        self.assertIn("Réponse non déterminée d’après leurs extraits (1) : Delta.", self.textes(self.page, '.sj-question[data-q="b"] .sj-absents'))
+        self.assertIn("Extrait ambigu (1) : Delta.", self.textes(self.page, '.sj-question[data-q="b"] .sj-absents'))
 
     def test_on_sait_qui_parle(self):
         f = self.fiche("mixte")
-        self.assertEqual(self.textes(f, "#detailCorps > .fiche-voix"), ["Résumé · pas une citation", "Extrait du document source"])
+        self.assertEqual(self.textes(f, "#detailCorps > .fiche-voix"), ["Résumé"])
+        self.assertIn("en bref", f.locator(".fiche-texte").inner_text())
+        self.assertTrue(f.locator(".fiche-source").is_visible())
+        self.assertFalse(f.locator(".extrait").is_visible())
+        f.locator(".fiche-citation summary").press("Enter")
         # les guillemets sont ceux du document, le fermant laissé dans le contexte est rendu à l'extrait
         self.assertEqual(self.textes(f, "blockquote.extrait"), ["Ada Alpha veut changer la règle. « La justice doit évoluer. »"])
         self.assertEqual(self.textes(f, ".fiche-source"), ["Source : Le programme, p. 4, novembre 2026"])
@@ -159,22 +166,13 @@ class FicheTests(unittest.TestCase):
         f.get_by_role("button", name="Lire le contexte").click()
         self.assertTrue(f.get_by_text("Un constat relevé ailleurs").is_visible())
         f = self.fiche("passage")
+        f.locator(".fiche-citation summary").click()
         bouton = f.locator(".contexte")
         self.assertEqual((bouton.inner_text(), bouton.get_attribute("aria-expanded")), ("Lire le passage complet", "false"))
         bouton.press("Enter")
         self.assertEqual(bouton.get_attribute("aria-expanded"), "true")
         self.assertEqual(self.textes(f, "blockquote.extrait"), ["Avant l’extrait. Le document le dit ainsi. Après l’extrait."])
         self.assertEqual(self.textes(self.fiche("relue"), ".fiche-source"), ["Source : Le programme · sans lien public"])
-
-    def test_revision_et_presence_de_la_citation(self):
-        lignes = [proposition("retrouvee", "a", "Passage présent", badge="non_reprise", citation_presente=True, revision=True),
-                  proposition("a-verifier", "a", "Passage à vérifier", badge="non_reprise", citation_presente=False)]
-        EXPORT["proposals"] += lignes
-        self.addCleanup(lambda: EXPORT["proposals"].__delitem__(slice(-len(lignes), None)))
-        statuts = self.textes(self.fiche("retrouvee"), ".fiche-statut")
-        self.assertEqual([x.split(".")[0] for x in statuts], ["En révision", "Citation retrouvée"])
-        self.assertNotIn("ancienne version", " ".join(statuts))
-        self.assertIn("Citation à vérifier.", self.textes(self.fiche("a-verifier"), ".fiche-statut")[0])
 
     def test_on_sait_qui_a_ecrit_le_resume(self):
         """Un modèle ou la campagne, et si une personne a revu le texte. Noms masqués ou export sans auteur : « Résumé » seul."""
@@ -186,24 +184,25 @@ class FicheTests(unittest.TestCase):
         EXPORT["proposals"] += ajoutees
         self.addCleanup(lambda: EXPORT["proposals"].__delitem__(slice(-len(ajoutees), None)))
         valide = "Résumé validé, pas les positions. Une personne a validé le texte du résumé le 22 décembre 2026."
-        for uid, titre, relectures in (("auto", "Résumé automatique", ["Non relue."]), ("campagne", "Résumé de la campagne", ["Non relue."]),
+        for uid, titre, relectures in (("auto", "Résumé automatique", ["Analyse par IA."]), ("campagne", "Résumé de la campagne", ["Analyse par IA."]),
                                        ("auto-revue", "Résumé automatique, revu par une personne", [valide]),
                                        ("campagne-revue", "Résumé de la campagne, modifié par l’Atlas", [valide]),
                                        ("revue-non-reprise", "Résumé automatique, revu par une personne", ["Non reprise.", valide])):
             with self.subTest(uid=uid):
                 f = self.fiche(uid)
-                self.assertEqual(self.textes(f, "#detailCorps > .fiche-voix")[0], titre + " · pas une citation")
+                self.assertEqual(self.textes(f, "#detailCorps > .fiche-voix")[0], titre)
+                f.locator(".fiche-lecture summary").click()
                 lues = self.textes(f, ".fiche-statut")
                 self.assertEqual(len(lues), len(relectures))
                 for lue, debut in zip(lues, relectures):
                     self.assertTrue(lue.startswith(debut), lue)
         # un résumé identique au titre n'est pas répété : la fiche ne parle pas non plus de sa validation
         f = self.fiche("revue-cachee")
-        self.assertEqual(self.textes(f, "#detailCorps > .fiche-voix"), ["Extrait du document source"])
-        self.assertTrue(f.locator(".fiche-statut").inner_text().startswith("Non relue."))
+        self.assertEqual(self.textes(f, "#detailCorps > .fiche-voix"), [])
+        self.assertIn("Analyse par IA", f.locator(".fiche-lecture summary").inner_text())
         f = self.fiche("campagne-revue")
         self.page.evaluate("() => { state.masked = true; renderDetail(); }")
-        self.assertEqual(self.textes(f, "#detailCorps > .fiche-voix")[0], "Résumé · pas une citation")
+        self.assertEqual(self.textes(f, "#detailCorps > .fiche-voix")[0], "Résumé")
         # les pages disent combien, et ne prétendent plus qu'aucun texte n'a été validé
         for page in ("avertissement", "methode", "coulisses"):
             self.page.evaluate("p => { location.hash = p; }", page)
@@ -213,30 +212,231 @@ class FicheTests(unittest.TestCase):
             self.assertIn("(le texte de 3 résumés a été validé par une personne)", texte)
 
     def test_relecture_accord_des_modeles_et_classement_sont_trois_choses(self):
-        for uid, debut in (("mixte", "Non relue."), ("relue", "Validation humaine enregistrée."), ("passage", "En révision."),
+        for uid, debut in (("mixte", "Analyse par IA."), ("relue", "Validation humaine enregistrée."), ("passage", "En révision."),
                            ("non-lue", "Pas de relecture enregistrée.")):
             f = self.fiche(uid)
             with self.subTest(uid=uid):
-                self.assertTrue(f.locator(".fiche-statut").inner_text().startswith(debut))
-                self.assertIn("Automatique, non vérifié par une personne", f.locator(".sj-codage").inner_text())
-        lecture = f.locator(".fiche-repli", has_text="Lecture par les modèles")
-        self.assertIn("2 modèles d’accord", lecture.locator("summary").inner_text())
-        self.assertFalse(lecture.get_by_text("n’est pas une vérification").is_visible())
+                self.assertTrue(f.locator(".fiche-statut").text_content().startswith(debut))
+                codage = f.locator(".fiche-groupe .sj-codage")
+                self.assertEqual(codage.inner_text().lower(), "classement automatique")
+                self.assertIn("sans validation humaine", codage.get_attribute("title"))
+        lecture = f.locator(".fiche-lecture")
+        self.assertIn("Accord des modèles", lecture.locator("summary").inner_text())
+        self.assertFalse(lecture.locator(".fiche-statut").is_visible())
         lecture.locator("summary").click()
-        self.assertTrue(lecture.get_by_text("n’est pas une vérification").is_visible())
+        self.assertTrue(lecture.locator(".fiche-statut").is_visible())
+        self.assertIn("Le classement par sujet est indépendant", lecture.inner_text())
 
     def test_la_relecture_dit_ce_qui_est_enregistre_et_rien_de_plus(self):
         # ni « personne n'a validé » (l'export ne le sait pas), ni « résumé et positions validés » (lec.val ne le dit pas)
         absence = "aucune validation humaine du résumé ni des positions n’est enregistrée pour cette version."
         for uid in ("mixte", "non-lue"):
-            self.assertIn(absence, self.fiche(uid).locator(".fiche-statut").inner_text().lower())
+            f = self.fiche(uid)
+            f.locator(".fiche-lecture summary").click()
+            self.assertIn(absence, f.locator(".fiche-statut").inner_text().lower())
         signale = "Un point signalé après cette décision attend une vérification."
         for uid, attend in (("relue", False), ("d1", True)):  # d1 : badge « non relue » posé après la validation
             with self.subTest(uid=uid):
-                textes = self.textes(self.fiche(uid), ".fiche-statut")
+                f = self.fiche(uid)
+                f.locator(".fiche-lecture summary").click()
+                textes = self.textes(f, ".fiche-statut")
                 self.assertEqual(len(textes), 1)
                 self.assertIn("L’enregistrement ne dit pas ce qui a été vérifié", textes[0])
                 self.assertEqual(signale in textes[0], attend)
+
+    def test_reperes_q3_distinguent_arbitrage_relecture_et_ambiguite(self):
+        f = self.fiche("mixte")
+        self.page.evaluate("""() => {
+            D.meta.formules_q2 = {revenus: false};
+            D.meta.questionnaire_q2 = {questions: {soc_autorite: {libelle: "Autorité"}}};
+            const p = propositionDe('mixte');
+            p.lec = {m: 1, methode: "q3-v1", arb: 1, lit: ["sens"], arbitrages: {soc_autorite: "lecteur2"},
+                     raison: "Renforce la sanction.", sig: ["soc_autorite"], corrections: ["degre"]};
+            renderDetail();
+        }""")
+        lecture = f.locator(".fiche-lecture")
+        for texte in ("Désaccord arbitré", "Correction humaine", "À vérifier"):
+            self.assertIn(texte, lecture.inner_text())
+        self.assertNotIn("Accord des modèles", lecture.inner_text())
+        self.assertEqual(f.locator(".sj-ambigu").count(), 1)
+        lecture.locator("summary").click()
+        for texte in ("Grille Q3", "Autorité", "Renforce la sanction."):
+            self.assertIn(texte, lecture.inner_text())
+        self.page.evaluate("""() => {
+            const p = propositionDe('mixte');
+            p.lec = {m: 1, methode: "q3-v1", destination_arbitree: true};
+            p.rp = ["C", "X"]; renderDetail();
+        }""")
+        self.assertIn("Désaccord arbitré", lecture.inner_text())
+        self.assertEqual(f.locator(".sj-ambigu").count(), 0)
+        self.assertNotIn("Validation humaine enregistrée", lecture.inner_text())
+
+    def test_un_texte_identique_est_lu_une_fois(self):
+        f = self.fiche("passage")
+        self.page.evaluate("""() => { propositionDe("passage").desc = "LE DOCUMENT LE DIT AINSI"; renderDetail(); }""")
+        self.assertEqual(f.locator(".fiche-texte").count(), 0)
+        self.assertEqual(self.textes(f, ".fiche-voix"), ["Citation"])
+        self.assertEqual(f.inner_text().count("Le document le dit ainsi."), 1)
+        self.page.evaluate("""() => { propositionDe("passage").desc = "Le document ne le dit pas ainsi."; renderDetail(); }""")
+        self.assertTrue(f.locator(".fiche-texte").is_visible())
+        self.assertFalse(f.locator(".extrait").is_visible())
+
+    def test_le_resume_long_se_deplie_sans_ouvrir_la_citation(self):
+        f = self.fiche("passage")
+        texte = "Une mesure qui comporte plusieurs précisions. " * 7 + "Dernière précision."
+        self.page.evaluate('t => { propositionDe("passage").desc = t; renderDetail(); }', texte)
+        resume = f.locator(".fiche-texte")
+        self.assertNotIn("Dernière précision", resume.inner_text())
+        resume.get_by_role("button", name="Lire la suite").click()
+        self.assertIn(texte, resume.inner_text())
+        self.assertFalse(f.locator(".extrait").is_visible())
+
+    def test_revision_et_presence_de_la_citation_sont_independantes(self):
+        f = self.fiche("passage")
+        for present, libelle in ((True, "Citation retrouvée"), (False, "Citation à vérifier")):
+            self.page.evaluate("""present => {
+                Object.assign(propositionDe('passage'), {badge: 'non_reprise', revision: true, citation_presente: present});
+                renderDetail();
+            }""", present)
+            bilan = f.locator(".fiche-lecture summary").inner_text()
+            self.assertIn("En révision", bilan)
+            self.assertIn(libelle, bilan)
+            self.assertNotIn("Non reprise", bilan)
+        self.assertIn("ne permet pas de conclure à un retrait", f.locator(".fiche-lecture").text_content())
+
+    def test_grille_intermediaire_et_axe_combine(self):
+        donnees = {
+            **EXPORT,
+            "meta": {**EXPORT["meta"], "methodes": {"q3-v1": 10},
+                     "formules_q2": {"revenus": "deux_lecteurs"},
+                     "q3_intermediaire": {"hors_eco": {"n": 17, "moyen": 1.5, "max": 8}}},
+            "proposals": [dict(p, he=True) if p["id"] == "passage" else p for p in EXPORT["proposals"]]}
+        page = self.navigateur.new_page()
+        self.addCleanup(page.close)
+        page.on("pageerror", lambda e: self.erreurs.append(e.stack or str(e)))
+        page.route("**/*", self.repondre)
+        page.route("**/" + SC.EXPORT, lambda route: route.fulfill(json=donnees))
+        page.goto("http://atlas.test/#methode")
+        page.locator("#methodeHorsEco").wait_for(timeout=5000)
+        self.assertEqual(page.locator("#methodeHorsEco [data-he=n]").inner_text(), "17")
+        self.assertTrue(page.locator("#page-methode [data-revenus=deux]").is_visible())
+        self.assertFalse(page.locator("#page-methode [data-revenus=sans]").is_visible())
+        self.assertTrue(page.evaluate("AXES.revenu_effet == null && AXES.revenu_position == null"))
+        self.assertIsNone(page.evaluate("ideologie({v:{sov:80,ecolo:-40}})"))
+        self.assertIsNotNone(page.evaluate("ideologie({v:{eco:0,sov:80}})"))
+        page.goto("http://atlas.test/#carte?affichage=sujet&sujet=mineurs&proposition=passage")
+        page.locator("#detail .fiche-titre").wait_for(timeout=5000)
+        self.assertIn("cette règle touche des professionnels", page.locator("#detail").text_content())
+        self.assertNotIn("ainsi que sur l’effet sur les revenus", page.locator(".fiche-lecture").text_content())
+
+    def test_revenus_deux_lecteurs_sur_mobile(self):
+        revenus = ("revenu_position", "revenu_effet", "revenu_redistrib")
+        donnees = {
+            **EXPORT,
+            "meta": {**EXPORT["meta"], "formules_q2": {"revenus": "deux_lecteurs"}},
+            "schema": {**EXPORT["schema"], **{k: {"label": k, "range": [-100, 100]} for k in revenus}},
+            "proposals": [dict(p, v={**p["v"], "revenu_effet": 50, "revenu_position": 0},
+                               conf={**p["conf"], "revenu_effet": .36}) if p["id"] == "passage" else p
+                          for p in EXPORT["proposals"]]}
+        page = self.navigateur.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+        self.addCleanup(page.close)
+        page.on("pageerror", lambda e: self.erreurs.append(e.stack or str(e)))
+        page.route("**/*", self.repondre)
+        page.route("**/" + SC.EXPORT, lambda route: route.fulfill(json=donnees))
+        page.goto("http://atlas.test/#carte?affichage=carte&x=revenu_effet&y=revenu_position&proposition=passage")
+        page.locator("#detail .fiche-titre").wait_for(timeout=5000)
+        self.assertTrue(page.evaluate("!!AXES.revenu_effet && !!AXES.revenu_position && !AXES.revenu_redistrib"))
+        self.assertIn("expérimental", page.locator('.axe-choix[data-axe="x"] text').text_content())
+        for nom, texte in (("Gain ou perte", "s’accordent sur le sens"), ("Ménages visés", "25 points")):
+            ligne = page.locator("#detail .slider").filter(has_text=nom).first
+            self.assertEqual(ligne.locator(".sl-conf").count(), 0)
+            ligne.locator(".sl-info").tap(timeout=4000)
+            self.assertIn(texte, ligne.locator(".sl-explication").inner_text())
+        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+
+    def test_toucher_proposition_apercu_puis_validation(self):
+        contexte = self.navigateur.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True, reduced_motion="reduce")
+        self.addCleanup(contexte.close)
+        contexte.route("**/*", self.repondre)
+        page = contexte.new_page()
+        page.on("pageerror", lambda e: self.erreurs.append(e.stack or str(e)))
+        page.goto("http://atlas.test/#carte?affichage=carte&x=eco&y=soc&themeOuvert=securite")
+        page.locator(".carte-grand").tap()
+        point = page.locator('#chart .star.pt[data-id="b1"] .hit').first
+        page.wait_for_function("() => SCENE.G.W === document.querySelector('#chart').clientWidth")
+        def toucher():
+            point.tap()
+            page.locator("#tooltip.apercu-point").wait_for(timeout=3500)
+            self.assertIn("Ce que propose la mesure", page.locator("#tooltip").inner_text())
+            self.assertTrue(page.locator("#gestesCarte").is_visible())
+        avant = page.evaluate("[scrollY, state.selected]")
+        toucher()
+        self.assertEqual(page.evaluate("[scrollY, state.selected]"), avant)
+        page.locator("#chart").tap(position={"x": 85, "y": 45}, force=True)
+        self.assertFalse(page.locator("#tooltip.apercu-point").is_visible())
+        toucher()
+        point.tap()
+        page.wait_for_function("() => state.selected?.prop === 'b1' && !document.querySelector('.agrandie')", timeout=3500)
+        page.locator("#detail .backchart").tap()
+        page.locator("#gestesCarte").wait_for(timeout=3500)
+        toucher()
+        page.locator("#tooltip button").tap()
+        page.wait_for_function("() => !document.querySelector('.agrandie')", timeout=3500)
+        self.assertIn("Abaisser l’âge", page.locator("#detail").inner_text())
+
+        page.goto("about:blank")
+        page.goto("http://atlas.test/#carte?affichage=rangees&x=soc&sujet=mineurs")
+        ligne = page.locator('#rangeesView .sj-point[data-id="b1"]').first
+        ligne.tap(timeout=5000)
+        page.locator("#tooltip.apercu-point").wait_for(timeout=3500)
+        self.assertIsNone(page.evaluate("state.selected?.prop"))
+        page.locator("#tooltip button").tap()
+        page.wait_for_function("() => state.selected?.prop === 'b1'", timeout=3500)
+
+    def test_carte_tactile_choisir_lire_revenir(self):
+        contexte = self.navigateur.new_context(viewport={"width": 320, "height": 640}, has_touch=True, is_mobile=True, reduced_motion="reduce")
+        self.addCleanup(contexte.close)
+        contexte.route("**/*", self.repondre)
+        page = contexte.new_page()
+        page.on("pageerror", lambda e: self.erreurs.append(e.stack or str(e)))
+        page.goto("http://atlas.test/#carte?affichage=carte&x=eco&y=soc")
+        page.get_by_role("button", name="Plein écran").wait_for()
+        hauteur = page.locator("#chart").bounding_box()["height"]
+        page.locator(".carte-grand").tap()
+        page.locator("#gestesCarte").wait_for()
+        self.assertIn("Pincez", page.locator("#gestesCarte").inner_text())
+        self.assertGreater(page.locator("#chart").bounding_box()["height"], hauteur + 50)
+        self.assertEqual(page.locator("#chartView").bounding_box()["y"], 0)
+        self.assertTrue(page.evaluate("SCENE.compact && !document.querySelector('#chart').classList.contains('scrollmode')"))
+        self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+        debut = page.evaluate("CAM.x1 - CAM.x0")
+        page.get_by_role("button", name="Zoomer", exact=True).tap()
+        page.wait_for_function("largeur => CAM.x1 - CAM.x0 < largeur", arg=debut)
+        page.locator("#carteLecture select").select_option("b")
+        page.get_by_role("button", name="Voir la fiche ↓").tap()
+        page.locator("#detail .backchart").wait_for()
+        self.assertIn("Bravo", page.locator(".detail-head").inner_text())
+        self.assertFalse(page.locator("#gestesCarte").is_visible())
+        page.locator("#detail .backchart").tap()
+        page.locator("#gestesCarte").wait_for()
+        page.locator(".carte-grand").tap()
+        self.assertEqual(page.locator("#chart").evaluate("e => getComputedStyle(e).touchAction"), "pan-y")
+        self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+        page.set_viewport_size({"width": 640, "height": 360})
+        page.locator(".carte-grand").tap()
+        page.wait_for_function("() => SCENE.G.W > 560 && SCENE.G.PH > 0")
+        self.assertGreater(page.locator("#chart").bounding_box()["height"], 240)
+        self.assertLessEqual(page.locator("#chartView").evaluate("e => e.scrollHeight"), 360)
+        self.assertTrue(page.evaluate("() => { openRail('x'); return SCENE.G.PH >= SCENE.G0.PH / 2 - 1; }"))
+        self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 640)
+        page.goto("http://atlas.test/#carte?affichage=sujet&sujet=mineurs&proposition=mixte")
+        aide = page.locator("#detail button.sl-conf").first
+        aide.tap()
+        self.assertEqual(aide.get_attribute("aria-expanded"), "true")
+        self.assertIn("Confiance déclarée", page.locator("#detail .sl-explication:visible").inner_text())
+        ligne = page.locator("#detail .sj-repartition li.ici button").first
+        ligne.tap()
+        self.assertIn("Bravo", ligne.locator(".rp-noms").inner_text())
 
     def test_le_detail_est_replie_mais_complet(self):
         f = self.fiche("indeterminee", "rangees")
@@ -258,6 +458,7 @@ class FicheTests(unittest.TestCase):
     def test_noms_masques(self):
         f = self.fiche("mixte")
         self.page.evaluate('state.masked = true; render()')
+        f.locator(".fiche-citation summary").click()
         texte = f.inner_text()
         self.assertNotIn("Alpha", texte)
         self.assertIn("[candidat] veut changer la règle", texte)
@@ -363,7 +564,7 @@ class FicheTests(unittest.TestCase):
             muets = f.locator(".picto-mot").evaluate_all("es => es.filter(e => !e.parentElement.innerText.trim() && !e.parentElement.textContent.trim() || !e.querySelector('svg[aria-hidden=true]')).length")
             self.assertEqual((muets, f.locator(".picto-mot").count() >= 3), (0, True))
         # une coche seulement quand une validation est enregistrée
-        for uid, picto in (("mixte", "nonRelu"), ("passage", "nonRelu"), ("non-lue", "nonRelu"), ("relue", "relu")):
+        for uid, picto in (("mixte", "analyseIA"), ("passage", "nonRelu"), ("non-lue", "nonRelu"), ("relue", "relu")):
             self.assertEqual(self.fiche(uid).locator(".fiche-statut .picto-mot").get_attribute("data-picto"), picto)
 
     def test_le_mot_donne_la_ligne_pas_le_picto(self):
@@ -742,6 +943,7 @@ class FicheTests(unittest.TestCase):
             with self.subTest(largeur=largeur):
                 self.fiche("passage")
                 self.page.evaluate("propositionId('passage').ctx = ['Avant l’extrait. '.repeat(400), 'Après.']; renderDetail()")
+                self.page.locator("#detail .fiche-citation summary").click()
                 bouton = self.page.locator("#detail .contexte")
                 bouton.click()
                 bouton.scroll_into_view_if_needed()
@@ -770,6 +972,34 @@ class FicheTests(unittest.TestCase):
         self.laisser_dessiner()
         self.assertFalse(self.page.evaluate("document.activeElement.matches('h3')"))
         self.assertEqual(self.page.locator("#detail").get_attribute("aria-live"), "polite")
+
+    def test_aide_axes_ne_deplace_pas_le_menu(self):
+        """Les options restent sous le pointeur quand l’aide passe d’une phrase à un texte long."""
+        for width, height in ((1440, 1000), (390, 844), (640, 360)):
+            self.page.set_viewport_size({"width": width, "height": height})
+            self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+            for forme, selecteur in (("carte", '.axe-choix[data-axe="x"]'), ("rangees", '.axe-bouton[data-axe="x"]')):
+                with self.subTest(width=width, height=height, forme=forme):
+                    self.vue(f"affichage={forme}&x=eco&y=soc", selecteur)
+                    bouton = self.page.locator(selecteur).first
+                    bouton.click()
+                    menu = self.page.locator("#axePop")
+                    menu.wait_for()
+                    mesure = """() => ['#axePop', '#axePop .axe-pop-liste', '#axePop .axe-aide']
+                        .map(s => {const e=document.querySelector(s), r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})"""
+                    avant = self.page.evaluate(mesure)
+                    options = menu.locator(".axe-pop-liste button")
+                    textes = []
+                    for i in range(options.count()):
+                        option = options.nth(i)
+                        option.dispatch_event("mouseenter")
+                        textes.append(menu.locator(".axe-aide").inner_text())
+                        self.assertEqual(self.page.evaluate(mesure), avant)
+                    self.assertGreater(max(map(len, textes)), min(map(len, textes)))
+                    self.page.keyboard.press("ArrowDown")
+                    self.assertEqual(self.page.evaluate(mesure), avant)
+                    self.page.keyboard.press("Escape")
+                    self.assertEqual(menu.count(), 0)
 
     def test_un_axe_se_choisit_au_clavier_depuis_la_fiche(self):
         axes = lambda: self.page.evaluate("[state.x, state.y]")
@@ -841,8 +1071,8 @@ class FicheTests(unittest.TestCase):
         self.page.evaluate("location.hash = '#avertissement'")
         self.page.locator('[data-stat="relecture"]', has_text="Aujourd").wait_for()
         textes = {cle: self.page.locator(f'[data-stat="{cle}"]').text_content() for cle in ("relecture", "relecture2")}
-        # « d1 » a le badge et une validation : sa fiche ne dit pas « Non relue », la page ne la compte pas non plus
-        self.assertEqual(textes["relecture"], "Aujourd’hui, une validation humaine est enregistrée pour 2 des 10 propositions publiées, dans leur version actuelle ; 6 (60 %) portent la mention « Non relue ».")
+        # « d1 » a le badge et une validation : sa fiche ne dit pas « Analyse par IA », la page ne la compte pas non plus
+        self.assertEqual(textes["relecture"], "Aujourd’hui, une validation humaine est enregistrée pour 2 des 10 propositions publiées, dans leur version actuelle ; 6 (60 %) portent la mention « Analyse par IA ».")
         self.assertIn("une validation humaine est enregistrée pour 2 des 10", textes["relecture2"])
         self.assertTrue(self.page.evaluate("motValidees([{}, {}])").startswith("aucune validation humaine n’est enregistrée pour les 2 propositions"))
 
