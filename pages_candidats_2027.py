@@ -1114,7 +1114,7 @@ def page_confidentialite(adresse: str | None) -> str:
 <p><b>En bref : l’extension n’envoie rien de ce que vous lisez ou faites, n’en garde rien et ne vous suit pas.</b> Elle travaille avec des données de l’Atlas rangées sur votre appareil, les mêmes pour tout le monde.</p>
 <h2>À quoi elle sert</h2>
 <p>À une seule chose : lire les programmes sur les sites des candidats à l’élection présidentielle de 2027, avec les repères de l’Atlas. Sur une page qu’elle connaît, elle entoure les propositions déjà relevées par l’Atlas ; un clic ouvre leur fiche dans le panneau latéral du navigateur.</p>
-<h2>Ce qu’elle lit</h2>
+<h2>Votre choix d’activation</h2><p>À partir de la version 1.2.2, l’analyse locale des pages et la vérification des données distantes restent désactivées tant que vous n’avez pas donné votre accord explicite dans le menu de l’extension. Vous pouvez retirer cet accord à tout moment au même endroit ; ce choix reste sur votre appareil. Les versions bêta antérieures ne comportaient pas cette étape supplémentaire.</p><h2>Ce qu’elle lit</h2>
 <ul>
 <li><b>L’adresse et le texte des pages de ces sites seulement :</b> {sites}, et une page de lcp.fr. L’adresse lui dit si la page est connue. Le texte lui sert à y retrouver les citations. Si la page n’est pas connue, son texte n’est pas lu.</li>
 <li><b>Vos gestes sur les passages entourés</b> (pointer, cliquer, choisir au clavier), pour savoir quelle fiche montrer.</li>
@@ -1122,7 +1122,7 @@ def page_confidentialite(adresse: str | None) -> str:
 </ul>
 <p>Tout cela reste dans la mémoire du navigateur, le temps d’afficher la page et le panneau. Rien n’est transmis à l’Atlas, au candidat ni à personne d’autre.</p>
 <h2>Ce qu’elle télécharge</h2>
-<p>Les données publiques de l’Atlas (propositions, citations, sujets, axes) changent plus souvent que l’extension. Elle demande donc à atlasdesprogrammes.fr s’il y en a de nouvelles : au démarrage du navigateur, toutes les six heures quand il est ouvert, et quand vous cliquez sur « Actualiser ».</p>
+<p>Les données publiques de l’Atlas (propositions, citations, sujets, axes) changent plus souvent que l’extension. Après activation (à partir de la version 1.2.2), elle demande donc à atlasdesprogrammes.fr s’il y en a de nouvelles : au démarrage du navigateur, toutes les six heures quand il est ouvert, et quand vous cliquez sur « Actualiser ».</p>
 <ul>
 <li><b>C’est toujours la même demande,</b> à deux adresses fixes : un petit fichier qui donne la date des données, puis, si elles ont changé, toutes les données d’un coup, pour tous les candidats.</li>
 <li><b>Elle ne dépend jamais d’une page que vous ouvrez,</b> et ne dit ni quel site, ni quel candidat, ni quel programme vous consultez. Elle part sans cookie, sans identifiant et sans adresse de page.</li>
@@ -1132,7 +1132,7 @@ def page_confidentialite(adresse: str | None) -> str:
 <h2>Ce qu’elle ne fait pas</h2>
 <ul>
 <li>Elle n’envoie aucune donnée sur vous ou sur ce que vous lisez. Sa politique de sécurité ne lui permet de joindre que l’adresse des données de l’Atlas et les sites des PDF nommés plus haut.</li>
-<li>Elle n’enregistre rien sur vous : ni historique, ni préférence, ni cookie, ni identifiant.</li>
+<li>Elle n’enregistre aucun historique de lecture, aucune préférence politique, aucun cookie ni identifiant personnel. Seul votre choix local d’activation est conservé comme préférence.</li>
 <li>Elle ne mesure pas son usage et n’affiche aucune publicité.</li>
 <li>Elle ne lit pas ce que vous écrivez dans les formulaires et ne répond pas aux demandes de cookies à votre place.</li>
 <li>Elle n’agit sur aucun autre site, et ne connaît ni votre historique ni l’adresse de vos autres onglets.</li>
@@ -1142,7 +1142,7 @@ def page_confidentialite(adresse: str | None) -> str:
 <h2>Les liens que vous ouvrez</h2>
 <p>Un lien ne s’ouvre que si vous cliquez. Vous êtes alors sur un site ordinaire, avec ses propres règles : celui du candidat, ou l’Atlas, dont les règles sont dans les <a href="/#mentions">mentions légales</a>. Le miroir ouvre de la même façon la page d’un second candidat que vous avez choisi.</p>
 <h2>Installation et mises à jour</h2>
-<p>Elles passent par le magasin d’extensions de votre navigateur, selon ses règles. Il nous donne des nombres globaux, comme le nombre d’installations, sans dire qui l’utilise. Les données de l’Atlas, elles, se mettent à jour entre deux versions ; ajouter un site à la liste demande une nouvelle version.</p>
+<p>Les versions bêta peuvent être installées manuellement ; les versions distribuées par le magasin d’extensions de votre navigateur suivent ses règles. Il nous donne des nombres globaux, comme le nombre d’installations, sans dire qui l’utilise. Les données de l’Atlas, elles, se mettent à jour entre deux versions ; ajouter un site à la liste demande une nouvelle version.</p>
 <h2>Usage limité des données</h2>
 <p>L’usage des informations auxquelles l’extension accède respecte le règlement du Chrome Web Store sur les données des utilisateurs, y compris ses exigences d’usage limité. Elles ne sont ni vendues, ni transmises, ni utilisées pour autre chose que l’affichage décrit ci-dessus.</p>
 <h2>Qui en répond</h2>
