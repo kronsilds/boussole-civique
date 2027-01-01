@@ -19,6 +19,12 @@ Ces fiches sont des brouillons. Leurs liens de téléchargement supposent la mis
 6. [Publier le jeu de données](https://guides.data.gouv.fr/jeux-de-donnees) avec ses quatre ressources distantes. Utiliser les liens publics directs du tableau. Conserver l’adresse de la fiche créée et vérifier que les ressources sont lisibles sur la plateforme.
 7. Depuis cette fiche, [déclarer la réutilisation](https://guides.data.gouv.fr/reutilisations/publier-une-reutilisation) avec une capture de l’interface et le lien vers la carte. Vérifier que le jeu associé est bien celui de l’Atlas.
 
+## Schéma 3 (1er janvier 2027)
+
+Le schéma 3 conserve les colonnes du schéma 2 dans le même ordre et ajoute à la fin les trois champs expérimentaux Q3 : `axe_revenu_position`, `axe_revenu_effet` et `axe_revenu_redistrib`. Ils sont présents avec des valeurs nulles sur un export ancien non concerné par cette méthode. Les champs sont décrits dans le dictionnaire, et `meta.axes_experimentaux` indique explicitement leur statut. La version d'instantané et les empreintes des fichiers changent, mais le corpus et les anciennes valeurs sont inchangés. Pour toute réutilisation, une valeur nulle ne signifie pas un effet nul.
+
+La relecture aléatoire du 20 décembre 2026 porte sur Q2. Son taux de 55 % n'est pas un taux de fiabilité des notations Q3 ; les contrôles Q3 sont présentés séparément et avec leur périmètre dans Presse et Coulisses.
+
 ## Mises à jour suivantes
 
 Le paquet de déploiement reconstruit les fichiers et la page à partir du même export. Les URL restent stables. Après un changement important, vérifier l’actualisation des ressources sur data.gouv.fr, mettre à jour les métadonnées qui ont changé et décrire la révision dans le journal du projet. Conserver la fiche existante pour préserver les liens.

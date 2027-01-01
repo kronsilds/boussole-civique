@@ -30,3 +30,13 @@ Empreintes SHA-256 :
 ## Avant toute publication
 
 Relire les textes Méthode et Coulisses et arbitrer les corrections proposées. Aucun de ces contrôles ne constitue une approbation de publication. Les essais ne couvrent pas les navigateurs Firefox et Safari natifs, ni l'appel distant réel de recherche sémantique ou la consommation mémoire en production. La branche locale d'intégration et son export restent séparés de la version publique.
+
+## Mise en ligne et audit indépendant du 1er janvier
+
+La version b5d44e7 a été installée avec le paquet officiel (70 fichiers vérifiés). L'export public est identique à l'export intégré. Après le redémarrage du PC de travail, un contrôle indépendant en HTTPS a parcouru séquentiellement les 635 URL du sitemap : 22 pages candidat, 385 pages candidat/thème, 20 thèmes, 204 sujets, deux index, accueil et presse. Tous les contrôles de statut HTTP, URL canonique, titre, date des données, compteurs et périmètre des fiches présentées ont réussi (aucun écart). Le CSV, le JSON et le dictionnaire Presse correspondent à leurs empreintes ; la vidéo accepte une requête partielle (HTTP 206). Les anciens visuels et la vidéo sont datés des 23 et 24 décembre 2026 ; à renouveler plus tard pour la nouvelle interface.
+
+## Correctifs ciblés préparés après cet audit
+
+Le chiffre de 258 réponses justes sur 466 (55 %) vient du contrôle historique de Q2 du 20 décembre 2026, sur 120 propositions tirées parmi 12 046. Il ne mesure pas la fiabilité des notations Q3. Le dossier Presse et la page Coulisses l'indiquent explicitement et distinguent le contrôle ciblé Q3 des revenus (25 effets confirmés parmi 28 cas d'accord, pas de taux global établi).
+
+Le schéma 3 des données ouvertes ajoute en fin de ligne les trois axes de revenu expérimentaux : `axe_revenu_position`, `axe_revenu_effet`, `axe_revenu_redistrib`. Ils sont documentés et repérés dans le manifeste. Les 15 547 anciennes lignes CSV et JSON correspondent exactement aux précédentes, hors identifiant de version et colonnes ajoutées ; l'export de constellation et les notes restent inchangés. Nouvelle version de données ouvertes : `2027-01-01-5eda98495d32`, même date de corpus. Les nouvelles colonnes ont 1 045, 1 440 et 1 169 valeurs respectivement. 16 tests du paquet/données ouvertes et un test navigateur ciblé des libellés historiques sont réussis. Le correctif ne porte que sur sept ressources de diffusion publique ; aucun média, corpus, relevé, signalement, source, cache ou clé ne fait partie du paquet de correctif.

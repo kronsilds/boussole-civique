@@ -177,6 +177,40 @@ class PaquetTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(P.presse.lignes(d, "https://exemple.fr/", "v"))
 
+    def test_schema_3_revenus_experimentaux_q3_et_compatibilite(self):
+        d = exemple()
+        d["meta"]["formules_q2"] = {"revenus": "deux_lecteurs"}
+        d["meta"]["methodes"] = {"q3-v1": 1}
+        d["proposals"][0]["v"].update(revenu_position=-30, revenu_effet=0, revenu_redistrib=None)
+        (self.dir / P.FICHIERS[3]).write_text(json.dumps(d), encoding="utf-8")
+        P.construire(self.dir, self.dir / P.SORTIE)
+        fichiers = self.dir / P.SORTIE / "diffusion-atlas/presse"
+        js = json.loads((fichiers / "atlas-2027.json").read_bytes())
+        manifeste = json.loads((fichiers / "manifest.json").read_bytes())
+        clefs = ["axe_" + a for a in P.presse.AXES_REVENUS]
+        self.assertEqual(js["meta"]["schema"], 3)
+        self.assertEqual(js["meta"]["axes_experimentaux"], clefs)
+        self.assertEqual(js["meta"]["revenus_mode"], "deux_lecteurs")
+        ligne = js["propositions"][0]
+        self.assertEqual(list(ligne)[-3:], clefs)  # colonnes ajoutées à la fin, sans renommer les précédentes
+        self.assertEqual([ligne[k] for k in clefs], [-30, 0, None])
+        with (fichiers / "atlas-2027.csv").open(encoding="utf-8-sig", newline="") as f:
+            row, = csv.DictReader(f, delimiter=";")
+        self.assertEqual(list(row), list(ligne))
+        self.assertEqual([row[k] for k in clefs], ["-30", "0", ""])
+        for k in clefs:
+            self.assertIn("axe expérimental Q3", js["champs"][k])
+            self.assertIn("ce n’est pas une preuve d’absence d’effet", js["champs"][k])
+        self.assertEqual(manifeste["meta"], js["meta"])
+        self.assertIn("Le schéma 3 conserve toutes les colonnes du schéma 2", (fichiers / "LISEZ-MOI.txt").read_text(encoding="utf-8"))
+        # Un export d'une grille antérieure reste convertible, sans attribuer ses anciens résultats à Q3.
+        d["meta"].pop("formules_q2")
+        ancien = next(P.presse.lignes(d, "https://exemple.fr/", "v"))
+        self.assertEqual([ancien[k] for k in clefs], [None, None, None])
+        for a in P.presse.AXES_REVENUS:
+            d["schema"].pop(a)
+        self.assertEqual(list(P.presse.dictionnaire(d["schema"]))[-3:], clefs)
+
     def test_page_presse_reelle(self):
         """La vraie page, avec ses médias : aucun champ oublié, aucun lien vers un fichier que le serveur ne publie pas."""
         racine = Path(__file__).resolve().parents[1]
@@ -193,6 +227,12 @@ class PaquetTests(unittest.TestCase):
         for texte in ("enregistrée le 24 décembre 2026", "données du 23 décembre 2026", "Démonstration, 1\u00a0min 28\u00a0s, sans son",
                       "<span>1:05</span> Vérifier &lt;la source&gt;", "258 cas sur 466 (55\u00a0%)"):
             self.assertIn(texte, page, texte)
+        self.assertIn("Contrôle historique Q2", page)
+        self.assertIn("pas la fiabilité des notations Q3", page)
+        d["meta"]["formules_q2"] = {"revenus": "deux_lecteurs"}
+        texte_q3 = P.presse.relecture_au_hasard(d)
+        self.assertIn("25 cas sur 28", texte_q3)
+        self.assertIn("Aucun taux de fiabilité général n’est établi pour Q3", texte_q3)
         self.assertIn('preload="none"', page)   # la vidéo n'est chargée qu'à la demande
         d["meta"]["relecture_aleatoire"]["publiable"] = False
         self.assertEqual(P.presse.relecture_au_hasard(d), "")

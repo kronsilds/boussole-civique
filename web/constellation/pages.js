@@ -445,9 +445,10 @@ function relectureAleatoire(R) {
   const taux = t => t && t.lues ? `${nbFr(t.justes)} sur ${nbFr(t.lues)} (${pctFr(t.justes, t.lues)})` : "—";
   const g = R.global, f = R.fidelite || {}, S = R.par_sorte || {}, A = R.accord_lecteurs || {};
   const pond = g.taux_pondere != null ? ` ; ${Math.round(100 * g.taux_pondere)} % une fois chaque fiche pondérée par le nombre de propositions qu’elle représente` : "";
+  const date = R.genere_le ? ` du ${new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(R.genere_le))}` : "";
   const textes = {
-    aleatoire: `${nbFr(R.relues)} propositions tirées au hasard parmi les ${nbFr(R.population)} publiées (tirage par candidat et par thème, graine ${R.graine}) ont été relues à l’aveugle, sans voir les réponses des modèles. Les réponses publiées sur le degré de changement, le public touché, le sens des mesures et l’effet sur les revenus sont justes ${taux(g)}${pond}.${f.lues ? ` Le résumé rend fidèlement la citation pour ${taux({ justes: f.fideles, lues: f.lues })} d’entre elles.` : ""}`,
-    relecture_alea: `Un échantillon de ${nbFr(R.relues)} propositions tirées au hasard a été relu à l’aveugle (§ 6.3) : ${taux(g)} des réponses publiées vérifiées sont justes. C’est une estimation sur un petit échantillon, pas une validation de chaque proposition.`,
+    aleatoire: `Contrôle historique de Q2${date} : ${nbFr(R.relues)} propositions tirées au hasard parmi les ${nbFr(R.population)} alors publiées (tirage par candidat et par thème, graine ${R.graine}) ont été relues à l’aveugle, sans voir les réponses des modèles. Les réponses de Q2 sur le degré de changement, le public touché, le sens des mesures et l’effet sur les revenus étaient justes ${taux(g)}${pond}.${f.lues ? ` Le résumé rendait fidèlement la citation pour ${taux({ justes: f.fideles, lues: f.lues })} d’entre elles.` : ""} Ce résultat ne mesure pas la fiabilité des notations Q3.`,
+    relecture_alea: `Lors du contrôle historique de Q2${date} (§ 6.3), ${taux(g)} des réponses vérifiées sur ${nbFr(R.relues)} propositions étaient justes. Ce résultat porte sur l’ancienne grille Q2, pas sur les notations Q3. Aucun taux de fiabilité global de Q3 n’est établi.`,
   };
   document.querySelectorAll("#page-coulisses [data-cl=aleatoire], #page-coulisses [data-cl=relecture_alea]").forEach(el => { el.textContent = textes[el.dataset.cl]; });
   const familles = [["degre", "Degré de changement"], ["portee", "Public touché"], ["sens", "Sens (questions des axes)"], ["revenus", "Effet sur les classes de revenu"],
@@ -458,7 +459,7 @@ function relectureAleatoire(R) {
     if (!s.publiee && !s.lecteur1) continue;
     h += `<tr><td>${escHtml(lib)}</td><td class="num">${taux(s.lecteur1)}</td><td class="num">${taux(s.publiee)}</td><td class="num">${taux(A[k + "|accord"])}</td><td class="num">${taux(A[k + "|desaccord"])}</td></tr>`;
   }
-  h += `</tbody></table></div><p class="muted">« Lecteurs d’accord » : les deux modèles donnaient la même réponse, publiée sans arbitrage ; leurs erreurs communes n’apparaissent que dans cette colonne. Échantillon de ${nbFr(R.relues)} propositions : chaque taux est une estimation, d’autant moins sûre que le nombre de réponses jugées est petit.</p>`;
+  h += `</tbody></table></div><p class="muted">« Lecteurs d’accord » : les deux modèles donnaient la même réponse, publiée sans arbitrage ; leurs erreurs communes n’apparaissent que dans cette colonne. Échantillon historique Q2 de ${nbFr(R.relues)} propositions : chaque taux porte sur cette ancienne grille, pas sur Q3, et reste une estimation d’autant moins sûre que le nombre de réponses jugées est petit.</p>`;
   box.innerHTML = h; box.hidden = false;
 }
 

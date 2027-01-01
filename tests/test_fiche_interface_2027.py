@@ -1066,6 +1066,25 @@ class FicheTests(unittest.TestCase):
         self.assertRegex(ligne.locator(".ct-meta").inner_text(), r"^\d+\xa0prop\.")
         self.assertRegex(ligne.get_attribute("aria-label"), r" : \d+ propositions?\b")
 
+    def test_taux_historique_q2_ne_devient_pas_un_score_q3(self):
+        self.vue("affichage=carte&x=eco&y=soc&etoiles=1", "#chart .star")
+        self.page.evaluate("""() => {
+            D.meta.relecture_aleatoire = {publiable: true, genere_le: '2026-12-20T17:39:05+00:00', relues: 120,
+                population: 12046, graine: 20271122, global: {justes: 258, lues: 466, taux_pondere: .55},
+                fidelite: {fideles: 116, lues: 120}};
+            location.hash = 'coulisses'; relectureAleatoire(D.meta.relecture_aleatoire);
+        }""")
+        box = self.page.locator("#page-coulisses")
+        box.wait_for()
+        for cle in ("aleatoire", "relecture_alea"):
+            texte = box.locator(f'[data-cl="{cle}"]').text_content()
+            self.assertIn("Q2", texte)
+            self.assertIn("20 décembre 2026", texte)
+            self.assertIn("55 %", texte.replace("\xa0", " ").replace("\u202f", " "))
+            self.assertIn("Q3", texte)
+            self.assertIn("pas", texte)
+        self.assertIn("historique Q2", box.locator("#clAleatoire").text_content())
+
     def test_les_pages_ne_disent_pas_relu_ce_qui_n_est_pas_enregistre(self):
         self.vue("affichage=carte&x=eco&y=soc&etoiles=1", "#chart .star")
         self.page.evaluate("location.hash = '#avertissement'")

@@ -24,7 +24,19 @@ MEDIAS = tuple(nom for nom, mime in RESSOURCES_PRESSE.items() if mime.startswith
 MODELE = "web/presse_2027.html"
 CAPTURES = "visuels-presse/captures.json"
 ENTREES = (MODELE, CAPTURES, *(f"visuels-presse/{nom}" for nom in MEDIAS))
-AXES = ("eco", "soc", "sov", "ouverture", "ecolo", "inst", "inter", "defense")
+AXES_STABLES = ("eco", "soc", "sov", "ouverture", "ecolo", "inst", "inter", "defense")
+AXES_REVENUS = ("revenu_position", "revenu_effet", "revenu_redistrib")
+AXES = AXES_STABLES + AXES_REVENUS
+# Schéma 3 : trois colonnes supplémentaires à la fin ; toutes les colonnes du schéma 2 sont conservées.
+SCHEMA_DIFFUSION = 3
+REVENU_PAR_DEUX_LECTEURS = "deux_lecteurs"
+DESCRIPTION_REVENUS = {
+    "revenu_position": "Ménages visés (axe expérimental Q3), de -100 (ménages modestes) à 100 (très hauts revenus). La position des deux lecteurs doit différer de 25 points au plus.",
+    "revenu_effet": "Gain ou perte (axe expérimental Q3), de -100 (les ménages concernés perdent fortement) à 100 (ils gagnent fortement). Les deux lecteurs doivent s’accorder sur le sens.",
+    "revenu_redistrib": "Redistribution (axe expérimental Q3), de -100 (effet vers les modestes) à 100 (effet vers les aisés). Les deux lecteurs doivent s’accorder sur le sens.",
+}
+RESERVE_REVENUS = " Dans Q3, les deux lecteurs doivent identifier un effet ; la valeur est la moyenne des deux notes. Valeur vide/null : aucun effet identifié, manque d’accord, ou grille non concernée ; ce n’est pas une preuve d’absence d’effet."
+
 LICENCE = "https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
 CHAMPS = {
     "version": "Identifiant de l’instantané, commun aux deux fichiers.",
@@ -91,6 +103,7 @@ def lignes(d: dict, adresse: str, version: str):
     themes = {t["id"]: t["label"] for t in d["themes"]}
     sujets = {s["id"]: s["label"] for s in d.get("sous_themes", [])}
     vus = set()
+    revenus_q3 = (d.get("meta", {}).get("formules_q2") or {}).get("revenus") == REVENU_PAR_DEUX_LECTEURS
     for p in d["proposals"]:
         if not p["id"] or p["id"] in vus:
             raise ValueError(f"Identifiant absent ou dupliqué : {p['id']}")
@@ -118,16 +131,19 @@ def lignes(d: dict, adresse: str, version: str):
             "date_source": p.get("date"), "url_fiche": f"{adresse}candidats/{page}#{p['id']}",
             "derniere_version_le": p.get("maj"), "etat_publication": etat,
             "date_validation_humaine": (p.get("lec") or {}).get("val") or None,
-            **{f"axe_{a}": (p.get("v") or {}).get(a) for a in AXES},
+            **{f"axe_{a}": (p.get("v") or {}).get(a) for a in AXES_STABLES},
+            **{f"axe_{a}": (p.get("v") or {}).get(a) if revenus_q3 else None for a in AXES_REVENUS},
         }
 
 
 def dictionnaire(schema: dict) -> dict:
     champs = CHAMPS.copy()
-    for axe in AXES:
+    for axe in AXES_STABLES:
         s = schema[axe]
         bas, haut = s["range"]
         champs["axe_" + axe] = f"{s['label']} de {bas} ({s['low_label']}) à {haut} ({s['high_label']})."
+    for axe in AXES_REVENUS:
+        champs["axe_" + axe] = DESCRIPTION_REVENUS[axe] + RESERVE_REVENUS
     return champs
 
 
@@ -149,6 +165,10 @@ par une apostrophe dans le CSV. Le JSON conserve le texte d’origine dans propo
 avec meta, champs, roles et etats à la racine. Une cellule vide ou null indique une valeur
 inconnue ou sans objet. Zéro est une valeur. Les dates suivent le format ISO 8601.
 Le fichier manifest.json fournit les empreintes SHA-256 des fichiers de cette version.
+Le schéma 3 conserve toutes les colonnes du schéma 2, et ajoute en fin de ligne trois
+champs expérimentaux Q3 : axe_revenu_position, axe_revenu_effet, axe_revenu_redistrib.
+Les cinq classes de revenu ont le même poids, même si leurs effectifs diffèrent.
+Ces indicateurs ne sont ni des prévisions de revenu ni intégrés aux axes économie ou gauche-droite.
 
 Précautions
 Les modèles d’IA résument et classent les textes. Les axes décrivent chaque mesure
@@ -199,10 +219,18 @@ def relecture_au_hasard(export: dict) -> str:
     if not r.get("publiable"):
         return ""
     g, f = r["global"], r["fidelite"]
-    return (f"<p>Un échantillon de {PC.nb(r['relues'])} propositions tirées au hasard a aussi été relu à l’aveugle. Le résumé était fidèle "
-            f"à la citation pour {f['fideles']} d’entre elles. Les réponses vérifiées sur le sens, la portée et les effets des mesures "
-            f"étaient justes dans {g['justes']} cas sur {g['lues']} ({round(100 * g['justes'] / g['lues'])}\u00a0%). "
-            f'<a href="/#coulisses">Voir la méthode de relecture</a></p>')
+    date = f" du {PC.date_fr(r['genere_le'])}" if r.get("genere_le") else ""
+    historique = (f"<p><b>Contrôle historique Q2{date}.</b> Un échantillon de {PC.nb(r['relues'])} propositions tirées au hasard a été relu à l’aveugle. "
+                  f"Le résumé était fidèle à la citation pour {f['fideles']} d’entre elles. Les réponses de Q2 vérifiées sur le sens, la portée et les effets des mesures "
+                  f"étaient justes dans {g['justes']} cas sur {g['lues']} ({round(100 * g['justes'] / g['lues'])}\u00a0%). "
+                  "Ce résultat concerne l’ancienne grille Q2, pas la fiabilité des notations Q3. "
+                  '<a href="/#coulisses">Voir le détail de la relecture</a>.</p>')
+    if (export["meta"].get("formules_q2") or {}).get("revenus") == REVENU_PAR_DEUX_LECTEURS:
+        historique += ("<p><b>Contrôles Q3.</b> La nouvelle grille a fait l’objet de vérifications distinctes. Lors du contrôle ciblé des revenus du 1er janvier 2027, "
+                       "l’effet sur les ménages a été confirmé par une personne dans 25 cas sur 28 où les deux lecteurs en voyaient un. "
+                       "Ce contrôle ne mesure pas la justesse globale de Q3. Aucun taux de fiabilité général n’est établi pour Q3. "
+                       '<a href="/#methode">Voir la méthode et les limites de Q3</a>.</p>')
+    return historique
 
 
 def generer(racine: Path, sortie: Path, export: dict, adresse: str) -> dict:
@@ -228,7 +256,9 @@ def generer(racine: Path, sortie: Path, export: dict, adresse: str) -> dict:
     compte = Counter(l["etat_publication"] for l in comptees)
     dates = [l["date_source"] for l in comptees if l["date_source"]]
     meta = {
-        "schema": 2, "version": version, "genere_le": date, "site": adresse,
+        "schema": SCHEMA_DIFFUSION, "version": version, "genere_le": date, "site": adresse,
+        "axes_experimentaux": ["axe_" + a for a in AXES_REVENUS],
+        "revenus_mode": (export["meta"].get("formules_q2") or {}).get("revenus"),
         "licence": "Licence Ouverte 2.0", "url_licence": LICENCE,
         "credit": f"Atlas des programmes, {adresse.split('://')[1].strip('/')}, données du {PC.date_fr(date)}",
         "propositions": len(comptees), "lignes": len(donnees), "fiches_rattachees": roles["reprise"] + roles["incluse"],
