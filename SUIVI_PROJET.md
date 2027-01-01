@@ -1,35 +1,27 @@
 # Suivi du projet
 
-**Q3 · Export local corrigé, publication sur Atlas en attente.** La renotation est appliquée, les sujets sont classés et la règle de l’axe Société est en place. [Journal Q3](docs/suivi/32_2026-12-28_grille_q3.md)
+**Q3 · Publiée le 1er janvier 2027, avec les trois axes de revenus expérimentaux.** Refonte Astra publiée ; extension Chrome/Edge en bêta publique, Firefox pilote. Q4 en recherche, séparée des données en production. [Journal du 1er janvier](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md)
 
 | Priorité | Prochaine action | Quand passer à la suite |
 |---|---|---|
-| **P0 · Accord de publication** | Contrôles locaux terminés, y compris « Sens » via l’API. | Seul le feu vert distinct d’Olivier reste à obtenir avant publication sur Atlas. |
-| **P1 · En parallèle** | Relire les données, trier la veille et tester les parcours déjà en ligne. | Si une correction change l’export Q3, refaire les contrôles concernés. |
-| **P2 · Après Q3** | Reporter les extensions, les nouveaux essais et les décisions de fond sur le calcul. | Reprendre ces sujets après la mise en ligne. |
+| **P0 · Production** | Aucune condition de publication Q3 en attente ; surveiller les régressions et la mémoire. | Corriger les anomalies confirmées sans renotation générale. |
+| **P1 · Q4** | Confirmer sur des textes réels les clarifications, puis découvrir et tester les modules par sujet. | Ne pas généraliser les pilotes, préserver la réserve indépendante. |
+| **P1 · Extension** | Tester la bêta, régénérer les paquets Store avec la dernière interface Astra ; préparer les dépôts. | Soumission et inscription aux stores sur accord distinct. |
+| **P2 · En parallèle** | Poursuivre les relectures, la veille et les essais des parcours en ligne. | Refaire les contrôles concernés si une correction change l’export. |
 
 [Publication Q3](#publication-q3) · [Données](#données) · [Veille](#veille) · [Interface](#interface) · [Exploitation](#exploitation) · [Méthode](#méthode) · [Décisions durables](#décisions-durables) · [Index](#index)
 
 ## Publication Q3
 
-### P0 · Décision de publication
+### Publication vérifiée
 
-- [ ] **Publication sur Atlas.** Demander à Olivier son accord distinct pour cette version contrôlée. Consigner la version et la date après mise en ligne. [Marche à suivre, § 5](docs/notes/lancement_q3_2027.md)
+- [x] **Q3 publiée le 1er janvier à 13 h 23**, après validation d’Olivier. Données ouvertes schema 3, revenus expérimentaux, signalement e-0001 clos, chiffre historique Q2 réservé aux archives. Refonte, index par sens complet et extension synchronisés avec l’export. [Journal 33](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md) et [journal Q3](docs/suivi/32_2026-12-28_grille_q3.md).
+- **P1 · Audit indépendant** : première tranche de 28 / 140 cas relue par Olivier et Dot. Poursuivre les 112 autres si utile ; les choix A à G restent à l’essai sur copie, non appliqués automatiquement. [Audit du contexte](docs/notes/audit_contexte_2027.md).
 
-### P0 · Vérifié sur l’export local
+### P1 · Q4 : observations atomiques et questions par sujet
 
-- [x] **Revenus.** Retour des trois axes préparé à partir des lectures déjà payées (accord des deux lecteurs). Contrôle sur 40 cas réussi le 1er janvier : les trois axes sont retenus, et activés dans l’export local. Reste à publier, sur accord séparé. [Rapport](docs/notes/q3_intermediaire_2027.md)
-- [x] **Limite de l’axe Économie.** 732 règles pour des professionnels sans note, 6,3 points d’effet au plus. Dit dans la fiche et dans Méthode, une fois la version intermédiaire activée. [Rapport](docs/notes/q3_intermediaire_2027.md)
-- [x] **Recherche « Sens » via l’API.** Requête inédite sur l’accès à un médecin loin des villes. Neuf des dix premiers résultats proposent des soins de proximité. Le dixième traite seulement des distances entre villes. [Requête et résultats](docs/suivi/32_2026-12-28_grille_q3.md#recherche-sens-avec-une-requête-inédite)
-- [x] **11 fiches en révision.** Les textes, citations et notes correspondent à la base Q3. Corrigées par GPT Sol le 31 décembre, validées par Olivier le 1er janvier. Dix fiches changent de notes. [Contrôle détaillé](docs/suivi/32_2026-12-28_grille_q3.md#corrections-de-lexport-local-avant-publication)
-- [x] **Mentions de citation.** Sur 408 fiches sans correspondance à la dernière extraction, 236 citations complètes sont retrouvées et 172 restent à vérifier. L’interface explique les deux cas. [Fiche](web/constellation/fiche.js)
-- [x] **Méthode et Coulisses.** Règle des deux lecteurs sur Société, exception humaine, choix du trio malgré le critère non atteint et limites du contrôle explicités. [Pages](web/constellation_2027.html)
-- [x] **Carte et fiches.** Contrôle local des 11 fiches, des deux mentions de citation et de la fiche Philippe dont la note Société passe de 66 à 41. Les 74 propositions à classer restent hors carte. Le passage de Lisnard sur l’école apparaît dans la rubrique « Propositions pas encore classées ».
-
-### P2 · Prochaine grille
-
-- Achever la relecture à l’aveugle des 140 cas de [l’audit du contexte](docs/notes/audit_contexte_2027.md) et évaluer les choix A à F sur copie. La grille candidate reste à l’essai. [Journal 32](docs/suivi/32_2026-12-28_grille_q3.md)
-- Après Q3, deux chantiers cadrés, rien de lancé : [observations atomiques (Q4)](docs/notes/chantier_q4_observations_atomiques_2026-12-31.md) et [questions par sujet](docs/notes/audit_couverture_questions_sujets_2026-12-31.md).
+- **Socle transversal** : C4 réel sur 72 citations, seuil exploratoire atteint par l’intersection des oui ; C5 synthétique confirmé sur 138 jugements stricts. Confirmer les nouveaux prédicats sur des citations réelles inédites, garder les indéterminés et désaccords distincts. [Journal 33](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md).
+- **Couverture par sujet** : 213 sujets inventoriés, modules candidats et pilote de découverte sur 5 thèmes ; développer les questions atomiques spécifiques et les tester à l’aveugle. [Cadrage Q4](docs/notes/chantier_q4_observations_atomiques_2026-12-31.md) · [Audit de couverture](docs/notes/audit_couverture_questions_sujets_2026-12-31.md). Aucun passage général en production.
 
 ## Données
 
@@ -42,6 +34,8 @@
 - **P2** · **Tableaux des documents** (2026-12-23, affichage publié, titre de la page 5 confirmé) : allumer la protection des nouveaux documents (`collecte`, puis `extraction`) ; 13 pages de tableaux à reprendre à la main ; échantillon q2 prêt, à lancer sous plafond ([19](docs/suivi/19_2026-12-23_tableaux_des_documents.md)).
 
 ### P1 · Contrôle des fiches et des sources
+
+- **Citations et classement** : 172 citations restent à vérifier après récupération de 236 sur 408 ; 74 propositions pas encore classées restent hors carte. [Journal Q3](docs/suivi/32_2026-12-28_grille_q3.md).
 
 - **Tondelier.** Trancher la dérive de `m-tondelier-1285` entre relocalisation générale et relocalisation limitée aux médicaments et stocks stratégiques. Le contrôle du 29 décembre la signale encore. Les dix autres cas ont déjà été examinés. [Contrôle](donnees/controle_base_2027.json)
 - **Attal.** Relire les choix manuels du 14 décembre. Le fichier contient aujourd’hui 66 entrées au total. Distinguer les liens, les créations et les fiches sans lien sûr. [Choix enregistrés](donnees/rattachements_fiches_2027.json)
@@ -59,22 +53,22 @@
 
 ### P1 · Essais sur la version en ligne
 
-- **Fiche et « Sujet »** (2026-12-23) : fusionné et poussé ; survols, repères, « Chercher » et « Rangées » publiés le 2026-12-23 ; décider de la suite des P1 (focus rendu à la fermeture, jauges, étoile du candidat, candidats par catégorie, pictogrammes et focus dans la fiche : faits, ce dernier publié le 2026-12-24 ; nom du thème au survol, cibles, formulations et choix d'un axe au clavier : publiés le 2026-12-24 (`a334ad8`) ; taille des textes de jauge, étoile gardée sur la jauge et confiance en barres : faites et poussées le 2026-12-25 ; libellé « Moyen » remplacé, fusionné en local le 2026-12-26 ; auteur du résumé affiché (modèle ou campagne, revu ou non) le 2026-12-26, fusionné en local le même jour ; les deux poussés le 2026-12-26, visibles au prochain export ; pas de publication pour l'instant, Olivier ne la juge pas prête ; reste l'essai avec cinq lecteurs, [protocole prêt](docs/notes/essai_lecteurs_fiche_2027.md)) ; à part, trier les 31 questions à catégories composites ([18](docs/suivi/18_2026-12-23_ux_fiche_et_sujet.md)).
-- **Visite guidée** : sa dernière étape désigne le bouton « Aide » de la barre en parlant du « ? » de la carte ([16](docs/suivi/16_2026-12-18_trois_affichages.md)).
+- **Fiche et « Sujet »** : refonte Astra intégrée et publiée le 1er janvier, suite publiée à 21 h 17 ; poursuivre l’essai avec cinq lecteurs et le tri des 31 questions composites. [Protocole](docs/notes/essai_lecteurs_fiche_2027.md) · [journal 33](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md).
+- **Visite guidée** : nouvelle aide et visite mobile publiées le 1er janvier ; poursuivre les tests de parcours sur appareils réels. [Journal 33](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md).
 - **Survol** : éprouver à la main les seuils de vitesse de la souris ([16](docs/suivi/16_2026-12-18_trois_affichages.md)).
 - **Espace presse** (2026-12-24, publié) : vérifier la vidéo sur un vrai iPhone et dans Firefox, et l'aperçu des partages ([22](docs/suivi/22_2026-12-24_espace_presse_video.md)).
 
-- **Carte sur écran étroit.** Vérifier que les autres candidats restent lisibles après cadrage sur un candidat. Tester le placement des infobulles près des bords et les libellés de revenus si la couche est activée. Q3 reporte l’exploitation des revenus. [Placement](web/constellation/infobulle.js)
+- **Carte sur écran étroit.** Refonte vérifiée à 390 px, les trois axes de revenus expérimentaux sont disponibles ; compléter les essais manuels de cadrage et d’infobulles sur téléphone. [Placement](web/constellation/infobulle.js).
 
-### P2 · Programmes annotés et extension
+### P1 · Programmes annotés et extension
 
-- **Programmes annotés** (validés, fusionnés et poussés le 2026-12-28) : décider des droits avant toute publication ; l'entrée par la source d'une fiche est faite ; extension de navigateur prête pour un essai local, tous candidats, avec miroir de deux vrais sites (fusionnée et poussée sur GitHub le 2026-12-28, pas publiée) ; PDF lus à leur adresse d'origine et données mises à jour sans nouvelle version de l'extension ([guide](docs/notes/extension_donnees_2027.md)), fusionnés et poussés le 2026-12-28 ; version publique et page de confidentialité prêtes, ni déposées ni en ligne : droits, compte et mise en ligne de la page à décider ([25B](docs/suivi/25_2026-12-27_programme_augmente.md)).
+- **Programmes annotés** : bêta Chrome/Edge 1.2.1 disponible, lot JSON Q3 distant ; 1.2.2 (consentement local) et pilote Firefox préparés et testés, non déposés. Refaire les paquets avec la suite Astra, puis validation stores. [Journal 33](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md) · [Guide extension](docs/notes/extension_2027.md).
 
 ## Exploitation
 
 ### P1 · Surveillance des services
 
-- **Dépôts** — Surveiller les prochains envois réels et la mémoire du service après le correctif. Un signalement de notation sans axe est accepté localement. Le lien entre le 502 et l’arrêt par manque de mémoire reste à confirmer ([suivi 16](docs/suivi/16_2026-12-18_trois_affichages.md)).
+- **VPS** : vérifier les prochains signalements et la mémoire. Collecteur activé ; limite actuelle 700 MiB, surveillance des OOM et redémarrages. Les contrôles après publications du 1er janvier sont passés. [Journal 33](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md).
 - **Mesure d'audience** (2026-12-24, ouverte en ligne, correctif de l'écriture publié) : vérifier un envoi réel depuis Safari et Firefox ([21](docs/suivi/21_2026-12-24_mesure_audience.md)).
 - **Audience.** Vérifier les journaux de flux IONOS et réexaminer les domaines classés « autre site » après quelques semaines. Relecture juridique facultative. [Mesure](docs/suivi/21_2026-12-24_mesure_audience.md)
 - **P2** · **À la prochaine alerte PDF de `plan`**, relancer le contrôle des [pages des citations](docs/suivi/20_2026-12-23_pages_des_citations.md).
@@ -141,6 +135,7 @@ Les deux journaux 25 gardent leur nom de fichier. **25A** désigne le référent
 | [30](docs/suivi/30_2026-12-27_prevol_renotation.md) | 2026-12-27 | Prévol de la renotation : inventaire, devis, garanties du code, lots, reprise, checklist GO/NO-GO |
 | [31](docs/suivi/31_2026-12-27_fiabilisation_renotation.md) | 2026-12-27 | Fiabilisation de la renotation : registre des appels, masquage, application en une fois, retour arrière, simulation |
 | [32](docs/suivi/32_2026-12-28_grille_q3.md) | 2026-12-28 au 29 | Grille q3 sans les revenus : textes A15 et A16, page, étalons proposés, devis |
+| [33](docs/suivi/33_2027-01-01_publication_q3_extension_q4.md) | 2027-01-01 | Publication Q3, extension bêta et stores, refonte Astra, résultats C4/C5 de Q4 |
 
 ## Décisions durables
 
