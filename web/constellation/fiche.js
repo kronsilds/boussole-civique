@@ -1261,7 +1261,7 @@ function statutDetail(box, p, etiquette) {
   } else if (badge && (p.badge !== "non_relue" || ditNonRelue(p))) lignes.push([p.badge, ...badge]);
   if (val) lignes.push(["validee", ...validationEnregistree(val, p.badge === "non_relue")]);
   else if (resumeRelu(p)) lignes.push(["", ...resumeValide(p.dv)]);
-  else if (!badge && !p.revision) lignes.push(["", ...SANS_BADGE]);
+  else if (!badge && !p.revision) lignes.push(lectureDe(p).methode?.startsWith("q3-") && lectureDe(p).m?.length ? ["non_relue", ...STATUTS.non_relue] : ["", ...SANS_BADGE]);
   for (const [cls, mot, texte] of lignes) {
     const humain = cls === "validee" || resumeRelu(p) && !cls;
     const court = cls === "validee" ? "Validation humaine enregistrée" : humain ? "Résumé validé" : cls ? mot : "Aucune relecture enregistrée";

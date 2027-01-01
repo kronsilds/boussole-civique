@@ -10,6 +10,7 @@ let VISITE = null;
 const VISITE_DERNIERE = 6;
 function lancerVisite() {
   fermerAide();
+  if ($("chartView").classList.contains("agrandie")) modeCarteTactile(false);
   mesurer("outil", "visite");
   const depart = serialiser(paramsVue());
   porteDepart();
@@ -217,10 +218,10 @@ const CHAPITRES = [null,
         + (v == null ? "Cette proposition n’en dit rien." : `Cette proposition : «\u00a0${qual(k, v)}\u00a0».`),
       cible: () => reperesAxe(cote) });
     return [
-      { titre: "Mot pour mot", cible: () => ensemble([$("detail").querySelector("blockquote") || $("detail")]),
-        texte: `Voici une proposition de ${nom} : «\u00a0${p ? p.title : ""}\u00a0». La phrase encadrée vient de son programme ; le lien vers le document est juste dessous.` },
+      { titre: "Une proposition de " + nom, cible: () => ensemble([$("detail").querySelector(".fiche-texte") || $("detail").querySelector(".fiche-titre")], 5),
+        texte: "La fiche présente d’abord la proposition en bref. Dépliez la citation pour lire les mots du document et retrouver la source." },
       { titre: "Sa place sur la carte", cible: () => autour([...sceneVisite().props, ...sceneVisite().railProps].map(x => x.g).find(g => g._pid === V.pid)),
-        texte: "Des modèles l’ont lue sans savoir de qui elle est. Ce qu’elle dit la place ici : un point, une proposition.",
+        texte: "Chaque point représente une proposition, analysée sans le nom du candidat." + (TOUCH ? " Après la visite, touchez un point pour voir son résumé, puis ouvrez la fiche." : ""),
         note: "Exemple choisi par une règle fixe, la même pour tous : la plus importante de son thème le plus fourni." },
       axe("x", state.x, vx),
       axe("y", state.y, vy),
@@ -249,8 +250,8 @@ const CHAPITRES = [null,
     { titre: "Les libellés", facultatif: true,
       cible: () => sceneVisite().stars.filter(x => x.s.c === V.c && x.g._lg).map(x => ensemble([...x.g._lg.querySelectorAll("text")], 3)).flat().slice(0, 3),
       texte: `Ils nomment le thème de chaque pastille. Faute de place, certains sont cachés : ${survol().toLowerCase()} la pastille pour le lire.` },
-    { titre: "Sa fiche", cible: () => ensemble([$("detail")]),
-      texte: "Elle commence par ses propositions les plus importantes ; un clic sur l’une ouvre la citation et la source." },
+    { titre: "Sa fiche", cible: () => ensemble([$("detail").querySelector(".fiche-prop") || $("detail").querySelector(".detail-head")]),
+      texte: "La fiche du candidat rassemble ses propositions les plus importantes. Sélectionnez un titre pour retrouver son résumé, ses positions et sa source." },
   ] },
   { titre: "Les autres candidats", pas: V => {
     const q = quartDe(centreVisite());
@@ -272,17 +273,17 @@ const CHAPITRES = [null,
     { titre: "Changer de regard", cible: () => reperesAxe("y"),
       texte: `De bas en haut, on lisait «\u00a0${uiOf(V.y1).title}\u00a0» ; on lit maintenant «\u00a0${uiOf(V.y2).title}\u00a0». Les mêmes étoiles ont glissé à leur nouvelle place. De gauche à droite, rien n’a changé.` },
     { titre: "Les titres sont des boutons", cible: () => dansGraphique(".axe-choix").flatMap(g => ensemble([g], 5)),
-      texte: "Cliquez le titre d’un axe, en bas ou à gauche, pour en choisir un autre." },
+      texte: "Sélectionnez le titre d’un axe, en bas ou à gauche, pour en choisir un autre." },
   ] },
   { titre: "À vous", pas: () => [
     { titre: "Qui et quoi afficher", cible: () => commandes(["candsBtn", "themesBtn", "sujetsBtn"]),
-      texte: "«\u00a0Candidats\u00a0», «\u00a0Thèmes\u00a0» et «\u00a0Sujets\u00a0» filtrent la carte : un clic choisit, un second retire, rien de choisi veut dire tous. Deux ou trois candidats choisis se comparent en couleurs distinctes." },
-    { titre: "Chercher un mot", mot: MOT_EXEMPLE, cible: () => commandes(["search"]),
+      texte: "Choisissez un thème, un sujet ou plusieurs candidats. Deux ou trois candidats sélectionnés se comparent en couleurs distinctes." },
+    { titre: "Chercher un mot ou une idée", mot: MOT_EXEMPLE, cible: () => commandes(["search"]),
       texte: "Validez avec Entrée ou la loupe pour chercher dans les titres et les citations. L’Atlas peut aussi trouver des formulations proches." },
     { titre: "Les résultats sur la carte", mot: MOT_EXEMPLE, cible: () => ensemble([$("chart")], 0),
       texte: texteRecherche() },
     { titre: "La même chose en liste", mot: MOT_EXEMPLE, liste: true, cible: () => [...hautDeListe(), ...commandes(["viewToggle"])],
-      texte: "La liste donne les mêmes propositions dans un tableau à trier ; une ligne ouvre la citation et la source. Ce bouton bascule entre la carte et la liste." },
+      texte: "Triez les mêmes propositions en tableau. Sélectionnez une ligne pour ouvrir la fiche et sa source." },
     { titre: "Trois affichages", cible: () => commandes(["niveauChoix"]),
       texte: "«\u00a0Sujet\u00a0» : une question et la réponse de chacun, sans axes. «\u00a0Rangées\u00a0» : un seul axe, une rangée par candidat. «\u00a0Carte\u00a0» : deux axes, ce que vous venez de voir. Les réglages, eux, valent pour les trois." },
     { titre: "Revenir sur ses pas", cible: () => commandes(["etatVue"]),
@@ -296,8 +297,8 @@ function saReponse(p) {
   const [r] = p ? repondA(p) : [];
   if (!r) return [];
   return [{ titre: "Son classement sur le sujet", facultatif: true,
-    cible: () => ensemble([...$("detail").querySelectorAll(".sj-bloc > h4, .sj-bloc .sj-reponse")], 5),
-    texte: `Sur «\u00a0${sujets().get(p.st).label}\u00a0», la question est : «\u00a0${r[0].question}\u00a0» Un modèle la range dans : «\u00a0${r[1]}\u00a0». Sa place sur les axes ne le dit pas : deux catégories opposées peuvent se trouver au même endroit.` }];
+    cible: () => ensemble([$("detail").querySelector(".sj-bloc .sj-reponse"), $("detail").querySelector(".sj-bloc .sj-repartition")], 4),
+    texte: "Sur ce sujet, les étoiles permettent de comparer les réponses. Deux propositions proches sur la carte peuvent donner des réponses différentes." }];
 }
 const MOT_EXEMPLE = "forêt";  // un mot d'usage courant, présent chez plusieurs candidats sans en désigner un
 function texteRecherche() {
@@ -367,10 +368,17 @@ function creerTour() {
   });
   document.body.append(calque, bulle);
   document.body.classList.add("en-visite");
+  window.addEventListener("resize", recalerVisite);
   const suivre = () => { if (!VISITE) { retirerTour(); return; } placerTour(); TOUR.raf = requestAnimationFrame(suivre); };
   TOUR.raf = requestAnimationFrame(suivre);
 }
+function recalerVisite() {
+  if (!TOUR) return;
+  clearTimeout(TOUR.defiler);
+  TOUR.defiler = setTimeout(montrerCible, 300);
+}
 function retirerTour() {
+  window.removeEventListener("resize", recalerVisite);
   if (!TOUR) return;
   cancelAnimationFrame(TOUR.raf); clearTimeout(TOUR.defiler);
   TOUR.calque.remove(); TOUR.bulle.remove(); TOUR = null;
@@ -388,7 +396,7 @@ function majTour() {
   const cle = [e, V.pas, V.c, state.masked, V.erreur || ""].join("|");
   if (cle === TOUR.cle) return;
   TOUR.cle = cle; TOUR.trace = "";
-  const b = TOUR.bulle; b.replaceChildren(); b.classList.toggle("visite-intro", !e);
+  const b = TOUR.bulle; b.scrollTop = 0; b.replaceChildren(); b.classList.toggle("visite-intro", !e);
   const tete = document.createElement("div"); tete.className = "visite-tete";
   const num = document.createElement("span"); num.className = "visite-num"; num.textContent = e ? `${e} · ${CHAPITRES[e].titre}` : "Visite guidée";
   const points = document.createElement("span"); points.className = "visite-points"; points.setAttribute("aria-label", e ? `Chapitre ${e} sur ${VISITE_DERNIERE}` : `${VISITE_DERNIERE} chapitres`);
@@ -433,10 +441,20 @@ function majTour() {
 // Amène à l'écran ce que le pas désigne : le graphique entier si c'est lui, sinon la cible.
 function montrerCible() {
   if (!TOUR || !VISITE || !VISITE.etape) return;
-  const rs = TOUR.pas.cible(); if (!rs.length) return;
+  const corps = $("detailCorps");
+  let rs = TOUR.pas.cible(); if (!rs.length) return;
+  if (!UNE_COLONNE.matches && corps.scrollHeight > corps.clientHeight) {
+    const cadre = corps.getBoundingClientRect(), r = rs[0];
+    if (r.x >= cadre.left - 6 && r.x < cadre.right && (r.y < cadre.top || r.y + r.h > cadre.bottom)) {
+      corps.scrollTop += r.y - cadre.top - 10;
+      rs = TOUR.pas.cible();
+    }
+  }
   const feuille = matchMedia("(max-width: 640px)").matches ? TOUR.bulle.offsetHeight + 16 : 0;
   const barre = document.querySelector(".filters").offsetHeight;
-  const haut = barre + 8, bas = innerHeight - feuille - 8;
+  const retour = document.querySelector("#detail .fiche-retour");
+  const haut = barre + 8 + (retour && rs[0].y >= $("detail").getBoundingClientRect().top ? retour.offsetHeight : 0);
+  const bas = innerHeight - feuille - 8;
   let y0 = Math.min(...rs.map(r => r.y)), y1 = Math.max(...rs.map(r => r.y + r.h));
   const g = $("chart").getBoundingClientRect();
   if (y0 >= g.top - 30 && y1 <= g.bottom + 30 && g.height <= bas - haut) { y0 = g.top; y1 = g.bottom; }
@@ -503,8 +521,9 @@ function placerCalque(T, cache, cibles, surGraphique) {
   const points = { haut: [r.x + r.w / 2, r.y - 22, 0], bas: [r.x + r.w / 2, r.y + r.h + 22, 180],
     gauche: [r.x - 22, r.y + r.h / 2, -90], droite: [r.x + r.w + 22, r.y + r.h / 2, 90] };
   // Ni hors de la fenêtre, ni posée sur un autre cadre.
-  const libre = c => { const [px, py] = points[c]; return place[c] >= 40 && !rs.some(o => px + 16 > o.x && px - 16 < o.x + o.w && py + 16 > o.y && py - 16 < o.y + o.h); };
-  const cote = [vers, "bas", "haut", "gauche", "droite"].find(libre) || Object.keys(place).sort((a, c) => place[c] - place[a])[0];
+  const libre = c => { const [px, py] = points[c]; return (Math.abs(px - bx) > bw / 2 + 16 || Math.abs(py - by) > bh / 2 + 16) && place[c] >= 40 && !rs.some(o => px + 16 > o.x && px - 16 < o.x + o.w && py + 16 > o.y && py - 16 < o.y + o.h); };
+  const cote = [vers, "bas", "haut", "gauche", "droite"].find(libre);
+  if (!cote) { T.fleche.style.display = "none"; return; }
   const [fx, fy, angle] = points[cote];
   T.fleche.style.transform = `translate(${Math.round(fx - 16)}px, ${Math.round(fy - 16)}px) rotate(${angle}deg)`;
 }

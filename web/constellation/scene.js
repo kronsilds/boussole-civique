@@ -13,6 +13,7 @@ function hauteurGraphique(W) {
     // En plein écran, CSS réserve la place réelle des commandes et des zones sûres.
     // La hauteur du SVG y est indépendante de son viewBox, même après rotation.
     if ($("chartView").classList.contains("agrandie")) return Math.max(155, $("chart").clientHeight);
+    if (VISITE && innerWidth <= 640) return Math.round(clamp(innerHeight * .49, 225, 490));
     return Math.round(clamp(innerHeight * .54, TOUCH ? Math.min(380, innerHeight * .58) : 380, Math.max(510, W * .9)));
   }
   let fenetre = Infinity;

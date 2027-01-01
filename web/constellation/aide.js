@@ -26,6 +26,21 @@ const DEFS = {
 
 // Commandes et panneaux hors du graphique : le premier sélecteur qui contient ce qu'on pointe l'emporte.
 const AIDE_INTERFACE = [
+  [".carte-grand", "Carte en plein écran", "Agrandissez la carte pour la déplacer avec un doigt et zoomer en pinçant. Réduire ramène à la page."],
+  ["#carteLecture select", "Repérer un candidat", "Choisissez un nom pour le repérer sur la carte, puis ouvrez sa fiche."],
+  ["#carteLecture button", "Voir la fiche", "Retrouvez la sélection sous la carte. Le lien de retour vous ramène à la même vue."],
+  [".fiche-sujet .fil-lien", "Retour au thème", "Retrouvez les autres sujets de ce thème, tous candidats confondus."],
+  [".fiche-sujet .titre-sujet", "Le sujet choisi", "La fiche rassemble les propositions par candidat. Comparez les réponses ou consultez les citations."],
+  ["#detail .sj-chip[aria-pressed]", "Filtrer par candidat", "Sélectionnez un ou plusieurs noms pour les comparer. Désélectionnez-les pour retrouver tous les candidats."],
+  [".sj-filtre > summary", "Filtrer par candidat", "Ouvrez la liste et choisissez les personnes à comparer."],
+  [".sj-propositions .fiche-suite", "Autres propositions", "Dépliez les autres propositions de ce candidat sur le même sujet."],
+  [".fiche-prop, .sj-une", "Ouvrir la proposition", "La fiche présente le résumé, la source et les positions. Dépliez la citation pour lire les mots du document."],
+  [".sj-actions .sj-btn", e => e.textContent.trim(), e => e.matches("a") ? "Ouvrez la page du sujet pour retrouver les extraits dans leur contexte." : forme() === "sujet" ? "Retrouvez la proposition sur les axes de la carte ou des rangées." : "Comparez les réponses des candidats question par question."],
+  [".fiche-citation > summary", "Citation et contexte", "Dépliez ce passage pour distinguer les mots du document du résumé de la fiche."],
+  ["#detail .slider .badge.exp", "Revenus expérimentaux", e => e.title],
+  ["#detail .sl-info", "Détail de la position", "Affichez la note, son échelle et la règle de calcul."],
+  ["#detail .sl-conf", "Confiance déclarée", e => e.title],
+  [".axe-pop button[data-k]", e => uiOf(e.dataset.k).title, e => aideAxe(e.dataset.k)],
   ["#niveauChoix", "Affichage", "« Sujet » : une question et la réponse de chacun, sans axes. « Rangées » : un seul axe, une rangée par candidat. « Carte » : deux axes."],
   [".sj-repartition", "Les candidats par catégorie", "Une colonne par candidat : chacun n’est compté qu’une fois. L’étoile pleine dit dans quelle catégorie sa proposition est classée ; un trait relie ses étoiles s’il en a plusieurs. Étoile vide : ses propositions ne permettent pas de répondre, ou parlent d’autre chose. Une même catégorie peut réunir des mesures différentes."],
   [".sj-rel", "Les autres candidats", "Leurs noms, puis, au clic, leurs propositions sur ce sujet. = : même catégorie de réponse ; ≠ : catégorie opposée. Ce n’est ni un accord ni un désaccord établi : ouvrez la proposition pour lire son extrait."],
@@ -143,6 +158,7 @@ function encadrerAide() {
 function montrerAide(vue) {
   const A = AIDE, T = A.T, b = T.bulle;
   const cle = (vue ? vue.cle : "") + "|" + (A.dernier ? A.dernier.cle : "");
+  if (vue && A.vue?.cle === vue.cle && A.vue.element !== vue.element) T.cle = null;
   A.vue = vue;
   if (cle === T.cle) return;
   T.cle = cle; T.trace = "";
@@ -163,7 +179,7 @@ function montrerAide(vue) {
   corps.append(h, t);
   b.append(tete, corps);
   const d = A.dernier;
-  if (!d || !d.chapitre) return;
+  if (!d || !d.chapitre || (TOUCH && vue && d.cle !== vue.cle)) return;
   const sur = document.createElement("p"); sur.className = "visite-note"; sur.textContent = `À propos de : ${d.titre}`;
   const actions = document.createElement("div"); actions.className = "visite-actions";
   const bt = document.createElement("button"); bt.type = "button"; bt.textContent = "Voir dans la visite";
@@ -197,12 +213,14 @@ function reperer(x, y) {
   const dessous = document.elementFromPoint(x, y);
   if (!dessous || dessous.closest(".visite-bulle")) return null;
   if (dessous.closest(".aide-btn")) return { cle: "aide", titre: "Cette aide", texte: "Un second clic sur ce bouton, ou Échap, la referme.", rects: () => [rectDe(dessous)] };
+  const axe = dessous.closest(".axe-choix[data-axe]");
+  if (axe) return aideAxeCarte(axe.dataset.axe);
   if (dessous.closest("#chart") && SCENE && !state.list) return reperer_carte(x, y);
   for (const [sel, titre, texte] of AIDE_INTERFACE) {
     const e = dessous.closest(sel); if (!e) continue;
     const lire = v => typeof v === "function" ? v(e) : v;
     const nom = lire(titre), t = lire(texte) || [e.textContent.trim(), e.title].filter(Boolean).join(". ");
-    return { cle: sel + "|" + nom + "|" + t, titre: nom, texte: t, rects: () => e.isConnected ? [rectDe(e)] : [] };
+    return { element: e, cle: sel + "|" + nom + "|" + t, titre: nom, texte: t, rects: () => e.isConnected ? [rectDe(e)] : [] };
   }
   return null;
 }
@@ -273,7 +291,7 @@ function aidePastille(st) {
 function aideAxeCarte(cote) {
   const k = state[cote];
   return { cle: "axe" + cote + k, titre: DEFS.titreAxe(cote, k), chapitre: 1,
-    texte: `${DEFS.question(k)} ${DEFS.sens(cote, k)} ${agir()} sur le titre de l’axe pour en choisir un autre.`,
+    texte: `${DEFS.question(k)} ${DEFS.sens(cote, k)} ${agir()} sur le titre de l’axe pour en choisir un autre.` + (revenusDeux() && AXES_REVENU.includes(k) ? " " + regleRevenu(k) : ""),
     rects: () => reperesAxe(cote) };
 }
 function aideQuarts(x, y) {
@@ -313,8 +331,8 @@ function initAide() {
     if (!vue) return;
     clearTimeout(AIDE.attente); AIDE.attente = 0;
     if (LAST_TYPE === "touch") {
-      const premier = AIDE.arme !== vue.cle;
-      AIDE.arme = premier ? vue.cle : null;
+      const premier = AIDE.arme?.cle !== vue.cle || AIDE.arme?.element !== vue.element;
+      AIDE.arme = premier ? vue : null;
       if (premier && !e.target.closest("select, input[type=search], input[type=text], textarea")) { e.preventDefault(); e.stopImmediatePropagation(); }
     }
     AIDE.dernier = vue;

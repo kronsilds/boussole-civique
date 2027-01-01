@@ -89,13 +89,14 @@ function ligneProp(p) {
 // Les propositions d'un candidat : `montre` d'abord, le reste à déplier.
 function groupeCandidat(c, liste, montre, cle) {
   const g = creer("div", "sj-groupe"), h = creer("div", "sj-qui");
+  g.style.setProperty("--branche", candColor(c));
   h.append(etoileEl(c), creer("b", "", candName(c)), creer("span", "muted", String(liste.length))); designe(h, "c:" + c);
-  const ul = creer("ul"), ouvert = DEPLIES.has(cle);
+  const ul = creer("ul", "fiche-props fiche-arbre"), ouvert = DEPLIES.has(cle);
   const ordre = [...montre, ...liste.filter(p => !montre.includes(p))];
-  for (const p of ordre.slice(0, ouvert ? ordre.length : montre.length)) ul.append(ligneProp(p));
+  for (const p of ordre.slice(0, ouvert ? ordre.length : montre.length)) ul.append(ligneFicheProp(p, { key: p.c + "|" + p.t }, ["›"]));
   g.append(h, ul);
   const reste = ordre.length - montre.length;
-  if (reste > 0) g.append(boutonReste(cle, reste > 1 ? `+ ${reste} autres` : "+ 1 autre"));
+  if (reste > 0) g.append(boutonReste(cle, reste > 1 ? `+ ${reste} autres` : "+ 1 autre", "linkbtn fiche-suite"));
   return g;
 }
 // Version serrée, pour que les curseurs de la fiche restent à portée : une ligne par candidat (sa proposition la plus proche).
@@ -125,11 +126,19 @@ function panneauSujet(box) {
   box.replaceChildren();
   const tous = state.sujets.flatMap(propsDuSujet), qui = parCandidat(tous);
   const vus = visibleProps(), f = forme(), par = parCandidat(vus);
-  const tete = creer("div", "detail-head");
-  const titre = creer("h3", "fil-titre");
-  if (f === "sujet") titre.append("Filtrer par candidat");
-  else if (choisis.length > 1) titre.append(nomSujets(state.sujets));
-  else titre.append(motNiveau("Sujet"), sujetEl(choisis[0].id), choisis[0].label);
+  const tete = creer("div", "detail-head fiche-sujet");
+  const retour = state.list ? "la liste" : { rangees: "la rangée", sujet: "la comparaison", carte: "la carte" }[f];
+  tete.append(bouton("↑ Revenir à " + retour, retourVue, "linkbtn backchart"));
+  const titre = creer("h3", "fil-titre titre-sujet", nomSujets(state.sujets));
+  if (choisis.length === 1) {
+    const s = choisis[0], fil = creer("nav", "fil-titre fil-haut");
+    fil.setAttribute("aria-label", "Thème du sujet");
+    const parent = bouton("", () => allerTheme(s.t), "fil-niveau fil-lien");
+    parent.append(motNiveau("Thème"), themeEl(s.t), themeName(s.t));
+    fil.append(parent, creer("span", "sep", "›"), motNiveau("Sujet"), sujetEl(s.id));
+    tete.append(fil);
+    titre.textContent = s.label;
+  }
   const quitter = bouton("×", () => fermerFiche(() => choisirSujets([])), "guide-fermer fiche-fermer");
   quitter.title = choisis.length > 1 ? "Retirer les sujets" : "Retirer le sujet";
   quitter.setAttribute("aria-label", quitter.title);
@@ -143,26 +152,27 @@ function panneauSujet(box) {
     box.append(liste);
   }
   const retirees = tous.filter(p => estRetire(p.c) && state.hiddenCands.has(p.c)).length;
-  box.append(creer("p", "muted sj-bilan", `${nbProps(vus.length)} sur ${tous.length} · ${par.size} candidat${par.size > 1 ? "s" : ""}`
+  box.append(creer("p", "muted sj-bilan", `${nbProps(vus.length)}${vus.length === tous.length ? "" : " sur " + tous.length} · ${par.size} candidat${par.size > 1 ? "s" : ""}`
     + (retirees ? ` · ${retirees} proposition${retirees > 1 ? "s" : ""} de candidatures retirées non affichée${retirees > 1 ? "s" : ""}` : "")));
+  const lecture = creer("div", "sj-lecture");
   if (f === "carte" && !state.list && AXES_AVANT && (AXES_AVANT.x !== state.x || AXES_AVANT.y !== state.y)) {
     const p = creer("p", "muted", `Axes du sujet : ${uiOf(state.x).title} et ${uiOf(state.y).title}. `);
     p.append(bouton("Reprendre mes axes", () => { reprendreAxes(); USER_CAM = false; render(); }));
-    box.append(p);
+    lecture.append(p);
   }
   if (f !== "sujet" && !state.list) {
     const hors = vus.filter(p => AXES[state.x].get(p) == null && (f === "rangees" || AXES[state.y].get(p) == null)).length;
-    if (hors) box.append(creer("p", "muted sj-garde", `${nbProps(hors)} sans note sur ${f === "rangees"
+    if (hors) lecture.append(creer("p", "muted sj-garde", `${nbProps(hors)} sans note sur ${f === "rangees"
       ? "cet axe : points creux à droite." : "les deux axes : à lire dans la liste ci-dessous."}`));
-    if (f === "carte") box.append(creer("p", "muted sj-garde", "Deux points proches ne signifient pas que les candidats sont d’accord."));
+    if (f === "carte") lecture.append(creer("p", "muted sj-garde", "Deux points proches ne signifient pas que les candidats sont d’accord."));
   }
   const actions = creer("div", "sj-actions");
-  if (f !== "sujet") actions.append(bouton("Comparer par sujet", () => allerAffichage("sujet"), "sj-btn"));
-  for (const s of choisis) { const lien = lienPage(s, "", choisis.length > 1 ? `${s.label} →` : undefined); if (lien) actions.append(lien); }
+  if (f !== "sujet") actions.append(bouton("Comparer les candidats", () => allerAffichage("sujet"), "sj-btn"));
+  for (const s of choisis) { const lien = lienPage(s, "", choisis.length > 1 ? `${s.label} →` : "Citations →"); if (lien) actions.append(lien); }
   if (actions.childElementCount) box.append(actions);
   // croiser des candidats : la même sélection que le panneau (un clic choisit, un second retire)
   const chips = creer("div", "sj-chips"), pris = choisisCands();
-  if (f !== "sujet") chips.append(creer("div", "muted", "Filtrer par candidat"));
+  if (lecture.childElementCount) box.append(repliAnalyse("axes-sujet", "Lire les axes du sujet", "", lecture));
   for (const c of qui.keys()) {
     const b = bouton("", () => { poserCands(basculer(choisisCands(), c)); state.zoom = null; USER_CAM = false; render(); }, "sj-chip");
     b.setAttribute("aria-pressed", String(pris.includes(c)));
@@ -171,9 +181,14 @@ function panneauSujet(box) {
     chips.append(b);
   }
   if (pris.length) chips.append(bouton("Tout afficher", () => { poserCands([]); USER_CAM = false; render(); }));
-  box.append(chips);
-  if (f === "sujet") return;
-  const wrap = creer("div", "axlist voisins-props sj-bloc");
+  if (f === "sujet") {
+    box.append(creer("h4", "fiche-groupe", "Filtrer par candidat"), chips);
+    return;
+  }
+  const filtre = repliAnalyse("filtre-sujet", "Filtrer par candidat", pris.map(nomCourtListe).join(", "), chips);
+  filtre.classList.add("sj-filtre");
+  box.append(filtre, creer("h4", "fiche-groupe", "Propositions par candidat"));
+  const wrap = creer("div", "sj-propositions");
   for (const [c, liste] of par) wrap.append(groupeCandidat(c, liste, liste.slice(0, pris.length ? 3 : 1), "s|" + c));
   box.append(wrap);
 }

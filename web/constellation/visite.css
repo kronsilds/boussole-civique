@@ -67,3 +67,20 @@ body.en-aide .aide-btn { background: var(--text-primary); color: var(--surface-1
   .aide-panneau .visite-note { display: none; }
   .visite-bulle.aide-panneau .visite-actions { padding-top: 6px; }
 }
+
+@media (max-width: 640px) {
+  body.en-visite { padding-bottom: 44dvh; }
+  .visite-bulle:not(.visite-intro):not(.aide-panneau) { display: flex; flex-direction: column; max-height: 43dvh; padding: 8px 12px; }
+  .visite-bulle:not(.visite-intro) > [aria-live] { overflow: auto; min-height: 0; }
+  .visite-bulle:not(.visite-intro) :is(.visite-actions,.visite-tete) { flex: none; }
+  .visite-bulle button { min-height: 36px; }
+  .visite-actions { gap: 5px; }
+  .visite-actions button { padding-inline: 8px; }
+  .visite-num { min-width: 0; }
+  .visite-titre { font-size: 16px; }
+  .visite-actions .btn-principal { flex: 1; }
+  .visite-bulle.aide-panneau { max-height: 40dvh; }
+}
+@media (max-height: 580px) {
+  .visite-bulle:not(.visite-intro) .visite-note, .visite-rang { display: none; }
+}

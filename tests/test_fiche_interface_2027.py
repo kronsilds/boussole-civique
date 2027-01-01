@@ -919,6 +919,29 @@ class FicheTests(unittest.TestCase):
                 self.assert_focus("#detail h3.fil-titre")
                 self.assertIn("Dan Delta", self.page.locator("#detail h3.fil-titre").inner_text())
 
+    def test_branches_des_fiches_sur_petit_ecran(self):
+        self.page.set_viewport_size({"width": 320, "height": 740})
+        self.addCleanup(self.page.set_viewport_size, {"width": 1440, "height": 1000})
+        for vue, racine in (("themeOuvert=securite", ".sj-racine .sg-theme"),
+                            ("sujet=mineurs", ".sj-propositions .sj-qui .fiche-etoile"),
+                            ("etoile=a:securite", ".fs-tete .fs-n")):
+            with self.subTest(vue=vue):
+                self.vue("affichage=carte&x=eco&y=soc&" + vue, "#detail " + racine)
+                if vue == "sujet=mineurs":
+                    self.activer('#detail .sj-groupe:has([data-item="c:a"]) > button')
+                mesures = self.page.locator("#detail " + racine).first.evaluate("""picto => {
+                    const liste = picto.closest('.sj-racine, .sj-qui, .fs-tete').nextElementSibling;
+                    const rect = picto.getBoundingClientRect();
+                    const ligne = liste.firstElementChild;
+                    const branche = getComputedStyle(ligne, '::before');
+                    const axe = ligne.getBoundingClientRect().left + parseFloat(branche.left);
+                    return [axe - rect.left - rect.width / 2,
+                            [...liste.querySelectorAll('button')].every(b =>
+                                b.getBoundingClientRect().left > rect.right && b.scrollWidth <= b.clientWidth + 1)];
+                }""")
+                self.assertAlmostEqual(mesures[0], 0, delta=1)
+                self.assertTrue(mesures[1])
+
     def test_deplier_trier_ou_filtrer_garde_la_commande(self):
         self.vue("affichage=rangees&x=soc&sujet=mineurs", "#detail .sj-groupe")
         plus = '#detail .sj-groupe:has([data-item="c:a"]) > button'
@@ -926,6 +949,7 @@ class FicheTests(unittest.TestCase):
             self.activer(plus)
             self.assert_focus(plus)
             self.assertEqual(self.page.evaluate("document.activeElement.textContent"), attendu)
+        self.activer("#detail .sj-filtre > summary")
         puce = '#detail .sj-chip[data-item="c:b"]'
         self.activer(puce)
         self.assert_focus(puce + '[aria-pressed="true"]')

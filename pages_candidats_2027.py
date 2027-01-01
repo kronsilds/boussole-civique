@@ -199,6 +199,58 @@ font:600 12px/1.35 "Segoe UI",system-ui,sans-serif;letter-spacing:.045em;text-tr
 @media(prefers-reduced-motion:no-preference){.bouton,button,.site-nav a,.themes a{transition:background-color .15s,border-color .15s}
 .cadran g,.rangees li{transition:opacity .2s}}
 @media(prefers-reduced-motion:reduce){.grille a,.grille a:hover{transition:none;transform:none}}
+/* Une branche par proposition. Le dernier coude clôt la liste, même dépliée. */
+section:has(>article){--racine:15px;--retrait:48px;--coude:30px;--lien:color-mix(in srgb,var(--cc) 44%,var(--trait))}
+section:has(>article)>h2{border:0;border-radius:0;background:var(--fond);padding:12px 0;gap:12px;font-size:22px}
+section:has(>article)>h2 :is(.pi,.etoile){display:block;width:calc(2 * var(--racine));height:calc(2 * var(--racine))}
+section:has(>article)>h2 .pi{border-radius:50%;padding:5px;background:var(--cc);color:var(--carte)}
+section:has(>article)>h2 a:not(.retour){text-decoration:none}
+section:has(>article)>h2 a:hover{text-decoration:underline}
+section:has(>article)>h2::before{content:"";position:absolute;left:var(--racine);top:calc(50% + var(--racine));bottom:0;border-left:1.5px solid var(--lien)}
+section:has(>article) article{position:relative;margin:0 0 14px var(--retrait);font-size:16px}
+section:has(>article) article::before,section:has(>article)>details::before{content:"";position:absolute;pointer-events:none;
+left:calc(var(--racine) - var(--retrait) - 1px);width:calc(var(--retrait) - var(--racine));top:-1px;height:var(--coude);
+border:solid var(--lien);border-width:0 0 1.5px 1.5px;border-bottom-left-radius:15px}
+section:has(>article) article:has(~article,~details)::after{content:"";position:absolute;top:-1px;bottom:-16px;
+left:calc(var(--racine) - var(--retrait) - 1px);border-left:1.5px solid var(--lien);pointer-events:none}
+section:has(>article) article h3::before{position:absolute;top:calc(var(--coude) - 4px);left:-6px;width:10px;height:10px;box-shadow:0 0 0 3px var(--carte)}
+section:has(>article) article:is(:hover,:focus-within,:target)::before{border-color:var(--cc)}
+section:has(>article)>details{margin:0;padding:0;border:0;position:relative}
+section:has(>article)>details>summary{margin-left:var(--retrait);display:list-item;padding:10px 0}
+section:has(>article)>details::before{top:0;left:var(--racine);width:calc(var(--retrait) - var(--racine) - 7px);height:21px}
+section:has(>article)>details[open]>summary{position:relative}
+section:has(>article)>details[open]>summary::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--racine) - var(--retrait));border-left:1.5px solid var(--lien)}
+section:has(>article)>p:last-child{margin-left:var(--retrait)}
+/* Le même sujet chez les autres candidats */
+.rep-r{margin-left:0}.rep-r b{display:block;margin-top:3px}
+article .repli:has(.comptes){margin-top:12px;padding:0;border:1px solid var(--trait);border-radius:12px;overflow:clip}
+article .repli:has(.comptes)>summary{align-items:center;padding:11px 14px;gap:12px;background:color-mix(in srgb,var(--creux) 50%,var(--carte))}
+article .repli:has(.comptes)>summary:hover{background:var(--creux)}
+article .repli:has(.comptes)>summary::before{order:2;margin:0 2px 0 auto}
+article .repli:has(.comptes) .repli-t{display:grid;gap:7px;min-width:0}
+article .repli:has(.comptes) .repli-t>span:first-child{font-weight:600;color:var(--encre)}
+.comptes{gap:6px 16px;font-size:13px;line-height:1.35}
+.comptes>span{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.comptes .astres{display:inline-flex;align-items:center;gap:1px}
+.astres .etoile{display:block;width:14px;height:14px}
+article .repli:has(.comptes)>:not(summary){margin:10px 14px}
+article .repli:has(.comptes) h4{font-size:13px;color:var(--texte);margin-top:16px}
+article .repli:has(.comptes) ul{gap:0}
+article .repli:has(.comptes) li{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:9px;padding:10px 0;background:none;border-radius:0;border-top:1px solid var(--trait)}
+article .repli:has(.comptes) li .etoile{width:20px;height:20px}
+article .repli:has(.comptes) li span{font-size:14px;color:var(--encre);font-weight:600;line-height:1.4}
+article .repli:has(.comptes) li a:not(.plus){display:block;position:relative;margin-top:4px;color:var(--texte);line-height:1.45}
+article .repli:has(.comptes) li a:not(.plus)::before{content:"";position:absolute;left:-19px;top:-4px;height:13px;width:13px;border:solid var(--cc);border-width:0 0 1px 1px;border-radius:0 0 0 8px;opacity:.65}
+@media(max-width:560px){
+section:has(>article){--racine:11px;--retrait:26px;--coude:26px}
+section:has(>article)>h2{font-size:19px;gap:7px}
+section:has(>article)>h2 .pi{padding:3px}
+section:has(>article)>h2 .muted{font-size:12px}
+section:has(>article) article{padding:14px 12px 14px 15px}
+article .repli:has(.comptes)>summary{gap:4px;padding:10px}
+article .repli:has(.comptes)>:not(summary){margin-inline:10px}
+.comptes>span{font-size:12px}
+}
 """
 
 
@@ -570,6 +622,12 @@ def barre(corpus: Corpus, cid: str, t: str | None = None) -> str:
     return f'{fil(*etapes)}<a class="bouton" href="/#carte?{vue}">Sur la carte</a>'
 
 
+def astres(candidats) -> str:
+    """Aperçu compact. Les noms et les liens complets restent dans le dépliable."""
+    signes = "".join(f'<i {teinte(c)} title="{e(c["name"])}">{etoile()}</i>' for c in candidats[:5])
+    return f'<span class="astres" aria-hidden="true">{signes}</span>'
+
+
 def repli(comptes: str, corps: str) -> str:
     """Repli « Le meme sujet chez d'autres candidats », le meme sous une fiche avec ou sans question : triangle, titre,
     puis les nombres, qui passent sous le titre (et non sous le triangle) quand la ligne est trop courte."""
@@ -579,15 +637,16 @@ def repli(comptes: str, corps: str) -> str:
 
 def voisins(corpus: Corpus, p: dict) -> str:
     """Le meme sujet chez d'autres candidats (`px` de l'export), replie : liens vers leur page de theme."""
-    lignes = []
+    lignes, candidats = [], []
     for q in filter(None, map(corpus.par_id.get, p.get("px") or [])):
         c = corpus.candidats.get(q["c"]) or {}
         if c.get("name"):
+            candidats.append(c)
             lignes.append(f'<li {teinte(c)}>{etoile()}<div><span>{e(c["name"])}</span>'
                           f'<a href="{RACINE}{e(q["c"])}/{e(q["t"])}#{e(q["id"])}">{e(q.get("title"))}</a></div></li>')
     if not lignes:
         return ""
-    return repli(f'<span><b>{len(lignes)}</b> candidat{"s" if len(lignes) > 1 else ""}</span>',
+    return repli(f'<span>{astres(candidats)}<b>{len(lignes)}</b> candidat{"s" if len(lignes) > 1 else ""}</span>',
                  f'<ul>{"".join(lignes)}</ul><p class="muted">Rapprochement automatique par le sens : le même sujet, pas forcément '
                  'le même avis.</p>')
 
@@ -652,7 +711,7 @@ def reponses_question(corpus: Corpus, p: dict, s: str, question: dict, indice: i
         g = groupes[r]
         if not g:
             continue
-        sommaire += f'<span class="{r}">{signe} {titre.lower()} : <b>{len(g)}</b></span>'
+        sommaire += f'<span class="{r}">{astres([corpus.candidats[cid] for cid in g])}{signe} {titre.lower()} : <b>{len(g)}</b></span>'
         lignes = ""
         for cid in (c for c in corpus.candidats if c in g):
             liste, c = g[cid], corpus.candidats[cid]
@@ -919,10 +978,11 @@ def page_candidat(corpus: Corpus, cid: str, adresse: str | None) -> str:
 
 def page_theme(corpus: Corpus, cid: str, t: str, adresse: str | None) -> str:
     c, liste, theme = corpus.candidats[cid], corpus.props[cid][t], corpus.themes[t]
-    corps = (f'<div class="tete">{picto(corpus, t)}<h1>{e(theme)}</h1><p>{e(c["name"])} · {pluriel(len(liste))}</p>'
+    corps = (f'<div class="tete">{picto(corpus, t)}<h1>{e(theme)}</h1>'
              '<p class="muted">Rangées d’après leur place dans le programme : titre de mise en avant (« priorités », « mesure phare »…), répétitions, précision. Poids à valider, <a href="/#methode">voir la méthode</a>.</p></div>'
              + retrait(corpus, cid))
-    corps += "".join(fiche(corpus, p) for p in liste)
+    corps += f'<section><h2>{etoile()}<a href="{RACINE}{e(cid)}">{e(c["name"])}</a><span class="muted">{pluriel(len(liste))}</span></h2>'
+    corps += "".join(fiche(corpus, p) for p in liste) + "</section>"
     corps += f'<p><a class="bouton" href="{THEMES}{e(t)}">{e(theme)} : ce que proposent les autres candidats →</a></p>'
     autres = [x for x in corpus.themes_de(cid) if x != t]
     if autres:

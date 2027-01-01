@@ -306,16 +306,18 @@ function panneauTheme(box, t) {
   const props = propositionsAffichees(visibleProps()), n = ordonnerSujets(props), cands = new Map();
   for (const p of props) (cands.get(p.st || "") || cands.set(p.st || "", new Set()).get(p.st || "")).add(p.c);
   const tete = creer("div", "detail-head"), titre = creer("h3", "fil-titre");
-  titre.append(motNiveau("Thème"), themeEl(t), themeName(t));
+  titre.append(motNiveau("Thème"), themeName(t));
   const quitter = bouton("×", () => fermerFiche(versEnsemble), "guide-fermer fiche-fermer");
   quitter.title = "Fermer le thème"; quitter.setAttribute("aria-label", quitter.title);
   tete.append(titre, quitter); box.head = tete; box.append(tete);
   const lien = state.masked ? null : creer("a", "", "Toutes les citations →");
   if (lien) lien.href = "/themes/" + t;
   ligneFiche(box, [nbProps(props.length), `${new Set(props.map(p => p.c)).size} candidats`], lien);
-  box.append(creer("h4", "fiche-groupe", `Ses sujets · ${n.size}`));
-  box.append(creer("p", "muted", TOUCH ? "Touchez un sujet pour comparer les candidats." : "Survolez un sujet pour le repérer chez chaque candidat. Cliquez pour voir toutes ses propositions."));
-  const ul = creer("ul", "fiche-props sj-sujets");
+  box.append(creer("p", "muted", TOUCH ? "Touchez un sujet pour comparer les candidats." : "Survolez un sujet pour le repérer chez chaque candidat. Cliquez pour comparer les candidats."));
+  const racine = creer("div", "sj-racine");
+  racine.append(themeEl(t), creer("h4", "fiche-groupe", `Ses sujets · ${n.size}`));
+  box.append(racine);
+  const ul = creer("ul", "fiche-props fiche-arbre sj-sujets");
   for (const id of ORDRE_SUJETS.keys()) {
     const li = creer("li"), b = bouton("", () => ouvrirSujet(id), "fiche-prop"), nc = cands.get(id).size;
     const nom = creer("span", "fp-titre"); nom.append(sujetEl(id, n.get(id)), creer("span", "", nomSujet(id)));
@@ -355,7 +357,7 @@ function propositionsParSujet(box, s) {
     bloc.append(tete);
     if (ouvert) {
       const ps = [...g.props].sort((a, b) => (importance(b) || 0) - (importance(a) || 0)), plus = "propositions|" + cle, long = DEPLIES.has(plus);
-      const ul = creer("ul", "fiche-props");
+      const ul = creer("ul", "fiche-props fiche-arbre");
       for (const p of ps.slice(0, long ? ps.length : PROPS_MONTREES)) {
         const i = importance(p);
         ul.append(ligneFicheProp(p, s, [i == null ? "" : qual("importance", i).toLowerCase()]));

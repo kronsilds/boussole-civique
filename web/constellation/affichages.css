@@ -309,9 +309,7 @@ button.fs-nom[aria-expanded="true"]::after { transform: rotate(45deg); }
 .fs-n { flex: none; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 4px; display: inline-grid; place-items: center; border: 2px solid var(--cand); border-radius: 999px;
   font-size: 11px; font-variant-numeric: tabular-nums; }
 .fs-comparer { flex: none; font-size: 12px; }
-.fs-groupe .fiche-props { margin-left: 30px; }
 .fs-groupe .fiche-prop { border-bottom: 0; padding-block: 4px; }
-.fs-groupe .fiche-suite { margin-left: 34px; }
 .sj-sujets .fiche-prop:disabled { cursor: default; }
 .sj-echelle { border: none; font-size: 11.5px; color: var(--text-secondary); font-weight: 400; }
 .sj-axe-zone { position: relative; min-height: 54px; display: flex; gap: 8px; justify-content: space-between; }
@@ -696,4 +694,52 @@ circle.repere-ouvert { stroke: var(--text-primary) !important; stroke-width: 2.4
   .etat-vue:has(li + li) .fil-ariane { flex-basis: 0; }
   #chartView.agrandie .crumbs { gap: 5px; }
   #chartView.agrandie .crumbs button { padding-inline: 6px; }
+}
+
+#detail .fiche-sujet .fil-haut { align-items: center; }
+#detail .fiche-sujet .titre-sujet { display: block; margin-top: 3px; font-size: 20px; line-height: 1.25; text-wrap: balance; }
+#detail .sj-propositions .sj-groupe { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--grid); }
+#detail .sj-propositions .fiche-prop { border: 0; padding-block: 5px; }
+#detail .sj-propositions .sj-qui { font-size: 14px; }
+#detail .sj-propositions .sj-qui .muted { margin-left: auto; font-variant-numeric: tabular-nums; }
+#detail .sj-propositions .fiche-suite { padding: 4px 0; }
+@media (pointer: coarse) { #detail .sj-propositions .fiche-suite { min-height: 44px; } }
+
+/* Dans les fiches, chaque ligne porte sa branche, même après dépliage. */
+.sj-propositions .sj-groupe, .fs-groupe, .sj-racine, .sj-sujets {
+  --racine: 11px;
+  --retrait: 32px;
+  --noeud: var(--branche, var(--cand, var(--text-secondary)));
+  --fil: color-mix(in srgb, var(--noeud) 50%, var(--grid));
+}
+.fs-groupe { --racine: 15px; }
+.sj-racine { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.sj-racine .fiche-groupe { margin: 0; flex: 1; }
+.sj-racine .sg-theme, .sj-propositions .sj-qui .fiche-etoile { width: 22px; height: 22px; margin: 0; }
+.sj-propositions .sj-qui { margin-bottom: 0; flex-wrap: nowrap; gap: 8px; }
+.sj-racine, .sj-propositions .sj-qui, .fs-tete, .fiche-arbre > li { position: relative; }
+.sj-racine::after, .sj-propositions .sj-qui::after, .fs-tete:has(+ .fiche-arbre)::after,
+.fiche-arbre > li::before, .fiche-arbre > li:not(:last-child)::after {
+  content: ""; position: absolute; pointer-events: none; left: var(--racine); bottom: 0;
+  top: calc(50% + 11px); border-left: 1.5px solid var(--fil);
+}
+.fiche-arbre > li { padding-left: var(--retrait); }
+.fiche-arbre > li:not(:last-child)::after { top: 0; }
+.fiche-arbre > li::before {
+  top: 0; bottom: 50%; width: calc(var(--retrait) - var(--racine));
+  border-bottom: 1.5px solid var(--fil); border-bottom-left-radius: 11px;
+}
+.fiche-arbre > li:is(:hover, :focus-within, :has(.lie))::before { border-color: var(--noeud); z-index: 1; }
+.fiche-arbre .fiche-prop { position: relative; align-items: center; padding-left: 10px; }
+.fiche-arbre .fp-titre { overflow-wrap: anywhere; }
+.fiche-arbre:not(.sj-sujets) .fiche-prop::before {
+  content: ""; position: absolute; left: 0; top: 50%; transform: translate(-50%, -50%);
+  width: 7px; height: 7px; border-radius: 50%; background: var(--noeud); pointer-events: none;
+}
+.detail .fiche-arbre + .fiche-suite { margin: 0 0 0 calc(var(--retrait) + 10px); }
+.sj-sujets .fiche-prop { padding-left: 0; }
+.sj-sujets .fp-titre { display: flex; align-items: center; gap: 8px; }
+.sj-sujets .sg-sujet { position: static; margin: 0; min-width: 24px; height: 24px; padding: 0 2px; }
+@media (pointer: coarse) {
+  #detail .fiche-arbre .fiche-prop { min-height: 44px; }
 }
