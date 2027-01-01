@@ -19,7 +19,7 @@ const Coffre = (() => {
   const lire = async cle => attendre((await ouvrir()).transaction("lots").objectStore("lots").get(cle));
   const etat = async () => (await lire("etat")) || null;
   // Un lot en parties : reconnaître une page ne demande pas de relire toutes les fiches.
-  const parties = lot => new Map([["index", { adresses: lot.adresses, candidats: lot.candidats, pages: lot.pages, date: lot.date }], ["miroir", { sujets: lot.sujets, propositions: lot.places }], ["atlas", lot.atlas],
+  const parties = lot => new Map([["index", { adresses: lot.adresses, candidats: lot.candidats, pages: lot.pages, date: lot.date, sans_contour: lot.sans_contour || [] }], ["miroir", { sujets: lot.sujets, propositions: lot.places }], ["atlas", lot.atlas],
     ...Object.entries(lot.documents).map(([cle, d]) => [`page:${cle}`, d])]);
   const degonfler = (octets, max = Infinity) => recevoir(new Blob([octets]).stream().pipeThrough(new DecompressionStream("gzip")), max);
   async function recevoir(flux, max) {
@@ -46,13 +46,14 @@ const Coffre = (() => {
   const pret = version => chrome.runtime.sendMessage({ quoi: "pret" }).catch(() => {}).then(() => acces(version));
 
   // ---------- ce que l'extension installée a le droit d'ouvrir : les données ne peuvent pas l'agrandir ----------
-  const MARQUE = chrome.runtime.getManifest(), PDF = MARQUE.optional_host_permissions || MARQUE.host_permissions || [], WEB = MARQUE.content_scripts.flatMap(c => c.matches);
+  const MARQUE = chrome.runtime.getManifest(), PDF = MARQUE.optional_host_permissions || MARQUE.host_permissions || [], WEB = MARQUE.content_scripts.filter(c => c.js.includes("contenu.js")).flatMap(c => c.matches);
   const couvre = (motif, u) => { const [, hote, chemin] = motif.match(/^https:\/\/([^/]+)(\/.*)$/) || []; return !!hote && u.protocol === "https:" && u.host === hote && (chemin.endsWith("*") ? u.pathname.startsWith(chemin.slice(0, -1)) : u.pathname === chemin); };
   const nu = h => h.replace(/^www\./, "");
   // Un site renvoie souvent de l'adresse avec www à celle sans : les deux sont demandées ensemble.
   const origines = url => { const u = new URL(url); return PDF.some(m => couvre(m, u)) ? PDF.filter(m => nu(new URL(m.slice(0, -1)).host) === nu(u.host)) : []; };
   const connue = d => { try { return d.pdf ? origines(d.url).length > 0 : WEB.some(m => couvre(m, new URL(d.url))); } catch { return false; } };
   const adresseDe = d => (d.pdf ? moi(`lecteur.html?cle=${d.cle}`) : d.url);
+  const raisonContour = r => ({ source_non_preparee: "Source non préparée pour l’extension", ancrage_non_verifie: "Passage non situé dans le document préparé", citation_modifiee: "Citation modifiée depuis la préparation", hors_catalogue: "Document hors du catalogue courant de l’extension" })[r] || "Aucun contour préparé";
   const jour = iso => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).replace(/^1 /, "1er ") : "");
-  return { SCHEMA, attendre, ouvrir, lire, etat, parties, recevoir, degonfler, embarque, acces, pret, origines, connue, adresseDe, jour };
+  return { SCHEMA, attendre, ouvrir, lire, etat, parties, recevoir, degonfler, embarque, acces, pret, origines, connue, adresseDe, jour, raisonContour };
 })();

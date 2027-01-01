@@ -12,7 +12,7 @@
 python .\extension_2027.py publique
 ```
 
-Elle télécharge l'export du site public (une demande, à notre site), écrit `runs/extension_atlas_publique/` et `runs/extension_atlas_publique-1.1.0-beta.zip`. Une nouvelle version déposée doit avoir un numéro plus grand : `VERSION` dans `extension_2027.py`.
+Elle télécharge l'export du site public (une demande, à notre site), écrit `runs/extension_atlas_publique/` et `runs/extension_atlas_publique-1.2.0-beta.zip`. Une nouvelle version déposée doit avoir un numéro plus grand : `VERSION` dans `extension_2027.py`.
 
 Images prêtes dans `runs/extension_magasin/` (ignoré par git : on y voit des sites de tiers).
 
@@ -49,7 +49,7 @@ Images prêtes dans `runs/extension_magasin/` (ignoré par git : on y voit des s
 |---|---|
 | Fonction unique | Montrer, sur les sites des candidats à la présidentielle de 2027, les propositions relevées par l'Atlas des programmes et leur fiche. |
 | `sidePanel` | Afficher la fiche à côté du site, sans rien poser sur la page. |
-| Accès aux sites | Le script lit le texte de la page pour y retrouver des citations et dessiner un contour. Il n'agit que sur les 19 sites listés. Le site entier est nécessaire parce que plusieurs changent de page sans la recharger ; sur une page inconnue, il ne fait rien. |
+| Accès aux sites | Le script lit le texte de la page pour y retrouver des citations et dessiner un contour. Il n'agit que sur les 19 sites listés. Sur atlasdesprogrammes.fr, le script de routage ne traite que les liens vers un PDF du catalogue. Le site entier est nécessaire parce que plusieurs changent de page sans la recharger ; sur une page inconnue, il ne fait rien. |
 | `alarms` | Vérifier toutes les six heures si l'Atlas a publié de nouvelles données. La demande ne dépend d'aucune page visitée. |
 | Accès facultatif aux hôtes de PDF | Lire un programme publié en PDF, que la personne vient d'ouvrir, pour le montrer avec ses contours. Demandé à ce moment, hôte par hôte ; 18 hôtes, liste fermée. |
 | Code distant | Non. Tout le code est dans l'archive, PDF.js compris (licence Apache 2.0). L'extension télécharge des données JSON de notre site (propositions et citations publiques), contrôlées et jamais exécutées. `wasm-unsafe-eval` sert à ses décodeurs d'images, présents dans l'archive. |

@@ -54,7 +54,7 @@ TITRES = {"attalpresident.fr/programme/france-puissante": "Une France puissante"
 MEDIAS = {"lcp.fr"}   # un media, pas le site d'un candidat : seulement ses pages connues
 SORTIE, ATLAS = "runs/extension_atlas", "http://127.0.0.1:8032"
 PUBLIQUE = "runs/extension_atlas_publique"
-NOM_PUBLIC, VERSION = "Atlas des programmes 2027", "1.1.0"
+NOM_PUBLIC, VERSION = "Atlas des programmes 2027", "1.2.0"
 NOM = f"{NOM_PUBLIC} (essai)"
 DESCRIPTION = "Entoure, sur les sites des candidats à la présidentielle, les propositions relevées par l'Atlas. N'envoie rien de vos lectures."   # 132 signes au plus
 EXPORT = "donnees/donnees_interface_2027.json"
@@ -67,10 +67,10 @@ SCRIPTS_FICHE = tuple(s for s in PG.SCRIPTS if not s.startswith("programme_") an
 FEUILLES_FICHE = (*PG.FEUILLES, "programme.css")
 # Les donnees, separees du code : un lot complet, publie a une adresse fixe par version du schema. Un changement que les extensions installees ne
 # sauraient pas lire demande un SCHEMA de plus (donc une autre adresse) ; une regle de rendu nouvelle, une EXTENSION_MIN plus grande.
-SCHEMA, EXTENSION_MIN = 1, "1.1.0"
+SCHEMA, EXTENSION_MIN = 1, "1.2.0"
 ADRESSE, MANIFESTE, LOT = SV.DONNEES_EXTENSION, "manifeste.json", "lot.json.gz"
 SORTIE_DONNEES = "runs/extension_donnees"
-CHAMPS = frozenset("id c t st sel title desc ds dv quote qs qd url src page date imp imp_src prec v cat conf meth lec expl tags px maj badge ind rp ro rv tbv votes sup".split())
+CHAMPS = frozenset("id c t st sel title desc ds dv quote qs qd url src page date imp imp_src prec prec_llm v cat conf meth lec expl tags px maj badge ind rp ro rv tbv votes sup d rev rel revision citation_presente".split())
 EXECUTABLE = re.compile(r"^\s*(javascript|vbscript|data|file|blob|filesystem|chrome[\w-]*|about):|<\s*/?\s*(script|iframe|object|embed|svg|img|style|link|meta|base|form)\b", re.I)
 js = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 # Le lecteur de PDF a besoin de ses hotes et de WebAssembly (images JPEG 2000). Le panneau et la liste se les interdisent (RESERVE).
@@ -101,7 +101,7 @@ def origines(hote: str) -> list[str]:
     return [f"https://{h}/*" for h in ([nu, f"www.{nu}"] if nu.count(".") == 1 else [hote])]
 
 
-def manifeste(sites: tuple[str, ...], adresses: Iterable[str] = (), nom: str = NOM, atlas: str = "", pdf: Iterable[str] = (), donnees: str = "") -> dict[str, Any]:
+def manifeste(sites: tuple[str, ...], adresses: Iterable[str] = (), nom: str = NOM, atlas: str = "", pdf: Iterable[str] = (), donnees: str = "", site_atlas: str = "") -> dict[str, Any]:
     ou = [f"https://{w}{s}/*" for s in sites if s not in MEDIAS for w in ("", "www.")]
     ou += [f"https://{w}{a}*" for a in sorted(adresses) if a.partition("/")[0] in MEDIAS for w in ("", "www.")]
     return {"manifest_version": 3, "name": nom, "version": VERSION, "minimum_chrome_version": "116",
@@ -109,7 +109,8 @@ def manifeste(sites: tuple[str, ...], adresses: Iterable[str] = (), nom: str = N
             "icons": {str(n): f"icone-{n}.png" for n in (16, 32, 48, 128)},
             "action": {"default_title": "Pages annotées par l'Atlas", "default_popup": "pages.html"},
             "background": {"service_worker": "fond.js"},
-            "content_scripts": [{"matches": ou, "js": ["contenu.js"], "run_at": "document_idle"}],
+            "content_scripts": [{"matches": ou, "js": ["contenu.js"], "run_at": "document_idle"},
+                                 {"matches": list(dict.fromkeys([*ou, *([site_atlas + "/*"] if site_atlas else [])])), "js": ["navigation.js", "pdf_liens.js"], "run_at": "document_idle"}],
             # Panneau lateral du navigateur, a cote du site : aucun fichier de l'extension n'est ouvert aux pages.
             # « alarms » : chercher de nouvelles donnees a heure fixe, et non quand une page est visitee.
             "permissions": ["alarms", "sidePanel"],
@@ -134,7 +135,7 @@ def contenu() -> str:
 def panneau(pictos: dict[str, str]) -> str:
     symboles = "".join(f'<symbol id="pi-{PC.e(t)}" viewBox="0 0 24 24">{d}</symbol>' for t, d in pictos.items())
     feuilles = "".join(f'<link rel="stylesheet" href="{f}">\n' for f in ("couleurs.css", *(f"atlas/{f}" for f in FEUILLES_FICHE), "panneau.css"))
-    scripts = "".join(f'<script src="{s}" defer></script>\n' for s in ("adresse.js", "coffre.js", *(f"atlas/{s}" for s in SCRIPTS_FICHE), "panneau.js"))
+    scripts = "".join(f'<script src="{s}" defer></script>\n' for s in ("adresse.js", "coffre.js", "navigation.js", *(f"atlas/{s}" for s in SCRIPTS_FICHE), "panneau.js"))
     return (f'<!doctype html>\n<html lang="fr" data-habillage="encre-papier">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width">\n{RESERVE}\n'
             f'<title>Fiche de l’Atlas des programmes</title>\n{feuilles}{scripts}</head>\n<body>\n'
             f'<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{symboles}</svg>\n</body>\n</html>\n')
@@ -197,7 +198,8 @@ def fiches_publiques(data: dict[str, Any]) -> dict[str, Any]:
     """Ce que la fiche montre, et rien de plus : liste fermee. Sans les longs passages qui entourent une citation : on lit deja le document."""
     meta = data.get("meta") or {}
     q2 = meta.get("questionnaire_q2") or {}
-    return {"meta": {**{k: meta[k] for k in ("genere_le", "lecture", "roles") if k in meta}, "questionnaire_q2": {k: q2[k] for k in ("questions",) if k in q2}},
+    return {"meta": {**{k: meta[k] for k in ("genere_le", "lecture", "roles") if k in meta}, "questionnaire_q2": {k: q2[k] for k in ("questions", "complements") if k in q2},
+                    "formules_q2": {k: meta["formules_q2"][k] for k in ("revenus", "deux_lecteurs") if k in (meta.get("formules_q2") or {})}},
             "schema": data["schema"], "themes": data["themes"], "sous_themes": data["sous_themes"], "candidates": data["candidates"],
             "proposals": [{k: v for k, v in p.items() if k in CHAMPS} for p in data["proposals"]]}
 
@@ -208,6 +210,26 @@ def refusables(v: Any, ou: str = "") -> list[str]:
         return [ou] if len(v) > 60000 or EXECUTABLE.search(v) else []
     paires = v.items() if isinstance(v, dict) else ((x.get("id", i) if isinstance(x, dict) else i, x) for i, x in enumerate(v)) if isinstance(v, list) else ()
     return [r for k, x in paires for r in refusables(x, f"{ou}/{k}")]
+
+
+def sans_contour(pg: PG.Programmes, data: dict[str, Any], places: dict[str, list[str]], liste: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Publier les fiches non ancrées aussi, avec une raison vérifiable ; jamais inventer un contour."""
+    absentes = {p["id"]: p for p in data["proposals"] if p["id"] not in places}
+    connues = {d["cle"] for d in liste}
+    par_adresse = {adresse_nue(d["url"]): d["cle"] for d in liste if not d.get("pdf")}
+    releve: dict[str, list[tuple[str | None, bool]]] = {}
+    for cle, doc in pg.documents.items():
+        page = cle if cle in connues else par_adresse.get(adresse_nue(doc["url"])) if doc["format"] == "html" else None
+        for p in doc["propositions"]:
+            if p["id"] in absentes:
+                releve.setdefault(p["id"], []).append((page, bool(p.get("f"))))
+    out = []
+    for uid, p in absentes.items():
+        l = releve.get(uid, [])
+        raison = ("hors_catalogue" if pg.places.get(uid) else "citation_modifiee" if any(f for _, f in l)
+                  else "ancrage_non_verifie" if l else "source_non_preparee")
+        out.append({"id": uid, "c": p["c"], "titre": p["title"], "raison": raison, "cles": sorted({c for c, _ in l if c})})
+    return out
 
 
 def lot(racine: Path, export: bytes) -> dict[str, Any]:
@@ -244,13 +266,14 @@ def lot(racine: Path, export: bytes) -> dict[str, Any]:
                 vus.setdefault(r["st"], set()).add(r["id"])
         liste.append({"cle": cle, "c": p["candidat"]["id"], "titre": p["titre"], "url": p["url"], "n": len(p["propositions"]), "s": {s: len(l) for s, l in sorted(vus.items())},
                       **({"pdf": 1} if cle in documents else ou(p))})
+    non_situees = sans_contour(pg, data, places, liste)
     fiches = pg.corpus.candidats
-    candidats = [{"id": i, **{k: fiches[i].get(k) for k in ("name", "last_name", "color", "color_sombre", "status")}} for i in sorted({x["c"] for x in liste}, key=lambda i: PC.cle_nom(fiches[i]))]
+    candidats = [{"id": i, **{k: fiches[i].get(k) for k in ("name", "last_name", "color", "color_sombre", "status")}} for i in sorted({x["c"] for x in [*liste, *non_situees]}, key=lambda i: PC.cle_nom(fiches[i]))]
     corps = {"schema": SCHEMA, "date": str(data["meta"]["genere_le"]), "instantane": hashlib.sha256(export).hexdigest(),
              "adresses": {a: p["cle"] for a, p in adresses.items()}, "candidats": candidats, "pages": liste, "sujets": {c: dict(sorted(l.items())) for c, l in sorted(pg.index()["sujets"].items())}, "places": places,
-             "documents": pages | documents, "atlas": fiches_publiques(data)}
+             "documents": pages | documents, "atlas": fiches_publiques(data), "sans_contour": non_situees}
     corps["nombres"] = {"fiches": len(corps["atlas"]["proposals"]), "pages": len(liste), "propositions": sum(x["n"] for x in liste),
-                        "passages": sum(len(x["f"]) for d in corps["documents"].values() for x in d["propositions"])}
+                        "passages": sum(len(x["f"]) for d in corps["documents"].values() for x in d["propositions"]), "sans_contour": len(non_situees)}
     if mauvais := refusables(corps):
         raise SystemExit("Textes que l'extension refuserait (balise ou adresse exécutable), à corriger dans l'Atlas : " + ", ".join(mauvais[:10]))
     return {"version": f"{corps['date'][:10]}-{hashlib.sha256(js(corps)).hexdigest()[:12]}", **corps}
@@ -268,7 +291,7 @@ def fichiers(racine: Path, sites: tuple[str, ...], atlas: str, export: bytes | N
     donnees = lot(racine, export or (racine / EXPORT).read_bytes())
     pictos = PC.pictos((ICI / "web/constellation_2027.html").read_text(encoding="utf-8"))
     pdf = {o for h in HOTES_PDF for o in origines(h)}   # tous les hotes de la liste : un nouveau PDF chez eux n'attend pas une nouvelle version
-    marque = manifeste(sites, donnees["adresses"], *((NOM_PUBLIC, atlas) if publique else (NOM, "")), pdf, f"{atlas}{ADRESSE}{SCHEMA}/")
+    marque = manifeste(sites, donnees["adresses"], *((NOM_PUBLIC, atlas) if publique else (NOM, "")), pdf, f"{atlas}{ADRESSE}{SCHEMA}/", atlas)
     reglages = {"ATLAS": atlas, "ETOILE_ATLAS": etoile()}
     out = {"manifest.json": json.dumps(marque, ensure_ascii=False, indent=1).encode("utf-8"), "contenu.js": contenu().encode("utf-8"),
            "panneau.html": panneau(pictos).encode("utf-8"), "lecteur.html": lecteur().encode("utf-8"), "couleurs.css": PC.COULEURS.strip().encode("utf-8"),

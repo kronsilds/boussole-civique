@@ -22,6 +22,7 @@ body{display:flex;flex-direction:column;background:var(--fond);color:var(--encre
 .px-chercher{box-sizing:border-box;width:100%;min-height:36px;margin:4px 0 6px;padding:6px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--fond);color:var(--encre);font:inherit}
 .px-tous summary{display:flex;align-items:center;gap:7px;min-height:34px;cursor:pointer;list-style:none}.px-tous summary::-webkit-details-marker{display:none}.px-tous summary .muted{margin-left:auto;font-size:12px}
 .px-tous .fiche-etoile{width:16px;height:16px;flex:none;margin:0}.px-tous details{border-bottom:1px solid var(--creux)}
+.px-sans{margin:6px 0;font-size:12.5px;color:var(--gris)}.px-sans summary{cursor:pointer;padding:4px 0}.px-sans li{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.px-sans li small{white-space:normal;margin:0}
 .px-tous ul{margin:0 0 8px;padding:0 0 0 23px;list-style:none}.px-tous li{display:flex;align-items:baseline;gap:8px;padding:4px 0}.px-tous li[hidden]{display:none}.px-tous small{flex:none;margin-left:auto;color:var(--gris);font-size:12px}
 .px-tous li>:is(button,a){min-width:0;padding:0;border:0;background:none;color:var(--encre);font:inherit;font-size:13px;line-height:1.35;text-align:left;text-decoration:underline;text-decoration-color:var(--trait);text-underline-offset:3px;cursor:pointer}.px-tous li>:is(button,a):hover{text-decoration-color:currentColor}
 .px-fiche :is(button,summary,input,a):focus-visible,.px-tete button:focus-visible{outline:2px solid var(--encre);outline-offset:2px}

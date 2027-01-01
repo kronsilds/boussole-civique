@@ -61,11 +61,21 @@ En tout, 2 477 propositions sur 2 484. Une erreur de script vue une fois chez Ho
 
 Préparée le 2026-12-28, pas déposée : `python extension_2027.py publique`. Elle prend les données du site en ligne, pas celles de ce PC ; ses liens vont sur le site public ; un PDF y est lu chez celui qui le publie, comme dans la version d'essai. Textes du magasin et marche à suivre : [extension_publication_2027.md](extension_publication_2027.md). Page de confidentialité : `/extension/confidentialite`, écrite dans `pages_candidats_2027.py`, à relire avant toute permission ou tout site ajouté.
 
+## Changements de la 1.2.0 (1er janvier 2027, bêta non publiée)
+
+- Un panneau distinct par onglet, même avec plusieurs candidats dans une fenêtre. Le miroir reste une paire explicite ; changement de programme, retour et fermeture sont limités à ses onglets.
+- Routage des liens PDF du catalogue, y compris depuis la fiche et le site Atlas, vers le lecteur local par clé connue ; paramètres identifiant le document conservés, paramètres de suivi ignorés, numéro de page repris. Les liens ordinaires et PDF inconnus restent natifs ; l’accord d’accès au PDF ne change pas.
+- Code de fiche et feuilles Astra repris depuis la branche Q3 publiée. Les champs descriptifs et de validation, ainsi que la règle deux_lecteurs des revenus expérimentaux sont inclus dans le lot (sans ajouter de passages complets de documents tiers). Le manifeste exige désormais la version 1.2.0 : les anciennes extensions ne doivent pas afficher Q3 avec les anciens libellés.
+
+Le lot Q3 du 1er janvier 2027 (export enrichi de l’index sémantique, SHA-256 822ebfdbffef0829ac01135b389bac2ecfd9b4a6ecc3170d4b3ddc50d0a918b8) contient 15 547 fiches, 459 documents (380 pages web et 79 PDF), 15 403 occurrences annotées et 15 846 passages. 14 835 fiches distinctes disposent d’un passage préparé ; les 712 autres restent accessibles dans des listes dépliables par candidat, avec leur raison : 180 citations dont l’empreinte a changé depuis la préparation, 221 documents hors du catalogue courant et 311 sources non préparées. Ce sont des ancrages préparés, pas une garantie de présence sur les sites actuels. Aucun contour n’est inventé.
+
+Validation v1.2.0 : 63 tests de régression réussis dans Edge/Chromium, profil jetable, avec les sites et les PDF de test ; contrôle de la véritable archive et du manifeste, inspection du popup réel (712 fiches sans contour repliées) et affichage d’une véritable fiche Q3 avec badge de revenu expérimental et libellé actualisé, citation publique servie hors ligne. Les tests ne couvrent pas les permission-dialogues natifs ni chaque site actuel ; installation de la bêta et vérification manuelle de Chrome restent nécessaires avant le magasin.
+
 ## Ce qu'elle garantit
 
 - **Elle n'envoie rien** sur la personne ou sa lecture. Deux appels à un serveur seulement : les données de l'Atlas, les mêmes pour tous, à heure fixe ([détail](extension_donnees_2027.md)), et un PDF que la personne ouvre, à celui qui le publie. La politique de sécurité interdit tout autre serveur.
 - **Deux permissions à l'installation**, le panneau latéral et une minuterie. L'accès aux hôtes des PDF est demandé plus tard, un par un. Son script n'agit que sur les sites de sa liste. Le navigateur annonce quand même qu'elle peut lire et modifier ces sites : c'est vrai, il faut ça pour entourer le texte.
-- **Le site garde tout** : liens, formulaires, scripts, demandes de cookies, sélection du texte. Elle ajoute deux éléments à la page, dans des arbres fermés, et ne change ni les mots ni les balises.
+- **Le site garde ses gestes** : liens ordinaires, formulaires, scripts, demandes de cookies, sélection du texte. Seul un clic vers un PDF déjà catalogué peut ouvrir le lecteur Atlas, dans l’onglet demandé. Elle ajoute deux éléments à la page, dans des arbres fermés, et ne change ni les mots ni les balises.
 - **Aucun document de candidat dans le dossier** : les citations déjà publiées. Quelques mots autour (44 lettres de chaque côté) ne sont gardés que si la citation ne suffit pas : 545 passages sur 15 605. Mesuré sur une page de chacun des 19 sites : 2 contours perdus sur plus de 2 300.
 - **La fiche et les contours sont ceux de l'Atlas**, copiés tels quels à l'assemblage ; un test le vérifie.
 - Une citation introuvable ou répétée n'a pas de contour, et le panneau dit pourquoi.
@@ -73,7 +83,7 @@ Préparée le 2026-12-28, pas déposée : `python extension_2027.py publique`. E
 ## Limites
 
 - Chrome et Edge sur ordinateur. Firefox demande un autre panneau, pas essayé. Sur iPhone, il faudrait passer par une application.
-- Une extension ne dessine pas dans le lecteur de PDF du navigateur : un PDF ouvert directement sur le site d'un candidat n'a pas de contours. Il faut l'ouvrir depuis le panneau ou la liste.
+- Une extension ne dessine pas dans le lecteur PDF natif du navigateur. Depuis la version 1.2.0, les liens vers un PDF connu du catalogue sur les sites des candidats et sur l’Atlas, ainsi que les liens de source de la fiche, s’ouvrent directement dans le lecteur annoté. Les PDF inconnus, les téléchargements explicites, les adresses saisies directement et les fenêtres nommées gardent leur fonctionnement habituel. Le lecteur ne reçoit qu’une clé reconnue et un numéro de page éventuel.
 - Un nouveau site de candidat demande une nouvelle version de l'extension ; les données, non.
 - Un site peut remarquer que deux éléments ont été ajoutés à sa page.
 - Pour aller à un passage rangé dans un volet fermé du site, elle ouvre ce volet, comme le ferait un clic.
@@ -126,4 +136,4 @@ Limites du miroir :
 
 ## Pour le code
 
-[extension_2027.py](../../extension_2027.py) assemble ; `web/extension/` a ce qui lui est propre : `porte.js` (dans la page du site), `fond.js`, `panneau.js`, `pages.*`. La comparaison est `web/constellation/programme_miroir.js`, le même fichier que pour la page de lecture : une règle ou un mot se change là, pour les deux. Le panneau est celui de la fenêtre, pas d'un onglet, sinon il disparaîtrait en passant d'un site à l'autre. Les contours viennent de `web/programme_direct/agent.js`, commun avec le relais : `CHEZ_LUI` y marque l'extension, où rien du site n'est coupé. Une nouvelle interception dans `agent.js` doit donc être réservée au relais (`!LUI`). Tests : `tests/test_extension_2027.py` (31, dont 13 dans un vrai navigateur, sur un site fabriqué).
+[extension_2027.py](../../extension_2027.py) assemble ; `web/extension/` a ce qui lui est propre : `porte.js` (dans la page du site), `fond.js`, `panneau.js`, `pages.*`. La comparaison est `web/constellation/programme_miroir.js`, le même fichier que pour la page de lecture : une règle ou un mot se change là, pour les deux. Le panneau appartient à son onglet (panneau.html?tab=...). Un autre onglet garde ses propres choix ; en miroir, seuls les deux onglets de sa paire sont commandés. Les deux modes n’utilisent jamais le « dernier onglet actif » pour changer un document. Les contours viennent de `web/programme_direct/agent.js`, commun avec le relais : `CHEZ_LUI` y marque l'extension, où rien du site n'est coupé. Une nouvelle interception dans `agent.js` doit donc être réservée au relais (`!LUI`). Tests : `tests/test_extension_2027.py` (31, dont 13 dans un vrai navigateur, sur un site fabriqué).

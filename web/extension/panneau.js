@@ -1,7 +1,7 @@
 "use strict";
 // ---------- Le panneau latéral : la fiche de la carte, à côté du vrai site, ou de deux ----------
 // propDetail (fiche.js) écrit la fiche avec les données de l'Atlas, comme sur la carte et sur la page de lecture, et programme_miroir.js la
-// comparaison de deux passages : ces scripts sont repris tels quels, rien n'est recopié. Le panneau est celui de la fenêtre. Il ne parle
+// comparaison de deux passages : ces scripts sont repris tels quels, rien n'est recopié. Le panneau appartient à un onglet. Il ne parle
 // qu'aux portes (porte.js) des onglets qu'il montre, et ses liens ouvrent l'Atlas dans un autre onglet.
 (async () => {
   const RAISONS = { ambigu: "les mêmes mots figurent plusieurs fois, sans rien autour qui les distingue", modifie: "le passage a changé : ce qui l’entoure est là, pas ses mots",
@@ -13,9 +13,9 @@
   const cote = lettre => ({ cote: lettre, tab: null, canal: null, V: null, page: null, dits: "", attendu: null, fait: "", saut: "", voulus: new Set() });   // voulus : choix demandés par le panneau, à ne pas prendre pour ceux du visiteur
   const SEUL = cote("A"), A = cote("A"), B = cote("B");
   let ACTIF = null, MIROIR = null, PRET = false, ECHEC = false, VUE = "", LU = "", SUIVRE = true;   // VUE : "", "liste", "choix" (le programme d'en face) ou "choixA" (celui d'ici) ; LU : "" compare, "A" ou "B"
-  const { pages: TOUTES, candidats, date: DATE } = await COFFRE.part("index"), INDEX = await COFFRE.part("miroir"), PAGES = TOUTES.filter(Coffre.connue), DONNEES = Coffre.jour(DATE);
-  for (const d of PAGES) d.url = Coffre.adresseDe(d);   // le lecteur de l'extension, qui va chercher l'original
-  const FENETRE = (await chrome.windows.getCurrent()).id;
+  const { pages: TOUTES, candidats, date: DATE, sans_contour: ABSENTES = [] } = await COFFRE.part("index"), INDEX = await COFFRE.part("miroir"), PDFS = TOUTES.filter(d => d.pdf && Coffre.connue(d)), PAGES = TOUTES.filter(Coffre.connue).map(d => ({ ...d, url: Coffre.adresseDe(d) })), DONNEES = Coffre.jour(DATE);
+  const tabParam = new URLSearchParams(location.search).get("tab"), PROPRIETAIRE = /^\d+$/.test(tabParam || "") ? Number(tabParam) : null;
+  const FENETRE = PROPRIETAIRE !== null ? (await chrome.tabs.get(PROPRIETAIRE)).windowId : (await chrome.windows.getCurrent()).id;
   CANDS = new Map(candidats.map(c => [c.id, c])); THEMES = new Map(); D = { proposals: [], sous_themes: [], themes: [], meta: {} };   // l'essentiel, avant l'export
   const { TETE, BARRE, DIRE } = construire(); theme();
 
@@ -53,7 +53,7 @@
     quitter(p); p.tab = tab; p.fait = ""; p.saut = ""; p.voulus.clear();
     if (tab === null) return;
     const c = p.canal = chrome.tabs.connect(tab, { name: "panneau", frameId: 0 });
-    c.onMessage.addListener(m => p.canal === c && entendre(p, m));
+    c.onMessage.addListener(m => p.canal === c && entendre(p, m, c));
     dire(p, "version", { v: COFFRE.version });
     c.onDisconnect.addListener(() => { void chrome.runtime.lastError; if (p.canal === c) { p.canal = p.V = p.page = null; p.dits = ""; dessiner(); } });   // page inconnue de l'Atlas, ou qui se recharge
   }
@@ -67,11 +67,11 @@
     if (enMiroir()) relier(SEUL, null); else if (SEUL.tab !== tab || !SEUL.canal) relier(SEUL, tab);
     dessiner();
   }
-  chrome.tabs.onActivated.addListener(({ tabId, windowId }) => { if (windowId === FENETRE && tabId !== ACTIF) suivreOnglet(tabId); });
+  chrome.tabs.onActivated.addListener(({ tabId, windowId }) => { if (PROPRIETAIRE === null && windowId === FENETRE && tabId !== ACTIF) suivreOnglet(tabId); });
   chrome.tabs.onRemoved.addListener(tab => { if (MIROIR && !MIROIR.fini && (tab === A.tab || tab === B.tab)) finMiroir(); });
   chrome.tabs.onUpdated.addListener((tab, quoi) => { if (MIROIR && MIROIR.vue !== null && !MIROIR.fini && quoi.splitViewId === -1 && (tab === A.tab || tab === B.tab)) finMiroir(); });   // vue partagée défaite dans le navigateur
 
-  async function entendre(p, m) {
+  async function entendre(p, m, canal) {
     if (m.quoi === "survol") { if (p.V) { p.V.survol = m.id; if (enMiroir()) { colorer(); bientot(m.id); } } return; }
     if (m.quoi === "autre") {   // notre lot n'est plus rangé (deux mises à jour depuis l'ouverture du panneau) : repartir du plus récent, une fois
       if (sessionStorage.recharge !== COFFRE.version) { sessionStorage.recharge = COFFRE.version; location.reload(); }
@@ -79,7 +79,7 @@
     }
     if (m.quoi !== "etat" || m.version !== COFFRE.version) return;   // jamais une page et des fiches de deux dates
     const connu = !!p.V, avant = p.V?.garde; p.V = { ...m, survol: p.V?.survol || null };
-    if (p.page?.cle !== m.cle) { p.page = null; const page = await lirePage(m.cle); if (p.V?.cle !== m.cle) return; p.page = page; }
+    if (p.page?.cle !== m.cle) { p.page = null; const page = await lirePage(m.cle); if (p.canal !== canal || p.V?.cle !== m.cle) return; p.page = page; }
     const change = p.V.garde !== avant, demande = p.voulus.delete(p.V.garde);
     if (change && p.V.garde && VUE === "liste") VUE = "";
     if (p === A && A.attendu) {   // A vient de changer de page pour suivre B : y choisir le passage dès qu'il est trouvé
@@ -118,16 +118,17 @@
     return PAGES.filter(d => d.c === ici.c && d.cle !== ici.cle && d.s[s]).sort((a, b) => meme(b) - meme(a) || b.s[s] - a.s[s])[0] || null;
   }
   async function allerPage(p, d, x) {
-    p.saut = x.id; const page = await lirePage(d.cle), y = page && pareille(x, page.propositions); if (!y || !enMiroir()) return;
-    quitter(p); p.attendu = y.id; p.fait = ""; if (LU === p.cote) LU = ""; dessiner(); await chrome.tabs.update(p.tab, { url: d.url });
+    p.saut = x.id; const tab = p.tab, miroir = MIROIR, page = await lirePage(d.cle), y = page && pareille(x, page.propositions); if (!y || !enMiroir() || MIROIR !== miroir || p.tab !== tab) return;
+    quitter(p); p.attendu = y.id; p.fait = ""; if (LU === p.cote) LU = ""; dessiner(); await chrome.tabs.update(tab, { url: d.url });
   }
   // Un autre programme dans l'onglet lu : seul, ou en A face à B, où l'on va au passage du sujet choisi dans B s'il y en a un.
   async function changerIci(d, x) {
     VUE = "";
-    if (!enMiroir()) return void await chrome.tabs.update(ACTIF, { url: d.url });
+    if (!enMiroir()) { const tab = SEUL.tab; if (tab !== null && (PROPRIETAIRE === null || tab === PROPRIETAIRE)) await chrome.tabs.update(tab, { url: d.url }); return; }
     if (A.page?.cle === d.cle) return dessiner();
-    const page = x && (await lirePage(d.cle)), y = page && pareille(x, page.propositions);
-    quitter(A); LU = ""; A.attendu = y?.id || null; A.saut = x?.id || ""; A.fait = ""; dessiner(); await chrome.tabs.update(A.tab, { url: d.url });
+    const tab = A.tab, miroir = MIROIR, page = x && (await lirePage(d.cle)), y = page && pareille(x, page.propositions);
+    if (MIROIR !== miroir || A.tab !== tab) return;
+    quitter(A); LU = ""; A.attendu = y?.id || null; A.saut = x?.id || ""; A.fait = ""; dessiner(); await chrome.tabs.update(tab, { url: d.url });
   }
   // Suivre un sujet jusqu'à une autre page du même site : une seule fois par choix. Un PDF ou un autre site ne s'ouvre que sur le bouton.
   function suivrePage(p, x) {
@@ -187,7 +188,7 @@
     const { avant } = MIROIR; MIROIR = null; LU = ""; if (VUE.startsWith("choix")) VUE = "";
     for (const p of [A, B]) relier(p, null);
     if (avant) { const { state, ...bornes } = avant; await chrome.windows.update(FENETRE, bornes).catch(() => {}); if (state !== "normal") await chrome.windows.update(FENETRE, { state }).catch(() => {}); }
-    const [t] = await chrome.tabs.query({ active: true, windowId: FENETRE }); if (t) suivreOnglet(t.id);
+    const t = PROPRIETAIRE !== null ? await chrome.tabs.get(PROPRIETAIRE).catch(() => null) : (await chrome.tabs.query({ active: true, windowId: FENETRE }))[0]; if (t) suivreOnglet(t.id);
   }
   // « Quitter » ne ferme que l'onglet que l'Atlas a ouvert, même après une inversion, et seulement s'il montre encore une page annotée : le
   // visiteur a pu y aller ailleurs.
@@ -286,6 +287,18 @@
     if (x.ref) box.append(creer("p", "pg-avis", `${x.ro === "reprise" ? "Ce passage redit" : "Ce passage fait partie de"} « ${x.ref} ». L’Atlas compte cette proposition une seule fois : la fiche est la sienne.`));
     if (manques.length) box.append(creer("p", "pg-avis", `${trouvee(p, x) ? "Contour partiel" : "Sans contour ici"} : ${manques.map(r => RAISONS[r] || RAISONS.absent).join(" ; ")}.`));
   }
+  function listeAbsentes(l, titre) {
+    if (!l.length) return null;
+    const d = creer("details", "px-sans"), ul = creer("ul");
+    d.append(creer("summary", "", titre || (l.length + " sans contour préparé — fiches sur l’Atlas")), ul);
+    for (const x of l) {
+      const li = creer("li"), a = creer("a", "", x.titre);
+      a.href = ATLAS + "/#carte?" + new URLSearchParams({ proposition: x.id }); a.target = "_blank"; a.rel = "noopener";
+      li.dataset.mots = foldText((CANDS.get(x.c)?.name || "") + " " + x.titre + " " + Coffre.raisonContour(x.raison));
+      li.append(a, creer("small", "muted", Coffre.raisonContour(x.raison))); ul.append(li);
+    }
+    return d;
+  }
   function sommaire(box, p) {
     const la = rangees(p), non = p.page.propositions.filter(x => !trouvee(p, x)), liste = creer("div", "axlist pg-liste"), ul = creer("ul");
     const ligne = x => { const li = creer("li"), b = bouton(x.title, () => { VUE = ""; dire(p, "choisir", { id: x.id }); }, ""); if (x.id === p.V.garde) b.setAttribute("aria-current", "true"); li.append(b); return li; };
@@ -294,6 +307,7 @@
     if (!la.length) box.append(creer("p", "pg-avis", "Les passages relevés par l’Atlas ne sont pas encore retrouvés dans cette page. Elle a pu changer depuis la lecture."));
     else box.append(creer("p", "", enMiroir() && p === A ? "Choisissez une proposition dans A : celles du même sujet ressortent dans B." : "Un contour, une proposition. Cliquez dans le texte entouré, ou choisissez ici."), liste);
     if (non.length) { const d = creer("details"), u = creer("ul"); u.append(...non.map(x => creer("li", "", `${x.title} : ${RAISONS[(p.V.places[x.id] || []).find(Boolean)] || RAISONS.absent}`))); d.append(creer("summary", "", `${non.length} sans contour dans cette page`), u); box.append(d); }
+    const manquantes = listeAbsentes(ABSENTES.filter(x => x.cles.includes(p.page.cle))); if (manquantes) box.append(manquantes);
   }
 
   // ---------- choisir une page ----------
@@ -317,7 +331,7 @@
   function choisirPage(box, ou) {
     const autre = ou === "B" ? (enMiroir() ? A : SEUL) : ou === "A" && enMiroir() ? B : null, moi = autre?.page?.candidat.id || null;
     const x = autre && PRET ? de(autre, autre.V?.garde) : null, s = x && M.sujetDe(x), l = s ? surLeSujet(s, moi) : [];
-    const aller = d => (ou === "B" ? ouvrirMiroir(d) : changerIci(d, x)), nom = CANDS.get(moi)?.name;
+    const tab = ACTIF, miroir = MIROIR, aller = d => { if (ACTIF !== tab || MIROIR !== miroir) return; return ou === "B" ? ouvrirMiroir(d) : changerIci(d, x); }, nom = CANDS.get(moi)?.name;
     box.classList.add("guide");
     box.append(creer("h2", "guide-titre", nom ? `Qui mettre en face de ${nom} ?` : ou === "A" ? "Lire un autre programme" : "Lire un programme sur le site du candidat"));
     if (!ou) box.append(creer("p", "", "Aucune proposition de l’Atlas dans cet onglet. Voici les pages où il les entoure."));
@@ -332,11 +346,11 @@
         li.append(bouton(mots, () => aller(y), ""), creer("small", "", (y.pdf ? "PDF · " : "") + (s && y.s[s] ? `${y.s[s]} sur ce sujet` : y.n)));
         li.dataset.mots = foldText(`${c.name} ${mots}`); ul.append(li);
       }
-      d.append(t, ul); tous.append(d);
+      d.append(t, ul); const non = listeAbsentes(ABSENTES.filter(x => x.c === c.id)); if (non) d.append(non); tous.append(d);
     }
     q.addEventListener("input", () => {
       const mots = foldText(q.value).split(/\s+/).filter(Boolean); let n = 0;
-      for (const d of tous.children) { let k = 0; for (const li of d.querySelectorAll("li")) { li.hidden = !mots.every(m => li.dataset.mots.includes(m)); k += !li.hidden; } d.hidden = !k; d.open = !!mots.length && k > 0; n += k; }
+      for (const d of tous.children) { let k = 0; for (const li of d.querySelectorAll("li")) { li.hidden = !mots.every(m => li.dataset.mots.includes(m)); k += !li.hidden; } d.hidden = !k; d.open = !!mots.length && k > 0; const non = d.querySelector(".px-sans"); if (non) { non.hidden = !non.querySelector("li:not([hidden])"); if (mots.length) non.open = !non.hidden; } n += k; }
       rien.hidden = !!n;
     });
     if (l.length) box.append(creer("h4", "fiche-groupe", "Tous les candidats"));
@@ -345,16 +359,32 @@
 
   // Un lien de la fiche vers le site de l'Atlas s'ouvre dans un autre onglet : le visiteur ne quitte pas la page du candidat.
   function versAtlas(box) {
-    for (const a of box.querySelectorAll("a[href]")) { const h = a.getAttribute("href"); if (/^[#/]/.test(h)) { a.href = ATLAS + (h[0] === "#" ? "/" : "") + h; a.target = "_blank"; a.rel = "noopener"; } }
+    for (const a of box.querySelectorAll("a[href]")) {
+      const h = a.getAttribute("href"), pdf = NavigationPDF.trouver(a.href, PDFS);
+      if (pdf) {
+        const source = a.closest(".fiche-source"), q = source && ficheDe(vu(ici()));
+        a.href = NavigationPDF.lecteur(pdf, a.href, q?.url && NavigationPDF.cle(q.url) === NavigationPDF.cle(pdf.url) ? q.page : null, COFFRE.version);
+        a.title = "Lire le PDF d’origine avec les contours de l’Atlas"; a.target = "_blank"; a.rel = "noopener";
+      } else if (/^[#/]/.test(h)) { a.href = ATLAS + (h[0] === "#" ? "/" : "") + h; a.target = "_blank"; a.rel = "noopener"; }
+    }
   }
+  const lienOriginal = lienOrigine;
+  lienOrigine = (p, mots, cls = "") => {
+    const a = lienOriginal(p, mots, cls), d = NavigationPDF.trouver(p.url, PDFS, INDEX.propositions[p.id]);
+    if (d) {
+      a.href = NavigationPDF.lecteur(d, p.url, p.page, COFFRE.version);
+      a.title = "Lire le PDF d’origine avec les contours de l’Atlas";
+    }
+    return a;
+  };
   const carte = ecarts => window.open(`${ATLAS}/#carte?${new URLSearchParams(ecarts)}`, "_blank", "noopener");
   // Le passage est sous les yeux, entouré : la fiche ne le recopie pas, elle y ramène, et garde la citation dans un repli. Elle reste écrite quand
   // la page ne la montre pas en entier, ou quand la fiche cite un autre passage que celui de la page (4 % des cas) : elle dit alors pourquoi.
   const extraitCarte = extraitDetail, serre = t => foldText(t || "").replace(/[^\p{L}\p{N}]+/gu, "");
-  extraitDetail = (box, q) => {
+  extraitDetail = (box, q, replier = false) => {
     const p = (enMiroir() ? [A, B] : [SEUL]).find(p => p.page?.candidat.id === q.c), x = de(p, q.id), tout = creer("div");
     extraitCarte(tout, q);
-    if (!p?.V || !x || !q.quote) return void box.append(...tout.childNodes);
+    if (!p?.V || !x || !q.quote) return void extraitCarte(box, q, replier);
     const raisons = p.V.places[x.id] || [], manque = raisons.find(Boolean), entier = raisons.length > 0 && raisons.every(r => r === null);
     const meme = serre(x.f.map(f => f.q).join(" ")).includes(serre(q.quote)), lieu = enMiroir() ? `dans ${p.cote}` : "dans la page";
     if (!entier || !meme) {
@@ -384,7 +414,7 @@
     if (d && p.page && d.c !== p.page.candidat.id) ouvrirMiroir(d, m.id); else carte({ proposition: r.id });
   };
 
-  const [t] = await chrome.tabs.query({ active: true, windowId: FENETRE });
+  const t = PROPRIETAIRE !== null ? await chrome.tabs.get(PROPRIETAIRE).catch(() => null) : (await chrome.tabs.query({ active: true, windowId: FENETRE }))[0];
   if (t) suivreOnglet(t.id);
   try {
     poserDonnees(await COFFRE.part("atlas")); DEPART = copieVue(state); state.affichage = "sujet"; initSurvol(); PRET = true;

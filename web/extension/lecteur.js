@@ -4,7 +4,7 @@
 // PDF.js (pdf.js), les citations y sont cherchées mot pour mot (ancrage.js), et les contours sont ceux des sites (programme_formes.js,
 // contours.js). La porte (porte.js) est la même que sur un site : le panneau et le miroir ne font pas de différence. `agent` tient ici le
 // rôle de programme_direct/agent.js, pour des pages dessinées au lieu d'une page web.
-const CLE = new URLSearchParams(location.search).get("cle") || "", VOULUE = new URLSearchParams(location.search).get("v") || undefined, PDFJS = chrome.runtime.getURL("pdfjs/");
+const PARAMETRES = new URLSearchParams(location.search), CLE = PARAMETRES.get("cle") || "", VOULUE = PARAMETRES.get("v") || undefined, PAGE_LUE = Math.max(1, Number(PARAMETRES.get("page")) || 1), PDFJS = chrome.runtime.getURL("pdfjs/");
 const SOURCES_PDF = { lieu: PDFJS, source: () => ({ url: DOC.page.url }) };
 const DOC = { page: null, blocs: [], n: 0 };
 const NOMS_ERREUR = { InvalidPDFException: "Le fichier reçu n’est pas un PDF lisible.", PasswordException: "Ce PDF demande un mot de passe." };
@@ -54,7 +54,7 @@ async function lire() {
       b.append(svg); return b;
     });
     CORPS.style.setProperty("--cc", page().candidat.color); CORPS.style.setProperty("--cc-clair", page().candidat.color);
-    CORPS.replaceChildren(...DOC.blocs); numero(); retenir(); addEventListener("scroll", () => { numero(); retenir(); }, { passive: true });
+    CORPS.replaceChildren(...DOC.blocs); if (Number.isSafeInteger(PAGE_LUE) && PAGE_LUE > 1 && PAGE_LUE <= DOC.n) DOC.blocs[PAGE_LUE - 1].scrollIntoView(); numero(); retenir(); addEventListener("scroll", () => { numero(); retenir(); }, { passive: true });
   } catch (e) {
     console.warn(e);
     return message("Ce PDF n’a pas pu être lu", [e?.status ? `Le site qui le publie a répondu « ${e.status} » : le document a pu être déplacé ou retiré.` : NOMS_ERREUR[e?.name] || "Le site qui le publie n’a pas répondu.",
@@ -67,7 +67,7 @@ const page = () => DOC.page;
 // Le panneau lit un autre lot de données (porte.js) : relire le document avec celui-là.
 async function renouveler(version) {
   if ((await Coffre.acces(version)).version !== version) return false;
-  location.replace(`lecteur.html?cle=${CLE}&v=${encodeURIComponent(version)}`); return true;
+  location.replace("lecteur.html?" + new URLSearchParams({ cle: CLE, v: version, page: String(courante() + 1) })); return true;
 }
 const courante = () => { const m = innerHeight * .4; let i = DOC.blocs.findIndex(b => b.getBoundingClientRect().bottom > m); return i < 0 ? DOC.n - 1 : i; };
 function numero() { PAGES_N.textContent = `${courante() + 1} / ${DOC.n}`; }

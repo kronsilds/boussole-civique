@@ -24,7 +24,7 @@ ICI = Path(EX.__file__).parent
 SITE, ATLAS = "https://exemple.invalid", "https://atlas.invalid"
 OUTILS = all(PR.importlib.util.find_spec(m) for m in ("pdfplumber", "pypdfium2", "PIL")) if hasattr(PR, "importlib") else True
 CORPS = """<!doctype html><html lang="fr"><head><title>Site</title><style>body{margin:0 0 0 40px;font:18px/1.5 sans-serif;width:640px}</style></head><body>
-<nav><a id="menu" href="/delta">Une autre page</a> <button id="passer">Passer sans recharger</button> <button id="hors">Hors du programme</button></nav>
+<nav><a id="menu" href="/delta">Une autre page</a> <button id="passer">Passer sans recharger</button> <button id="hors">Hors du programme</button> <a id="pdf" href="/pdf?utm_source=exemple#page=2">PDF connu</a> <a id="pdfneuf" href="/pdf" target="_blank">PDF nouvel onglet</a> <a id="pdfinconnu" href="/inconnu.pdf">PDF inconnu</a></nav>
 <div id="cookies">Acceptez-vous les cookies ? <button id="refuser">Refuser</button></div><h1>Le programme de Bob Bravo</h1>
 <p id="p1">Supprimer tous les <strong>impots de production</strong> des entreprises.</p><div style="height:900px"></div>
 <p id="p2">Creer un impot sur les tres grandes fortunes.</p><p id="p3"><a id="lien" href="#ancre">Garder les impots au niveau actuel.</a></p>
@@ -81,7 +81,9 @@ class ContenuTests(Dossier):
     def test_deux_permissions_et_seulement_les_sites_choisis(self):
         m = json.loads(self.fichiers["manifest.json"])
         self.assertEqual(m["permissions"], ["alarms", "sidePanel"])
-        self.assertEqual([c["matches"] for c in m["content_scripts"]], [["https://exemple.invalid/*", "https://www.exemple.invalid/*"]])
+        self.assertEqual(m["content_scripts"][0]["matches"], ["https://exemple.invalid/*", "https://www.exemple.invalid/*"])
+        self.assertEqual(m["content_scripts"][1]["matches"], ["https://exemple.invalid/*", "https://www.exemple.invalid/*", "https://atlas.invalid/*"])
+        self.assertEqual(m["content_scripts"][1]["js"], ["navigation.js", "pdf_liens.js"])
         self.assertEqual(m["side_panel"], {"default_path": "panneau.html"})
         for cle in ("host_permissions", "optional_permissions", "web_accessible_resources", "externally_connectable"):
             self.assertNotIn(cle, m)
@@ -107,7 +109,7 @@ class ContenuTests(Dossier):
         self.assertEqual(re.findall(r"fetch\(([^,)]*)", lot), ["chrome.runtime.getURL(\"donnees/manifeste.json\"", "ICI + nom"])
         self.assertIn('credentials: "omit", referrerPolicy: "no-referrer", redirect: "error"', lot)
         self.assertEqual(re.findall(r"demander\(\"([^\"]+)\"", lot), ["manifeste.json", "lot.json.gz"])
-        self.assertEqual(re.findall(r"importScripts\((.*)\)", self.fichiers["fond.js"].decode()), ['"adresse.js", "coffre.js", "lot.js"'])
+        self.assertEqual(re.findall(r"importScripts\((.*)\)", self.fichiers["fond.js"].decode()), ['"adresse.js", "coffre.js", "lot.js", "navigation.js"'])
         self.assertNotIn("lot.js", self.fichiers["panneau.html"].decode() + self.fichiers["pages.html"].decode() + self.fichiers["lecteur.html"].decode())
         self.assertNotRegex(lot + self.fichiers["coffre.js"].decode() + self.fichiers["fond.js"].decode(), r"innerHTML|\beval\s*\(|new Function|XMLHttpRequest|sendBeacon")
 
@@ -143,6 +145,14 @@ class ContenuTests(Dossier):
             self.assertEqual(EX.adresse_nue(url), "exemple.invalid/web")
         self.assertTrue(all("ou" not in x for x in p["pages"]))   # dit seulement quand deux pages ont le meme titre
         self.assertEqual(EX.adresse_nue("https://exemple.invalid/web?p=2"), "exemple.invalid/web?p=2")
+
+    def test_toutes_les_fiches_sans_contour_restent_lisibles(self):
+        p = self.lot
+        absentes = {x["id"]: x for x in p["sans_contour"]}
+        self.assertEqual(set(absentes), {x["id"] for x in p["atlas"]["proposals"]} - set(p["places"]))
+        self.assertEqual(p["nombres"]["sans_contour"], len(absentes))
+        self.assertTrue(all(x["raison"] in ("hors_catalogue","citation_modifiee","ancrage_non_verifie","source_non_preparee") for x in absentes.values()))
+        self.assertTrue(all(x["cles"] == sorted(set(x["cles"])) for x in absentes.values()))
 
     def test_tous_les_candidats_y_sont_par_leur_site_ou_par_l_atlas(self):
         """Un PDF s'ouvre dans le lecteur de l'extension, qui va le chercher ou il est publie : aucun lien vers une copie."""
@@ -273,17 +283,19 @@ class Panneau:
         self.cdp = page.context.new_cdp_session(page)
         self.cdp.on("Target.receivedMessageFromTarget", self._recevoir)
         self.sid = None
+        self.cible = None
 
     def _recevoir(self, m):
         d = json.loads(m["message"])
         self.recus[d.get("id")] = d
 
     def ouvert(self):
-        return [t["targetId"] for t in self.cdp.send("Target.getTargets")["targetInfos"] if "panneau.html" in t["url"]]
+        return [t["targetId"] for t in self.cdp.send("Target.getTargets")["targetInfos"] if "panneau.html" in t["url"] and (self.cible is None or t["targetId"] == self.cible)]
 
     def js(self, code):
         if not self.sid:
-            self.sid = self.cdp.send("Target.attachToTarget", {"targetId": self.ouvert()[0], "flatten": False})["sessionId"]
+            self.cible = self.ouvert()[0]
+            self.sid = self.cdp.send("Target.attachToTarget", {"targetId": self.cible, "flatten": False})["sessionId"]
         self.n += 1
         n = self.n
         self.cdp.send("Target.sendMessageToTarget", {"sessionId": self.sid, "message": json.dumps(
@@ -335,7 +347,7 @@ class Navigateur(Dossier):
         self.attendre(lambda: page.locator("atlas-porte").count() and page.locator("atlas-contours").count(), page)
         page.wait_for_timeout(700)   # les contours se posent au tour suivant
         p = Panneau(page)
-        self.addCleanup(self.fermer_panneau, page, p)   # il est a la fenetre : il survivrait au test
+        # Le panneau est lié à l’onglet et est fermé avec lui.
         return page, p
 
     def en_face(self, titre="Impôt sur la fortune"):
@@ -481,6 +493,63 @@ class SiteTests(Navigateur):
         self.attendre(lambda: "Aucune proposition de l’Atlas dans cet onglet" in p.js("document.body.innerText") and not page.locator("atlas-porte, atlas-contours").count(), page)
         self.assertEqual(self.erreurs, [])
 
+    def test_pdf_connu_ouvre_le_lecteur_et_garde_les_autres_onglets(self):
+        page, p = self.ouvrir()
+        autre, _ = self.ouvrir("/autre")
+        page.bring_to_front()
+        page.locator("#pdf").click()
+        page.wait_for_url(re.compile(r"chrome-extension://.*/lecteur\.html\?"))
+        self.assertIn(f"cle={self.cles['pdf']}", page.url)
+        self.assertIn("page=2", page.url)
+        self.assertEqual(autre.url, SITE + "/autre")
+
+    def test_un_lien_pdf_depuis_le_site_atlas_ouvre_le_lecteur(self):
+        page = self.ctx.new_page()
+        self.addCleanup(page.close)
+        page.route(ATLAS + "/sources", lambda r: r.fulfill(content_type="text/html", body=f'<a href="{SITE}/pdf#page=3">Lire la source</a>'))
+        page.goto(ATLAS + "/sources")
+        page.wait_for_timeout(600)
+        page.get_by_text("Lire la source").click()
+        page.wait_for_url(re.compile(r"chrome-extension://.*/lecteur\.html\?"))
+        self.assertIn(f"cle={self.cles['pdf']}", page.url)
+        self.assertIn("page=3", page.url)
+
+    def test_pdf_connu_nouvel_onglet_et_pdf_inconnu_intact(self):
+        page, p = self.ouvrir()
+        with self.ctx.expect_page() as nouveau:
+            page.locator("#pdfneuf").click()
+        lecteur = nouveau.value
+        self.addCleanup(lecteur.close)
+        lecteur.wait_for_url(re.compile(r"chrome-extension://.*/lecteur\.html\?"))
+        self.assertIn(f"cle={self.cles['pdf']}", lecteur.url)
+        self.assertEqual(page.url, SITE + "/web")
+        page.bring_to_front()
+        page.locator("#pdfinconnu").click()
+        page.wait_for_url(SITE + "/inconnu.pdf")
+
+    def test_onglets_independants_le_choix_ne_modifie_que_son_onglet(self):
+        page, p = self.ouvrir()
+        page.mouse.click(*self.dans(page, "#p1"))
+        self.assertIn("Suppression des impôts de production", self.fiche(page, p))
+        id1 = p.js("new URLSearchParams(location.search).get('tab')")
+        self.assertTrue(id1)
+        autre, q = self.ouvrir("/autre")
+        autre.bring_to_front()
+        autre.mouse.click(*self.dans(autre, "#d2"))
+        self.attendre(lambda: any(t["url"].endswith("panneau.html?tab=" + id1) is False and "panneau.html?tab=" in t["url"] for t in q.cdp.send("Target.getTargets")["targetInfos"]), autre)
+        q.cible = next(t["targetId"] for t in q.cdp.send("Target.getTargets")["targetInfos"] if "panneau.html?tab=" in t["url"] and not t["url"].endswith("tab=" + id1))
+        self.assertIn("Dan Delta", self.fiche(autre, q))
+        self.assertNotEqual(id1, q.js("new URLSearchParams(location.search).get('tab')"))
+        q.js("document.querySelector('.px-face').click()")
+        self.attendre(lambda: q.js("!!document.querySelector('.px-chercher')"), autre)
+        q.js("document.querySelector('.px-chercher').value='Ada Alpha'; document.querySelector('.px-chercher').dispatchEvent(new Event('input'))")
+        q.js("[...document.querySelectorAll('.px-tous li:not([hidden]) button')].find(b => !b.closest('details').hidden).click()")
+        autre.wait_for_url(re.compile(r"chrome-extension://.*/lecteur\.html\?"))
+        self.assertIn(f"cle={self.cles['pdf']}", autre.url)
+        self.assertEqual(page.url, SITE + "/web")
+        page.bring_to_front()
+        self.assertIn("garde", self.traces(page)["m-b-1"][1])
+
     # --- miroir
 
 
@@ -532,15 +601,30 @@ class SiteTests(Navigateur):
         page, b, p = self.en_face()
         places = "chrome.windows.getAll({ populate: true }).then(l => l.filter(f => f.tabs.length).map(f => [f.id, f.left, f.width]))"
         avant = {i: (x, l) for i, x, l in p.js(places)}
-        gauche, droite = sorted(avant, key=lambda i: avant[i][0])[-2:]
-        p.js("document.querySelector('.px-tete [aria-label=\"Inverser A et B\"]').click()")
-        def echangees():
-            f = {i: (x, l) for i, x, l in p.js(places)}
-            return f[droite][0] < f[gauche][0] and (f[droite][1], f[gauche][1]) == (avant[droite][1], avant[gauche][1])
-        self.attendre(echangees, page)
-        self.assertEqual(p.js("document.querySelector('.px-face').getAttribute('aria-label')"), "En A : Dan Delta. Changer")
-        p.js("document.querySelector('.px-tete [aria-label=\"Inverser A et B\"]').click()")
-        self.attendre(lambda: {i: x for i, x, _ in p.js(places)}[gauche] == avant[gauche][0], page)
+        bouton = "document.querySelector('.px-tete [aria-label=\\\"Inverser A et B\\\"]').click()"
+        if len(avant) == 1:   # Chrome récent/Edge : vraie vue partagée, les deux onglets restent dans cette fenêtre.
+            proprio = int(p.js("new URLSearchParams(location.search).get('tab')"))
+            onglets = "chrome.tabs.query({windowId:" + str(next(iter(avant))) + "}).then(l=>l.map(t=>[t.id,t.index,t.splitViewId ?? -1]))"
+            ong = p.js(onglets)
+            a = next(t for t in ong if t[0] == proprio)
+            b = next(t for t in ong if t[0] != proprio and t[2] == a[2] and t[1] == a[1]+1)
+            def indices():
+                return {i: k for i,k,_ in p.js(onglets)}
+            p.js(bouton)
+            self.attendre(lambda: indices()[b[0]] < indices()[a[0]], page)
+            self.assertEqual(p.js("document.querySelector('.px-face').getAttribute('aria-label')"), "En A : Dan Delta. Changer")
+            p.js(bouton)
+            self.attendre(lambda: indices()[a[0]] < indices()[b[0]], page)
+        else:
+            gauche, droite = sorted(avant, key=lambda i: avant[i][0])[-2:]
+            p.js(bouton)
+            def echangees():
+                f = {i: (x, l) for i, x, l in p.js(places)}
+                return f[droite][0] < f[gauche][0] and (f[droite][1], f[gauche][1]) == (avant[droite][1], avant[gauche][1])
+            self.attendre(echangees, page)
+            self.assertEqual(p.js("document.querySelector('.px-face').getAttribute('aria-label')"), "En A : Dan Delta. Changer")
+            p.js(bouton)
+            self.attendre(lambda: {i: x for i, x, _ in p.js(places)}[gauche] == avant[gauche][0], page)
 
     def test_miroir_un_choix_dans_b_mene_a_au_meme_sujet(self):
         """Et rien ne revient en arriere : A, mene par B, ne reprend pas la main sur ce qui vient d'y etre choisi."""
@@ -646,7 +730,6 @@ class SiteTests(Navigateur):
         self.demandes.clear()
         page.goto(f"chrome-extension://{self.identifiant()}/lecteur.html?cle={self.cles['pdf']}")
         p = Panneau(page)
-        self.addCleanup(self.fermer_panneau, page, p)
         self.attendre(lambda: page.locator(".pg-trace").count() and page.locator("atlas-porte").count(), page)
         return page, p
 
@@ -663,6 +746,9 @@ class SiteTests(Navigateur):
         self.assertIn("1 / 3", page.locator("header").inner_text())
         self.clic(page, "m-a-1")
         self.assertIn("Impôt sur les grandes entreprises", self.fiche(page, p))
+        source = p.js("document.querySelector('.fiche-source a')?.href")
+        self.assertIn(f"lecteur.html?cle={self.cles['pdf']}", source)
+        self.assertIn("page=1", source)
         self.assertIn("garde", page.locator('.pg-trace[data-id="m-a-1"]').first.get_attribute("class"))
         page.mouse.move(5, 5)
         p.js("document.querySelector('.px-fiche .pg-barre button').click()")   # la liste : ce qui n'a pas de contour a sa raison

@@ -59,6 +59,13 @@ const Lot = (() => {
     }
     exiger(Object.values(l.adresses).every(c => cles.has(c)) && Object.entries(l.places).every(([id, x]) => fiches.has(id) && Array.isArray(x) && x.length && x.every(c => cles.has(c))), "rattachements");
     exiger(Object.entries(l.sujets).every(([c, x]) => candidats.has(c) && objet(x) && Object.keys(x).every(s => sujets.has(s))), "sujets des candidats");
+    if (l.sans_contour !== undefined) {
+      exiger(Array.isArray(l.sans_contour), "fiches sans contour");
+      const absentes = unique(l.sans_contour, "id", "fiche sans contour en double"), par = new Map(a.proposals.map(p => [p.id, p]));
+      for (const x of l.sans_contour) exiger(fiches.has(x.id) && !Object.hasOwn(l.places, x.id) && par.get(x.id).c === x.c && par.get(x.id).title === x.titre &&
+        ["hors_catalogue", "citation_modifiee", "ancrage_non_verifie", "source_non_preparee"].includes(x.raison) && Array.isArray(x.cles) && x.cles.every(c => cles.has(c)), "fiche sans contour");
+      exiger(absentes.size + Object.keys(l.places).length === fiches.size && l.nombres.sans_contour === absentes.size, "couverture des fiches");
+    }
     exiger(l.nombres.fiches === a.proposals.length && l.nombres.pages === l.pages.length && l.nombres.propositions === propositions && l.nombres.passages === passages, "nombres");
     return l;
   }

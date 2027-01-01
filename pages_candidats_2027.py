@@ -1110,7 +1110,7 @@ def page_confidentialite(adresse: str | None) -> str:
 <body>
 {bandeau(CONFIDENTIALITE)}
 <main>
-<div class="tete"><h1>Confidentialité de l’extension de navigateur</h1><p>« Atlas des programmes 2027 ». Version du 28 décembre 2026.</p></div>
+<div class="tete"><h1>Confidentialité de l’extension de navigateur</h1><p>« Atlas des programmes 2027 ». Version du 1er janvier 2027.</p></div>
 <p><b>En bref : l’extension n’envoie rien de ce que vous lisez ou faites, n’en garde rien et ne vous suit pas.</b> Elle travaille avec des données de l’Atlas rangées sur votre appareil, les mêmes pour tout le monde.</p>
 <h2>À quoi elle sert</h2>
 <p>À une seule chose : lire les programmes sur les sites des candidats à l’élection présidentielle de 2027, avec les repères de l’Atlas. Sur une page qu’elle connaît, elle entoure les propositions déjà relevées par l’Atlas ; un clic ouvre leur fiche dans le panneau latéral du navigateur.</p>
@@ -1138,7 +1138,7 @@ def page_confidentialite(adresse: str | None) -> str:
 <li>Elle n’agit sur aucun autre site, et ne connaît ni votre historique ni l’adresse de vos autres onglets.</li>
 </ul>
 <h2>Ce que votre navigateur annonce</h2>
-<p>À l’installation, il prévient que l’extension peut lire et modifier les données de ces sites. C’est exact : il faut lire le texte pour y retrouver une citation, et ajouter un contour pour l’entourer. Les mots et les balises du site ne sont pas changés. Deux autres autorisations servent à ouvrir le panneau latéral et à vérifier les données à heure fixe. Pour un PDF, il vous demande votre accord la première fois, site par site ; vous pouvez le retirer dans les réglages de l’extension.</p>
+<p>À l’installation, il prévient que l’extension peut lire et modifier les données de ces sites. C’est exact : il faut lire le texte pour y retrouver une citation, et ajouter un contour pour l’entourer. Les mots et les balises du site ne sont pas changés. Sur ces sites et sur atlasdesprogrammes.fr, les liens vers un PDF déjà connu de l’Atlas peuvent ouvrir son lecteur annoté, dans l’onglet demandé ; aucun lien inconnu ni téléchargement n’est intercepté. Deux autres autorisations servent à ouvrir le panneau latéral et à vérifier les données à heure fixe. Pour un PDF, il vous demande votre accord la première fois, site par site ; vous pouvez le retirer dans les réglages de l’extension.</p>
 <h2>Les liens que vous ouvrez</h2>
 <p>Un lien ne s’ouvre que si vous cliquez. Vous êtes alors sur un site ordinaire, avec ses propres règles : celui du candidat, ou l’Atlas, dont les règles sont dans les <a href="/#mentions">mentions légales</a>. Le miroir ouvre de la même façon la page d’un second candidat que vous avez choisi.</p>
 <h2>Installation et mises à jour</h2>
@@ -1148,7 +1148,7 @@ def page_confidentialite(adresse: str | None) -> str:
 <h2>Qui en répond</h2>
 <p>L’éditeur de l’Atlas des programmes : <a href="mailto:contact@atlasdesprogrammes.fr">contact@atlasdesprogrammes.fr</a>, <a href="/#mentions">mentions légales</a>. L’Atlas est un projet indépendant, sans lien avec un candidat, un parti, un média ou une institution. Les sites des candidats ne participent pas à cette extension. Si elle devait un jour lire ou envoyer autre chose, cette page serait changée et datée avant.</p>
 <h2 lang="en">In English</h2>
-<p lang="en">This extension outlines, on the listed French presidential candidates’ websites, the proposals already recorded by the Atlas, and shows their details in the browser side panel. It reads the address and text of those pages locally, only to find the quotations. When you open a PDF programme, your browser requests it directly from its publisher, after asking for your permission. At browser start-up and every six hours, never because of a page you visit, it checks atlasdesprogrammes.fr for a newer copy of the Atlas public data: one identical file for all users, requested without cookies or identifiers. Ordinary server logs may record that request, with your IP address. It does not collect, store, transmit, share or sell any user data. The use of information it accesses complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+<p lang="en">This extension outlines, on the listed French presidential candidates’ websites, the proposals already recorded by the Atlas, and shows their details in the browser side panel. It reads the address and text of those pages locally, only to find the quotations. On the listed websites and atlasdesprogrammes.fr, only clicks on already catalogued PDF programme links may be redirected to the extension viewer, preserving the requested tab. Unknown links and downloads are untouched. When you open a PDF programme, your browser requests it directly from its publisher, after asking for your permission. At browser start-up and every six hours, never because of a page you visit, it checks atlasdesprogrammes.fr for a newer copy of the Atlas public data: one identical file for all users, requested without cookies or identifiers. Ordinary server logs may record that request, with your IP address. It does not collect, store, transmit, share or sell any user data. The use of information it accesses complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
 </main>
 </body>
 </html>
